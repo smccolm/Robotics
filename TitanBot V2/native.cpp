@@ -7,6 +7,7 @@
 #endif
 using namespace titan;
 API Controller* make_controller() { return new Controller; }
+API void fitted_strafe(Controller* q,float reserve){q->strafeReserve=reserve;}
 API void coast_comparison(Controller* q){q->brakeOnChange=false;}
 API void release_controller(Controller* q) {delete q;}
 API uint32_t current_session(Controller* q) {return q->session;}

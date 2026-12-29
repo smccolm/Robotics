@@ -1,10 +1,12 @@
-# TitanBot V2 • prototype shop package • F
+# TitanBot V2 • prototype shop package • G
 
 Reviewed 29 December 2026. Use this folder for inspection and quoting. Production release is on hold. No files have been sent to a supplier.
 
 [Mechanical list](make.csv) · [Part files](parts/) · [Deck drawing](decks.svg) · [Carrier and rear posts](power.svg) · [Hole coordinates](deck-holes.csv) · [Assembly](../exports/Titan-V2.step) · [Purchase list](../sourcing/buy.csv) · [Open checks](../sourcing/inspection.csv)
 
 ## Axles and optical feedback
+
+See [wheel and coupling fit](wheel.md) before quoting the chassis. The 20 internal wheel screws are visual and mechanical reconstructions of the bought modules. They are excluded from the shop list. Verify engagement, roller handing and axial restraint on delivered parts.
 
 The [axle drawing](axle.svg) and [first article sequence](../electronics/encoder/README.md) cover PEEK brackets D009, shouldered shutter D010, spacer D051, etched mask D052 and transfer strips D053. Use the [screw schedule](../exports/axle-fasteners.csv) to check all eight B65 seats and engagement. The D010 DXF shows only the web section. Quote the three-dimensional blank and boss using STEP. Use the [D054 tool drawing](gauge.svg) and [ground tool STEP](parts/D054_Axle_gauge.step) to register the shafts and foil tips. Quote a single tool for both axles. The aperture centre is measured **3.17 from the untrimmed edge**. Trim only at the fork floor. [Dry fit render](../renders/gauge.png) and [sweep results](../results/gauge.json) show the temporary setup. Order two [two-layer encoder boards](../electronics/encoder/Encoder.kicad_pcb) using their own [CAM files](../exports/cam/encoder/). Do not combine them with the single-sided jobs below.
 

@@ -35,6 +35,15 @@ struct Controller {
     Trip state=IDLE;
     bool brake=false;
     bool brakeOnChange=true;
+    // Dedicated 3.3 V motor rail only. Native comparison uses the same path.
+    // The 2S build always retains MAX_DUTY.
+    float strafeReserve=0;
+    float limit() const {
+        // Reduce lateral headroom as forward or yaw demand increases.
+        const float lateral=clamp((fabsf(float(cmd.y))-fabsf(float(cmd.x))-
+                                   fabsf(float(cmd.yaw)))*.001f,0,1);
+        return MAX_DUTY+clamp(strafeReserve,0,.16f)*lateral;
+    }
     // One outward sweep per deliberate full opening from a held grip at rest.
     bool gripped=false;
     uint8_t sweep=0;
@@ -86,10 +95,11 @@ struct Controller {
         float target[4]; mix(x,cmd.y*.001f,cmd.yaw*.001f,target);
         // Remove stored motion before a sharp vector change or stick release.
         // Test in wheel coordinates to include combined translation and rotation.
+        const float ceiling=limit();
         float previous=0,projection=0;
         for(int i=0;i<4;i++){
             previous+=pwm[i]*pwm[i];
-            projection+=target[i]*MAX_DUTY*pwm[i];
+            projection+=target[i]*ceiling*pwm[i];
         }
         if(brakeOnChange && previous>.048f && projection<.21f*previous){
             brake=true; brakeStart=now; sweep=0;
@@ -100,7 +110,7 @@ struct Controller {
             if(in.ticks[i]!=counts[i] || fabsf(pwm[i])<.36f)lastTick[i]=now;
             if(now-lastTick[i]>300)return stop(STALL);
             counts[i]=in.ticks[i];
-            float v=target[i]*MAX_DUTY;
+            float v=target[i]*ceiling;
             if(v*pwm[i]<0)v=0; // at least one complete cycle coasting during reversal
             pwm[i]+=clamp(v-pwm[i],-.048f,.048f);
         }

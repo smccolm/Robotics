@@ -325,7 +325,7 @@ class Fixture:
         self.final_z = shift[2]
 
 
-def plant(seed, profile="trim", impratio=5, dt=0.001, drag=None):
+def plant(seed, profile="trim", impratio=5, dt=0.001, drag=None, drive=None):
     rng = random.Random(seed)
     g = Grip(rng)
     fixture = Fixture(g, seed, profile, impratio, dt)
@@ -346,6 +346,7 @@ def plant(seed, profile="trim", impratio=5, dt=0.001, drag=None):
         ambient=u(15, 39),
         burst=True,
         fixture=fixture,
+        drive=drive,
     )
     fixture.bind(r)
     return r
@@ -374,8 +375,9 @@ def trial(
     drag=None,
     supply=None,
     pickups=None,
+    drive=None,
 ):
-    r = plant(seed, profile, impratio, dt, drag)
+    r = plant(seed, profile, impratio, dt, drag, drive)
     r.drive_supply = supply
     if pickups is not None:
         r.encoders = pickups
@@ -494,9 +496,9 @@ def report(rows):
     )
 
 
-def release(seed, drag=None, supply=None, wide=False):
+def release(seed, drag=None, supply=None, wide=False, drive=None):
     # Separate positive control. Keep the link and request a deliberate opening.
-    r = plant(seed, "washer", drag=drag)
+    r = plant(seed, "washer", drag=drag, drive=drive)
     r.drive_supply = supply
     r.tool.wide_open = wide
     r.arm()

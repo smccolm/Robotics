@@ -1,0 +1,204 @@
+"""Independent checks of the purchased wheel reconstruction. CAD mm, dynamics SI."""
+
+import math
+import numpy as np
+import cadquery as cq
+
+from design import OUT, MOTOR_X, MOTOR_Y, ROLLERS, WHEEL_RHO, save, table
+import mecanum as g
+import mecanum_cad as cad
+from mechanics import Assembly, oem
+
+
+def estimate():
+    # Plausible densities, not measurements of the actual product.
+    density = {"Wheel pin": 7.85, "Wheel screw": 7.85, "Roller": 1.13, "TT coupling": 1.41}
+    a = Assembly()
+    cad.install(a, 1, 1, "FL")
+    rows = []
+    hub = []
+    origin = np.array([MOTOR_X, MOTOR_Y, 15.15])
+    for name, part, loc, _, _, _ in a.items:
+        item = name.rsplit(" ", 2)[0]
+        p = part.moved(loc)
+        cg = np.array(p.Center().toTuple()) - origin
+        # Volume mm³ and unit-density principal tensor mm^5 to SI.
+        d = density.get(item, 1.13) * 1e-6
+        m = p.Volume() * d
+        I = np.array(cq.Shape.matrixOfInertia(p)) * d * 1e-6
+        rows.append([name, round(p.Volume(), 5), d * 1e6, round(m * 1000, 7), *np.round(cg, 5)])
+        if item == "Roller":
+            principal = np.linalg.eigvalsh(I)
+            roller_mass = m
+        else:
+            hub.append((m, cg * 0.001, I))
+    mass = sum(m for m, _, _ in hub)
+    centre = sum(m * c for m, c, _ in hub) / mass
+    tensor = np.zeros((3, 3))
+    for m, c, I in hub:
+        v = c - centre
+        tensor += I + m * (np.eye(3) * np.dot(v, v) - np.outer(v, v))
+    assert np.max(np.abs(centre[[0, 2]])) < 0.00001
+    assert np.max(abs(tensor - np.diag(np.diag(tensor)))) < 2e-9
+    table(
+        OUT / "wheel-mass.csv",
+        ["component", "mm3", "assumed_g_cc", "grams", "cg_x_mm", "cg_y_mm", "cg_z_mm"],
+        rows,
+    )
+    return dict(
+        hub_kg=mass,
+        cg_outboard_m=centre[1],
+        hub_tensor=np.diag(tensor).tolist(),
+        roller_kg=roller_mass,
+        roller_tensor=principal.tolist(),
+        assembly_g=round((mass + ROLLERS * roller_mass) * 1000, 3),
+    )
+
+
+def mounting():
+    # Import Adafruit's actual solids. Check the two shaft interfaces in the
+    # freely centered state, and again just beyond each predicted contact.
+    p = oem(3777)[1].rotate(cad.O, cad.Y, -90).translate((0, 25.5 - g.FACE, 0))
+    shaft = p.rotate(cad.O, cad.X, 90)
+    a = cad.adapter().val()
+    hub = cad.socket().val().translate((0, 0, MOTOR_Y - g.FACE))
+    measured = []
+    for title, plug, sleeve, limit in [
+        ("double D", shaft, a, g.flat_play()),
+        ("hex", a, hub, g.hex_play()),
+    ]:
+        assert plug.intersect(sleeve).Volume() < 1e-6
+        for s in (-1, 1):
+            for offset in (-0.12, 0.12):
+                angle = math.degrees(limit) + offset
+                common = plug.rotate(cad.O, cad.Z, s * angle).intersect(sleeve).Volume()
+                assert (common > 1e-6) == (offset > 0), (title, angle, common)
+                measured.append([title, round(s * angle, 6), round(common, 8)])
+    table(OUT / "wheel-play.csv", ["interface", "deg", "common_mm3"], measured)
+    # Full revolution radial clearance between the stationary housing and
+    # the adapter, using a bounding cylinder at the motor end.
+    envelope = (
+        cad.tube(4.38, 0, g.SHOULDER).val().rotate(cad.O, cad.X, -90).translate((0, g.FACE, 0))
+    )
+    housing = [oem(3777)[k].rotate(cad.O, cad.Y, -90).translate((0, 25.5, 0)) for k in (0, 5)]
+    return dict(
+        flat_engaged_mm=round(shaft.BoundingBox().zmax, 4),
+        hex_engaged_mm=round(g.LENGTH + g.FACE - (MOTOR_Y - g.LAND), 4),
+        housing_gap_mm=round(min(envelope.distance(h) for h in housing), 5),
+        shaft_half_deg=math.degrees(g.flat_play()),
+        hex_half_deg=math.degrees(g.hex_play()),
+        lash_deg=math.degrees(2 * g.PLAY),
+        rim_motion_mm=2 * g.PLAY * g.R,
+        encoder_pitch_deg=18,
+    )
+
+
+def envelope():
+    # Project the CAD surface onto a plane perpendicular to the shaft. Each
+    # sphere's radial extent is exact. Compare continuously over one sector.
+    theta = np.linspace(-g.ALPHA, g.ALPHA, 1601)
+    profile = np.linspace(-g.HALF, g.HALF, 501)
+    radii = np.array([g.radius(x) for x in profile])
+    geom = {}
+    curves = []
+    for count in [0, 5, 7, 9, 11, 15, 21]:
+        if count == 0:
+            xs = np.linspace(-12.5, 12.5, 7) / math.sqrt(2)
+            points = list(zip(xs, 30 - np.hypot(WHEEL_RHO, xs)))
+        else:
+            points = list(g.nodes(count))
+        # Max projection uses all rollers including neighbours across seams.
+        samples = [
+            (WHEEL_RHO * np.cos(theta + t) + x * np.sin(theta + t) + r)
+            for t in (-2 * g.ALPHA, 0, 2 * g.ALPHA)
+            for x, r in points
+        ]
+        error = (g.R - np.max(samples, axis=0)) * 1000
+        curves.append(error)
+        geom[str(count)] = dict(
+            max_dip_um=round(float(error.max()), 4),
+            rms_um=round(float(np.sqrt(np.mean(error**2))), 4),
+        )
+    t = theta[:, None]
+    k = np.sin(t) / math.sqrt(2)
+    full = WHEEL_RHO * np.cos(t) + k * profile + np.sqrt(1 - k * k) * radii
+    design_error = (g.R - full.max(axis=1)) * 1e3
+    assert np.max(abs(design_error)) < 0.05
+    legacy = np.linspace(-12.5, 12.5, 501)
+    dr = 5.2 - 3.67
+    ar = (12.5**2 + dr**2) / (2 * dr)
+    old = 5.2 - ar + np.sqrt(ar**2 - legacy**2)
+    old_error = (
+        g.R - (WHEEL_RHO * np.cos(t) + k * legacy + np.sqrt(1 - k * k) * old).max(axis=1)
+    ) * 1000
+    table(
+        OUT / "wheel-contact.csv",
+        [
+            "degrees",
+            "F_cad_um",
+            "G_profile_um",
+            "F_7_um",
+            "G_5_um",
+            "G_7_um",
+            "G_9_um",
+            "G_11_um",
+            "G_15_um",
+            "G_21_um",
+        ],
+        np.column_stack([np.degrees(theta), old_error, design_error, *curves]).round(5).tolist(),
+    )
+    return dict(
+        stations=geom,
+        profile_error_um=float(np.max(abs(design_error))),
+        old_profile_error_um=float(np.max(abs(old_error))),
+        tangent_end_mm=g.tangent(g.ALPHA)[0],
+    )
+
+
+def sweep():
+    """Clear a solid rotary envelope against the actual neighbour shapes."""
+    from mechanics import build
+    from design import WHEEL_WIDTH
+
+    parts = [(n, layer, p.moved(loc)) for n, p, loc, _, layer, _ in build().items]
+    boxes = [p.BoundingBox() for _, _, p in parts]
+    results = {}
+    for i, label in enumerate(g.LABELS):
+        cx = MOTOR_X if i < 2 else -MOTOR_X
+        cy = MOTOR_Y if i % 2 == 0 else -MOTOR_Y
+        pad = 0.20  # offset, loaded radius and discretization reserve
+        hh = WHEEL_WIDTH / 2
+        bound = cq.Solid.makeCylinder(g.R + pad, 2 * hh, (cx, cy - hh, 15.15), (0, 1, 0))
+        # Rotation preserves radius and axial extent. One complete check
+        # covers every wheel angle. Nose of adapter checked in mounting().
+        close = []
+        for (name, layer, obj), b in zip(parts, boxes, strict=True):
+            if layer == label:
+                if name.startswith(("TT coupling ", "TT shaft ", "Encoder ")):
+                    continue
+                assert max(b.ymax - cy, cy - b.ymin) <= hh + 0.001, (name, b.ymax, b.ymin)
+                if label == "FL":
+                    outside = obj.cut(bound).Volume()
+                    assert outside < 1e-5, (name, outside)
+                continue
+            dx = max(0, cx - b.xmax, b.xmin - cx)
+            dy = max(0, abs(cy - b.ymax) if b.ymax < cy else b.ymin - cy) - hh
+            dz = max(0, 15.15 - b.zmax, b.zmin - 15.15)
+            if math.hypot(dx, dz) > g.R + pad + 5 or dy > 5:
+                continue
+            gap = bound.distance(obj)
+            close.append((round(gap, 5), name))
+            assert gap > 1e-4 and bound.intersect(obj).Volume() < 1e-6, (name, label, gap)
+        assert close
+        results[label] = dict(nearest=sorted(close)[:4], candidates=len(close))
+    return dict(radius_mm=g.R + pad, width_mm=WHEEL_WIDTH, stations=results)
+
+
+def run():
+    data = dict(mass=estimate(), mount=mounting(), contact=envelope(), sweep=sweep())
+    save("wheel.json", data)
+    print(data, flush=True)
+
+
+if __name__ == "__main__":
+    run()

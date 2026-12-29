@@ -89,6 +89,7 @@ export async function setup() {
   wheels.forEach((w, i) => (pivots[w] = [i < 2 ? 60.4 : -60.4, i % 2 ? -62 : 62, 15.15]));
   const fasteners = [],
     rollers = [],
+    shafts = [],
     pins = [],
     pack = [];
   // Project fine machining marks in part coordinates to avoid UV seams on the STEP tessellation.
@@ -144,7 +145,18 @@ export async function setup() {
         ),
       );
     }
-    const part = mesh(layers[layer], geo.get(offset), mats.get(color));
+    let finishMaterial = mats.get(color);
+    if (wheels.includes(layer)) {
+      const isRoller = name.startsWith('Roller ');
+      const molded = /^(Hub |Rim |Inboard web |Outboard web |Wheel boss )/.test(name);
+      if (isRoller || molded) {
+        const kind = isRoller ? 'roller' : 'mold';
+        if (!mats.has(kind))
+          mats.set(kind, finish(material(isRoller ? 0x242427 : 0x1c1b20, 0.04, isRoller ? 0.59 : 0.24), false));
+        finishMaterial = mats.get(kind);
+      }
+    }
+    const part = mesh(layers[layer], geo.get(offset), finishMaterial);
     part.position.fromArray(pos).sub(pivot);
     part.rotation.set(...rot.map((t) => t * rad), 'ZYX');
     if (name.startsWith('M3x8') && !macro.children.length) {
@@ -155,14 +167,16 @@ export async function setup() {
     if (layer === 'fasteners') fasteners.push([part, pos[2]]);
     if (layer === 'latch') pins.push([part, pos]);
     if (/^(Pack |Sled|Foam|End cushion)/.test(name)) pack.push([part, pos[1]]);
+    if (wheels.includes(layer) && /^(TT shaft |Encoder \d|TT coupling )/.test(name)) {
+      shafts.push({ part, side: wheels.indexOf(layer), initial: part.quaternion.clone(),
+        coupling: name.startsWith('TT coupling') });
+    }
     if (name.startsWith('Roller ')) {
       const side = wheels.indexOf(layer),
         i = Number(name.split(' ')[2]) - 1;
-      const axis = vec(
-        -[1, -1, -1, 1][side] * Math.cos((i * Math.PI * 2) / 9),
-        1,
-        [1, -1, -1, 1][side] * Math.sin((i * Math.PI * 2) / 9),
-      ).normalize();
+      // Match the signed joint axis in MuJoCo, including the diagonal pair.
+      const angle = (i * Math.PI * 2) / 9;
+      const axis = vec(Math.cos(angle), [-1, 1, 1, -1][side], -Math.sin(angle)).normalize();
       rollers.push({ part, side, i, axis, initial: part.quaternion.clone() });
     }
   }
@@ -447,7 +461,7 @@ export async function setup() {
     document.querySelector('#label').textContent = 'V2   /   0' + (Object.keys(looks).indexOf(mode) + 1);
     document.querySelector('#hint').hidden = mode === 'camera';
   }
-  const titles = { gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
+  const titles = { interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
   for (const btn of document.querySelectorAll('[data-shot]')) {
     btn.onclick = () => {
       const key = btn.dataset.shot;
@@ -457,8 +471,8 @@ export async function setup() {
       image.alt = titles[key] + ' CAD render';
       document.querySelector('#full').href = image.src;
       document.querySelector('#name').textContent = titles[key];
-      document.querySelector('#label').textContent = 'V2   /   F';
-      document.querySelector('#description').textContent = key === 'gauge' ? 'Gauge against both shafts · Remove before fitting rotors' : key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Harness removed · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
+      document.querySelector('#label').textContent = 'V2   /   G';
+      document.querySelector('#description').textContent = key === 'interface' ? '60 mm wheel · Adapter withdrawn 36 mm · Internal dimensions inferred' : key === 'gauge' ? 'Gauge against both shafts · Remove before fitting rotors' : key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Harness removed · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
     };
   }
   function choose(btn) {
@@ -469,7 +483,7 @@ export async function setup() {
   for (const btn of document.querySelectorAll('[data-view]')) btn.onclick = () => choose(btn);
   new ResizeObserver(home).observe(canvas);
   choose(document.querySelector('[data-view]'));
-  const q = new T.Quaternion();
+  const q = new T.Quaternion(), yAxis = vec(0, 1, 0);
   function draw() {
     requestAnimationFrame(draw);
     if (mode === 'photo' || !sample || !canvas.clientWidth || document.hidden) return;
@@ -534,6 +548,13 @@ export async function setup() {
     wheels.forEach((w, i) => {
       layers[w].rotation.y = s.hubs[i];
       layers[w].position.y = pivots[w][1] + spread * (i % 2 ? -47 : 47);
+    });
+    shafts.forEach(({ part, initial, side, coupling }) => {
+      const angle = (s.shafts?.[side] ?? s.hubs[side]) - s.hubs[side];
+      // The solver has one relative joint. Display both serial fits in
+      // proportion to their nominal angular travel for the adapter only.
+      const ratio = coupling ? 3.066928 / (3.066928 + 0.880433) : 1;
+      part.quaternion.copy(q.setFromAxisAngle(yAxis, ratio * angle)).multiply(initial);
     });
     rollers.forEach(({ part, axis, initial, side, i }) =>
       part.quaternion.copy(q.setFromAxisAngle(axis, s.rollers[side][i])).multiply(initial),

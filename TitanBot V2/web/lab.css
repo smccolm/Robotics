@@ -167,6 +167,7 @@ article,
   overflow: hidden;
 }
 #studio {
+  container-type: inline-size;
   background: radial-gradient(ellipse at 51% 48%, #354959, #1b2936 53%, #111a24 88%);
 }
 #scene {
@@ -602,5 +603,6 @@ article .row a {
 #counter small {color:#a8bcc5}
 #shots {max-width:calc(100% - 24px);overflow-x:auto}
 #shots button {flex-shrink:0}
-@media(max-width:1370px) { #studio:has(#photographs:not([hidden])) .legend span {display:none} }
-@media(max-width:1120px) { #studio:has(#photographs:not([hidden])) .legend {display:none} }
+@container (max-width: 1140px) { #studio:has(#photographs:not([hidden])) .legend span {display:none} }
+@container (max-width: 925px) { #studio:has(#photographs:not([hidden])) .legend h2 {font-size:21px} }
+@container (max-width: 815px) { #studio:has(#photographs:not([hidden])) .legend {display:none} }

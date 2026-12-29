@@ -162,15 +162,15 @@ def channels(d, m):
     ]
 
 
-def mission():
+def mission(start=START, stream=STREAM, prefix="pickup", drives=None, prepare=draw):
     from regulated import holdout
     from acm_fit import run
 
-    data = draw(STREAM)
+    data = prepare(stream)
     for beam, case in [("broad", "bright"), ("narrow", "narrow_bright")]:
-        stem = "pickup-" + beam
+        stem = prefix + "-" + beam
         sensors = channels(data, measure(data, FINAL, case))
-        holdout("wide", optical=(stem, START, sensors))
+        holdout("wide", optical=(stem, start, sensors), drives=drives)
         run(stem, stem + "-acm")
 
 
@@ -181,7 +181,7 @@ def bases(stem):
     return rows
 
 
-def study():
+def study(first_seed=START, optical_stream=STREAM, prefix="pickup", prepare=draw):
     candidates = [ORIGINAL, RESISTOR, FINAL]
     for pull in (15000, 18000, 20000, 22000, 24000, 27000, 33000, 47000):
         for w in (1.15, 1.5, 1.8):
@@ -210,17 +210,17 @@ def study():
         pairs,
     )
     # A third, independent population, with both full motion replays.
-    d = draw(STREAM)
-    first, second = [bases("pickup-" + name + "-acm") for name in ("broad", "narrow")]
+    d = prepare(optical_stream)
+    first, second = [bases(f"{prefix}-" + name + "-acm") for name in ("broad", "narrow")]
     assert (
         [int(r["seed"]) for r in first]
         == [int(r["seed"]) for r in second]
-        == list(range(START, START + N))
+        == list(range(first_seed, first_seed + N))
     )
     prior = np.array([int(a["passed"]) and int(b["passed"]) for a, b in zip(first, second)], bool)
     rows = []
     results = {}
-    chart = [[START + i, int(p)] for i, p in enumerate(prior)]
+    chart = [[first_seed + i, int(p)] for i, p in enumerate(prior)]
     joint = prior.copy()
     failures = [
         set(a["failed_gates"].split() + b["failed_gates"].split()) for a, b in zip(first, second)
@@ -241,7 +241,7 @@ def study():
         for i in range(N):
             rows.append(
                 [
-                    START + i,
+                    first_seed + i,
                     code,
                     int(prior[i]),
                     int(m["ok"][i]),
@@ -262,10 +262,10 @@ def study():
     assert all(not failures[i] if passed else bool(failures[i]) for i, passed in enumerate(joint))
     gaps = measure(d, FINAL, "bright")["gaps"]
     table(
-        OUT / "pickup-gaps.csv",
+        OUT / f"{prefix}-gaps.csv",
         ["seed", "channel", "floor_mm", "side_mm", "boss_mm"],
         [
-            [START + i, j + 1, *[round(float(matrix[i, j]), 6) for matrix in gaps.values()]]
+            [first_seed + i, j + 1, *[round(float(matrix[i, j]), 6) for matrix in gaps.values()]]
             for i in range(N)
             for j in range(4)
         ],
@@ -278,8 +278,8 @@ def study():
             )
             for name, matrix in gaps.items()
         },
-        start=START,
-        stream=STREAM,
+        start=first_seed,
+        stream=optical_stream,
         n=N,
         pre=int(prior.sum()),
         passed=k,
@@ -291,7 +291,7 @@ def study():
         matched=[r for r in pairs if r[1] in ["E", "pull_only", "F"]],
     )
     table(
-        OUT / "pickup-screen.csv",
+        OUT / f"{prefix}-screen.csv",
         [
             "seed",
             "case",
@@ -306,7 +306,7 @@ def study():
         rows,
     )
     table(
-        OUT / "pickup-joint.csv",
+        OUT / f"{prefix}-joint.csv",
         [
             "seed",
             "both_missions_and_cooling",
@@ -318,7 +318,7 @@ def study():
         ],
         [[*row, " ".join(sorted(why))] for row, why in zip(chart, failures)],
     )
-    save("pickup.json", report)
+    save(f"{prefix}.json", report)
     print({k: v for k, v in report.items() if k not in ("charts", "cases")})
     return report
 

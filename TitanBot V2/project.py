@@ -48,6 +48,7 @@ def prepare():
     call(PY, "pcb.py")
     call(PY, "permit.py")
     call(PY, "encoder_board.py")
+    call(PY, "wheel_study.py")
     call(PY, "optical_study.py")
     call(PY, "mechanics.py", "--step")
     call(PY, "service.py")
@@ -108,6 +109,7 @@ def render():
         "cooling",
         "encoder",
         "gauge",
+        "interface",
     )
 
 
@@ -176,6 +178,8 @@ def verify():
     if (EXPORT / "encoder.dat").exists():
         call(PY, "optical_study.py", "--read")
     call(PY, "pickup.py")
+    call(PY, "wheel_trials.py")
+    call(PY, "fork_fit.py")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -255,6 +259,7 @@ def pack():
                 "README.md",
                 "units.csv",
                 "axle-template.csv",
+                "fork-template.csv",
             ):
                 continue
             items.append(p)
@@ -293,6 +298,17 @@ def pack():
             "exports/cam/encoder/Encoder.drl",
             "results/encoder.json",
             "results/encoder-light.csv",
+            "results/sorted.json",
+            "results/sorted-joint.csv",
+            "results/fork-selection.csv",
+            "bench/fork-template.csv",
+            "results/drive.json",
+            "results/drive-joint.csv",
+            "results/wheel.json",
+            "results/wheel-paired.csv",
+            "results/traction.json",
+            "renders/interface.png",
+            "fabrication/wheel.md",
             "results/pickup.json",
             "results/pickup-broad.csv",
             "results/pickup-narrow.csv",
@@ -332,7 +348,7 @@ def pack():
             "src/main.cpp",
             "web/lab.js",
         ]:
-            assert BASE.name + "/" + n in z.namelist()
+            assert BASE.name + "/" + n in z.namelist(), n
     print(archive, len(items), "files", archive.stat().st_size, "bytes")
 
 
@@ -388,6 +404,8 @@ def main():
         call(PY, "regulated.py")
         call(PY, "regulated.py", "--axle")
         call(PY, "pickup.py", "--mission")
+        call(PY, "wheel_trials.py", "--compare", "--mission")
+        call(PY, "fork_fit.py", "--mission")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

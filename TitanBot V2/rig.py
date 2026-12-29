@@ -2,6 +2,7 @@
 
 import math
 import random
+import wheel_drive
 import sys
 from xml.etree import ElementTree as ET
 
@@ -12,7 +13,7 @@ from optics import Encoder, limits
 from control import TRIPS, Controller
 from airflow import point, RATED
 
-from design import MASS, PWM, ROOT, ROLLERS, WHEEL_RHO, ROLLER_HALF, MOTOR_Y
+from design import MASS, PWM, ROOT, ROLLERS, WHEEL_RHO, MOTOR_Y
 
 sys.path.insert(0, str(ROOT.parent / "Simulation"))
 import dynamics as base
@@ -21,7 +22,7 @@ NORMAL_FLOW = point()["delivered"]
 RESTRICTED_FLOW = point(free=0.12)["delivered"]
 
 
-def model(mass, mu, fixture=None):
+def model(mass, mu, fixture=None, drive=None):
     root = ET.fromstring(base.build_xml())
     for i in range(len(base.BLOCKS)):
         root.find(f".//geom[@name='block{i}']").set("group", "1")
@@ -31,6 +32,10 @@ def model(mass, mu, fixture=None):
         hub = chassis.find(f'body[@name="{wn}"]')
         x, y, z = map(float, hub.get("pos").split())
         hub.set("pos", base.vec(x, math.copysign(MOTOR_Y * 0.001, y), z))
+        if drive is not None:
+            mass -= wheel_drive.configure(hub, wi, drive)
+            continue
+        # Frozen F contact centres for reproducing the archived studies.
         for i, roller in enumerate(hub.findall("body")):
             if i >= ROLLERS:
                 hub.remove(roller)
@@ -42,12 +47,13 @@ def model(mass, mu, fixture=None):
             )
             roller.set("euler", base.vec(0, a, 0))
             for geom, coord in zip(
-                roller.findall("geom"), np.linspace(-ROLLER_HALF, ROLLER_HALF, len(base.STATIONS))
+                roller.findall("geom"), np.linspace(-12.5, 12.5, len(base.STATIONS))
             ):
                 v = coord * 0.001 / math.sqrt(2)
                 geom.set("pos", base.vec(v, v * base.HAND[wi], 0))
                 geom.set("size", base.vec(0.03 - math.hypot(WHEEL_RHO * 0.001, v)))
-    mass -= 4 * (0.028 + ROLLERS * 0.0016)
+    if drive is None:
+        mass -= 4 * (0.028 + ROLLERS * 0.0016)
     chassis.find("inertial").attrib.update(
         mass=str(mass),
         pos=".007 0 .028",
@@ -117,12 +123,14 @@ class Rig:
         burst=False,
         coast=False,
         fixture=None,
+        drive=wheel_drive.Drive(),
     ):
         self.ctrl = Controller(coast)
         self.tool = None
         self.drive_supply = None  # Optional external VM study, independent of the pack monitor.
         self.rng = random.Random(seed)
-        self.m = model(mass, mu, fixture)
+        self.drive = drive
+        self.m = model(mass, mu, fixture, drive)
         self.dt = self.m.opt.timestep
         self.substeps = round(0.010 / self.dt)
         assert abs(self.substeps * self.dt - 0.010) < 1e-10
@@ -130,7 +138,25 @@ class Rig:
         self.j = np.array([self.m.joint(n).id for n in base.WHEELS])
         self.q = self.m.jnt_qposadr[self.j]
         self.v = self.m.jnt_dofadr[self.j]
-        self.roll = self.q[:, None] + np.arange(1, ROLLERS + 1)
+        self.roll = np.array(
+            [
+                [self.m.jnt_qposadr[self.m.joint(f"{n}_{j}").id] for j in range(ROLLERS)]
+                for n in base.WHEELS
+            ]
+        )
+        self.play_indices = (
+            []
+            if drive is None
+            else [
+                (
+                    i,
+                    self.m.jnt_qposadr[self.m.joint(n + "_lash").id],
+                    self.m.jnt_dofadr[self.m.joint(n + "_lash").id],
+                )
+                for i, n in enumerate(base.WHEELS)
+                if drive.wheels[i].free
+            ]
+        )
         self.now = 0
         self.soc = soc
         self.wire = wire
@@ -234,6 +260,8 @@ class Rig:
                     c.send(self.now, 2, self.axes)
         if self.now % 60 == 0:
             self.range = self.sonar()
+        if self.drive is not None:
+            c.strafe(self.drive.reserve if getattr(self.drive_supply, "installed", False) else 0.0)
         self.out = c.tick(
             self.now,
             self.volts,
@@ -297,6 +325,9 @@ class Rig:
             if self.jammed:
                 self.d.qvel[self.v] = 0
                 self.d.qpos[self.q] = 0
+                for _, q, v in self.play_indices:
+                    self.d.qpos[q] = 0
+                    self.d.qvel[v] = 0
             for i, ch in enumerate(self.encoders):
                 ch.advance(float(self.d.qpos[self.q[i]]), self.encoder_mask & (1 << i))
             if not self.collision:
@@ -308,12 +339,17 @@ class Rig:
         return (*self.d.qpos[:2], math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)))
 
     def state(self):
+        lash = np.zeros(4)
+        for i, q, _ in self.play_indices:
+            lash[i] = self.d.qpos[q]
         return dict(
             t=self.now / 1000,
             stray_uA=self.stray_uA,
             pose=self.d.qpos[:7].tolist(),
             xyh=self.pose(),
-            hubs=self.d.qpos[self.q].tolist(),
+            hubs=(self.d.qpos[self.q] + lash).tolist(),
+            shafts=self.d.qpos[self.q].tolist(),
+            play_deg=np.degrees(lash).tolist(),
             rollers=self.d.qpos[self.roll].tolist(),
             rpm=(self.d.qvel[self.v] * 30 / np.pi).tolist(),
             out=self.out,
@@ -343,6 +379,7 @@ def course(seed=0, initial=False, verbose=False, burst=False, coast=False):
     rng = random.Random(seed)
     r = Rig(
         seed,
+        drive=None,
         mass=rng.uniform(1.45, 1.95),
         mu=rng.uniform(0.62, 0.98),
         soc=rng.uniform(0.36, 1),

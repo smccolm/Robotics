@@ -58,6 +58,7 @@ class Supply:
 
     def __init__(self, seed, mode):
         u = random.Random(430000 + seed).uniform
+        self.installed = mode == "installed"
         self.brake_r = 0.60 if mode in ("hot", "installed") else 0.36
         self.setpoint = u(3.168, 3.432) if mode in ("low", "hot", "installed") else u(4.80, 5.20)
         self.limit = 2.5 if mode in ("low", "hot", "installed") else 5.0
@@ -102,14 +103,17 @@ class Supply:
 def compare(args):
     mode, (seed, fit, choice, torque, shim, axial), *extra = args
     pickups = extra[0] if extra else None
+    drive = extra[1] if len(extra) > 1 else None
     if choice is None:
         return [seed, mode, *[""] * 10, "insert"]
     t = tuple(a * 0.001 for a in torque)
     supply_mode = "installed" if mode == "wide" else mode
     source = Supply(seed, supply_mode)
-    m = trial(seed, fit=fit, profile="washer", drag=t, supply=source, pickups=pickups)
+    m = trial(seed, fit=fit, profile="washer", drag=t, supply=source, pickups=pickups, drive=drive)
     # Identical stationary opening control. No motor command, fresh initial conditions.
-    opened = release(seed, drag=t, supply=Supply(seed, supply_mode), wide=mode == "wide")[-1]
+    opened = release(
+        seed, drag=t, supply=Supply(seed, supply_mode), wide=mode == "wide", drive=drive
+    )[-1]
     status = [] if m[-1] == "ok" else m[-1].split(",")
     if not opened:
         status.append("release")
@@ -144,7 +148,7 @@ HEAD = [
 ]
 
 
-def holdout(mode="low", axle=False, optical=None):
+def holdout(mode="low", axle=False, optical=None, drives=None):
     # Lock the 3.3 V candidate and both fitting policies before new specimens.
     key = "motor-hot" if mode == "hot" else "motor-holdout"
     n, start = 320, 93000
@@ -161,7 +165,10 @@ def holdout(mode="low", axle=False, optical=None):
         assert len(channels) == n
     todo = specimens(n, start)
     with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
-        args = ((mode, case, channels[i] if optical else None) for i, case in enumerate(todo))
+        args = (
+            (mode, case, channels[i] if optical else None, drives[i] if drives else None)
+            for i, case in enumerate(todo)
+        )
         rows = list(pool.map(compare, args, chunksize=2))
     expanded = []
     for r, unit in zip(rows, todo, strict=True):

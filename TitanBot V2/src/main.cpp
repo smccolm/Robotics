@@ -92,6 +92,9 @@ void apply(){
 }
 bool ready=false;
 void setup(){
+#ifdef EXTERNAL_MOTOR_3V3
+    ctl.strafeReserve=.16f; // Dedicated 3.3 V motor supply only
+#endif
     pinMode(PIN_ENABLE,OUTPUT);digitalWrite(PIN_ENABLE,LOW);
     pinMode(PIN_SERVO_OE,OUTPUT);digitalWrite(PIN_SERVO_OE,HIGH);
     Serial.setTxBufferSize(1024);

@@ -4,6 +4,7 @@ import hashlib
 import os
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 from ctypes import CDLL, POINTER, c_char_p, c_float, c_int, c_uint32, c_void_p
 from pathlib import Path
 
@@ -20,6 +21,20 @@ def compile_lib():
     if DLL.is_file():
         return
     DLL.parent.mkdir(exist_ok=True)
+    # A spawned process may import control on a clean checkout concurrently
+    # with its siblings. Build privately and publish a complete binary.
+    with TemporaryDirectory(dir=DLL.parent) as staging:
+        binary = Path(staging) / DLL.name
+        _build(binary)
+        try:
+            binary.replace(DLL)
+        except PermissionError:
+            # Another Windows worker already loaded this same source revision.
+            if not DLL.is_file():
+                raise
+
+
+def _build(binary):
     if os.name == "nt":
         vs = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
         base = subprocess.check_output(
@@ -39,10 +54,10 @@ def compile_lib():
         if not setup.is_file():
             raise RuntimeError("Install Visual Studio C++ build tools")
         subprocess.run(
-            f'call "{setup}" >nul && cl /nologo /std:c++17 /LD /O2 /EHsc ../native.cpp /Fe:{DLL.name}',
+            f'call "{setup}" >nul && cl /nologo /std:c++17 /LD /O2 /EHsc ../../native.cpp /Fe:{binary.name}',
             shell=True,
             check=True,
-            cwd=DLL.parent,
+            cwd=binary.parent,
         )
     else:
         subprocess.run(
@@ -54,7 +69,7 @@ def compile_lib():
                 "-fPIC",
                 "native.cpp",
                 "-o",
-                DLL,
+                binary,
             ],
             cwd=ROOT,
             check=True,
@@ -65,6 +80,7 @@ def load():
     compile_lib()
     api = CDLL(str(DLL))
     for fn, result, params in [
+        ("fitted_strafe", None, [c_void_p, c_float]),
         ("coast_comparison", None, [c_void_p]),
         ("jaw_width", c_int, [c_void_p, c_int]),
         ("braking", c_int, [c_void_p]),
@@ -107,6 +123,9 @@ class Controller:
     @property
     def brake(self):
         return bool(API.braking(self.obj))
+
+    def strafe(self, reserve):
+        API.fitted_strafe(self.obj, reserve)
 
     def jaw_width(self, wide=False):
         return API.jaw_width(self.obj, int(wide))

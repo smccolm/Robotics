@@ -1,0 +1,153 @@
+{
+  "mass": {
+    "hub_kg": 0.031754844277365746,
+    "cg_outboard_m": -0.0005246837056303444,
+    "hub_tensor": [
+      8.19580758134302e-06,
+      1.0817147392642352e-05,
+      8.195561981638768e-06
+    ],
+    "roller_kg": 0.0020237983246653274,
+    "roller_tensor": [
+      2.3937694078007646e-08,
+      1.1572761831448711e-07,
+      1.1572761833234388e-07
+    ],
+    "assembly_g": 49.969
+  },
+  "mount": {
+    "flat_engaged_mm": 7.75,
+    "hex_engaged_mm": 12.13,
+    "housing_gap_mm": 1.25,
+    "shaft_half_deg": 0.8804328313768794,
+    "hex_half_deg": 3.0669281022211696,
+    "lash_deg": 7.894721867196099,
+    "rim_motion_mm": 4.133666703352993,
+    "encoder_pitch_deg": 18
+  },
+  "contact": {
+    "stations": {
+      "0": {
+        "max_dip_um": 43.3172,
+        "rms_um": 18.3148
+      },
+      "5": {
+        "max_dip_um": 97.7522,
+        "rms_um": 43.1962
+      },
+      "7": {
+        "max_dip_um": 43.7621,
+        "rms_um": 19.1768
+      },
+      "9": {
+        "max_dip_um": 24.6192,
+        "rms_um": 10.7827
+      },
+      "11": {
+        "max_dip_um": 15.7163,
+        "rms_um": 6.8998
+      },
+      "15": {
+        "max_dip_um": 8.107,
+        "rms_um": 3.5197
+      },
+      "21": {
+        "max_dip_um": 3.9715,
+        "rms_um": 1.7251
+      }
+    },
+    "profile_error_um": 0.007040916401024333,
+    "old_profile_error_um": 111.50758867200494,
+    "tangent_end_mm": 13.638015235271517
+  },
+  "sweep": {
+    "radius_mm": 30.2,
+    "width_mm": 30.62,
+    "stations": {
+      "FL": {
+        "nearest": [
+          [
+            3.19,
+            "TT tie 7"
+          ],
+          [
+            3.69,
+            "Bridge 1"
+          ],
+          [
+            3.69,
+            "Keel 1"
+          ],
+          [
+            3.94,
+            "M3x8 43"
+          ]
+        ],
+        "candidates": 10
+      },
+      "FR": {
+        "nearest": [
+          [
+            3.19,
+            "TT tie 5"
+          ],
+          [
+            3.69,
+            "Bridge 1"
+          ],
+          [
+            3.69,
+            "Keel 1"
+          ],
+          [
+            3.94,
+            "M3x8 35"
+          ]
+        ],
+        "candidates": 10
+      },
+      "RL": {
+        "nearest": [
+          [
+            3.19,
+            "TT tie 3"
+          ],
+          [
+            3.69,
+            "Bridge 1"
+          ],
+          [
+            3.69,
+            "Keel 1"
+          ],
+          [
+            3.94,
+            "M3x8 27"
+          ]
+        ],
+        "candidates": 10
+      },
+      "RR": {
+        "nearest": [
+          [
+            3.19,
+            "TT tie 1"
+          ],
+          [
+            3.69,
+            "Bridge 1"
+          ],
+          [
+            3.69,
+            "Keel 1"
+          ],
+          [
+            3.94,
+            "M3x8 19"
+          ]
+        ],
+        "candidates": 10
+      }
+    }
+  }
+}

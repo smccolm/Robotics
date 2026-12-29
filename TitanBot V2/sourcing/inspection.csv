@@ -1,7 +1,11 @@
 id,part,critical measurement,reference,method,observed,lot,evidence,disposition
 B01,3777,shaft across flats and extension,3.70 and 9 mm nominal,micrometer + depth gauge,,,,OPEN
 B02-B03,FIT0765/FIT0766,loaded OD width and hub runout,60 x 30.62 mm nominal,fixture under load,,,,OPEN
+B01-B03,3777 + FIT0765/FIT0766,double D and hex fit,3.70 shaft + 3.76 socket and 6.71 key + 6.90 socket assumed mm,blade micrometer + plug gauges on each pair,,,,OPEN
+B01-B03,installed adapter,reversal lost motion and retention after cycling,7.895 deg modeled reversal and unknown axial force,angle fixture with axial pull gauge before and after duty test,,,,OPEN
+B02-B03,FIT0765/FIT0766,mass and orientation,49.969 g modeled with adapter and X pattern,scale + mark L/R and check powered direction on blocks,,,,OPEN
 D010,encoder,radial shutter path,20 edges per turn,slow rotation at minimum and maximum runout,,,,OPEN
+B04,ITR9608-F,slot depth before solder,nominal 4.80 mm select 4 of 5,use calibrated optical comparator and bench/fork-template.csv,,,,OPEN
 B04,ITR9608-F,optical centre and clearance,native beam R8.35 and floor gap 0.70 nominal,oscilloscope and slot gauge,,,,OPEN
 B05,1143,spline teeth and tap,STEP nominal spline and unspecified thread,optical comparator and thread gauge,,,,OPEN
 B54-B55,retainers,depth and head clearance,M2 x 0.4 candidate only,depth and plug gauges,,,,OPEN

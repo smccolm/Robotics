@@ -21,7 +21,7 @@ MOTOR_Y = 62
 ROLLERS = 9
 WHEEL_WIDTH = 30.62
 WHEEL_RHO = 24.8
-ROLLER_HALF = 12.5
+ROLLER_HALF = 13.9
 # Through mounting at both ends of the padded motor saddles.
 CLAMPS = [(a * x, b * y) for a in (-1, 1) for b in (-1, 1) for x in (73, 96) for y in (11, 40)]
 # x, y of M3 accessory screws into tapped bosses.

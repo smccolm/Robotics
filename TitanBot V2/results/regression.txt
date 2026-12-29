@@ -65,8 +65,16 @@ test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_wa
 test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
 test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
+test_adapter_first_contact (test_lab.WheelTests.test_adapter_first_contact) ... ok
+test_depth_selected_population (test_lab.WheelTests.test_depth_selected_population) ... ok
+test_drive_population (test_lab.WheelTests.test_drive_population) ... ok
+test_envelope_and_inertia (test_lab.WheelTests.test_envelope_and_inertia) ... ok
+test_fork_selection_before_assembly (test_lab.WheelTests.test_fork_selection_before_assembly) ... ok
+test_lateral_cap (test_lab.WheelTests.test_lateral_cap) ... ok
+test_rotary_sweep (test_lab.WheelTests.test_rotary_sweep) ... ok
+test_wrong_handed_rollers (test_lab.WheelTests.test_wrong_handed_rollers) ... ok
 
 ----------------------------------------------------------------------
-Ran 67 tests in 33.550s
+Ran 75 tests in 40.906s
 
 OK

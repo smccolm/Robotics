@@ -79,10 +79,12 @@ def mat(color, metall=0.0, rough=0.46, grain=""):
             "floor": 3,
             "polymer": 50,
             "anodized": 80,
+            "mould": 150,
+            "silicone": 105,
         }.get(grain, 38)
         noise.inputs["Detail"].default_value = 2.4
         bump = nt.nodes.new("ShaderNodeBump")
-        bump.inputs["Strength"].default_value = 0.32
+        bump.inputs["Strength"].default_value = {"mould": 0.045, "silicone": 0.16}.get(grain, 0.32)
         bump.inputs["Distance"].default_value = 0.006 if grain in ("polymer", "floor") else 0.0027
         nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
         nt.links.new(bump.outputs["Normal"], p.inputs["Normal"])
@@ -147,9 +149,13 @@ def surface(name, color):
     if name.startswith("Encoder bypass"):
         return mat("#c07a32", 0, 0.28, "epoxy")
     if name.startswith("Spider"):
-        return mat("#b4b6b5", 0.46, 0.32, "polymer")
-    if name.startswith("Hub "):
-        return mat("#28292a", 0.15, 0.39, "polymer")
+        return mat("#d0d1ce", 0.45, 0.28, "mould")
+    if name.startswith(("Hub ", "Rim ", "Outboard web ", "Inboard web ", "Wheel boss ")):
+        return mat("#1c1b20", 0.035, 0.23, "mould")
+    if name.startswith("Roller "):
+        return mat("#242427", 0.01, 0.52, "silicone")
+    if name.startswith("Wheel screw "):
+        return mat("#38373a", 0.72, 0.30, "metal")
     return {
         "#17603b": mat("#0e542d", 0.16, 0.27, "epoxy"),
         "#bdac8e": mat("#b6a082", 0.02, 0.43, "polymer"),
@@ -176,6 +182,7 @@ parts = json.loads(binary[4 : 4 + n])
 cache = {}
 axle_objects = set()
 dry_motors = set()
+wheel_parts = {}
 for row in parts:
     name = row["name"]
     pos = row["pos"]
@@ -199,6 +206,8 @@ for row in parts:
     if pos[0] > 0 and name.startswith(("Encoder 100R ", "Encoder 20k ")) and "lead" not in name:
         continue
     obj = setup(name, cache[offset], surface(name, row["color"]), pos, row["rot"], omit)
+    if row["layer"] in ("FL", "FR") and not name.startswith(("TT shaft", "Encoder ")):
+        wheel_parts[obj] = row["layer"]
     if pos[0] > 0 and name.startswith(
         ("Encoder", "M2x8", "Fork ", "Optical fork", "Aperture foil", "Foil bond")
     ):
@@ -581,6 +590,7 @@ def softbox(pos, target, width, height, power, color):
     scene.collection.objects.link(o)
     o.location = mm(pos)
     point(o, target)
+    return o
 
 
 softbox((120, -330, 440), (35, 0, 0), 520, 240, 34500, (1, 0.91, 0.82))
@@ -599,6 +609,7 @@ shots = {
     "drive": ((156, -296, 100), (61, -55, 19), 91),
     "encoder": ((138, -57, 53), (50.5, 0, 17.8), 56),
     "gauge": ((85, -3, 128), (55.5, 0, 19), 85),
+    "interface": ((124, -321, 141), (0, 0, 12), 78),
 }
 axle_light = False
 for key, (position, target, lens) in shots.items():
@@ -611,7 +622,7 @@ for key, (position, target, lens) in shots.items():
             obj.hide_render = key == "power"
     if key in ("encoder", "gauge"):
         if not axle_light:
-            softbox((145, -15, 45), (50, 0, 16), 55, 82, 850, (0.85, 0.94, 1))
+            axle_box = softbox((145, -15, 45), (50, 0, 16), 55, 82, 850, (0.85, 0.94, 1))
             axle_light = True
         for obj in scene.objects:
             if obj.type in ("MESH", "FONT", "CURVE"):
@@ -632,6 +643,21 @@ for key, (position, target, lens) in shots.items():
         mesh.update()
         setup("Gauge", mesh, mat("#bcc3c7", 0.85, 0.32, "metal"), (0, 0, 0))
         label("D054", (56.60, 0, 19.654), 1.08, mat("#40444a", 0.68, 0.39), (0, 0, 90))
+    if key == "interface":
+        if axle_light:
+            axle_box.hide_render = True
+        softbox((-42, -197, 46), (-36, 0, 15), 95, 52, 4700, (0.9, 0.94, 1))
+        # Outboard FR and inboard FL. The disengaged keyed adapter is shown
+        # on the shaft centreline, 36 mm back from the seated position.
+        for obj in scene.objects:
+            if obj.type in ("MESH", "FONT", "CURVE"):
+                obj.hide_render = obj not in wheel_parts and abs(obj.location.z + 19.85 * S) > 0.001
+        for obj, station in wheel_parts.items():
+            front = station == "FR"
+            delta = 36 if front else -36
+            obj.location += mm((delta - 60.4, 62 if front else -62, 0))
+            if obj.name.startswith("TT coupling") and not front:
+                obj.location += mm((0, -36, 0))
     scene.camera.location = mm(position)
     cam.lens = lens
     point(scene.camera, target)

@@ -78,6 +78,10 @@ Hub RL,1
 Hub RR,1
 INA226,1
 Impeller,40
+Inboard web FL,1
+Inboard web FR,1
+Inboard web RL,1
+Inboard web RR,1
 Jaw grip left,1
 Jaw grip right,1
 Keel,1
@@ -111,6 +115,10 @@ MG90D shell,3
 MG90D spline,3
 MPU6500,1
 Optical fork,4
+Outboard web FL,1
+Outboard web FR,1
+Outboard web RL,1
+Outboard web RR,1
 Outlet loft,1
 PCA IC,1
 PCA contacts,1
@@ -153,6 +161,10 @@ R2851 winding,2
 RF nut,1
 RF washer,1
 Retaining clip,2
+Rim FL,1
+Rim FR,1
+Rim RL,1
+Rim RR,1
 Roller FL,9
 Roller FR,9
 Roller RL,9
@@ -173,7 +185,10 @@ Spider RR,1
 Support shoe left,1
 Support shoe right,1
 TMP102,1
-TT coupling,4
+TT coupling FL,1
+TT coupling FR,1
+TT coupling RL,1
+TT coupling RR,1
 TT end cap,4
 TT housing,4
 TT motor can,4
@@ -185,3 +200,15 @@ Tool column,4
 UFL mast,1
 USB,2
 WROOM shield,1
+Wheel boss FL,5
+Wheel boss FR,5
+Wheel boss RL,5
+Wheel boss RR,5
+Wheel pin FL,9
+Wheel pin FR,9
+Wheel pin RL,9
+Wheel pin RR,9
+Wheel screw FL,5
+Wheel screw FR,5
+Wheel screw RL,5
+Wheel screw RR,5

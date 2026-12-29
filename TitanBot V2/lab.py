@@ -11,6 +11,7 @@ import webbrowser
 from aiohttp import web
 
 from design import OUT, ROOT
+from wheel_drive import Drive
 from rig import Rig, base
 from regulated import Supply
 from grasp import plant, command as payload_command
@@ -19,6 +20,7 @@ THREE = ROOT.parent / "Simulation/node_modules/three"
 ASSETS = {
     "/": ROOT / "web/index.html",
     "/inspection.csv": ROOT / "sourcing/inspection.csv",
+    "/fork-template.csv": ROOT / "bench/fork-template.csv",
     "/axle-template.csv": ROOT / "bench/axle-template.csv",
     "/devkit-drill.csv": ROOT / "sourcing/devkit-drill.csv",
     "/cut-list.csv": ROOT / "electronics/cut-list.csv",
@@ -27,6 +29,7 @@ ASSETS = {
     "/power.svg": ROOT / "fabrication/power.svg",
     "/decks.svg": ROOT / "fabrication/decks.svg",
     "/make.csv": ROOT / "fabrication/make.csv",
+    "/interface.png": ROOT / "renders/interface.png",
     "/hero.png": ROOT / "renders/hero.png",
     "/gauge.png": ROOT / "renders/gauge.png",
     "/encoder.png": ROOT / "renders/encoder.png",
@@ -48,6 +51,28 @@ ASSETS = {
     "/RoomEnvironment.js": THREE / "examples/jsm/environments/RoomEnvironment.js",
 }
 for name in [
+    "sorted.json",
+    "sorted-joint.csv",
+    "sorted-wheels.csv",
+    "sorted-gaps.csv",
+    "sorted-screen.csv",
+    "sorted-narrow.csv",
+    "sorted-broad.csv",
+    "fork-selection.json",
+    "fork-selection.csv",
+    "drive.json",
+    "drive-joint.csv",
+    "drive-gaps.csv",
+    "drive-screen.csv",
+    "drive-narrow.csv",
+    "drive-broad.csv",
+    "wheel.json",
+    "wheel-paired.csv",
+    "wheel-mass.csv",
+    "wheel-contact.csv",
+    "wheel-samples.csv",
+    "wheel-play.csv",
+    "traction.json",
     "pickup.json",
     "pickup-joint.csv",
     "pickup-gaps.csv",
@@ -235,7 +260,7 @@ class Bench:
                 return
             if action == "payload":
                 self.opening = None
-                self.r = plant(42004, "washer")
+                self.r = plant(42004, "washer", drive=Drive())
                 self.fit_supply(42004)
             else:
                 if self.rail != "installed":

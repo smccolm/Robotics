@@ -1,0 +1,6 @@
+build,station,sensor,depth_mm,error_bound_mm,record
+,FL,,,,
+,FR,,,,
+,RL,,,,
+,RR,,,,
+,spare,,,,

@@ -561,6 +561,189 @@ class EncoderTests(unittest.TestCase):
         self.assertEqual(sum(p["name"].startswith("Aperture foil ") for p in parts), 8)
 
 
+class WheelTests(unittest.TestCase):
+    def test_envelope_and_inertia(self):
+        import mecanum as g
+        from design import MASS
+        from wheel_study import envelope
+
+        info = study("wheel")
+        e = envelope()
+        self.assertEqual(e["stations"], info["contact"]["stations"])
+        self.assertLess(e["profile_error_um"], 0.01)
+        self.assertGreater(e["old_profile_error_um"], 100)
+        self.assertLess(e["stations"]["11"]["max_dip_um"], 16)
+        self.assertLess(e["stations"]["21"]["max_dip_um"], 4)
+        m = Rig().m
+        self.assertAlmostEqual(m.body_mass.sum(), MASS)
+        for label in g.LABELS:
+            # Total rotating assembly, including the shaft and nine rollers.
+            self.assertAlmostEqual(
+                m.body(label).subtreemass[0] * 1000, info["mass"]["assembly_g"], 3
+            )
+            self.assertEqual(len(m.joint(label + "_lash").range), 2)
+            np.testing.assert_allclose(m.joint(label + "_lash").range, [-g.PLAY, g.PLAY])
+
+    def test_adapter_first_contact(self):
+        import mecanum as g
+        import mecanum_cad as cad
+        from wheel_study import mounting
+
+        self.assertEqual(mounting(), study("wheel")["mount"])
+        self.assertAlmostEqual(cad.adapter().val().BoundingBox().zlen, g.LENGTH, 4)
+        screw, boss = cad.screw().val(), cad.receiver().val()
+        self.assertTrue(screw.isValid() and boss.isValid())
+        self.assertLess(screw.intersect(boss).Volume(), 1e-6)
+        self.assertGreater(screw.translate((0, 0, 0.2)).intersect(boss).Volume(), 1e-3)
+        check = study("clearance")
+        self.assertEqual(check["parts"], check["checked_solids"])
+        self.assertEqual(check["wheel_screws"], 4 * g.SCREWS)
+        self.assertEqual(check["parts"], study("coverage")["model_instances"])
+
+    def test_rotary_sweep(self):
+        import mecanum as g
+
+        sweep = study("wheel")["sweep"]
+        self.assertGreaterEqual(sweep["radius_mm"], g.R + 0.16)
+        self.assertEqual(sweep["width_mm"], 30.62)
+        self.assertEqual(set(sweep["stations"]), set(g.LABELS))
+        for station in sweep["stations"].values():
+            gap, name = station["nearest"][0]
+            self.assertTrue(name.startswith("TT tie"))
+            self.assertAlmostEqual(gap, 3.19, places=3)
+            self.assertGreater(station["candidates"], 0)
+
+    def test_fork_selection_before_assembly(self):
+        from fork_fit import bench, select
+
+        self.assertIsNone(select([4.50, 4.6, 4.9, 5, 5.1]))
+        self.assertIsNone(select([4.45, 4.6, 4.9, 5, 4.49]))
+        self.assertEqual(select([4.5, 4.49, 4.41, 4.48, 4.6]), 2)
+        template = ROOT / "bench/fork-template.csv"
+        with self.assertRaises(ValueError):
+            bench(template)
+        with tempfile.TemporaryDirectory() as folder:
+            with template.open() as src:
+                rows = list(csv.reader(src))
+            path = Path(folder) / "inventory.csv"
+
+            def write():
+                with path.open("w", newline="") as f:
+                    csv.writer(f).writerows(rows)
+
+            for i, row in enumerate(rows[1:]):
+                row[:] = ["X", row[1], "fork" + str(i), 4.25 if i == 1 else 4.80, 0.02, "raw.csv"]
+            write()
+            fixture = bench(path)
+            self.assertEqual(fixture["unused"], "fork1")
+            self.assertEqual(fixture["install"]["FR"], "fork4")
+            self.assertFalse(fixture["below_target"])
+            for col, bad in [(0, "Y"), (1, "FR"), (2, "fork1"), (3, "nan"), (4, "0.021"), (5, "")]:
+                old = rows[1][col]
+                rows[1][col] = bad
+                write()
+                with self.assertRaises(ValueError):
+                    bench(path)
+                rows[1][col] = old
+
+    def test_depth_selected_population(self):
+        import fork_fit, pickup
+        from scipy.stats import beta
+
+        d = study("sorted")
+        self.assertEqual((d["start"], d["stream"], d["n"]), (420000, 830077, 320))
+        self.assertGreater(d["start"], study("drive")["start"] + pickup.N)
+        rows, metrics = fork_fit.paired(d["stream"], d["start"])
+        self.assertEqual(metrics, study("fork-selection")["cohorts"][-1])
+        self.assertEqual(
+            metrics["selected"] - metrics["original"], metrics["gained"] - metrics["lost"]
+        )
+        self.assertGreater(metrics["selected"], metrics["original"])
+        sets = []
+        for name in ("sorted-broad-acm", "sorted-narrow-acm"):
+            records = pickup.bases(name)
+            sets.append({int(r["seed"]) for r in records if r["passed"] == "1"})
+        passed = sets[0] & sets[1] & {row[0] for row in rows if row[-1]}
+        with (OUT / "sorted-joint.csv").open() as f:
+            joint = list(csv.DictReader(f))
+        self.assertEqual(passed, {int(r["seed"]) for r in joint if r["joint"] == "1"})
+        self.assertEqual(len(passed), d["passed"])
+        self.assertAlmostEqual(d["lower"], beta.ppf(0.05, len(passed), 321 - len(passed)))
+        self.assertEqual(d["cases"]["F_excess"]["passed"], 0)
+        with (ROOT / "sourcing/buy.csv").open() as f:
+            buy = {r["id"]: r for r in csv.DictReader(f)}
+        self.assertEqual(buy["B04"]["quantity"], "5")
+        self.assertEqual(buy["B04"]["part_no"], "ITR9608-F")
+
+    def test_wrong_handed_rollers(self):
+        from regulated import Supply
+        from wheel_drive import Drive, Wheel
+
+        def traverse(reverse):
+            r = Rig(drive=Drive(tuple(Wheel(reverse=i < reverse) for i in range(4))))
+            r.drive_supply = Supply(5, "installed")
+            r.arm()
+            r.axes = [0, 1, 0, 0, 0]
+            for _ in range(90):
+                r.step()
+            s = r.state()
+            np.testing.assert_allclose(
+                np.subtract(s["hubs"], s["shafts"]), np.radians(s["play_deg"])
+            )
+            return r.pose()[1], s
+
+        distance, s = traverse(0)
+        self.assertGreater(distance, 0.15)
+        self.assertTrue(all(3.8 < abs(x) < 4.1 for x in s["play_deg"]))
+        self.assertGreater(min(s["ticks"]), 14)
+        self.assertLess(traverse(4)[0], -0.15)
+        self.assertLess(traverse(1)[0], 0.075)
+
+    def test_lateral_cap(self):
+        for reserve, y, x, yaw, limit in [
+            (0, 1, 0, 0, 0.59),
+            (0.16, -1, 0, 0, 0.75),
+            (0.8, 1, 0, 0, 0.75),
+            (0.16, 0, 1, 0, 0.59),
+            (0.16, 0, 0, -1, 0.59),
+            (0.16, 0.9, 0.1, 0.3, 0.67),
+        ]:
+            c = Controller()
+            c.strafe(reserve)
+            self.assertTrue(c.send(0, 1))
+            for t in range(10, 250, 10):
+                self.assertTrue(c.send(t, 2, (x, y, yaw, 0, 0)))
+                out = c.tick(t)
+            np.testing.assert_allclose(out[:4], limit * base.mix(x, y, yaw), atol=2e-6)
+
+    def test_drive_population(self):
+        from scipy.stats import beta
+        import pickup
+
+        d = study("drive")
+        self.assertEqual((d["start"], d["stream"], d["n"]), (340000, 610031, 320))
+        self.assertGreater(d["start"], pickup.START + pickup.N)
+        with (OUT / "drive-joint.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        with (OUT / "drive-screen.csv").open() as f:
+            tests = {(r["seed"], r["case"]): r["combined"] == "1" for r in csv.DictReader(f)}
+        self.assertEqual(len(rows), d["n"])
+        for i, row in enumerate(rows):
+            self.assertEqual(int(row["seed"]), d["start"] + i)
+            self.assertEqual(
+                row["joint"] == "1",
+                all(tests[row["seed"], "F_" + case] for case in pickup.CASES[:-1]),
+            )
+            self.assertEqual(row["joint"] == "0", bool(row["failures"]))
+        k = sum(int(r["joint"]) for r in rows)
+        self.assertEqual(d["passed"], k)
+        self.assertAlmostEqual(d["lower"], beta.ppf(0.05, k, len(rows) - k + 1))
+        self.assertEqual(d["cases"]["F_excess"]["passed"], 0)
+        t = study("traction")["profiles"]
+        self.assertGreater(t["high"]["outcomes"]["ok"], t["lash"]["outcomes"]["ok"])
+        self.assertEqual(t["high"]["outcomes"], t["fine"]["outcomes"])
+
+
 class EngineeringTests(unittest.TestCase):
     def test_forward_guard_and_recovery(self):
         r = Rig()
@@ -1150,7 +1333,7 @@ class EngineeringTests(unittest.TestCase):
                 data, offset=4 + n + offset, count=3 * count, dtype="<f4"
             ).reshape((-1, 3))
             np.testing.assert_allclose(np.ptp(values, axis=0), expected, atol=0.01)
-        for name in ("hero", "board", "drive", "power", "cooling", "encoder", "gauge"):
+        for name in ("hero", "board", "drive", "power", "cooling", "encoder", "gauge", "interface"):
             header = (ROOT / "renders" / (name + ".png")).read_bytes()[:24]
             self.assertEqual(struct.unpack(">II", header[16:24]), (2880, 1920))
             meta = json.loads((ROOT / "renders" / (name + ".json")).read_text())

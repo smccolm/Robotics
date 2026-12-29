@@ -51,6 +51,7 @@
               <button data-shot="drive">Wheel</button>
               <button data-shot="encoder">Encoder</button>
               <button data-shot="gauge">Gauge</button>
+              <button data-shot="interface">Socket</button>
             </div>
           </div>
           <div id="views" class="switch">
@@ -61,7 +62,7 @@
           </div>
           <div id="hint">Drag to orbit · Scroll to zoom</div>
           <div class="legend">
-            <small id="label">V2 / F</small>
+            <small id="label">V2 / G</small>
             <h2 id="name">TitanBot V2</h2>
             <span id="description">CAD render · Open image for full resolution</span>
           </div>
@@ -85,7 +86,7 @@
             </select>
           </label>
           <button id="payload">Run 50 g payload trial</button>
-          <div id="opening" aria-label="Compare release on specimen 127034">
+          <div id="opening" aria-label="Earlier drive · compare release on specimen 127034">
             <button id="narrow" title="Original release on a 50 g token">Original release</button>
             <button id="wide" title="Open wider once and return">Wide release</button>
           </div>
@@ -99,7 +100,7 @@
           </div>
           <label>Camera pan <input type="range" id="pan" min="-100" max="100" value="0" /></label>
           <label>Grip <input type="range" id="grip" min="0" max="100" value="0" /></label>
-          <div class="row" id="counter"><small>Wheel pulses</small><output id="ticks">—</output></div>
+          <div class="row" id="counter"><small>Shaft pulses</small><output id="ticks">—</output></div>
           <label
             >Fault injection
             <select id="fault">

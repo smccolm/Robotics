@@ -1,0 +1,36 @@
+{
+  "cohorts": [
+    {
+      "stream": 470003,
+      "first": 260000,
+      "n": 320,
+      "original": 308,
+      "selected": 318,
+      "changed": 115,
+      "lost": 0,
+      "gained": 10
+    },
+    {
+      "stream": 610031,
+      "first": 340000,
+      "n": 320,
+      "original": 312,
+      "selected": 320,
+      "changed": 123,
+      "lost": 0,
+      "gained": 8
+    },
+    {
+      "stream": 830077,
+      "first": 420000,
+      "n": 320,
+      "original": 311,
+      "selected": 320,
+      "changed": 114,
+      "lost": 0,
+      "gained": 9
+    }
+  ],
+  "error_mm": 0.02,
+  "goal_mm": 4.48
+}

@@ -15,18 +15,18 @@
       ],
       "ms": 390,
       "state": "stall",
-      "distance_mm": 45.286
+      "distance_mm": 40.64
     },
     "revised": {
       "ticks": [
-        20,
-        20,
-        20,
-        20
+        19,
+        19,
+        19,
+        19
       ],
       "ms": 1000,
       "state": "armed",
-      "distance_mm": 188.054
+      "distance_mm": 176.231
     },
     "lead_open": {
       "ticks": [
@@ -37,7 +37,7 @@
       ],
       "ms": 390,
       "state": "stall",
-      "distance_mm": 45.286
+      "distance_mm": 40.64
     }
   },
   "fit": {

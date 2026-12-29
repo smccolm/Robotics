@@ -1,5 +1,7 @@
 # Motor supply review
 
+Revision G adds [lateral compensation](../fabrication/wheel.md#matched-motion-comparison) only in the fitted 3.3 V configuration. Full-scale strafe can reach 75% duty. The original forward and turn limits, standalone scope fixtures and older comparison populations retain their earlier settings. See [new motion trials](../results/sorted-broad.csv) and [first-article gates](../bench/README.md). The selected population's largest modeled winding current was 0.598 A. This short-run peak does not bound stalls, locked rollers or long thermal duty.
+
 **29 December 2026 · mounted candidate · physical release on hold**
 
 The [3777 motor](https://www.adafruit.com/product/3777) has a published 3–6 V operating range. Limiting the duty command leaves the bridge's full voltage on each driven pulse. This review uses |6 V| as a conservative terminal pulse screen including negative excursions. The manufacturer has not specified a reverse transient limit here. Passing this screen cannot qualify a motor.

@@ -29,11 +29,6 @@ from design import (
     POSTS,
     ROOT,
     SHOE_SECTIONS,
-    ROLLERS,
-    WHEEL_WIDTH,
-    WHEEL_RHO,
-    ROLLER_HALF,
-    MOTOR_Y,
     save,
     table,
 )
@@ -41,6 +36,7 @@ import converters
 import acm
 import axle
 import axle_cad
+import mecanum_cad
 from thread import insert, screw, thread
 
 OUT = ROOT / "exports"
@@ -106,68 +102,6 @@ def oem(code):
 
 def subassembly(code, indices):
     return cq.Workplane("XY").add(cq.Compound.makeCompound([oem(code)[i] for i in indices]))
-
-
-@lru_cache(None)
-def wheel():
-    # FIT0765/66 published envelope. Web and spoke profile inferred.
-    bore = 3.45
-    root = ring(18.75, WHEEL_WIDTH, bore)
-    for z in (-0.1, WHEEL_WIDTH - 11.4):
-        root = root.cut(ring(17.3, 11.5, 6.6).translate((0, 0, z)))
-    points = [
-        (12.1 * math.cos(i * math.tau / 9), 12.1 * math.sin(i * math.tau / 9)) for i in range(9)
-    ]
-    return root.faces(">Z").workplane().pushPoints(points).hole(6.8)
-
-
-@lru_cache(None)
-def spider(hand):
-    # Local wheel axis +Y. Two staggered webs support the nine inclined pins.
-    # Approximation from the product photographs, not an orderable separate part.
-    members = []
-    for s in (-1, 1):
-        blank = (
-            ring(17.24, 2.2, 6.72)
-            .faces(">Z")
-            .workplane()
-            .pushPoints(
-                [
-                    (11.9 * math.cos(i * math.tau / 9), 11.9 * math.sin(i * math.tau / 9))
-                    for i in range(9)
-                ]
-            )
-            .hole(6.5)
-            .rotate((0, 0, 0), (1, 0, 0), -90)
-            .translate((0, s * 12.8 - 1.1, 0))
-        )
-        members.append(blank.val())
-        spoke = slab(5.3, 3.0, 15.0, r=1.15).translate((0, s * 12.8, -26.8))
-        spoke = spoke.rotate((0, 0, 0), (0, 1, 0), -s * hand * 21)
-        # Inclined end bearing bosses on the extrapolated barrel centre line.
-        pin = ring(2.34, 3.45, 0.95).translate((0, 0, 12.55))
-        pin = (
-            pin.rotate((0, 0, 0), (1, 0, 0), -90 * s)
-            .rotate((0, 0, 0), (0, 0, 1), -hand * 45)
-            .translate((0, 0, -WHEEL_RHO))
-        )
-        shaft = (
-            ring(0.92, 3.8)
-            .translate((0, 0, 12.5))
-            .rotate((0, 0, 0), (1, 0, 0), -90 * s)
-            .rotate((0, 0, 0), (0, 0, 1), -hand * 45)
-            .translate((0, 0, -WHEEL_RHO))
-        )
-        for i in range(9):
-            for member in (spoke, pin, shaft):
-                members.append(member.rotate((0, 0, 0), (0, 1, 0), 40 * i).val())
-    return cq.Workplane("XY").add(cq.Compound.makeCompound(members))
-
-
-@lru_cache(None)
-def coupling():
-    # Published shaft adapter outside dimensions. Internal TT fit assumed.
-    return ring(6.71 / 2, 27.28).cut(ring(2.78, 9).intersect(slab(5.8, 3.86, 9)))
 
 
 def servo(a, x, y, z, group):
@@ -282,14 +216,7 @@ def chassis(a):
                     ((0, 1, 0), -90 * u),
                 )
             a.add("Shim", slab(49, 17, 0.95), (u * 75, 25.5 * v, 3), "tire")
-            a.add(
-                "TT coupling",
-                coupling(),
-                (u * 60.4, 36.05 * v, 15.15),
-                "ivory",
-                label,
-                ((1, 0, 0), -90 * v),
-            )
+            mecanum_cad.install(a, u, v, label)
             if v == -1:
                 axle_cad.install(a, u)
             a.add(
@@ -300,53 +227,6 @@ def chassis(a):
                 label,
                 ((1, 0, 0), -v * 90),
             )
-            # Nine passive rollers per supplier wheel.
-            a.add(
-                "Hub " + label,
-                wheel(),
-                (u * 60.4, v * (MOTOR_Y - WHEEL_WIDTH / 2), 15.15),
-                "nylon",
-                label,
-                ((1, 0, 0), -v * 90),
-            )
-            sign = -u * v
-            a.add(
-                "Spider " + label,
-                spider(sign),
-                (u * 60.4, 62 * v, 15.15),
-                "alloy",
-                label,
-                check=False,
-            )
-            for i in range(ROLLERS):
-                ang = math.tau * i / ROLLERS
-                pos = (
-                    u * 60.4 - WHEEL_RHO * math.sin(ang),
-                    62 * v,
-                    15.15 - WHEEL_RHO * math.cos(ang),
-                )
-                # Revolved barrel, not a scaled sphere.
-                barrel = (
-                    cq.Workplane("XZ")
-                    .moveTo(0, -ROLLER_HALF)
-                    .lineTo(3.67, -ROLLER_HALF)
-                    .threePointArc((30 - WHEEL_RHO, 0), (3.67, ROLLER_HALF))
-                    .lineTo(0, ROLLER_HALF)
-                    .close()
-                    .revolve(360, (0, 0), (0, 1))
-                )
-                part = barrel.rotate((0, 0, 0), (1, 0, 0), 90).rotate(
-                    (0, 0, 0), (0, 0, 1), -sign * 45
-                )
-                a.add(
-                    "Roller " + label,
-                    part,
-                    pos,
-                    "tire",
-                    label,
-                    ((0, 1, 0), math.degrees(ang)),
-                    False,
-                )
     # Protected purchased pack. A slide-out sled and two underside detent
     # pins avoid relying on battery wires for retention.
     a.add("Pack 2S", slab(37, 67, 21, r=4), (0, 0, 5.5), "cell", "battery")
@@ -639,6 +519,7 @@ def inspect(a):
         clashes=clashes,
         supplier_model_overlaps=vendor_contacts,
         screws=len(a.fasteners),
+        wheel_screws=sum(q for k,q in a.names.items() if k.startswith("Wheel screw ")),
         blower_screws=a.names["M4x25 PH2"],
         slide_screws=a.names["M2x12"],
         encoder_screws=a.names["M2x8"],
@@ -728,18 +609,14 @@ def export(a, step=False):
         if step:
             assembly.add(shape, name=name.replace(" ", "_"), loc=loc, color=cq.Color(C[finish]))
         key = name.rsplit(" ", 1)[0]
-        if key.startswith("Hub "):
-            key = "Hub"
+        if layer in ("FL","FR","RL","RR") and key.endswith(" "+layer):
+            key=mecanum_cad.mesh_key(key, layer)
         # Only cache instances known to be identical in local coordinates.
         if key in (
             "Impeller",
             "Slide guide",
             "BLE rail",
-            "Roller FL",
-            "Roller FR",
-            "Roller RL",
-            "Roller RR",
-        ):
+          ):
             key = name
         if key not in shapes:
             vertices, tri = shape.tessellate(0.03, 0.14)

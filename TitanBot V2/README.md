@@ -1,10 +1,20 @@
 # TitanBot V2 engineering lab
 
-**Revision F · 29 December 2026 · speculative prototype**
+**Revision G · 29 December 2026 · speculative prototype**
 
 [Open the local lab](http://127.0.0.1:8790/) · [Assembly STEP](exports/Titan-V2.step) · [KiCad](electronics/Titan.kicad_pro) · [Actuator permit](electronics/permit/README.md) · [Wiring](electronics/wiring.md) · [Build notes](assembly.md) · [Physical qualification](bench/README.md) · [Cooling and radio CAD](fabrication/ACM-01.md)
 
-**305 of 320 simulated builds passed the combined screen (95.31%).** Each build ran two loaded missions with different optical beam widths, finished cooling parts and at most one spare washer pair. Four encoders had to meet the specified margins across five modeled lighting conditions through 30 µA of stray detector current. Eleven builds missed mechanical clearance, three missed thermal reserve and one missed signal contrast. The one-sided 95% lower bound of **92.87%** describes this model population. At 50 µA all 320 missed the voltage margin. **Zero physical builds have been qualified.** The requested 90% real-world target remains open.
+**303 of 320 simulated builds passed the combined screen (94.69%).** The one-sided 95% lower bound is **92.14% for this modeled population**. Zero physical units have been qualified. The requested 90% real-world target remains open. Do not release for fabrication or operation on the strength of this screen.
+
+[Wheel and coupler study](fabrication/wheel.md) · [Studio close-up](renders/interface.png) · [Combined gates](results/sorted-joint.csv) · [Incoming measurements](bench/README.md#incoming-encoder-forks) · [Matched optical comparison](results/fork-selection.csv) · [Unsorted comparison population](results/drive-joint.csv)
+
+The latest 320 builds use the fitted 3.3 V firmware, 36 independent rollers, key clearance, one extra optical fork for depth selection, finished cooling parts and at most one spare washer pair. Each build must pass both optical profiles in a loaded mission, 20 minutes of modeled cooling duty, and four-channel clearance and voltage checks through 30 µA stray light. Of the 17 failures, five fell short sideways, two lost retention, one failed washer fitting and nine missed the thermal reserve. All 320 failed the separate 50 µA voltage stress. The [sweep](results/wheel.json) leaves at least 3.19 mm between the wheel envelope and surrounding frame at nominal axle locations. **The adapter's axial retention is unverified.** The derived hub, thread dimensions and material properties are documented assumptions.
+
+The first G batch with four unselected forks passed 292/320 (88.20% lower bound). Its failure gates included eight encoder floor clearances. On the **same 320 fresh sets of sensors**, depth selection improved the isolated optical checks from 311 to 320. The overall 292 and 303 counts came from different cohorts. Their difference cannot be attributed solely to selection. See [component evidence](sourcing/README.md) and [physical gates](sourcing/inspection.csv).
+
+### Earlier cohorts
+
+**Revision F passed 305 of 320 simulated builds (95.31%).** Each build ran two loaded missions with different optical beam widths, finished cooling parts and at most one spare washer pair. Four encoders had to meet the specified margins across five modeled lighting conditions through 30 µA of stray detector current. Eleven builds missed mechanical clearance, three missed thermal reserve and one missed signal contrast. The one-sided 95% lower bound of **92.87%** describes this model population. At 50 µA all 320 missed the voltage margin. **Zero physical builds have been qualified.** The requested 90% real-world target remains open.
 
 [Revision F study](electronics/encoder/README.md#revision-f-comparison) · [Individual results](results/pickup-joint.csv) · [Light sensitivity](results/encoder-light.csv) · [Gauge drawing](fabrication/gauge.svg) · [Dry fit](renders/gauge.png) · [First-article worksheet](bench/axle-template.csv) · [Measurement procedure](bench/README.md#mechanical-check-before-power)
 
@@ -18,7 +28,7 @@
 
 ![TitanBot V2 CAD studio render](renders/hero.png)
 
-The [control deck](renders/board.png), [converter close-up](renders/power.png), [blower and BLE mount](renders/cooling.png) and [drive detail](renders/drive.png) are rendered from the same assembly. Use **Parts & fabrication** in the lab to search by part number, material or supplier and download individual design files. The [reconciliation](sourcing/coverage.csv) links 635 CAD instances in 186 groups to 69 purchase lines, 60 mechanical records including a shared axle gauge, two zero-quantity guide references and shim alternatives, and three PCB designs. Purchase lines include external harness and fixture items. Hardware provenance ranges from original supplier STEP data to provisional envelopes.
+The [control deck](renders/board.png), [converter close-up](renders/power.png), [blower and BLE mount](renders/cooling.png) and [drive detail](renders/drive.png) are rendered from the same assembly. Use **Parts & fabrication** in the lab to search by part number, material or supplier and download individual design files. The [reconciliation](sourcing/coverage.csv) links 723 CAD instances in 213 groups to 69 purchase lines, 60 mechanical records including a shared axle gauge, two zero-quantity guide references and shim alternatives, and three PCB designs. Purchase lines include external harness and fixture items. Hardware provenance ranges from original supplier STEP data to provisional envelopes.
 
 ## Use the lab
 
@@ -32,6 +42,8 @@ On the prepared Windows workspace, launch from this folder with `python project.
 6. In the engineering tabs, move the probe or focus the plot and use arrow keys. **Data** downloads the corresponding study. Plots replay reproducible analyses. The bottom telemetry strip shows the current live simulation independently. See **Test results** for the fit and loaded campaigns.
 
 7. Choose **Studio → Encoder** for the axle assembly. Select **FL encoder open** in fault injection, then **Run sequence**. Watch FL stay at zero as the other counters advance, followed by the stall trip. Reset before the next run. See **Carrier PCB → Axle encoder**, **Oscilloscope → Encoder** and **Oscilloscope → Stray light**. Try **Encoder light · 30 µA** and **Encoder light · 80 µA** on separate runs. Inspect **Test results → Optical margin** for the paired missions and **Studio → Gauge** for the temporary tool.
+
+8. Open **Studio → Socket** to see the removed coupling. Compare **Test results → Wheel play** and **Roller contact**. Hover the shaft counters during motion for the four relative angles. **Optical margin** now shows the depth-selected group. **Unsorted forks** shows the earlier G trials. The release comparison on specimen 127034 uses the archived drivetrain. Normal arena and payload runs use G.
 
 ## Scope and provenance
 
@@ -62,7 +74,8 @@ This is a new 264 mm open frame that preserves the 60 mm wheel concept with axle
 | [Permit board](electronics/permit/README.md) | The proposed driver module biases the sleep input high when detached. | Added two driver-end resistors and a four-gate circuit. All 8 logic cases passed. [Open-wire model](results/permit-corners.csv) peaks at 0.335 V. [KiCad routing](results/permit-drc.txt) and [schematic](results/permit-erc.txt) agree on 32 assigned pins across 10 nets. |
 | [Permit isolation](results/permit-routing.csv) | 0.485 mm gap cleared the nominal cutter check but only 8,182 of 12,000 tolerance cases | Rerouted the ground return. Minimum spacing is now 0.640 mm. All 12,000 sampled cuts clear the 0.08 mm reserve on both boards. |
 | [DevKit fit](results/devkit-fit.json) | Original controller outline offset 6.40 mm and male spacer missing | [All 44 holes](sourcing/devkit-drill.csv) register with the supplier drawing. Stack height 11.05 mm. Inspect contacts, module revision and USB reach. |
-| [Geometry](results/clearance.json) and [service](results/service.json) | Early axle, clamp, encoder and blower conflicts. Keeper could not exit downwards. | 635 instances, 595 checked, zero inter-assembly clashes in that screen. Three internal 815 model overlaps are reported separately. Two pin withdrawals, side egress, 49 tool poses and six exact M3 thread pairs checked. All eight M2 × 8 encoder screws, six M1.6 pairs, six cooling and slide screw pairs and the radio bulkhead enter the static assembly check. |
+| [Wheel and drive](fabrication/wheel.md) | An ideal coupling hid nearly 8° of possible free travel. With modeled clearance 57/64 passed the loaded sequence. | The 3.3 V controller permits more lateral duty. 63/64 passed at both contact resolutions. Two seeds exchanged outcomes. |
+| [Geometry](results/clearance.json) and [service](results/service.json) | Early axle, clamp, encoder and blower conflicts. Keeper could not exit downwards. | 723 instances, 723 checked, zero inter-assembly clashes in that screen. Three internal 815 model overlaps are reported separately. Two pin withdrawals, side egress, 49 tool poses and six exact M3 thread pairs checked. All eight M2 × 8 encoder screws, six M1.6 pairs, six cooling and slide screw pairs and the radio bulkhead enter the static assembly check. |
 | [Cooling and cable fit](fabrication/ACM-01.md) | 4.5 mm tray bores accepted 10,919/12,000 sampled blower pairs. The original routing entered the wrong face of the antenna mount. | 5.2 mm accepted all sampled pairs. [Coax clearance](results/wire-fit.json) 0.70 mm. Duct delivery drops from 2.19 to 0.84 CFM at 88% obstruction while the tach still reads 150 Hz. |
 
 In **Carrier PCB** compare both boards and their cutter paths. In **Oscilloscope** inspect the interlock trace and open-wire edges. Opening the motor sleep wire alone leaves servo pulses enabled. A reconnected request can restore both outputs. Keep both actuator supply branches on a separate, manually reset disconnect. The gate study assumes stable rails and runs separately from the vehicle dynamics.
@@ -90,7 +103,7 @@ The short drive gates are ≥100 mm forward, ≥75 mm strafe, ≥0.5 rad yaw, no
 
 The [loaded validation](mission.py) draws a new build mask and plant parameters independently. It adds 50 g, varies a 14–18 mm token, calculates pad and finger compliance in series, limits force by derated servo torque, feeds estimated servo current back into supply sag and checks friction against sampled acceleration. The lowest holding ratio was 1.69, lowest servo rail 4.911 V, lowest pack bus 6.809 V. The model assumes a centered token initially positioned between the jaws and a functioning servo. There is no simulated pickup, dropping impact or vision tracking. Grip is required during travel only. A fault can release it.
 
-The [mission summary](results/mission.json) reports a **97.07% one-sided 95% exact lower bound within this sampled model**. The shorter drive sweeps use Wilson bounds. Neither method accounts for missing failure modes, correlated manufacturing errors, bad connectors, uncalibrated motor constants, unmodeled voltage spikes, heat flow or radio interference. Do not multiply campaign percentages or count simulations as physical evidence. The [real-unit ledger](bench/units.csv) starts empty.
+The earlier [mission summary](results/mission.json) reports a **97.07% one-sided 95% exact lower bound within this sampled model**. The shorter drive sweeps use Wilson bounds. Neither method accounts for missing failure modes, correlated manufacturing errors, bad connectors, uncalibrated motor constants, unmodeled voltage spikes, heat flow or radio interference. Do not multiply campaign percentages or count simulations as physical evidence. The [real-unit ledger](bench/units.csv) starts empty.
 
 ### Contact, fitting and release
 
@@ -132,7 +145,7 @@ The included lab assets support a fast launch. The installer creates a project-l
 | `python project.py prepare` | Regenerate CAD, individual STEP/STL parts, FEA, wiring, power studies and native library |
 | `python project.py electronics` | Rebuild KiCad, ngspice and isolation outputs with the Docker toolchain |
 | `python project.py freecad` | Generate the native [ACM assembly](fabrication/ACM-01.FCStd) in Docker after prepare. Compare all six shapes to shop STEP and test a parametric edit. |
-| `python project.py render` | Rebuild all seven studio shots after changing geometry or wiring. Requires Blender 5.x on PATH or the default Windows install. |
+| `python project.py render` | Rebuild all eight studio shots after changing geometry or wiring. Requires Blender 5.x on PATH or the default Windows install. |
 | `python project.py firmware` | Compile the original and mounted 3.3 V motor rail targets with PlatformIO. No upload. |
 | `python project.py test` | Recompute parity, logic, RF, tolerance and ledger summaries. Run the regression tests and JS syntax checks. |
 | `python project.py rebuild` | Run all engineering stages, tuning, holdouts, integrated validation and tests |
