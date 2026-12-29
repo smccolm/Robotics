@@ -52,6 +52,7 @@ def prepare():
     call(PY, "mechanics.py", "--step")
     call(PY, "service.py")
     call(PY, "fabricate.py")
+    call(PY, "gauge.py")
     call(PY, "loom.py")
     call(PY, "wire_fit.py")
     call(PY, "power_print.py")
@@ -106,6 +107,7 @@ def render():
         "power",
         "cooling",
         "encoder",
+        "gauge",
     )
 
 
@@ -173,6 +175,7 @@ def verify():
     call(PY, "acm_fit.py")
     if (EXPORT / "encoder.dat").exists():
         call(PY, "optical_study.py", "--read")
+    call(PY, "pickup.py")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -248,7 +251,11 @@ def pack():
                 "BLE_rail_2",
             }:
                 continue
-            if root == "bench" and p.name not in ("README.md", "units.csv"):
+            if root == "bench" and p.relative_to(BASE / "bench").as_posix() not in (
+                "README.md",
+                "units.csv",
+                "axle-template.csv",
+            ):
                 continue
             items.append(p)
     items.extend(SIM / n for n in ("dynamics.py", "package.json", "package-lock.json"))
@@ -285,9 +292,21 @@ def pack():
             "exports/cam/encoder/Encoder-F_Paste.gtp",
             "exports/cam/encoder/Encoder.drl",
             "results/encoder.json",
+            "results/encoder-light.csv",
+            "results/pickup.json",
+            "results/pickup-broad.csv",
+            "results/pickup-narrow.csv",
+            "results/pickup-joint.csv",
+            "results/pickup-screen.csv",
+            "results/gauge.json",
+            "bench/axle-template.csv",
+            "axle_inspect.py",
+            "fabrication/gauge.svg",
+            "fabrication/parts/D054_Axle_gauge.step",
             "results/axle-motion.csv",
             "fabrication/axle.svg",
             "renders/encoder.png",
+            "renders/gauge.png",
             "renders/hero.png",
             "renders/power.png",
             "renders/cooling.png",
@@ -368,6 +387,7 @@ def main():
         call(PY, "acceptance.py")
         call(PY, "regulated.py")
         call(PY, "regulated.py", "--axle")
+        call(PY, "pickup.py", "--mission")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

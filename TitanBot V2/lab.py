@@ -19,6 +19,7 @@ THREE = ROOT.parent / "Simulation/node_modules/three"
 ASSETS = {
     "/": ROOT / "web/index.html",
     "/inspection.csv": ROOT / "sourcing/inspection.csv",
+    "/axle-template.csv": ROOT / "bench/axle-template.csv",
     "/devkit-drill.csv": ROOT / "sourcing/devkit-drill.csv",
     "/cut-list.csv": ROOT / "electronics/cut-list.csv",
     "/buy.csv": ROOT / "sourcing/buy.csv",
@@ -27,8 +28,10 @@ ASSETS = {
     "/decks.svg": ROOT / "fabrication/decks.svg",
     "/make.csv": ROOT / "fabrication/make.csv",
     "/hero.png": ROOT / "renders/hero.png",
+    "/gauge.png": ROOT / "renders/gauge.png",
     "/encoder.png": ROOT / "renders/encoder.png",
     "/Encoder.pdf": ROOT / "exports/Encoder.pdf",
+    "/gauge.svg": ROOT / "fabrication/gauge.svg",
     "/axle.svg": ROOT / "fabrication/axle.svg",
     "/cooling.png": ROOT / "renders/cooling.png",
     "/ACM-01.FCStd": ROOT / "fabrication/ACM-01.FCStd",
@@ -45,6 +48,12 @@ ASSETS = {
     "/RoomEnvironment.js": THREE / "examples/jsm/environments/RoomEnvironment.js",
 }
 for name in [
+    "pickup.json",
+    "pickup-joint.csv",
+    "pickup-gaps.csv",
+    "pickup-screen.csv",
+    "gauge.json",
+    "encoder-light.csv",
     "encoder.json",
     "encoder-scope.csv",
     "encoder-copper.svg",
@@ -130,6 +139,8 @@ for name in [
     "M4_nut.step",
     "M2_nut.step",
     "M2x12.step",
+    "M2x8.step",
+    "axle-fasteners.csv",
     "M3_nut.step",
     "M2x4.step",
     "M2x5.step",
@@ -270,6 +281,8 @@ class Bench:
                 "inlet",
                 "stall",
                 "encoder",
+                "bright",
+                "blind",
                 "clear",
                 "near",
             ]:
@@ -281,6 +294,7 @@ class Bench:
             self.r.fan = fault != "fan"
             self.r.inlet_obstructed = fault == "inlet"
             self.r.signal = fault != "link"
+            self.r.set_stray({"bright": 30, "blind": 80}.get(fault, 0))
             self.r.encoder_mask = 14 if fault == "encoder" else 15
             self.r.jammed = fault == "stall"
             self.r.override = 10 if fault == "near" else None

@@ -118,7 +118,7 @@ def panel():
         ("R2", -7.2, -5.1),
         ("R3", 6, -1.85),
         ("R4", 8.35, -5.1),
-        ("T2  /  ENC 03", 0, 10.4),
+        ("T2  /  ENC 04", 0, 10.4),
         ("3V3   A B", 0, 12.4),
     ]:
         a.append(
@@ -209,7 +209,7 @@ def schematic():
                 f'(label "{net}"(at {xx + dx:.3f} {yy + dy:.3f} {0 if dx else 180})(effects(font(size 1.1 1.1))(justify {"left" if dx else "right"} bottom)))'
             )
     for y, msg in [
-        (20.32, "TITANBOT V2    /    03   AXLE ENCODER    /    BUILD TWO IDENTICAL BOARDS"),
+        (20.32, "TITANBOT V2    /    04   AXLE ENCODER    /    BUILD TWO IDENTICAL BOARDS"),
         (
             167.64,
             "J1   FRONT to J2 pins 16, 22, 1, 15.   REAR to J2 pins 17, 22, 2, 18.   Pin 2 is the common logic return.",
@@ -220,7 +220,7 @@ def schematic():
         ),
         (
             182.88,
-            "QA and QB low in open slot. U1 pin 1 upper left. Count rising edges when shutter blocks the beam.",
+            "R2 and R4 = 20k. U1 pin 1 upper left. Use the tip gauge with D052. Count rising edges at each tooth.",
         ),
     ]:
         a.append(

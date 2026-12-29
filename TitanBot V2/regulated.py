@@ -100,13 +100,14 @@ class Supply:
 
 
 def compare(args):
-    mode, (seed, fit, choice, torque, shim, axial) = args
+    mode, (seed, fit, choice, torque, shim, axial), *extra = args
+    pickups = extra[0] if extra else None
     if choice is None:
         return [seed, mode, *[""] * 10, "insert"]
     t = tuple(a * 0.001 for a in torque)
     supply_mode = "installed" if mode == "wide" else mode
     source = Supply(seed, supply_mode)
-    m = trial(seed, fit=fit, profile="washer", drag=t, supply=source)
+    m = trial(seed, fit=fit, profile="washer", drag=t, supply=source, pickups=pickups)
     # Identical stationary opening control. No motor command, fresh initial conditions.
     opened = release(seed, drag=t, supply=Supply(seed, supply_mode), wide=mode == "wide")[-1]
     status = [] if m[-1] == "ok" else m[-1].split(",")
@@ -143,7 +144,7 @@ HEAD = [
 ]
 
 
-def holdout(mode="low", axle=False):
+def holdout(mode="low", axle=False, optical=None):
     # Lock the 3.3 V candidate and both fitting policies before new specimens.
     key = "motor-hot" if mode == "hot" else "motor-holdout"
     n, start = 320, 93000
@@ -154,9 +155,14 @@ def holdout(mode="low", axle=False):
     if axle:
         assert mode == "wide"
         key, start = "axle-motion", 204000
+    if optical:
+        assert mode == "wide" and not axle
+        key, start, channels = optical
+        assert len(channels) == n
     todo = specimens(n, start)
     with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
-        rows = list(pool.map(compare, ((mode, case) for case in todo), chunksize=2))
+        args = ((mode, case, channels[i] if optical else None) for i, case in enumerate(todo))
+        rows = list(pool.map(compare, args, chunksize=2))
     expanded = []
     for r, unit in zip(rows, todo, strict=True):
         seed, fit, choice, torque, shim, axial = unit

@@ -35,6 +35,8 @@ ACM-01,thermal reserve,case 159182 run fixture,67 C lump screen in 20 minutes be
 D009 B65,encoder mount,thread fit and creep,M2 x 0.4 engagement 5.0 and 6.4,thread gauge then preload and vibration on PEEK coupon,,,,OPEN
 D010 B01,shutter retention,across flats and axial retention,3.68 free to 3.70 nominal and 5.4 shoulder length,measure actual double D then check press fit coupon and pull-off and runout,,,,OPEN
 D051 B04,sensor board stack,lead projection and optical registration,3.75 spacer and 0.65 lead projection nominal minimum,gauge from face and confirm after solder,,,,OPEN
-D052 D053 B69,aperture pair,registration and adhesion,1.90 centre from floor and 1.15 x 1.40 window,shadowgraph then vibration temperature and witness inspection,,,,OPEN
+D052 D053 B69,aperture pair,registration and adhesion,2.85 back from tip and 1.80 x 1.40 window,shadowgraph then vibration temperature and witness inspection,,,,OPEN
 B04 B66 B68,encoder levels,loaded current contrast and edges versus illumination,20 rising edges per turn and below 0.70 above 2.40 V,scope plus independent index over intended conditions including motor noise,,,,OPEN
 B67,axle leads,route restraint bend and shared return,0.8 OD and 2.75 radius proposed,fixture and inspection through all service operations,,,,OPEN
+D054,axle gauge,land thickness and relief depth,2.45 +/-0.01 and 0.32 +/-0.01,calibrated micrometer and depth comparator,,,,OPEN
+B04 B66 B68,ambient sensitivity,blocked level and usable current range,20k with 30 uA screen and both beam widths,independent optical index and scope with calibrated stray light and motor running,,,,OPEN

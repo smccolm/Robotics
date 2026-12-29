@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297"><rect width="420" height="297" fill="white"/><g font-family="Arial,sans-serif" fill="#102f43">
+<text x="14" y="17" font-size="7.5" font-weight="700">TITANBOT    /    AXLE SETTING TOOL</text>
+<text x="14" y="25" font-size="3.5" font-weight="400">D054     /     REV F     /     29 DEC 2026     /     DIMENSIONS IN mm     /     A3     /     DESIGN REVIEW     /     DO NOT SCALE</text>
+<path d="M14 31 L406 31" stroke="#325469" stroke-width="0.22"/>
+<text x="14" y="42" font-size="4.5" font-weight="700">01    Section through both slots</text>
+<path d="M18 56 L282 56" stroke="#325469" stroke-width="0.22"/>
+<path d="M18 54 L18 58" stroke="#325469" stroke-width="0.22"/>
+<path d="M17 57 L19 55" stroke="#325469" stroke-width="0.22"/>
+<path d="M282 54 L282 58" stroke="#325469" stroke-width="0.22"/>
+<path d="M281 57 L283 55" stroke="#325469" stroke-width="0.22"/>
+<text x="138.45" y="54" font-size="3.25" font-weight="400">26.40 ±0.05</text>
+<rect x="18" y="62" width="264" height="24.5" fill="#dfeaf0" stroke="#173d52" stroke-width=".30"/>
+<rect x="46" y="83.3" width="64" height="3.2" fill="white" stroke="#173d52" stroke-width=".30"/>
+<path d="M46 86.5 L110 86.5" stroke="white" stroke-width="0.55"/>
+<path d="M46 95 L110 95" stroke="#325469" stroke-width="0.22"/>
+<path d="M46 93 L46 97" stroke="#325469" stroke-width="0.22"/>
+<path d="M45 96 L47 94" stroke="#325469" stroke-width="0.22"/>
+<path d="M110 93 L110 97" stroke="#325469" stroke-width="0.22"/>
+<path d="M109 96 L111 94" stroke="#325469" stroke-width="0.22"/>
+<text x="67.5" y="93" font-size="3.25" font-weight="400">6.40 ±0.05</text>
+<path d="M78 79 L78 114" stroke="#01816c" stroke-width="0.22"/>
+<path d="M18 104 L78 104" stroke="#325469" stroke-width="0.22"/>
+<path d="M18 102 L18 106" stroke="#325469" stroke-width="0.22"/>
+<path d="M17 105 L19 103" stroke="#325469" stroke-width="0.22"/>
+<path d="M78 102 L78 106" stroke="#325469" stroke-width="0.22"/>
+<path d="M77 105 L79 103" stroke="#325469" stroke-width="0.22"/>
+<text x="43.8" y="102" font-size="3.25" font-weight="400">6.00</text>
+<rect x="190" y="83.3" width="64" height="3.2" fill="white" stroke="#173d52" stroke-width=".30"/>
+<path d="M190 86.5 L254 86.5" stroke="white" stroke-width="0.55"/>
+<path d="M190 95 L254 95" stroke="#325469" stroke-width="0.22"/>
+<path d="M190 93 L190 97" stroke="#325469" stroke-width="0.22"/>
+<path d="M189 96 L191 94" stroke="#325469" stroke-width="0.22"/>
+<path d="M254 93 L254 97" stroke="#325469" stroke-width="0.22"/>
+<path d="M253 96 L255 94" stroke="#325469" stroke-width="0.22"/>
+<text x="211.5" y="93" font-size="3.25" font-weight="400">6.40 ±0.05</text>
+<path d="M222 79 L222 114" stroke="#01816c" stroke-width="0.22"/>
+<path d="M18 113 L222 113" stroke="#325469" stroke-width="0.22"/>
+<path d="M18 111 L18 115" stroke="#325469" stroke-width="0.22"/>
+<path d="M17 114 L19 112" stroke="#325469" stroke-width="0.22"/>
+<path d="M222 111 L222 115" stroke="#325469" stroke-width="0.22"/>
+<path d="M221 114 L223 112" stroke="#325469" stroke-width="0.22"/>
+<text x="114.75" y="111" font-size="3.25" font-weight="400">20.40</text>
+<path d="M18 87 L18 116" stroke="#325469" stroke-width="0.22"/>
+<text x="124" y="73" font-size="3.8" font-weight="700">303   /   GROUND</text>
+<text x="116" y="80" font-size="3.5" font-weight="400">Both recesses through Z</text>
+<text x="123" y="92" font-size="3.5" font-weight="400">Fork tip lands</text>
+<text x="298" y="54" font-size="4" font-weight="700">Shop controls</text>
+<text x="298" y="64.0" font-size="3.5" font-weight="400">Thickness 2.450 ±0.010 across lands.</text>
+<text x="298" y="69.8" font-size="3.5" font-weight="400">Recess depth 0.320 ±0.010, both sides.</text>
+<text x="298" y="75.6" font-size="3.5" font-weight="400">Recess centres ±0.05 from left edge.</text>
+<text x="298" y="81.4" font-size="3.5" font-weight="400">Height 9.00 ±0.05 along Z.</text>
+<text x="298" y="87.2" font-size="3.5" font-weight="400">Parallel faces within 0.005 over length.</text>
+<text x="298" y="93.0" font-size="3.5" font-weight="400">Inside radius 0.12, max 0.15.</text>
+<text x="298" y="98.8" font-size="3.5" font-weight="400">Deburr without rounding contact lands.</text>
+<text x="298" y="104.6" font-size="3.5" font-weight="400">Check with a calibrated comparator.</text>
+<text x="298" y="110.4" font-size="3.5" font-weight="400">Laser mark D054 on top face only.</text>
+<path d="M14 123 L406 123" stroke="#325469" stroke-width="0.22"/>
+<text x="14" y="135" font-size="4.5" font-weight="700">02    D052 trim and bond</text>
+<rect x="18" y="151" width="118.4" height="110" fill="#e7edf0" stroke="#173d52" stroke-width=".30"/>
+<rect x="18" y="151" width="16.0" height="110" fill="#f9e1c9" stroke="#173d52" stroke-width=".30"/>
+<rect x="50.0" y="154.5" width="76.0" height="31" fill="#abe4d8" stroke="#173d52" stroke-width=".30"/>
+<rect x="50.0" y="226.5" width="76.0" height="31" fill="#abe4d8" stroke="#173d52" stroke-width=".30"/>
+<rect x="55.0" y="192" width="36.0" height="28" fill="white" stroke="#173d52" stroke-width=".30"/>
+<path d="M73.0 147 L136.4 147" stroke="#325469" stroke-width="0.22"/>
+<path d="M73.0 145 L73.0 149" stroke="#325469" stroke-width="0.22"/>
+<path d="M72.0 148 L74.0 146" stroke="#325469" stroke-width="0.22"/>
+<path d="M136.4 145 L136.4 149" stroke="#325469" stroke-width="0.22"/>
+<path d="M135.4 148 L137.4 146" stroke="#325469" stroke-width="0.22"/>
+<text x="94.2" y="145" font-size="3.25" font-weight="400">3.17 ±0.08</text>
+<path d="M55.0 211 L91.0 211" stroke="#325469" stroke-width="0.22"/>
+<path d="M55.0 209 L55.0 213" stroke="#325469" stroke-width="0.22"/>
+<path d="M54.0 212 L56.0 210" stroke="#325469" stroke-width="0.22"/>
+<path d="M91.0 209 L91.0 213" stroke="#325469" stroke-width="0.22"/>
+<path d="M90.0 212 L92.0 210" stroke="#325469" stroke-width="0.22"/>
+<text x="62.5" y="209" font-size="3.25" font-weight="400">1.80 ±0.03</text>
+<text x="54" y="171" font-size="4" font-weight="700">D053</text>
+<text x="54" y="244" font-size="4" font-weight="700">D053</text>
+<text x="17" y="269" font-size="3.3" font-weight="700">TRIM</text>
+<text x="113" y="269" font-size="3.3" font-weight="700">KEEP EDGE</text>
+<text x="15" y="278.0" font-size="3.5" font-weight="400">D052    /    Inner R0.12, outer R0.08 after trim. Film faces fork.</text>
+<text x="154" y="135" font-size="4.5" font-weight="700">03    Dry assembly and inspection</text>
+<text x="154" y="147.0" font-size="3.5" font-weight="400">Measure each slot depth from its fork tip. Trim the floor edge of the foil to depth + 0.32.</text>
+<text x="154" y="152.8" font-size="3.5" font-weight="400">Reject any blank too short or any bond over an optical opening. Height 5.50, centred on Z.</text>
+<text x="154" y="158.6" font-size="3.5" font-weight="400">Window height 1.40 ±0.03. Fit film centres ±1.80 vertically. Stop 0.52 short of the keep edge.</text>
+<text x="154" y="164.4" font-size="3.5" font-weight="400">Set the keep edges in both tool recesses. Seat all fork tips on the adjacent ground lands.</text>
+<text x="154" y="170.2" font-size="3.5" font-weight="400">Check projection after bonding. Verify aperture centres 2.85 ±0.09 back from each fork tip.</text>
+<text x="154" y="176.0" font-size="3.5" font-weight="400">Black finish and adhesive must be qualified on actual mouldings before use.</text>
+<text x="154" y="190" font-size="4.5" font-weight="700">04    Locate shafts, remove tool, install shutters</text>
+<text x="154" y="202.0" font-size="3.5" font-weight="400">Remove power. Leave rotors, bridge, adjacent posts, clamps and wiring off the station.</text>
+<text x="154" y="207.8" font-size="3.5" font-weight="400">Set shaft flats horizontal. Bring the round sides against the back of the gauge without force.</text>
+<text x="154" y="213.6" font-size="3.5" font-weight="400">Record both axis positions against deck datums. Lift D054 vertically 24. Slide motors out 24.</text>
+<text x="154" y="219.4" font-size="3.5" font-weight="400">Fit D010 with boss toward the motor. Slide back along the deck and restore measured positions.</text>
+<text x="154" y="225.2" font-size="3.5" font-weight="400">Fit clamps. Recheck axes and turn through 360° by hand. Confirm over 0.10 clearance at all angles.</text>
+<text x="154" y="231.0" font-size="3.5" font-weight="400">Repeat at the rear rotated 180°. Inspect clamp shift, runout and the full optical swing on each wheel.</text>
+<text x="154" y="236.8" font-size="3.5" font-weight="400">Hold if any material moves, any tip is loaded, the shaft cannot turn freely or a pulse is lost.</text>
+<path d="M154 249 L406 249" stroke="#325469" stroke-width="0.22"/>
+<text x="154" y="259" font-size="4.1" font-weight="700">Nominal STEP sweep    /    local station only</text>
+<text x="154" y="269.0" font-size="3.5" font-weight="400">The gauge must be removed before rotor installation. See results/gauge.json for calculated gaps.</text>
+<text x="154" y="274.8" font-size="3.5" font-weight="400">Check actual slots, shaft diameters and placement on a sample before releasing fixtures or boards.</text>
+</g></svg>

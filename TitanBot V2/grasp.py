@@ -365,10 +365,20 @@ def command(r):
 
 
 def trial(
-    seed, fit=True, profile="flat", impratio=5, dt=0.001, record=False, drag=None, supply=None
+    seed,
+    fit=True,
+    profile="flat",
+    impratio=5,
+    dt=0.001,
+    record=False,
+    drag=None,
+    supply=None,
+    pickups=None,
 ):
     r = plant(seed, profile, impratio, dt, drag)
     r.drive_supply = supply
+    if pickups is not None:
+        r.encoders = pickups
     fixture = r.tool
     g = fixture.g
     r.arm()

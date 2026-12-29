@@ -49,8 +49,9 @@ D048,Converter carrier,1,Unfilled PEEK,CNC mill integral bosses and thread mill 
 D049,ACM column20,2,6061-T6,Turn and tap M3x0.5-6H both ends,6.0,6.0,20.0,478.089,,D049_ACM_column20.step,
 D050,BLE keeper,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg,6.0,22.0,4.2,302.0266,,D050_BLE_keeper.step,D050_BLE_keeper.stl
 D051,Fork spacer,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after machining datums",3.75,26.8,6.0,571.8393,,D051_Fork_spacer.step,
-D052,Aperture foil,8,301 stainless 0.10,"Photo etch, deburr and blacken. Check opacity at 940 nm",5.12,0.1,5.5,2.655,26.55,D052_Aperture_foil.step,D052_Aperture_foil.dxf
-D053,Foil bond,16,3M 467MP 0.05 B69,Kiss cut in pairs on release liner per axle drawing,4.2,0.05,1.55,0.3255,6.51,D053_Foil_bond.step,D053_Foil_bond.dxf
+D052,Aperture foil,8,301 stainless 0.10,Etch 5.92 stock. Inside R0.12 outside R0.08. Trim floor end to depth + 0.32. Blacken. Verify NIR opacity,5.92,0.1,5.5,3.0047,30.0469,D052_Aperture_foil.step,D052_Aperture_foil.dxf
+D053,Foil bond,16,3M 467MP 0.05 B69,Kiss cut in pairs on release liner per axle drawing,3.8,0.05,1.55,0.2945,5.89,D053_Foil_bond.step,D053_Foil_bond.dxf
+D054,Axle gauge,1,Ground 303 stainless,Shared assembly tool. Grind 2.45 and form two 0.32 recesses per gauge sheet. Remove before installing rotors.,2.45,26.4,9.0,545.3672,,D054_Axle_gauge.step,
 DW1,Washer backing 1,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.025,1.5669,62.6748,DW1_Washer_backing_1.step,DW1_Washer_backing_1.dxf
 DW2,Washer backing 2,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.05,3.1337,62.6748,DW2_Washer_backing_2.step,DW2_Washer_backing_2.dxf
 DW3,Washer backing 3,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.075,4.7006,62.6748,DW3_Washer_backing_3.step,DW3_Washer_backing_3.dxf

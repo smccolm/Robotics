@@ -1,4 +1,4 @@
-# TitanBot V2 • prototype shop package • E
+# TitanBot V2 • prototype shop package • F
 
 Reviewed 29 December 2026. Use this folder for inspection and quoting. Production release is on hold. No files have been sent to a supplier.
 
@@ -6,7 +6,7 @@ Reviewed 29 December 2026. Use this folder for inspection and quoting. Productio
 
 ## Axles and optical feedback
 
-The [axle drawing](axle.svg) and [first article sequence](../electronics/encoder/README.md) cover PEEK brackets D009, shouldered shutter D010, spacer D051, etched mask D052 and transfer strips D053. Use the [screw schedule](../exports/axle-fasteners.csv) to check all eight B65 seats and engagement. The D010 DXF shows only the web section. Quote the three-dimensional blank and boss using STEP. The aperture location is measured from the foil edge that contacts the fork floor. Order two [two-layer encoder boards](../electronics/encoder/Encoder.kicad_pcb) using their own [CAM files](../exports/cam/encoder/). Do not combine them with the single-sided jobs below.
+The [axle drawing](axle.svg) and [first article sequence](../electronics/encoder/README.md) cover PEEK brackets D009, shouldered shutter D010, spacer D051, etched mask D052 and transfer strips D053. Use the [screw schedule](../exports/axle-fasteners.csv) to check all eight B65 seats and engagement. The D010 DXF shows only the web section. Quote the three-dimensional blank and boss using STEP. Use the [D054 tool drawing](gauge.svg) and [ground tool STEP](parts/D054_Axle_gauge.step) to register the shafts and foil tips. Quote a single tool for both axles. The aperture centre is measured **3.17 from the untrimmed edge**. Trim only at the fork floor. [Dry fit render](../renders/gauge.png) and [sweep results](../results/gauge.json) show the temporary setup. Order two [two-layer encoder boards](../electronics/encoder/Encoder.kicad_pcb) using their own [CAM files](../exports/cam/encoder/). Do not combine them with the single-sided jobs below.
 
 ## Cooling, telemetry and BLE
 

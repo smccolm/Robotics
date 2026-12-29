@@ -52,7 +52,7 @@ def drawing():
     label(
         13,
         25,
-        "E  •  29 DEC 2026      /      DESIGN REVIEW      /      NOMINAL mm      /      A3 LANDSCAPE      /      DO NOT SCALE",
+        "F  •  29 DEC 2026      /      DESIGN REVIEW      /      NOMINAL mm      /      A3 LANDSCAPE      /      DO NOT SCALE",
         3.6,
     )
     label(288, 17, "D009    D010    D051    D052    D053", 5.5, 700)
@@ -103,7 +103,7 @@ def drawing():
     label(
         19,
         164,
-        "Orange   R8.05 mask centre     /     B04 optical axis   R8.35     /     +X to right     /     +Y up",
+        "Orange   R8.00 mask centre     /     B04 optical axis   R8.35     /     +X to right     /     +Y up",
     )
     label(221, 41, "02    SENSOR BOARD    /    COMPONENT FACE    /    3×", 4, 700)
     block(222, 49, 3 * g.WIDTH, 90, "#e2f3eb")
@@ -186,35 +186,43 @@ def drawing():
     block(226, 194, 12 * g.MASK_LENGTH, 66, "#ccd9df")
     block(226 + 12 * (g.MASK_AT - g.WINDOW / 2), 218.6, 12 * g.WINDOW, 16.8, "white")
     for h in [-1, 1]:
-        block(227.8, 227 - 9.3 + h * 21.6, 50.4, 18.6, "#e4bd83")
-    label(226, 266, "↑  Slot floor at left edge", 3.15)
+        block(
+            226 + 12 * (g.SLOT_DEPTH - 0.20 - g.TAPE_LENGTH),
+            227 - 9.3 + h * 21.6,
+            12 * g.TAPE_LENGTH,
+            18.6,
+            "#e4bd83",
+        )
+    label(226, 266, "Trim left edge to slot floor", 3.15)
     note(
         295,
         196,
         "D052   301 stainless, blackened   × 8",
-        "5.12 × 5.50 × 0.10. Photo etch.",
-        "Window 1.15 × 1.40 at (1.90, 2.75)",
-        "from lower left. Target ±0.03 on aperture.",
-        "Baffle centre within ±0.08 of target.",
-        "Measure transmitted light at 940 nm.",
+        "Stock 5.92 × 5.50 × 0.10. Etch.",
+        "1.80 × 1.40 window ±0.03.",
+        "Centre 3.17 ±0.08 from RIGHT, 2.75 up.",
+        "Trim to slot depth + 0.32 (5.12 shown).",
+        "Inner R0.12, outer R0.08. Test at 940 nm.",
     )
     note(
         295,
         235,
         "D053   3M 467MP   × 16",
-        "4.20 × 1.55 × 0.05. Two strips per foil.",
-        "Start 0.15 from left at heights 0.175",
+        "3.80 × 1.55 × 0.05. Two strips per foil.",
+        "End 0.52 from right at heights 0.175",
         "and 3.775. Keep adhesive out of slot.",
         "Centre foil pair on fork. Inspect through",
         "360° for drift and loss of clearance.",
     )
     label(
-        221, 277, "Inspect for lift and blocked apertures after temperature and vibration cycling."
+        221,
+        277,
+        "Use D054 on both fork tips. Aperture centre 2.85 ±0.09 behind tips. Inspect for lift.",
     )
     label(
         13,
         291,
-        "T2  /  ENC 03     •     Quote and inspect first articles only. Confirm fits against received components. Use the current STEP and KiCad files for production review.",
+        "T2  /  ENC 04     •     Quote and inspect first articles only. Confirm fits against received components. Use the current STEP and KiCad files for production review.",
         3.4,
     )
     svg.append("</g></svg>")

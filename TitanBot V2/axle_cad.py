@@ -39,6 +39,29 @@ def disk(flats=3.70):
     return p
 
 
+def foil(length=g.MASK_LENGTH):
+    from mechanics import slab
+
+    # Additional stock for matching the edge opposite the gauge stop.
+    aperture = length / 2 - g.PROJECTION - g.TIP_SETBACK
+    blank = slab(length, 0.10, 5.5).edges("|Y").fillet(0.08)
+    # Precision Micro limits for t=0.10. Keep the 0.50 mm detector strip
+    # entirely inside the straight section of the 1.40 mm window.
+    opening = slab(g.WINDOW, 0.5, 1.4).edges("|Y").fillet(0.12)
+    return blank.cut(opening.translate((aperture, 0, 2.05)))
+
+
+def register():
+    from mechanics import slab
+
+    block = slab(g.GAUGE, 26.4, 9).translate((g.GAUGE / 2, 0, -4.5))
+    for s in (-1, 1):
+        block = block.cut(
+            slab(2 * g.PROJECTION, 6.4, 11, r=0.12).translate((0, s * g.FORK_Y, -5.5))
+        )
+    return block
+
+
 @lru_cache(None)
 def pcba():
     from mechanics import slab, ring
@@ -114,9 +137,7 @@ def pcba():
             p = p.cut(rod(0.72, 0.45).translate((3.17, 4.9, 4.55)))
             items.append(("Optical fork", p, "nylon", (7.15, mid, g.SHAFT - g.HEIGHT - 3)))
             # Matched apertures on the inner faces limit rays passing around the disk rim.
-            mask = slab(g.MASK_LENGTH, 0.10, 5.5).cut(
-                slab(g.WINDOW, 0.5, 1.4).translate((g.MASK_AT - g.MASK_LENGTH / 2, 0, 2.05))
-            )
+            mask = foil()
             for s in (-1, 1):
                 items.append(
                     (
@@ -130,9 +151,13 @@ def pcba():
                     items.append(
                         (
                             "Foil bond",
-                            slab(4.2, 0.05, 1.55),
+                            slab(g.TAPE_LENGTH, 0.05, 1.55),
                             "tire",
-                            (8.0, mid + s * 2.475, g.SHAFT - g.HEIGHT + t * 1.8 - 0.775),
+                            (
+                                g.TIP - g.FACE - 0.2 - g.TAPE_LENGTH / 2,
+                                mid + s * 2.475,
+                                g.SHAFT - g.HEIGHT + t * 1.8 - 0.775,
+                            ),
                         )
                     )
     return [("Encoder board", board, "pcb", ZERO), ("Fork spacer", spacer, "peek", ZERO)] + items

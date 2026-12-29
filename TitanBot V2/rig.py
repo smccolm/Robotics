@@ -8,7 +8,7 @@ from xml.etree import ElementTree as ET
 import mujoco as mj
 import numpy as np
 
-from optics import Encoder
+from optics import Encoder, limits
 from control import TRIPS, Controller
 from airflow import point, RATED
 
@@ -164,10 +164,22 @@ class Rig:
         self.out = [0.0] * 6
         self.encoders = [Encoder() for _ in self.q]
         self.encoder_mask = 0xF
+        self.stray_uA = 0
         self.range = 4.0
         self.collision = False
         self.armed = False
         mj.mj_forward(self.m, self.d)
+
+    def set_stray(self, microamps):
+        # Lab-only light on the four nominal channels. Keep shaft and counter
+        # state. A saturated low cannot arm a rising transition.
+        if microamps == self.stray_uA:
+            return
+        self.stray_uA = microamps
+        for ch in self.encoders:
+            ch.limits = limits(dark=1e-7 + microamps * 1e-6)
+            if ch.limits is None:
+                ch.high = False
 
     @property
     def ticks(self):
@@ -298,6 +310,7 @@ class Rig:
     def state(self):
         return dict(
             t=self.now / 1000,
+            stray_uA=self.stray_uA,
             pose=self.d.qpos[:7].tolist(),
             xyh=self.pose(),
             hubs=self.d.qpos[self.q].tolist(),

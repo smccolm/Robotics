@@ -46,8 +46,8 @@ Encoder,4,make,D010
 Encoder 100R,4,buy or included,B35
 Encoder 100R lead,8,buy or included,B35
 Encoder 100n lead,4,buy or included,B26
-Encoder 47k,4,buy or included,B68
-Encoder 47k lead,8,buy or included,B68
+Encoder 20k,4,buy or included,B68
+Encoder 20k lead,8,buy or included,B68
 Encoder board,2,make,Encoder.kicad_pcb
 Encoder buffer,2,buy or included,B66
 Encoder bypass,2,buy or included,B26

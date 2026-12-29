@@ -1,4 +1,4 @@
-# TitanBot V2 • component record • E
+# TitanBot V2 • component record • F
 
 Reviewed 29 December 2026. [Purchasing list](buy.csv) · [CAD reconciliation](coverage.csv) · [Shop list](../fabrication/make.csv) · [Inspection record](inspection.csv)
 
@@ -39,10 +39,10 @@ The 2S bridge applies pulses above the motor's nominal 6 V ceiling. The software
 
 ## Axle additions
 
-B04 now uses the [Everlight drawing](https://www.everlighteurope.com/custom/files/datasheets/DRX-0000076.pdf) for lead spacing, slot and optical centre. B65–69 add M2 × 8 hardware, the dual Schmitt buffer, 30 AWG wire, 47 kΩ metal film resistors and the 3M adhesive used to convert D053. A shop supplying D053 also supplies that material. The [engineering record](../electronics/encoder/README.md) includes the dated review, supplier sources, comparison of two mask positions and physical acceptance requirements. Check B26 and B35 package envelopes using [KEMET](https://www.digikey.com/en/products/detail/kemet/C320C104K5R5TA7301/3726156) and [Yageo](https://www.digikey.com/en/products/detail/yageo/MFR-12FTF52-100R/9133808) before population. Solder fillets and finish remain illustrative.
+B04 now uses the [Everlight drawing](https://www.everlighteurope.com/custom/files/datasheets/DRX-0000076.pdf) for lead spacing, slot and optical centre. B65–69 add M2 × 8 hardware, the dual Schmitt buffer, 30 AWG wire, [Yageo MFR-12FTF52-20K](https://www.digikey.com/en/products/detail/yageo/MFR-12FTF52-20K/9133972) 20 kΩ metal film resistors and the 3M adhesive used to convert D053. A shop supplying D053 also supplies that material. The [engineering record](../electronics/encoder/README.md) includes the dated review, supplier sources, comparison of two mask positions and physical acceptance requirements. Check B26 and B35 package envelopes using [KEMET](https://www.digikey.com/en/products/detail/kemet/C320C104K5R5TA7301/3726156) and [Yageo](https://www.digikey.com/en/products/detail/yageo/MFR-12FTF52-100R/9133808) before population. Solder fillets and finish remain illustrative.
 
 ## What is visible
 
-[Studio](../studio/render.py) reads the same CAD tessellation as the live lab. Six Cycles renders include surface grain, metallic reflection, solder lands, indicative jacketing, connector faces, screen printing and glass. The camera and mesh hash for each shot are stored beside the PNG. Silkscreen, solder, conductor colors, routing, roller supports and package details include visual approximations. The electronics view removes the front tools and cooling deck. The clickable live renderer shows the moving bodies with simplified shading. The camera view is synthetic.
+[Studio](../studio/render.py) reads the same CAD tessellation as the live lab. Seven Cycles renders include surface grain, metallic reflection, solder lands, indicative jacketing, connector faces, screen printing and glass. The temporary D054 tool comes from its shop STEP, with its own geometry hash. The camera and assembly mesh hash for each shot are stored beside the PNG. Silkscreen, solder, conductor colors, routing, roller supports and package details include visual approximations. The electronics view removes the front tools and cooling deck. The clickable live renderer shows the moving bodies with simplified shading. The camera view is synthetic.
 
 Only the supplier STEP rows import complete originals. Derived, outline, nominal, provisional and envelope rows imply partial evidence. External harness parts have no collision model. Record as-received measurements before using this design as a release drawing.

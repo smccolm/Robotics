@@ -44,7 +44,28 @@ Run `python project.py test` and inspect [evidence.json](../results/evidence.jso
 
 The [offline inspector](../capture.py) reports speed windows for B20 using two falling edges per turn and unsigned controller time deltas. It discards a partial window across an interval of 150 ms or longer. Check any empty window against the raw FG scope trace and optical speed reference. The [airflow cases](../fabrication/ACM-01.md) explain why a healthy tach signal alone cannot qualify cooling.
 
+### Mechanical check before power
+
+[All 1,280 simulated channels](../results/pickup-gaps.csv) retained side and boss clearance. Eleven were too close to the slot floor. The smallest modeled gap was 0.003805 mm. The [geometry inspector](../axle_inspect.py) can check measured components before any powered test. Use [the setup drawing](../fabrication/gauge.svg) with the power disconnected. Check gauge parallelism, burrs and adhesive retention independently.
+
+Copy [the empty sheet](axle-template.csv) to `bench/captures/axle.csv` and complete the four rows for one unit. Preserve the calibration, setup photos and readings under each record reference. All dimensions are millimetres.
+
+| Columns | What to measure |
+|---|---|
+| unit, wheel, record | One specimen ID, one each of FL FR RL RR, and the metrology record identifier |
+| tool_land, tool_recess | Actual gauge thickness at the land and recess depth at the fork in use |
+| tip_axis, depth | Final radial distance from fork tip to output axis after clamping and depth from that same tip to the fork floor |
+| rim_min, rim_max | Smallest and largest radii over all tooth tips during one turn, including eccentricity. Exclude slot bottoms |
+| root_max | Largest radius where the straight slot starts beyond its corner radius, relative to the actual rotation axis |
+| side_min, boss_min | Smallest physical web-to-foil and hub-to-foil gaps over full rotation and axial float |
+| centre_1, width_1, centre_2, width_2 | Centre distance back from the tip and radial width of each bonded window, measured at the optical height |
+| error_bound | Positive absolute uncertainty bound covering the worst single dimension in this row, including setup error. Hold if the inspection method cannot resolve a tolerance |
+
+Run `python axle_inspect.py bench/captures/axle.csv`. Exit 0 means this geometric screen passed, 1 identifies failed checks and 2 means invalid input. The tool subtracts three individual uncertainty bounds from tip-to-axis distance plus depth minus maximum swept radius. It subtracts one from direct clearance measurements. Each adjusted mechanical gap must exceed 0.10 mm. The rim envelope allows ±0.03 part tolerance plus 0.10 radial excursion. The overlapping window must stay within the straight slotted band, a stricter geometric screen than evaluating a narrow beam alone. The report includes the source hash and never updates the qualification ledger. Proceed separately with retention, edge count, contrast and thermal checks.
+
 ### Encoder scope capture
+
+For revision F, record measured pull-up resistance at each collector and the local supply voltage. With the wheel locked on a tooth in an isolated fixture, compare the blocked levels in darkness and at each intended illumination. Estimate the change in collector current from the voltage drop divided by measured resistance. Record the light source, spectrum if available, incidence angle, supply, temperature and probe loading. Compare to [simulated responses](../results/encoder-light.csv) at 30, 50 and 80 µA. A high level below 2.40 V fails the margin check even if the buffer still produces pulses. Never equate a current in this test with a lux rating.
 
 Use an independent once-per-turn optical index during steady rotation and capture the index, raw collector and buffered GPIO simultaneously. Preserve the unmodified instrument file, sample rate and calibration. Export a copy as a UTF-8 CSV with columns `us,index_V,collector_V,gpio_V`, decimal time in microseconds and 3.3 V logic. Include at least two rising index edges and at least ten samples across the shortest pulse. Use separate traces for each wheel, direction and light condition. Reversals within one indexed turn invalidate the twenty-pulse assumption.
 

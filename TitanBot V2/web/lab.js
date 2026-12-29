@@ -203,7 +203,7 @@ const pages = {
     'Oscilloscope',
     'Power and signal integrity',
     'scope.csv',
-    ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage', 'Fan tach', 'Tach rise', 'Encoder'],
+    ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage', 'Fan tach', 'Tach rise', 'Encoder', 'Stray light'],
   ],
   logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators']],
   power: [
@@ -224,6 +224,7 @@ const pages = {
     'Build and payload screening',
     'mission.csv',
     [
+      'Optical margin',
       '3.3 V holdout',
       'Fitted builds',
       'Payload holdout',
@@ -233,7 +234,7 @@ const pages = {
       'Drilling tolerance',
       'Earlier estimate',
       'Cooling fit',
-      'Encoder fit',
+      'Revision E',
     ],
   ],
 };
@@ -547,9 +548,29 @@ function draw() {
       mc = data.build_mc,
       p = data.evidence.physical;
     const config = data.grasp;
+    if (option === -3) {
+      const d = data.pickup;
+      $('title').textContent = 'Four encoders · revision F';
+      $('export').href = '/pickup-joint.csv';
+      const total = (value) => value + ' / ' + d.n;
+      sidebar('Paired simulations at 30 µA', [
+        ['Motion and cooling', total(d.pre)],
+        ['47 kΩ · original', total(d.cases.E_bright.passed)],
+        ['20 kΩ · original masks', total(d.cases.pull_only_bright.passed)],
+        ['20 kΩ · new masks', total(d.passed)],
+        ['Model lower bound', pct(d.lower)],
+        ['50 µA stress', total(d.cases.F_excess.passed)],
+      ], `Each build must pass both missions and five light conditions. ${d.gaps.floor.builds_below_limit} missed floor clearance, ${d.failures.heat} missed thermal reserve and ${d.failures.contrast} missed contrast. A 1 means pass.`,
+        'The bound applies to this simulated population. No physical qualification. At 50 µA the voltage margin fails even when pulses still appear.');
+      return traces(d.charts, [
+        [1, 'Motion and cooling', 0, 1, '', 0], [2, 'Original', 0, 1, '', 0],
+        [3, 'Resistor only', 0, 1, '', 0], [5, 'All gates', 0, 1, '', 0],
+        [4, '50 µA stress', 0, 1, '', 0],
+      ], 'seed', true);
+    }
     if (option === 7) {
       const { holdout:f }=data.encoder;
-      $('title').textContent='Four optical channels · 320 new builds';
+      $('title').textContent='Revision E · archived trials';
       $('export').href='/axle-fit.csv';
       sidebar('Simulated builds passing all checks', [
         ['Loose fit · narrow',f.loose.combined+' / 320'],
@@ -740,6 +761,20 @@ function draw() {
     }
   }
   if (tab === 'scope') {
+    if (option === 11) {
+      const e = data.encoder, a = e.ambient;
+      $('title').textContent = 'Collector voltage under stray light';
+      $('export').href = '/encoder-light.csv';
+      const report = (probe) => fixed(probe.high, 3) + ' V · ' + probe.edges + ' rises';
+      sidebar('ngspice · 180 rpm · 50 ms', [
+        ['E · 30 µA', report(a.E_30)], ['F · 30 µA', report(a.F_30)],
+        ['F · 50 µA', report(a.F_50)], ['F · 80 µA', report(a.F_80)],
+        ['Required high', '> 2.40 V'], ['Model threshold', '1.90 V'],
+      ], 'At 50 µA the output still switches with too little reserve. At 80 µA the collector cannot reset the input. Try both light faults in the live rig.',
+        'Assumed detector current. The same light level can produce different currents depending on enclosure, angle and spectrum.');
+      return traces(e.light, [[1, 'E · 30 µA', 0, 3.5, 'V'], [3, 'F · 30 µA', 0, 3.5, 'V'],
+        [5, 'F · 50 µA', 0, 3.5, 'V'], [7, 'F · 80 µA', 0, 3.5, 'V']], 'ms');
+    }
     if (option === 10) {
       const e=data.encoder;
       $('title').textContent='Optical pickup · 180 rpm';
@@ -948,7 +983,7 @@ function draw() {
 function select(id) {
   if (id !== 'twin' && sim?.owner) neutral('stop');
   tab = id;
-  option = id === 'validation' ? -2 : 0;
+  option = id === 'validation' ? -3 : 0;
   $('twin').hidden = id !== 'twin';
   $('study').hidden = id === 'twin' || id === 'catalog';
   $('catalog').hidden = id !== 'catalog';
@@ -966,7 +1001,7 @@ function select(id) {
       b.textContent = name;
       b.classList.toggle('active', i === 0);
       b.onclick = () => {
-        option = id === 'validation' ? i - 2 : i;
+        option = id === 'validation' ? i - 3 : i;
         all('#options button').forEach((a) => a.classList.toggle('active', a === b));
         draw();
       };
@@ -995,6 +1030,7 @@ all('[data-tab]').forEach((b) => (b.onclick = () => select(b.dataset.tab)));
 select('twin');
 const names = [
   'acm-fit',
+  'pickup',
   'encoder',
   'cooling',
   'regulated',
@@ -1054,10 +1090,10 @@ Promise.all([
       evidence: { physical: p },
     } = data;
     $('checks').textContent =
-      data.encoder.holdout.masked.combined +
+      data.pickup.passed +
       ' / ' +
-      data.encoder.holdout.masked.n +
-      ' simulated · broad beam   ·   ' +
+      data.pickup.n +
+      ' simulated · both beams   ·   ' +
       (c.screws + c.duct_screws) +
       ' M3 + ' + c.blower_screws + ' M4 + ' + (c.slide_screws + c.encoder_screws) + ' M2 + 3 provisional M2 + ' + c.converter_screws + ' M1.6   ·   ' +
       c.clashes.length +
@@ -1096,6 +1132,7 @@ const evidenceFiles = {
   B60: ['acm-fasteners.csv','M4x25_PH2.step'],
   B61: ['acm-fasteners.csv','M4_nut.step'],
   B62: ['acm-fasteners.csv','M3_nut.step'],
+  B65: ['axle-fasteners.csv','M2x8.step'],
   B63: ['acm-fasteners.csv','M2x12.step'],
   B64: ['acm-fasteners.csv','M2_nut.step'],
   B43: ['cut-list.csv'],
@@ -1108,6 +1145,15 @@ function supplierEvidence(r) {
   return [r.evidence, ...(evidenceFiles[r.id] || []).map((f) =>
     itemLink(' ' + f.split('.').pop().toUpperCase() + ' ↓', '/' + f, f))];
 }
+function designLinks(r) {
+  const links = [r.solid, ...r.additional.split(' ').filter(Boolean)].map(f =>
+    itemLink(f.split('.').pop().replace('kicad_', '').toUpperCase() + ' ↓', '/parts/' + f, f));
+  if (r.id === 'D054') {
+    links.push(itemLink('Fit sheet ↓', '/axle-template.csv', 'axle-template.csv'));
+    links.push(itemLink('Simulated gaps ↓', '/pickup-gaps.csv', 'pickup-gaps.csv'));
+  }
+  return links;
+}
 async function showCatalog() {
   if (!parts) {
     try { parts=await read('catalog'); }
@@ -1116,7 +1162,7 @@ async function showCatalog() {
   const buy=list==='buy', term=$('filter').value.toLowerCase().trim();
   const rows=parts[list].filter(r=>Object.values(r).join(' ').toLowerCase().includes(term));
   for (const b of all('[data-list]')) b.classList.toggle('active', b.dataset.list===list);
-  $('axlePrint').hidden = $('acmPrint').hidden = $('fcstd').hidden = $('deckprint').hidden = $('powerprint').hidden = buy;
+  $('gaugePrint').hidden = $('axlePrint').hidden = $('acmPrint').hidden = $('fcstd').hidden = $('deckprint').hidden = $('powerprint').hidden = buy;
   $('inspection').hidden = !buy;
   $('sheet').href='/'+list+'.csv';
   $('matches').textContent=rows.length+' of '+parts[list].length;
@@ -1130,8 +1176,7 @@ async function showCatalog() {
     r.id,r.item,r.quantity,...(buy
       ? [r.part_no,itemLink(r.supplier,r.url),supplierEvidence(r),r.verification]
       : [r.material,[r.x_mm,r.y_mm,r.z_mm].join(' × '),r.route,
-        [r.solid,...r.additional.split(' ').filter(Boolean)].map(f=>
-          itemLink(f.split('.').pop().replace('kicad_','').toUpperCase()+' ↓','/parts/'+f,f))])
+        designLinks(r)])
   ])));
 }
 for (const b of all('[data-list]')) b.onclick=()=>{

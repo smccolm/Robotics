@@ -12,10 +12,19 @@ BASE = FACE + 3.75
 TIP = BASE + 6.8
 AXIS = MOTOR_X - (TIP - 3.2)
 FLOOR = MOTOR_X - (BASE + 2.0)
-MASK_LENGTH = 5.12
-WINDOW = 1.15
-MASK_AT = 1.90  # from the measured slot floor, along X
-READ_RADIUS = FLOOR - MASK_AT
+# Set both foil noses in the relief of D054, crop the opposite edges to the
+# actual slot depth. That keeps the light path registered to the fork tips.
+SLOT_DEPTH = 4.80
+PROJECTION = 0.32
+MASK_LENGTH = SLOT_DEPTH + PROJECTION
+MASK_STOCK = 5.92
+WINDOW = 1.80
+TIP_SETBACK = 2.85
+MASK_AT = SLOT_DEPTH - TIP_SETBACK
+READ_RADIUS = MOTOR_X - TIP + TIP_SETBACK
+GAUGE = MOTOR_X - TIP - 2.7
+TAPE_LENGTH = 3.80
+PULL = 20000
 DISK = 9.25
 SLOTS = 20
 ROOT_RADIUS = 6.4
@@ -58,7 +67,7 @@ for i, (x, n) in enumerate([(-FORK_Y, "A"), (FORK_Y, "B")]):
     )
     PARTS["R" + str(1 + 2 * i)] = ("100R", [("L" + n, x - 5, -1.85), ("V33", x + 2.62, -1.85)])
     PARTS["R" + str(2 + 2 * i)] = (
-        "47k",
+        f"{PULL // 1000}k",
         [("Q" + n, x + 5 - 1.2 * (1 - i), -5.1), ("V33", x - 2.62 - 1.2 * (1 - i), -5.1)],
     )
 

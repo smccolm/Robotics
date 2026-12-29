@@ -342,13 +342,198 @@ class EncoderTests(unittest.TestCase):
             sum(r[3] for r in report["trials"]), report["holdout"]["masked"]["combined"]
         )
 
+    def test_light_stress_and_margin(self):
+        report = study("encoder")
+        with (OUT / "encoder-light.csv").open() as f:
+            samples = np.loadtxt(f, delimiter=",", skiprows=1)
+        np.testing.assert_allclose(report["light"], samples)
+        for col, key, high, edges, margin in [
+            (1, "E_30", 1.8853, 0, False),
+            (3, "F_30", 2.698, 3, True),
+            (5, "F_50", 2.298, 3, False),
+            (7, "F_80", 1.698, 0, False),
+        ]:
+            case = report["ambient"][key]
+            self.assertEqual(case["margin"], margin)
+            self.assertAlmostEqual(samples[:, col].max(), high, places=4)
+            rises = np.diff((samples[:, col + 1] > 1.65).astype(int)) > 0
+            self.assertEqual(int(rises.sum()), edges)
+            self.assertEqual(case["edges"], edges)
+
+    def test_axle_first_article(self):
+        from axle_inspect import FIELDS, WHEELS, inspect
+
+        template = ROOT / "bench/axle-template.csv"
+        with template.open() as f:
+            self.assertEqual(next(csv.reader(f)), FIELDS)
+        with self.assertRaises(ValueError):
+            inspect(template)
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "sample.csv"
+
+            def fixture(**change):
+                with file.open("w", newline="") as f:
+                    writer = csv.DictWriter(f, FIELDS)
+                    writer.writeheader()
+                    for wheel in WHEELS:
+                        row = dict(
+                            zip(
+                                FIELDS,
+                                [
+                                    "synthetic",
+                                    wheel,
+                                    "fixture",
+                                    2.45,
+                                    0.32,
+                                    5.15,
+                                    4.8,
+                                    9.25,
+                                    9.25,
+                                    6.67,
+                                    0.95,
+                                    0.83,
+                                    2.85,
+                                    1.8,
+                                    2.85,
+                                    1.8,
+                                    0.004,
+                                ],
+                                strict=True,
+                            )
+                        )
+                        if wheel == "RL":
+                            row.update(change)
+                        writer.writerow(row)
+                return inspect(file)
+
+            result = fixture()
+            self.assertFalse(result["qualified"])
+            self.assertTrue(result["geometry_pass"])
+            self.assertEqual(result["wheels"]["FL"]["conservative_mm"]["floor"], 0.688)
+            r = fixture(depth_mm=4.21)
+            self.assertFalse(r["geometry_pass"])
+            self.assertEqual(r["wheels"]["RL"]["flags"], ["floor"])
+            for change, flag in [
+                ({"tip_axis_mm": 5.55}, "rim_shadow"),
+                ({"tip_axis_mm": 4.7}, "root_shadow"),
+                ({"width_2_mm": 1.84}, "foil 2 width"),
+                ({"tool_recess_mm": 0.313}, "tool recess"),
+                ({"side_min_mm": 0.102}, "side"),
+                ({"boss_min_mm": 0.04}, "boss"),
+            ]:
+                self.assertIn(flag, fixture(**change)["wheels"]["RL"]["flags"])
+            for error in [
+                {"wheel": "FR"},
+                {"unit": "other"},
+                {"depth_mm": "NaN"},
+                {"error_bound_mm": 0},
+                {"rim_min_mm": 9.28},
+                {"record": ""},
+            ]:
+                with self.assertRaises(ValueError):
+                    fixture(**error)
+
+    def test_axle_gauge_and_foil(self):
+        from xml.etree import ElementTree
+        import cadquery as cq
+        import axle as g
+        import gauge
+
+        ElementTree.parse(ROOT / "fabrication/gauge.svg")
+        self.assertEqual(gauge.check(), study("gauge"))
+        self.assertAlmostEqual(g.GAUGE, 2.45)
+        self.assertAlmostEqual(g.READ_RADIUS, 8.0)
+        stock = cq.importers.importStep(str(ROOT / "fabrication/parts/D052_Aperture_foil.step"))
+        box = stock.val().BoundingBox()
+        self.assertAlmostEqual(box.xlen, 5.92)
+        hole = stock.faces(">Y").val().innerWires()[0].BoundingBox()
+        self.assertAlmostEqual(hole.xlen, 1.8)
+        self.assertAlmostEqual(box.xmax - hole.center.x, 3.17)
+        self.assertAlmostEqual(hole.zlen, 1.4)
+        import ezdxf
+
+        profile = ezdxf.readfile(ROOT / "fabrication/parts/D052_Aperture_foil.dxf").modelspace()
+        arcs = sorted(item.dxf.radius for item in profile if item.dxftype() == "ARC")
+        np.testing.assert_allclose(arcs, [0.08] * 4 + [0.12] * 4)
+        # The projected tangential detector strip lies between the corner arcs.
+        self.assertGreater(1.40 - 0.03 - 2 * max(arcs), 0.50)
+        for name, part, _, (x, _, _) in gauge.axle_cad.pcba():
+            if name == "Aperture foil":
+                edge = g.FACE + x + part.val().BoundingBox().xmax
+                self.assertAlmostEqual(edge - g.TIP, 0.32)
+                self.assertAlmostEqual(g.MOTOR_X - edge + 3.17, 8.0)
+
+    def test_combined_light_gates(self):
+        from scipy.stats import beta
+        import pickup
+        from collections import defaultdict
+
+        report = study("pickup")
+        rows = defaultdict(dict)
+        with (OUT / "pickup-screen.csv").open() as f:
+            for r in csv.DictReader(f):
+                ok = float(r["min_clearance_mm"]) > 0.1 and float(r["min_margin_V"]) > 0
+                self.assertEqual(ok, bool(int(r["optical_gate"])))
+                rows[int(r["seed"])][r["case"]] = ok
+        self.assertEqual(len(rows), 320)
+        prior = {}
+        for stem in ("pickup-broad", "pickup-narrow"):
+            with (OUT / (stem + ".csv")).open() as f:
+                motion = list(csv.DictReader(f))
+            for m, a in zip(motion, pickup.bases(stem + "-acm"), strict=True):
+                seed = int(m["seed"])
+                self.assertEqual(int(a["seed"]), seed)
+                self.assertEqual(a["mission"], m["status"])
+                prior[seed] = prior.get(seed, True) and bool(int(a["passed"]))
+        flags = []
+        for seed, both, old, pull, extra, ok in report["charts"]:
+            self.assertEqual(prior[seed], both)
+            cases = rows[seed]
+            self.assertEqual(len(cases), 8)
+            self.assertEqual(ok, both and all(cases["F_" + case] for case in pickup.CASES[:-1]))
+            self.assertFalse(extra or old)
+            self.assertEqual(pull, both and cases["pull_only_bright"])
+            flags.append(ok)
+        k = sum(flags)
+        self.assertEqual(k, report["passed"])
+        self.assertAlmostEqual(report["lower"], beta.ppf(0.05, k, len(flags) - k + 1))
+        with (OUT / "pickup-gaps.csv").open() as f:
+            samples = np.loadtxt(f, delimiter=",", skiprows=1)
+        for i, key in enumerate(["floor", "side", "boss"]):
+            values = samples[:, 2 + i].reshape((320, 4))
+            self.assertAlmostEqual(report["gaps"][key]["minimum_mm"], values.min())
+            self.assertEqual(
+                report["gaps"][key]["builds_below_limit"], int((values.min(axis=1) <= 0.1).sum())
+            )
+        self.assertGreater(report["lower"], 0.9)
+        self.assertLess(k, 320)
+        self.assertGreater(k, report["cases"]["pull_only_bright"]["passed"])
+
+    def test_limits_in_loaded_controller(self):
+        for light, expected in [(30, "armed"), (80, "stall")]:
+            r = Rig()
+            r.set_stray(light)
+            r.arm()
+            r.axes[0] = 1
+            for i in range(100):
+                r.step()
+                if not r.armed:
+                    break
+            self.assertEqual(r.state()["trip"], expected)
+            self.assertEqual(bool(r.ticks.min()), light == 30)
+            before = r.ticks.copy()
+            r.set_stray(0)
+            np.testing.assert_array_equal(before, r.ticks)
+            if light == 80:
+                self.assertEqual(r.now, 390)
+
     def test_axle_fastener_registration(self):
         from xml.etree import ElementTree
         from axle import KEEL, FLOOR, DISK, READ_RADIUS, ROOT_RADIUS, WINDOW
 
         self.assertGreater(FLOOR - DISK, 0.6)
-        self.assertGreater(DISK - READ_RADIUS - WINDOW / 2, 0.5)
-        self.assertGreater(READ_RADIUS - WINDOW / 2 - ROOT_RADIUS, 0.9)
+        self.assertAlmostEqual(DISK - READ_RADIUS - WINDOW / 2, 0.35)
+        self.assertAlmostEqual(READ_RADIUS - WINDOW / 2 - ROOT_RADIUS - 0.27, 0.43)
         ElementTree.parse(ROOT / "fabrication/axle.svg")
         with (ROOT / "exports/axle-fasteners.csv").open() as f:
             rows = list(csv.DictReader(f))
@@ -965,11 +1150,14 @@ class EngineeringTests(unittest.TestCase):
                 data, offset=4 + n + offset, count=3 * count, dtype="<f4"
             ).reshape((-1, 3))
             np.testing.assert_allclose(np.ptp(values, axis=0), expected, atol=0.01)
-        for name in ("hero", "board", "drive", "power", "cooling", "encoder"):
+        for name in ("hero", "board", "drive", "power", "cooling", "encoder", "gauge"):
             header = (ROOT / "renders" / (name + ".png")).read_bytes()[:24]
             self.assertEqual(struct.unpack(">II", header[16:24]), (2880, 1920))
             meta = json.loads((ROOT / "renders" / (name + ".json")).read_text())
             self.assertEqual(meta["assembly_sha256"], hashlib.sha256(data).hexdigest())
+            if name == "gauge":
+                mesh = json.dumps(study("gauge")["mesh"], sort_keys=True).encode()
+                self.assertEqual(meta["tool_sha256"], hashlib.sha256(mesh).hexdigest())
 
     def test_devkit_drawing_and_stack(self):
         from interfaces import witness
@@ -1092,6 +1280,16 @@ class LocalLabTests(unittest.IsolatedAsyncioTestCase):
                 if condition(data):
                     return data
 
+    async def test_lighting_fault_sequence(self):
+        s = await self.connect()
+        try:
+            for name, ua in [("bright", 30), ("blind", 80), ("clear", 0)]:
+                await s.send_json(dict(op="fault", name=name))
+                m = await self.until(s, lambda m: m["fault"] == name)
+                self.assertEqual(m["stray_uA"], ua)
+        finally:
+            await s.close()
+
     async def test_open_encoder_on_live_rig(self):
         s = await self.connect()
         try:
@@ -1205,6 +1403,19 @@ class LocalLabTests(unittest.IsolatedAsyncioTestCase):
     async def test_origin_and_allowlist(self):
         with self.assertRaises(WSServerHandshakeError):
             await self.connect("http://unrelated.invalid")
+        for file in (
+            "pickup.json",
+            "pickup-joint.csv",
+            "gauge.svg",
+            "axle-template.csv",
+            "pickup-gaps.csv",
+            "axle-fasteners.csv",
+            "M2x8.step",
+            "encoder-light.csv",
+        ):
+            async with self.client.get(self.origin + "/" + file) as res:
+                self.assertEqual(res.status, 200)
+                self.assertTrue(await res.read())
         async with self.client.get(self.origin + "/bench/units.csv") as res:
             self.assertEqual(res.status, 404)
         async with self.client.get(self.origin + "/") as res:

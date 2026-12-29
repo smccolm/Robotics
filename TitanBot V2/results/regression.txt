@@ -10,8 +10,13 @@ test_reject_stale_and_invalid (test_lab.ControllerTests.test_reject_stale_and_in
 test_replayed_reports_and_ui_pause (test_lab.ControllerTests.test_replayed_reports_and_ui_pause) ... ok
 test_session_switch (test_lab.ControllerTests.test_session_switch) ... ok
 test_axle_fastener_registration (test_lab.EncoderTests.test_axle_fastener_registration) ... ok
+test_axle_first_article (test_lab.EncoderTests.test_axle_first_article) ... ok
+test_axle_gauge_and_foil (test_lab.EncoderTests.test_axle_gauge_and_foil) ... ok
 test_bench_scope_reference_and_dropout (test_lab.EncoderTests.test_bench_scope_reference_and_dropout) ... ok
+test_combined_light_gates (test_lab.EncoderTests.test_combined_light_gates) ... ok
 test_holdout_records (test_lab.EncoderTests.test_holdout_records) ... ok
+test_light_stress_and_margin (test_lab.EncoderTests.test_light_stress_and_margin) ... ok
+test_limits_in_loaded_controller (test_lab.EncoderTests.test_limits_in_loaded_controller) ... ok
 test_masked_shutter_and_circuit (test_lab.EncoderTests.test_masked_shutter_and_circuit) ... ok
 test_reverse_hysteresis (test_lab.EncoderTests.test_reverse_hysteresis) ... ok
 test_slot_crossings_and_wrap (test_lab.EncoderTests.test_slot_crossings_and_wrap) ... ok
@@ -53,6 +58,7 @@ test_spice_and_power (test_lab.EngineeringTests.test_spice_and_power) ... ok
 test_stalled_motion (test_lab.EngineeringTests.test_stalled_motion) ... ok
 test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and_nut_bores) ... ok
 test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
+test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
@@ -61,6 +67,6 @@ test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_re
 test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
 
 ----------------------------------------------------------------------
-Ran 61 tests in 26.307s
+Ran 67 tests in 33.550s
 
 OK

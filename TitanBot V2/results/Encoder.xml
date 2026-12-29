@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>/work/electronics/encoder/Encoder.kicad_sch</source>
-    <date>2026-12-29T22:13:50+0000</date>
+    <date>2026-12-29T22:30:48+0000</date>
     <tool>Eeschema 9.0.2+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -95,7 +95,7 @@
       <tstamps>c2ca787e-8243-5f45-be5b-87866224ead0</tstamps>
     </comp>
     <comp ref="R2">
-      <value>47k</value>
+      <value>20k</value>
       <footprint>TB:R2</footprint>
       <fields>
         <field name="Footprint">TB:R2</field>
@@ -123,7 +123,7 @@
       <tstamps>3a3848e3-35a8-583f-a386-9768e2dd868d</tstamps>
     </comp>
     <comp ref="R4">
-      <value>47k</value>
+      <value>20k</value>
       <footprint>TB:R4</footprint>
       <fields>
         <field name="Footprint">TB:R4</field>
@@ -226,7 +226,7 @@
     <libpart lib="TB" part="R2">
       <fields>
         <field name="Reference">R2</field>
-        <field name="Value">47k</field>
+        <field name="Value">20k</field>
         <field name="Footprint">TB:R2</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -252,7 +252,7 @@
     <libpart lib="TB" part="R4">
       <fields>
         <field name="Reference">R4</field>
-        <field name="Value">47k</field>
+        <field name="Value">20k</field>
         <field name="Footprint">TB:R4</field>
         <field name="Datasheet"/>
         <field name="Description"/>

@@ -175,6 +175,7 @@ binary = (ROOT / "exports/assembly.bin").read_bytes()
 parts = json.loads(binary[4 : 4 + n])
 cache = {}
 axle_objects = set()
+dry_motors = set()
 for row in parts:
     name = row["name"]
     pos = row["pos"]
@@ -194,11 +195,18 @@ for row in parts:
     omit = row["layer"] in ("tools", "camera", "left", "right", "cooling", "fan") or (
         row["layer"] == "fasteners" and pos[0] in (79, 113, -116, -55)
     )
+    # The metal-film axial parts have rounded epoxy shoulders inside the CAD envelope.
+    if pos[0] > 0 and name.startswith(("Encoder 100R ", "Encoder 20k ")) and "lead" not in name:
+        continue
     obj = setup(name, cache[offset], surface(name, row["color"]), pos, row["rot"], omit)
     if pos[0] > 0 and name.startswith(
         ("Encoder", "M2x8", "Fork ", "Optical fork", "Aperture foil", "Foil bond")
     ):
         axle_objects.add(obj)
+    if pos[0] > 0 and name.startswith(
+        ("TT housing", "TT shaft", "TT motor can", "TT terminal", "TT end cap")
+    ):
+        dry_motors.add(obj)
 
 
 # Render-only finishes, solder lands, markings, glass and screens. No mating
@@ -442,6 +450,28 @@ for data in json.loads((ROOT / "results/loom.json").read_text()):
             omit=name.startswith("FAN") or name in ("CH0", "CH1", "CH2", "RF", "BLE", "CAM"),
         )
 
+
+def turned(name, center, rotation, profile, materials):
+    # Turn the surface of revolution, retaining material breaks between bands.
+    angles = np.arange(64) * math.tau / 64
+    mesh = bpy.data.meshes.new(name)
+    vertices = [mm((r * math.cos(t), r * math.sin(t), z)) for z, r in profile for t in angles]
+    faces = [
+        (k * 64 + j, k * 64 + (j + 1) % 64, (k + 1) * 64 + (j + 1) % 64, (k + 1) * 64 + j)
+        for k in range(len(profile) - 1)
+        for j in range(64)
+    ]
+    mesh.from_pydata(vertices, [], faces)
+    palette = list(dict.fromkeys(materials))
+    for m in palette:
+        mesh.materials.append(m)
+    for face in mesh.polygons:
+        face.material_index = palette.index(materials[face.index // 64])
+        face.use_smooth = True
+    mesh.update()
+    return setup(name, mesh, palette[0], center, rotation)
+
+
 before = set(scene.objects)
 # Populate the macro directly from the KiCad placement and silkscreen.
 import csv, re
@@ -455,20 +485,56 @@ for row in pads:
         continue
     r = 0.96 if ref.startswith(("Q", "J")) else 0.79
     circle((44.71, y, z), r, 0.025, gold, front=True)
-    circle((44.75, y, z), r * 0.84, 0.08, steel, front=True)
+    # Indicative concave solder wetting. The drill and land are from the board.
+    lead = 0.30 if ref.startswith(("J", "Q")) else 0.225
+    joint = [
+        (0.018, 0.85 * r),
+        (0.062, 0.83 * r),
+        (0.081, 0.65 * r),
+        (0.134, lead + 0.102),
+        (0.22, lead + 0.027),
+        (0.32, lead - 0.008),
+    ]
+    turned("Fillet", (44.70, y, z), (0, 90, 0), joint, [mat("#b9b8b3", 0.90, 0.235, "metal")] * 5)
     if ref[0] == "J":
         circle((44.85, y, z), 0.32, 0.22, steel, front=True)
     if ref[0] == "R" and row["pin"] == "1":
         colours = (
-            ("#eabc28", "#743d88", "#19181d", "#d8402b", "#683521")
-            if row["value"] == "47k"
+            ("#d8402b", "#19181d", "#19181d", "#d8402b", "#683521")
+            if row["value"] == "20k"
             else ("#653424", "#171618", "#19181d", "#19181d", "#683521")
         )
         other = next(p for p in pads if p["reference"] == ref and p["pin"] == "2")
         mid = (y + float(other["x_mm"])) / 2
-        for at, color in zip((-1.19, -0.7, -0.21, 0.28, 1.14), colours):
-            band = mat(color, 0.05, 0.31, "epoxy")
-            setup("Code", cylinder(0.956, 0.237, band), band, (46.15, mid + at, z), (90, 0, 0))
+        coating = mat("#327594", 0.03, 0.31, "epoxy")
+        profile = [
+            (-1.7, 0.218),
+            (-1.695, 0.54),
+            (-1.65, 0.79),
+            (-1.57, 0.912),
+            (-1.45, 0.95),
+            (-1.31, 0.95),
+            (-1.07, 0.945),
+            (-0.915, 0.919),
+            (-0.82, 0.90),
+            (-0.58, 0.887),
+            (-0.33, 0.881),
+            (-0.09, 0.881),
+            (0.16, 0.881),
+            (0.40, 0.884),
+            (0.82, 0.9),
+            (1.02, 0.942),
+            (1.26, 0.95),
+            (1.45, 0.95),
+            (1.57, 0.912),
+            (1.65, 0.79),
+            (1.695, 0.54),
+            (1.7, 0.218),
+        ]
+        materials = [coating] * (len(profile) - 1)
+        for i, color in zip((5, 8, 10, 12, 15), colours):
+            materials[i] = mat(color, 0.03, 0.34, "epoxy")
+        turned(row["value"], (46.15, mid, z), (-90, 0, 0), profile, materials)
 mask = mat("#116657", 0.17, 0.33, "epoxy")
 tracks = (ROOT / "electronics/encoder/Encoder.kicad_pcb").read_text()
 for ya, za, yb, zb, w in re.findall(
@@ -532,7 +598,9 @@ shots = {
     "cooling": ((-151, 168, 268), (-85, 16, 77), 56),
     "drive": ((156, -296, 100), (61, -55, 19), 91),
     "encoder": ((138, -57, 53), (50.5, 0, 17.8), 56),
+    "gauge": ((85, -3, 128), (55.5, 0, 19), 85),
 }
+axle_light = False
 for key, (position, target, lens) in shots.items():
     if args and key not in args:
         continue
@@ -541,13 +609,29 @@ for key, (position, target, lens) in shots.items():
     for obj in scene.objects:
         if obj.type == "CURVE" and obj not in board_omit:
             obj.hide_render = key == "power"
-    if key == "encoder":
-        softbox((145, -15, 45), (50, 0, 16), 55, 82, 850, (0.85, 0.94, 1))
+    if key in ("encoder", "gauge"):
+        if not axle_light:
+            softbox((145, -15, 45), (50, 0, 16), 55, 82, 850, (0.85, 0.94, 1))
+            axle_light = True
         for obj in scene.objects:
             if obj.type in ("MESH", "FONT", "CURVE"):
                 obj.hide_render = (
                     obj not in axle_objects and abs(obj.location.z + 19.85 * S) > 0.001
                 )
+    meta = {}
+    if key == "gauge":
+        for obj in dry_motors:
+            obj.hide_render = False
+        for obj in axle_objects:
+            if obj.name.startswith(("Encoder 3", "Encoder 4")):
+                obj.hide_render = True
+        tool = json.loads((ROOT / "results/gauge.json").read_text())["mesh"]
+        meta["tool_sha256"] = hashlib.sha256(json.dumps(tool, sort_keys=True).encode()).hexdigest()
+        mesh = bpy.data.meshes.new("D054")
+        mesh.from_pydata([mm(v) for v in tool["vertices"]], [], tool["triangles"])
+        mesh.update()
+        setup("Gauge", mesh, mat("#bcc3c7", 0.85, 0.32, "metal"), (0, 0, 0))
+        label("D054", (56.60, 0, 19.654), 1.08, mat("#40444a", 0.68, 0.39), (0, 0, 90))
     scene.camera.location = mm(position)
     cam.lens = lens
     point(scene.camera, target)
@@ -558,6 +642,7 @@ for key, (position, target, lens) in shots.items():
             dict(
                 assembly_sha256=hashlib.sha256(binary).hexdigest(),
                 parts=len(parts),
+                **meta,
                 lens=lens,
                 position=position,
                 target=target,

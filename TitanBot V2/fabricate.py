@@ -59,7 +59,7 @@ ROUTES = {
     ),
     "foil": (
         "301 stainless 0.10",
-        "Photo etch, deburr and blacken. Check opacity at 940 nm",
+        "Etch 5.92 stock. Inside R0.12 outside R0.08. Trim floor end to depth + 0.32. Blacken. Verify NIR opacity",
         "Aperture foil",
     ),
     "tape": (
@@ -192,6 +192,11 @@ def output():
             method = "PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg"
         if item == "BLE rail":
             method = "Reference only. Integral to D027. Do not buy or print separately"
+        if item == "Aperture foil":
+            from axle_cad import foil
+            from axle import MASK_STOCK
+
+            shape = foil(MASK_STOCK).val()
         if item == "Encoder":
             from axle_cad import disk
 
@@ -209,6 +214,17 @@ def output():
             method,
         )
     assert index.keys() == KINDS.keys()
+    from axle_cad import register
+
+    make(
+        "D054",
+        "Axle gauge",
+        1,
+        register().val(),
+        "tool",
+        "Ground 303 stainless",
+        "Shared assembly tool. Grind 2.45 and form two 0.32 recesses per gauge sheet. Remove before installing rotors.",
+    )
     for i in range(1, 8):
         make(
             f"DW{i}",
@@ -257,7 +273,7 @@ def audit():
         for attr in ("solid", "additional"):
             for n in row[attr].split():
                 assert (PARTS / n).is_file(), n
-        if row["id"].startswith("DW"):
+        if row["id"].startswith("DW") or row["id"] == "D054":
             continue
         item = row["item"]
         if item not in KINDS:

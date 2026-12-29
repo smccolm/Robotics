@@ -45,6 +45,10 @@ def electrical():
     )
     # DBV top view, TI figure 4-1. Independent of circuit generator.
     assert [pcb["U1", str(i + 1)] for i in range(6)] == ["QA", "GND", "QB", "B", "V33", "A"]
+    exported = ElementTree.parse(OUT / "Encoder.xml").findall(".//components/comp")
+    values = {c.get("ref"): c.findtext("value") for c in exported}
+    assert values == {k: v[0] for k, v in g.PARTS.items()}
+    assert values["R2"] == values["R4"] == f"{R // 1000}k"
     assert "Found 0 DRC violations" in (OUT / "encoder-drc.txt").read_text()
     assert "Errors 0  Warnings 0" in (OUT / "encoder-erc.txt").read_text()
     with (DIR.parent / "harness.csv").open() as f:
@@ -75,6 +79,26 @@ def circuit():
     t = np.linspace(0, 0.05, 1001)
     light = illumination(6 * math.pi * t + PITCH / 2)
     pwl = "\n".join(f"+ {x:.7f} {y:.7f}" for x, y in zip(t, light))
+    # Parallel probes share the beam and LED current, not the collector loads.
+    probes = []
+    names = []
+    for name, res, ua, window in [
+        ("old", 47000, 30, 1.15),
+        ("bright", R, 30, g.WINDOW),
+        ("excess", R, 50, g.WINDOW),
+        ("blind", R, 80, g.WINDOW),
+    ]:
+        names.extend([f"v({name})", f"v(io{name})"])
+        probes.append(f"""R{name} V33 {name} {res}
+C{name} {name} 0 80p
+B{name} {name} 0 I=100n+min(max(0,(v({name})-.30)/200),{ua}u+{IC * window / g.WINDOW}*v(filtered)*i(Vsense)/.02)
+S{name} V33 y{name} {name} 0 schmitt
+Rb{name} y{name} 0 1k
+E{name} out{name} 0 y{name} 0 1
+Ro{name} out{name} io{name} 40
+Cl{name} io{name} 0 150p
+Rd{name} io{name} 0 45k""")
+    extra = "\n".join(probes)
     (DIR / "encoder.cir").write_text(
         f"""TitanBot V2, one optical fork, behavioural edge model
 V33 V33 0 {VCC}
@@ -99,11 +123,12 @@ Ebuf out 0 Y 0 1
 Rout out gpio 40
 Cline gpio 0 150p
 Rdown gpio 0 45k
+{extra}
 .control
 set wr_singlescale
 set wr_vecnames
 tran 2u 50m 0 2u
-wrdata exports/encoder.dat v(beam) v(QA) v(gpio) i(Vsense)
+wrdata exports/encoder.dat v(beam) v(QA) v(gpio) i(Vsense) {" ".join(names)}
 quit
 .endc
 .end
@@ -114,7 +139,7 @@ quit
 
 def pulses():
     raw = np.loadtxt(ROOT / "exports/encoder.dat", skiprows=1)
-    t, beam, collector, gpio, current = raw.T
+    t, beam, collector, gpio, current = raw[:, :5].T
     edges = t[1:][np.diff((gpio > 1.65).astype(int)) > 0]
     assert len(edges) == 3 and np.allclose(np.diff(edges), 1 / 60, atol=5e-6)
     live = Encoder()
@@ -134,7 +159,24 @@ def pulses():
         .tolist()
     )
     table(OUT / "encoder-scope.csv", ["ms", "transmission", "collector_V", "gpio_V"], rows)
+    ambient = {}
+    columns = ["ms"]
+    light = [step * 1000]
+    for i, name in enumerate(["E_30", "F_30", "F_50", "F_80"]):
+        qa, io = raw[:, 5 + i * 2 : 7 + i * 2].T
+        ambient[name] = dict(
+            high=round(float(qa.max()), 5),
+            low=round(float(qa.min()), 5),
+            edges=int(np.count_nonzero(np.diff((io > 1.65).astype(int)) > 0)),
+            margin=bool(qa.max() > 2.4 and qa.min() < 0.7),
+        )
+        columns.extend([name + "_V", name + "_GPIO"])
+        light.extend([np.interp(step, t, x) for x in (qa, io)])
+    traces = np.stack(light, axis=1).round(6).tolist()
+    table(OUT / "encoder-light.csv", columns, traces)
     return dict(
+        ambient=ambient,
+        light=traces,
         rows=rows,
         edges_ms=(edges * 1e3).round(5).tolist(),
         error_us=round(deviation, 2),
@@ -173,7 +215,7 @@ def motion():
 
 
 def tolerance(holdout=False):
-    """Pair each prior specimen with four forks. Wide-beam stress is a sensitivity test."""
+    """Frozen E reproduction for the two historic cohorts, 47k and a 1.15 mm window."""
     rng = np.random.default_rng(730294 if holdout else 9608)
     with (OUT / ("axle-acm.csv" if holdout else "acm-fit.csv")).open() as f:
         prior = [row for row in csv.DictReader(f) if row["process"] == "finished"]
@@ -182,29 +224,25 @@ def tolerance(holdout=False):
     n = len(prior)
     previous = np.array([int(row["passed"]) for row in prior], bool)
 
-    def spread(a):
-        return rng.uniform(-a, a, (n, 4))
-
-    # Uniform assumptions, same random draw across each process comparison.
-    location = spread(0.30) + spread(0.15) + spread(0.10)  # assembly shift, axle and runout
-    stack = spread(0.08) + spread(0.16) + spread(0.06)  # bracket, FR4 and spacer
-    tip = spread(0.30)
-    centre = spread(0.2)
-    bottom = spread(0.30)
-    disk = g.DISK + spread(0.03)
-    axial = 1.1 + spread(0.1) + spread(0.2) + spread(0.25) + spread(0.15)
-    v = 3.3 + spread(0.15)
-    vf = 1.275 + spread(0.225)
-    emitter = (v - vf) / (100 + spread(1))
-    pull_error = spread(0.01)
-    # 0.5 mA at IF=20 mA and VCE=5 V. Include a high-gain and a weak channel.
-    current = (0.00125 + spread(0.00075)) * (emitter / 0.02) * (0.9 + spread(0.1))
-    stray = 2.55e-6 + spread(2.45e-6)
-    placement = spread(0.08)
-    transmission_loss = 0.825 + spread(0.125)
+    sample = optical_inputs(n, rng)
+    (
+        location,
+        stack,
+        tip,
+        centre,
+        bottom,
+        disk,
+        axial,
+        v,
+        pull_error,
+        current,
+        stray,
+        placement,
+        transmission_loss,
+    ) = sample
     for mode in ("loose", "gauged", "broad", "first", "masked", "narrow", "sunlight"):
         masked = mode in ("first", "masked", "narrow", "sunlight")
-        pull = (R if masked else 10000) * (1 + pull_error)
+        pull = (47000 if masked else 10000) * (1 + pull_error)
         # A fixture sets the physical tip against the real shaft. This removes
         # common offsets in the sensor body, plate and mounting stack.
         err = location - stack - tip if mode == "loose" else location * 0.25
@@ -219,9 +257,9 @@ def tolerance(holdout=False):
         if masked:
             # Foils sit at the slot floor. Integrate the overlap of the
             # 3.6 mm strip, two aligned apertures and the opaque annulus.
-            at = 1.65 if mode == "first" else g.MASK_AT
-            far = clearance + disk - at + placement + g.WINDOW / 2
-            near = far - g.WINDOW
+            at = 1.65 if mode == "first" else 1.90
+            far = clearance + disk - at + placement + 1.15 / 2
+            near = far - 1.15
             top = np.minimum(far, axis + half)
             low = np.maximum(near, axis - half)
             leak = np.maximum(0, top - np.maximum(low, disk)) / (2 * half)
@@ -276,6 +314,44 @@ def tolerance(holdout=False):
     return results
 
 
+def optical_inputs(n, rng):
+    def spread(a):
+        return rng.uniform(-a, a, (n, 4))
+
+    # Uniform assumptions, same random draw across each process comparison.
+    location = spread(0.30) + spread(0.15) + spread(0.10)  # assembly shift, axle and runout
+    stack = spread(0.08) + spread(0.16) + spread(0.06)  # bracket, FR4 and spacer
+    tip = spread(0.30)
+    centre = spread(0.2)
+    bottom = spread(0.30)
+    disk = g.DISK + spread(0.03)
+    axial = 1.1 + spread(0.1) + spread(0.2) + spread(0.25) + spread(0.15)
+    v = 3.3 + spread(0.15)
+    vf = 1.275 + spread(0.225)
+    emitter = (v - vf) / (100 + spread(1))
+    pull_error = spread(0.01)
+    # 0.5 mA at IF=20 mA and VCE=5 V. Include a high-gain and a weak channel.
+    current = (0.00125 + spread(0.00075)) * (emitter / 0.02) * (0.9 + spread(0.1))
+    stray = 2.55e-6 + spread(2.45e-6)
+    placement = spread(0.08)
+    transmission_loss = 0.825 + spread(0.125)
+    return (
+        location,
+        stack,
+        tip,
+        centre,
+        bottom,
+        disk,
+        axial,
+        v,
+        pull_error,
+        current,
+        stray,
+        placement,
+        transmission_loss,
+    )
+
+
 def run():
     report = dict(
         board=electrical(),
@@ -299,7 +375,7 @@ def run():
         for i, r in enumerate(rows[: len(tests["first"])])
     ]
     save("encoder.json", report)
-    print({k: v for k, v in report.items() if k not in ("rows", "trials")})
+    print({k: v for k, v in report.items() if k not in ("rows", "trials", "light")})
 
 
 if __name__ == "__main__":
