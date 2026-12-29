@@ -1,5 +1,6 @@
 {
   "motion_samples": 49,
+  "slide_egress_mm": 34,
   "jaw_range_deg": [
     -10,
     13

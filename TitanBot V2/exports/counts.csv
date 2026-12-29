@@ -14,6 +14,7 @@ Axial R6,1
 Axial R7,1
 Axial R8,1
 Axial R9,1
+BLE keeper,1
 BLE module,1
 BLE rail,2
 Blower rotor,1
@@ -58,7 +59,7 @@ Hub FR,1
 Hub RL,1
 Hub RR,1
 INA226,1
-Impeller,24
+Impeller,40
 Jaw grip left,1
 Jaw grip right,1
 Keel,1
@@ -75,11 +76,16 @@ Lens,1
 Local reservoir,2
 Logic pillar14,4
 M1.6x5,6
+M2 nut,2
+M2x12,2
 M2x4,1
 M2x5,2
+M3 nut,2
 M3x10,2
 M3x6,6
-M3x8,68
+M3x8,70
+M4 nut,2
+M4x25 PH2,2
 MG90D boss,3
 MG90D pigtail,3
 MG90D shell,3
@@ -125,6 +131,8 @@ R2851 choke,2
 R2851 contacts,2
 R2851 silicon,2
 R2851 winding,2
+RF nut,1
+RF washer,1
 Retaining clip,2
 Roller FL,9
 Roller FR,9

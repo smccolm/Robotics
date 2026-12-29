@@ -186,6 +186,21 @@ class CaptureTests(unittest.TestCase):
             with self.assertRaises(FileExistsError), Recorder("sample", Path(tmp)):
                 pass
 
+    def test_tach_wrap_gap_and_stop(self):
+        from capture import tachometer
+
+        start = 2**32 - 200
+        samples = [
+            dict(ms=(start + 50 * i) % 2**32, fan=(2**32 - 10 + min(75, i * 15 // 2)) % 2**32)
+            for i in range(21)
+        ]
+        result = tachometer(samples)
+        self.assertEqual([r["rpm"] for r in result["windows"]], [4500, 0])
+        self.assertEqual(result["no_edges"], 1)
+        missing = tachometer(samples[:3] + samples[7:])
+        self.assertEqual(missing["gaps"], 1)
+        self.assertEqual(len(missing["windows"]), 1)
+
     def test_incomplete_acquisition(self):
         self.assertFalse(validate(self.report(0, A=math.inf)))
         self.assertFalse(validate(self.report(0, ticks=[3, 4, 5])))
@@ -599,6 +614,168 @@ class EngineeringTests(unittest.TestCase):
         self.assertGreater(study("grasp")["holdout"]["dropped_after_loss"], 150)
         self.assertEqual(study("grasp")["final"]["dropped_after_loss"], 0)
 
+    def test_thread_cores_and_nut_bores(self):
+        import cadquery as cq
+
+        def read(name):
+            shapes = (
+                cq.importers.importStep(str(ROOT / "exports" / (name + ".step"))).solids().vals()
+            )
+            self.assertEqual(len(shapes), 1, name)
+            self.assertTrue(shapes[0].isValid(), name)
+            return shapes[0]
+
+        for part, length, d, pitch in [
+            ("M1.6x5", 5, 1.6, 0.35),
+            ("M2x4", 4, 2, 0.4),
+            ("M2x5", 5, 2, 0.4),
+            ("M2x12", 12, 2, 0.4),
+            ("M3x6", 6, 3, 0.5),
+            ("M3x8", 8, 3, 0.5),
+            ("M3x10", 10, 3, 0.5),
+            ("M4x25_PH2", 25, 4, 0.7),
+        ]:
+            shaft = read(part)
+            root = d / 2 - 0.025 - 0.61343 * pitch
+            self.assertGreater(shaft.Volume(), math.pi * root**2 * length, part)
+            for f in (0.03, 0.5, 0.97):
+                self.assertTrue(shaft.isInside((root * 0.97, 0, f * length)), part)
+        for d, h in [(2, 1.6), (3, 2.4), (4, 3.2)]:
+            nut = read(f"M{d}_nut")
+            for f in (0.05, 0.5, 0.95):
+                self.assertFalse(nut.isInside((0, 0, h * f)))
+                self.assertTrue(nut.isInside((d / 2 + 0.5, 0, h * f)))
+
+    def test_acm_features_and_stacks(self):
+        from zipfile import ZipFile
+
+        with ZipFile(ASSETS["/ACM-01.FCStd"]) as z:
+            tree = z.read("Document.xml")
+            for feature in [b"AirThroat", b"AirExit", b"OuterExit", b"HollowDuct"]:
+                self.assertIn(feature, tree)
+        fc = study("acm-freecad")
+        self.assertEqual(fc["width_edit_mm"], [23, 24])
+        self.assertEqual(set(fc["solids"]), {"D027", "D029", "D030", "D031", "D032", "D050"})
+        with (ROOT / "fabrication/make.csv").open() as f:
+            parts = {r["id"]: r for r in csv.DictReader(f)}
+        for code, row in fc["solids"].items():
+            self.assertLess(abs(row["delta_mm3"]), 0.001)
+            self.assertAlmostEqual(float(parts[code]["volume_mm3"]), row["volume_mm3"], places=3)
+        with ASSETS["/acm-fasteners.csv"].open() as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 6)
+        self.assertEqual(study("service")["slide_egress_mm"], 34)
+        for code in ["D030", "D031"]:
+            self.assertEqual(int(parts[code]["quantity"]), 0)
+        for r in rows:
+            self.assertAlmostEqual(
+                float(r["length"]), sum(float(r[k]) for k in ("grip", "nut_height", "projection"))
+            )
+            self.assertGreaterEqual(float(r["projection"]), 1)
+        self.assertEqual(study("wire-fit")["blower_leads"], 3)
+        with ASSETS["/cut-list.csv"].open() as f:
+            tails = [r for r in csv.DictReader(f) if r["id"].startswith("FAN")]
+        self.assertEqual(len(tails), 3)
+        self.assertTrue(
+            all(int(r["rough_cut_mm"]) <= 285 and r["AWG_nominal"] == "26" for r in tails)
+        )
+
+    def test_registered_slide_and_temperature_campaign(self):
+        from acm_fit import common_bore, peak_temp
+        from airflow import point, CP, RHO, CFM
+        from power import endurance
+        from scipy.stats import beta
+
+        # Equal circular clearance disks. Pairwise overlap is insufficient
+        # for a three-plate fastener if the circumradius exceeds clearance.
+        triangle = np.array([[0, 0], [1.9, 0], [0.95, 0.95 * math.sqrt(3)]])
+        self.assertFalse(common_bore(triangle, [1] * 3))
+        self.assertTrue(common_bore(triangle, [1.1] * 3))
+        f = point()["delivered"]
+        curve, _ = endurance(fitted=True, conductance=1 / 36 + 0.065 * f * RHO * CP * CFM)
+        self.assertAlmostEqual(float(peak_temp(f, 0.065, 31.0, 0.9)), float(curve[:1200, 7].max()))
+        study_fit = study("acm-fit")
+        with (OUT / "motor-wide.csv").open() as file:
+            motors = {r["seed"]: r for r in csv.DictReader(file)}
+        with (OUT / "acm-fit.csv").open() as file:
+            cases = list(csv.DictReader(file))
+        self.assertEqual(len(cases), 3 * len(motors))
+        for col, route in enumerate(["printed", "bored", "finished"], 2):
+            rows = [r for r in cases if r["process"] == route]
+            self.assertEqual({r["seed"] for r in rows}, set(motors))
+            self.assertEqual([int(r["passed"]) for r in rows], [r[col] for r in study_fit["rows"]])
+            for r in rows:
+                self.assertEqual(r["mission"], motors[r["seed"]]["status"])
+                self.assertEqual("heat" in r["failed_gates"], float(r["hot_C"]) > 67)
+                self.assertEqual(r["passed"] == "1", not r["failed_gates"])
+            count = sum(int(r["passed"]) for r in rows)
+            result = study_fit["routes"][route]
+            self.assertEqual(result["passed"], count)
+            self.assertAlmostEqual(result["lower"], beta.ppf(0.05, count, len(rows) - count + 1))
+        self.assertGreater(study_fit["routes"]["finished"]["lower"], 0.90)
+        self.assertLess(study_fit["routes"]["bored"]["lower"], 0.90)
+
+    def test_rf_routing(self):
+        from antenna import feed, BEND, RADIUS
+
+        length, line = feed()
+        self.assertAlmostEqual(length + 2.69 / 2, 150)
+        self.assertGreaterEqual(BEND, 10)
+        np.testing.assert_allclose(line[-1], [-119, -6, 67])
+        self.assertAlmostEqual(
+            np.linalg.norm(np.diff(line, axis=0), axis=1).sum(), length, delta=0.02
+        )
+        self.assertGreater(study("wire-fit")["rf"]["minimum_mm"], 0.02)
+        radio = next(w for w in study("loom") if w["name"] == "RF")
+        self.assertEqual(radio["points"], line)
+        self.assertEqual(radio["width"], RADIUS)
+
+    def test_acm_air_and_tach(self):
+        from airflow import CURVE, point, intersections, tolerances
+
+        report = study("cooling")
+        self.assertEqual(tolerances(), report["fit"])
+        self.assertGreater(
+            report["fit"]["ear"]["5.2"]["passed"], report["fit"]["ear"]["4.5"]["passed"]
+        )
+        self.assertAlmostEqual(intersections(0)[0][0], 2.85)
+        for name, free in [("normal", 1), ("restricted", 0.12)]:
+            q = point(free=free)
+            self.assertAlmostEqual(q["pa"], np.interp(q["cfm"], *zip(*CURVE)))
+            self.assertAlmostEqual(q["cfm"], q["delivered"] + q["leak"])
+            self.assertAlmostEqual(q["cfm"], report["cases"][name]["cfm"])
+            self.assertEqual(q["fg_Hz"], 150)
+        self.assertLess(point(gap=2)["delivered"], point()["delivered"])
+        self.assertAlmostEqual(point(gap=0)["leak"], 0)
+        cases = report["cases"]
+        self.assertEqual(cases["off"]["reason"], "overheat")
+        self.assertGreater(cases["restricted"]["hot_C"], cases["normal"]["hot_C"])
+        waves = np.array(report["tach"]["rows"])
+        self.assertEqual(len(np.flatnonzero(np.diff(waves[:, 1]) < -1)), 5)
+        np.testing.assert_allclose(waves[-1, 3:], [3.3, 0.5])
+        self.assertLess(report["tach"]["max_mA"], 5)
+
+    def test_live_blower_spin_and_restriction(self):
+        r = Rig()
+        for _ in range(100):
+            r.step()
+        self.assertEqual(r.state()["fan_edges"], 150)
+        running = r.state()
+        r.inlet_obstructed = True
+        r.step()
+        self.assertLess(r.state()["cfm"], running["cfm"] * 0.5)
+        self.assertEqual(r.state()["blower_rpm"], running["blower_rpm"])
+        r.fan = False
+        for _ in range(200):
+            r.step()
+        self.assertEqual(r.state()["blower_rpm"], 0)
+        self.assertLess(r.amps, running["A"])
+        r.fan = True
+        r.inlet_obstructed = False
+        for _ in range(200):
+            r.step()
+        self.assertEqual(r.state()["blower_rpm"], 4500)
+
     def test_model_alignment(self):
         from design import ROLLERS, WHEEL_WIDTH, MOTOR_Y
         import hashlib
@@ -632,7 +809,7 @@ class EngineeringTests(unittest.TestCase):
                 data, offset=4 + n + offset, count=3 * count, dtype="<f4"
             ).reshape((-1, 3))
             np.testing.assert_allclose(np.ptp(values, axis=0), expected, atol=0.01)
-        for name in ("hero", "board", "drive", "power"):
+        for name in ("hero", "board", "drive", "power", "cooling"):
             header = (ROOT / "renders" / (name + ".png")).read_bytes()[:24]
             self.assertEqual(struct.unpack(">II", header[16:24]), (2880, 1920))
             meta = json.loads((ROOT / "renders" / (name + ".json")).read_text())

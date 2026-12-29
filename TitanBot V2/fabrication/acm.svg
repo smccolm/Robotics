@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">
+<title>TitanBot V2 • ACM-01 manufacturing review</title>
+<rect width="420" height="297" fill="white"/>
+<g fill="none" stroke="#132f40" stroke-width=".3">
+<rect x="7" y="7" width="406" height="283" fill="none" rx="0" stroke="#132f40"/>
+<text x="15" y="19" font-size="6" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">TITANBOT    /    V2      •      COOLING AND RADIO</text>
+<text x="405" y="18" font-size="4" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="end">ACM-01     /     REVIEW D     •     01 OF 01</text>
+<path d="M7,25 L413,25" stroke="#132f40" stroke-dasharray="none"/>
+<text x="15" y="35" font-size="4" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">01    D027   /   TOP    •    2:1</text>
+<text x="191" y="35" font-size="3" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="end">+Y   PORT      /      +X   FORWARD</text>
+<rect x="30" y="78.5" width="154" height="167" fill="#ecf5f4" rx="6" stroke="#132f40"/>
+<path d="M36.900000000000006,78.5 V50.0 q0,-5 5,-5 h76 q5,0 5,5 V78.5 Z" fill="white"/>
+<path d="M37.300000000000004,78.5 L122.5,78.5" stroke="#132f40" stroke-dasharray="1.3,1"/>
+<rect x="79.0" y="237.5" width="66" height="6.6" fill="#c4e0de" rx="0" stroke="#132f40"/>
+<path d="M79.0,240.1 L145.0,240.1" stroke="#00655e" stroke-dasharray="2,1"/>
+<rect x="79.0" y="184.9" width="66" height="6.6" fill="#c4e0de" rx="0" stroke="#132f40"/>
+<path d="M79.0,188.9 L145.0,188.9" stroke="#00655e" stroke-dasharray="2,1"/>
+<path d="M30,160.5 L184,160.5" stroke="#00655e" stroke-dasharray="4,2,1,2"/>
+<text x="19" y="161.5" font-size="3" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">Y0</text>
+<text x="203" y="35" font-size="4" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">02    THROUGH BORES    /    ASSEMBLY DATUM    •    mm</text>
+<rect x="202" y="40" width="203" height="9" fill="#ecf5f4" rx="0" stroke="#ecf5f4"/>
+<text x="206" y="46" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">ID</text>
+<text x="219" y="46" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Feature</text>
+<text x="258" y="46" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">X</text>
+<text x="282" y="46" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Y</text>
+<text x="305" y="46" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Dia</text>
+<text x="328" y="46" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Grip¹</text>
+<text x="347" y="46" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Mating part</text>
+<circle cx="52" cy="234.5" r="3.8"/>
+<path d="M47.2,234.5 L56.8,234.5" stroke="#00655e" stroke-dasharray="none"/>
+<path d="M52,229.7 L52,239.3" stroke="#00655e" stroke-dasharray="none"/>
+<text x="56.8" y="231.8" font-size="3.7" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">A</text>
+<text x="206" y="55" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">A</text>
+<text x="219" y="55" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Post</text>
+<text x="258" y="55" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-116.00</text>
+<text x="282" y="55" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-37.00</text>
+<text x="305" y="55" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3.80</text>
+<text x="328" y="55" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3</text>
+<text x="347" y="55" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">M3 post</text>
+<circle cx="174" cy="234.5" r="3.8"/>
+<path d="M169.2,234.5 L178.8,234.5" stroke="#00655e" stroke-dasharray="none"/>
+<path d="M174,229.7 L174,239.3" stroke="#00655e" stroke-dasharray="none"/>
+<text x="178.8" y="231.8" font-size="3.7" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">B</text>
+<text x="206" y="62" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">B</text>
+<text x="219" y="62" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Post</text>
+<text x="258" y="62" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-55.00</text>
+<text x="282" y="62" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-37.00</text>
+<text x="305" y="62" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3.80</text>
+<text x="328" y="62" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3</text>
+<text x="347" y="62" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">M3 post</text>
+<circle cx="52" cy="86.5" r="3.8"/>
+<path d="M47.2,86.5 L56.8,86.5" stroke="#00655e" stroke-dasharray="none"/>
+<path d="M52,81.7 L52,91.3" stroke="#00655e" stroke-dasharray="none"/>
+<text x="56.8" y="83.8" font-size="3.7" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">C</text>
+<text x="206" y="69" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">C</text>
+<text x="219" y="69" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Post</text>
+<text x="258" y="69" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-116.00</text>
+<text x="282" y="69" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">37.00</text>
+<text x="305" y="69" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3.80</text>
+<text x="328" y="69" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3</text>
+<text x="347" y="69" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">M3 post</text>
+<circle cx="174" cy="86.5" r="3.8"/>
+<path d="M169.2,86.5 L178.8,86.5" stroke="#00655e" stroke-dasharray="none"/>
+<path d="M174,81.7 L174,91.3" stroke="#00655e" stroke-dasharray="none"/>
+<text x="178.8" y="83.8" font-size="3.7" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">D</text>
+<text x="206" y="76" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">D</text>
+<text x="219" y="76" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Post</text>
+<text x="258" y="76" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-55.00</text>
+<text x="282" y="76" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">37.00</text>
+<text x="305" y="76" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3.80</text>
+<text x="328" y="76" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3</text>
+<text x="347" y="76" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">M3 post</text>
+<circle cx="46" cy="172.5" r="6.6"/>
+<path d="M38.4,172.5 L53.6,172.5" stroke="#00655e" stroke-dasharray="none"/>
+<path d="M46,164.9 L46,180.1" stroke="#00655e" stroke-dasharray="none"/>
+<text x="53.6" y="169.8" font-size="3.7" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">E</text>
+<text x="206" y="83" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">E</text>
+<text x="219" y="83" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Mast</text>
+<text x="258" y="83" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-119.00</text>
+<text x="282" y="83" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-6.00</text>
+<text x="305" y="83" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">6.60</text>
+<text x="328" y="83" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3</text>
+<text x="347" y="83" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">B12</text>
+<circle cx="116.0" cy="129.0" r="34.0"/>
+<path d="M81.0,129.0 L151.0,129.0" stroke="#00655e" stroke-dasharray="none"/>
+<path d="M116.0,94.0 L116.0,164.0" stroke="#00655e" stroke-dasharray="none"/>
+<text x="120.0" y="126.3" font-size="3.7" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">F</text>
+<text x="206" y="90" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">F</text>
+<text x="219" y="90" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Inlet</text>
+<text x="258" y="90" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-84.00</text>
+<text x="282" y="90" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">15.75</text>
+<text x="305" y="90" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">34.00</text>
+<text x="328" y="90" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3</text>
+<text x="347" y="90" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Blower eye</text>
+<circle cx="122.0" cy="232.7" r="2.5"/>
+<path d="M118.5,232.7 L125.5,232.7" stroke="#00655e" stroke-dasharray="none"/>
+<path d="M122.0,229.2 L122.0,236.2" stroke="#00655e" stroke-dasharray="none"/>
+<text x="125.5" y="230.0" font-size="3.7" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">G</text>
+<text x="206" y="97" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">G</text>
+<text x="219" y="97" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Lock</text>
+<text x="258" y="97" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-81.00</text>
+<text x="282" y="97" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-36.10</text>
+<text x="305" y="97" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">2.50</text>
+<text x="328" y="97" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3</text>
+<text x="347" y="97" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">D032 + D050</text>
+<circle cx="122.0" cy="196.3" r="2.5"/>
+<path d="M118.5,196.3 L125.5,196.3" stroke="#00655e" stroke-dasharray="none"/>
+<path d="M122.0,192.8 L122.0,199.8" stroke="#00655e" stroke-dasharray="none"/>
+<text x="125.5" y="193.60000000000002" font-size="3.7" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">H</text>
+<text x="206" y="104" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">H</text>
+<text x="219" y="104" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Lock</text>
+<text x="258" y="104" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-81.00</text>
+<text x="282" y="104" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-17.90</text>
+<text x="305" y="104" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">2.50</text>
+<text x="328" y="104" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3</text>
+<text x="347" y="104" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">D032 + D050</text>
+<circle cx="69.80000000000001" cy="170.4" r="5.2"/>
+<path d="M63.60000000000001,170.4 L76.00000000000001,170.4" stroke="#00655e" stroke-dasharray="none"/>
+<path d="M69.80000000000001,164.20000000000002 L69.80000000000001,176.6" stroke="#00655e" stroke-dasharray="none"/>
+<text x="76.00000000000001" y="167.70000000000002" font-size="3.7" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">I</text>
+<text x="206" y="111" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">I</text>
+<text x="219" y="111" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Ear</text>
+<text x="258" y="111" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-107.10</text>
+<text x="282" y="111" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-4.95</text>
+<text x="305" y="111" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">5.20</text>
+<text x="328" y="111" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3</text>
+<text x="347" y="111" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">B60 / B61</text>
+<circle cx="156.6" cy="92.8" r="5.2"/>
+<path d="M150.4,92.8 L162.79999999999998,92.8" stroke="#00655e" stroke-dasharray="none"/>
+<path d="M156.6,86.6 L156.6,99.0" stroke="#00655e" stroke-dasharray="none"/>
+<text x="162.79999999999998" y="90.1" font-size="3.7" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">J</text>
+<text x="206" y="118" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">J</text>
+<text x="219" y="118" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Ear</text>
+<text x="258" y="118" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-63.70</text>
+<text x="282" y="118" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">33.85</text>
+<text x="305" y="118" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">5.20</text>
+<text x="328" y="118" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3</text>
+<text x="347" y="118" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">B60 / B61</text>
+<circle cx="44.400000000000006" cy="61.0" r="3.8"/>
+<path d="M39.60000000000001,61.0 L49.2,61.0" stroke="#00655e" stroke-dasharray="none"/>
+<path d="M44.400000000000006,56.2 L44.400000000000006,65.8" stroke="#00655e" stroke-dasharray="none"/>
+<text x="49.2" y="58.3" font-size="3.7" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">K</text>
+<text x="206" y="125" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">K</text>
+<text x="219" y="125" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Flange</text>
+<text x="258" y="125" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-119.80</text>
+<text x="282" y="125" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">49.75</text>
+<text x="305" y="125" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3.80</text>
+<text x="328" y="125" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">2</text>
+<text x="347" y="125" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">D029</text>
+<circle cx="115.4" cy="61.0" r="3.8"/>
+<path d="M110.60000000000001,61.0 L120.2,61.0" stroke="#00655e" stroke-dasharray="none"/>
+<path d="M115.4,56.2 L115.4,65.8" stroke="#00655e" stroke-dasharray="none"/>
+<text x="120.2" y="58.3" font-size="3.7" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">L</text>
+<text x="206" y="132" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">L</text>
+<text x="219" y="132" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Flange</text>
+<text x="258" y="132" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">-84.30</text>
+<text x="282" y="132" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">49.75</text>
+<text x="305" y="132" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">3.80</text>
+<text x="328" y="132" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">2</text>
+<text x="347" y="132" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">D029</text>
+<text x="203" y="142" font-size="3.1" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">¹ Tray thickness only. Datum is lower deck centre. Deburr. Inspect after conditioning.</text>
+<path d="M202,148 L405,148" stroke="#132f40" stroke-dasharray="none"/>
+<text x="203" y="157" font-size="4" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">03    SLIDE    /    SECTION AT X −81    •    4:1</text>
+<rect x="204.0" y="193" width="136" height="12" fill="#ecf5f4" rx="0" stroke="#132f40"/>
+<rect x="206.8" y="183.0" width="8" height="10.0" fill="#ecf5f4" rx="0" stroke="#132f40"/>
+<rect x="206.8" y="177.0" width="13.2" height="6.0" fill="#ecf5f4" rx="0" stroke="#132f40"/>
+<rect x="317.2" y="183.0" width="8" height="10.0" fill="#ecf5f4" rx="0" stroke="#132f40"/>
+<rect x="312.0" y="177.0" width="13.2" height="6.0" fill="#ecf5f4" rx="0" stroke="#132f40"/>
+<rect x="216.0" y="185" width="100" height="8" fill="#f6e2be" rx="0" stroke="#132f40"/>
+<rect x="240.0" y="176.2" width="52" height="8.8" fill="#a3cac6" rx="0" stroke="#132f40"/>
+<rect x="222.0" y="174.8" width="16.4" height="10.2" fill="white" rx="0" stroke="#132f40"/>
+<rect x="293.6" y="174.8" width="16.4" height="10.2" fill="white" rx="0" stroke="#132f40"/>
+<rect x="222" y="168.2" width="88" height="6.6" fill="white" rx="0" stroke="#132f40"/>
+<rect x="225.6" y="168.2" width="8" height="48" fill="#ebedef" rx="0" stroke="#132f40"/>
+<rect x="222.0" y="160.2" width="15.2" height="8" fill="#ebedef" rx="0" stroke="#132f40"/>
+<rect x="221.6" y="205.0" width="16" height="6.4" fill="#ebedef" rx="0" stroke="#132f40"/>
+<path d="M229.6,157 L229.6,220" stroke="#00655e" stroke-dasharray="2,1"/>
+<rect x="298.4" y="168.2" width="8" height="48" fill="#ebedef" rx="0" stroke="#132f40"/>
+<rect x="294.8" y="160.2" width="15.2" height="8" fill="#ebedef" rx="0" stroke="#132f40"/>
+<rect x="294.4" y="205.0" width="16" height="6.4" fill="#ebedef" rx="0" stroke="#132f40"/>
+<path d="M302.4,157 L302.4,220" stroke="#00655e" stroke-dasharray="2,1"/>
+<text x="266" y="182" font-size="3" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="middle">B13</text>
+<text x="266" y="199" font-size="3" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="middle">D027</text>
+<text x="334" y="166.0" font-size="3.25" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">25.60 clear between guides</text>
+<text x="334" y="172.4" font-size="3.25" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">2.50 under each return</text>
+<text x="334" y="178.8" font-size="3.25" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">23.00 between lip edges</text>
+<text x="334" y="185.2" font-size="3.25" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">D032   25.00 × 2.00 floor</text>
+<text x="334" y="191.6" font-size="3.25" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">27.50 between end stops</text>
+<text x="334" y="198.0" font-size="3.25" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">D050   22.00 wide</text>
+<text x="334" y="204.4" font-size="3.25" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Pocket   13.80 × 2.55</text>
+<text x="334" y="210.8" font-size="3.25" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">B63   M2 × 12   /   2 places</text>
+<path d="M202,222 L405,222" stroke="#132f40" stroke-dasharray="none"/>
+<text x="203" y="231" font-size="4" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">04    D029    /    OUTLET LOFT    •    2:1</text>
+<rect x="207.2" y="237.4" width="41.6" height="33.2" fill="#ecf5f4" rx="0" stroke="#132f40"/>
+<rect x="210.2" y="240.4" width="35.6" height="27.2" fill="white" rx="0" stroke="#132f40"/>
+<text x="228" y="255" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="middle">17.8 × 13.6</text>
+<text x="228" y="277" font-size="3" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="middle">Y 41.75  /  Z 79.50</text>
+<rect x="260.0" y="236.5" width="52.0" height="35.0" fill="#ecf5f4" rx="0" stroke="#132f40"/>
+<rect x="263.0" y="239.5" width="46.0" height="29.0" fill="white" rx="0" stroke="#132f40"/>
+<text x="286" y="255" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="middle">23.0 × 14.5</text>
+<text x="286" y="277" font-size="3" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="middle">Y 57.75  /  Z 80.10</text>
+<text x="334" y="239" font-size="3.25" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">X −102.05 centreline</text>
+<text x="334" y="246" font-size="3.25" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">16.00 between stations</text>
+<text x="334" y="253" font-size="3.25" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">1.50 profile offset per side</text>
+<text x="334" y="260" font-size="3.25" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">43 × 16 × 2.60 foot</text>
+<text x="334" y="267" font-size="3.25" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">0.80 nominal collector gap</text>
+<text x="334" y="274" font-size="3.25" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Match K and L on tray</text>
+<text x="16" y="254" font-size="3.3" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">D027     77.00 × 100.25 overall    /    3.00 base    /    2.00 tongue</text>
+<text x="16" y="261" font-size="3.3" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Print integral rails. D030 and D031 are reference profiles only.</text>
+<text x="16" y="269" font-size="3.35" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="start">Target ±0.08 on bore centres per axis, diameters and mating dimensions in 03 and 04.</text>
+<text x="16" y="276" font-size="3.2" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">Quote finish stock and machining. Reject warp or insufficient material. STEP governs contours.</text>
+<path d="M7,280 L413,280" stroke="#132f40" stroke-dasharray="none"/>
+<path d="M17,285 L67,285" stroke="#132f40" stroke-dasharray="none"/>
+<path d="M17,283 L17,287" stroke="#132f40" stroke-dasharray="none"/>
+<path d="M27,283 L27,287" stroke="#132f40" stroke-dasharray="none"/>
+<path d="M37,283 L37,287" stroke="#132f40" stroke-dasharray="none"/>
+<path d="M47,283 L47,287" stroke="#132f40" stroke-dasharray="none"/>
+<path d="M57,283 L57,287" stroke="#132f40" stroke-dasharray="none"/>
+<path d="M67,283 L67,287" stroke="#132f40" stroke-dasharray="none"/>
+<text x="71" y="286" font-size="3" font-family="Arial,sans-serif" fill="#132f40" stroke="none" text-anchor="start">50 mm scale check</text>
+<text x="405" y="286" font-size="3" font-family="Arial,sans-serif" fill="#00655e" stroke="none" text-anchor="end">PA12     /     PROTOTYPE REVIEW     •     29 DEC 2026     /     CONFIRM PROCESS BEFORE FABRICATION</text>
+</g></svg>

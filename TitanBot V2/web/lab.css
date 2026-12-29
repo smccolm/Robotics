@@ -341,12 +341,12 @@ footer,
 }
 #meters {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   margin-top: 16px;
   padding: 20px 0;
 }
 .metric {
-  padding: 0 1.6vw;
+  padding: 0 clamp(6px, 1vw, 20px);
   border-right: 1px solid var(--line);
 }
 .metric:last-child {
@@ -455,7 +455,7 @@ article .row a {
     min-height: 410px;
   }
   #meters {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     row-gap: 17px;
   }
   .metric {
@@ -592,4 +592,9 @@ article .row a {
 @media (max-width: 430px) {
   #shots {width:calc(100% - 12px);justify-content:space-between}
   #shots button {font-size:10px;padding:0 4px}
+}
+#options {flex-wrap:wrap}
+@media (max-width: 760px) {
+  #options {flex-wrap:nowrap}
+  #options button {flex-shrink:0}
 }

@@ -9,11 +9,11 @@ D033,washer pair,measured breakaway after shimming,20 to 30 mNm per side,calibra
 B08,815,board and underside pins,62.23 CAD and 62.5 nominal,profile and clearance gauge,,,,OPEN
 B09,2130,board and connector access,20.32 x 12.70 mm,calipers and continuity check,,,,OPEN
 B10 B24 B37,DevKit,header rows and stack,22.86 mm rows and 11.05 mm stack,unpowered carrier witness and USB clearance,,,,OPEN
-B11-B12,RF mount,panel nut and hinge service,6.6 mm proposed bore,connector template and sweep,,,,OPEN
+B11-B12,RF mount,panel nut and hinge service,6.6 mm bore and 1/4-36 UNS 11 mm stem,connector template and sweep,,,,OPEN
 B13,HM-10,terminal and slide egress,25.6 mm slot 15 mm cable radius,fit jig,,,,OPEN
 B14,camera,cable and rotating envelope,36 degrees each direction,rotary sweep,,,,OPEN
 B15-B19,sensor boards,body leads addresses and chip identity,records B15 to B19,profile template and isolated bench,,,,OPEN
-B20,blower,actual outlet,18 x 11 mm candidate,cartesian measurements and flow test,,,,OPEN
+B20,blower,actual outlet,16.8 x 12.8 +/-0.5 and 0.8 nominal gap,cartesian measurements and flow test,,,,OPEN
 B21,converters,actual dropout temperature and protrusions,4.75 to 5.25 V at load,dummy load and scope,,,,OPEN
 B27 B28,capacitors,seated height and insulation,7 mm and 13 mm max,lead forming fixture and insulated clearance gauge,,,,OPEN
 B22,pack,housing leads and sled keepout,67 x 37 x 21 mm plus factory leads,insulated gauge and inert pack model,,,,OPEN
@@ -25,3 +25,10 @@ D048 B59,converter carrier,thread torque stripping creep clearance and insulatio
 D049 B58,rear ACM posts and base screws,post pair height and screw fit,20.00 +/-0.05 and matched within 0.03,surface plate and depth micrometer,,,,OPEN
 B36 B44,converter harness,insulation radius DC loop resistance strain relief and post clearance,16.256 minimum bend radius and 42 milliohm branch target,fit coupon and Kelvin resistance,,,,OPEN
 D033,opening sweep,release impulse slip backlash horn angular limits and token clearance,-10 to 13 degree CAD envelope only,inert token and catch fixture with optical angular measurement,,,,OPEN
+B20 B60 B61 D027,fan attachment,seat and bearing area and ear offset,4.5 +/-0.2 ears and 5.2 tray M4x25,measure housing and preload creep on sample,,,,OPEN
+B06 B62 D029,collector,flange alignment aperture and fastener reach,M3x8 nominal 1.0 projection and 17.8 x 13.6 entrance,aperture gauge and retention test,,,,OPEN
+B13 B63 B64 D032 D050,BLE slide,retention solder and RF keepout,13.8 x 2.55 clear under bridge and M2x12,slide gauge and vibration plus radio test,,,,OPEN
+B20 R8,FG and cooling,lead slack noise speed air temperature and current,5 V 150 Hz nominal 3.3 V pullup,scope and optical reference and calibrated flow hood,,,,OPEN
+B12,coax,RG178 jacket sleeve strain relief and static radius,10.4 mm static path with 1.9 max OD proxy and 150 drawing length,supplier confirmation and fit fixture and RF sweep,,,,OPEN
+D027 D029 D032 D050,PA12 finishing,post and mast location plus guide and keeper fit,requested +/-0.08 on critical features per acm.svg,conditioned parts and bore gauges plus supplier process approval,,,,OPEN
+ACM-01,thermal reserve,case 159182 run fixture,67 C lump screen in 20 minutes before cutoff margin,independent thermocouples and current measurement,,,,OPEN

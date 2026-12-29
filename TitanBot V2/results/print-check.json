@@ -8,16 +8,17 @@
     "D024_Compass_riser.stl": 12,
     "D025_Sonar_base.stl": 12,
     "D026_Fuse_cradle.stl": 660,
-    "D027_ACM_plate.stl": 2988,
-    "D029_Outlet_loft.stl": 56,
+    "D027_ACM_plate.stl": 5836,
+    "D029_Outlet_loft.stl": 1334,
     "D030_BLE_rail_1.stl": 20,
     "D031_BLE_rail_2.stl": 20,
-    "D032_HM10_cassette.stl": 12,
+    "D032_HM10_cassette.stl": 924,
     "D038_Finger_right.stl": 868,
     "D040_Support_shoe_right.stl": 28,
     "D042_Finger_left.stl": 868,
     "D044_Support_shoe_left.stl": 28,
-    "D047_Camera_mount.stl": 868
+    "D047_Camera_mount.stl": 868,
+    "D050_BLE_keeper.stl": 876
   },
-  "step_reimports": 55
+  "step_reimports": 56
 }

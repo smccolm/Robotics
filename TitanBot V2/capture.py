@@ -29,7 +29,9 @@ def validate(d):
         all(integer(d[k]) for k in ["ms", "session", "age", "seq", "fan"])
         and d["session"] > 0
         and integer(d["trip"], len(TRIPS) - 1)
-        and all(integer(d[k], 1) for k in ["brake", "run_ok", "fault_n", "bus_ok", "gyro_ok", "mag_ok"])
+        and all(
+            integer(d[k], 1) for k in ["brake", "run_ok", "fault_n", "bus_ok", "gyro_ok", "mag_ok"]
+        )
         and all(type(d[k]) in (int, float) and abs(d[k]) < 1e6 for k in ["V", "A", "C", "cm"])
         and integer(d["gz_raw"], 32767, -32768)
         and vector("ticks", 4, 0, MASK)
@@ -70,7 +72,10 @@ class Recorder:
                 dict(format="T2C-1", start_utc=self.start),
                 *self.rows,
                 dict(
-                    rows=len(self.rows), invalid=self.invalid, dropped=self.dropped, closed=kind is None
+                    rows=len(self.rows),
+                    invalid=self.invalid,
+                    dropped=self.dropped,
+                    closed=kind is None,
                 ),
             ]:
                 stream.write(json.dumps(obj, allow_nan=False, separators=(",", ":")) + "\n")
@@ -78,10 +83,42 @@ class Recorder:
             print("Saved", self.path.name, "invalid", self.invalid, "dropped", self.dropped)
 
 
+def tachometer(samples):
+    """B20, two falling edges per revolution. Unsigned clock/counter deltas.
+    Check non-overlapping windows, discarding any interval with missing reports.
+    """
+    start = samples[0]
+    last = start
+    windows = []
+    gaps = 0
+    for current in samples[1:]:
+        if ((current["ms"] - last["ms"]) & MASK) >= 150:
+            gaps += 1
+            start = current
+        last = current
+        dt = (current["ms"] - start["ms"]) & MASK
+        if dt < 500:
+            continue
+        edges = (current["fan"] - start["fan"]) & MASK
+        rpm = edges * 30000 / dt
+        windows.append(dict(end_ms=current["ms"], duration_ms=dt, edges=edges, rpm=round(rpm, 1)))
+        start = current
+    return dict(
+        windows=windows,
+        gaps=gaps,
+        no_edges=sum(r["edges"] == 0 for r in windows),
+        interpretation="Rotation signal only. Verify airflow independently.",
+    )
+
+
 def inspect(path):
     data = path.read_bytes()
     lines = [json.loads(r) for r in data.splitlines()]
-    if len(lines) < 3 or lines[0].get("format") != "T2C-1" or lines[-1].get("rows") != len(lines) - 2:
+    if (
+        len(lines) < 3
+        or lines[0].get("format") != "T2C-1"
+        or lines[-1].get("rows") != len(lines) - 2
+    ):
         raise ValueError("Missing, empty or truncated capture")
     meta = lines[-1]
     gaps = []
@@ -156,6 +193,7 @@ def inspect(path):
         peak_C=max(r["C"] for r in seen),
         encoder_edges=[(b - a) & MASK for a, b in zip(seen[0]["ticks"], seen[-1]["ticks"])],
         fan_edges=(seen[-1]["fan"] - seen[0]["fan"]) & MASK,
+        tachometer=tachometer(seen),
         transitions=states,
     )
 

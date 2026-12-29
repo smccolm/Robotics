@@ -136,7 +136,7 @@ def surface(name, color):
         )
     ):
         return black
-    if name.startswith(("M1.6x5", "M3x10")):
+    if name.startswith(("M1.6x5", "M3x10", "M4x25", "M4 nut")):
         return mat("#b2b9bf", 0.84, 0.29, "metal")
     if name.startswith("Spider"):
         return mat("#b4b6b5", 0.46, 0.32, "polymer")
@@ -280,7 +280,21 @@ label("CONTROL    D", (-9, 32, 61.66), 2.1)
 label("T I T A N     /     0 2", (96, -32, 76.05), 2.8, omit=True)
 label("P E R M I T", (86.5, -18, 62.68), 1.72)
 label("74AHCT00", (86.5, 0, 67.52), 1.78, ink, (0, 0, 90))
-label("HM-10", (-87, -27, 76.26), 2, omit=True)
+# Proposed laser-printed identification. Do not imply supplier certification marks.
+foil = mat("#d4d4c8", 0.27, 0.38, "polymer")
+circle((-84, 15.75, 86.875), 10.48, 0.10, foil, True)
+circle((-84, 15.75, 86.93), 9.95, 0.02, graphite, True)
+for line, dy, size in [
+    ("DC BRUSHLESS", 4.96, 1.13),
+    ("CBM-5015BF", 1.88, 1.86),
+    ("045-348-20", -0.42, 1.67),
+    ("5 V   0.21 A   FG", -3.4, 1.05),
+    ("BALL BEARING", -5.73, 0.85),
+]:
+    label(line, (-84, 15.75 - dy, 86.97), size, foil, (0, 0, 180), True)
+for y in (-3.9, 2.1):
+    box((-84, 15.75 + y, 86.953), (13.7, 0.11, 0.014), foil, True)
+label("HM-10", (-91, -27, 76.26), 1.8, omit=True)
 label("GY-271", (31, -18, 83.46), 1.35)
 box((31, -14.6, 83.8), (3.1, 3.1, 0.8), black)
 box((108.5, 0, 118), (0.54, 16, 10), steel, True)
@@ -345,6 +359,9 @@ for s in (-1, 1):
 circle((-26.24, 0, 77.91), 1.16, 0.52, gold)
 circle((-26.24, 0, 78.19), 0.65, 0.07, black)
 circle((-26.24, 0, 78.25), 0.24, 0.13, gold)
+circle((-26.24, 0, 79.04), 1.345, 1.97, gold, True)
+box((-28.4, 0, 79.3), (2.65, 1.95, 2.05), steel, True)
+circle((-119, -6, 64.18), 1.65, 5.6, steel, True)
 for x in (-119,):
     for i in range(9):
         circle((x, -6, 76 + i), 4.92, 0.24, graphite, True)
@@ -385,13 +402,13 @@ for data in json.loads((ROOT / "results/loom.json").read_text()):
     count = min(3, data["conductors"])
     mset = (
         ("#2b2a27", "#932c1d", "#e4ad53")
-        if name.startswith("CH") or name in ("VM", "BAT", "LOGIC", "SVO", "CAM", "FAN")
+        if name.startswith("CH") or name in ("VM", "BAT", "LOGIC", "SVO", "CAM")
         else ("#26272c", data["color"], "#969996")
     )
     for i in range(count):
         crv = bpy.data.curves.new("Cable", "CURVE")
         crv.dimensions = "3D"
-        crv.bevel_depth = (0.68 if name == "RF" else data["width"] * 0.56) * S
+        crv.bevel_depth = (data["width"] * (1 if data.get("lead") or name == "RF" else 0.56)) * S
         crv.bevel_resolution = 4
         crv.use_fill_caps = True
         line = crv.splines.new("POLY")
@@ -402,9 +419,11 @@ for data in json.loads((ROOT / "results/loom.json").read_text()):
         setup(
             name,
             crv,
-            mat(mset[i], 0.01, 0.45, "rubber"),
+            mat(
+                data["color"] if data.get("lead") or name == "RF" else mset[i], 0.01, 0.45, "rubber"
+            ),
             (0, 0, 0),
-            omit=name in ("CH0", "CH1", "CH2", "RF", "BLE", "CAM", "FAN"),
+            omit=name.startswith("FAN") or name in ("CH0", "CH1", "CH2", "RF", "BLE", "CAM"),
         )
 
 box((0, 0, -19.85), (12000, 12000, 10), mat("#30363e", 0.12, 0.57, "floor"))
@@ -439,6 +458,7 @@ shots = {
     "hero": ((425, -709, 347), (14, 0, 68), 70),
     "board": ((56, -220, 532), (0, 0, 57), 79),
     "power": ((43, -12, 241), (-101, 0, 54), 87),
+    "cooling": ((-151, 168, 268), (-85, 16, 77), 56),
     "drive": ((156, -296, 100), (61, -55, 19), 91),
 }
 for key, (position, target, lens) in shots.items():

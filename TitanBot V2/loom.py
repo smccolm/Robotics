@@ -4,6 +4,7 @@ import math
 
 import numpy as np
 
+from antenna import feed, RADIUS, BEND
 from cassette import audit, wires, JACKET
 from design import ROOT, save, table
 
@@ -29,6 +30,31 @@ def path(points, r):
     return round(float(length), 2), np.round(route, 4).tolist()
 
 
+FAN_RADIUS = 0.55  # candidate jacket, measure on B20
+
+
+def fan_leads():
+    # Separate 26 AWG tails. Power joins the ends of the logic harness,
+    # keeping stripped joints and strain relief outside this jacket envelope.
+    for name, route, color, y, a, b, x, end, z in (
+        ("FAN-", "B20 black to logic-OUT- J2.22", "#1e2023", 14.5, -48, -42, 26.67, -29.2, 78.75),
+        ("FAN+", "B20 red to logic-OUT+ J2.21", "#b32917", 15.75, -46.5, -40, 24.13, -26.4, 78.75),
+        ("FAN-FG", "B20 yellow to J4.18", "#e8b720", 17, -45, 39.5, 16.51, 27, 76.7),
+    ):
+        length, coords = path(
+            [
+                (-60.1, y, 86.65),
+                (a, y, 86.65),
+                (a, b, 86.65),
+                (x, b, 86.65),
+                (x, end, 86.65),
+                (x, end, z),
+            ],
+            6,
+        )
+        yield name, route, color, length, coords
+
+
 def run():
     rows = []
     cables = []
@@ -39,10 +65,8 @@ def run():
         # describe the backbone. Allow slack at each crimp and verify bend exits.
         zs = {
             "BLE": (75, 75.7),
-            "RF": (78, 72),
             "PWM": (75.7, 48.6),
             "I2C": (75.7, 60),
-            "FAN": (80, 75.7),
             "PERMIT": (75.7, 66.8),
             "SLEEP-A": (66.8, 48.6),
             "SLEEP-B": (66.8, 48.6),
@@ -64,7 +88,7 @@ def run():
             if level != z:
                 length += abs(level - z)
                 coords.insert(0 if i == 0 else len(coords), [x, y, level])
-        cut = 150 if name == "RF" else math.ceil((length + extra) / 5) * 5
+        cut = math.ceil((length + extra) / 5) * 5
         rows.append([name, net, n, awg, r, round(length, 2), cut])
         cables.append(
             dict(
@@ -81,15 +105,9 @@ def run():
         [(-70, -27, 76), (-47, -27, 76), (-47, 27, 76), (-19, 27, 76)],
         "#74bed2",
     )
-    add(
-        "RF",
-        "1U to 2G4 feed",
-        None,
-        1,
-        6,
-        [(-26.2, 0, 79), (-48, 0, 79), (-48, -17, 79), (-119, -17, 79), (-119, -6, 79)],
-        "#232d38",
-    )
+    length, points = feed()
+    rows.append(["RF", "B12 factory coax to RP-SMA bulkhead", 1, None, BEND, round(length, 3), 150])
+    cables.append(dict(name="RF", width=RADIUS, color="#72432a", conductors=1, points=points))
     audit()
     for w in wires():
         net = w["station"] + " converter pad " + str(w["pad"])
@@ -122,15 +140,11 @@ def run():
         [(19, -27, 76), (44, -27, 76), (44, -10, 76), (59, -10, 76)],
         "#dcaf61",
     )
-    add(
-        "FAN",
-        "5015 power and tach",
-        24,
-        3,
-        6,
-        [(-63, 20, 80), (-51, 20, 80), (-51, 36, 80), (16, 36, 80), (16, 27, 80)],
-        "#9c9eac",
-    )
+    for name, route, color, length, coords in fan_leads():
+        rows.append([name, route, 1, 26, 6, length, math.ceil((length + 25) / 5) * 5])
+        cables.append(
+            dict(name=name, color=color, width=FAN_RADIUS, conductors=1, lead=True, points=coords)
+        )
     add(
         "CAM",
         "Camera service loop",

@@ -1,4 +1,4 @@
-"""Nominal 60 degree M1.6, M2 and M3 families, mm. Actual helices, not stacked rings."""
+"""Nominal 60 degree M1.6, M2, M3, M4 and 1/4-36 families, mm. Actual helices, not stacked rings."""
 
 import math
 from functools import lru_cache
@@ -17,7 +17,10 @@ def thread(length, internal=False, diameter=DIA, p=PITCH):
     # Extend one pitch at each end before trimming the runout.
     a = minor - 0.045
     half = crest / 2 + flank + 0.045 / math.sqrt(3)
-    path = cq.Wire.makeHelix(p, length + p * 2, minor)
+    # End on a full revolution before trimming. OCCT may discard the core
+    # when a partial turn meets the seam of a cylinder of the same height.
+    span = (math.ceil(length / p) + 2) * p
+    path = cq.Wire.makeHelix(p, span, minor)
     ridge = (
         cq.Workplane("XZ")
         .polyline([(a, -half), (major, -crest / 2), (major, crest / 2), (a, half)])
@@ -25,11 +28,15 @@ def thread(length, internal=False, diameter=DIA, p=PITCH):
         .sweep(path, isFrenet=True)
         .translate((0, 0, -p))
     )
-    core = cq.Workplane("XY").workplane(offset=-p).circle(minor).extrude(length + 2 * p)
+    core = cq.Workplane("XY").workplane(offset=-p).circle(minor).extrude(span)
+    side = max(5, diameter + 1)
     body = core.union(ridge, clean=False).intersect(
-        cq.Workplane("XY").box(5, 5, length, centered=(True, True, False)), clean=False
+        cq.Workplane("XY").box(side, side, length, centered=(True, True, False)), clean=False
     )
     assert body.val().isValid() and len(body.solids().vals()) == 1
+    solid = body.solids().val()
+    assert math.pi * minor**2 * length < solid.Volume() < math.pi * major**2 * length
+    assert all(solid.isInside((0, 0, f * length)) for f in (0.025, 0.25, 0.5, 0.75, 0.975))
     return body
 
 

@@ -14,8 +14,9 @@ Axial R6,1,buy or included,B33
 Axial R7,1,buy or included,B33
 Axial R8,1,buy or included,B31
 Axial R9,1,buy or included,B31
+BLE keeper,1,make,D050
 BLE module,1,buy or included,B13
-BLE rail,2,make,D030 D031
+BLE rail,2,integral to D027,D030 D031
 Blower rotor,1,buy or included,B20
 Blower5015,1,buy or included,B20
 Bridge,1,make,D002
@@ -58,7 +59,7 @@ Hub FR,1,buy or included,B03
 Hub RL,1,buy or included,B03
 Hub RR,1,buy or included,B02
 INA226,1,buy or included,B19
-Impeller,24,buy or included,B20
+Impeller,40,buy or included,B20
 Jaw grip left,1,make,D043
 Jaw grip right,1,make,D039
 Keel,1,make,D001
@@ -75,11 +76,16 @@ Lens,1,buy or included,B14
 Local reservoir,2,buy or included,B28
 Logic pillar14,4,make,D020
 M1.6x5,6,buy or included,B59
+M2 nut,2,buy or included,B64
+M2x12,2,buy or included,B63
 M2x4,1,buy or included,B54
 M2x5,2,buy or included,B55
+M3 nut,2,buy or included,B62
 M3x10,2,buy or included,B58
 M3x6,6,buy or included,B07
-M3x8,68,buy or included,B06
+M3x8,70,buy or included,B06
+M4 nut,2,buy or included,B61
+M4x25 PH2,2,buy or included,B60
 MG90D boss,3,buy or included,B05
 MG90D pigtail,3,buy or included,B05
 MG90D shell,3,buy or included,B05
@@ -125,6 +131,8 @@ R2851 choke,2,buy or included,B21
 R2851 contacts,2,buy or included,B21
 R2851 silicon,2,buy or included,B21
 R2851 winding,2,buy or included,B21
+RF nut,1,buy or included,B12
+RF washer,1,buy or included,B12
 Retaining clip,2,buy or included,B53
 Roller FL,9,buy or included,B02
 Roller FR,9,buy or included,B03

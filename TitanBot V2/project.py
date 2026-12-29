@@ -53,9 +53,28 @@ def prepare():
     call(PY, "loom.py")
     call(PY, "wire_fit.py")
     call(PY, "power_print.py")
+    call(PY, "acm_print.py")
     call(PY, "power.py")
+    call(PY, "airflow.py")
     call(PY, "fea.py")
     call(PY, "control.py")
+
+
+def freecad():
+    tag = "titan-v2-freecad:local"
+    call("docker", "build", "-t", tag, "-f", "toolchain/freecad.Dockerfile", "toolchain")
+    call(
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--mount",
+        f"type=bind,source={BASE},target=/work",
+        tag,
+        "python3",
+        "freecad_acm.py",
+    )
 
 
 def render():
@@ -83,6 +102,7 @@ def render():
         "board",
         "drive",
         "power",
+        "cooling",
     )
 
 
@@ -144,6 +164,7 @@ def verify():
     call(PY, "interfaces.py")
     call(PY, "qualify.py")
     call(PY, "washer.py")
+    call(PY, "acm_fit.py")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -186,6 +207,7 @@ def pack():
                 or "__pycache__" in p.parts
                 or p.suffix in {".lck", ".log", ".kicad_prl", ".bak", ".zip"}
                 or p.name.startswith("~")
+                or p.name.endswith((".FCBak", ".FCStd1"))
             ):
                 continue
             if (
@@ -195,7 +217,14 @@ def pack():
                 and p.name != "assembly.bin"
             ):
                 continue
-            if root == "exports" and p.stem in {"Saddle_pillar23", "Bypass_100n", "Permit_C1"}:
+            if root == "exports" and p.stem in {
+                "Saddle_pillar23",
+                "Bypass_100n",
+                "Permit_C1",
+                "ACM_plate",
+                "BLE_rail_1",
+                "BLE_rail_2",
+            }:
                 continue
             if root == "bench" and p.name not in ("README.md", "units.csv"):
                 continue
@@ -226,6 +255,19 @@ def pack():
             "fabrication/make.csv",
             "renders/hero.png",
             "renders/power.png",
+            "renders/cooling.png",
+            "fabrication/ACM-01.FCStd",
+            "fabrication/acm-bores.csv",
+            "exports/acm-fasteners.csv",
+            "exports/M4x25_PH2.step",
+            "exports/M4_nut.step",
+            "exports/M2_nut.step",
+            "exports/M2x12.step",
+            "exports/M3_nut.step",
+            "results/cooling.json",
+            "results/acm-fit.csv",
+            "fabrication/acm.svg",
+            "sourcing/cbm-curve.csv",
             "results/motor-wide.csv",
             "exports/converter-fasteners.csv",
             "electronics/power-pins.csv",
@@ -248,6 +290,7 @@ def main():
             "install",
             "lab",
             "prepare",
+            "freecad",
             "render",
             "electronics",
             "firmware",
@@ -272,6 +315,8 @@ def main():
         call(PY, "lab.py", *(["--no-browser"] if q.no_browser else []))
     if q.action in ("prepare", "rebuild"):
         prepare()
+    if q.action in ("freecad", "rebuild"):
+        freecad()
     if q.action in ("render", "rebuild"):
         render()
     if q.action in ("electronics", "rebuild"):

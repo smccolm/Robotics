@@ -7,7 +7,23 @@ import numpy as np
 from design import OUT, save, table
 
 
-def endurance(mismatch=False, blocked=False, overload=False):
+def cycle(tick):
+    # 21 s translation, 17 s crab, 6 s yaw, 16 s dwell.
+    motor = 1.22 if tick < 21 else 0.98 if tick < 38 else 1.38 if tick < 44 else 0.0
+    return motor, (1.05 if 44 <= tick < 47 else 0.12)
+
+
+def dissipation(motor, servo, logic, efficiency=None):
+    bridge = 0.35 + 0.39 * motor**2
+    aux = 5 * servo * (1 / 0.88 - 1) + 5 * logic * (1 / 0.89 - 1)
+    buck = 0 if efficiency is None else motor * 3.3 * (1 / efficiency - 1)
+    return bridge + aux + buck
+
+
+def endurance(mismatch=False, blocked=False, overload=False, *, fitted=False, conductance=None):
+    # Preserve the original direct-pack comparison. For the fitted sensitivity
+    # run, interpret the same demand as output current on B56, not pack amps.
+    g = conductance if conductance is not None else 1 / (36 if blocked else 11)
     cap = np.array([2.5, 1.98 if mismatch else 2.45])
     soc = np.array([0.96, 0.87 if mismatch else 0.95])
     r = np.array([0.049, 0.102 if mismatch else 0.056])
@@ -16,23 +32,25 @@ def endurance(mismatch=False, blocked=False, overload=False):
     history = []
     reason = "time limit"
     for t in range(4 * 3600):
-        tick = t % 60
-        # 1 s resolution, 21 s translation, 17 s crab, 6 s yaw, 16 s dwell.
-        motor = 1.22 if tick < 21 else 0.98 if tick < 38 else 1.38 if tick < 44 else 0.0
+        motor, servo = cycle(t % 60)
         logic = 0.24 + 0.21 + 0.04 + (0.0 if blocked else 0.210)  # S3, camera, sensors and fan
-        servo = 4.2 if overload and t > 90 else (1.05 if 44 <= tick < 47 else 0.12)
+        if overload and t > 90:
+            servo = 4.2
         ocv = np.interp(soc, [0, 0.08, 0.2, 0.5, 0.8, 1], [3.05, 3.42, 3.58, 3.72, 3.98, 4.2])
         # Iterate the input sag since both converters present constant power.
         vm = ocv.sum()
+        watts = 5 * (logic / 0.89 + servo / 0.88)
+        if fitted:
+            watts += motor * 3.3 / 0.90
         for _ in range(7):
-            amps = motor + 5 * (logic / 0.89 + servo / 0.88) / max(4, vm)
+            amps = (0 if fitted else motor) + watts / max(4, vm)
             cells = ocv - amps * r
             vm = cells.sum() - 0.042 * amps
         # Lumped assumed dropout knee, output wiring and current limits.
         v5 = min(5.05, vm - 0.83) - 0.08 * logic
         vservo = max(0, min(5.05, vm - 0.95) - 0.096 * servo - max(0, servo - 3) * 1.2)
-        heat = 0.35 + 0.39 * motor**2 + 5 * servo * (1 / 0.88 - 1) + 5 * logic * (1 / 0.89 - 1)
-        hot += (heat - (hot - 31) / (36 if blocked else 11)) / 9
+        heat = dissipation(motor, servo, logic, 0.9 if fitted else None)
+        hot += (heat - (hot - 31) * g) / 9
         temp += (amps**2 * r - (temp - 31) / 15) / 46
         row = [t, *cells, vm, amps, v5, vservo, hot, *temp, *soc]
         history.append(row)

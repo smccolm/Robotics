@@ -1,6 +1,6 @@
 {
-  "parts": 454,
-  "checked_solids": 389,
+  "parts": 485,
+  "checked_solids": 445,
   "clashes": [],
   "supplier_model_overlaps": [
     [
@@ -20,6 +20,9 @@
     ]
   ],
   "screws": 76,
+  "blower_screws": 2,
+  "slide_screws": 2,
+  "duct_screws": 2,
   "converter_screws": 6,
   "provisional_horn_screws": 3,
   "min_engagement_mm": 4,

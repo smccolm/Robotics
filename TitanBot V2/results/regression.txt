@@ -1,5 +1,6 @@
 test_bench_capture_and_replay (test_lab.CaptureTests.test_bench_capture_and_replay) ... ok
 test_incomplete_acquisition (test_lab.CaptureTests.test_incomplete_acquisition) ... ok
+test_tach_wrap_gap_and_stop (test_lab.CaptureTests.test_tach_wrap_gap_and_stop) ... ok
 test_control_mix_and_saturation (test_lab.ControllerTests.test_control_mix_and_saturation) ... ok
 test_direction_change_then_loss (test_lab.ControllerTests.test_direction_change_then_loss) ... ok
 test_faults_and_no_restart (test_lab.ControllerTests.test_faults_and_no_restart) ... ok
@@ -9,6 +10,8 @@ test_reject_stale_and_invalid (test_lab.ControllerTests.test_reject_stale_and_in
 test_replayed_reports_and_ui_pause (test_lab.ControllerTests.test_replayed_reports_and_ui_pause) ... ok
 test_session_switch (test_lab.ControllerTests.test_session_switch) ... ok
 test_accessory_load_inhibits_on_timeout (test_lab.EngineeringTests.test_accessory_load_inhibits_on_timeout) ... ok
+test_acm_air_and_tach (test_lab.EngineeringTests.test_acm_air_and_tach) ... ok
+test_acm_features_and_stacks (test_lab.EngineeringTests.test_acm_features_and_stacks) ... ok
 test_assets (test_lab.EngineeringTests.test_assets) ... ok
 test_bridge_symmetry (test_lab.EngineeringTests.test_bridge_symmetry) ... ok
 test_carrier_loading (test_lab.EngineeringTests.test_carrier_loading) ... ok
@@ -19,6 +22,7 @@ test_fitted_build_cohort (test_lab.EngineeringTests.test_fitted_build_cohort) ..
 test_forward_guard_and_recovery (test_lab.EngineeringTests.test_forward_guard_and_recovery) ... ok
 test_horn_fastener_schedule (test_lab.EngineeringTests.test_horn_fastener_schedule) ... ok
 test_isolation_and_process (test_lab.EngineeringTests.test_isolation_and_process) ... ok
+test_live_blower_spin_and_restriction (test_lab.EngineeringTests.test_live_blower_spin_and_restriction) ... ok
 test_loaded_mission (test_lab.EngineeringTests.test_loaded_mission) ... ok
 test_machine_limits (test_lab.EngineeringTests.test_machine_limits) ... ok
 test_missions (test_lab.EngineeringTests.test_missions) ... ok
@@ -34,11 +38,14 @@ test_permit_truth_and_miswire (test_lab.EngineeringTests.test_permit_truth_and_m
 test_permit_waveforms (test_lab.EngineeringTests.test_permit_waveforms) ... ok
 test_plate_and_finger (test_lab.EngineeringTests.test_plate_and_finger) ... ok
 test_rear_power_assembly (test_lab.EngineeringTests.test_rear_power_assembly) ... ok
+test_registered_slide_and_temperature_campaign (test_lab.EngineeringTests.test_registered_slide_and_temperature_campaign) ... ok
+test_rf_routing (test_lab.EngineeringTests.test_rf_routing) ... ok
 test_scene_module_startup (test_lab.EngineeringTests.test_scene_module_startup) ... ok
 test_slow_decay_and_regeneration (test_lab.EngineeringTests.test_slow_decay_and_regeneration) ... ok
 test_sourcing_and_prints (test_lab.EngineeringTests.test_sourcing_and_prints) ... ok
 test_spice_and_power (test_lab.EngineeringTests.test_spice_and_power) ... ok
 test_stalled_motion (test_lab.EngineeringTests.test_stalled_motion) ... ok
+test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and_nut_bores) ... ok
 test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
@@ -47,6 +54,6 @@ test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_re
 test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
 
 ----------------------------------------------------------------------
-Ran 47 tests in 21.300s
+Ran 54 tests in 26.485s
 
 OK

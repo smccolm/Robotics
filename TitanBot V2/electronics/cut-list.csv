@@ -1,6 +1,6 @@
 id,route,conductors,AWG_nominal,radius_mm,nominal_mm,rough_cut_mm
 BLE,HM10 to J4 UART and 3V3,4,24,15,93.42,120
-RF,1U to 2G4 feed,1,,6,121.07,150
+RF,B12 factory coax to RP-SMA bulkhead,1,,10.4,148.655,150
 logic-IN+,logic converter pad 2,1,22,58.72,38.31,65
 logic-IN-,logic converter pad 3,1,22,58.72,38.31,65
 logic-OUT-,logic converter pad 4,1,22,18.11,119.67,145
@@ -15,7 +15,9 @@ servo-OUT-,servo converter pad 4,1,22,27.04,140.92,170
 servo-OUT+,servo converter pad 5,1,22,27.04,140.92,170
 PWM,J2 to bridge inputs and return,9,24,6,111.4,140
 I2C,J2 to PCA and sensor bus,4,24,6,68.15,95
-FAN,5015 power and tach,3,24,6,100.57,130
+FAN-,B20 black to logic-OUT- J2.22,1,26,6,153.67,180
+FAN+,B20 red to logic-OUT+ J2.21,1,26,6,151.18,180
+FAN-FG,B20 yellow to J4.18,1,26,6,111.26,140
 CAM,Camera service loop,2,24,7,121.28,175
 FL,DRV to TT motor,2,22,5,130.82,160
 ENC-FL,Fork to J2,3,24,5,111.66,140

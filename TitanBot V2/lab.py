@@ -22,10 +22,14 @@ ASSETS = {
     "/devkit-drill.csv": ROOT / "sourcing/devkit-drill.csv",
     "/cut-list.csv": ROOT / "electronics/cut-list.csv",
     "/buy.csv": ROOT / "sourcing/buy.csv",
+    "/acm.svg": ROOT / "fabrication/acm.svg",
     "/power.svg": ROOT / "fabrication/power.svg",
     "/decks.svg": ROOT / "fabrication/decks.svg",
     "/make.csv": ROOT / "fabrication/make.csv",
     "/hero.png": ROOT / "renders/hero.png",
+    "/cooling.png": ROOT / "renders/cooling.png",
+    "/ACM-01.FCStd": ROOT / "fabrication/ACM-01.FCStd",
+    "/acm-bores.csv": ROOT / "fabrication/acm-bores.csv",
     "/power.png": ROOT / "renders/power.png",
     "/board.png": ROOT / "renders/board.png",
     "/drive.png": ROOT / "renders/drive.png",
@@ -83,6 +87,13 @@ for name in [
     "loom.json",
     "power.json",
     "power.csv",
+    "acm-fit.csv",
+    "acm-fit.json",
+    "cooling.csv",
+    "cooling.json",
+    "tach.csv",
+    "tach-edge.csv",
+    "airflow.csv",
     "burst.json",
     "burst.csv",
     "service.json",
@@ -107,6 +118,12 @@ for name in [
     "Permit.pdf",
     "fasteners.csv",
     "horn-fasteners.csv",
+    "acm-fasteners.csv",
+    "M4x25_PH2.step",
+    "M4_nut.step",
+    "M2_nut.step",
+    "M2x12.step",
+    "M3_nut.step",
     "M2x4.step",
     "M2x5.step",
     "M3x6.step",
@@ -234,11 +251,24 @@ class Bench:
             self.last = time.monotonic()
         if action == "fault":
             fault = m.get("name")
-            if fault not in ["link", "run", "bus", "bridge", "fan", "stall", "clear", "near"]:
+            if fault not in [
+                "link",
+                "run",
+                "bus",
+                "bridge",
+                "fan",
+                "inlet",
+                "stall",
+                "clear",
+                "near",
+            ]:
                 return
             self.fault = fault
             self.r.flags = {"run": 6, "bus": 3, "bridge": 5}.get(fault, 7)
+            if (fault != "fan") != self.r.fan or (fault == "inlet") != self.r.inlet_obstructed:
+                self.coast = max(self.coast, 200)
             self.r.fan = fault != "fan"
+            self.r.inlet_obstructed = fault == "inlet"
             self.r.signal = fault != "link"
             self.r.jammed = fault == "stall"
             self.r.override = 10 if fault == "near" else None

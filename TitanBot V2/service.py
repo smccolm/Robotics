@@ -75,6 +75,36 @@ def screen(a):
             if s.intersect(t).Volume() > 0.001:
                 fails.append([tag, name, label])
 
+    # Off-vehicle ACM service. Remove the post screws, disconnect the
+    # leads, remove B63/B64 and lift D050. Check the full continuous
+    # +X envelope, including stops, as the slide clears both guides.
+    mounted = [
+        entry
+        for entry in fixed
+        if entry[0].startswith(
+            (
+                "ACM plate",
+                "BLE rail",
+                "Blower",
+                "Impeller",
+                "M4 ",
+                "M4x",
+                "Outlet loft",
+                "2G4",
+                "UFL mast",
+            )
+        )
+    ]
+    test("slide", "D032 bottom", slab(66, 25, 2).translate((-69, -27, 72)).val(), mounted)
+    test(
+        "slide", "D032 stops plus B13", slab(66, 13.6, 2.2).translate((-69, -27, 74)).val(), mounted
+    )
+    # Test the socket driver above each screw and nut driver below the loose tray.
+    from acm import FASTEN
+
+    for x, y in FASTEN:
+        test("slide", "M2 hex tool", ring(1.5, 20).translate((x, y, 80.2)).val(), mounted)
+        test("slide", "M2 nut tool", ring(4, 18).translate((x, y, 49.4)).val(), mounted)
     # Battery and keeper withdrawal along separate axes. Includes a
     # conservative solid cuboid with square corners and no holes.
     test("egress", "pack + sled", slab(50, 194, 24.5).translate((0, -59.5, 3)).val(), fixed)
@@ -154,6 +184,7 @@ def run():
                 pairs.append([key, name, round(common, 6)])
     report = dict(
         motion_samples=49,
+        slide_egress_mm=34,
         jaw_range_deg=[-10, 13],
         intersections=failures,
         thread_common_mm3=pairs,

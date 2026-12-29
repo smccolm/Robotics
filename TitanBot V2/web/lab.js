@@ -96,6 +96,8 @@ const metrics = [
   ['Draw', 'A'],
   ['Board', '°C'],
   ['Radio', 'dBm'],
+  ['Blower', 'rpm'],
+  ['Outlet', 'CFM'],
 ];
 $('meters').innerHTML = metrics
   .map(
@@ -166,6 +168,8 @@ function update(s) {
     fixed(s.A),
     fixed(s.degC, 1),
     s.signal ? fixed(s.rssi, 0) : '—',
+    s.blower_rpm,
+    fixed(s.cfm),
   ].forEach((v, i) => (values[i].textContent = v));
 }
 function connect() {
@@ -198,14 +202,14 @@ const pages = {
     'Oscilloscope',
     'Power and signal integrity',
     'scope.csv',
-    ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage'],
+    ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage', 'Fan tach', 'Tach rise'],
   ],
   logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators']],
   power: [
     'Power & cooling',
     'Pack discharge and rail limits',
     'power.csv',
-    ['Nominal', 'Cell mismatch', 'Blocked blower', 'Servo overload'],
+    ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', 'Servo overload'],
   ],
   rf: ['Radio', 'Indoor link budget', 'rf.csv', ['Timeout', 'Packet loss', 'RSSI']],
   pcb: [
@@ -227,6 +231,7 @@ const pages = {
       'Flat pads',
       'Drilling tolerance',
       'Earlier estimate',
+      'Cooling fit',
     ],
   ],
 };
@@ -303,6 +308,46 @@ function traces(rows, series, unit, digital = false) {
   label(timeLabel(hi), w - 13, h - 4, '#a9bacb', 'right');
   label('↔  ' + timeLabel(near[0]), w / 2, h - 4, '#fff', 'center');
   $('probe').textContent = probe.join('   ·   ');
+}
+function airflow() {
+  const { pressure, cases: { normal, restricted }, fit } = data.cooling;
+  $('title').textContent = 'Blower operating points';
+  $('export').href = '/airflow.csv';
+  sidebar('CBM-5015BF · 5 V', [
+    ['Fan speed', normal.rpm + ' rpm'],
+    ['Static pressure', fixed(normal.pa, 1) + ' Pa'],
+    ['Through blower', fixed(normal.cfm) + ' CFM'],
+    ['Through duct', fixed(normal.delivered) + ' CFM'],
+    ['88% obstructed', fixed(restricted.delivered) + ' CFM'],
+    ['Sampled 5–95%', fixed(fit.flow_p05_50_95[0]) + '–' + fixed(fit.flow_p05_50_95[2]) + ' CFM'],
+  ], 'Each dot marks the intersection of the supplier curve and a modeled flow resistance. The fan sees total flow. Some air escapes the 0.8 mm gap before the duct.',
+  'The speed signal stays at 150 Hz in both cases. Pressure data are read from the Same Sky graph. Air losses, leakage, heat transfer and sampled tolerances need bench measurements.');
+  const x = q => 42 + (w-61)*q/3, y = p => h-32 - p/120*(h-82);
+  const series = ['Blower', 'Clear', 'Blocked'];
+  for (let i=0;i<=6;i++) {
+    line(x(i*.5),y(0),x(i*.5),y(120));
+    line(x(0),y(i*20),x(3),y(i*20));
+    label(String(i*20), 33, y(i*20)+4, '#a9bacb','right');
+    label(String(i*.5),x(i*.5),h-12,'#a9bacb','center');
+  }
+  label('Pa',7,32);
+  label('CFM',x(2.75),h-12,'#a9bacb','center');
+  series.forEach((name,i) => {
+    label(name,42+i*(w-57)/3,21,colors[i]);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x(0),y(120),x(3)-x(0),y(0)-y(120)); ctx.clip();
+    ctx.strokeStyle = colors[i]; ctx.lineWidth = 2;
+    ctx.beginPath();
+    pressure.forEach(r => ctx.lineTo(x(r[0]),y(r[i+1])));
+    ctx.stroke(); ctx.restore();
+  });
+  const near=pressure.reduce((a,b)=>Math.abs(x(a[0])-cursor[0]*w)<Math.abs(x(b[0])-cursor[0]*w)?a:b);
+  line(x(near[0]),y(0),x(near[0]),y(120),'#ffffffaa');
+  [normal,restricted].forEach((pt,i) => {
+    ctx.beginPath(); ctx.arc(x(pt.cfm),y(pt.pa),5,0,Math.PI*2);
+    ctx.fillStyle=colors[i+1]; ctx.fill(); ctx.strokeStyle='#fff'; ctx.stroke();
+  });
+  $('probe').textContent=fixed(near[0])+' CFM   ·   '+series.map((s,i)=>s+' '+fixed(near[i+1],1)+' Pa').join('   ·   ');
 }
 function structure() {
   const carrier=option===3;
@@ -483,6 +528,24 @@ function draw() {
       mc = data.build_mc,
       p = data.evidence.physical;
     const config = data.grasp;
+    if (option === 6) {
+      const { routes: { printed, bored, finished }, rows } = data['acm-fit'];
+      $('title').textContent = 'Assembly fit and thermal reserve';
+      $('export').href = '/acm-fit.csv';
+      sidebar('Same 320 motion trials', [
+        ['As printed', printed.passed + ' / ' + printed.n],
+        ['Bores finished', bored.passed + ' / ' + bored.n],
+        ['All fits finished', finished.passed + ' / ' + finished.n],
+        ['Model lower bound', pct(finished.lower)],
+        ['Over 67 °C', finished.rejections.heat],
+        ['Motion or fitting', finished.rejections.motion],
+      ], 'Each prior motion result is paired with a new cooling module. The same deviations drive three processes, including a 20 minute duty cycle and 5 °C thermal reserve.',
+      'One-sided 95% lower bound under assumed tolerances and heat transfer. The ±0.08 mm finishing target requires machining or inspection. No physical units tested.');
+      return traces(rows, [
+        [1,'Motion only',0,1,'',0],[2,'As printed',0,1,'',0],
+        [3,'Bores finished',0,1,'',0],[4,'All fits finished',0,1,'',0],
+      ], 'seed',true);
+    }
     if (option === -2) {
       const t = data['motor-wide'], pair = data.opening;
       $('title').textContent = '3.3 V drive and wide release';
@@ -640,6 +703,23 @@ function draw() {
     }
   }
   if (tab === 'scope') {
+    if (option >= 8) {
+      const tach = data.cooling.tach, edge = option === 9;
+      $('title').textContent = edge ? 'Open-collector release at J4.18' : 'Tachometer and missing pulses';
+      $('export').href = edge ? '/tach-edge.csv' : '/tach.csv';
+      sidebar('GPIO21 · R8 to 3.3 V', [
+        ['Falling edges', '2 per turn'],
+        ['Rated frequency', tach.hz + ' Hz'],
+        ['Max. pull-up current', fixed(tach.max_mA) + ' mA'],
+        ['Rise · 150 pF', fixed(tach.rise_us[0]) + ' µs'],
+        ['Rise · 2 nF', fixed(tach.rise_us[1]) + ' µs'],
+      ], edge ? 'Compare a 150 pF harness with a 2 nF stress case. The 10–90% rise time scales with total input capacitance.' :
+        'After three cycles the lower traces stop switching. Either logic state is possible with a stationary rotor. Watch the falling-edge count.',
+      'Synthetic RC traces with 50% duty, 0.5 V saturation and a 10 kΩ pull-up. A rotating blower can still have a blocked inlet.');
+      return traces(edge ? tach.edge : tach.rows, edge ?
+        [[1,'150 pF',0,3.5,'V'],[2,'2 nF',0,3.5,'V']] :
+        [[1,'Running',0,3.5,'V'],[3,'Stops high',0,3.5,'V'],[4,'Stops low',0,3.5,'V']], edge ? 'µs' : 'ms');
+    }
     if (option === 7) {
       const { fast, slow, low } = data.regulated;
       const { metrics, rows } = data['vm-scope'];
@@ -751,16 +831,23 @@ function draw() {
     );
   }
   if (tab === 'power') {
-    const run = data.power[['nominal', 'imbalance', 'blocked', 'overload'][option]];
+    if (option === 0) return airflow();
+    const fitted = option < 5;
+    const run = fitted ? data.cooling.cases[['normal','restricted','off','bypass'][option-1]] :
+      data.power[['nominal', 'imbalance', 'blocked', 'overload'][option-5]];
+    $('title').textContent = fitted ? 'Fitted 3.3 V drive · thermal study' : 'Direct 2S comparison · discharge';
+    $('export').href = fitted ? '/cooling.csv' : '/power.csv';
     sidebar(
       '2S pack · 31 °C ambient',
       [
+        ...(fitted ? [['Duct flow', fixed(run.delivered)+' CFM'],['Tach',run.fg_Hz+' Hz']] : []),
         ['First limit', run.reason],
         ['Elapsed', fixed(run.seconds / 60, 1) + ' min'],
-        ['Peak input', fixed(run.high_A) + ' A'],
-        ['Minimum servo', fixed(run.min_servo_V) + ' V'],
+        ['Peak input', fixed(run.high_A ?? run.peak_A) + ' A'],
+        ...(fitted ? [] : [['Minimum servo', fixed(run.min_servo_V) + ' V']]),
         ['Peak hotspot', fixed(run.hot_C, 1) + ' °C'],
       ],
+      fitted ? 'The 60 s load cycle uses assumed 3.3 V motor currents, 90% converter efficiency and ' + pct(run.effectiveness) + ' heat transfer effectiveness. The probe follows simulated seconds at 31 °C ambient.' :
       'The model repeats a one-minute drive, strafe, turn and grip cycle. Cell state of charge and temperature evolve separately. The trace ends at the first modeled limit.',
       'Assumed pack curves, regulator dropout and cooling. A one-second model misses inrush. The sample firmware cannot detect every simulated cutoff.',
     );
@@ -855,6 +942,8 @@ new ResizeObserver(draw).observe($('surface'));
 all('[data-tab]').forEach((b) => (b.onclick = () => select(b.dataset.tab)));
 select('twin');
 const names = [
+  'acm-fit',
+  'cooling',
   'regulated',
   'motor-holdout',
   'motor-hot',
@@ -912,12 +1001,12 @@ Promise.all([
       evidence: { physical: p },
     } = data;
     $('checks').textContent =
-      data['motor-wide'].one_spare.passed +
+      data['acm-fit'].routes.finished.passed +
       ' / ' +
-      data['motor-wide'].n +
-      ' simulated builds   ·   ' +
-      c.screws +
-      ' M3 + 3 provisional M2 + ' + c.converter_screws + ' M1.6   ·   ' +
+      data['acm-fit'].routes.finished.n +
+      ' simulated builds with cooling   ·   ' +
+      (c.screws + c.duct_screws) +
+      ' M3 + ' + c.blower_screws + ' M4 + ' + c.slide_screws + ' M2 + 3 provisional M2 + ' + c.converter_screws + ' M1.6   ·   ' +
       c.clashes.length +
       ' static clashes';
     $('proof').textContent = p.n
@@ -949,6 +1038,13 @@ const evidenceFiles = {
   B06: ['fasteners.csv', 'M3x8.step'],
   B07: ['fasteners.csv', 'M3x6.step'],
   B10: ['devkit-drill.csv'],
+  B12: ['cut-list.csv'],
+  B20: ['acm-bores.csv','ACM-01.FCStd'],
+  B60: ['acm-fasteners.csv','M4x25_PH2.step'],
+  B61: ['acm-fasteners.csv','M4_nut.step'],
+  B62: ['acm-fasteners.csv','M3_nut.step'],
+  B63: ['acm-fasteners.csv','M2x12.step'],
+  B64: ['acm-fasteners.csv','M2_nut.step'],
   B43: ['cut-list.csv'],
   B44: ['cut-list.csv'],
   B45: ['cut-list.csv'],
@@ -967,13 +1063,13 @@ async function showCatalog() {
   const buy=list==='buy', term=$('filter').value.toLowerCase().trim();
   const rows=parts[list].filter(r=>Object.values(r).join(' ').toLowerCase().includes(term));
   for (const b of all('[data-list]')) b.classList.toggle('active', b.dataset.list===list);
-  $('deckprint').hidden = $('powerprint').hidden = buy;
+  $('acmPrint').hidden = $('fcstd').hidden = $('deckprint').hidden = $('powerprint').hidden = buy;
   $('inspection').hidden = !buy;
   $('sheet').href='/'+list+'.csv';
   $('matches').textContent=rows.length+' of '+parts[list].length;
   $('caution').textContent=buy
     ? 'Supplier references · 29 Dec 2026 · Fit, stock and substitutions need confirmation.'
-    : 'Millimetres · Review files for quoting. DW1–7 are alternatives. Make a second D033 pair for screening. The CSV covers mechanical parts.';
+    : 'Millimetres · Review files for quoting. D030–31 are included in D027. DW1–7 are alternatives. Make a second D033 pair for screening. The CSV covers mechanical parts.';
   $('columns').replaceChildren(makeRow('th',buy
     ? ['ID','Part','Qty','Part number','Supplier ↗','Evidence','Verify before ordering']
     : ['ID','Part','Qty','Material','Size in mm','Process','Design files']));

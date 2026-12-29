@@ -1,6 +1,30 @@
 {
+  "rf": {
+    "radius_mm": 10.4,
+    "length_mm": 148.65500000000006,
+    "minimum_mm": 0.7
+  },
+  "blower_leads": 3,
   "clearance_below_0_02_mm": [],
   "worst_within_1_mm": [
+    [
+      0.15,
+      "FAN+",
+      "factory jacket",
+      "FAN-"
+    ],
+    [
+      0.15,
+      "FAN-FG",
+      "factory jacket",
+      "FAN+"
+    ],
+    [
+      0.3872,
+      "FAN-",
+      "factory jacket",
+      "logic-OUT-"
+    ],
     [
       0.4872,
       "logic-OUT-",
@@ -12,6 +36,12 @@
       "logic-OUT+",
       "jacket",
       "Cable pins 1"
+    ],
+    [
+      0.7,
+      "RF",
+      "RG178",
+      "WROOM shield 1"
     ],
     [
       0.812,

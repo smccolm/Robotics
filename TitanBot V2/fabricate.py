@@ -35,7 +35,7 @@ ROUTES = {
     "print": (
         "PA12",
         "SLS or MJF, dye, finish bores after cooling",
-        "ACM plate|BLE rail|Camera mount|Compass riser|End stop|Finger left|Finger right|Fork support|Fuse cradle|HM10 cassette|Outlet loft|PCA spacer|Quick keeper|Sled|Sonar base|Support shoe left|Support shoe right",
+        "ACM plate|BLE keeper|BLE rail|Camera mount|Compass riser|End stop|Finger left|Finger right|Fork support|Fuse cradle|HM10 cassette|Outlet loft|PCA spacer|Quick keeper|Sled|Sonar base|Support shoe left|Support shoe right",
     ),
     "foam": (
         "closed cell silicone",
@@ -141,7 +141,7 @@ def output():
 
     # Reserve retired D018 permanently. Stock NETW2 replaces the custom clip.
     # Preserve released numbers through D047. Append the power cassette in order.
-    additions = {"Converter carrier": 1, "ACM column20": 2}
+    additions = {"Converter carrier": 1, "ACM column20": 2, "BLE keeper": 3}
     for name, shape, loc, finish, layer, _ in sorted(
         assembly.items, key=lambda row: additions.get(row[0].rsplit(" ", 1)[0], 0)
     ):
@@ -154,13 +154,27 @@ def output():
         if index[item] > 1 and not separate:
             continue
         material, method, _ = ROUTES[kind]
+        if item == "ACM plate":
+            # Guides are separate part records for inspection, co-printed
+            # with the tray as a single solid. Keep D027's local origin.
+            for key, guide, pos, *_ in assembly.items:
+                if key.startswith("BLE rail "):
+                    shape = shape.fuse(guide.moved(loc.inverse * pos)).clean()
+            shape = shape.Solids()[0] if len(shape.Solids()) == 1 else shape
+            method = (
+                "SLS/MJF including D030 and D031. Finish bores and guides to +/-0.08 per acm.svg"
+            )
+        if item in ("Outlet loft", "HM10 cassette", "BLE keeper"):
+            method = "PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg"
+        if item == "BLE rail":
+            method = "Reference only. Integral to D027. Do not buy or print separately"
         if item == "Friction washer":
             # The assembled STEP depicts 0.90 mm compressed height.
             shape = ring(5.8, 1.0, 3.7).val()
         make(
             "D%03d" % (len(rows) + 1 + (len(rows) >= 17)),
             name if separate else item,
-            1 if separate else assembly.names[item],
+            0 if item == "BLE rail" else 1 if separate else assembly.names[item],
             shape,
             kind,
             material,
@@ -241,7 +255,11 @@ def audit():
             [
                 n,
                 counts[n],
-                "make" if n in KINDS or n in PCB else "buy or included",
+                "integral to D027"
+                if n == "BLE rail"
+                else "make"
+                if n in KINDS or n in PCB
+                else "buy or included",
                 " ".join(coverage[n]),
             ]
             for n in sorted(counts)

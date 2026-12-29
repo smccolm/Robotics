@@ -49,3 +49,11 @@ bench/captures/
 !exports/M1.6x5.step
 !exports/M3x10.step
 !exports/converter-fasteners.csv
+!exports/M4x25_PH2.step
+!exports/acm-fasteners.csv
+!exports/M3_nut.step
+!exports/M4_nut.step
+*.FCStd1
+*.FCBak
+!exports/M2x12.step
+!exports/M2_nut.step

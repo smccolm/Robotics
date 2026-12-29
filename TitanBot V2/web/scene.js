@@ -81,7 +81,7 @@ export async function setup() {
     mats = new Map(),
     pivots = {
       camera: [106, 0, 104.7],
-      fan: [-87.5, 14.75, 72],
+      fan: [-84, 15.75, 72],
       left: [116, 22, 79],
       right: [116, -22, 79],
     };
@@ -306,6 +306,7 @@ export async function setup() {
       new T.TubeGeometry(path, bundle.points.length * 3, bundle.width, 9, false),
       material(bundle.color, 0.12, 0.49),
     );
+    if (bundle.lead || bundle.name === 'RF') continue;
     for (const xyz of [bundle.points[0], bundle.points.at(-1)])
       box(bundleParent, 3.8, 3.8, 3.8, ink, ...xyz);
   }
@@ -446,7 +447,7 @@ export async function setup() {
     document.querySelector('#label').textContent = 'V2   /   0' + (Object.keys(looks).indexOf(mode) + 1);
     document.querySelector('#hint').hidden = mode === 'camera';
   }
-  const titles = { hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', drive: 'Mecanum drive' };
+  const titles = { hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
   for (const btn of document.querySelectorAll('[data-shot]')) {
     btn.onclick = () => {
       const key = btn.dataset.shot;
@@ -457,7 +458,7 @@ export async function setup() {
       document.querySelector('#full').href = image.src;
       document.querySelector('#name').textContent = titles[key];
       document.querySelector('#label').textContent = 'V2   /   D';
-      document.querySelector('#description').textContent = key === 'power' ? 'Harness removed · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
+      document.querySelector('#description').textContent = key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Harness removed · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
     };
   }
   function choose(btn) {
@@ -528,7 +529,8 @@ export async function setup() {
         payload.position.z += 30;
       }
     }
-    if (s.fan) layers.fan.rotation.z = s.t * 12;
+    // Slow motion at 1/40 speed, two falling edges per revolution.
+    layers.fan.rotation.z = -(s.fan_turns || 0) * 2 * Math.PI / 40;
     wheels.forEach((w, i) => {
       layers[w].rotation.y = s.hubs[i];
       layers[w].position.y = pivots[w][1] + spread * (i % 2 ? -47 : 47);

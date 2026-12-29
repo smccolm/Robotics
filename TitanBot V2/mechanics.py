@@ -38,6 +38,7 @@ from design import (
     table,
 )
 import converters
+import acm
 from thread import insert, screw, thread
 
 OUT = ROOT / "exports"
@@ -528,18 +529,9 @@ def logic(a):
         a.add("Sonar can", ring(8, 13.9), (129.8, y, 25), "post", "control", ((0, 1, 0), 90))
     converters.install(a)
     # External dipole above the rear edge. Cable model in loom.py.
-    bulkhead = (
-        ring(3.15, 13)
-        .union(ring(4.5, 2.5).translate((0, 0, 4.5)))
-        .union(cq.Workplane("XY").polygon(6, 9.2).extrude(2).translate((0, 0, 10)))
-    )
-    a.add("UFL mast", bulkhead, (-119, -6, 62), "stud", "cooling")
-    dipole = (
-        ring(4.8, 12)
-        .union(ring(4.4, 11).translate((0, 0, 12)))
-        .union(ring(3.6, 77).edges(">Z").fillet(1.6).translate((0, 0, 23)))
-    )
-    a.add("2G4 whip", dipole, (-119, -6, 75), "oem", "cooling")
+    from antenna import mount
+
+    mount(a, ring)
     a.add(
         "Fuse cradle",
         slab(21, 10, 4, r=1).cut(
@@ -553,12 +545,8 @@ def logic(a):
 
 
 def payload(a):
-    # Cooling cassette fixed to the rear bridge. Central opening directly over
-    # the converters, duct and fan are separate from the HM-10 slide.
-    tray = slab(77, 82, 3, [(x + 88.5, y) for x, y in BLOWER], r=3)
-    tray = tray.cut(ring(16.2, 5).translate((1, 14.75, -1)))
-    tray = tray.cut(ring(3.3, 5).translate((-30.5, -6, -1)))
-    a.add("ACM plate", tray, (-88.5, 0, 69), "print", "cooling")
+    # Cooling cassette with a downward inlet and independent port diffuser.
+    a.add("ACM plate", acm.tray(slab, ring), acm.TRAY, "print", "cooling")
     for x, y in BLOWER:
         if x == -116:
             a.add("ACM column20", tapped(3, 20), (x, y, 49), "post", "cooling")
@@ -567,39 +555,8 @@ def payload(a):
             a.add("ACM column", tapped(3, 23), (x, y, 46), "post", "cooling")
             a.bolt(x, y, 43, 8, True, "ACM")
         a.bolt(x, y, 72, 8, False, "ACM")
-    fan = slab(51.6, 51.2, 15, r=6).cut(ring(17, 17).translate((0, 0, -1)))
-    fan = fan.cut(slab(26, 18, 11).translate((-13, -1.75, 2)))
-    fan = fan.faces(">Z").workplane().pushPoints([(-20, 20), (20, -20)]).hole(3.5)
-    a.add("Blower rotor", ring(7.25, 12), (-87.5, 14.75, 73.5), "nylon", "fan", check=False)
-    a.add("Blower5015", fan, (-87.5, 14.75, 72), "oem", "cooling")
-    for deg in range(0, 360, 15):
-        blade = slab(9, 0.85, 10, r=0.32).translate((11.5, 0, 2)).rotate((0, 0, 0), (0, 0, 1), deg)
-        a.add("Impeller", blade, (-87.5, 14.75, 72), "tire", "fan", check=False)
-
-    # 18 x 11 assumed fan outlet, opens to a 24 x 14 exhaust.
-    def duct(th):
-        return (
-            cq.Workplane("YZ")
-            .rect(18 + 2 * th, 11 + 2 * th)
-            .workplane(offset=19)
-            .center(0, 1.4)
-            .rect(24 + 2 * th, 14 + 2 * th)
-            .loft()
-        )
-
-    a.add(
-        "Outlet loft",
-        duct(1.5).cut(duct(0)),
-        (-113.3, 13, 79.5),
-        "print",
-        "cooling",
-        ((0, 0, 1), 180),
-    )
-    for s in [-1, 1]:
-        slide = slab(33, 2, 7).union(slab(33, 4, 1).translate((0, -s, 7)))
-        a.add("BLE rail", slide, (-86, -27 + s * 13.8, 72), "print", "cooling")
-    a.add("HM10 cassette", slab(32, 25, 2), (-86, -27, 72), "pcb", "cooling")
-    a.add("BLE module", slab(26.9, 13, 2.2), (-86, -27, 74), "driver", "cooling")
+    acm.install(a, slab, ring)
+    acm.slide_parts(a, slab)
     # Accessory bridge accepts two independent mirrored servo horns with
     # compliant fingertips. The camera sits on a separate pan bearing.
     front = slab(54, 80, 3, [(x - 96, y) for x, y in NOSE], r=3)
@@ -695,6 +652,9 @@ def inspect(a):
         clashes=clashes,
         supplier_model_overlaps=vendor_contacts,
         screws=len(a.fasteners),
+        blower_screws=a.names["M4x25 PH2"],
+        slide_screws=a.names["M2x12"],
+        duct_screws=a.names["M3 nut"],
         converter_screws=a.names["M1.6x5"],
         provisional_horn_screws=a.names["M2x5"] + a.names["M2x4"],
         min_engagement_mm=min(j[-1] for j in a.fasteners),
@@ -718,7 +678,7 @@ def inspect(a):
     # Nominal reach into the smooth supplier bore. No inference of a tap.
     m2 = []
     for name, shape, loc, _, layer, _ in a.items:
-        if not name.startswith("M2x"):
+        if not name.startswith("M2x") or layer == "cooling":
             continue
         x, y, tip = loc.toTuple()[0]
         length = int(name.split()[0].split("x")[1])
@@ -765,6 +725,7 @@ def inspect(a):
     )
     table(OUT / "counts.csv", ["item", "quantity"], sorted(a.names.items()))
     converters.schedule()
+    acm.schedule()
     save("clearance.json", result)
     print(result, flush=True)
     return result
@@ -805,7 +766,16 @@ def export(a, step=False):
                     finish in ("print", "plate", "screw", "latched")
                     or "pillar" in name.lower()
                     or name.startswith(
-                        ("ACM column", "Tool column", "Slide guide", "Friction washer", "Horn ")
+                        (
+                            "ACM column",
+                            "Tool column",
+                            "Slide guide",
+                            "Friction washer",
+                            "Horn ",
+                            "M2 nut",
+                            "M3 nut",
+                            "M4 nut",
+                        )
                     )
                 )
                 and layer not in ("drive", "FL", "FR", "RL", "RR", "fan")

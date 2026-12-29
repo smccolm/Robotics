@@ -9,10 +9,15 @@ import mujoco as mj
 import numpy as np
 
 from control import TRIPS, Controller
+from airflow import point, RATED
+
 from design import MASS, PWM, ROOT, ROLLERS, WHEEL_RHO, ROLLER_HALF, MOTOR_Y
 
 sys.path.insert(0, str(ROOT.parent / "Simulation"))
 import dynamics as base
+
+NORMAL_FLOW = point()["delivered"]
+RESTRICTED_FLOW = point(free=0.12)["delivered"]
 
 
 def model(mass, mu, fixture=None):
@@ -149,6 +154,10 @@ class Rig:
         self.signal = True
         self.jammed = False
         self.fan = True
+        self.inlet_obstructed = False
+        self.blower_rpm = float(RATED)
+        self.fg_phase = 0.0
+        self.flow = NORMAL_FLOW
         self.override = None
         self.axes = [0.0] * 5
         self.out = [0.0] * 6
@@ -229,8 +238,18 @@ class Rig:
                 accessory += 0.26
             if abs(self.out[5] - self.axes[4]) > 0.01:
                 accessory += 0.52
+        # An assumed 180 ms rotor time constant. Fan-off removes its
+        # estimated input from the existing 0.48 A idle allowance.
+        target = RATED if self.fan else 0.0
+        self.blower_rpm += (target - self.blower_rpm) * (1 - math.exp(-0.01 / 0.18))
+        self.fg_phase += self.blower_rpm * 0.01 / 30
+        self.flow = (
+            (RESTRICTED_FLOW if self.inlet_obstructed else NORMAL_FLOW) * self.blower_rpm / RATED
+        )
+        cooling = 1 / 54 + (1 / 21 - 1 / 54) * self.flow / NORMAL_FLOW
+        blower_credit = 0 if self.fan else 1.05 / (0.89 * max(4, self.volts))
         for _ in range(self.substeps):
-            load = 0.48 + accessory
+            load = 0.48 + accessory - blower_credit
             heat = 0.0
             drive_load = 0.0
             for i, (u, idx) in enumerate(zip(self.out[:4], self.v)):
@@ -256,9 +275,7 @@ class Rig:
             self.soc = max(0, self.soc - load * self.dt / (2.5 * 3600))
             self.volts = 6.4 + 2 * self.soc - self.wire * load
             self.low = min(self.low, self.volts)
-            self.temp += (
-                self.dt * (heat + 0.32 - (self.temp - self.ambient) / (21 if self.fan else 54)) / 7
-            )
+            self.temp += self.dt * (heat + 0.32 - (self.temp - self.ambient) * cooling) / 7
             mj.mj_step(self.m, self.d)
             if self.jammed:
                 self.d.qvel[self.v] = 0
@@ -291,6 +308,10 @@ class Rig:
             trip=TRIPS[self.ctrl.state],
             collision=self.collision,
             fan=self.fan,
+            blower_rpm=round(self.blower_rpm),
+            fan_edges=int(self.fg_phase),
+            fan_turns=self.fg_phase / 2,
+            cfm=round(self.flow, 3),
             signal=self.signal,
             ticks=self.ticks.tolist(),
             speed=math.hypot(*self.d.qvel[:2]),

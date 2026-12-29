@@ -56,7 +56,7 @@ From the component side with the DevKit USB sockets to the right, J1 is the lowe
 | J4 8 | FAULT_N | Wire compatible open-drain bridge faults together, 10 kΩ to V33 |
 | J4 9 | RUN_OK | Dry auxiliary contact to V33 when interlock closed. Tee to Permit J1.6. External safety chain must interrupt power directly. |
 | J4 17 | SERVO_OE | 4.7 kΩ to V33 inhibits PWM on reset. To Permit J1.4. Take PWM_OE from Permit J2.4 only. |
-| J4 18 | FAN_TACH | Open collector at 3.3 V, 10 kΩ pull-up. Use a tach-capable blower. Firmware reports edge count. |
+| J4 18 | FAN_TACH | B20 yellow FG, 3.3 V via R8 10 kΩ. Red and black join the logic feed at J2.21 and J2.22. Firmware reports falling edges. [ACM routing, speed and diagnostics](../fabrication/ACM-01.md). |
 
 The [Pololu 2130 carrier](https://www.pololu.com/product/2130) pulls nSLEEP high and has current limiting disabled as supplied. **Never assume a disconnected ENABLE lead inhibits these modules.** Install and verify the [local biases and wiring](permit/README.md) on the actual modules. A detached motor sleep wire does not override the servo output. Verify with a meter and scope before connecting motors. An acceptable module alternative exposes nSLEEP without pull-ups and has a documented appropriate current limit. The [DRV8833 data sheet](https://www.ti.com/lit/ds/symlink/drv8833.pdf) distinguishes package thermal limits. Validate dissipation with both bridges loaded. The simulated 1.6 A per-winding peak screen gives no continuous rating.
 
