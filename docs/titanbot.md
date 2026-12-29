@@ -1,5 +1,7 @@
 # TitanBot
 
+[Launch the local simulation](../Simulation/README.md) · [Assembly transforms](../Simulation/assembly.py) · [Drive tests](../Simulation/test_simulation.py)
+
 [Projects](../README.md) · [CAD and measured meshes](parts.md#titanbot) · [14 lesson cues](videos.md#titanbot) · [Original BOM](https://github.com/TrueNorthMech/TitanBot/blob/811f1314258d096d35ee0950c2469369b3753ab2/Docs/BOM.md)
 
 **Start with the mechanical design.** This four-wheel Mecanum platform has 14 lesson models, a prototype assembly, 24 STEP exports, 24 meshes and a flat base profile. The [tree](https://github.com/TrueNorthMech/TitanBot/tree/811f1314258d096d35ee0950c2469369b3753ab2) contains no drive firmware, PCB layout or wiring diagram. The [README](https://github.com/TrueNorthMech/TitanBot/blob/811f1314258d096d35ee0950c2469369b3753ab2/README.md) describes a broader intended structure. All four linked issues remained open on 29 December 2026.

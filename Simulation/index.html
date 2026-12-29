@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#14171b" />
+    <title>TitanBot · Simulation</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="importmap">
+      { "imports": { "three": "/three.module.min.js" } }
+    </script>
+  </head>
+  <body>
+    <header>
+      <svg class="logo" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
+        <path d="M2 5h36v7H24v24h-8V12H2zM2 16h10v13L2 22zm36 0H28v13l10-7z" />
+      </svg>
+      <h1>TitanBot</h1>
+      <span class="sub">Simulation</span>
+      <div class="spacer"></div>
+      <span id="status">Connecting</span><time id="time">00:00.0</time>
+      <button id="pause" aria-label="Pause simulation">Ⅱ &nbsp; Pause</button>
+      <button id="reset" title="Reset to the starting position" aria-label="Reset simulation">
+        <svg viewBox="0 0 24 24"><path d="M3 4v6h6M4 10a8.5 8.5 0 1 1 1.2 7" /></svg><span>Reset</span>
+      </button>
+    </header>
+    <main>
+      <section id="stage" aria-label="3D simulation">
+        <canvas id="view"></canvas>
+        <div id="toolbar">
+          <div class="segment">
+            <button id="follow" class="selected">Follow</button>
+            <button id="arena">Arena</button>
+            <button id="top">Top</button>
+          </div>
+          <button id="shell" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5" /></svg
+            >Cutaway
+          </button>
+          <button id="beam" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M6 16a6 6 0 1 0 0-8M9 21a10 10 0 0 0 0-18M3 12h3" /></svg
+            >Sonar
+          </button>
+        </div>
+        <div class="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom</div>
+        <div id="message">Loading assembly…</div>
+        <div id="phase"><i></i><b id="mode">Demo</b><span id="lap"></span></div>
+        <div id="camera">
+          <button id="plus" aria-label="Zoom in">+</button
+          ><button id="minus" aria-label="Zoom out">−</button>
+        </div>
+      </section>
+      <section id="control" aria-label="Drive controls">
+        <div class="control-group">
+          <h2>Drive mode</h2>
+          <div class="segment">
+            <button id="demo" class="selected">Demo</button><button id="manual">Manual</button>
+          </div>
+        </div>
+        <div class="keys" aria-label="Keyboard or touch controls">
+          <button data-key="q" title="Rotate left">↶ <small>Q</small></button>
+          <button data-key="w" title="Forward">↑ <small>W</small></button>
+          <button data-key="e" title="Rotate right">↷ <small>E</small></button>
+          <button data-key="a" title="Strafe left">← <small>A</small></button>
+          <button data-key="s" title="Reverse">↓ <small>S</small></button>
+          <button data-key="d" title="Strafe right">→ <small>D</small></button>
+        </div>
+        <div class="control-group" id="limit">
+          <h2>Throttle <span id="power">65%</span></h2>
+          <input
+            id="throttle"
+            type="range"
+            min="10"
+            max="100"
+            value="65"
+            step="5"
+            aria-label="Manual throttle percentage"
+          />
+        </div>
+        <button id="stop" title="Brake and switch to manual"><b></b> Stop <kbd>Space</kbd></button>
+      </section>
+      <aside>
+        <div class="heading">
+          <h2>Telemetry</h2>
+          <a href="/telemetry.csv" download="titanbot.csv" title="Download last ten minutes of data"
+            ><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg>CSV</a
+          >
+        </div>
+        <div class="stats">
+          <div><label>Speed</label><strong id="speed">0.00</strong> m/s</div>
+          <div><label>Heading</label><strong id="heading">0</strong> °</div>
+        </div>
+        <div class="map">
+          <canvas id="map" width="550" height="310" aria-label="Arena and recent path"></canvas>
+        </div>
+        <div class="coords">
+          <span>X <b id="x">0.00</b> m</span><span>Y <b id="y">0.00</b> m</span>
+        </div>
+        <hr />
+        <h2>Wheel speed <em>RPM</em></h2>
+        <div id="wheels"></div>
+        <hr />
+        <h2>Sensors</h2>
+        <dl>
+          <dt>Front range</dt>
+          <dd id="range"></dd>
+          <dt>Yaw rate</dt>
+          <dd id="yaw"></dd>
+          <dt>Odometry error</dt>
+          <dd id="drift"></dd>
+          <dt>Battery</dt>
+          <dd id="voltage"></dd>
+          <dt>Current</dt>
+          <dd id="current"></dd>
+        </dl>
+      </aside>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

@@ -4,6 +4,8 @@ A working reference for 11 robotics projects, from the early tethered Sumobots t
 
 **[Mechanical library](docs/parts.md)** · **[Video field notes](docs/videos.md)** · **[Source and software index](docs/sources.md)** · **[Reproduce the checks](docs/review.md)**
 
+**[Run TitanBot in 3D](Simulation/README.md)** with `python Simulation/start.py`. Drive the four Mecanum wheels, inspect the CAD in cutaway, or compare encoder estimates with the MuJoCo trajectory over a ten-target circuit.
+
 ## Where to start
 
 | Project | What you can use | What to resolve first |
