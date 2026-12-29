@@ -157,6 +157,12 @@ class Rig:
                 if drive.wheels[i].free
             ]
         )
+        self.axial = [self.m.joint(name+"_axial").id for name in base.WHEELS] if drive and drive.retained and all(w.travel for w in drive.wheels) else []
+        self.axial_pos=self.m.jnt_qposadr[self.axial]
+        self.peak_stop=np.zeros((2,4))
+        self.extreme_travel=np.zeros((2,4))
+        self.thrust=np.zeros(4)
+        self.axle_trace=None
         self.now = 0
         self.soc = soc
         self.wire = wire
@@ -322,6 +328,8 @@ class Rig:
             self.low = min(self.low, self.volts)
             self.temp += self.dt * (heat + 0.32 - (self.temp - self.ambient) * cooling) / 7
             mj.mj_step(self.m, self.d)
+            if self.axial:
+                self.observe_axles()
             if self.jammed:
                 self.d.qvel[self.v] = 0
                 self.d.qpos[self.q] = 0
@@ -333,6 +341,32 @@ class Rig:
             if not self.collision:
                 self.collision = bool((self.m.geom_group[self.d.contact.geom] == 1).any())
         self.now += 10
+
+    def observe_axles(self):
+        # The generalized force includes floor contact. Select individual
+        # unilateral limit rows and use their pre-integration direction.
+        d=self.d
+        self.thrust.fill(0)
+        for row in np.flatnonzero(d.efc_type == mj.mjtConstraint.mjCNSTR_LIMIT_JOINT):
+            joint=d.efc_id[row]
+            if joint in self.axial:
+                col=self.axial.index(joint)
+                dof=self.m.jnt_dofadr[joint]
+                # Dense small problem. Sparse mode uses a packed row.
+                if mj.mj_isSparse(self.m):
+                    a=d.efc_J_rowadr[row]
+                    direction=d.efc_J[a]
+                else:
+                    direction=d.efc_J[row*self.m.nv+dof]
+                face=int(direction<0)
+                f=d.efc_force[row]
+                self.peak_stop[face,col]=max(self.peak_stop[face,col],f)
+                self.thrust[col]=(1 if face else -1)*f
+        pos=d.qpos[self.axial_pos]
+        self.extreme_travel[0]=np.minimum(self.extreme_travel[0],pos)
+        self.extreme_travel[1]=np.maximum(self.extreme_travel[1],pos)
+        if self.axle_trace is not None:
+            self.axle_trace.append([self.d.time*1e3,*pos*1e3,*self.thrust])
 
     def pose(self):
         w, x, y, z = self.d.qpos[3:7]
@@ -350,6 +384,9 @@ class Rig:
             hubs=(self.d.qpos[self.q] + lash).tolist(),
             shafts=self.d.qpos[self.q].tolist(),
             play_deg=np.degrees(lash).tolist(),
+            axial_mm=(self.d.qpos[self.axial_pos]*1000).tolist() if self.axial else [0]*4,
+            axial_N=self.thrust.tolist(),
+            pull_N=self.peak_stop[1].tolist(),
             rollers=self.d.qpos[self.roll].tolist(),
             rpm=(self.d.qvel[self.v] * 30 / np.pi).tolist(),
             out=self.out,

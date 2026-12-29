@@ -335,7 +335,7 @@ def plant(seed, profile="trim", impratio=5, dt=0.001, drag=None, drive=None):
     u = rng.uniform
     r = Rig(
         seed,
-        mass=u(1.45, 1.95),
+        mass=u(1.45, 1.95) + (drive.added_kg if drive else 0),
         mu=u(0.62, 0.98),
         soc=u(0.36, 1),
         wire=u(0.12, 0.18),
@@ -376,6 +376,7 @@ def trial(
     supply=None,
     pickups=None,
     drive=None,
+    reactions=None,
 ):
     r = plant(seed, profile, impratio, dt, drag, drive)
     r.drive_supply = supply
@@ -441,6 +442,10 @@ def trial(
         ],
         ",".join(reasons) or "ok",
     ]
+    if reactions is not None:
+        assert len(r.axial)==4
+        for j in range(4):
+            reactions.extend([round(float(x),6) for x in (*r.peak_stop[:,j],*(r.extreme_travel[:,j]*1000))])
     if record:
         return row, np.array(fixture.trace).round(6).tolist()
     return row

@@ -15,6 +15,11 @@ Axial R6,1
 Axial R7,1
 Axial R8,1
 Axial R9,1
+Axle cap,4
+Axle drawbar,4
+Axle lock ring,4
+Axle locknut,4
+Axle sleeve,4
 BLE keeper,1
 BLE module,1
 BLE rail,2
@@ -185,10 +190,6 @@ Spider RR,1
 Support shoe left,1
 Support shoe right,1
 TMP102,1
-TT coupling FL,1
-TT coupling FR,1
-TT coupling RL,1
-TT coupling RR,1
 TT end cap,4
 TT housing,4
 TT motor can,4

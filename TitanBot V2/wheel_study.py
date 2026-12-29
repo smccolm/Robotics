@@ -10,16 +10,18 @@ import mecanum_cad as cad
 from mechanics import Assembly, oem
 
 
-def estimate():
+def estimate(retained=True):
     # Plausible densities, not measurements of the actual product.
     density = {"Wheel pin": 7.85, "Wheel screw": 7.85, "Roller": 1.13, "TT coupling": 1.41}
+    if retained:
+        density.update({"Axle drawbar":7.8,"Axle locknut":7.9,"Axle lock ring":1.15,"Axle sleeve":2.70,"Axle cap":2.70})
     a = Assembly()
-    cad.install(a, 1, 1, "FL")
+    cad.install(a, 1, 1, "FL",retained)
     rows = []
     hub = []
     origin = np.array([MOTOR_X, MOTOR_Y, 15.15])
     for name, part, loc, _, _, _ in a.items:
-        item = name.rsplit(" ", 2)[0]
+        item = name.rsplit(" ", 1 if name.startswith("Axle ") else 2)[0]
         p = part.moved(loc)
         cg = np.array(p.Center().toTuple()) - origin
         # Volume mm³ and unit-density principal tensor mm^5 to SI.
@@ -41,7 +43,7 @@ def estimate():
     assert np.max(np.abs(centre[[0, 2]])) < 0.00001
     assert np.max(abs(tensor - np.diag(np.diag(tensor)))) < 2e-9
     table(
-        OUT / "wheel-mass.csv",
+        OUT / ("axle-mass.csv" if retained else "wheel-mass.csv"),
         ["component", "mm3", "assumed_g_cc", "grams", "cg_x_mm", "cg_y_mm", "cg_z_mm"],
         rows,
     )
@@ -55,12 +57,14 @@ def estimate():
     )
 
 
-def mounting():
+def mounting(retained=True):
+    import retainer
     # Import Adafruit's actual solids. Check the two shaft interfaces in the
     # freely centered state, and again just beyond each predicted contact.
-    p = oem(3777)[1].rotate(cad.O, cad.Y, -90).translate((0, 25.5 - g.FACE, 0))
+    stock = retainer.through_shaft().val() if retained else oem(3777)[1]
+    p = stock.rotate(cad.O, cad.Y, -90).translate((0, 25.5 - g.FACE, 0))
     shaft = p.rotate(cad.O, cad.X, 90)
-    a = cad.adapter().val()
+    a = (retainer.sleeve() if retained else cad.adapter()).val()
     hub = cad.socket().val().translate((0, 0, MOTOR_Y - g.FACE))
     measured = []
     for title, plug, sleeve, limit in [
@@ -74,11 +78,11 @@ def mounting():
                 common = plug.rotate(cad.O, cad.Z, s * angle).intersect(sleeve).Volume()
                 assert (common > 1e-6) == (offset > 0), (title, angle, common)
                 measured.append([title, round(s * angle, 6), round(common, 8)])
-    table(OUT / "wheel-play.csv", ["interface", "deg", "common_mm3"], measured)
+    table(OUT / ("axle-play.csv" if retained else "wheel-play.csv"), ["interface", "deg", "common_mm3"], measured)
     # Full revolution radial clearance between the stationary housing and
     # the adapter, using a bounding cylinder at the motor end.
     envelope = (
-        cad.tube(4.38, 0, g.SHOULDER).val().rotate(cad.O, cad.X, -90).translate((0, g.FACE, 0))
+        cad.tube(5.1 if retained else 4.38, 0, retainer.SHOULDER if retained else g.SHOULDER).val().rotate(cad.O, cad.X, -90).translate((0, g.FACE, 0))
     )
     housing = [oem(3777)[k].rotate(cad.O, cad.Y, -90).translate((0, 25.5, 0)) for k in (0, 5)]
     return dict(
@@ -174,7 +178,7 @@ def sweep():
         close = []
         for (name, layer, obj), b in zip(parts, boxes, strict=True):
             if layer == label:
-                if name.startswith(("TT coupling ", "TT shaft ", "Encoder ")):
+                if name.startswith(("Axle ", "TT coupling ", "TT shaft ", "Encoder ")):
                     continue
                 assert max(b.ymax - cy, cy - b.ymin) <= hh + 0.001, (name, b.ymax, b.ymin)
                 if label == "FL":
@@ -195,7 +199,7 @@ def sweep():
 
 
 def run():
-    data = dict(mass=estimate(), mount=mounting(), contact=envelope(), sweep=sweep())
+    data = dict(mass=estimate(), mount=mounting(), original_mass=estimate(False),original_mount=mounting(False),contact=envelope(), sweep=sweep())
     save("wheel.json", data)
     print(data, flush=True)
 

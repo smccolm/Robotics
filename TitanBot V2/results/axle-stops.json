@@ -1,0 +1,10 @@
+{
+  "contacts": 28,
+  "head_spacing_mm": 11.2,
+  "tip_projection_mm": 1.1,
+  "nominal_metal_turns": 3.428571428571429,
+  "socket_OD_mm": 5.0,
+  "mandrel_mm": 1.6,
+  "nominal_gap_mm": 0.2,
+  "section_sha256": "e9baf4f6065202e18d3fa4b140f3ee3d93c9616b3e4a634893db15a74d611f75"
+}

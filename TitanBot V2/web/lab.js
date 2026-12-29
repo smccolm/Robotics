@@ -121,7 +121,8 @@ function update(s) {
   if (document.activeElement !== $('rail') || $('rail').disabled) $('rail').value = s.rail;
   $('ticks').textContent = s.ticks.map((n,i) => ['FL','FR','RL','RR'][i]+' '+n).join('  ·  ');
   $('counter').title = 'Relative wheel to shaft angle · ' +
-    (s.play_deg || []).map((v,i) => ['FL','FR','RL','RR'][i]+' '+fixed(v,2)+'°').join(' · ');
+    (s.play_deg || []).map((v,i) => ['FL','FR','RL','RR'][i]+' '+fixed(v,2)+'°').join(' · ') +
+    '\nPeak pull · ' + (s.pull_N || []).map(v => fixed(v,2)+' N').join(' · ');
   $('vm').textContent = fixed(s.VM) + ' V';
   for (const el of [...inputs, $('grip'), $('pan')]) el.disabled = !manual();
   $('guide').textContent =
@@ -200,7 +201,7 @@ import('/scene.js')
     $('views').hidden = true;
   });
 const pages = {
-  fea: ['Structure', 'Deck under a 4 g load', 'fea.json', ['Stress', 'Deflection', 'Jaw convergence', 'Power carrier']],
+  fea: ['Structure', 'Deck under a 4 g load', 'fea.json', ['Stress', 'Deflection', 'Jaw convergence', 'Power carrier', 'Axle stress']],
   scope: [
     'Oscilloscope',
     'Power and signal integrity',
@@ -226,6 +227,8 @@ const pages = {
     'Build and payload screening',
     'mission.csv',
     [
+      'Axial fit',
+      'Stop force',
       'Wheel play',
       'Roller contact',
       'Optical margin',
@@ -241,6 +244,7 @@ const pages = {
       'Revision E',
       'Revision F',
       'Unsorted forks',
+      'Revision G',
     ],
   ],
 };
@@ -359,6 +363,24 @@ function airflow() {
   $('probe').textContent=fixed(near[0])+' CFM   ·   '+series.map((s,i)=>s+' '+fixed(near[i+1],1)+' Pa').join('   ·   ');
 }
 function structure() {
+  $('export').href = option === 4 ? '/rotor-stress.csv' : '/fea.json';
+  if (option === 4) {
+    const {runs, chart} = data.rotor;
+    const fine = runs[2], stress = v => fixed(v,2)+' MPa';
+    $('title').textContent = 'Double-D shaft · bending through one turn';
+    sidebar('Reworked rotor · 2.00 mm bore', [
+      ['Hex elements', fine.cells],
+      ['Static peak', stress(fine.static.peak_MPa)],
+      ['Original · bump', stress(runs[3].bump.peak_MPa)],
+      ['Reworked · bump', stress(fine.bump.peak_MPa)],
+      ['Interior p99', stress(fine.bump.interior_p99_MPa)],
+      ['Hub motion', fixed(fine.bump.hub_mm,3)+' mm'],
+    ], 'The bump applies 10 N vertical and 2 N in each horizontal direction. Shaft angle changes how the flats resist bending. The interior excludes 1 mm at each end.',
+    'Assumed acetal and fixed root. Refining the mesh raised peak stress from '+fixed(runs[0].bump.peak_MPa,1)+' to '+fixed(fine.bump.peak_MPa,1)+' MPa. Bearing stiffness, impact and fatigue remain open.');
+    return traces(chart, [[1,'Static · peak',0,20,'MPa'],[5,'Turn · peak',0,25,'MPa'],
+      [9,'Bump · peak',0,50,'MPa'],[10,'Bump · interior p99',0,35,'MPa'],
+      [11,'Bump · hub deflection',0,1,'mm',3]],'°');
+  }
   const carrier=option===3;
   if (!carrier) $('title').textContent = 'Deck under a 4 g load';
   const f = carrier ? data.fea.carrier : data.fea;
@@ -554,6 +576,36 @@ function draw() {
       mc = data.build_mc,
       p = data.evidence.physical;
     const config = data.grasp;
+    if (option === -7) {
+      const r = data.retention;
+      const total = v => v+' / '+r.n;
+      $('title').textContent = 'Revision H · four retained wheels';
+      $('export').href = '/retained-system.csv';
+      sidebar('Simulated builds', [
+        ['One fixed length',total(r.fixed)], ['Adjusted separately',total(r.set)],
+        ['Combined pass',total(r.passed)], ['95% lower bound',pct(r.lower)],
+        ['Peak push',fixed(r.push_N,2)+' N'], ['Peak pull',fixed(r.pull_N,2)+' N'],
+      ], 'A fixed setting often binds a wheel or leaves too much play. Indicate each end to 0.20 mm. The combined result includes motion, cooling, two beam profiles and a provisional 20 N screen.',
+        'Model only. Two builds failed before motion and show zero load. The impact sensitivity in Stop force needs a physical measurement.');
+      return traces(r.chart, [[1,'Fixed length · fit',0,1,'',0],[2,'Measured setting · fit',0,1,'',0],
+        [6,'Push',0,20,'N'],[7,'Pull',0,20,'N'],[5,'Combined pass',0,1,'',0]],'seed',true);
+    }
+    if (option === -6) {
+      const r = data.retention, a = r.mechanics;
+      $('title').textContent = 'Rear left · axial stop at 1,955 ms';
+      $('export').href = '/retainer-trace.csv';
+      sidebar('Seed 520275 · broad beam', [
+        ['Peak pull · 1 ms',fixed(r.step[0][3],2)+' N'],
+        ['Peak pull · ¼ ms',fixed(r.step[2][3],2)+' N'],
+        ['Worst overtravel',fixed(r.stop_penetration_mm,3)+' mm'],
+        ['Approach speed',fixed(a.speed_m_s*1000,1)+' mm/s'],
+        ['Stiff limit',fixed(a.impact.at(-1)[1],1)+' N'],
+        ['Proposed proof',a.proposed_proof_N+' N'],
+      ], 'Positive force is pull. The traces use 1 ms steps. Peak values compare nine replays. Solver compliance allows motion beyond the stops.',
+      'A separate undamped impact model exceeds the proposed proof load above '+fixed(a.limit_stiffness_N_mm,0)+' N/mm. Measure the real joint response before release.');
+      return traces(r.trace, [[3,'Rear left · travel',-.1,.35,'mm',3],[7,'Rear left · stop',-16,12,'N'],
+        [8,'Rear right · stop',-16,12,'N'],[5,'Front left · stop',-16,12,'N'],[6,'Front right · stop',-16,12,'N']],'ms');
+    }
     if (option === -5) {
       const {profiles, charts, n, disagreements} = data.traction;
       const mount = data.wheel.mount;
@@ -582,14 +634,14 @@ function draw() {
         'This measures numerical contact error. Actual eccentricity, silicone compression, clearance and mass need measurements on each delivered wheel.');
       return traces(data.traction.contact,cases.map(([,label],i)=>[i+1,label,0,45,'µm',2]),'°');
     }
-    if (option === -3 || option === 8 || option === 9) {
-      const d = option === 8 ? data.pickup : option === 9 ? data.drive : data.sorted;
-      const comparison = data['fork-selection'].cohorts.at(-1);
-      const frame = option === -3
+    if ([-3,8,9,10].includes(option)) {
+      const d = option === 8 ? data.pickup : option === 9 ? data.drive : option === 10 ? data.sorted : data.retained;
+      const comparison = option === -3 ? data.retention.forks : data['fork-selection'].cohorts.at(-1);
+      const frame = option === -3 || option === 10
         ? 'Before soldering, ' + comparison.changed + ' builds used the spare fork. On these 320 sets, optical checks alone improved from ' + comparison.original + ' to ' + comparison.selected + '. '
         : '';
-      $('title').textContent = option === 8 ? 'Revision F · archived trials' : option === 9 ? 'Four unsorted forks · revision G' : 'Revision G · one spare fork';
-      $('export').href = option === 8 ? '/pickup-joint.csv' : option === 9 ? '/drive-joint.csv' : '/sorted-joint.csv';
+      $('title').textContent = option === 8 ? 'Revision F · archived trials' : option === 9 ? 'Four unsorted forks · revision G' : option === 10 ? 'Revision G · one spare fork' : 'Revision H · one spare fork';
+      $('export').href = option === 8 ? '/pickup-joint.csv' : option === 9 ? '/drive-joint.csv' : option === 10 ? '/sorted-joint.csv' : '/retained-joint.csv';
       const total = (value) => value + ' / ' + d.n;
       sidebar('Paired simulations at 30 µA', [
         ['Motion and cooling', total(d.pre)],
@@ -1021,7 +1073,7 @@ function draw() {
 function select(id) {
   if (id !== 'twin' && sim?.owner) neutral('stop');
   tab = id;
-  option = id === 'validation' ? -5 : 0;
+  option = id === 'validation' ? -7 : 0;
   $('twin').hidden = id !== 'twin';
   $('study').hidden = id === 'twin' || id === 'catalog';
   $('catalog').hidden = id !== 'catalog';
@@ -1039,7 +1091,7 @@ function select(id) {
       b.textContent = name;
       b.classList.toggle('active', i === 0);
       b.onclick = () => {
-        option = id === 'validation' ? i - 5 : i;
+        option = id === 'validation' ? i - 7 : i;
         all('#options button').forEach((a) => a.classList.toggle('active', a === b));
         draw();
       };
@@ -1071,6 +1123,9 @@ const names = [
   'pickup',
   'drive',
   'sorted',
+  'retention',
+  'retained',
+  'rotor',
   'fork-selection',
   'wheel',
   'traction',
@@ -1133,12 +1188,12 @@ Promise.all([
       evidence: { physical: p },
     } = data;
     $('checks').textContent =
-      data.sorted.passed +
+      data.retention.passed +
       ' / ' +
-      data.sorted.n +
+      data.retention.n +
       ' simulated · both beams   ·   ' +
       (c.screws + c.duct_screws) +
-      ' M3 + ' + c.blower_screws + ' M4 + ' + (c.slide_screws + c.encoder_screws) + ' M2 + ' + c.wheel_screws + ' wheel screws + 3 provisional M2 + ' + c.converter_screws + ' M1.6   ·   ' +
+      ' M3 + ' + c.blower_screws + ' M4 + ' + (c.slide_screws + c.encoder_screws) + ' M2 + ' + c.wheel_screws + ' wheel screws + 3 provisional M2 + ' + (c.converter_screws + c.axle_drawbars) + ' M1.6   ·   ' +
       c.clashes.length +
       ' static clashes';
     $('proof').textContent = p.n
@@ -1191,10 +1246,14 @@ function supplierEvidence(r) {
 function designLinks(r) {
   const links = [r.solid, ...r.additional.split(' ').filter(Boolean)].map(f =>
     itemLink(f.split('.').pop().replace('kicad_', '').toUpperCase() + ' ↓', '/parts/' + f, f));
+  if (r.id === 'D055') links.push(itemLink('Retainer fit ↓','/retainer-template.csv','retainer-template.csv'));
+  if (r.id === 'D056') links.push(itemLink('Impact estimates ↓','/axle-impact.csv','axle-impact.csv'));
+  if (r.id === 'D057') links.push(itemLink('Stop checks ↓','/axle-stops.csv','axle-stops.csv'));
+  if (r.id === 'D058') links.push(itemLink('Axle dimensions ↓','/retained-dimensions.csv','retained-dimensions.csv'));
   if (r.id === 'D054') {
     links.push(itemLink('Fork depths ↓', '/fork-template.csv', 'fork-template.csv'));
     links.push(itemLink('Fit sheet ↓', '/axle-template.csv', 'axle-template.csv'));
-    links.push(itemLink('Simulated gaps ↓', '/sorted-gaps.csv', 'sorted-gaps.csv'));
+    links.push(itemLink('Simulated gaps ↓', '/retained-gaps.csv', 'retained-gaps.csv'));
   }
   return links;
 }
@@ -1206,7 +1265,7 @@ async function showCatalog() {
   const buy=list==='buy', term=$('filter').value.toLowerCase().trim();
   const rows=parts[list].filter(r=>Object.values(r).join(' ').toLowerCase().includes(term));
   for (const b of all('[data-list]')) b.classList.toggle('active', b.dataset.list===list);
-  $('gaugePrint').hidden = $('axlePrint').hidden = $('acmPrint').hidden = $('fcstd').hidden = $('deckprint').hidden = $('powerprint').hidden = buy;
+  $('retainerPrint').hidden = $('gaugePrint').hidden = $('axlePrint').hidden = $('acmPrint').hidden = $('fcstd').hidden = $('deckprint').hidden = $('powerprint').hidden = buy;
   $('inspection').hidden = !buy;
   $('sheet').href='/'+list+'.csv';
   $('matches').textContent=rows.length+' of '+parts[list].length;

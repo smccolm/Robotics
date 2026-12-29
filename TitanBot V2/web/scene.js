@@ -167,9 +167,9 @@ export async function setup() {
     if (layer === 'fasteners') fasteners.push([part, pos[2]]);
     if (layer === 'latch') pins.push([part, pos]);
     if (/^(Pack |Sled|Foam|End cushion)/.test(name)) pack.push([part, pos[1]]);
-    if (wheels.includes(layer) && /^(TT shaft |Encoder \d|TT coupling )/.test(name)) {
+    if (wheels.includes(layer) && /^(TT shaft |Encoder \d|Axle drawbar |Axle lock|Axle sleeve )/.test(name)) {
       shafts.push({ part, side: wheels.indexOf(layer), initial: part.quaternion.clone(),
-        coupling: name.startsWith('TT coupling') });
+        initialY: part.position.y, coupling: name.startsWith('Axle sleeve') });
     }
     if (name.startsWith('Roller ')) {
       const side = wheels.indexOf(layer),
@@ -461,7 +461,7 @@ export async function setup() {
     document.querySelector('#label').textContent = 'V2   /   0' + (Object.keys(looks).indexOf(mode) + 1);
     document.querySelector('#hint').hidden = mode === 'camera';
   }
-  const titles = { interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
+  const titles = { retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
   for (const btn of document.querySelectorAll('[data-shot]')) {
     btn.onclick = () => {
       const key = btn.dataset.shot;
@@ -471,8 +471,8 @@ export async function setup() {
       image.alt = titles[key] + ' CAD render';
       document.querySelector('#full').href = image.src;
       document.querySelector('#name').textContent = titles[key];
-      document.querySelector('#label').textContent = 'V2   /   G';
-      document.querySelector('#description').textContent = key === 'interface' ? '60 mm wheel · Adapter withdrawn 36 mm · Internal dimensions inferred' : key === 'gauge' ? 'Gauge against both shafts · Remove before fitting rotors' : key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Harness removed · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
+      document.querySelector('#label').textContent = 'V2   /   H';
+      document.querySelector('#description').textContent = key === 'retainer' ? 'M1.6 drawbar · Cut through the shaft and hub · Housing omitted' : key === 'interface' ? '60 mm wheel · Sleeve withdrawn 36 mm · Reconstructed hub' : key === 'gauge' ? 'Gauge against both shafts · Remove before fitting rotors' : key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Harness removed · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
     };
   }
   function choose(btn) {
@@ -547,9 +547,10 @@ export async function setup() {
     layers.fan.rotation.z = -(s.fan_turns || 0) * 2 * Math.PI / 40;
     wheels.forEach((w, i) => {
       layers[w].rotation.y = s.hubs[i];
-      layers[w].position.y = pivots[w][1] + spread * (i % 2 ? -47 : 47);
+      layers[w].position.y = pivots[w][1] + (i % 2 ? -1 : 1) * (spread * 47 + (s.axial_mm?.[i] || 0));
     });
-    shafts.forEach(({ part, initial, side, coupling }) => {
+    shafts.forEach(({ part, initial, initialY, side, coupling }) => {
+      part.position.y = initialY - (side % 2 ? -1 : 1) * (s.axial_mm?.[side] || 0);
       const angle = (s.shafts?.[side] ?? s.hubs[side]) - s.hubs[side];
       // The solver has one relative joint. Display both serial fits in
       // proportion to their nominal angular travel for the adapter only.

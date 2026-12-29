@@ -160,7 +160,7 @@ def mesh_key(name, label):
     return base
 
 
-def install(a, u, v, label):
+def install(a, u, v, label, retained=True):
     centre = (u * MOTOR_X, v * MOTOR_Y, 15.15)
     turn = (X, -90) if v > 0 else ((0, 1, -1), 180)
     hand = -u * v
@@ -168,7 +168,11 @@ def install(a, u, v, label):
     def add(name, obj, material, point=centre, rot=turn):
         a.add(name + " " + label, obj, point, material, label, rot)
 
-    add("TT coupling", adapter(), "ivory", (u * MOTOR_X, v * g.FACE, 15.15))
+    if retained:
+        import retainer
+        retainer.install(a,u,v,label)
+    else:
+        add("TT coupling", adapter(), "ivory", (u * MOTOR_X, v * g.FACE, 15.15))
     add("Hub", socket(), "nylon")
     add("Rim", body(), "nylon")
     add("Spider", insert(), "alloy")

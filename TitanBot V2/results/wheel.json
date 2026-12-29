@@ -1,5 +1,31 @@
 {
   "mass": {
+    "hub_kg": 0.03591308401631118,
+    "cg_outboard_m": -0.002490868012559866,
+    "hub_tensor": [
+      1.0536311551250388e-05,
+      1.0856450742454584e-05,
+      1.0535905877002559e-05
+    ],
+    "roller_kg": 0.0020237983246653274,
+    "roller_tensor": [
+      2.3937694078007646e-08,
+      1.1572761831448711e-07,
+      1.1572761833234388e-07
+    ],
+    "assembly_g": 54.127
+  },
+  "mount": {
+    "flat_engaged_mm": 7.75,
+    "hex_engaged_mm": 12.13,
+    "housing_gap_mm": 1.25,
+    "shaft_half_deg": 0.8804328313768794,
+    "hex_half_deg": 3.0669281022211696,
+    "lash_deg": 7.894721867196099,
+    "rim_motion_mm": 4.133666703352993,
+    "encoder_pitch_deg": 18
+  },
+  "original_mass": {
     "hub_kg": 0.031754844277365746,
     "cg_outboard_m": -0.0005246837056303444,
     "hub_tensor": [
@@ -15,7 +41,7 @@
     ],
     "assembly_g": 49.969
   },
-  "mount": {
+  "original_mount": {
     "flat_engaged_mm": 7.75,
     "hex_engaged_mm": 12.13,
     "housing_gap_mm": 1.25,

@@ -1,0 +1,5 @@
+build,station,record,solid_rotor,load_face,free_rotation,lock_intact,no_damage,bore_mm,wall_mm,projection_mm,runout_clear_mm,initial_mm,final_mm,length_error_mm,torque_mNm,torque_error_mNm,proof_push_N,proof_pull_N,peak_push_N,peak_pull_N,force_error_N,cycles
+,FL,,,,,,,,,,,,,,,,,,,,,
+,FR,,,,,,,,,,,,,,,,,,,,,
+,RL,,,,,,,,,,,,,,,,,,,,,
+,RR,,,,,,,,,,,,,,,,,,,,,

@@ -15,6 +15,11 @@ Axial R6,1,buy or included,B33
 Axial R7,1,buy or included,B33
 Axial R8,1,buy or included,B31
 Axial R9,1,buy or included,B31
+Axle cap,4,make,D057
+Axle drawbar,4,make,D056
+Axle lock ring,4,buy or included,B70
+Axle locknut,4,buy or included,B70
+Axle sleeve,4,make,D055
 BLE keeper,1,make,D050
 BLE module,1,buy or included,B13
 BLE rail,2,integral to D027,D030 D031
@@ -185,14 +190,10 @@ Spider RR,1,buy or included,B02
 Support shoe left,1,make,D044
 Support shoe right,1,make,D040
 TMP102,1,buy or included,B18
-TT coupling FL,1,buy or included,B02
-TT coupling FR,1,buy or included,B03
-TT coupling RL,1,buy or included,B03
-TT coupling RR,1,buy or included,B02
 TT end cap,4,buy or included,B01
 TT housing,4,buy or included,B01
 TT motor can,4,buy or included,B01
-TT shaft,4,buy or included,B01
+TT shaft,4,modify B01,D058 B01
 TT terminal,4,buy or included,B01
 TT tie,8,make,D005
 Tool bridge,1,make,D034

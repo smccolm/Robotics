@@ -49,6 +49,8 @@ def prepare():
     call(PY, "permit.py")
     call(PY, "encoder_board.py")
     call(PY, "wheel_study.py")
+    call(PY, "rotor_fea.py")
+    call(PY, "retainer_print.py")
     call(PY, "optical_study.py")
     call(PY, "mechanics.py", "--step")
     call(PY, "service.py")
@@ -82,6 +84,7 @@ def freecad():
 
 
 def render():
+    call(PY, "axle_section.py")
     exe = shutil.which("blender")
     if not exe and os.name == "nt":
         options = sorted(
@@ -110,6 +113,7 @@ def render():
         "encoder",
         "gauge",
         "interface",
+        "retainer",
     )
 
 
@@ -180,6 +184,7 @@ def verify():
     call(PY, "pickup.py")
     call(PY, "wheel_trials.py")
     call(PY, "fork_fit.py")
+    call(PY, "retention_study.py")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -260,6 +265,7 @@ def pack():
                 "units.csv",
                 "axle-template.csv",
                 "fork-template.csv",
+                "retainer-template.csv",
             ):
                 continue
             items.append(p)
@@ -302,6 +308,21 @@ def pack():
             "results/sorted-joint.csv",
             "results/fork-selection.csv",
             "bench/fork-template.csv",
+            "bench/retainer-template.csv",
+            "retainer_inspect.py",
+            "renders/retainer.png",
+            "fabrication/retainer.svg",
+            "fabrication/retainer.md",
+            "fabrication/parts/D055_Axle_sleeve.step",
+            "fabrication/parts/D056_Axle_drawbar.step",
+            "fabrication/parts/D057_Axle_cap.step",
+            "fabrication/parts/D058_TT_shaft.step",
+            "results/retention.json",
+            "results/retained-system.csv",
+            "results/retained-dimensions.csv",
+            "results/retainer-trace.csv",
+            "results/axle-stops.json",
+            "results/rotor.json",
             "results/drive.json",
             "results/drive-joint.csv",
             "results/wheel.json",
@@ -406,6 +427,7 @@ def main():
         call(PY, "pickup.py", "--mission")
         call(PY, "wheel_trials.py", "--compare", "--mission")
         call(PY, "fork_fit.py", "--mission")
+        call(PY, "retention_study.py", "--mission", "--refine")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

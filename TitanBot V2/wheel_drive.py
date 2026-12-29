@@ -1,4 +1,4 @@
-"""Revision G. Four relative shaft joints, axisymmetric rollers and measured-input hooks."""
+"""Revisions G and H. Four relative shaft joints, axisymmetric rollers and measured-input hooks."""
 
 from dataclasses import dataclass
 from functools import lru_cache
@@ -17,6 +17,8 @@ class Wheel:
     dr: float = 0.0  # loaded radius perturbation mm
     phase: float = 0.0
     reverse: bool = False
+    seat: float = 0.0  # error in wheel centre relative to nominal, mm
+    travel: float = 0.20  # adjustable end float, mm
 
 
 @dataclass(frozen=True)
@@ -24,9 +26,16 @@ class Drive:
     wheels: tuple = (Wheel(),) * 4
     count: int = g.STATIONS
     reserve: float = 0.16
+    retained: bool = True
+
+    @property
+    def added_kg(self):
+        if not self.retained:
+            return 0.
+        return .004*(mass()['assembly_g']-mass(False)['assembly_g'])
 
 
-def sample(seed):
+def sample(seed, retained=False):
     rng = random.Random(seed + 760000)
 
     def build():
@@ -38,12 +47,12 @@ def sample(seed):
         )
         return Wheel(free, u(-0.06, 0.06), u(-0.10, 0.10), rng.choice([0.0, g.ALPHA]))
 
-    return Drive(tuple(build() for _ in range(4)))
+    return Drive(tuple(build() for _ in range(4)), retained=retained)
 
 
 @lru_cache(None)
-def mass():
-    return json.loads((OUT / "wheel.json").read_text())["mass"]
+def mass(retained=True):
+    return json.loads((OUT / "wheel.json").read_text())["mass" if retained else "original_mass"]
 
 
 def vec(*vals):
@@ -51,7 +60,7 @@ def vec(*vals):
 
 
 def configure(hub, wi, drive):
-    dims = mass()
+    dims = mass(drive.retained)
     name = g.LABELS[wi]
     w = drive.wheels[wi]
     hand = g.HAND[wi] * (-1 if w.reverse else 1)
@@ -68,6 +77,14 @@ def configure(hub, wi, drive):
             hub.remove(e)
             rim.append(e)
     hub.append(rim)
+    rim.set("pos",vec(0,side*w.seat*.001,0))
+    if drive.retained and w.travel:
+        # Positive travel is outboard on both sides. The inboard stop is
+        # the sleeve on the shaft, the outboard stop the cap under the nut.
+        ET.SubElement(
+            rim, "joint",name=name+"_axial",type="slide",axis=vec(0,side,0),
+            limited="true",range=vec(0,w.travel*.001),solreflimit=".002 1",
+            solimplimit=".999 .9999 .00004",damping=".05")
     if w.free:
         ET.SubElement(
             rim,

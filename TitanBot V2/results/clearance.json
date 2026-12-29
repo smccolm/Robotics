@@ -1,6 +1,6 @@
 {
-  "parts": 723,
-  "checked_solids": 723,
+  "parts": 739,
+  "checked_solids": 739,
   "clashes": [],
   "supplier_model_overlaps": [
     [
@@ -20,6 +20,7 @@
     ]
   ],
   "screws": 76,
+  "axle_drawbars": 4,
   "wheel_screws": 20,
   "blower_screws": 2,
   "slide_screws": 2,

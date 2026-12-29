@@ -99,3 +99,7 @@ Order five of B04 and populate four. The [selection tool](../../fork_fit.py) use
 | Fresh wheel population, stream 830077 | 311/320 | 320/320 | 114 |
 
 See [paired readings](../../results/fork-selection.csv) and [all three comparisons](../../results/fork-selection.json). Each row compares the same 320 sets across the five light cases, excluding the deliberate 50 µA stress. For the fresh population only, the selected sensors also drive [broad](../../results/sorted-broad.csv) and [narrow](../../results/sorted-narrow.csv) MuJoCo missions with the same build assigned both times. The [combined record](../../results/sorted-joint.csv) yields 303/320. The worst selected gaps are 0.137 mm floor, 0.316 mm side and 0.616 mm boss. There is no extra optical credit for repeat runs. That minimum floor gap is only 0.037 mm above the nominal gate and could fail the more conservative as-built inspection. Validate process capability on first articles before trusting this result.
+
+## Revision H optical repeat
+
+The [new 320 sets](../../results/retained-selection.csv) use optical stream 1367011. The spare was installed in 115 sets. The same optical screening improved from 311 to 320 passing sets. [Predicted minima](../../results/retained.json) are 0.160 floor, 0.380 side and 0.625 boss in mm. The drawbar head sits adjacent to D010. Verify the disk does not rub during a complete revolution under load. Gearbox axial float, rework runout and shaft bending need measurement. See [retained assembly](../../fabrication/retainer.md).

@@ -104,12 +104,14 @@ def compare(args):
     mode, (seed, fit, choice, torque, shim, axial), *extra = args
     pickups = extra[0] if extra else None
     drive = extra[1] if len(extra) > 1 else None
+    observe = drive is not None and drive.retained
+    reactions=[] if observe else None
     if choice is None:
-        return [seed, mode, *[""] * 10, "insert"]
+        return [seed, mode, *[""] * 10, *([""]*16 if observe else []), "insert"]
     t = tuple(a * 0.001 for a in torque)
     supply_mode = "installed" if mode == "wide" else mode
     source = Supply(seed, supply_mode)
-    m = trial(seed, fit=fit, profile="washer", drag=t, supply=source, pickups=pickups, drive=drive)
+    m = trial(seed, fit=fit, profile="washer", drag=t, supply=source, pickups=pickups, drive=drive, reactions=reactions)
     # Identical stationary opening control. No motor command, fresh initial conditions.
     opened = release(
         seed, drag=t, supply=Supply(seed, supply_mode), wide=mode == "wide", drive=drive
@@ -127,6 +129,7 @@ def compare(args):
             round(float(x), 6)
             for x in (m[4], m[5], m[6], m[14], m[15], m[16], source.low, source.high, source.peak_a)
         ),
+        *(reactions or []),
         "+".join(status) or "ok",
     ]
 
@@ -170,10 +173,13 @@ def holdout(mode="low", axle=False, optical=None, drives=None):
             for i, case in enumerate(todo)
         )
         rows = list(pool.map(compare, args, chunksize=2))
+    fields = list(HEAD)
+    if drives and drives[0].retained:
+        fields[-1:-1]=[station+"_"+tag for station in ("FL","FR","RL","RR") for tag in ("push_N","pull_N","low_mm","high_mm")]
     expanded = []
     for r, unit in zip(rows, todo, strict=True):
         seed, fit, choice, torque, shim, axial = unit
-        assert seed == r[0] and len(r) == len(HEAD)
+        assert seed == r[0] and len(r) == len(fields)
         if choice is not None:
             assert all(0 <= x <= 0.17501 for x in shim)
         extra = (
@@ -185,7 +191,7 @@ def holdout(mode="low", axle=False, optical=None, drives=None):
     table(
         OUT / (key + ".csv"),
         [
-            *HEAD,
+            *fields,
             "chassis_fit",
             "left_mNm",
             "right_mNm",

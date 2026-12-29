@@ -13,6 +13,12 @@ from mechanics import build, ring
 
 FAB = ROOT / "fabrication"
 PARTS = FAB / "parts"
+RETAINERS = {
+    "Axle sleeve": ("D055","6061-T6","Turn, mill hex, sinker EDM socket to matched shaft per retainer drawing"),
+    "Axle drawbar": ("D056","17-4 PH H1150","Swiss turn and finish M1.6 x 0.35-6g. Inspect straightness and root"),
+    "Axle cap": ("D057","6061-T6","Turn and inspect concentricity per retainer drawing"),
+    "TT shaft": ("D058","B01 output rotor as supplied","Modify removed B01 only after internal inspection. Jig drill and ream through per retainer drawing"),
+}
 ROUTES = {
     "plate": ("6061-T6", "CNC plate, deburr", "Keel|Bridge|TT tie|Tool bridge"),
     "mill": ("6061-T6", "Mill profile, finish bearing surface", "Slide guide"),
@@ -170,7 +176,7 @@ def output():
         assembly.items, key=lambda row: additions.get(row[0].rsplit(" ", 1)[0], 0)
     ):
         item = name.rsplit(" ", 1)[0]
-        if item not in KINDS:
+        if item in RETAINERS or item not in KINDS:
             continue
         kind = KINDS[item]
         index[item] += 1
@@ -225,6 +231,10 @@ def output():
         "Ground 303 stainless",
         "Shared assembly tool. Grind 2.45 and form two 0.32 recesses per gauge sheet. Remove before installing rotors.",
     )
+    for tag,(code,material,method) in RETAINERS.items():
+        shape=next(part for name,part,*_ in assembly.items if name==tag+" 1")
+        assert assembly.names[tag]==4
+        make(code,tag,assembly.names[tag],shape,"machined",material,method)
     for i in range(1, 8):
         make(
             f"DW{i}",
@@ -276,7 +286,7 @@ def audit():
         if row["id"].startswith("DW") or row["id"] == "D054":
             continue
         item = row["item"]
-        if item not in KINDS:
+        if item not in KINDS and item not in RETAINERS:
             item = item.rsplit(" ", 1)[0]
         coverage.setdefault(item, []).append(row["id"])
     for item, design in PCB.items():
@@ -288,6 +298,10 @@ def audit():
         assert row["supplier"] and row["part_no"] and row["url"].startswith("https://"), row
         for item in row["model_groups"].split("|"):
             if item:
+                if item=="TT shaft" and row["id"]=="B01":
+                    assert coverage[item]==["D058"]
+                    coverage[item].append("B01")
+                    continue
                 assert item not in coverage, item
                 coverage[item] = [row["id"]]
     assert counts.keys() == coverage.keys(), (
@@ -301,10 +315,10 @@ def audit():
             [
                 n,
                 counts[n],
-                "integral to D027"
+                "modify B01" if n=="TT shaft" else "integral to D027"
                 if n == "BLE rail"
                 else "make"
-                if n in KINDS or n in PCB or n.startswith(("Encoder pad", "Encoder land"))
+                if n in KINDS or n in RETAINERS or n in PCB or n.startswith(("Encoder pad", "Encoder land"))
                 else "buy or included",
                 " ".join(coverage[n]),
             ]

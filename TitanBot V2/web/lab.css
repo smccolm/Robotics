@@ -602,7 +602,7 @@ article .row a {
 #counter output {font: 12px Consolas,monospace; color:#8ae5cd; letter-spacing:.1px}
 #counter small {color:#a8bcc5}
 #shots {max-width:calc(100% - 24px);overflow-x:auto}
-#shots button {flex-shrink:0}
-@container (max-width: 1140px) { #studio:has(#photographs:not([hidden])) .legend span {display:none} }
+#shots button {flex-shrink:0;padding-inline:clamp(4px,.65vw,11px)}
+@container (max-width: 1240px) { #studio:has(#photographs:not([hidden])) .legend span {display:none} }
 @container (max-width: 925px) { #studio:has(#photographs:not([hidden])) .legend h2 {font-size:21px} }
-@container (max-width: 815px) { #studio:has(#photographs:not([hidden])) .legend {display:none} }
+@container (max-width: 870px) { #studio:has(#photographs:not([hidden])) .legend {display:none} }

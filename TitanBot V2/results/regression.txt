@@ -73,8 +73,24 @@ test_fork_selection_before_assembly (test_lab.WheelTests.test_fork_selection_bef
 test_lateral_cap (test_lab.WheelTests.test_lateral_cap) ... ok
 test_rotary_sweep (test_lab.WheelTests.test_rotary_sweep) ... ok
 test_wrong_handed_rollers (test_lab.WheelTests.test_wrong_handed_rollers) ... ok
+test_joint_cohort (test_retainer.AxleTests.test_joint_cohort) ... ok
+test_local_screen (test_retainer.AxleTests.test_local_screen) ... ok
+test_mission_replay_and_impacts (test_retainer.AxleTests.test_mission_replay_and_impacts) ... ok
+test_paired_end_play (test_retainer.AxleTests.test_paired_end_play) ... ok
+test_rotor_convergence (test_retainer.AxleTests.test_rotor_convergence) ... ok
+test_stops_and_thread_phase (test_retainer.AxleTests.test_stops_and_thread_phase) ... Axle sleeve 1480.3948084701733 1
+Axle drawbar 170.61128719546232 1
+Axle cap 74.31062106464299 1
+Axle locknut 6.383555223462734 1
+Axle lock ring 0.8323386648677151 1
+Shaft 651.1669748941611 1
+Shutter 352.2734496349848 1
+Hub 6937.051842100197 1
+Face 1336.957290968237 1
+Rim 6021.686095805532 1
+ok
 
 ----------------------------------------------------------------------
-Ran 75 tests in 40.906s
+Ran 81 tests in 54.909s
 
 OK

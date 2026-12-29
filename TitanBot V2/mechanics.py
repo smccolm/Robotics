@@ -37,6 +37,7 @@ import acm
 import axle
 import axle_cad
 import mecanum_cad
+import retainer
 from thread import insert, screw, thread
 
 OUT = ROOT / "exports"
@@ -209,7 +210,7 @@ def chassis(a):
             ]:
                 a.add(
                     tag,
-                    subassembly(3777, idx),
+                    retainer.through_shaft() if tag == 'TT shaft' else subassembly(3777, idx),
                     (u * 60.4, 25.5 * v, 15.15),
                     finish,
                     label if tag == "TT shaft" else "drive",
@@ -519,6 +520,7 @@ def inspect(a):
         clashes=clashes,
         supplier_model_overlaps=vendor_contacts,
         screws=len(a.fasteners),
+        axle_drawbars=a.names["Axle drawbar"],
         wheel_screws=sum(q for k,q in a.names.items() if k.startswith("Wheel screw ")),
         blower_screws=a.names["M4x25 PH2"],
         slide_screws=a.names["M2x12"],

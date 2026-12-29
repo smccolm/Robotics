@@ -154,6 +154,8 @@ def surface(name, color):
         return mat("#1c1b20", 0.035, 0.23, "mould")
     if name.startswith("Roller "):
         return mat("#242427", 0.01, 0.52, "silicone")
+    if name.startswith(("Axle locknut", "Axle drawbar")):
+        return mat("#b6bbc4", .85, .25, "metal")
     if name.startswith("Wheel screw "):
         return mat("#38373a", 0.72, 0.30, "metal")
     return {
@@ -610,8 +612,10 @@ shots = {
     "encoder": ((138, -57, 53), (50.5, 0, 17.8), 56),
     "gauge": ((85, -3, 128), (55.5, 0, 19), 85),
     "interface": ((124, -321, 141), (0, 0, 12), 78),
+    "retainer": ((92, -202, 66), (46, 0, 0), 87),
 }
 axle_light = False
+extra_box = None
 for key, (position, target, lens) in shots.items():
     if args and key not in args:
         continue
@@ -646,7 +650,7 @@ for key, (position, target, lens) in shots.items():
     if key == "interface":
         if axle_light:
             axle_box.hide_render = True
-        softbox((-42, -197, 46), (-36, 0, 15), 95, 52, 4700, (0.9, 0.94, 1))
+        extra_box = softbox((-42, -197, 46), (-36, 0, 15), 95, 52, 4700, (0.9, 0.94, 1))
         # Outboard FR and inboard FL. The disengaged keyed adapter is shown
         # on the shaft centreline, 36 mm back from the seated position.
         for obj in scene.objects:
@@ -656,8 +660,37 @@ for key, (position, target, lens) in shots.items():
             front = station == "FR"
             delta = 36 if front else -36
             obj.location += mm((delta - 60.4, 62 if front else -62, 0))
-            if obj.name.startswith("TT coupling") and not front:
+            if not front and obj.name.startswith(("Axle cap","Axle drawbar","Axle lock")):
+                obj.hide_render=True
+            if obj.name.startswith("Axle sleeve") and not front:
                 obj.location += mm((0, -36, 0))
+    if key == "retainer":
+        for box_light in [extra_box, axle_box if axle_light else None]:
+            if box_light: box_light.hide_render=True
+        for obj in scene.objects:
+            if obj.type in ("MESH","FONT","CURVE"):
+                obj.hide_render = abs(obj.location.z+19.85*S)>.001
+        section=(ROOT/".cache/section.json").read_bytes()
+        meta["section_sha256"]=hashlib.sha256(section).hexdigest()
+        assert meta["section_sha256"]==json.loads((ROOT/"results/axle-stops.json").read_text())["section_sha256"]
+        softbox((62,-128,26),(43,0,0),110,24,2750,(.9,.93,1))
+        for part,solid in json.loads(section).items():
+            mesh=bpy.data.meshes.new(part)
+            mesh.from_pydata([mm(v) for v in solid["v"]],[],solid["f"])
+            mesh.update()
+            mesh.shade_smooth()
+            mesh.set_sharp_from_angle(angle=math.radians(29))
+            finish={
+              "Axle drawbar":mat("#c2ccda",.93,.23,"metal"),
+              "Axle cap":steel, "Axle sleeve":mat("#959fab",.73,.35,"metal"),
+              "Axle locknut":steel, "Axle lock ring":mat("#245b83",.13,.45,"polymer"),
+              "Shaft":mat("#f4f0da",.02,.34,"polymer"),
+              "Shutter":mat("#2b3035",.16,.39,"polymer"),
+              "Face":mat("#c3c2bd",.37,.32,"polymer"),
+              "Rim":mat("#28282d",.035,.29,"mould"),
+              "Hub":mat("#303238",.03,.27,"mould"),
+            }[part]
+            setup(part,mesh,finish,(0,0,0))
     scene.camera.location = mm(position)
     cam.lens = lens
     point(scene.camera, target)

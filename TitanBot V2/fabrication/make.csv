@@ -52,6 +52,10 @@ D051,Fork spacer,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after m
 D052,Aperture foil,8,301 stainless 0.10,Etch 5.92 stock. Inside R0.12 outside R0.08. Trim floor end to depth + 0.32. Blacken. Verify NIR opacity,5.92,0.1,5.5,3.0047,30.0469,D052_Aperture_foil.step,D052_Aperture_foil.dxf
 D053,Foil bond,16,3M 467MP 0.05 B69,Kiss cut in pairs on release liner per axle drawing,3.8,0.05,1.55,0.2945,5.89,D053_Foil_bond.step,D053_Foil_bond.dxf
 D054,Axle gauge,1,Ground 303 stainless,Shared assembly tool. Grind 2.45 and form two 0.32 recesses per gauge sheet. Remove before installing rotors.,2.45,26.4,9.0,545.3672,,D054_Axle_gauge.step,
+D055,Axle sleeve,4,6061-T6,"Turn, mill hex, sinker EDM socket to matched shaft per retainer drawing",10.2,10.2,27.28,1480.3948,,D055_Axle_sleeve.step,
+D056,Axle drawbar,4,17-4 PH H1150,Swiss turn and finish M1.6 x 0.35-6g. Inspect straightness and root,6.3509,5.5,74.0,170.6113,,D056_Axle_drawbar.step,
+D057,Axle cap,4,6061-T6,Turn and inspect concentricity per retainer drawing,6.0,6.0,11.2,74.3106,,D057_Axle_cap.step,
+D058,TT shaft,4,B01 output rotor as supplied,Modify removed B01 only after internal inspection. Jig drill and ream through per retainer drawing,5.4,36.6,5.4,651.167,,D058_TT_shaft.step,
 DW1,Washer backing 1,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.025,1.5669,62.6748,DW1_Washer_backing_1.step,DW1_Washer_backing_1.dxf
 DW2,Washer backing 2,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.05,3.1337,62.6748,DW2_Washer_backing_2.step,DW2_Washer_backing_2.dxf
 DW3,Washer backing 3,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.075,4.7006,62.6748,DW3_Washer_backing_3.step,DW3_Washer_backing_3.dxf

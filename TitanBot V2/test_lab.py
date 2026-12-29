@@ -1333,11 +1333,13 @@ class EngineeringTests(unittest.TestCase):
                 data, offset=4 + n + offset, count=3 * count, dtype="<f4"
             ).reshape((-1, 3))
             np.testing.assert_allclose(np.ptp(values, axis=0), expected, atol=0.01)
-        for name in ("hero", "board", "drive", "power", "cooling", "encoder", "gauge", "interface"):
+        for name in ("hero", "board", "drive", "power", "cooling", "encoder", "gauge", "interface", "retainer"):
             header = (ROOT / "renders" / (name + ".png")).read_bytes()[:24]
             self.assertEqual(struct.unpack(">II", header[16:24]), (2880, 1920))
             meta = json.loads((ROOT / "renders" / (name + ".json")).read_text())
             self.assertEqual(meta["assembly_sha256"], hashlib.sha256(data).hexdigest())
+            if name == "retainer":
+                self.assertEqual(meta["section_sha256"], study("axle-stops")["section_sha256"])
             if name == "gauge":
                 mesh = json.dumps(study("gauge")["mesh"], sort_keys=True).encode()
                 self.assertEqual(meta["tool_sha256"], hashlib.sha256(mesh).hexdigest())

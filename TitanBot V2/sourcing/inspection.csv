@@ -1,9 +1,9 @@
 id,part,critical measurement,reference,method,observed,lot,evidence,disposition
-B01,3777,shaft across flats and extension,3.70 and 9 mm nominal,micrometer + depth gauge,,,,OPEN
+B01,3777,shaft across flats and extension,3.70 and 7.80 exposed in rotor STEP,micrometer + depth gauge,,,,OPEN
 B02-B03,FIT0765/FIT0766,loaded OD width and hub runout,60 x 30.62 mm nominal,fixture under load,,,,OPEN
-B01-B03,3777 + FIT0765/FIT0766,double D and hex fit,3.70 shaft + 3.76 socket and 6.71 key + 6.90 socket assumed mm,blade micrometer + plug gauges on each pair,,,,OPEN
-B01-B03,installed adapter,reversal lost motion and retention after cycling,7.895 deg modeled reversal and unknown axial force,angle fixture with axial pull gauge before and after duty test,,,,OPEN
-B02-B03,FIT0765/FIT0766,mass and orientation,49.969 g modeled with adapter and X pattern,scale + mark L/R and check powered direction on blocks,,,,OPEN
+B01-B03 D055,3777 + FIT0765/FIT0766,double D and hex fit,3.70 shaft + 3.76 socket and 6.71 key + 6.90 socket assumed mm,blade micrometer + plug gauges on each pair,,,,OPEN
+B01-B03 D055,installed sleeve,reversal lost motion and retention after cycling,7.895 deg modeled reversal and unknown axial force,angle fixture with axial pull gauge before and after duty test,,,,OPEN
+B02-B03,FIT0765/FIT0766,mass and orientation,54.127 g rotating station including H retention and X pattern,scale + mark L/R and check powered direction on blocks,,,,OPEN
 D010,encoder,radial shutter path,20 edges per turn,slow rotation at minimum and maximum runout,,,,OPEN
 B04,ITR9608-F,slot depth before solder,nominal 4.80 mm select 4 of 5,use calibrated optical comparator and bench/fork-template.csv,,,,OPEN
 B04,ITR9608-F,optical centre and clearance,native beam R8.35 and floor gap 0.70 nominal,oscilloscope and slot gauge,,,,OPEN
@@ -44,3 +44,7 @@ B04 B66 B68,encoder levels,loaded current contrast and edges versus illumination
 B67,axle leads,route restraint bend and shared return,0.8 OD and 2.75 radius proposed,fixture and inspection through all service operations,,,,OPEN
 D054,axle gauge,land thickness and relief depth,2.45 +/-0.01 and 0.32 +/-0.01,calibrated micrometer and depth comparator,,,,OPEN
 B04 B66 B68,ambient sensitivity,blocked level and usable current range,20k with 30 uA screen and both beam widths,independent optical index and scope with calibrated stray light and motor running,,,,OPEN
+B01 D058,3777 removed rotor,one-piece clear path and wall,2.00 +/-0.02 bore and 0.75 min wall,inspect internals and runout and section a sample before cutting production parts,,,,OPEN
+D055 D057,sleeve and cap,axial seats and load path,D055 shoulder and D057 annular metal seat,section spare hub and check cap load into structural insert and sleeve with gauge,,,,OPEN
+D056 B70,drawbar and HNN-M1.6-A2,locking torque and clearance,20 mNm upper screen and 0.35 projection and 0.70 full thread before runout,calibrated driver and optical comparator and witness mark,,,,OPEN
+D055-D058 B70,complete station,measured end play and impact,0.10 to 0.30 mm and <=20 N service both directions,retainer-template.csv plus instrumented proof and cycling with raw traces,,,,OPEN

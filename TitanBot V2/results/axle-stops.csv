@@ -1,0 +1,29 @@
+moving,fixed,dz_mm,turn_deg,common_mm3,contact_expected,state
+Axle drawbar,Shaft,-0.025,0,0.0,0,open
+Axle drawbar,Shaft,0.025,0,0.37851603,1,stop
+Axle sleeve,Shaft,0.025,0,0.0,0,open
+Axle sleeve,Shaft,-0.025,0,0.35318694,1,stop
+Hub,Axle sleeve,0.025,0,0.0,0,open
+Hub,Axle sleeve,-0.025,0,0.90337078,1,stop
+Axle cap,Face,0.025,0,0.0,0,open
+Axle cap,Face,-0.025,0,0.47450615,1,stop
+Axle cap,Axle locknut,0.0,0,0.0,0,nominal float
+Hub,Axle sleeve,0.0,0,0.0,0,sliding hex
+Axle sleeve,Shaft,0.0,0,0.0,0,sliding double D
+Axle cap,Axle locknut,0.1,0,0.0,0,nominal float
+Hub,Axle sleeve,0.1,0,0.0,0,sliding hex
+Axle sleeve,Shaft,0.1,0,0.0,0,sliding double D
+Axle cap,Axle locknut,0.2,0,0.0,0,nominal float
+Hub,Axle sleeve,0.2,0,0.0,0,sliding hex
+Axle sleeve,Shaft,0.2,0,0.0,0,sliding double D
+Axle cap,Axle locknut,0.225,0,0.05643159,1,outward stop
+Axle locknut,Axle drawbar,-0.0875,-90.0,0.0,0,helical advance
+Axle locknut,Axle drawbar,0.0,0,0.0,0,helical advance
+Axle locknut,Axle drawbar,0.0875,90.0,0.0,0,helical advance
+Axle locknut,Axle drawbar,0.35,360,0.0,0,helical advance
+Axle locknut,Axle drawbar,0.175,0,0.1653184,1,wrong phase
+Axle lock ring,Axle drawbar,-0.0875,-90.0,0.0,0,helical advance
+Axle lock ring,Axle drawbar,0.0,0,0.0,0,helical advance
+Axle lock ring,Axle drawbar,0.0875,90.0,0.0,0,helical advance
+Axle lock ring,Axle drawbar,0.35,360,0.0,0,helical advance
+Axle lock ring,Axle drawbar,0.175,0,0.06268288,1,wrong phase
