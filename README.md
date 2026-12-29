@@ -44,4 +44,4 @@ See the [review record](docs/review.md) for all projects, the C++ bench and the 
 
 ## Evidence and scope
 
-Reviewed **29 December 2026** against the [original handoff](Robotics-Codex-Handoff.md). The [catalog](catalog/) records 16 project repositories, two context repositories, 231 selected files and 81 mesh measurements. The 59 video entries include 31 current design lessons, 12 earlier FreeCAD tutorials, 11 G4 build and controller videos, four demonstrations and one placeholder. Review used sampled visuals, selected playback and available captions. No physical build, flash, fit test or live deployment was performed.
+Reviewed **29 December 2026**. The [catalog](catalog/) records 16 project repositories, two context repositories, 231 selected files and 81 mesh measurements. The 59 video entries include 31 current design lessons, 12 earlier FreeCAD tutorials, 11 G4 build and controller videos, four demonstrations and one placeholder. Review used sampled visuals, selected playback and available captions. No physical build, flash, fit test or live deployment was performed.

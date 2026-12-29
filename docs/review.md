@@ -1,8 +1,8 @@
 # Review record and reproduction
 
-[Projects](../README.md) · [Pinned sources](sources.md) · [Parts](parts.md) · [Videos](videos.md) · [Original handoff](../Robotics-Codex-Handoff.md)
+[Projects](../README.md) · [Pinned sources](sources.md) · [Parts](parts.md) · [Videos](videos.md)
 
-**Review date** 29 December 2026. The original handoff is preserved as the baseline. The linked guides add evidence and distinguish observations, host tests and proposed work.
+**Review date** 29 December 2026. The linked guides add evidence and distinguish observations, host tests and proposed work.
 
 ## Scope and provenance
 
@@ -72,7 +72,7 @@ The [measurement code](../tools/parts.py) reads stored binary STL floats without
 
 ## Updating this record
 
-1. Keep the handoff unchanged. Compare new upstream heads with [the pinned revisions](../catalog/sources.csv), including both Claver deployment branches. Record changed evidence and the review date.
+1. Compare new upstream heads with [the pinned revisions](../catalog/sources.csv), including both Claver deployment branches. Record changed evidence and the review date.
 2. For a changed repository, review `git ls-tree -r <commit>`. Update its source row and the affected paths and blob IDs together. Revisit line links, named entities, licenses, tests and the expected counts in `tools/verify.py` before accepting a changed result.
 3. Use a clean cache for a new snapshot. Recompute measurements with `tools/parts.py measure` and review differences in dimensions and edge flags. Preserve previous results through Git history.
 4. Add video IDs and time cues to [videos.csv](../catalog/videos.csv). Keep the date and coverage method with each review. Use the topic and watch ID to resolve duplicate or stale episode numbers.
