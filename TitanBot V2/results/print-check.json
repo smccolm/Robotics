@@ -1,6 +1,5 @@
 {
   "watertight_oriented_triangles": {
-    "D009_Fork_support.stl": 444,
     "D011_Sled.stl": 444,
     "D016_End_stop.stl": 12,
     "D017_Quick_keeper.stl": 1292,
@@ -20,5 +19,5 @@
     "D047_Camera_mount.stl": 868,
     "D050_BLE_keeper.stl": 876
   },
-  "step_reimports": 56
+  "step_reimports": 59
 }

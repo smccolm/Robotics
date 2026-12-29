@@ -306,7 +306,7 @@ export async function setup() {
       new T.TubeGeometry(path, bundle.points.length * 3, bundle.width, 9, false),
       material(bundle.color, 0.12, 0.49),
     );
-    if (bundle.lead || bundle.name === 'RF') continue;
+    if (bundle.lead || bundle.name === 'RF' || bundle.name.startsWith('ENC-')) continue;
     for (const xyz of [bundle.points[0], bundle.points.at(-1)])
       box(bundleParent, 3.8, 3.8, 3.8, ink, ...xyz);
   }
@@ -447,7 +447,7 @@ export async function setup() {
     document.querySelector('#label').textContent = 'V2   /   0' + (Object.keys(looks).indexOf(mode) + 1);
     document.querySelector('#hint').hidden = mode === 'camera';
   }
-  const titles = { hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
+  const titles = { encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
   for (const btn of document.querySelectorAll('[data-shot]')) {
     btn.onclick = () => {
       const key = btn.dataset.shot;
@@ -457,8 +457,8 @@ export async function setup() {
       image.alt = titles[key] + ' CAD render';
       document.querySelector('#full').href = image.src;
       document.querySelector('#name').textContent = titles[key];
-      document.querySelector('#label').textContent = 'V2   /   D';
-      document.querySelector('#description').textContent = key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Harness removed · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
+      document.querySelector('#label').textContent = 'V2   /   E';
+      document.querySelector('#description').textContent = key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Harness removed · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
     };
   }
   function choose(btn) {

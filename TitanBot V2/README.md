@@ -1,10 +1,14 @@
 # TitanBot V2 engineering lab
 
-**Revision D · 29 December 2026 · speculative prototype**
+**Revision E · 29 December 2026 · speculative prototype**
 
 [Open the local lab](http://127.0.0.1:8790/) · [Assembly STEP](exports/Titan-V2.step) · [KiCad](electronics/Titan.kicad_pro) · [Actuator permit](electronics/permit/README.md) · [Wiring](electronics/wiring.md) · [Build notes](assembly.md) · [Physical qualification](bench/README.md) · [Cooling and radio CAD](fabrication/ACM-01.md)
 
-**314 of 320 simulated builds passed the combined screen** when the cooling module’s bores and mating features were finished to ±0.08 mm. As-printed tolerances passed 55. The [paired comparison](fabrication/ACM-01.md#manufacturing-comparison-on-the-motion-cohort) adds a 20-minute thermal case with a 5 °C reserve to each saved motion trial. Three more builds failed that reserve. The one-sided 95% lower bound is 96.33% within this model. The requested process capability needs a supplier and first-article check.
+**304 of 320 new simulated builds passed with a broad optical beam and 292 passed with a narrow beam.** These are paired results for the [revised wheel encoders](electronics/encoder/README.md), with one spare washer pair and finished cooling parts. The corresponding one-sided 95% lower bounds are 92.50% and 88.20% under the model assumptions. A 30 µA stray-light stress test failed all 320. The beam profile, ambient rejection and actual shaft retention are unmeasured. **Zero physical builds have been qualified.** The requested 90% real-world target remains open.
+
+[Encoder close-up](renders/encoder.png) · [A3 axle detail](fabrication/axle.svg) · [Schematic](exports/Encoder.pdf) · [Scope samples](results/encoder-scope.csv) · [New combined cases](results/axle-fit.csv)
+
+**In the previous cohort, 314 of 320 simulated builds passed the cooling and motion screen** when the cooling module’s bores and mating features were finished to ±0.08 mm. As-printed tolerances passed 55. The [paired comparison](fabrication/ACM-01.md#manufacturing-comparison-on-the-motion-cohort) adds a 20-minute thermal case with a 5 °C reserve to each saved motion trial. Three more builds failed that reserve. The one-sided 95% lower bound is 96.33% within this model. The requested process capability needs a supplier and first-article check.
 
 **317 of 320 passed the original motion and fitting trial** with the [fitted 3.3 V motor supply](electronics/motor-supply.md), hot bridge, wiring loss, wide release and at most one spare washer pair during fitting. The one-sided 95% lower bound was 97.59% under these assumptions. With the first pair alone, 299 passed and the bound was 90.69%. Two chassis fits failed and one build rejected both washer pairs. **Zero physical units have been tested.** Real-world success above 90% has not been demonstrated. Review the [physical release gates](sourcing/inspection.csv) before ordering parts or energizing hardware.
 
@@ -12,7 +16,7 @@
 
 ![TitanBot V2 CAD studio render](renders/hero.png)
 
-The [control deck](renders/board.png), [converter close-up](renders/power.png), [blower and BLE mount](renders/cooling.png) and [drive detail](renders/drive.png) are rendered from the same assembly. Use **Parts & fabrication** in the lab to search by part number, material or supplier and download individual design files. The [reconciliation](sourcing/coverage.csv) links 485 CAD instances in 167 groups to 64 purchase lines, 56 mechanical records including two zero-quantity guide references and shim alternatives and two custom PCBs. Purchase lines include external harness and fixture items. Hardware provenance ranges from original supplier STEP data to provisional envelopes.
+The [control deck](renders/board.png), [converter close-up](renders/power.png), [blower and BLE mount](renders/cooling.png) and [drive detail](renders/drive.png) are rendered from the same assembly. Use **Parts & fabrication** in the lab to search by part number, material or supplier and download individual design files. The [reconciliation](sourcing/coverage.csv) links 635 CAD instances in 186 groups to 69 purchase lines, 59 mechanical records including two zero-quantity guide references and shim alternatives, and three PCB designs. Purchase lines include external harness and fixture items. Hardware provenance ranges from original supplier STEP data to provisional envelopes.
 
 ## Use the lab
 
@@ -24,6 +28,8 @@ On the prepared Windows workspace, launch from this folder with `python project.
 4. Inspect **Electronics** with the tool deck removed, **Exploded**, **Camera** and **M3 thread**. Drag to orbit and scroll to zoom. The camera view is synthetic. The presentation turntable stays centered while Arena tracks world position.
 5. Choose **Run 50 g payload trial** to see the jaws close on a free body, the support withdraw, and the link fail. Check the final vertical shift and reset.
 6. In the engineering tabs, move the probe or focus the plot and use arrow keys. **Data** downloads the corresponding study. Plots replay reproducible analyses. The bottom telemetry strip shows the current live simulation independently. See **Test results** for the fit and loaded campaigns.
+
+7. Choose **Studio → Encoder** for the axle assembly. Select **FL encoder open** in fault injection, then **Run sequence**. Watch FL stay at zero as the other counters advance, followed by the stall trip. Reset before the next run. See **Carrier PCB → Axle encoder**, **Oscilloscope → Encoder** and **Test results → Encoder fit** for the circuit and the light sensitivity comparison.
 
 ## Scope and provenance
 
@@ -54,7 +60,7 @@ This is a new 264 mm open frame that preserves the 60 mm wheel concept with axle
 | [Permit board](electronics/permit/README.md) | The proposed driver module biases the sleep input high when detached. | Added two driver-end resistors and a four-gate circuit. All 8 logic cases passed. [Open-wire model](results/permit-corners.csv) peaks at 0.335 V. [KiCad routing](results/permit-drc.txt) and [schematic](results/permit-erc.txt) agree on 32 assigned pins across 10 nets. |
 | [Permit isolation](results/permit-routing.csv) | 0.485 mm gap cleared the nominal cutter check but only 8,182 of 12,000 tolerance cases | Rerouted the ground return. Minimum spacing is now 0.640 mm. All 12,000 sampled cuts clear the 0.08 mm reserve on both boards. |
 | [DevKit fit](results/devkit-fit.json) | Original controller outline offset 6.40 mm and male spacer missing | [All 44 holes](sourcing/devkit-drill.csv) register with the supplier drawing. Stack height 11.05 mm. Inspect contacts, module revision and USB reach. |
-| [Geometry](results/clearance.json) and [service](results/service.json) | Early axle, clamp, encoder and blower conflicts. Keeper could not exit downwards. | 485 instances, 445 checked, zero inter-assembly clashes in that screen. Three internal 815 model overlaps are reported separately. Two pin withdrawals, side egress, 49 tool poses and six exact M3 thread pairs checked. All six M1.6 pairs, six cooling and slide screw pairs and the radio bulkhead enter the static assembly check. |
+| [Geometry](results/clearance.json) and [service](results/service.json) | Early axle, clamp, encoder and blower conflicts. Keeper could not exit downwards. | 635 instances, 595 checked, zero inter-assembly clashes in that screen. Three internal 815 model overlaps are reported separately. Two pin withdrawals, side egress, 49 tool poses and six exact M3 thread pairs checked. All eight M2 × 8 encoder screws, six M1.6 pairs, six cooling and slide screw pairs and the radio bulkhead enter the static assembly check. |
 | [Cooling and cable fit](fabrication/ACM-01.md) | 4.5 mm tray bores accepted 10,919/12,000 sampled blower pairs. The original routing entered the wrong face of the antenna mount. | 5.2 mm accepted all sampled pairs. [Coax clearance](results/wire-fit.json) 0.70 mm. Duct delivery drops from 2.19 to 0.84 CFM at 88% obstruction while the tach still reads 150 Hz. |
 
 In **Carrier PCB** compare both boards and their cutter paths. In **Oscilloscope** inspect the interlock trace and open-wire edges. Opening the motor sleep wire alone leaves servo pulses enabled. A reconnected request can restore both outputs. Keep both actuator supply branches on a separate, manually reset disconnect. The gate study assumes stable rails and runs separately from the vehicle dynamics.
@@ -120,7 +126,7 @@ The included lab assets support a fast launch. The installer creates a project-l
 | `python project.py prepare` | Regenerate CAD, individual STEP/STL parts, FEA, wiring, power studies and native library |
 | `python project.py electronics` | Rebuild KiCad, ngspice and isolation outputs with the Docker toolchain |
 | `python project.py freecad` | Generate the native [ACM assembly](fabrication/ACM-01.FCStd) in Docker after prepare. Compare all six shapes to shop STEP and test a parametric edit. |
-| `python project.py render` | Rebuild all five studio shots after changing geometry or wiring. Requires Blender 5.x on PATH or the default Windows install. |
+| `python project.py render` | Rebuild all six studio shots after changing geometry or wiring. Requires Blender 5.x on PATH or the default Windows install. |
 | `python project.py firmware` | Compile the original and mounted 3.3 V motor rail targets with PlatformIO. No upload. |
 | `python project.py test` | Recompute parity, logic, RF, tolerance and ledger summaries. Run the regression tests and JS syntax checks. |
 | `python project.py rebuild` | Run all engineering stages, tuning, holdouts, integrated validation and tests |

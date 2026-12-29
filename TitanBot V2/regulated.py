@@ -143,7 +143,7 @@ HEAD = [
 ]
 
 
-def holdout(mode="low"):
+def holdout(mode="low", axle=False):
     # Lock the 3.3 V candidate and both fitting policies before new specimens.
     key = "motor-hot" if mode == "hot" else "motor-holdout"
     n, start = 320, 93000
@@ -151,6 +151,9 @@ def holdout(mode="low"):
         key, start = "motor-installed", 127000
     if mode == "wide":
         key, start = "motor-wide", 159000
+    if axle:
+        assert mode == "wide"
+        key, start = "axle-motion", 204000
     todo = specimens(n, start)
     with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
         rows = list(pool.map(compare, ((mode, case) for case in todo), chunksize=2))
@@ -245,6 +248,12 @@ def run(n=240):
 if __name__ == "__main__":
     import sys
 
+    if "--axle" in sys.argv:
+        holdout("wide", axle=True)
+        import acm_fit
+
+        acm_fit.run("axle-motion", "axle-acm")
+        raise SystemExit
     if "--wide" in sys.argv:
         holdout("wide")
         raise SystemExit

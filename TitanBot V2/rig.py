@@ -8,6 +8,7 @@ from xml.etree import ElementTree as ET
 import mujoco as mj
 import numpy as np
 
+from optics import Encoder
 from control import TRIPS, Controller
 from airflow import point, RATED
 
@@ -161,11 +162,16 @@ class Rig:
         self.override = None
         self.axes = [0.0] * 5
         self.out = [0.0] * 6
-        self.ticks = np.zeros(4, dtype=int)
+        self.encoders = [Encoder() for _ in self.q]
+        self.encoder_mask = 0xF
         self.range = 4.0
         self.collision = False
         self.armed = False
         mj.mj_forward(self.m, self.d)
+
+    @property
+    def ticks(self):
+        return np.array([ch.count for ch in self.encoders], dtype=np.uint32)
 
     def sonar(self):
         rot = self.d.xmat[1].reshape(3, 3)
@@ -216,7 +222,6 @@ class Rig:
                     c.send(self.now, 2, self.axes)
         if self.now % 60 == 0:
             self.range = self.sonar()
-        self.ticks = np.rint(self.d.qpos[self.q] * 20 / (2 * math.pi)).astype(int)
         self.out = c.tick(
             self.now,
             self.volts,
@@ -224,7 +229,7 @@ class Rig:
             self.temp,
             self.range * 100 if self.override is None else self.override,
             self.flags,
-            abs(self.ticks),
+            self.ticks,
         )
         self.armed = c.state == 1
         brake = c.brake
@@ -280,6 +285,8 @@ class Rig:
             if self.jammed:
                 self.d.qvel[self.v] = 0
                 self.d.qpos[self.q] = 0
+            for i, ch in enumerate(self.encoders):
+                ch.advance(float(self.d.qpos[self.q[i]]), self.encoder_mask & (1 << i))
             if not self.collision:
                 self.collision = bool((self.m.geom_group[self.d.contact.geom] == 1).any())
         self.now += 10

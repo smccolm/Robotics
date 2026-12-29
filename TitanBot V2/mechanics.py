@@ -39,6 +39,8 @@ from design import (
 )
 import converters
 import acm
+import axle
+import axle_cad
 from thread import insert, screw, thread
 
 OUT = ROOT / "exports"
@@ -202,16 +204,6 @@ def horn(pan=False):
     return blank.faces(">Z").workplane().hole(2.2)
 
 
-@lru_cache(None)
-def disk():
-    part = ring(9.6, 1.2).cut(ring(2.78, 2).intersect(slab(5.8, 3.86, 2)))
-    for i in range(20):
-        part = part.cut(
-            slab(4.1, 1.15, 2).translate((8.5, 0, -0.4)).rotate((0, 0, 0), (0, 0, 1), 18 * i)
-        )
-    return part
-
-
 class Assembly:
     def __init__(self):
         self.items = []
@@ -244,6 +236,7 @@ class Assembly:
 def chassis(a):
     holes = POSTS + CLAMPS + [(x, -40.25) for x in [-19, 19]]
     floor = slab(*FRAME, holes[:-2], r=3).faces(">Z").workplane().pushPoints(holes[-2:]).hole(3.6)
+    floor = floor.faces(">Z").workplane().pushPoints(axle.KEEL).hole(2.6)
     # Drain and mass relief clear of the saddles, bearings and standoffs.
     for s in [-1, 1]:
         floor = floor.cut(slab(50, 12, 5, r=4).translate((s * 84, 0, -1)))
@@ -285,7 +278,7 @@ def chassis(a):
                     subassembly(3777, idx),
                     (u * 60.4, 25.5 * v, 15.15),
                     finish,
-                    "drive",
+                    label if tag == "TT shaft" else "drive",
                     ((0, 1, 0), -90 * u),
                 )
             a.add("Shim", slab(49, 17, 0.95), (u * 75, 25.5 * v, 3), "tire")
@@ -297,21 +290,15 @@ def chassis(a):
                 label,
                 ((1, 0, 0), -90 * v),
             )
-            # Side-read the disk through the 5 mm slot. Optical centre near R9.1.
-            fork = slab(6, 13, 6.8).cut(slab(8, 5, 4).translate((0, 0, 3.6)))
+            if v == -1:
+                axle_cad.install(a, u)
             a.add(
-                "Optical fork",
-                fork,
-                (u * 46.5, v * 8.1, 15.15),
+                "Encoder",
+                axle_cad.disk(),
+                (u * 60.4, v * axle.SHUTTER_Y, axle.SHAFT),
                 "nylon",
-                "drive",
-                ((0, 1, 0), u * 90),
-            )
-            a.add(
-                "Fork support", slab(4, 12, 9.15, r=0.6), (u * 48.5, v * 8.1, 3), "print", "drive"
-            )
-            a.add(
-                "Encoder", disk(), (u * 60.4, v * 7.50, 15.15), "oem", label, ((1, 0, 0), -v * 90)
+                label,
+                ((1, 0, 0), -v * 90),
             )
             # Nine passive rollers per supplier wheel.
             a.add(
@@ -654,6 +641,7 @@ def inspect(a):
         screws=len(a.fasteners),
         blower_screws=a.names["M4x25 PH2"],
         slide_screws=a.names["M2x12"],
+        encoder_screws=a.names["M2x8"],
         duct_screws=a.names["M3 nut"],
         converter_screws=a.names["M1.6x5"],
         provisional_horn_screws=a.names["M2x5"] + a.names["M2x4"],
@@ -678,7 +666,7 @@ def inspect(a):
     # Nominal reach into the smooth supplier bore. No inference of a tap.
     m2 = []
     for name, shape, loc, _, layer, _ in a.items:
-        if not name.startswith("M2x") or layer == "cooling":
+        if not name.startswith("M2x") or layer in ("cooling", "drive"):
             continue
         x, y, tip = loc.toTuple()[0]
         length = int(name.split()[0].split("x")[1])
@@ -778,7 +766,7 @@ def export(a, step=False):
                         )
                     )
                 )
-                and layer not in ("drive", "FL", "FR", "RL", "RR", "fan")
+                and (layer not in ("drive", "FL", "FR", "RL", "RR", "fan") or key == "M2x8")
             ):
                 path = OUT / (key.replace(" ", "_"))
                 cq.exporters.export(shape, str(path) + ".step")

@@ -5,6 +5,7 @@ ACM column,2,make,D028
 ACM column20,2,make,D049
 ACM plate,1,make,D027
 AHCT00,1,buy or included,B25
+Aperture foil,8,make,D052
 Axial R1,1,buy or included,B29
 Axial R2,1,buy or included,B30
 Axial R3,1,buy or included,B31
@@ -42,12 +43,29 @@ DevKit strip,2,buy or included,B10
 Driver bond,2,make,D021
 ESP32 S3 1U,1,buy or included,B10
 Encoder,4,make,D010
+Encoder 100R,4,buy or included,B35
+Encoder 100R lead,8,buy or included,B35
+Encoder 100n lead,4,buy or included,B26
+Encoder 47k,4,buy or included,B68
+Encoder 47k lead,8,buy or included,B68
+Encoder board,2,make,Encoder.kicad_pcb
+Encoder buffer,2,buy or included,B66
+Encoder bypass,2,buy or included,B26
+Encoder foot,12,buy or included,B66
+Encoder land,12,make,Encoder.kicad_pcb
+Encoder pad C,4,make,Encoder.kicad_pcb
+Encoder pad J,8,make,Encoder.kicad_pcb
+Encoder pad Q,16,make,Encoder.kicad_pcb
+Encoder pad R,16,make,Encoder.kicad_pcb
+Encoder pins,16,buy or included,B04
 End cushion,2,make,D014
 End stop,1,make,D016
 Finger left,1,make,D042
 Finger right,1,make,D038
 Foam,2,make,D013
-Fork support,4,make,D009
+Foil bond,16,make,D053
+Fork spacer,2,make,D051
+Fork support,2,make,D009
 Friction washer,2,make,D033
 Fuse cradle,1,make,D026
 Fused input,1,buy or included,B23
@@ -80,6 +98,7 @@ M2 nut,2,buy or included,B64
 M2x12,2,buy or included,B63
 M2x4,1,buy or included,B54
 M2x5,2,buy or included,B55
+M2x8,8,buy or included,B65
 M3 nut,2,buy or included,B62
 M3x10,2,buy or included,B58
 M3x6,6,buy or included,B07

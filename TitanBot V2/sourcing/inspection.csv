@@ -2,7 +2,7 @@ id,part,critical measurement,reference,method,observed,lot,evidence,disposition
 B01,3777,shaft across flats and extension,3.70 and 9 mm nominal,micrometer + depth gauge,,,,OPEN
 B02-B03,FIT0765/FIT0766,loaded OD width and hub runout,60 x 30.62 mm nominal,fixture under load,,,,OPEN
 D010,encoder,radial shutter path,20 edges per turn,slow rotation at minimum and maximum runout,,,,OPEN
-B04,ITR9608-F,optical centre and clearance,beam near R9.1 mm,oscilloscope and slot gauge,,,,OPEN
+B04,ITR9608-F,optical centre and clearance,native beam R8.35 and floor gap 0.70 nominal,oscilloscope and slot gauge,,,,OPEN
 B05,1143,spline teeth and tap,STEP nominal spline and unspecified thread,optical comparator and thread gauge,,,,OPEN
 B54-B55,retainers,depth and head clearance,M2 x 0.4 candidate only,depth and plug gauges,,,,OPEN
 D033,washer pair,measured breakaway after shimming,20 to 30 mNm per side,calibrated torque fixture and axial load cell,,,,OPEN
@@ -32,3 +32,9 @@ B20 R8,FG and cooling,lead slack noise speed air temperature and current,5 V 150
 B12,coax,RG178 jacket sleeve strain relief and static radius,10.4 mm static path with 1.9 max OD proxy and 150 drawing length,supplier confirmation and fit fixture and RF sweep,,,,OPEN
 D027 D029 D032 D050,PA12 finishing,post and mast location plus guide and keeper fit,requested +/-0.08 on critical features per acm.svg,conditioned parts and bore gauges plus supplier process approval,,,,OPEN
 ACM-01,thermal reserve,case 159182 run fixture,67 C lump screen in 20 minutes before cutoff margin,independent thermocouples and current measurement,,,,OPEN
+D009 B65,encoder mount,thread fit and creep,M2 x 0.4 engagement 5.0 and 6.4,thread gauge then preload and vibration on PEEK coupon,,,,OPEN
+D010 B01,shutter retention,across flats and axial retention,3.68 free to 3.70 nominal and 5.4 shoulder length,measure actual double D then check press fit coupon and pull-off and runout,,,,OPEN
+D051 B04,sensor board stack,lead projection and optical registration,3.75 spacer and 0.65 lead projection nominal minimum,gauge from face and confirm after solder,,,,OPEN
+D052 D053 B69,aperture pair,registration and adhesion,1.90 centre from floor and 1.15 x 1.40 window,shadowgraph then vibration temperature and witness inspection,,,,OPEN
+B04 B66 B68,encoder levels,loaded current contrast and edges versus illumination,20 rising edges per turn and below 0.70 above 2.40 V,scope plus independent index over intended conditions including motor noise,,,,OPEN
+B67,axle leads,route restraint bend and shared return,0.8 OD and 2.75 radius proposed,fixture and inspection through all service operations,,,,OPEN

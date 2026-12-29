@@ -26,6 +26,11 @@ ROUTES = {
         "CNC mill integral bosses and thread mill M1.6 x 0.35 per power drawing",
         "Converter carrier",
     ),
+    "axle": (
+        "Unfilled PEEK",
+        "CNC per axle drawing, thread mill D009 after machining datums",
+        "Fork support|Fork spacer",
+    ),
     "pin": ("303 stainless", "Swiss turn with retaining groove", "Detent pin"),
     "spline": (
         "7075-T6",
@@ -35,7 +40,7 @@ ROUTES = {
     "print": (
         "PA12",
         "SLS or MJF, dye, finish bores after cooling",
-        "ACM plate|BLE keeper|BLE rail|Camera mount|Compass riser|End stop|Finger left|Finger right|Fork support|Fuse cradle|HM10 cassette|Outlet loft|PCA spacer|Quick keeper|Sled|Sonar base|Support shoe left|Support shoe right",
+        "ACM plate|BLE keeper|BLE rail|Camera mount|Compass riser|End stop|Finger left|Finger right|Fuse cradle|HM10 cassette|Outlet loft|PCA spacer|Quick keeper|Sled|Sonar base|Support shoe left|Support shoe right",
     ),
     "foam": (
         "closed cell silicone",
@@ -52,14 +57,24 @@ ROUTES = {
         "Kiss cut, confirm cured thickness",
         "Driver bond|Servo bond|Pan bond",
     ),
+    "foil": (
+        "301 stainless 0.10",
+        "Photo etch, deburr and blacken. Check opacity at 940 nm",
+        "Aperture foil",
+    ),
+    "tape": (
+        "3M 467MP 0.05 B69",
+        "Kiss cut in pairs on release liner per axle drawing",
+        "Foil bond",
+    ),
     "disk": (
         "IR opaque black acetal",
-        "Micro mill, deburr slots, verify optical contrast",
+        "Turn shoulder and micro mill slots, broach trial AF per matched shaft, verify NIR contrast",
         "Encoder",
     ),
 }
 KINDS = {n: k for k, (_, _, names) in ROUTES.items() for n in names.split("|")}
-PCB = {"Controller carrier": "Titan", "Permit PCB": "Permit"}
+PCB = {"Controller carrier": "Titan", "Permit PCB": "Permit", "Encoder board": "Encoder"}
 
 
 def check_stl(path):
@@ -108,7 +123,7 @@ def output():
             assert math.isclose(vol, shape.Volume(), rel_tol=0.01), name
             extras.append(stl.name)
             manifest[stl.name] = triangles
-        if kind in ("foam", "film", "rubber", "disk", "backing") or name in (
+        if kind in ("foam", "film", "rubber", "disk", "backing", "foil", "tape") or name in (
             "Bridge",
             "Keel",
             "TT tie",
@@ -118,11 +133,13 @@ def output():
             thickness = min(dims)
             plane = ["YZ", "XZ", "XY"][dims.index(thickness)]
             center = b.center.toTuple()
+            if kind == "disk":
+                center = (0, 0, 0.60)  # shutter section only, hub extends behind
             dxf = file.with_suffix(".dxf")
             profile = cq.Workplane(plane, origin=center).add(shape).section()
             cq.exporters.exportDXF(profile, str(dxf))
             extras.append(dxf.name)
-            area = round(shape.Volume() / thickness, 4)
+            area = "" if kind == "disk" else round(shape.Volume() / thickness, 4)
         rows.append(
             [
                 code,
@@ -141,7 +158,14 @@ def output():
 
     # Reserve retired D018 permanently. Stock NETW2 replaces the custom clip.
     # Preserve released numbers through D047. Append the power cassette in order.
-    additions = {"Converter carrier": 1, "ACM column20": 2, "BLE keeper": 3}
+    additions = {
+        "Converter carrier": 1,
+        "ACM column20": 2,
+        "BLE keeper": 3,
+        "Fork spacer": 4,
+        "Aperture foil": 5,
+        "Foil bond": 6,
+    }
     for name, shape, loc, finish, layer, _ in sorted(
         assembly.items, key=lambda row: additions.get(row[0].rsplit(" ", 1)[0], 0)
     ):
@@ -168,6 +192,10 @@ def output():
             method = "PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg"
         if item == "BLE rail":
             method = "Reference only. Integral to D027. Do not buy or print separately"
+        if item == "Encoder":
+            from axle_cad import disk
+
+            shape = disk(3.68).val()
         if item == "Friction washer":
             # The assembled STEP depicts 0.90 mm compressed height.
             shape = ring(5.8, 1.0, 3.7).val()
@@ -237,6 +265,8 @@ def audit():
         coverage.setdefault(item, []).append(row["id"])
     for item, design in PCB.items():
         coverage[item] = [design + ".kicad_pcb"]
+    for pad in ["land", "pad J", "pad Q", "pad C", "pad R"]:
+        coverage["Encoder " + pad] = ["Encoder.kicad_pcb"]
     assert len({r["id"] for r in buy}) == len(buy)
     for row in buy:
         assert row["supplier"] and row["part_no"] and row["url"].startswith("https://"), row
@@ -258,7 +288,7 @@ def audit():
                 "integral to D027"
                 if n == "BLE rail"
                 else "make"
-                if n in KINDS or n in PCB
+                if n in KINDS or n in PCB or n.startswith(("Encoder pad", "Encoder land"))
                 else "buy or included",
                 " ".join(coverage[n]),
             ]

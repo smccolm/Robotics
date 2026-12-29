@@ -116,8 +116,8 @@ def peak_temp(flow, eps, ambient, eff, seconds=1200):
     return peak
 
 
-def run():
-    with (OUT / "motor-wide.csv").open() as f:
+def run(source="motor-wide", destination="acm-fit"):
+    with (OUT / (source + ".csv")).open() as f:
         trial = list(csv.DictReader(f))
     n = len(trial)
     assert n == 320 and len({r["seed"] for r in trial}) == n
@@ -163,9 +163,9 @@ def run():
             peak_C=round(float(max(peaks)), 3),
             rejections=dict(fail),
         )
-    save("acm-fit.json", dict(routes=report, rows=chart))
+    save(destination + ".json", dict(routes=report, rows=chart))
     table(
-        OUT / "acm-fit.csv",
+        OUT / (destination + ".csv"),
         [
             "seed",
             "process",

@@ -20,13 +20,17 @@ FAN+,B20 red to logic-OUT+ J2.21,1,26,6,151.18,180
 FAN-FG,B20 yellow to J4.18,1,26,6,111.26,140
 CAM,Camera service loop,2,24,7,121.28,175
 FL,DRV to TT motor,2,22,5,130.82,160
-ENC-FL,Fork to J2,3,24,5,111.66,140
 RL,DRV to TT motor,2,22,5,218.82,245
-ENC-RL,Fork to J2,3,24,5,131.66,160
 FR,DRV to TT motor,2,22,5,130.82,160
-ENC-FR,Fork to J2,3,24,5,95.66,125
 RR,DRV to TT motor,2,22,5,218.82,245
-ENC-RR,Fork to J2,3,24,5,115.66,145
+ENC-F1,Encoder F J1.1 A to carrier J2.16,1,30,2.75,128.56,155
+ENC-F2,Encoder F J1.2 GND to carrier J2.22,1,30,2.75,121.49,150
+ENC-F3,Encoder F J1.3 V33 to carrier J2.1,1,30,2.75,189.86,215
+ENC-F4,Encoder F J1.4 B to carrier J2.15,1,30,2.75,162.9,190
+ENC-R1,Encoder R J1.1 A to carrier J2.17,1,30,2.75,181.96,210
+ENC-R2,Encoder R J1.2 GND to carrier J2.22,1,30,2.75,194.83,220
+ENC-R3,Encoder R J1.3 V33 to carrier J2.2,1,30,2.75,139.06,165
+ENC-R4,Encoder R J1.4 B to carrier J2.18,1,30,2.75,180.3,210
 PERMIT,J2/J4 to Permit J1,6,24,3,91.77,120
 SLEEP-A,Permit J2 to driver A and return,2,24,3,67.74,95
 SLEEP-B,Permit J2 to driver B and return,2,24,3,79.74,105

@@ -43,3 +43,9 @@ Run `python project.py test` and inspect [evidence.json](../results/evidence.jso
 ### Blower telemetry
 
 The [offline inspector](../capture.py) reports speed windows for B20 using two falling edges per turn and unsigned controller time deltas. It discards a partial window across an interval of 150 ms or longer. Check any empty window against the raw FG scope trace and optical speed reference. The [airflow cases](../fabrication/ACM-01.md) explain why a healthy tach signal alone cannot qualify cooling.
+
+### Encoder scope capture
+
+Use an independent once-per-turn optical index during steady rotation and capture the index, raw collector and buffered GPIO simultaneously. Preserve the unmodified instrument file, sample rate and calibration. Export a copy as a UTF-8 CSV with columns `us,index_V,collector_V,gpio_V`, decimal time in microseconds and 3.3 V logic. Include at least two rising index edges and at least ten samples across the shortest pulse. Use separate traces for each wheel, direction and light condition. Reversals within one indexed turn invalidate the twenty-pulse assumption.
+
+Run `python axle_scope.py bench/captures/trace.csv`. The [offline reader](../axle_scope.py) reports complete turns, positive edges, transitions, speed, shortest measured complete pulse and voltage failures. It flags gaps over 1.5 median sample intervals and uses 0.70 and 2.40 V hysteresis. The first and last incomplete plateaus cannot be evaluated. A missing and an extra pulse may cancel in a count, so check the raw phase and noise against an independent angular reference as well. No measured files ship in the archive. This tool never promotes a capture to a qualified unit.

@@ -119,6 +119,7 @@ function update(s) {
   $('opening').hidden = s.rail !== 'installed';
   $('wide').disabled = $('narrow').disabled = $('payload').disabled;
   if (document.activeElement !== $('rail') || $('rail').disabled) $('rail').value = s.rail;
+  $('ticks').textContent = s.ticks.map((n,i) => ['FL','FR','RL','RR'][i]+' '+n).join('  ·  ');
   $('vm').textContent = fixed(s.VM) + ' V';
   for (const el of [...inputs, $('grip'), $('pan')]) el.disabled = !manual();
   $('guide').textContent =
@@ -202,7 +203,7 @@ const pages = {
     'Oscilloscope',
     'Power and signal integrity',
     'scope.csv',
-    ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage', 'Fan tach', 'Tach rise'],
+    ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage', 'Fan tach', 'Tach rise', 'Encoder'],
   ],
   logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators']],
   power: [
@@ -216,7 +217,7 @@ const pages = {
     'Carrier PCB',
     'Breakout and test points',
     'Carrier.pdf',
-    ['Copper', 'Isolation preview', 'Permit board', 'Permit isolation'],
+    ['Copper', 'Isolation preview', 'Permit board', 'Permit isolation', 'Axle encoder'],
   ],
   validation: [
     'Test results',
@@ -232,6 +233,7 @@ const pages = {
       'Drilling tolerance',
       'Earlier estimate',
       'Cooling fit',
+      'Encoder fit',
     ],
   ],
 };
@@ -449,6 +451,23 @@ function draw() {
   $('pcb').hidden = tab !== 'pcb';
   plot.hidden = tab === 'pcb';
   if (tab === 'pcb') {
+    if (option === 4) {
+      const item = data.encoder;
+      $('title').textContent = 'Axle encoder · front and rear';
+      $('export').href = '/Encoder.pdf';
+      if ($('pcb').getAttribute('src') !== '/encoder-copper.svg') $('pcb').src = '/encoder-copper.svg';
+      sidebar('SN74LVC2G17 · 3.3 V', [
+        ['Two identical boards','27.8 × 30 mm'],
+        ['Connected pads',item.board.pads],
+        ['Signal and power nets',item.board.nets],
+        ['ERC / DRC',item.board.erc + ' / ' + item.board.drc],
+        ['Optical axis','R' + item.radius + ' mm'],
+        ['Mask centre','R' + item.read_radius + ' mm']
+      ], 'J1 carries A, ground, 3.3 V and B. Looking at the front board, A reads the right wheel. The rear board rotates 180° and A reads the left wheel.',
+      'Verify diode polarity, contrast and 20 rising edges per turn before connecting the controller.');
+      $('probe').textContent = 'Both copper layers · Download the schematic or view the signal under Oscilloscope → Encoder.';
+      return;
+    }
     const secondary = option >= 2;
     const svg = (secondary ? '/permit-' : '/') + (option % 2 ? 'isolation.svg' : 'copper.svg');
     $('title').textContent = secondary ? 'Actuator permit board' : 'Breakout and test points';
@@ -528,6 +547,24 @@ function draw() {
       mc = data.build_mc,
       p = data.evidence.physical;
     const config = data.grasp;
+    if (option === 7) {
+      const { holdout:f }=data.encoder;
+      $('title').textContent='Four optical channels · 320 new builds';
+      $('export').href='/axle-fit.csv';
+      sidebar('Simulated builds passing all checks', [
+        ['Loose fit · narrow',f.loose.combined+' / 320'],
+        ['Broad · no shields',f.broad.combined+' / 320'],
+        ['First shield',f.first.combined+' / 320'],
+        ['Revised · broad',f.masked.combined+' / 320'],
+        ['Revised · narrow',f.narrow.combined+' / 320'],
+        ['30 µA stray light',f.sunlight.combined+' / 320'],
+      ],'The same builds face two assumed beam profiles. Each must pass fitting, motion, thermal and four optical checks.',
+      'The supplier does not give a beam profile. Measure all four collectors in the intended light. The bright stress case fails.');
+      return traces(data.encoder.trials,[
+        [1,'Motion and cooling',0,1,'',0],[2,'First shield',0,1,'',0],
+        [3,'Revised · broad',0,1,'',0],[4,'Revised · narrow',0,1,'',0],[5,'High stray current',0,1,'',0],
+      ],'seed',true);
+    }
     if (option === 6) {
       const { routes: { printed, bored, finished }, rows } = data['acm-fit'];
       $('title').textContent = 'Assembly fit and thermal reserve';
@@ -703,6 +740,21 @@ function draw() {
     }
   }
   if (tab === 'scope') {
+    if (option === 10) {
+      const e=data.encoder;
+      $('title').textContent='Optical pickup · 180 rpm';
+      $('export').href='/encoder-scope.csv';
+      sidebar('ITR9608-F · ngspice', [
+        ['Shaft speed','3 turns/s'],
+        ['Output','60 pulses/s'],
+        ['Emitter',fixed(e.IF_mA,2)+' mA'],
+        ['Collector swing',fixed(e.low_V,2)+' – '+fixed(e.high_V,2)+' V'],
+        ['Edge timing difference',e.error_us+' µs'],
+        ['Open lead · stop trip',e.motion.lead_open.ms+' ms'],
+      ],'The phototransistor pulls low in a slot. A solid tooth interrupts the beam, raising the collector voltage and advancing the pulse count.',
+      'Behavioural circuit with assumed response and thresholds. Compare against the live model by opening the FL encoder under Fault injection.');
+      return traces(e.rows,[[1,'Transmission',0,1,''],[2,'Collector',0,3.5,'V'],[3,'GPIO',0,3.5,'V']],'ms');
+    }
     if (option >= 8) {
       const tach = data.cooling.tach, edge = option === 9;
       $('title').textContent = edge ? 'Open-collector release at J4.18' : 'Tachometer and missing pulses';
@@ -943,6 +995,7 @@ all('[data-tab]').forEach((b) => (b.onclick = () => select(b.dataset.tab)));
 select('twin');
 const names = [
   'acm-fit',
+  'encoder',
   'cooling',
   'regulated',
   'motor-holdout',
@@ -1001,12 +1054,12 @@ Promise.all([
       evidence: { physical: p },
     } = data;
     $('checks').textContent =
-      data['acm-fit'].routes.finished.passed +
+      data.encoder.holdout.masked.combined +
       ' / ' +
-      data['acm-fit'].routes.finished.n +
-      ' simulated builds with cooling   ·   ' +
+      data.encoder.holdout.masked.n +
+      ' simulated · broad beam   ·   ' +
       (c.screws + c.duct_screws) +
-      ' M3 + ' + c.blower_screws + ' M4 + ' + c.slide_screws + ' M2 + 3 provisional M2 + ' + c.converter_screws + ' M1.6   ·   ' +
+      ' M3 + ' + c.blower_screws + ' M4 + ' + (c.slide_screws + c.encoder_screws) + ' M2 + 3 provisional M2 + ' + c.converter_screws + ' M1.6   ·   ' +
       c.clashes.length +
       ' static clashes';
     $('proof').textContent = p.n
@@ -1063,7 +1116,7 @@ async function showCatalog() {
   const buy=list==='buy', term=$('filter').value.toLowerCase().trim();
   const rows=parts[list].filter(r=>Object.values(r).join(' ').toLowerCase().includes(term));
   for (const b of all('[data-list]')) b.classList.toggle('active', b.dataset.list===list);
-  $('acmPrint').hidden = $('fcstd').hidden = $('deckprint').hidden = $('powerprint').hidden = buy;
+  $('axlePrint').hidden = $('acmPrint').hidden = $('fcstd').hidden = $('deckprint').hidden = $('powerprint').hidden = buy;
   $('inspection').hidden = !buy;
   $('sheet').href='/'+list+'.csv';
   $('matches').textContent=rows.length+' of '+parts[list].length;

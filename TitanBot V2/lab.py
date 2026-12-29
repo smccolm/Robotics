@@ -27,6 +27,9 @@ ASSETS = {
     "/decks.svg": ROOT / "fabrication/decks.svg",
     "/make.csv": ROOT / "fabrication/make.csv",
     "/hero.png": ROOT / "renders/hero.png",
+    "/encoder.png": ROOT / "renders/encoder.png",
+    "/Encoder.pdf": ROOT / "exports/Encoder.pdf",
+    "/axle.svg": ROOT / "fabrication/axle.svg",
     "/cooling.png": ROOT / "renders/cooling.png",
     "/ACM-01.FCStd": ROOT / "fabrication/ACM-01.FCStd",
     "/acm-bores.csv": ROOT / "fabrication/acm-bores.csv",
@@ -42,6 +45,10 @@ ASSETS = {
     "/RoomEnvironment.js": THREE / "examples/jsm/environments/RoomEnvironment.js",
 }
 for name in [
+    "encoder.json",
+    "encoder-scope.csv",
+    "encoder-copper.svg",
+    "axle-fit.csv",
     "permit.json",
     "permit-scope.csv",
     "permit-truth.csv",
@@ -146,6 +153,7 @@ for record in CATALOG["make"]:
         ASSETS["/parts/" + name] = ROOT / "fabrication/parts" / name
 for title, project, location in (
     ("Controller carrier", "Titan", "electronics"),
+    ("Axle encoder", "Encoder", "electronics/encoder"),
     ("Actuator permit", "Permit", "electronics/permit"),
 ):
     for ext in (".kicad_pcb", ".kicad_sch"):
@@ -154,12 +162,14 @@ for title, project, location in (
         dict(
             id=project,
             item=title,
-            quantity=1,
+            quantity=2 if project == "Encoder" else 1,
             material="FR4",
-            x_mm=94 if project == "Titan" else 23,
-            y_mm=72 if project == "Titan" else 58,
+            x_mm=94 if project == "Titan" else 27.8 if project == "Encoder" else 23,
+            y_mm=72 if project == "Titan" else 30 if project == "Encoder" else 58,
             z_mm=1.6,
-            route="Bottom copper · check drills and coupon before fabrication",
+            route="Two layers · plated drills and solder mask · fit D051 and D052"
+            if project == "Encoder"
+            else "Bottom copper · check drills and coupon before fabrication",
             solid=project + ".kicad_pcb",
             additional=project + ".kicad_sch",
         )
@@ -259,6 +269,7 @@ class Bench:
                 "fan",
                 "inlet",
                 "stall",
+                "encoder",
                 "clear",
                 "near",
             ]:
@@ -270,6 +281,7 @@ class Bench:
             self.r.fan = fault != "fan"
             self.r.inlet_obstructed = fault == "inlet"
             self.r.signal = fault != "link"
+            self.r.encoder_mask = 14 if fault == "encoder" else 15
             self.r.jammed = fault == "stall"
             self.r.override = 10 if fault == "near" else None
 

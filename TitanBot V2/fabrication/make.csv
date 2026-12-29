@@ -1,5 +1,5 @@
 id,item,quantity,material,route,x_mm,y_mm,z_mm,volume_mm3,flat_area_mm2,solid,additional
-D001,Keel,1,6061-T6,"CNC plate, deburr",264.0,86.0,3.0,63693.5948,21231.1983,D001_Keel.step,D001_Keel.dxf
+D001,Keel,1,6061-T6,"CNC plate, deburr",264.0,86.0,3.0,63629.8833,21209.9611,D001_Keel.step,D001_Keel.dxf
 D002,Bridge,1,6061-T6,"CNC plate, deburr",264.0,86.0,3.0,65382.7142,21794.2381,D002_Bridge.step,D002_Bridge.dxf
 D003,Pillar40,8,6061-T6,Turn and tap M3x0.5-6H both ends,6.0,6.0,40.0,1043.5756,,D003_Pillar40.step,
 D004,Saddle pillar24,16,6061-T6,Turn and tap M3x0.5-6H both ends,5.5,5.5,24.0,482.8013,,D004_Saddle_pillar24.step,
@@ -7,8 +7,8 @@ D005,TT tie,8,6061-T6,"CNC plate, deburr",7.0,36.0,3.0,682.1589,227.3863,D005_TT
 D006,Clamp pad 73,4,silicone rubber,"Die cut or cast to thickness, measure hardness",7.0,17.0,0.65,77.35,119.0,D006_Clamp_pad_73.step,D006_Clamp_pad_73.dxf
 D007,Clamp pad 96,4,silicone rubber,"Die cut or cast to thickness, measure hardness",7.0,17.0,0.7,83.3,119.0,D007_Clamp_pad_96.step,D007_Clamp_pad_96.dxf
 D008,Shim,4,silicone rubber,"Die cut or cast to thickness, measure hardness",49.0,17.0,0.95,791.35,833.0,D008_Shim.step,D008_Shim.dxf
-D009,Fork support,4,PA12,"SLS or MJF, dye, finish bores after cooling",4.0,12.0,9.15,436.3724,,D009_Fork_support.step,D009_Fork_support.stl
-D010,Encoder,4,IR opaque black acetal,"Micro mill, deburr slots, verify optical contrast",19.1655,19.1655,1.2,237.1522,197.6268,D010_Encoder.step,D010_Encoder.dxf
+D009,Fork support,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after machining datums",10.2,27.6,8.5,2314.596,,D009_Fork_support.step,
+D010,Encoder,4,IR opaque black acetal,"Turn shoulder and micro mill slots, broach trial AF per matched shaft, verify NIR contrast",18.461,18.461,5.4,352.7095,,D010_Encoder.step,D010_Encoder.dxf
 D011,Sled,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,75.0,2.5,9366.4159,,D011_Sled.step,D011_Sled.stl
 D012,Slide guide 1,1,6061-T6,"Mill profile, finish bearing surface",9.0,82.0,29.5,8487.0,,D012_Slide_guide_1.step,
 D013,Foam,2,closed cell silicone,"Knife cut to installed dimensions, qualify compression",6.0,67.0,20.0,8040.0,1340.0,D013_Foam.step,D013_Foam.dxf
@@ -48,6 +48,9 @@ D047,Camera mount,1,PA12,"SLS or MJF, dye, finish bores after cooling",17.0,31.0
 D048,Converter carrier,1,Unfilled PEEK,CNC mill integral bosses and thread mill M1.6 x 0.35 per power drawing,36.0,81.0,7.0,8878.5297,,D048_Converter_carrier.step,
 D049,ACM column20,2,6061-T6,Turn and tap M3x0.5-6H both ends,6.0,6.0,20.0,478.089,,D049_ACM_column20.step,
 D050,BLE keeper,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg,6.0,22.0,4.2,302.0266,,D050_BLE_keeper.step,D050_BLE_keeper.stl
+D051,Fork spacer,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after machining datums",3.75,26.8,6.0,571.8393,,D051_Fork_spacer.step,
+D052,Aperture foil,8,301 stainless 0.10,"Photo etch, deburr and blacken. Check opacity at 940 nm",5.12,0.1,5.5,2.655,26.55,D052_Aperture_foil.step,D052_Aperture_foil.dxf
+D053,Foil bond,16,3M 467MP 0.05 B69,Kiss cut in pairs on release liner per axle drawing,4.2,0.05,1.55,0.3255,6.51,D053_Foil_bond.step,D053_Foil_bond.dxf
 DW1,Washer backing 1,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.025,1.5669,62.6748,DW1_Washer_backing_1.step,DW1_Washer_backing_1.dxf
 DW2,Washer backing 2,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.05,3.1337,62.6748,DW2_Washer_backing_2.step,DW2_Washer_backing_2.dxf
 DW3,Washer backing 3,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.075,4.7006,62.6748,DW3_Washer_backing_3.step,DW3_Washer_backing_3.dxf

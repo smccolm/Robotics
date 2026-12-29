@@ -5,7 +5,7 @@ D005_TT_tie.dxf,7.0,36.0,3.0
 D006_Clamp_pad_73.dxf,7.0,17.0,0.65
 D007_Clamp_pad_96.dxf,7.0,17.0,0.7
 D008_Shim.dxf,49.0,17.0,0.95
-D010_Encoder.dxf,19.16553,19.16553,1.2
+D010_Encoder.dxf,18.46104,18.46104,1.2
 D013_Foam.dxf,67.0,20.0,6.0
 D014_End_cushion.dxf,37.0,20.0,4.0
 D021_Driver_bond.dxf,14.0,7.0,1.0
@@ -14,6 +14,8 @@ D036_Servo_bond.dxf,20.0,11.0,0.1
 D039_Jaw_grip_right.dxf,14.0,6.0,3.0
 D043_Jaw_grip_left.dxf,14.0,6.0,3.0
 D045_Pan_bond.dxf,20.0,11.0,0.1
+D052_Aperture_foil.dxf,5.12,5.5,0.1
+D053_Foil_bond.dxf,4.2,1.55,0.05
 DW1_Washer_backing_1.dxf,11.6,11.6,0.025
 DW2_Washer_backing_2.dxf,11.6,11.6,0.05
 DW3_Washer_backing_3.dxf,11.6,11.6,0.075

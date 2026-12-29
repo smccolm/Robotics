@@ -101,7 +101,8 @@ void setup(){
     pinMode(PIN_ECHO3,INPUT);attachInterrupt(PIN_ECHO3,ping,CHANGE);
     pinMode(PIN_FAN_TACH,INPUT);attachInterrupt(PIN_FAN_TACH,fan,FALLING);
     for(int i=0;i<4;i++){
-        pinMode(enc[i],INPUT_PULLUP);attachInterruptArg(enc[i],edge,(void*)uintptr_t(i),RISING);
+        // Local SN74LVC2G17 push-pull output. A disconnected pigtail rests low.
+        pinMode(enc[i],INPUT_PULLDOWN);attachInterruptArg(enc[i],edge,(void*)uintptr_t(i),RISING);
     }
     bool pwmOK=true;
     for(int i=0;i<8;i++){

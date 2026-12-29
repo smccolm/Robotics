@@ -220,6 +220,162 @@ class CaptureTests(unittest.TestCase):
                 inspect(log.path)
 
 
+class EncoderTests(unittest.TestCase):
+    def test_bench_scope_reference_and_dropout(self):
+        from axle_scope import inspect as scope
+
+        def trial(file, mode):
+            with file.open("w", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["us", "index_V", "collector_V", "gpio_V"])
+                for i in range(4150):
+                    if i == 250 and mode == "gap":
+                        continue
+                    value = 3.28 if i % 100 < 50 else 0.31
+                    idx = 3.3 if 20 <= i % 2000 < 30 else 0
+                    w.writerow(
+                        [
+                            i * 10,
+                            idx,
+                            1.6 if mode == "weak" and 300 <= i < 350 else value,
+                            0.31 if mode == "lost" and 300 <= i < 350 else value,
+                        ]
+                    )
+            return scope(file)
+
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "trace.csv"
+            result = trial(file, "valid")
+            self.assertEqual(result["flags"], [])
+            self.assertFalse(result["qualified"])
+            self.assertEqual([r["rises"] for r in result["turns"]], [20, 20])
+            self.assertIn("sample gap", trial(file, "gap")["flags"])
+            self.assertIn("collector swing", trial(file, "weak")["flags"])
+            self.assertIn("pulse count", trial(file, "lost")["flags"])
+            file.write_text("us,index_V,collector_V,gpio_V\\n1,0,0,0\\n1,3,3,3\\n")
+            with self.assertRaises(ValueError):
+                scope(file)
+
+    def test_slot_crossings_and_wrap(self):
+        import optics
+        from axle import SLOTS
+
+        encoder = optics.Encoder()
+        for angle, want in [(math.tau, 20), (0, 40), (-math.tau, 60), (math.tau, 100)]:
+            encoder.advance(angle)
+            self.assertEqual(encoder.count, want)
+        old = optics.Encoder(10.3, 9.6)
+        old.advance(math.tau)
+        self.assertEqual(old.count, 0)
+        encoder.count = 0xFFFFFFFF
+        encoder.advance(math.tau + math.tau / SLOTS)
+        self.assertEqual(encoder.count, 0)
+        encoder.advance(math.tau * 10, False)
+        self.assertEqual(encoder.count, 0)
+
+    def test_reverse_hysteresis(self):
+        import optics
+
+        e = optics.Encoder()
+        lo, hi = e.limits
+        for a in (hi + 0.001, (lo + hi) / 2, hi + 0.001):
+            e.advance(a)
+        self.assertEqual(e.count, 1)
+        e.advance(lo - 0.001)
+        e.advance(hi + 0.001)
+        self.assertEqual(e.count, 2)
+        # Independently sample a random path at high resolution, including reversals.
+        slow = optics.Encoder()
+        e = optics.Encoder()
+        previous = 0.0
+        for target in np.random.default_rng(89).uniform(-4, 4, 120):
+            for x in np.linspace(previous, target, 1201)[1:]:
+                delta = abs(math.remainder(x, optics.PITCH))
+                if slow.high and delta < lo:
+                    slow.high = False
+                elif not slow.high and delta > hi:
+                    slow.high = True
+                    slow.count += 1
+            e.advance(target)
+            self.assertEqual((e.high, e.count), (slow.high, slow.count))
+            previous = target
+
+    def test_masked_shutter_and_circuit(self):
+        import optical_study as opt
+
+        report = study("encoder")
+        self.assertEqual(report["board"], opt.electrical())
+        self.assertEqual(report["motion"], opt.motion())
+        self.assertEqual(report["board"]["pads"], 28)
+        self.assertLess(report["low_V"], 0.7)
+        self.assertGreater(report["high_V"], 2.4)
+        self.assertLess(report["error_us"], 250)
+        with (OUT / "encoder-scope.csv").open() as f:
+            samples = np.loadtxt(f, delimiter=",", skiprows=1)
+        np.testing.assert_allclose(report["rows"], samples)
+        self.assertEqual(np.count_nonzero(np.diff((samples[:, 3] > 1.65).astype(int)) > 0), 3)
+        # No ideal direction from a single optical fork.
+        self.assertTrue(all(report["motion"]["revised"]["ticks"]))
+        self.assertEqual(report["motion"]["lead_open"]["ticks"][0], 0)
+        self.assertEqual(report["motion"]["original"]["state"], "stall")
+
+    def test_holdout_records(self):
+        from scipy.stats import beta
+
+        report = study("encoder")
+        with (OUT / "axle-fit.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        for mode, case in report["holdout"].items():
+            group = [r for r in rows if r["route"] == mode]
+            self.assertEqual({int(r["seed"]) for r in group}, set(range(204000, 204320)))
+            self.assertEqual(len(group), 320)
+            k = sum(int(r["prior"]) * int(r["four_forks"]) for r in group)
+            self.assertEqual(k, case["combined"])
+            if k:
+                self.assertAlmostEqual(case["lower"], beta.ppf(0.05, k, 321 - k))
+        self.assertEqual(report["holdout"]["sunlight"]["combined"], 0)
+        self.assertGreater(report["holdout"]["masked"]["lower"], 0.9)
+        self.assertGreater(report["holdout"]["narrow"]["combined"] / 320, 0.90)
+        self.assertLess(report["holdout"]["narrow"]["lower"], 0.90)
+        self.assertEqual(len(report["trials"]), 320)
+        self.assertEqual(
+            sum(r[3] for r in report["trials"]), report["holdout"]["masked"]["combined"]
+        )
+
+    def test_axle_fastener_registration(self):
+        from xml.etree import ElementTree
+        from axle import KEEL, FLOOR, DISK, READ_RADIUS, ROOT_RADIUS, WINDOW
+
+        self.assertGreater(FLOOR - DISK, 0.6)
+        self.assertGreater(DISK - READ_RADIUS - WINDOW / 2, 0.5)
+        self.assertGreater(READ_RADIUS - WINDOW / 2 - ROOT_RADIUS, 0.9)
+        ElementTree.parse(ROOT / "fabrication/axle.svg")
+        with (ROOT / "exports/axle-fasteners.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 8)
+        with (ROOT / "fabrication/deck-holes.csv").open() as f:
+            actual = {
+                (float(r["x_mm"]), float(r["y_mm"]))
+                for r in csv.DictReader(f)
+                if float(r["diameter_mm"]) == 2.6
+            }
+        self.assertEqual(actual, set(KEEL))
+        data = ASSETS["/assembly.bin"].read_bytes()
+        (n,) = struct.unpack_from("<I", data)
+        parts = json.loads(data[4 : 4 + n])
+        tips = [p["pos"] for p in parts if p["name"].startswith("M2x8 ")]
+        self.assertEqual(len(tips), len(rows))
+        for row in rows:
+            seat, tip = (
+                [float(row[key + "_" + axis]) for axis in "xyz"] for key in ["seat", "tip"]
+            )
+            self.assertAlmostEqual(math.dist(seat, tip), 8)
+            self.assertLess(min(math.dist(t, tip) for t in tips), 1e-6)
+            self.assertAlmostEqual(float(row["grip"]) + float(row["engagement"]), 8)
+            self.assertGreater(float(row["thread_depth"]) - float(row["engagement"]), 0.75)
+        self.assertEqual(sum(p["name"].startswith("Aperture foil ") for p in parts), 8)
+
+
 class EngineeringTests(unittest.TestCase):
     def test_forward_guard_and_recovery(self):
         r = Rig()
@@ -809,7 +965,7 @@ class EngineeringTests(unittest.TestCase):
                 data, offset=4 + n + offset, count=3 * count, dtype="<f4"
             ).reshape((-1, 3))
             np.testing.assert_allclose(np.ptp(values, axis=0), expected, atol=0.01)
-        for name in ("hero", "board", "drive", "power", "cooling"):
+        for name in ("hero", "board", "drive", "power", "cooling", "encoder"):
             header = (ROOT / "renders" / (name + ".png")).read_bytes()[:24]
             self.assertEqual(struct.unpack(">II", header[16:24]), (2880, 1920))
             meta = json.loads((ROOT / "renders" / (name + ".json")).read_text())
@@ -864,7 +1020,7 @@ class EngineeringTests(unittest.TestCase):
             {r["item"]: int(r["quantity"]) for r in rows("exports/counts.csv")},
         )
         refs.update(r["id"] for r in rows("fabrication/make.csv"))
-        refs.update(["Titan.kicad_pcb", "Permit.kicad_pcb"])
+        refs.update(["Titan.kicad_pcb", "Permit.kicad_pcb", "Encoder.kicad_pcb"])
         for item in coverage:
             self.assertTrue(set(item["references"].split()) <= refs and item["references"])
         for r in rows("fabrication/make.csv"):
@@ -935,6 +1091,28 @@ class LocalLabTests(unittest.IsolatedAsyncioTestCase):
                 data = await s.receive_json()
                 if condition(data):
                     return data
+
+    async def test_open_encoder_on_live_rig(self):
+        s = await self.connect()
+        try:
+            await s.send_json(dict(op="fault", name="encoder"))
+            await self.until(s, lambda m: m["fault"] == "encoder")
+            await s.send_json(dict(op="arm"))
+            await self.until(s, lambda m: m["owner"])
+            async with asyncio.timeout(4):
+                while True:
+                    await s.send_json(dict(op="axes", axes=[1, 0, 0, 0, 0]))
+                    m = await s.receive_json()
+                    if m["trip"] == "stall":
+                        break
+            self.assertEqual(m["ticks"][0], 0)
+            self.assertTrue(all(m["ticks"][1:]))
+            self.assertFalse(m["owner"])
+            await s.send_json(dict(op="reset"))
+            state = await self.until(s, lambda m: m["fault"] == "clear")
+            self.assertEqual(state["ticks"], [0] * 4)
+        finally:
+            await s.close()
 
     async def test_jam_and_release_on_live_rig(self):
         s = await self.connect()

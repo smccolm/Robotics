@@ -47,6 +47,8 @@ def install():
 def prepare():
     call(PY, "pcb.py")
     call(PY, "permit.py")
+    call(PY, "encoder_board.py")
+    call(PY, "optical_study.py")
     call(PY, "mechanics.py", "--step")
     call(PY, "service.py")
     call(PY, "fabricate.py")
@@ -103,11 +105,14 @@ def render():
         "drive",
         "power",
         "cooling",
+        "encoder",
     )
 
 
 def electronics():
     call(PY, "permit.py")
+    call(PY, "encoder_board.py")
+    call(PY, "optical_study.py")
     call(PY, "electrical.py")
     call(PY, "vm_scope.py")
     tag = "titan-v2-tools:local"
@@ -139,6 +144,7 @@ def electronics():
         "electronics/permit/permit.cir",
     )
     call(PY, "permit_sim.py", "--read")
+    call(PY, "optical_study.py", "--read")
     call(PY, "electrical.py", "--read")
     call(PY, "vm_scope.py", "--read")
     call(PY, "isolation.py")
@@ -165,6 +171,8 @@ def verify():
     call(PY, "qualify.py")
     call(PY, "washer.py")
     call(PY, "acm_fit.py")
+    if (EXPORT / "encoder.dat").exists():
+        call(PY, "optical_study.py", "--read")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -213,7 +221,21 @@ def pack():
             if (
                 root == "exports"
                 and p.suffix.lower()
-                not in {".step", ".stl", ".pdf", ".csv", ".gbl", ".drl", ".gm1", ".gto", ".gbrjob"}
+                not in {
+                    ".step",
+                    ".stl",
+                    ".pdf",
+                    ".csv",
+                    ".gbl",
+                    ".gtl",
+                    ".gtp",
+                    ".gts",
+                    ".gbs",
+                    ".drl",
+                    ".gm1",
+                    ".gto",
+                    ".gbrjob",
+                }
                 and p.name != "assembly.bin"
             ):
                 continue
@@ -253,6 +275,19 @@ def pack():
             "vendor/adafruit/1143.step",
             "sourcing/buy.csv",
             "fabrication/make.csv",
+            "electronics/encoder/Encoder.kicad_sch",
+            "electronics/encoder/Encoder.kicad_pcb",
+            "exports/Encoder.pdf",
+            "exports/cam/encoder/Encoder-F_Mask.gts",
+            "exports/cam/encoder/Encoder-B_Mask.gbs",
+            "exports/cam/encoder/Encoder-F_Cu.gtl",
+            "exports/cam/encoder/Encoder-B_Cu.gbl",
+            "exports/cam/encoder/Encoder-F_Paste.gtp",
+            "exports/cam/encoder/Encoder.drl",
+            "results/encoder.json",
+            "results/axle-motion.csv",
+            "fabrication/axle.svg",
+            "renders/encoder.png",
             "renders/hero.png",
             "renders/power.png",
             "renders/cooling.png",
@@ -332,6 +367,7 @@ def main():
         call(PY, "grasp.py")
         call(PY, "acceptance.py")
         call(PY, "regulated.py")
+        call(PY, "regulated.py", "--axle")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

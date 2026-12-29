@@ -598,3 +598,9 @@ article .row a {
   #options {flex-wrap:nowrap}
   #options button {flex-shrink:0}
 }
+#counter output {font: 12px Consolas,monospace; color:#8ae5cd; letter-spacing:.1px}
+#counter small {color:#a8bcc5}
+#shots {max-width:calc(100% - 24px);overflow-x:auto}
+#shots button {flex-shrink:0}
+@media(max-width:1370px) { #studio:has(#photographs:not([hidden])) .legend span {display:none} }
+@media(max-width:1120px) { #studio:has(#photographs:not([hidden])) .legend {display:none} }

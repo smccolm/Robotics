@@ -9,6 +9,12 @@ test_pilot_neutral_handshake_and_return_timeout (test_lab.ControllerTests.test_p
 test_reject_stale_and_invalid (test_lab.ControllerTests.test_reject_stale_and_invalid) ... ok
 test_replayed_reports_and_ui_pause (test_lab.ControllerTests.test_replayed_reports_and_ui_pause) ... ok
 test_session_switch (test_lab.ControllerTests.test_session_switch) ... ok
+test_axle_fastener_registration (test_lab.EncoderTests.test_axle_fastener_registration) ... ok
+test_bench_scope_reference_and_dropout (test_lab.EncoderTests.test_bench_scope_reference_and_dropout) ... ok
+test_holdout_records (test_lab.EncoderTests.test_holdout_records) ... ok
+test_masked_shutter_and_circuit (test_lab.EncoderTests.test_masked_shutter_and_circuit) ... ok
+test_reverse_hysteresis (test_lab.EncoderTests.test_reverse_hysteresis) ... ok
+test_slot_crossings_and_wrap (test_lab.EncoderTests.test_slot_crossings_and_wrap) ... ok
 test_accessory_load_inhibits_on_timeout (test_lab.EngineeringTests.test_accessory_load_inhibits_on_timeout) ... ok
 test_acm_air_and_tach (test_lab.EngineeringTests.test_acm_air_and_tach) ... ok
 test_acm_features_and_stacks (test_lab.EngineeringTests.test_acm_features_and_stacks) ... ok
@@ -47,6 +53,7 @@ test_spice_and_power (test_lab.EngineeringTests.test_spice_and_power) ... ok
 test_stalled_motion (test_lab.EngineeringTests.test_stalled_motion) ... ok
 test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and_nut_bores) ... ok
 test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
+test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
 test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
@@ -54,6 +61,6 @@ test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_re
 test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
 
 ----------------------------------------------------------------------
-Ran 54 tests in 26.485s
+Ran 61 tests in 26.307s
 
 OK

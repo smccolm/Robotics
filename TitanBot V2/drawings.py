@@ -8,6 +8,9 @@ from design import ROOT, table
 
 
 def drawings():
+    from axle_print import drawing
+
+    drawing()
     fab = ROOT / "fabrication"
     with (fab / "make.csv").open() as file:
         parts = list(csv.DictReader(file))
@@ -15,7 +18,7 @@ def drawings():
         '<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">',
         '<rect width="420" height="297" fill="white"/>',
         '<g fill="#152a39" font-family="Arial,sans-serif">',
-        '<text x="16" y="16" font-size="7" font-weight="bold">TITANBOT     /     V2     +     D</text>',
+        '<text x="16" y="16" font-size="7" font-weight="bold">TITANBOT     /     V2     +     E</text>',
         '<text x="16" y="24" font-size="3.4">Deck inspection template   ·   A3 landscape   ·   Millimetres   ·   Print at 100%   ·   Check scale before use</text>',
         '<path stroke="#183344" stroke-width=".18" d="M350 14 v5 m0 -2.5 h50 m0 -2.5 v5"/>',
         '<text x="375" y="13" font-size="3.2" text-anchor="middle">50.00</text>',
@@ -35,7 +38,9 @@ def drawings():
             abs(max(spans.x, spans.y) - dims[2]) < 0.025
             and abs(min(spans.x, spans.y) - dims[1]) < 0.025
         ), name
-        checks.append([name, round(spans.x, 5), round(spans.y, 5), dims[0]])
+        checks.append(
+            [name, round(spans.x, 5), round(spans.y, 5), 1.2 if row["id"] == "D010" else dims[0]]
+        )
         if row["id"] not in ("D001", "D002"):
             continue
         plate = row["item"]
@@ -69,14 +74,14 @@ def drawings():
                 raise ValueError(ent.dxftype())
         graphic.append("</g>")
         assert Counter(d for x, y, d in centres) == (
-            {3.8: 24, 3.6: 2} if plate == "Keel" else {3.8: 22}
+            {3.8: 24, 3.6: 2, 2.6: 4} if plate == "Keel" else {3.8: 22}
         )
         graphic.append(
             f'<text x="294" y="{base - 49}" font-size="3.6">HOLE     X               Y               Ø        THROUGH</text>'
         )
         for i, (x, y, d) in enumerate(sorted(centres)):
             holes.append([row["id"], plate, i + 1, x, y, d])
-            yy = base - 44 + i * 3.65
+            yy = base - 44 + i * 3.32
             for xx, t in zip((295, 309, 331, 353), (i + 1, f"{x:.2f}", f"{y:.2f}", f"{d:.2f}")):
                 graphic.append(f'<text x="{xx}" y="{yy:.2f}" font-size="2.92">{t}</text>')
         graphic.append(

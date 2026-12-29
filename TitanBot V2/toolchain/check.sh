@@ -11,6 +11,8 @@ kicad-cli pcb export gerbers --layers B.Cu,Edge.Cuts,F.Silkscreen --no-x2 -o exp
 kicad-cli pcb export drill --format excellon --drill-origin absolute -o exports/cam/ electronics/Titan.kicad_pcb
 kicad-cli pcb export svg --layers B.Cu,Edge.Cuts --page-size-mode 2 --exclude-drawing-sheet -o results/copper.svg electronics/Titan.kicad_pcb
 sh toolchain/permit.sh
+sh toolchain/encoder.sh
+ngspice -b electronics/encoder/encoder.cir
 ngspice -b electronics/unbuffered.cir
 ngspice -b electronics/buffered.cir
 for mode in pack fast slow low; do

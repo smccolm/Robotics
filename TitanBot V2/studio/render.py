@@ -138,6 +138,14 @@ def surface(name, color):
         return black
     if name.startswith(("M1.6x5", "M3x10", "M4x25", "M4 nut")):
         return mat("#b2b9bf", 0.84, 0.29, "metal")
+    if name.startswith(("Optical fork", "Encoder buffer")):
+        return mat("#17191e", 0.02, 0.31, "polymer")
+    if name.startswith(("Encoder 3", "Encoder 4")):
+        return mat("#202128", 0.02, 0.395, "polymer")
+    if name.startswith("Aperture foil"):
+        return mat("#424244", 0.75, 0.36, "metal")
+    if name.startswith("Encoder bypass"):
+        return mat("#c07a32", 0, 0.28, "epoxy")
     if name.startswith("Spider"):
         return mat("#b4b6b5", 0.46, 0.32, "polymer")
     if name.startswith("Hub "):
@@ -166,6 +174,7 @@ binary = (ROOT / "exports/assembly.bin").read_bytes()
 (n,) = struct.unpack("<I", binary[:4])
 parts = json.loads(binary[4 : 4 + n])
 cache = {}
+axle_objects = set()
 for row in parts:
     name = row["name"]
     pos = row["pos"]
@@ -185,7 +194,11 @@ for row in parts:
     omit = row["layer"] in ("tools", "camera", "left", "right", "cooling", "fan") or (
         row["layer"] == "fasteners" and pos[0] in (79, 113, -116, -55)
     )
-    setup(name, cache[offset], surface(name, row["color"]), pos, row["rot"], omit)
+    obj = setup(name, cache[offset], surface(name, row["color"]), pos, row["rot"], omit)
+    if pos[0] > 0 and name.startswith(
+        ("Encoder", "M2x8", "Fork ", "Optical fork", "Aperture foil", "Foil bond")
+    ):
+        axle_objects.add(obj)
 
 
 # Render-only finishes, solder lands, markings, glass and screens. No mating
@@ -408,7 +421,10 @@ for data in json.loads((ROOT / "results/loom.json").read_text()):
     for i in range(count):
         crv = bpy.data.curves.new("Cable", "CURVE")
         crv.dimensions = "3D"
-        crv.bevel_depth = (data["width"] * (1 if data.get("lead") or name == "RF" else 0.56)) * S
+        crv.bevel_depth = (
+            data["width"]
+            * (1 if data.get("lead") or name == "RF" or name.startswith("ENC-") else 0.56)
+        ) * S
         crv.bevel_resolution = 4
         crv.use_fill_caps = True
         line = crv.splines.new("POLY")
@@ -426,6 +442,61 @@ for data in json.loads((ROOT / "results/loom.json").read_text()):
             omit=name.startswith("FAN") or name in ("CH0", "CH1", "CH2", "RF", "BLE", "CAM"),
         )
 
+before = set(scene.objects)
+# Populate the macro directly from the KiCad placement and silkscreen.
+import csv, re
+
+with (ROOT / "electronics/encoder/placement.csv").open() as src:
+    pads = list(csv.DictReader(src))
+for row in pads:
+    ref = row["reference"]
+    y, z = float(row["x_mm"]), 18.8 - float(row["y_down_mm"])
+    if ref == "U1":
+        continue
+    r = 0.96 if ref.startswith(("Q", "J")) else 0.79
+    circle((44.71, y, z), r, 0.025, gold, front=True)
+    circle((44.75, y, z), r * 0.84, 0.08, steel, front=True)
+    if ref[0] == "J":
+        circle((44.85, y, z), 0.32, 0.22, steel, front=True)
+    if ref[0] == "R" and row["pin"] == "1":
+        colours = (
+            ("#eabc28", "#743d88", "#19181d", "#d8402b", "#683521")
+            if row["value"] == "47k"
+            else ("#653424", "#171618", "#19181d", "#19181d", "#683521")
+        )
+        other = next(p for p in pads if p["reference"] == ref and p["pin"] == "2")
+        mid = (y + float(other["x_mm"])) / 2
+        for at, color in zip((-1.19, -0.7, -0.21, 0.28, 1.14), colours):
+            band = mat(color, 0.05, 0.31, "epoxy")
+            setup("Code", cylinder(0.956, 0.237, band), band, (46.15, mid + at, z), (90, 0, 0))
+mask = mat("#116657", 0.17, 0.33, "epoxy")
+tracks = (ROOT / "electronics/encoder/Encoder.kicad_pcb").read_text()
+for ya, za, yb, zb, w in re.findall(
+    r'\(segment\(start ([\d.]+) ([\d.]+)\)\(end ([\d.]+) ([\d.]+)\)\(width ([\d.]+)\)\(layer "F.Cu"',
+    tracks,
+):
+    ya, za, yb, zb = float(ya) - 120, 108.8 - float(za), float(yb) - 120, 108.8 - float(zb)
+    box(
+        (44.704, (ya + yb) / 2, (za + zb) / 2),
+        (0.013, math.hypot(yb - ya, zb - za) + 0.05, float(w)),
+        mask,
+        rot=(math.degrees(math.atan2(zb - za, yb - ya)), 0, 0),
+    )
+label("104K", (52.08, 0, 29.7), 0.95, mat("#573915"), (90, 0, 90))
+for txt, y, d in re.findall(
+    r'\(gr_text "([^"]+)" \(at ([\d.]+) ([\d.]+)\)',
+    (ROOT / "electronics/encoder/Encoder.kicad_pcb").read_text(),
+):
+    label(txt, (44.74, float(y) - 120, 108.8 - float(d)), 1.08, ink, (90, 0, 90))
+circle((45.96, -0.49, 26.29), 0.105, 0.014, mat("#848481"), front=True)
+for y in (-7.2, 7.2):
+    for d in (-1, 1):
+        box(
+            (52.1, y + d * 2.65, 15.15),
+            (4.4, 0.05, 0.47 if d > 0 else 0.76),
+            mat("#241c34", 0.21, 0.15),
+        )
+axle_objects.update(set(scene.objects) - before)
 box((0, 0, -19.85), (12000, 12000, 10), mat("#30363e", 0.12, 0.57, "floor"))
 
 
@@ -460,6 +531,7 @@ shots = {
     "power": ((43, -12, 241), (-101, 0, 54), 87),
     "cooling": ((-151, 168, 268), (-85, 16, 77), 56),
     "drive": ((156, -296, 100), (61, -55, 19), 91),
+    "encoder": ((138, -57, 53), (50.5, 0, 17.8), 56),
 }
 for key, (position, target, lens) in shots.items():
     if args and key not in args:
@@ -469,6 +541,13 @@ for key, (position, target, lens) in shots.items():
     for obj in scene.objects:
         if obj.type == "CURVE" and obj not in board_omit:
             obj.hide_render = key == "power"
+    if key == "encoder":
+        softbox((145, -15, 45), (50, 0, 16), 55, 82, 850, (0.85, 0.94, 1))
+        for obj in scene.objects:
+            if obj.type in ("MESH", "FONT", "CURVE"):
+                obj.hide_render = (
+                    obj not in axle_objects and abs(obj.location.z + 19.85 * S) > 0.001
+                )
     scene.camera.location = mm(position)
     cam.lens = lens
     point(scene.camera, target)

@@ -1,8 +1,8 @@
-# TitanBot V2 • component record • D
+# TitanBot V2 • component record • E
 
 Reviewed 29 December 2026. [Purchasing list](buy.csv) · [CAD reconciliation](coverage.csv) · [Shop list](../fabrication/make.csv) · [Inspection record](inspection.csv)
 
-The list has 64 purchase lines. Each has a catalogue identifier or a supplier SKU, a named supplier and a source URL. A listing establishes a source. Stock, delivery, current revision, suggested substitutions and as-received dimensions remain unconfirmed. No quotes were requested and no parts were ordered. Grouped subparts in the CAD, such as servo shells and wires, do not add purchase quantities. A second washer pair for screening is a separate custom option. B56 now occupies the middle station. B57, external switches and level-shifting fixture remain outside the 485 rendered instances. The [converter study](../electronics/cassette.md) links both STEP sources, purchased screws, headers, wire and resin properties to checks. Measurements tagged vendor-derived reproduce selected interfaces and package envelopes. Cap finish, MLCC end caps, markings and coil details are illustrative.
+The list has 69 purchase lines. Each has a catalogue identifier or a supplier SKU, a named supplier and a source URL. A listing establishes a source. Stock, delivery, current revision, suggested substitutions and as-received dimensions remain unconfirmed. No quotes were requested and no parts were ordered. Grouped subparts in the CAD, such as servo shells and wires, do not add purchase quantities. A second washer pair for screening is a separate custom option. B56 now occupies the middle station. B57, external switches and level-shifting fixture remain outside the 635 rendered instances. The [converter study](../electronics/cassette.md) links both STEP sources, purchased screws, headers, wire and resin properties to checks. Measurements tagged vendor-derived reproduce selected interfaces and package envelopes. Cap finish, MLCC end caps, markings and coil details are illustrative.
 
 ## Drawing evidence
 
@@ -37,8 +37,12 @@ Run `python interfaces.py` in the project environment to repeat the centre check
 
 The 2S bridge applies pulses above the motor's nominal 6 V ceiling. The software duty cap, current estimate and 4.5 A input trip do not qualify those pulses. The [separate 3.3 V motor regulator](../electronics/motor-supply.md) reduces pulses in the model. Hold energized trials pending supplier and bench qualification. Confirm a real overcurrent device, disconnected lead behavior, wiring temperatures, undervoltage, braking and protection on a controlled fixture. See [control wiring](../electronics/wiring.md).
 
+## Axle additions
+
+B04 now uses the [Everlight drawing](https://www.everlighteurope.com/custom/files/datasheets/DRX-0000076.pdf) for lead spacing, slot and optical centre. B65–69 add M2 × 8 hardware, the dual Schmitt buffer, 30 AWG wire, 47 kΩ metal film resistors and the 3M adhesive used to convert D053. A shop supplying D053 also supplies that material. The [engineering record](../electronics/encoder/README.md) includes the dated review, supplier sources, comparison of two mask positions and physical acceptance requirements. Check B26 and B35 package envelopes using [KEMET](https://www.digikey.com/en/products/detail/kemet/C320C104K5R5TA7301/3726156) and [Yageo](https://www.digikey.com/en/products/detail/yageo/MFR-12FTF52-100R/9133808) before population. Solder fillets and finish remain illustrative.
+
 ## What is visible
 
-[Studio](../studio/render.py) reads the same CAD tessellation as the live lab. Five Cycles renders include surface grain, metallic reflection, solder lands, indicative jacketing, connector faces, screen printing and glass. The camera and mesh hash for each shot are stored beside the PNG. Silkscreen, solder, conductor colors, routing, roller supports and package details include visual approximations. The electronics view removes the front tools and cooling deck. The clickable live renderer shows the moving bodies with simplified shading. The camera view is synthetic.
+[Studio](../studio/render.py) reads the same CAD tessellation as the live lab. Six Cycles renders include surface grain, metallic reflection, solder lands, indicative jacketing, connector faces, screen printing and glass. The camera and mesh hash for each shot are stored beside the PNG. Silkscreen, solder, conductor colors, routing, roller supports and package details include visual approximations. The electronics view removes the front tools and cooling deck. The clickable live renderer shows the moving bodies with simplified shading. The camera view is synthetic.
 
 Only the supplier STEP rows import complete originals. Derived, outline, nominal, provisional and envelope rows imply partial evidence. External harness parts have no collision model. Record as-received measurements before using this design as a release drawing.

@@ -6,6 +6,7 @@ import numpy as np
 
 from antenna import feed, RADIUS, BEND
 from cassette import audit, wires, JACKET
+from axle import PARTS, DEST, FACE, HEIGHT
 from design import ROOT, save, table
 
 
@@ -77,7 +78,7 @@ def run():
         }
         start, end = zs.get(
             name,
-            (15, 61.6)
+            (coords[0][2], 75.7)
             if name.startswith("ENC")
             else (48.6, 18)
             if len(name) == 2
@@ -92,7 +93,11 @@ def run():
         rows.append([name, net, n, awg, r, round(length, 2), cut])
         cables.append(
             dict(
-                name=name, color=col, width=1.25 if awg == 18 else 0.9, conductors=n, points=coords
+                name=name,
+                color=col,
+                width=0.4 if awg == 30 else 1.25 if awg == 18 else 0.9,
+                conductors=n,
+                points=coords,
             )
         )
 
@@ -173,20 +178,36 @@ def run():
                 ],
                 "#a56d50",
             )
+    # Eight individually identified wires. Cross over the bridge in the air
+    # space below the carrier, then up the starboard edge to the J2 tails.
+    for end, sign in [("F", 1), ("R", -1)]:
+        for i, ((net, y, down), pin) in enumerate(zip(PARTS["J1"][1], DEST[end]), 1):
+            y *= sign
+            z = HEIGHT - down
+            x = (36 - 1.5 * (i - 1)) * sign
+            channel = -37.5 - 1.1 * (i - 1)
+            top = 80 + i * 1.2 + (0 if sign == 1 else 5)
+            out_x = 2.54 * (pin - 11.5)
+            if pin == 22:
+                out_x += sign * 0.43
             add(
-                "ENC-" + end + side,
-                "Fork to J2",
-                24,
-                3,
-                5,
+                "ENC-" + end + str(i),
+                f"Encoder {end} J1.{i} {net} to carrier J2.{pin}",
+                30,
+                1,
+                2.75,
                 [
-                    (46.5 * x, 8 * s, 15),
-                    (39 * x, 8 * s, 15),
-                    (39 * x, 8 * s, 54),
-                    (10, 8 * s, 54),
-                    (10, -27, 54),
+                    (sign * (FACE - 2.25), y, z),
+                    (48 * sign, y, z),
+                    (48 * sign, y, 49 + 1.2 * i),
+                    (x, y, 49 + 1.2 * i),
+                    (x, channel, 49 + 1.2 * i),
+                    (x, channel, top),
+                    (out_x, channel, top),
+                    (out_x, -27, top),
+                    (out_x, -27, 75.7),
                 ],
-                "#5e778c",
+                "#303338",
             )
     # Break out J1 at the carrier, keep J2 local to the front shelf.
     add(

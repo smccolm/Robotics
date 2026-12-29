@@ -57,3 +57,6 @@ bench/captures/
 *.FCBak
 !exports/M2x12.step
 !exports/M2_nut.step
+!exports/M2x8.step
+!exports/Encoder.pdf
+!exports/axle-fasteners.csv

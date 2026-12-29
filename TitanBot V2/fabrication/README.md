@@ -1,8 +1,12 @@
-# TitanBot V2 • prototype shop package • D
+# TitanBot V2 • prototype shop package • E
 
 Reviewed 29 December 2026. Use this folder for inspection and quoting. Production release is on hold. No files have been sent to a supplier.
 
 [Mechanical list](make.csv) · [Part files](parts/) · [Deck drawing](decks.svg) · [Carrier and rear posts](power.svg) · [Hole coordinates](deck-holes.csv) · [Assembly](../exports/Titan-V2.step) · [Purchase list](../sourcing/buy.csv) · [Open checks](../sourcing/inspection.csv)
+
+## Axles and optical feedback
+
+The [axle drawing](axle.svg) and [first article sequence](../electronics/encoder/README.md) cover PEEK brackets D009, shouldered shutter D010, spacer D051, etched mask D052 and transfer strips D053. Use the [screw schedule](../exports/axle-fasteners.csv) to check all eight B65 seats and engagement. The D010 DXF shows only the web section. Quote the three-dimensional blank and boss using STEP. The aperture location is measured from the foil edge that contacts the fork floor. Order two [two-layer encoder boards](../electronics/encoder/Encoder.kicad_pcb) using their own [CAM files](../exports/cam/encoder/). Do not combine them with the single-sided jobs below.
 
 ## Cooling, telemetry and BLE
 
@@ -10,7 +14,7 @@ Use the [A3 fit drawing](acm.svg), [ACM-01 drawing notes](ACM-01.md), [native Fr
 
 ## How to request manufacture
 
-All dimensions are millimetres. Quantity is per assembly. The deck drawing datum is the centre of each plate, looking down from +Z with +X toward the jaws. The part files use local coordinates. Use the assembled STEP for placement. Never submit the whole assembly as a single print job. The [deck template](decks.svg) fits A3 landscape at 100%. A 50 mm check bar detects print scaling. Confirm the 26 keel bores and 22 bridge bores against the coordinate list.
+All dimensions are millimetres. Quantity is per assembly. The deck drawing datum is the centre of each plate, looking down from +Z with +X toward the jaws. The part files use local coordinates. Use the assembled STEP for placement. Never submit the whole assembly as a single print job. The [deck template](decks.svg) fits A3 landscape at 100%. A 50 mm check bar detects print scaling. Confirm the 30 keel bores and 22 bridge bores against the coordinate list.
 
 | Work | Files and proposed process | Inspect before repeat production |
 |---|---|---|
@@ -18,7 +22,7 @@ All dimensions are millimetres. Quantity is per assembly. The deck drawing datum
 | Converter carrier | D048 in [unfilled PEEK](https://www.pcbway.com/rapid-prototyping/cnc-machining/plastic/peek/PEEK/) by CNC milling, six integral bosses and thread-milled blind holes. See [A3 drawing](power.svg) for the lower left datum, thread, blind depth and flatness. | Target properties correspond to Victrex 450G. Confirm the stock grade, machining tolerance and tap access with the shop. Gauge a coupon and inspect loaded creep first. Apply the rail legends only after station checks. |
 | Threaded pillars | Machine the nominal OD and length in STEP. Tap both ends M3 × 0.5-6H. D020 and D023 require 6.5 usable per end. The remaining posts use 7.0. | Quote through-tapping short posts and check opposed screw lengths. The graphic helix uses working clearance. Gauge the actual threads. [M3 schedule](../exports/fasteners.csv) has each seat and engagement. |
 | Splines | D037, D041 and D046 use 7075-T6. Request sinker EDM of the blind female profiles or quote a matching commercial spline blank after inspection. | Fit a sample to the actual servo. The profile uses a 1.009 scale on Adafruit's nominal male. Inspect backlash, axial capture, root radius and torque. The three M2 retainers are candidates only. |
-| Polymer | [SLS or MJF review](https://www.pcbway.com/rapid-prototyping/3d-printing/) of the 17 positive-quantity PA12 designs. The 19 closed meshes include two zero-quantity guide references. Supply STEP alongside. Check shrinkage on the 25.6 guide aperture and 2 mm shelf. | Request PA12, deburred and dyed. Verify slide, fork and jaw fit on a single set. Keep powder out of corners. Bond strength and print direction require coupons. The assumed 1.9 GPa modulus requires a material test. |
+| Polymer | [SLS or MJF review](https://www.pcbway.com/rapid-prototyping/3d-printing/) of the 16 positive-quantity PA12 designs. The 18 closed meshes include two zero-quantity guide references. Supply STEP alongside. Check shrinkage on the 25.6 guide aperture and 2 mm shelf. | Request PA12, deburred and dyed. Verify slide and jaw fit on a single set. Keep powder out of corners. Bond strength and print direction require coupons. The assumed 1.9 GPa modulus requires a material test. |
 | Flexible parts | Knife or die cut sheets at the stated thickness. Micro mill D010 from infrared-opaque acetal. Use cut drawings for shapes and STEP for installed orientation. Supply silicone and insulating laminate as cut-to-print custom parts including the bonding treatment. | The model omits material compression curves. Determine actual foam preload, rubber hardness, friction, cured gap and temperature rating on samples. Verify contrast with the purchased optointerrupter. |
 | Battery keeper | Turn D019 from 303 stainless. Use Ø3 shaft, Ø8 × 3 head, Ø2.00 groove 0.50 wide starting 24.25 from the head shoulder. Fit two stock NETW2 E-rings from the open side. Retired custom clip ID D018 is intentionally absent. | Verify groove diameter, end distance, installation tool access and pull-off force on an inert pack fixture. Reject unlatching under vibration. |
 | Washer pairs | D033 blank Ø11.6 / Ø7.4 × 1.00 free. Two installed, **quote four per prototype** to allow one spare pair. The assembly depicts 0.90 compressed. Order DW1–7 as optional matched shim gauges from 0.025 to 0.175 in steps of 0.025. | Photochemically etch and deburr shims. Measure each joint. Fit zero or one selected backing per side. Reject if torque is outside 20–30 mN·m or actual allowable thrust is exceeded. The assumed 20 N is an unverified ceiling. |
@@ -29,6 +33,6 @@ All dimensions are millimetres. Quantity is per assembly. The deck drawing datum
 
 ## Verification scope
 
-[Print checks](../results/print-check.json) verify one valid solid per custom mechanical STEP, the volume after round-trip import, and the directed edge pairs and volume of each STL. [DXF checks](dxf-check.csv) compare all 22 planar profiles against stock dimensions and check drawing units. [drawings.py](../drawings.py) reads the generated profiles, counts through holes by diameter and emits the deck template. No slicing, metrology, physical strength or shop acceptance follows from a closed mesh.
+[Print checks](../results/print-check.json) verify one valid solid per custom mechanical STEP, the volume after round-trip import, and the directed edge pairs and volume of each STL. [DXF checks](dxf-check.csv) compare all 24 planar profiles against stock dimensions and check drawing units. [drawings.py](../drawings.py) reads the generated profiles, counts through holes by diameter and emits the deck template. No slicing, metrology, physical strength or shop acceptance follows from a closed mesh.
 
 The part files in this folder are the manufacturing references. Individual shapes beside the assembly in exports are CAD inspection copies, including compressed and reference geometry. Only the listed STL parts are intended for additive manufacture. Electrical protection, service clearance with wires, adhesive performance, fastener retention, fan mating features, camera envelope, rotating wheel interfaces and actual sensor response remain physical release gates.
