@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0e12" />
+    <link rel="icon" href="data:," />
+    <title>TitanBot · Robotics Exhibition</title>
+    <link rel="preload" href="/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/exhibit.css" />
+    <script type="importmap">
+      { "imports": { "three": "/three.module.min.js" } }
+    </script>
+  </head>
+  <body data-page="showcase">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M2 4h32v7H22v22l-4 2-4-2V11H2zM2 14h9v13l-9-6zm32 0h-9v13l9-6z" />
+        </svg>
+        Robotics <span>Exhibition</span>
+      </div>
+      <nav aria-label="Exhibition views">
+        <button data-page="showcase" aria-current="page">Showcase</button>
+        <button data-page="arena">Arena</button>
+        <button data-page="telemetry">Telemetry</button>
+      </nav>
+      <div class="meta">
+        <span id="status" role="status">Connecting</span>
+        <button class="icon" id="fullscreen" title="Full screen" aria-label="Full screen">
+          <svg data-icon="expand"></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="display" aria-label="Interactive TitanBot">
+        <div id="backdrop"></div>
+        <canvas id="world" aria-label="3D TitanBot. Drag to orbit and scroll to zoom."></canvas>
+        <div id="points" aria-label="Explore a component"></div>
+        <div id="intro">
+          <div class="eyebrow" id="category">Omnidirectional robot</div>
+          <h1 id="title">TitanBot<span>.</span></h1>
+          <p id="story">
+            Four wheels and forty angled rollers let TitanBot glide sideways, spin in place and move in
+            any direction.
+          </p>
+          <div id="reading" hidden><span id="featureValue"></span><span id="featureLabel"></span></div>
+          <div id="start">
+            <button id="tour"><svg data-icon="play"></svg>Start tour</button>
+            <button id="spin" aria-pressed="false" aria-label="Auto-rotate" title="Auto-rotate">
+              <svg data-icon="orbit"></svg>
+            </button>
+          </div>
+          <div id="guide" hidden>
+            <div class="progress"></div>
+            <div class="guideButtons">
+              <button class="icon" id="back" title="Previous stop" aria-label="Previous stop">
+                <svg data-icon="back"></svg>
+              </button>
+              <button class="icon" id="play" title="Pause tour" aria-label="Pause tour">
+                <svg data-icon="pause"></svg>
+              </button>
+              <button class="icon" id="next" title="Next stop" aria-label="Next stop">
+                <svg data-icon="next"></svg>
+              </button>
+              <button id="exit">End tour</button>
+            </div>
+          </div>
+        </div>
+        <div id="how"><svg data-icon="mouse"></svg>Drag to orbit <b></b> Scroll to zoom</div>
+        <div id="layers" class="floating">
+          <div class="selector" aria-label="Assembly view">
+            <button data-layer="exterior" aria-pressed="true">
+              <svg data-icon="cube"></svg>Exterior
+            </button>
+            <button data-layer="cutaway" aria-pressed="false"><svg data-icon="cut"></svg>Cutaway</button>
+            <button data-layer="exploded" aria-pressed="false">
+              <svg data-icon="layers"></svg>Exploded
+            </button>
+          </div>
+          <button class="icon" id="home" title="Reset camera" aria-label="Reset camera">
+            <svg data-icon="reset"></svg>
+          </button>
+        </div>
+        <div id="arenaTools" hidden>
+          <div class="eyebrow">Test arena</div>
+          <h2 id="lap">Live route</h2>
+          <p id="target"></p>
+          <div class="position"><span id="posX"></span><span id="posY"></span></div>
+          <div class="legend"><span>Recent trail</span><span>Sonar</span></div>
+        </div>
+        <div id="arenaControls" class="floating" hidden>
+          <div class="selector" aria-label="Arena camera">
+            <button data-shot="wide" aria-pressed="true">Arena</button>
+            <button data-shot="over" aria-pressed="false">Overhead</button>
+            <button data-shot="follow" aria-pressed="false">Follow</button>
+          </div>
+          <button class="icon" id="beam" title="Sonar" aria-label="Sonar" aria-pressed="true">
+            <svg data-icon="sonar"></svg>
+          </button>
+        </div>
+        <canvas id="fallback" hidden aria-label="Top-down position in the arena"></canvas>
+        <div id="fallbackText" hidden>Map view · 3D needs WebGL 2</div>
+      </section>
+      <section id="telemetry" hidden aria-label="Telemetry explorer">
+        <div class="sectionHead">
+          <div>
+            <div class="eyebrow">Telemetry lab</div>
+            <h2 id="signalTitle">Ground speed</h2>
+          </div>
+          <button id="freeze" class="pill">
+            <svg data-icon="pause"></svg><span>Hold readings</span>
+          </button>
+        </div>
+        <div class="instruments">
+          <div id="scope">
+            <div class="plotHead">
+              <div><strong id="magnitude">—</strong> <span id="units"></span></div>
+              <div class="selector">
+                <button data-seconds="10">10 s</button
+                ><button data-seconds="30" aria-pressed="true">30 s</button
+                ><button data-seconds="60">60 s</button>
+              </div>
+            </div>
+            <div class="plot">
+              <canvas id="history" aria-label="Time series. Select a point to inspect it."></canvas>
+            </div>
+            <input
+              id="scrub"
+              type="range"
+              min="0"
+              max="1000"
+              value="1000"
+              aria-label="Inspect recent samples"
+            />
+            <p id="timestamp">Waiting for readings</p>
+          </div>
+          <div class="wheels">
+            <h3>Wheel speeds <small>RPM</small></h3>
+            <div id="bars"></div>
+            <div id="motion"></div>
+            <p id="explain"></p>
+          </div>
+        </div>
+      </section>
+      <div id="banner" role="status" hidden></div>
+    </main>
+    <footer id="meters" aria-label="Explore a live signal"></footer>
+    <script type="module" src="/exhibit.js"></script>
+  </body>
+</html>

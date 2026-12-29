@@ -21,6 +21,8 @@ def main():
         stderr=subprocess.DEVNULL,
     ):
         subprocess.run([PYTHON, "-m", "pip", "install", "-r", deps], check=True)
+    if sys.argv[1:] == ["--setup-only"]:
+        return
     try:
         sys.exit(subprocess.call([PYTHON, BASE / "server.py", *sys.argv[1:]]))
     except KeyboardInterrupt:

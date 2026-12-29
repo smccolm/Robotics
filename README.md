@@ -8,6 +8,8 @@ A working reference for 11 robotics projects, from the early tethered Sumobots t
 
 **[Open the remote console](Network%20and%20Telemetry/README.md)** with `python "Network and Telemetry/start.py"`. Connect to the same simulation from multiple browsers, steer with the joystick, inspect live charts and export telemetry. The guide covers SSH forwarding and paired HTTPS access on a private LAN.
 
+**[Visit the TitanBot exhibition](Exhibition/README.md)** with `python Exhibition/start.py`. Tour the 3D assembly, follow the robot through the arena and explore recent telemetry without interrupting the operator. Add `--kiosk` for a looping tour.
+
 ## Where to start
 
 | Project | What you can use | What to resolve first |

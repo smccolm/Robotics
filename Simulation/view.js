@@ -35,7 +35,7 @@ function cylinder(parent, mat, x, y, z, r, h, axis = 'y', sides = 32) {
   return part;
 }
 
-function assembly(parent, buffer) {
+export function assembly(parent, buffer) {
   const length = new DataView(buffer).getUint32(0, true);
   const parts = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, length)));
   let offset = 4 + length;
@@ -104,7 +104,7 @@ function assembly(parent, buffer) {
   return covers;
 }
 
-function wheels(parent, cfg) {
+export function wheels(parent, cfg) {
   const profile = cfg.profile.map(([s, r]) => new T.Vector2(r * 1000, s * 1000));
   const rollerGeom = new T.LatheGeometry([new T.Vector2(0, -11), ...profile, new T.Vector2(0, 11)], 14);
   return cfg.hands.map((sign, i) => {
