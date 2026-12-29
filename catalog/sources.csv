@@ -1,0 +1,19 @@
+repository,role,branch,commit_utc,commit,tracked_files,root_license,tree
+TrueNorthMech/.github,roadmap,main,2026-02-23,cb6db8851628671acdbe26c82aed9630712f53ed,2,none found,https://github.com/TrueNorthMech/.github/tree/cb6db8851628671acdbe26c82aed9630712f53ed
+TrueNorthMech/AIP1640_LED_Matrix,project,main,2025-11-25,f92a692e4b82d1ae2e5238d0b610112048f2ae37,9,MIT,https://github.com/TrueNorthMech/AIP1640_LED_Matrix/tree/f92a692e4b82d1ae2e5238d0b610112048f2ae37
+lead-harmony-lab/Bluetooth-Sumobot,project,master,2018-08-22,7d8e8bc482a4e9a7af41832b26f4a0041aca9887,88,GPL v3 text,https://github.com/lead-harmony-lab/Bluetooth-Sumobot/tree/7d8e8bc482a4e9a7af41832b26f4a0041aca9887
+mccolm-robotics/Claver-AI-Assistant,project,master,2020-06-30,12b31633b4a45709403ed9599c626e63743318c7,227,MIT,https://github.com/mccolm-robotics/Claver-AI-Assistant/tree/12b31633b4a45709403ed9599c626e63743318c7
+mccolm-robotics/Claver-Dispatch,project,master,2020-11-11,84ce0b4b65862c48c892759d66506be9990d4449,75,MIT,https://github.com/mccolm-robotics/Claver-Dispatch/tree/84ce0b4b65862c48c892759d66506be9990d4449
+mccolm-robotics/Claver-Mobile-App,project,master,2020-07-18,ba50a003359be61ae673f3e1093e6f76bf8a3174,86,MIT,https://github.com/mccolm-robotics/Claver-Mobile-App/tree/ba50a003359be61ae673f3e1093e6f76bf8a3174
+mccolm-robotics/ClaverLauncher,project,master,2020-10-24,738788420998dc084bdf219da14b27c1f2eb7e7f,8,MIT,https://github.com/mccolm-robotics/ClaverLauncher/tree/738788420998dc084bdf219da14b27c1f2eb7e7f
+mccolm-robotics/ClaverMessageBoard,project,master,2020-12-24,a63f338c4ee791f9dbf9c2791d1dc8e6326d32f2,86,MIT,https://github.com/mccolm-robotics/ClaverMessageBoard/tree/a63f338c4ee791f9dbf9c2791d1dc8e6326d32f2
+mccolm-robotics/ClaverNode,project,master,2020-10-02,8fde6d11145dfc242437ff9fd3a81c612ba86d39,10,MIT,https://github.com/mccolm-robotics/ClaverNode/tree/8fde6d11145dfc242437ff9fd3a81c612ba86d39
+mccolm-robotics/ClaverWebAdmin,project,main,2020-11-11,089931a9a8a5dca9df6bfb5be3c1bbfc40b1579d,1809,none found,https://github.com/mccolm-robotics/ClaverWebAdmin/tree/089931a9a8a5dca9df6bfb5be3c1bbfc40b1579d
+TrueNorthMech/G4-Tethered-Sumobot,project,master,2019-03-04,bfc35597a93b6bf3ce2e977e82887baa32aa2bf5,2,none found,https://github.com/TrueNorthMech/G4-Tethered-Sumobot/tree/bfc35597a93b6bf3ce2e977e82887baa32aa2bf5
+mccolm-robotics/Maestro-Interactive-Social-Robot,project,master,2020-03-17,229dd1313fd269a78d81b6e91e5b6b69cb7a68d9,2,MIT,https://github.com/mccolm-robotics/Maestro-Interactive-Social-Robot/tree/229dd1313fd269a78d81b6e91e5b6b69cb7a68d9
+Gus-Robot/robot-car-keystudio,independent example,main,2026-07-25,af2f140eb07622d9429c897dd846d6774dffeb66,28,none found,https://github.com/Gus-Robot/robot-car-keystudio/tree/af2f140eb07622d9429c897dd846d6774dffeb66
+TrueNorthMech/SumobotController,project,master,2019-02-24,768e6361cfae2e278d337045c621c845a448c9c3,50,none found,https://github.com/TrueNorthMech/SumobotController/tree/768e6361cfae2e278d337045c621c845a448c9c3
+lead-harmony-lab/Tethered-Sumobot,project,master,2017-10-29,9ea9a2de0b2c42884dec38e3cd41944bc6b39022,6,GPL v3 text,https://github.com/lead-harmony-lab/Tethered-Sumobot/tree/9ea9a2de0b2c42884dec38e3cd41944bc6b39022
+TrueNorthMech/TitanBot,project,main,2026-02-23,811f1314258d096d35ee0950c2469369b3753ab2,68,MIT,https://github.com/TrueNorthMech/TitanBot/tree/811f1314258d096d35ee0950c2469369b3753ab2
+TrueNorthMech/Vex_2018_PipeLayer,project,master,2019-02-24,bd3520ee2e7ab29ab6e37c1efc599cd8eb246a89,27,none found,https://github.com/TrueNorthMech/Vex_2018_PipeLayer/tree/bd3520ee2e7ab29ab6e37c1efc599cd8eb246a89
+TrueNorthMech/Vex_2019_Shooter,project,master,2019-02-25,276f8755dc49f071ebc9921129b7852225cb6af0,41,GPL v3 text,https://github.com/TrueNorthMech/Vex_2019_Shooter/tree/276f8755dc49f071ebc9921129b7852225cb6af0

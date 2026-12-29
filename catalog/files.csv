@@ -1,0 +1,232 @@
+repository,group,path,git_blob
+TrueNorthMech/.github,reference,profile/README.md,8ab8cd3540481485a52252651af2cccc8d7e40c7
+TrueNorthMech/AIP1640_LED_Matrix,reference,LICENSE,0d36fcba80d8799ca831463f27ac6f5f30e60ab1
+TrueNorthMech/AIP1640_LED_Matrix,reference,README.md,3c904f84ccba53f1ad367b6dfb514a821a09c581
+TrueNorthMech/AIP1640_LED_Matrix,code,examples/Basic_Usage/Basic_Usage.ino,b796ce872f742c15297201168ea6e4c2bd5785c0
+TrueNorthMech/AIP1640_LED_Matrix,code,examples/Joystick_Pattern/Joystick_Pattern.ino,ae93458c91adc63a113f135a533e5020d37dca5b
+TrueNorthMech/AIP1640_LED_Matrix,code,examples/Pong_Game/Pong_Game.ino,89795f30467606dd5fd68a4e0ffeb13ab6fa1bf7
+TrueNorthMech/AIP1640_LED_Matrix,reference,library.properties,4277c94ef7937ee8c1af6bb46ed70de3e4224f41
+TrueNorthMech/AIP1640_LED_Matrix,code,src/AIP1640_LED_Matrix.cpp,86ba4325d8ba4a224b2edfe2bb2ad305ebad67e0
+TrueNorthMech/AIP1640_LED_Matrix,code,src/AIP1640_LED_Matrix.h,e8efc2d933b62b7a695a094df9fe34a2d67a968e
+lead-harmony-lab/Bluetooth-Sumobot,models,3D Model (Blender & STL)/Battery Box.stl,86f15b43b4c5c984baa7394f2053d5b96a3150f8
+lead-harmony-lab/Bluetooth-Sumobot,models,3D Model (Blender & STL)/Lid 1.stl,4e59bfa30318d86136bb6850808612dd9b3d7434
+lead-harmony-lab/Bluetooth-Sumobot,models,3D Model (Blender & STL)/Lid 2.stl,14c387889fb2d76e6098b686de9340567128aedd
+lead-harmony-lab/Bluetooth-Sumobot,models,3D Model (Blender & STL)/Project Box.stl,979effe603df06676b80ceed13dce12f51b1a32b
+lead-harmony-lab/Bluetooth-Sumobot,models,3D Model (Blender & STL)/Sumobot BlueTooth Module.blend,fc99d251119a6bc33ecad8c3ca63b8f56c804352
+lead-harmony-lab/Bluetooth-Sumobot,models,3D Model (Blender & STL)/Sumobot Body.stl,b7091ee9e7e6d91d19e63f380f504487ead64cbf
+lead-harmony-lab/Bluetooth-Sumobot,models,3D Model (Blender & STL)/Sumobot Motor Mounting Plate.stl,bdd6485643c59462364ea9601e6fa96feb4960f0
+lead-harmony-lab/Bluetooth-Sumobot,models,3D Model (Blender & STL)/Switch Mount.stl,fc6e9dc3eb20782476619fe681e8bd1be96d3f09
+lead-harmony-lab/Bluetooth-Sumobot,models,3D Model (Blender & STL)/Wheel Hub.blend,a10d4c99adbc591d2a75b3b697ab797254f24142
+lead-harmony-lab/Bluetooth-Sumobot,models,3D Model (Blender & STL)/Wheel Hub.stl,4a0e52be110a7e06b70277fee9f49753957640cc
+lead-harmony-lab/Bluetooth-Sumobot,code,Android Sumobot Controller/app/src/main/java/com/example/harmonylab/bluetootharduinocontroller/MainActivity.java,1cdee28bab3354212d20454301cf1f9804f8bce0
+lead-harmony-lab/Bluetooth-Sumobot,code,Bluetooth_Sumobot.ino,a13b6b219c5f2de6defb2cc1e9b50d458d149574
+lead-harmony-lab/Bluetooth-Sumobot,electronics,L293D BlueTooth UNO Shield/L293D BlueTooth UNO Shield.kicad_pcb,281df83913edc76b26eda07de34157ccd8152312
+lead-harmony-lab/Bluetooth-Sumobot,electronics,L293D BlueTooth UNO Shield/L293D BlueTooth UNO Shield.net,326b909c189e2761689115c0aaac5e17dfc27092
+lead-harmony-lab/Bluetooth-Sumobot,electronics,L293D BlueTooth UNO Shield/L293D BlueTooth UNO Shield.pro,e01b6bf1051a6fb25f8b2a8a7a76b7064988ce3d
+lead-harmony-lab/Bluetooth-Sumobot,electronics,L293D BlueTooth UNO Shield/L293D BlueTooth UNO Shield.sch,444fe4a9414be68fd454402302fc594c153eef89
+lead-harmony-lab/Bluetooth-Sumobot,reference,LICENSE,94a9ed024d3859793618152ea559a168bbcbb5e2
+lead-harmony-lab/Bluetooth-Sumobot,reference,README.md,9b186394b52c7c217783e3aac22691e891713623
+mccolm-robotics/Claver-AI-Assistant,code,Claver/assistant/avatar/renderEngine/GLCanvas.py,acb5a0b81ea1a5106b31c31ef25edcced4cf7f51
+mccolm-robotics/Claver-AI-Assistant,code,Claver/interface/MainWindow.py,c63b803b1b5a1a1e29908321bf2140bffae4b032
+mccolm-robotics/Claver-AI-Assistant,reference,LICENSE,74cc9ee989e8f41aae06d5fde759c227f92a979c
+mccolm-robotics/Claver-AI-Assistant,reference,README.md,420a36f6b68cb98456b3bdf53735b7e5fab0ead1
+mccolm-robotics/Claver-Dispatch,reference,LICENSE,74cc9ee989e8f41aae06d5fde759c227f92a979c
+mccolm-robotics/Claver-Dispatch,reference,README.md,0634745a3c149945f95b71b6c151c8585b248f34
+mccolm-robotics/Claver-Dispatch,code,requirements.txt,a82bc0f3ad9a8a3e56e887f34f59959e03faddfa
+mccolm-robotics/Claver-Dispatch,code,server/ClaverDispatch.py,56beeb1f93a4bbb1c685b9e5d8227af52cb39a37
+mccolm-robotics/Claver-Dispatch,code,server/connections/Node.py,cda47617031e40cd0d732b1ea14e248d8387f99c
+mccolm-robotics/Claver-Dispatch,code,server/database/DBConnection.py,0c444734f93ab2ad38099af82c5f79c6b5913103
+mccolm-robotics/Claver-Dispatch,code,server/messages/Bus.py,cd22bd27e922a8cd95ebfb9497c90fba93c397e4
+mccolm-robotics/Claver-Dispatch,code,server/messages/Router.py,f046bf9e2685058e317f4a12e870713fd1b879ff
+mccolm-robotics/Claver-Dispatch,code,server/messages/StateManager.py,ae0e2978ed9eb9d06001bdb923ed3fb2975bf7d2
+mccolm-robotics/Claver-Dispatch,code,server/messages/__init__.py,e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+mccolm-robotics/Claver-Mobile-App,reference,LICENSE,74cc9ee989e8f41aae06d5fde759c227f92a979c
+mccolm-robotics/Claver-Mobile-App,reference,README.md,8155f9863571df582346d57dc67c0eb89227bfe2
+mccolm-robotics/Claver-Mobile-App,code,lib/App.dart,2b92490f499e5b3042521d7cac7d1dca7527aaf0
+mccolm-robotics/Claver-Mobile-App,code,lib/AppDrawer.dart,6759f68f3b698eae3f505c1a6c29bc68d411bfbc
+mccolm-robotics/Claver-Mobile-App,code,lib/ComposeButton.dart,febc023c72ef6670b7009b0404bd37715d2efac5
+mccolm-robotics/Claver-Mobile-App,code,lib/Message.dart,9b93320487ee1fa9138975fba65c3a51987be9a6
+mccolm-robotics/Claver-Mobile-App,code,lib/Message.g.dart,033437d25c4111a1b4f7c07419758a541f1dd3e7
+mccolm-robotics/Claver-Mobile-App,code,lib/MessageCompose.dart,a7e09578441653346f3c5b7aae55fab1e46ae56e
+mccolm-robotics/Claver-Mobile-App,code,lib/MessageDetail.dart,93f54d619281c5e3a665e9faf65e33289d4e3c8a
+mccolm-robotics/Claver-Mobile-App,code,lib/MessageList.dart,5681dbaff2f50eeb9d94d7f82e64edd8738e572f
+mccolm-robotics/Claver-Mobile-App,code,lib/main.dart,9653908cbd0905402e27066d9a4a1b5b7bb39dcd
+mccolm-robotics/Claver-Mobile-App,code,pubspec.yaml,16bf5565f88ccb3ca08d70da901fc7f140269ca1
+mccolm-robotics/ClaverLauncher,reference,LICENSE,74cc9ee989e8f41aae06d5fde759c227f92a979c
+mccolm-robotics/ClaverLauncher,reference,README.md,c2b5de8ddb35974bed866d10930545ac87fad434
+mccolm-robotics/ClaverLauncher,code,init.py,eccd41f3dacbfe443355ba417018f59b54da8f4a
+mccolm-robotics/ClaverLauncher,code,updater.py,8646fecfc941e088cf3450b51b25086184dd068a
+mccolm-robotics/ClaverMessageBoard,code,ClaverMessageBoard.py,6cf64e38180e99de002b54326af3b71f047b2ab4
+mccolm-robotics/ClaverMessageBoard,reference,LICENSE,74cc9ee989e8f41aae06d5fde759c227f92a979c
+mccolm-robotics/ClaverMessageBoard,code,NodeConnector.py,7d6a448df8423534b37970003639eaa3ea21e467
+mccolm-robotics/ClaverMessageBoard,reference,README.md,42dba5809067d0a2cc692d2c51f66195cebcbe94
+mccolm-robotics/ClaverMessageBoard,code,interface/gui/GuiManager.py,6151dcc991e99a21895c05278b029ae048688b5f
+mccolm-robotics/ClaverMessageBoard,code,interface/messages/MessagesManager.py,6e508bbb99a177786379443b4246fcdd5b87b996
+mccolm-robotics/ClaverMessageBoard,code,interface/system/Router.py,1082f6c8ccd65e683f09de108e2868400106c177
+mccolm-robotics/ClaverMessageBoard,code,requirements.txt,e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+mccolm-robotics/ClaverNode,reference,LICENSE,74cc9ee989e8f41aae06d5fde759c227f92a979c
+mccolm-robotics/ClaverNode,reference,README.md,029e251c9d7e75bd8631fec34cda95165edbf867
+mccolm-robotics/ClaverNode,code,src/ClaverNode.py,c7f88d9acee8f147f301045378ab818acb454e3d
+mccolm-robotics/ClaverNode,code,src/ClaverWebsocket.py,62e5035c96f70bd99cec627cb5518c19fce1784d
+mccolm-robotics/ClaverWebAdmin,reference,README.md,35f9b88286d6bba9152c26753fbef26a57771597
+mccolm-robotics/ClaverWebAdmin,code,actions/db/nodes.php,bf098f06046e29c6c08ed5aa1db81f699f61bce5
+mccolm-robotics/ClaverWebAdmin,code,gui/content/dashboard/node_admin.php,1c22308cda53abf828992aa2ae81ecae4d90aef2
+TrueNorthMech/G4-Tethered-Sumobot,reference,README.md,fbed5097687c73b87387176c388df31fe158a30f
+TrueNorthMech/G4-Tethered-Sumobot,models,Tamiya 70168 Double Gearbox.stl,6214051a9b0a2da9a35b86e623bb67bb450e6a26
+mccolm-robotics/Maestro-Interactive-Social-Robot,reference,LICENSE,74cc9ee989e8f41aae06d5fde759c227f92a979c
+mccolm-robotics/Maestro-Interactive-Social-Robot,reference,README.md,be20e663024dbf8f994d9c410baff43779a41cad
+Gus-Robot/robot-car-keystudio,reference,README.md,cb9b140f6d7fcdbf005bf9fe9360f217a2cef332
+Gus-Robot/robot-car-keystudio,code,blink_car/blink_car.ino,f9cfcf2a32b166bf4d8812ad85705fa7be34ab9e
+Gus-Robot/robot-car-keystudio,code,bluetooth/bluetooth.ino,44739f90b755c8fb7822d8c247c5789da9b64a00
+Gus-Robot/robot-car-keystudio,code,control_ir/control_ir.ino,985ccb42c61a0bc9b03b468e0555eec21e351ea2
+Gus-Robot/robot-car-keystudio,code,esquiva_obstaculos/esquiva_obstaculos.ino,886cf6cb825d31444088cfae0d554818819f275d
+Gus-Robot/robot-car-keystudio,code,giro/giro.ino,5c8853e85577cc797535f9102606e700562133f1
+Gus-Robot/robot-car-keystudio,code,infrarojo/infrarojo.ino,413f0dfbc9ad14b345e1f07fda391f398a7897ce
+Gus-Robot/robot-car-keystudio,code,ir_remoto/ir_remoto.ino,5477e241c5852b2b758bd713e90194b9246d6050
+Gus-Robot/robot-car-keystudio,code,matrix_led/matrix_led.ino,906d5dd44773a7e90388d6b40e52440ff52f41ad
+Gus-Robot/robot-car-keystudio,code,movimiento/movimiento.ino,a1b13bedef1491e2dda98d0ab26d20e7f3514771
+Gus-Robot/robot-car-keystudio,code,robot_final/robot_final.ino,6abc1e952413f83bf41843dd3c8d9e94aa013ad9
+Gus-Robot/robot-car-keystudio,code,sigue_lineas/sigue_lineas.ino,7bc0861b9610e781de4b1412c49257f15a4ed4b9
+Gus-Robot/robot-car-keystudio,code,sigue_objeto/sigue_objeto.ino,e64cb2a3814b60073d08e50fec651e81d2dcfaed
+Gus-Robot/robot-car-keystudio,code,ultrasonido/ultrasonido.ino,7ed1a553fbd8c3d960953afaa12007708535398a
+TrueNorthMech/SumobotController,reference,README.md,64c00dab76e03cb9d993be55750a353f2eae13e9
+TrueNorthMech/SumobotController,code,app/build.gradle,1ce0a3b8dbb17fda0d514df7da2b72e949400961
+TrueNorthMech/SumobotController,code,app/src/main/java/com/example/harmonylab/sumobotcontroller/ControllerActivity.java,45e21f7af3f87afe489c8713a3075a69f901f869
+TrueNorthMech/SumobotController,code,app/src/main/java/com/example/harmonylab/sumobotcontroller/DeviceListAdapter.java,8d54a9a962e0b264661302e3eee77f7f0efad435
+TrueNorthMech/SumobotController,code,app/src/main/java/com/example/harmonylab/sumobotcontroller/MainActivity.java,b3beacb44e6635a401a8a2f3b1579ca88ef2535e
+TrueNorthMech/SumobotController,code,app/src/main/java/com/example/harmonylab/sumobotcontroller/SplashScreenActivity.java,bfb41133d9db4e57c57c9ef7abaebf7ec38cf503
+lead-harmony-lab/Tethered-Sumobot,models,4XAA box.stl,0256c6032aca94dd3ef9cecddcf8b339e1ea0b16
+lead-harmony-lab/Tethered-Sumobot,models,4XAA lid.stl,22b3fd923b92851288d1272968999d712f2d3a07
+lead-harmony-lab/Tethered-Sumobot,models,4XAA tray.stl,dc79f26cfd9905bc2824ffc8d6847688aa4798c1
+lead-harmony-lab/Tethered-Sumobot,reference,LICENSE,9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc
+lead-harmony-lab/Tethered-Sumobot,reference,README.md,35a25f59558fa2f764a889639ced90fd134ca8d9
+lead-harmony-lab/Tethered-Sumobot,models,new battery box3.blend,736f73dffb3a80260c4d7a401d4b7465ee476df9
+TrueNorthMech/TitanBot,models,CAD/2D_Profiles/Ep 1 - TitanBot - Mobility Base - 2D - v2.5.svg,06df90a14cd277055d775a6fe3d7c4c17c35b7b0
+TrueNorthMech/TitanBot,models,CAD/3D_Models/Ep 1 - TitanBot - Mobility Base - v2.5.FCStd,3bf90ba0f704de9529eb2dda32a1187dc569f936
+TrueNorthMech/TitanBot,models,CAD/3D_Models/Ep 10 - TitanBot - Rear Fender Panel - v2.5.FCStd,238f8d0a47589fdb3f456e9d414ecba97e26dda8
+TrueNorthMech/TitanBot,models,CAD/3D_Models/Ep 11 - TitanBot - Citadel Door Panels - v2.5.FCStd,be092aef28e222718a1ba08f201ded3d26cb8e89
+TrueNorthMech/TitanBot,models,CAD/3D_Models/Ep 12 - TitanBot - Front Fender Panels.FCStd,1c8fa02f5251a837957b0c605ece5eef6a457fad
+TrueNorthMech/TitanBot,models,CAD/3D_Models/Ep 13 - TitanBot - Forward Cowling Assembly.FCStd,c673e5588156e3a0b056a697d49b44bc9800b55c
+TrueNorthMech/TitanBot,models,CAD/3D_Models/Ep 14 - TitanBot - Citadel Roof Deck.FCStd,2e95eda10a700fb25e9ed16e47311f939d3a4b73
+TrueNorthMech/TitanBot,models,CAD/3D_Models/Ep 2 - TitanBot - Rail Pedestal - v2.5.FCStd,9647010272246d20326584905c8efe9ce6c139c4
+TrueNorthMech/TitanBot,models,CAD/3D_Models/Ep 3 - TitanBot - Vertical Frame Rail - v2.5.FCStd,831d780e71fafbe26edb1e683a2ea0bffca58493
+TrueNorthMech/TitanBot,models,CAD/3D_Models/Ep 4 - TitanBot - Battery Tray - v2.5.FCStd,eb803eec97dc3e2b92edebc74e33ef4266d75ade
+TrueNorthMech/TitanBot,models,CAD/3D_Models/Ep 5 - TitanBot - Kinematic Control Tray - v2.5.FCStd,7fcaefaa81abe9b12a665031fe02b09b540cf9f7
+TrueNorthMech/TitanBot,models,CAD/3D_Models/Ep 6 - TitanBot - Vetronics Deck - v2.5.FCStd,0849600c9585253d9f0342f28a6eab2796367754
+TrueNorthMech/TitanBot,models,CAD/3D_Models/Ep 7 - TitanBot - Accessory Deck - v2.5.FCStd,29ff7ca82b20f0db2dc0ecb43b9020fe50ac4a5e
+TrueNorthMech/TitanBot,models,CAD/3D_Models/Ep 8 - TitanBot - Integration Hardware - v2.5.FCStd,0bffc6ee65a35ea5e81d32fcdece44e03696ebd2
+TrueNorthMech/TitanBot,models,CAD/3D_Models/Ep 9 - TitanBot - Sensor Mounts - v2.5.FCStd,0faa9edbb70b9ed2ea1cae0f409ab07bfcb7a0ea
+TrueNorthMech/TitanBot,models,CAD/3D_Models/Master Assembly - V2.4 Prototype.FCStd,5e5f88d4a2272bd0453297a2e89eb5e619b9847c
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 1 - TitanBot - Mobility Base - v2.5.step,ee1b52d212235e07721d83bd0dc56f5993f2dda6
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 10 - TitanBot - Rear Fender Panel - v2.5-Left.step,5bdfde08fea69fee8f01dbbb1f9c810e58f280c6
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 10 - TitanBot - Rear Fender Panel - v2.5-Right.step,19dda68e62d90071a9e1d5abe4d42e8f8d38fc36
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 11 - TitanBot - Citadel Door Panels - v2.5-Left.step,4acf844a1e1184171831a65fc5da3b13e08d497c
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 11 - TitanBot - Citadel Door Panels - v2.5-Right.step,f396e71834ec48b1dee355be094714ff029cd1c0
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 12 - TitanBot - Front Fender Panels-Left.step,3f12308686dcf29b46a09c7f258c20f896d02ee8
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 12 - TitanBot - Front Fender Panels-Right.step,11df25ab6656131e45e4df85816e9bcb37a09ca7
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 13 - TitanBot - Forward Cowling Assembly-Grille.step,b5c72be49717c026f1e765328f8bea0a93d6708c
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 13 - TitanBot - Forward Cowling Assembly-Hood.step,559abc407665713c6e8e48a6bbf8e5f5fd90f5da
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 13 - TitanBot - Forward Cowling Assembly-Windshield.step,1e30d9577d230848ce8061b83d1d7bf8227168ca
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 14 - TitanBot - Citadel Roof Deck.step,7f7ec1ae6750b8bc813d8d669a8d18009f6781c2
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 14 - TitanBot - GY271 Restraint Cap.step,68d63fc7762b8358990690b70a37ba51e63a086c
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 2 - TitanBot - Rail Pedestal - v2.5.step,a19f122e61ea4d74cc41052d2ed8759319c89a11
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 3 - TitanBot - Vertical Frame Rail - v2.5.step,982fd17096af326c99203dae40a39ae60ef59d3e
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 4 - TitanBot - Battery Tray - v2.5.step,90d1acc65a94dcbe96be68698ce64b8b9ec7d7f5
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 5 - TitanBot - Kinematic Control Tray - v2.5.step,476e9d12fe0a4e960422740e891a02d314911e2a
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 6 - TitanBot - Vetronics Deck - v2.5.step,27c4de251f1659f4a440d7a789b97c3f4527a24e
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 7 - TitanBot - Accessory Deck - v2.5.step,481e8de8b766dc3296f90c2c3a4671ca6a15f666
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 8 - TitanBot - Integration Hardware - v2.5-Gearbox Bracket Shim.step,a576340f70a9a52bcd3888255f8e513d2ba0975d
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 8 - TitanBot - Integration Hardware - v2.5-PCB Clearance Spacer.step,e6b3cb17ea243ae8eff22091f504775839bbe4fa
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 8 - TitanBot - Integration Hardware - v2.5-Switch Adapter Housing.step,d0eda8f3bd0d77d7e76ae581209a9c538bed7ad3
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 8 - TitanBot - Integration Hardware - v2.5-XT60 Retention Cradle.step,86d5594fb5003a3937edae52cd1817b6b555851b
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 9 - TitanBot - Sensor Mounts - v2.5-Current Sense Cradle.step,483f158e6d2fb0a8e070f1b0c6ed58026a60290c
+TrueNorthMech/TitanBot,models,CAD/3D_Models/STEP/Ep 9 - TitanBot - Sensor Mounts - v2.5-Ultrasonic Sensor Bezel.step,b80a729b2040b8f0581c1879c0ce26e48316f568
+TrueNorthMech/TitanBot,reference,Docs/BOM.md,fded0bb2bfd1290dfd1f902fea0055d47a064666
+TrueNorthMech/TitanBot,reference,LICENSE,d62608b2775e2b84ac07a3082fd27b7a697634c1
+TrueNorthMech/TitanBot,reference,README.md,71244147d6b4318fd0c414a20ae82562e5c4ab18
+TrueNorthMech/TitanBot,models,STLs/Ep 1 - TitanBot - Mobility Base.stl,00cc622d9632492dacda791b0e6488f5787b69da
+TrueNorthMech/TitanBot,models,STLs/Ep 10 - TitanBot - Rear Fender Panel - Left.stl,17e70a2b8df73be21db83040853326309049169d
+TrueNorthMech/TitanBot,models,STLs/Ep 10 - TitanBot - Rear Fender Panel - Right.stl,9dd4288dfb82816962da69ff89fdeb1ab8a92761
+TrueNorthMech/TitanBot,models,STLs/Ep 11 - TitanBot - Citadel Door Panels - Left.stl,3a6326e04093f11d3a3a63d0aee4761ccef699f2
+TrueNorthMech/TitanBot,models,STLs/Ep 11 - TitanBot - Citadel Door Panels - Right.stl,ee4056f9cbabd68443bc5ccff469872e48ac7b08
+TrueNorthMech/TitanBot,models,STLs/Ep 12 - TitanBot - Front Fender Panel - Left.stl,e3137097756c85bfda85ea996a1666106a89c7a3
+TrueNorthMech/TitanBot,models,STLs/Ep 12 - TitanBot - Front Fender Panel - Right.stl,91f271dffd2c62c2bdbd1956a63f06a789efe443
+TrueNorthMech/TitanBot,models,STLs/Ep 13 - TitanBot - Forward Cowling Assembly-Grille.stl,be7680cd77bf024f2acbdc88612a26eb8fb18f62
+TrueNorthMech/TitanBot,models,STLs/Ep 13 - TitanBot - Forward Cowling Assembly-Hood.stl,55766884fc4a435ed7401da06b760ce87548f355
+TrueNorthMech/TitanBot,models,STLs/Ep 13 - TitanBot - Forward Cowling Assembly-Windshield.stl,23c2241b33d678db6464d870c3ecdadf431791c5
+TrueNorthMech/TitanBot,models,STLs/Ep 14 - TitanBot - Citadel Roof Deck-GY-271 Restraint Cap.stl,38ab61477588b941961655d75c373bae67bdd6a9
+TrueNorthMech/TitanBot,models,STLs/Ep 14 - TitanBot - Citadel Roof Deck.stl,497238ab55060dcc788cd69394b59534db4a5f58
+TrueNorthMech/TitanBot,models,STLs/Ep 2 - TitanBot - Rail Pedestal.stl,b0ff989f3196ea174b19645e8a3810af1b1f0b40
+TrueNorthMech/TitanBot,models,STLs/Ep 3 - TitanBot - Vertical Frame Rail.stl,6d3c7d33e832bd7354a942b49ae395dfda9a4a3b
+TrueNorthMech/TitanBot,models,STLs/Ep 4 - TitanBot - Battery Tray.stl,d86de313d45ecb8a97789f386a82279ad3fea410
+TrueNorthMech/TitanBot,models,STLs/Ep 5 - TitanBot - Kinematic Control Tray.stl,406f26b8db0fbc17eec40f68374bdd606c9aa1ca
+TrueNorthMech/TitanBot,models,STLs/Ep 6 - TitanBot - Vetronics Deck.stl,5146dd6b06b2b483ffdc58ef58a6c111792562ff
+TrueNorthMech/TitanBot,models,STLs/Ep 7 - TitanBot - Accessory Deck.stl,09a499f851b756ec605d22e4f68647fa40ffc508
+TrueNorthMech/TitanBot,models,STLs/Ep 8 - TitanBot - Gearbox Bracket Shim.stl,6a1401954dfe3eaeb23cbd47346e7ed1cf4f6434
+TrueNorthMech/TitanBot,models,STLs/Ep 8 - TitanBot - PCB Clearance Spacer.stl,932ad8a20eaf54760a12874319e4f9c90c502f54
+TrueNorthMech/TitanBot,models,STLs/Ep 8 - TitanBot - Switch Adapter Housing.stl,b56ff051c7ff078f0a91e544fcea3202e3683039
+TrueNorthMech/TitanBot,models,STLs/Ep 8 - TitanBot - XT60 Retention Cradle.stl,08712df331f38419e0a79205f0d9bccfe88df795
+TrueNorthMech/TitanBot,models,STLs/Ep 9 - TitanBot - Current Sense Cradle.stl,5bca9d1922ea4648e29928310c98385676e20967
+TrueNorthMech/TitanBot,models,STLs/Ep 9 - TitanBot - Ultrasonic Sensor Bezel.stl,d4a006a50f37152cdbf197397c91ea81b71abd2f
+TrueNorthMech/Vex_2018_PipeLayer,models,Blender Files/Bearing Guide11.blend,034557e211a3fbf7de99e8c8e16a077134c6340a
+TrueNorthMech/Vex_2018_PipeLayer,models,Blender Files/Cuff Mount2.blend,51a92402dcdb3f8c66472015a21bad9661bd94a1
+TrueNorthMech/Vex_2018_PipeLayer,models,Blender Files/VEX 5M Wheel Bearing Mount.blend,608ccbe54645ef051ad8e9c1e2685c510c99449a
+TrueNorthMech/Vex_2018_PipeLayer,models,Blender Files/VEX Battery Box1.blend,4cbe5d9fc8d43930f8e12a0ec1d0a686d7509378
+TrueNorthMech/Vex_2018_PipeLayer,models,Blender Files/VEX Claw.blend,12a00e083ed59f671b65366ecefaade00433f5c8
+TrueNorthMech/Vex_2018_PipeLayer,models,Blender Files/rotating cuff.blend,f2ed14fdf1015cb4fed08f5fac1b17e3c3f5d3ee
+TrueNorthMech/Vex_2018_PipeLayer,reference,README.md,4da912cf3770a45748716989c98cb5a183ada748
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/BG boom spacer.stl,78f1fd0b9685457590b432248907fc798411861b
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/BG center slide.stl,6b050bbbc323756b31a8b5a9c3752a83b67ddb46
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/BG front bracket1.stl,978ac3554e8950efe71ead2b825ac9f6ace34d6a
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/BG hub.stl,bf54f94f14f83ea65fe79eeab1999166ce014cb8
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/BG mount.stl,60332c0110ca41db96edd88727f03a8aa9837282
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/BG truck2.stl,38a4c74ff5182d8f9f7e325e5ec8464c56c9f2fc
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/Bearing Guide Path1.stl,c3d0e8890d6b63a45fb3409d76a515a8f31c1045
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/Cuff Bottom.stl,1ab3a06a9c92210e284b5e6f292384ef0b848f99
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/Cuff Mount2.stl,7b890170ed3d76f564fe53b8383d5cb382297dd1
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/Cuff Top.stl,5ac3a4d365cf222070bc9e471fdf6aca0951480c
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/Rotating Cuff Bottom1.stl,23fe392741ab9b333e1de1fb8f1829b74f373fd7
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/Rotating Cuff Top.stl,c39efb8d4a2fceaa3e9409efe66f6e426d4db514
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/VEX 4M Wheel Bearng Mount 2.stl,95523eb458579e3157f440aecd765b7ecbc9fda0
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/VEX Battery Box Lid.stl,c6bd3ebbab97cb0b4b29f1e398590333fba566a7
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/VEX Battery Box1.stl,a1616c4ec159efa50a93161020bc9850e937e62e
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/VEX Wheel Bracket.stl,8c97da2db3a99ec53d02c194c25102b86b72170b
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/claw bottom1.stl,a7e334869faadd8c3aabe1c054691d7e7f136369
+TrueNorthMech/Vex_2018_PipeLayer,models,STL files/claw top1.stl,3cb5d9c7dd08790276e63b2381690f261afc5f4a
+TrueNorthMech/Vex_2018_PipeLayer,models,images/45 degree bracket.stl,e752d97be11b69daaf130bf2948de53257d6c627
+TrueNorthMech/Vex_2019_Shooter,models,Blender Files/2019 Ball Thrower.blend,63746028bdb9ddab98f93d182e52822092dfc3d7
+TrueNorthMech/Vex_2019_Shooter,models,Blender Files/Ball Bin5.blend,316a48ca646411b1641a3cf9df5bd618d369f22c
+TrueNorthMech/Vex_2019_Shooter,models,Blender Files/Bearing Rail.blend,f5d0c60217f3947ad36e611ad95b07d3b546afb7
+TrueNorthMech/Vex_2019_Shooter,models,Blender Files/VEX Gear.blend,02202a39606f1105938e476e99ea2916ab4c61b3
+TrueNorthMech/Vex_2019_Shooter,models,Blender Files/VEX Wire Connector Cradle.blend,f0b61e3ffec8a82a0b446d401a9c6bea9cfad06c
+TrueNorthMech/Vex_2019_Shooter,models,Blender Files/Weight tray.blend,5da2fe5adc45c9153909f1fd44b629bc919e36cd
+TrueNorthMech/Vex_2019_Shooter,reference,LICENSE,f288702d2fa16d3cdf0035b15a9fcbc552cd88e7
+TrueNorthMech/Vex_2019_Shooter,reference,README.md,960eb74b46803e628863bba603c45e4ecb5b34a0
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Ball Bin Bottom.stl,0bc227f4f397b5dab95486856bdb33c8d9950c50
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Ball Bin Lid.stl,fab69c6bdcf656259b5766f7fed2140d3ac8a8b3
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Ball Bin Top 1.stl,6bdadafcaf43bc50f752bd3aee766e9752033f9c
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Ball Paddle.stl,dfaa85e11c34dc3095323b9d6067d9df46c1d8b1
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Ball Ramp A 4.stl,033b6771d99dc3cc430f10498e165cdecbc060aa
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Ball Ramp Gear 1.stl,729692cabd4de56b44e13b87bbbf1e70eb6b0230
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Drum 1.stl,7f4392b24b03f7995714cdbd9b475d4bf6c13055
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Dump - Side A 1.stl,137d5ef63cd56faa28bbcad77946febea23e97d5
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Dump - Side B 1.stl,2bea279d1476597fde7edf3e397fe6db6253dec1
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Dump Conveyer 1.stl,b4a0439629be60e594a86533b6d4b48e149e7ba6
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Dump Motor Bracket 1.stl,994a58efb3baa6c15d891587d4c7a4b99e160e20
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Dump NEW.stl,a875ab16d8a08cd5bd83c9978e166ebb507e42d7
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Gearbox Bottom 4.stl,9bb33ddec274b191931bbeffcce07daf148adc8b
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Gearbox Bottom NEW.stl,2a1c1fdd9bc8c1dbd696c4ecbb828a10ef82c88c
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Gearbox Limit Sensor Bracket NEW.stl,128a5c0c864b222e4c71244ed2628b708adbcd8b
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Gearbox Rotary Trigger.stl,4c5b5946a57d247f055f793c60365a0d14733029
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Gearbox Top 3.stl,b275c81030e5c7afd12ab7c37e4d63a944619712
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Gearbox Top NEW.stl,c9585e5c7d3b8a0989c9c7c85d8d8b6f893c7e0a
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Interface Plate.stl,c9be49b995680767be02413787bd90475499fc52
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Outer Shell LId.stl,541f36c5e78380cc7f6d85c70b7e68b72883e259
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Rail 6.stl,5cbed6c82f19de0fe8065ef8465ae981f8a860d9
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Rail Metal.stl,a0f3dcc3deef802cb39d106ec519141349ffb35b
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Ram 4.stl,f4ce024b6a0c7ff11a4984f86b427cdac4a7bc62
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Ram Cover 1.stl,84b8f850b1fd9871fd2885b4640ee7c02f2c3018
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Ring Holes 3.stl,132559190f7840eb5e3424ea6495cecc36b864fb
+TrueNorthMech/Vex_2019_Shooter,models,STL Files/Weight Tray 2.stl,38b6915301f486f572733104213879fa973ef9ba
+TrueNorthMech/Vex_2019_Shooter,code,ShootRobot.vex,fa01beeef9d771565407fefc5f5d7a5868ca6daa
+TrueNorthMech/Vex_2019_Shooter,code,Shooter Code.vcs,ddfb52448e28931b0e90d7edacc4d769f505d492
