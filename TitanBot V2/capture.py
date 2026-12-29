@@ -1,0 +1,168 @@
+"""Passive bench capture. Reading a trace cannot connect to a robot or qualify a build."""
+
+import hashlib
+import json
+import math
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+from protocol import TRIPS
+
+DIRECTORY = Path(__file__).resolve().parent / "bench/captures"
+FIELDS = "ms age session seq trip brake run_ok fault_n bus_ok V A C cm ticks fan gyro_ok gz_raw mag_ok mag_xy".split()
+MASK = 0xFFFFFFFF
+
+
+def validate(d):
+    if not isinstance(d, dict) or not all(k in d for k in FIELDS):
+        return False
+
+    def integer(x, maxval=MASK, minval=0):
+        return type(x) is int and minval <= x <= maxval
+
+    def vector(k, n, minimum, maximum):
+        a = d[k]
+        return isinstance(a, list) and len(a) == n and all(integer(x, maximum, minimum) for x in a)
+
+    return (
+        all(integer(d[k]) for k in ["ms", "session", "age", "seq", "fan"])
+        and d["session"] > 0
+        and integer(d["trip"], len(TRIPS) - 1)
+        and all(integer(d[k], 1) for k in ["brake", "run_ok", "fault_n", "bus_ok", "gyro_ok", "mag_ok"])
+        and all(type(d[k]) in (int, float) and abs(d[k]) < 1e6 for k in ["V", "A", "C", "cm"])
+        and integer(d["gz_raw"], 32767, -32768)
+        and vector("ticks", 4, 0, MASK)
+        and vector("mag_xy", 2, -32768, 32767)
+    )
+
+
+class Recorder:
+    """Pre-reserve an exclusive output. Defer disk writes until control has ended."""
+
+    def __init__(self, run, directory=DIRECTORY, limit=12000):
+        if not re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}", run):
+            raise ValueError("Choose a short alphanumeric run ID")
+        directory.mkdir(parents=True, exist_ok=True)
+        self.path = directory / ("run-" + run + ".jsonl")
+        self.rows = []
+        self.limit = limit
+        self.invalid = self.dropped = 0
+
+    def __enter__(self):
+        self.start = datetime.now(timezone.utc).isoformat()
+        self.file = self.path.open("x", encoding="utf-8")
+        return self
+
+    def add(self, now, report, accepted):
+        if not validate(report):
+            self.invalid += 1
+        elif len(self.rows) >= self.limit:
+            self.dropped += 1
+        else:
+            self.rows.append(
+                dict(host_s=now, accepted=accepted, telemetry={k: report[k] for k in FIELDS})
+            )
+
+    def __exit__(self, kind, *_):
+        with self.file as stream:
+            for obj in [
+                dict(format="T2C-1", start_utc=self.start),
+                *self.rows,
+                dict(
+                    rows=len(self.rows), invalid=self.invalid, dropped=self.dropped, closed=kind is None
+                ),
+            ]:
+                stream.write(json.dumps(obj, allow_nan=False, separators=(",", ":")) + "\n")
+        if self.path.parent == DIRECTORY:
+            print("Saved", self.path.name, "invalid", self.invalid, "dropped", self.dropped)
+
+
+def inspect(path):
+    data = path.read_bytes()
+    lines = [json.loads(r) for r in data.splitlines()]
+    if len(lines) < 3 or lines[0].get("format") != "T2C-1" or lines[-1].get("rows") != len(lines) - 2:
+        raise ValueError("Missing, empty or truncated capture")
+    meta = lines[-1]
+    gaps = []
+    intervals = []
+    states = []
+    seen = []
+    bad = []
+    last = None
+    for row in lines[1:-1]:
+        d = row["telemetry"]
+        t = row["host_s"]
+        if not validate(d) or not math.isfinite(t) or type(row["accepted"]) is not bool:
+            raise ValueError("Malformed telemetry record")
+        if not row["accepted"]:
+            continue
+        if last is not None:
+            gap = (t - last) * 1000
+            if gap < 0:
+                raise ValueError("Host time reversed")
+            gaps.append(gap)
+            elapsed = (d["ms"] - seen[-1]["ms"]) & MASK
+            if not 0 < elapsed < 0x80000000:
+                raise ValueError(
+                    "Controller time reversed or restarted. Inspect each boot independently"
+                )
+            intervals.append(elapsed)
+        if not seen or d["trip"] != seen[-1]["trip"] or d["brake"] != seen[-1]["brake"]:
+            states.append(
+                dict(
+                    ms=d["ms"],
+                    state=TRIPS[d["trip"]],
+                    braking=bool(d["brake"]),
+                    command_age_ms=d["age"],
+                )
+            )
+        if d["trip"] == 1 and (
+            not all(d[k] for k in ["run_ok", "fault_n", "bus_ok"])
+            or d["age"] >= 160
+            or not 6.4 <= d["V"] <= 8.55
+            or abs(d["A"]) > 4.5
+            or d["C"] > 72
+        ):
+            bad.append(d["ms"])
+        last = t
+        seen.append(d)
+    if len(seen) < 2:
+        raise ValueError("Too few accepted samples")
+    flags = []
+    if not meta["closed"] or meta["invalid"] or meta["dropped"]:
+        flags.append("incomplete acquisition")
+    if max(gaps) >= 150 or max(intervals) >= 150:
+        flags.append("return gap")
+    if bad:
+        flags.append("armed outside expected limits")
+    if not any(d["trip"] == 1 for d in seen):
+        flags.append("no observed armed state")
+    if seen[-1]["trip"] == 1 or seen[-1]["brake"]:
+        flags.append("no final inhibited sample")
+    if len(seen) < meta["rows"]:
+        flags.append("rejected reports")
+    return dict(
+        scope="Telemetry only. No physical qualification verdict.",
+        sha256=hashlib.sha256(data).hexdigest(),
+        accepted=len(seen),
+        acquisition=meta,
+        flags=flags,
+        armed_excursions_ms=bad,
+        host_gap_ms=round(max(gaps), 3),
+        controller_gap_ms=max(intervals),
+        minimum_V=min(r["V"] for r in seen),
+        peak_abs_A=max(abs(r["A"]) for r in seen),
+        peak_C=max(r["C"] for r in seen),
+        encoder_edges=[(b - a) & MASK for a, b in zip(seen[0]["ticks"], seen[-1]["ticks"])],
+        fan_edges=(seen[-1]["fan"] - seen[0]["fan"]) & MASK,
+        transitions=states,
+    )
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path", type=Path)
+    print(json.dumps(inspect(parser.parse_args().path), indent=2))

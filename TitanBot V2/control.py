@@ -1,0 +1,131 @@
+"""Native controller ABI and wire packing. No network access."""
+
+import hashlib
+import os
+import shutil
+import subprocess
+from ctypes import CDLL, POINTER, c_char_p, c_float, c_int, c_uint32, c_void_p
+from pathlib import Path
+
+from design import ROOT
+from protocol import TRIPS as TRIPS
+from protocol import frame as frame
+
+SOURCES = (ROOT / "native.cpp", ROOT / "src/control.h", ROOT / "src/pins.h")
+revision = hashlib.sha256(b"".join(p.read_bytes() for p in SOURCES)).hexdigest()[:16]
+DLL = ROOT / "exports" / ("controller-" + revision + (".dll" if os.name == "nt" else ".so"))
+
+
+def compile_lib():
+    if DLL.is_file():
+        return
+    DLL.parent.mkdir(exist_ok=True)
+    if os.name == "nt":
+        vs = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio/Installer/vswhere.exe"
+        base = subprocess.check_output(
+            [
+                vs,
+                "-latest",
+                "-products",
+                "*",
+                "-requires",
+                "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+                "-property",
+                "installationPath",
+            ],
+            text=True,
+        ).strip()
+        setup = Path(base) / "VC/Auxiliary/Build/vcvars64.bat"
+        if not setup.is_file():
+            raise RuntimeError("Install Visual Studio C++ build tools")
+        subprocess.run(
+            f'call "{setup}" >nul && cl /nologo /std:c++17 /LD /O2 /EHsc ../native.cpp /Fe:{DLL.name}',
+            shell=True,
+            check=True,
+            cwd=DLL.parent,
+        )
+    else:
+        subprocess.run(
+            [
+                shutil.which("c++") or "g++",
+                "-std=c++17",
+                "-O2",
+                "-shared",
+                "-fPIC",
+                "native.cpp",
+                "-o",
+                DLL,
+            ],
+            cwd=ROOT,
+            check=True,
+        )
+
+
+def load():
+    compile_lib()
+    api = CDLL(str(DLL))
+    for fn, result, params in [
+        ("coast_comparison", None, [c_void_p]),
+        ("jaw_width", c_int, [c_void_p, c_int]),
+        ("braking", c_int, [c_void_p]),
+        ("make_controller", c_void_p, []),
+        ("release_controller", None, [c_void_p]),
+        ("current_session", c_uint32, [c_void_p]),
+        ("accept_frame", c_int, [c_void_p, c_uint32, c_char_p]),
+        (
+            "advance",
+            c_int,
+            [c_void_p, c_uint32, POINTER(c_float), c_int, POINTER(c_uint32), POINTER(c_float)],
+        ),
+    ]:
+        f = getattr(api, fn)
+        f.restype = result
+        f.argtypes = params
+    return api
+
+
+API = load()
+
+
+class Controller:
+    def __init__(self, coast=False):
+        self.obj = API.make_controller()
+        if coast:
+            API.coast_comparison(self.obj)
+        self.seq = 0
+        self.state = 0
+        self.out = (c_float * 6)()
+
+    def __del__(self):
+        if getattr(self, "obj", None):
+            API.release_controller(self.obj)
+
+    @property
+    def session(self):
+        return API.current_session(self.obj)
+
+    @property
+    def brake(self):
+        return bool(API.braking(self.obj))
+
+    def jaw_width(self, wide=False):
+        return API.jaw_width(self.obj, int(wide))
+
+    def rx(self, now, packet):
+        return len(packet) == 20 and bool(API.accept_frame(self.obj, now, packet))
+
+    def send(self, now, mode, axes=(0, 0, 0, 0, 0)):
+        self.seq += 1
+        return self.rx(now, frame(self.session, self.seq, mode, axes))
+
+    def tick(self, now, v=7.4, a=0.5, temp=34, cm=150, flags=7, ticks=(0, 0, 0, 0)):
+        self.state = API.advance(
+            self.obj, now, (c_float * 4)(v, a, temp, cm), flags, (c_uint32 * 4)(*ticks), self.out
+        )
+        return list(self.out)
+
+
+if __name__ == "__main__":
+    c = Controller()
+    assert c.send(0, 1) and c.send(5, 2, (0.5, 0, 0, 0, 0))
+    print("Native controller", c.tick(10), TRIPS[c.state])

@@ -1,0 +1,14 @@
+{
+  "finished_loop_mm": 320,
+  "finished_80_with_branches_ohm": 0.04101833070866141,
+  "closest_sample_mm": [
+    0.24612145735090785,
+    "servo-IN-",
+    "servo-OUT-"
+  ],
+  "copper_loop_mm": 340,
+  "DCR_20_ohm": 0.01807086614173228,
+  "DCR_80_ohm": 0.022331976377952752,
+  "minimum_bend_mm": 18.106657085985066,
+  "required_mm": 16.256
+}

@@ -1,0 +1,169 @@
+// Titan V2 bench firmware for ESP32-S3-DevKitC-1U-N16R8. Boots inhibited.
+// No movement unless the lid interlock, monitor, fresh neutral arm and drive frames agree.
+#include "control.h"
+#include "bridge.h"
+#ifdef EXTERNAL_MOTOR_3V3
+constexpr bool slowDecay=true;
+#else
+constexpr bool slowDecay=false;
+#endif
+#include <Arduino.h>
+#include <Wire.h>
+#include <WiFi.h>
+#include <WiFiUdp.h>
+#include <esp_task_wdt.h>
+using namespace titan;
+Controller ctl;
+WiFiUDP udp;
+constexpr uint8_t motor[8]={PIN_FL_A,PIN_FL_B,PIN_FR_A,PIN_FR_B,PIN_RL_A,PIN_RL_B,PIN_RR_A,PIN_RR_B};
+constexpr uint8_t enc[4]={PIN_ENC_FL,PIN_ENC_FR,PIN_ENC_RL,PIN_ENC_RR};
+volatile uint32_t counts[4]={}, fanEdges=0, rise=0, echo=0, stamp=0;
+constexpr uint8_t INA=0x41, TEMP=0x49, PCA=0x40, IMU=0x68, MAG=0x0d;
+void IRAM_ATTR edge(void* arg){++counts[uintptr_t(arg)];}
+void IRAM_ATTR fan(){++fanEdges;}
+void IRAM_ATTR ping(){
+    const uint32_t now=micros();
+    if(digitalRead(PIN_ECHO3))rise=now;
+    else if(now-rise>100 && now-rise<24000) {echo=now-rise;stamp=now;}
+}
+bool write8(uint8_t addr,uint8_t reg,uint8_t value) {
+    Wire.beginTransmission(addr);Wire.write(reg);Wire.write(value);return Wire.endTransmission()==0;
+}
+bool read16(uint8_t addr,uint8_t reg,int16_t &out,bool le=false){
+    Wire.beginTransmission(addr);Wire.write(reg);
+    if(Wire.endTransmission(false) || Wire.requestFrom(addr,uint8_t(2))!=2)return false;
+    uint8_t a=Wire.read(),b=Wire.read();out=le?(b<<8)|a:(a<<8)|b;
+    return true;
+}
+bool servo(uint8_t ch,int us){
+    uint16_t t=(us*4096L+10000)/20000;
+    Wire.beginTransmission(PCA);Wire.write(uint8_t(6+4*ch));
+    for(int v:{0,0,int(t&255),int(t>>8)})Wire.write(uint8_t(v));
+    return Wire.endTransmission()==0;
+}
+bool setupPca(){
+    // Internal 25 MHz oscillator. Prescale 121 gives approximately 50 Hz.
+    if(!write8(PCA,0,0x30)||!write8(PCA,254,121)||!write8(PCA,1,4)||!write8(PCA,0,0x20))return false;
+    delay(1);return servo(0,1500)&&servo(1,1500)&&servo(2,1500);
+}
+void inhibit(){
+    digitalWrite(PIN_ENABLE,LOW);
+    digitalWrite(PIN_SERVO_OE,HIGH);
+    for(int i=0;i<8;i++)ledcWrite(i,0);
+}
+void apply(){
+    if(!digitalRead(PIN_RUN_OK)||!digitalRead(PIN_FAULT_N)){
+        if(ctl.active()||ctl.brake)ctl.stop(!digitalRead(PIN_RUN_OK)?INTERLOCK:BRIDGE);
+        inhibit();return;
+    }
+    if(ctl.brake && !ctl.active()){
+        digitalWrite(PIN_SERVO_OE,HIGH);
+        for(int i=0;i<8;i++)ledcWrite(i,1023);
+        digitalWrite(PIN_ENABLE,HIGH);return;
+    }
+    if(!ctl.active()){inhibit();return;}
+#ifdef EXTERNAL_MOTOR_3V3
+    const int width=ctl.jawWidth(true);
+#else
+    const int width=ctl.jawWidth(false);
+#endif
+    if(!servo(0,1500+int(400*ctl.pan))||!servo(1,1500+width)||!servo(2,1500-width)){
+        ctl.stop(BUS);inhibit();return;
+    }
+    // Keep a commanded grip through direction changes, but release OE on faults.
+    if(ctl.brake){
+        for(int i=0;i<8;i++)ledcWrite(i,1023);
+    } else for(int i=0;i<4;i++){
+        const int p=lroundf(ctl.pwm[i]*1023);
+        const auto ports=bridgePWM(p,slowDecay);
+        // Two non-atomic writes. Check phase alignment and commutation on
+        // isolated dummy loads before considering the external VM variant.
+        if((p<0) != slowDecay){
+            ledcWrite(i*2,ports.a);ledcWrite(i*2+1,ports.b);
+        }else{
+            ledcWrite(i*2+1,ports.b);ledcWrite(i*2,ports.a);
+        }
+    }
+    if(!digitalRead(PIN_RUN_OK)||!digitalRead(PIN_FAULT_N)||millis()-ctl.last>=TIMEOUT_MS) {
+        ctl.stop(!digitalRead(PIN_RUN_OK)?INTERLOCK:!digitalRead(PIN_FAULT_N)?BRIDGE:LOST,millis());
+        inhibit();return;
+    }
+    digitalWrite(PIN_SERVO_OE,LOW);digitalWrite(PIN_ENABLE,HIGH);
+}
+bool ready=false;
+void setup(){
+    pinMode(PIN_ENABLE,OUTPUT);digitalWrite(PIN_ENABLE,LOW);
+    pinMode(PIN_SERVO_OE,OUTPUT);digitalWrite(PIN_SERVO_OE,HIGH);
+    Serial.setTxBufferSize(1024);
+    Serial.begin(115200);Serial1.begin(9600,SERIAL_8N1,PIN_BLE_RX,PIN_BLE_TX);
+    pinMode(PIN_RUN_OK,INPUT);pinMode(PIN_FAULT_N,INPUT);
+    pinMode(PIN_TRIG,OUTPUT);digitalWrite(PIN_TRIG,LOW);
+    pinMode(PIN_ECHO3,INPUT);attachInterrupt(PIN_ECHO3,ping,CHANGE);
+    pinMode(PIN_FAN_TACH,INPUT);attachInterrupt(PIN_FAN_TACH,fan,FALLING);
+    for(int i=0;i<4;i++){
+        pinMode(enc[i],INPUT_PULLUP);attachInterruptArg(enc[i],edge,(void*)uintptr_t(i),RISING);
+    }
+    bool pwmOK=true;
+    for(int i=0;i<8;i++){
+        pwmOK &= ledcSetup(i,PWM_HZ,10)>0;
+        ledcAttachPin(motor[i],i);
+    }
+    inhibit();Wire.begin(PIN_SDA,PIN_SCL,100000);Wire.setTimeOut(2);
+    ready=pwmOK && setupPca();
+    write8(IMU,0x6b,1);write8(MAG,0x0b,1);write8(MAG,9,0x1d);
+    WiFi.mode(WIFI_AP);
+    char pass[25];snprintf(pass,sizeof(pass),"%08lx%08lx%08lx",(long)esp_random(),(long)esp_random(),(long)esp_random());
+    if(!WiFi.softAP("Titan-V2-Bench",pass,6,false,1) || !udp.begin(4242))ready=false;
+    Serial.printf("Local bench AP key for this boot: %s\n",pass);
+    ctl.session=esp_random()|1;
+    esp_task_wdt_init(1,true);esp_task_wdt_add(NULL);
+}
+uint32_t prev=0,lastPing=0,lastReport=0;
+IPAddress peer; uint16_t port=0;
+void loop(){
+    esp_task_wdt_reset();
+    const uint32_t now=millis();
+    if((ctl.active()||ctl.brake) && (!digitalRead(PIN_RUN_OK)||!digitalRead(PIN_FAULT_N)||(ctl.active()&&now-ctl.last>=TIMEOUT_MS))){
+        ctl.stop(!digitalRead(PIN_RUN_OK)?INTERLOCK:!digitalRead(PIN_FAULT_N)?BRIDGE:LOST,now);
+        inhibit();
+    }
+    int len=udp.parsePacket();
+    if(len>0){
+        Frame f={};
+        const bool complete=len==sizeof(f) && udp.read((uint8_t*)&f,sizeof(f))==sizeof(f);
+        if(complete && f.version==2){
+            if(!ctl.active()){peer=udp.remoteIP();port=udp.remotePort();}
+            // Mode 3 subscribes to telemetry without arming or refreshing the command timer.
+            if(f.mode==STOP || (peer==udp.remoteIP() && port==udp.remotePort() && f.mode!=3))ctl.receive(f,now);
+            if(!ctl.active()&&!ctl.brake)inhibit();
+        }
+        udp.flush();
+    }
+    if(now-lastPing>=65){
+        lastPing=now;digitalWrite(PIN_TRIG,HIGH);delayMicroseconds(12);digitalWrite(PIN_TRIG,LOW);
+    }
+    if(now-prev<10){delay(1);return;}
+    if(ctl.active() && now-prev>30)ctl.stop(LOST,now);
+    prev=now;
+    int16_t bus=0,shunt=0,raw=0;
+    bool ok=ready&&read16(INA,2,bus)&&read16(INA,1,shunt)&&read16(TEMP,0,raw);
+    float cm=stamp && micros()-stamp<180000?echo*.01715f:0;
+    Inputs in{bus*.00125f,shunt*.00025f,raw/256.f,cm,bool(digitalRead(PIN_RUN_OK)),bool(digitalRead(PIN_FAULT_N)),ok,{}};
+    for(int i=0;i<4;i++)in.ticks[i]=counts[i];
+    ctl.tick(now,in);apply();
+    if(now-lastReport>=50){
+        lastReport=now;
+        int16_t gz=0,mx=0,my=0;
+        bool gyro=read16(IMU,0x47,gz);
+        bool compass=read16(MAG,0,mx,true)&&read16(MAG,2,my,true);
+        char msg[480];
+        const int n=snprintf(msg,sizeof(msg),"{\"session\":%u,\"seq\":%u,\"trip\":%d,\"V\":%.3f,\"A\":%.3f,\"C\":%.2f,\"cm\":%.1f,\"ticks\":[%u,%u,%u,%u],\"fan\":%u,\"gyro_ok\":%d,\"gz_raw\":%d,\"mag_ok\":%d,\"mag_xy\":[%d,%d],\"ms\":%u,\"age\":%u,\"brake\":%d,\"run_ok\":%d,\"fault_n\":%d,\"bus_ok\":%d}",
+          ctl.session,ctl.sequence,int(ctl.state),in.volts,in.amps,in.temp,cm,counts[0],counts[1],counts[2],counts[3],fanEdges,gyro,gz,compass,mx,my,
+          now,now-ctl.last,int(ctl.brake),int(in.run),int(in.driver),int(in.bus));
+        if(n<=0 || n>=int(sizeof(msg)))return;
+        // Discard a diagnostic line rather than blocking the control task.
+        if(Serial.availableForWrite()>=n+2)Serial.println(msg);
+        if(port){udp.beginPacket(peer,port);udp.print(msg);udp.endPacket();}
+        if((now/50)%10==0)Serial1.printf("T2 %.2fV %.2fA %d\n",in.volts,in.amps,int(ctl.state));
+    }
+}

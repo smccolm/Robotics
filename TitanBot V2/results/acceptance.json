@@ -1,0 +1,18 @@
+{
+  "n": 240,
+  "first_seed": 85000,
+  "failures_and_passes": {
+    "ok": 235,
+    "release": 2,
+    "retention": 3
+  },
+  "second_pairs": 12,
+  "first_pair": {
+    "passed": 223,
+    "lower": 0.8956436022529677
+  },
+  "one_spare": {
+    "passed": 235,
+    "lower": 0.9566972663551183
+  }
+}

@@ -1,0 +1,363 @@
+"""V2: the same controller as the MCU, sampled RF, PWM-averaged motors and MuJoCo."""
+
+import math
+import random
+import sys
+from xml.etree import ElementTree as ET
+
+import mujoco as mj
+import numpy as np
+
+from control import TRIPS, Controller
+from design import MASS, PWM, ROOT, ROLLERS, WHEEL_RHO, ROLLER_HALF, MOTOR_Y
+
+sys.path.insert(0, str(ROOT.parent / "Simulation"))
+import dynamics as base
+
+
+def model(mass, mu, fixture=None):
+    root = ET.fromstring(base.build_xml())
+    for i in range(len(base.BLOCKS)):
+        root.find(f".//geom[@name='block{i}']").set("group", "1")
+    chassis = root.find('.//body[@name="chassis"]')
+    # Keep the sibling plant unmodified. The FIT0765/66 pair has nine rollers.
+    for wi, wn in enumerate(base.WHEELS):
+        hub = chassis.find(f'body[@name="{wn}"]')
+        x, y, z = map(float, hub.get("pos").split())
+        hub.set("pos", base.vec(x, math.copysign(MOTOR_Y * 0.001, y), z))
+        for i, roller in enumerate(hub.findall("body")):
+            if i >= ROLLERS:
+                hub.remove(roller)
+                continue
+            a = 2 * math.pi * i / ROLLERS
+            roller.set(
+                "pos",
+                base.vec(-WHEEL_RHO * 0.001 * math.sin(a), 0, -WHEEL_RHO * 0.001 * math.cos(a)),
+            )
+            roller.set("euler", base.vec(0, a, 0))
+            for geom, coord in zip(
+                roller.findall("geom"), np.linspace(-ROLLER_HALF, ROLLER_HALF, len(base.STATIONS))
+            ):
+                v = coord * 0.001 / math.sqrt(2)
+                geom.set("pos", base.vec(v, v * base.HAND[wi], 0))
+                geom.set("size", base.vec(0.03 - math.hypot(WHEEL_RHO * 0.001, v)))
+    mass -= 4 * (0.028 + ROLLERS * 0.0016)
+    chassis.find("inertial").attrib.update(
+        mass=str(mass),
+        pos=".007 0 .028",
+        diaginertia=base.vec(mass * 0.0024, mass * 0.0075, mass * 0.0079),
+    )
+    root.find("./default/geom").set("friction", base.vec(mu, 0.001, 0.0001))
+    chassis.find('./geom[@name="shell"]').attrib.update(pos="0 0 .034", size=".132 .043 .049")
+    chassis.find('./geom[@name="plate"]').set("size", ".132 .043 .0015")
+    ET.SubElement(
+        chassis, "geom", type="box", name="camera", pos=".106 0 .111", size=".014 .016 .022"
+    )
+    if fixture is not None:
+        fixture.attach(root, chassis)
+    else:
+        for y in (-0.022, 0.022):
+            ET.SubElement(
+                chassis, "geom", type="box", pos=base.vec(0.153, y, 0.067), size=".021 .007 .004"
+            )
+    return mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
+
+
+def link(distance, shadow=0, gain=0, excess=0):
+    # Channel 6, indoor log-distance surrogate. Threshold is an operating
+    # assumption for a chosen rate and interference environment, not sensitivity.
+    fspl = 20 * math.log10(4 * math.pi * 2.437e9 / 299792458)
+    dbm = 12 + gain - fspl - 27 * math.log10(max(1, distance)) - 4 - shadow - excess
+    return dbm, 1 / (1 + math.exp(min(60, max(-60, (dbm + 78) / 2.3))))
+
+
+def winding(duty, omega, v, R=4.0, K=0.205, ind=190e-6):
+    # Analytic periodic RL solution. Drive/coast H-bridge with return clamp.
+    # R includes the high-side and low-side FET resistance while driving.
+    if abs(duty) < 1e-6:
+        return 0.0, 0.0, 0.0
+    sign = math.copysign(1, duty)
+    e = omega * K * sign
+    ton = abs(duty) / PWM
+    toff = 1 / PWM - ton
+    a, b = R + 0.36, R + 0.10
+    ion = max(0, (v - e) / a)
+    ioff = min(-0.01, (-v - e - 1.1) / b)
+    f = math.exp(-ton * a / ind)
+    g = math.exp(-toff * b / ind)
+    i0 = max(0, (ion * (1 - f) * g + ioff * (1 - g)) / (1 - f * g))
+    peak = i0 * f + ion * (1 - f)
+    decay = min(toff, ind / b * math.log1p(peak / -ioff))
+    q_on = ion * ton + (i0 - ion) * (1 - f) * ind / a
+    q_off = ioff * decay + (peak - ioff) * (1 - math.exp(-b * decay / ind)) * ind / b
+    return sign * (q_on + q_off) * PWM, (q_on - q_off) * PWM, peak
+
+
+class Rig:
+    def __init__(
+        self,
+        seed=5,
+        mass=MASS,
+        mu=0.85,
+        soc=0.84,
+        wire=0.147,
+        R=4.0,
+        K=0.205,
+        distance=8,
+        shadow=3,
+        extra=0,
+        ambient=28,
+        hot=False,
+        burst=False,
+        coast=False,
+        fixture=None,
+    ):
+        self.ctrl = Controller(coast)
+        self.tool = None
+        self.drive_supply = None  # Optional external VM study, independent of the pack monitor.
+        self.rng = random.Random(seed)
+        self.m = model(mass, mu, fixture)
+        self.dt = self.m.opt.timestep
+        self.substeps = round(0.010 / self.dt)
+        assert abs(self.substeps * self.dt - 0.010) < 1e-10
+        self.d = mj.MjData(self.m)
+        self.j = np.array([self.m.joint(n).id for n in base.WHEELS])
+        self.q = self.m.jnt_qposadr[self.j]
+        self.v = self.m.jnt_dofadr[self.j]
+        self.roll = self.q[:, None] + np.arange(1, ROLLERS + 1)
+        self.now = 0
+        self.soc = soc
+        self.wire = wire
+        self.R = R
+        self.K = K
+        self.ambient = ambient
+        self.temp = 75.0 if hot else ambient
+        self.volts = 6.4 + 2 * soc
+        self.low = self.volts
+        self.amps = 0.0
+        self.peak = 0.0
+        self.max_a = 0.0
+        self.rssi = 0
+        self.gap = 0
+        self.dropped = 0
+        self.distance = distance
+        self.shadow = shadow
+        self.extra = extra
+        self.burst = burst
+        self.fade = 0
+        self.flags = 7
+        self.signal = True
+        self.jammed = False
+        self.fan = True
+        self.override = None
+        self.axes = [0.0] * 5
+        self.out = [0.0] * 6
+        self.ticks = np.zeros(4, dtype=int)
+        self.range = 4.0
+        self.collision = False
+        self.armed = False
+        mj.mj_forward(self.m, self.d)
+
+    def sonar(self):
+        rot = self.d.xmat[1].reshape(3, 3)
+        origin = self.d.xpos[1] + rot @ [0.142, 0, 0.00985]
+        mask = np.array([0, 1, 0, 0, 0, 0], np.uint8)
+        hits = [
+            mj.mj_ray(
+                self.m,
+                self.d,
+                origin,
+                rot @ [math.cos(a), math.sin(a), 0],
+                mask,
+                1,
+                -1,
+                np.empty(1, np.int32),
+            )
+            for a in np.linspace(-math.pi / 24, math.pi / 24, 7)
+        ]
+        return min([h for h in hits if h > 0] + [4.0])
+
+    def arm(self):
+        self.axes = [0.0] * 5
+        if not self.signal:
+            return False
+        self.armed = self.ctrl.send(self.now, 1)
+        return self.armed
+
+    def stop(self):
+        self.ctrl.send(self.now, 0)
+        self.armed = False
+        self.axes = [0.0] * 5
+        self.out = [0.0] * 6
+
+    def step(self):
+        c = self.ctrl
+        if self.now % 20 == 0:
+            if self.burst and self.now % 200 == 0:
+                self.fade = self.rng.gauss(0, 4)
+            self.rssi, loss = link(
+                self.distance, self.shadow + self.fade + self.rng.gauss(0, 2), excess=self.extra
+            )
+            if not self.signal or self.rng.random() < loss:
+                self.dropped += 1
+                self.gap += 20
+            else:
+                self.gap = 0
+                if self.armed:
+                    c.send(self.now, 2, self.axes)
+        if self.now % 60 == 0:
+            self.range = self.sonar()
+        self.ticks = np.rint(self.d.qpos[self.q] * 20 / (2 * math.pi)).astype(int)
+        self.out = c.tick(
+            self.now,
+            self.volts,
+            self.amps,
+            self.temp,
+            self.range * 100 if self.override is None else self.override,
+            self.flags,
+            abs(self.ticks),
+        )
+        self.armed = c.state == 1
+        brake = c.brake
+        # The optional payload model already includes pan current. An inhibited
+        # PWM output cannot draw movement current from a stale drive request.
+        accessory = 0.0
+        if self.tool:
+            accessory = self.tool(self)
+        elif self.armed:
+            if abs(self.out[4] - self.axes[3]) > 0.01:
+                accessory += 0.26
+            if abs(self.out[5] - self.axes[4]) > 0.01:
+                accessory += 0.52
+        for _ in range(self.substeps):
+            load = 0.48 + accessory
+            heat = 0.0
+            drive_load = 0.0
+            for i, (u, idx) in enumerate(zip(self.out[:4], self.v)):
+                if self.drive_supply is None:
+                    current, bus, peak = winding(u, self.d.qvel[idx], self.volts, self.R, self.K)
+                else:
+                    current, bus, peak = self.drive_supply.coil(u, self.d.qvel[idx], self.R, self.K)
+                if brake:
+                    brake_r = self.drive_supply.brake_r if self.drive_supply else 0.36
+                    current = -self.K * self.d.qvel[idx] / (self.R + brake_r)
+                    peak = abs(current)
+                self.d.ctrl[i] = 0.0523 * current
+                heat += 0.48 * current**2
+                if self.drive_supply is None:
+                    load += bus
+                else:
+                    drive_load += bus
+                self.peak = max(self.peak, peak)
+            if self.drive_supply is not None:
+                load += self.drive_supply.draw(self.volts, drive_load, self.dt)
+            self.amps = load
+            self.max_a = max(self.max_a, load)
+            self.soc = max(0, self.soc - load * self.dt / (2.5 * 3600))
+            self.volts = 6.4 + 2 * self.soc - self.wire * load
+            self.low = min(self.low, self.volts)
+            self.temp += (
+                self.dt * (heat + 0.32 - (self.temp - self.ambient) / (21 if self.fan else 54)) / 7
+            )
+            mj.mj_step(self.m, self.d)
+            if self.jammed:
+                self.d.qvel[self.v] = 0
+                self.d.qpos[self.q] = 0
+            if not self.collision:
+                self.collision = bool((self.m.geom_group[self.d.contact.geom] == 1).any())
+        self.now += 10
+
+    def pose(self):
+        w, x, y, z = self.d.qpos[3:7]
+        return (*self.d.qpos[:2], math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)))
+
+    def state(self):
+        return dict(
+            t=self.now / 1000,
+            pose=self.d.qpos[:7].tolist(),
+            xyh=self.pose(),
+            hubs=self.d.qpos[self.q].tolist(),
+            rollers=self.d.qpos[self.roll].tolist(),
+            rpm=(self.d.qvel[self.v] * 30 / np.pi).tolist(),
+            out=self.out,
+            V=self.volts,
+            A=self.amps,
+            degC=self.temp,
+            cm=self.range * 100,
+            rssi=self.rssi,
+            dropped=self.dropped,
+            brake=self.ctrl.brake,
+            gap=self.gap,
+            trip=TRIPS[self.ctrl.state],
+            collision=self.collision,
+            fan=self.fan,
+            signal=self.signal,
+            ticks=self.ticks.tolist(),
+            speed=math.hypot(*self.d.qvel[:2]),
+            soc=self.soc,
+        )
+
+
+def course(seed=0, initial=False, verbose=False, burst=False, coast=False):
+    rng = random.Random(seed)
+    r = Rig(
+        seed,
+        mass=rng.uniform(1.45, 1.95),
+        mu=rng.uniform(0.62, 0.98),
+        soc=rng.uniform(0.36, 1),
+        wire=rng.uniform(0.12, 0.18) + (0.068 if initial else 0),
+        R=rng.uniform(3.6, 4.5),
+        K=rng.uniform(0.205, 0.256),
+        distance=rng.uniform(1, 15),
+        shadow=3 if burst else rng.gauss(3, 4),
+        burst=burst,
+        coast=coast,
+        extra=(16 if initial else 2),
+        ambient=rng.uniform(15, 39),
+    )
+    r.arm()
+    stages = []
+    for i in range(4):
+        x, y, h = r.pose()
+        r.axes = [0.94 * (i == 0), 0.94 * (i == 1), 0.86 * (i == 2), 0.55, 0.6]
+        if i == 3:
+            r.signal = False
+        for k in range(100 if i < 3 else 65):
+            r.step()
+            if verbose and k % 50 == 49:
+                print(i, k, np.round(r.pose(), 3), np.round(r.out, 2), r.ctrl.state, r.low)
+        stages.append([float(v) for v in r.pose()])
+    fwd = stages[0][0]
+    side = stages[1][1] - stages[0][1]
+    turn = stages[2][2] - stages[1][2]
+    residual = math.hypot(*r.d.qvel[:2])
+    yaw_left = abs(r.d.qvel[5])
+    reasons = []
+    for condition, name in [
+        (fwd < 0.10, "forward"),
+        (side < 0.075, "strafe"),
+        (turn < 0.5, "turn"),
+        (r.ctrl.state != 2, "trip_" + TRIPS[r.ctrl.state]),
+        (residual > 0.045, "coast"),
+        (yaw_left > 0.25, "spin"),
+        (r.collision, "contact"),
+        (r.peak > 1.6, "peak"),
+    ]:
+        if condition:
+            reasons.append(name)
+    return [
+        seed,
+        round(fwd, 5),
+        round(side, 5),
+        round(turn, 5),
+        round(residual, 5),
+        round(yaw_left, 4),
+        round(r.low, 4),
+        round(r.peak, 4),
+        r.dropped,
+        ",".join(reasons) or "ok",
+    ]
+
+
+if __name__ == "__main__":
+    print(course(7, verbose=True))

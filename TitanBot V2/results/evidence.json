@@ -1,0 +1,38 @@
+{
+  "board": {
+    "connected_pads": 82,
+    "nets": 27,
+    "erc": 0,
+    "drc": 0
+  },
+  "permit": {
+    "connected_pads": 32,
+    "nets": 10,
+    "erc": 0,
+    "drc": 0
+  },
+  "faults": 12,
+  "build_yield": 0.9983333333333333,
+  "physical": {
+    "n": 0,
+    "passed": 0,
+    "lower": null,
+    "above_target": false
+  },
+  "rf_15m": [
+    [
+      "inside",
+      15,
+      -82.95,
+      0.7965,
+      1.0
+    ],
+    [
+      "outside",
+      15,
+      -68.93,
+      0.06724,
+      0.04286
+    ]
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "motion_samples": 49,
+  "jaw_range_deg": [
+    -10,
+    13
+  ],
+  "intersections": [],
+  "thread_common_mm3": [
+    [
+      "Pillar40 1",
+      "M3x8 1",
+      0.0
+    ],
+    [
+      "Pillar40 1",
+      "M3x8 2",
+      0.0
+    ],
+    [
+      "Logic pillar14 1",
+      "M3x8 49",
+      0.0
+    ],
+    [
+      "Logic pillar14 1",
+      "M3x6 1",
+      0.0
+    ],
+    [
+      "Permit pillar15 1",
+      "M3x8 53",
+      0.0
+    ],
+    [
+      "Permit pillar15 1",
+      "M3x6 5",
+      0.0
+    ]
+  ],
+  "min_static_factor": 11.83,
+  "battery_egress_mm": 119,
+  "carrier_replacement": "Uno-stack.step"
+}

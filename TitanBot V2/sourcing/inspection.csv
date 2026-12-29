@@ -1,0 +1,27 @@
+id,part,critical measurement,reference,method,observed,lot,evidence,disposition
+B01,3777,shaft across flats and extension,3.70 and 9 mm nominal,micrometer + depth gauge,,,,OPEN
+B02-B03,FIT0765/FIT0766,loaded OD width and hub runout,60 x 30.62 mm nominal,fixture under load,,,,OPEN
+D010,encoder,radial shutter path,20 edges per turn,slow rotation at minimum and maximum runout,,,,OPEN
+B04,ITR9608-F,optical centre and clearance,beam near R9.1 mm,oscilloscope and slot gauge,,,,OPEN
+B05,1143,spline teeth and tap,STEP nominal spline and unspecified thread,optical comparator and thread gauge,,,,OPEN
+B54-B55,retainers,depth and head clearance,M2 x 0.4 candidate only,depth and plug gauges,,,,OPEN
+D033,washer pair,measured breakaway after shimming,20 to 30 mNm per side,calibrated torque fixture and axial load cell,,,,OPEN
+B08,815,board and underside pins,62.23 CAD and 62.5 nominal,profile and clearance gauge,,,,OPEN
+B09,2130,board and connector access,20.32 x 12.70 mm,calipers and continuity check,,,,OPEN
+B10 B24 B37,DevKit,header rows and stack,22.86 mm rows and 11.05 mm stack,unpowered carrier witness and USB clearance,,,,OPEN
+B11-B12,RF mount,panel nut and hinge service,6.6 mm proposed bore,connector template and sweep,,,,OPEN
+B13,HM-10,terminal and slide egress,25.6 mm slot 15 mm cable radius,fit jig,,,,OPEN
+B14,camera,cable and rotating envelope,36 degrees each direction,rotary sweep,,,,OPEN
+B15-B19,sensor boards,body leads addresses and chip identity,records B15 to B19,profile template and isolated bench,,,,OPEN
+B20,blower,actual outlet,18 x 11 mm candidate,cartesian measurements and flow test,,,,OPEN
+B21,converters,actual dropout temperature and protrusions,4.75 to 5.25 V at load,dummy load and scope,,,,OPEN
+B27 B28,capacitors,seated height and insulation,7 mm and 13 mm max,lead forming fixture and insulated clearance gauge,,,,OPEN
+B22,pack,housing leads and sled keepout,67 x 37 x 21 mm plus factory leads,insulated gauge and inert pack model,,,,OPEN
+B23 B38,protection,interrupt energy and thermal response,requires supplier coordination,qualified bench review,,,,OPEN
+B53 D019,battery retention,groove and removal,2 mm x 0.50 mm nominal,gauge and pull-off test,,,,OPEN
+D001 D002,aluminium decks,hole offset and burrs,see deck-holes.csv,coordinate measurement,,,,OPEN
+B56,mounted motor rail,source limits and motor terminal pulses,3.168 to 3.432 V at regulator,dummy load step and differential scope at hard disable,,,,OPEN
+D048 B59,converter carrier,thread torque stripping creep clearance and insulation,4.55 usable thread and 2.8 nominal underside gap,threaded coupon and hot assembly gauge,,,,OPEN
+D049 B58,rear ACM posts and base screws,post pair height and screw fit,20.00 +/-0.05 and matched within 0.03,surface plate and depth micrometer,,,,OPEN
+B36 B44,converter harness,insulation radius DC loop resistance strain relief and post clearance,16.256 minimum bend radius and 42 milliohm branch target,fit coupon and Kelvin resistance,,,,OPEN
+D033,opening sweep,release impulse slip backlash horn angular limits and token clearance,-10 to 13 degree CAD envelope only,inert token and catch fixture with optical angular measurement,,,,OPEN

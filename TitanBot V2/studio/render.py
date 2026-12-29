@@ -1,0 +1,471 @@
+"""Blender 5.x in background mode. Millimetres in, dimensioned camera rig out.
+blender -b --factory-startup --python-exit-code 1 -P studio/render.py -- hero board
+Use 'draft' as last argument for proofing. No web assets or image generation.
+"""
+
+import bpy
+import math
+import numpy as np
+import json
+import struct
+import sys
+import hashlib
+from pathlib import Path
+from mathutils import Vector, Euler
+from functools import lru_cache
+
+ROOT = Path(__file__).resolve().parents[1]
+args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+draft = "draft" in args
+out = ROOT / (".cache" if draft else "renders")
+out.mkdir(exist_ok=True)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+scene.render.engine = "CYCLES"
+prefs = bpy.context.preferences.addons["cycles"].preferences
+for backend in ("OPTIX", "CUDA", "METAL", "HIP"):
+    try:
+        prefs.compute_device_type = backend
+        prefs.refresh_devices()
+        if any(d.type == backend for d in prefs.devices):
+            for d in prefs.devices:
+                d.use = d.type == backend
+            scene.cycles.device = "GPU"
+            break
+    except (TypeError, RuntimeError):
+        pass
+scene.cycles.samples = 10 if draft else 96
+scene.cycles.use_denoising = True
+scene.cycles.max_bounces = 7
+scene.cycles.sample_clamp_indirect = 3
+scene.cycles.adaptive_threshold = 0.045 if draft else 0.012
+scene.render.resolution_x = 1152 if draft else 2880
+scene.render.resolution_y = 768 if draft else 1920
+scene.render.resolution_percentage = 100
+scene.render.image_settings.file_format = "PNG"
+scene.view_settings.view_transform = "AgX"
+scene.view_settings.look = "AgX - Medium High Contrast"
+scene.unit_settings.system = "METRIC"
+scene.unit_settings.scale_length = 0.01
+scene.world = bpy.data.worlds.new("Dusk")
+scene.world.color = (0.16, 0.195, 0.24)
+S = 0.1
+
+
+def mm(v):
+    return Vector(v) * S
+
+
+def rgb(hex):
+    return tuple((int(hex[j : j + 2], 16) / 255) ** 2.2 for j in (1, 3, 5)) + (1.0,)
+
+
+@lru_cache(None)
+def mat(color, metall=0.0, rough=0.46, grain=""):
+    m = bpy.data.materials.new(color + grain)
+    if not m.use_nodes:
+        m.use_nodes = True
+    nt = m.node_tree
+    p = nt.nodes.get("Principled BSDF")
+    p.inputs["Base Color"].default_value = rgb(color)
+    p.inputs["Metallic"].default_value = metall
+    p.inputs["Roughness"].default_value = rough
+    if grain:
+        coord = nt.nodes.new("ShaderNodeTexCoord")
+        noise = nt.nodes.new("ShaderNodeTexNoise")
+        nt.links.new(coord.outputs["Object"], noise.inputs["Vector"])
+        noise.inputs["Scale"].default_value = {
+            "rubber": 48,
+            "floor": 3,
+            "polymer": 50,
+            "anodized": 80,
+        }.get(grain, 38)
+        noise.inputs["Detail"].default_value = 2.4
+        bump = nt.nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = 0.32
+        bump.inputs["Distance"].default_value = 0.006 if grain in ("polymer", "floor") else 0.0027
+        nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+        nt.links.new(bump.outputs["Normal"], p.inputs["Normal"])
+        if grain != "floor":
+            edge = nt.nodes.new("ShaderNodeBevel")
+            edge.inputs["Radius"].default_value = (
+                0.012 if grain in ("polymer", "anodized") else 0.005
+            )
+            edge.samples = 3
+            nt.links.new(edge.outputs["Normal"], bump.inputs["Normal"])
+    return m
+
+
+steel = mat("#cfd5dd", 0.91, 0.26, "metal")
+gold = mat("#e7ad4e", 0.83, 0.29, "metal")
+pcb = mat("#075549", 0.23, 0.31, "epoxy")
+black = mat("#121417", 0.06, 0.4, "polymer")
+ink = mat("#f1eee1", 0.03, 0.49)
+graphite = mat("#50535a", 0.57, 0.47, "anodized")
+tire = mat("#202125", 0.01, 0.67, "rubber")
+amber = mat("#e86715", 0.03, 0.57, "polymer")
+blue = mat("#145281", 0.16, 0.35, "epoxy")
+brass = mat("#bd7e2b", 0.84, 0.32, "metal")
+board_omit = []
+
+
+def setup(name, mesh, material, position, rotation=(0, 0, 0), omit=False):
+    obj = bpy.data.objects.new(name, mesh)
+    scene.collection.objects.link(obj)
+    obj.location = mm(position)
+    obj.rotation_euler = Euler(tuple(math.radians(a) for a in rotation), "XYZ")
+    if not mesh.materials:
+        mesh.materials.append(material)
+    if omit:
+        board_omit.append(obj)
+    return obj
+
+
+def surface(name, color):
+    if name.startswith(
+        (
+            "MG90D shell",
+            "22 way",
+            "BLE module",
+            "ESP32 S3",
+            "Camera ESP",
+            "Blower",
+            "PCA insulator",
+            "AHCT",
+            "Lens",
+        )
+    ):
+        return black
+    if name.startswith(("M1.6x5", "M3x10")):
+        return mat("#b2b9bf", 0.84, 0.29, "metal")
+    if name.startswith("Spider"):
+        return mat("#b4b6b5", 0.46, 0.32, "polymer")
+    if name.startswith("Hub "):
+        return mat("#28292a", 0.15, 0.39, "polymer")
+    return {
+        "#17603b": mat("#0e542d", 0.16, 0.27, "epoxy"),
+        "#bdac8e": mat("#b6a082", 0.02, 0.43, "polymer"),
+        "#b1976c": mat("#a08759", 0.08, 0.32, "polymer"),
+        "#475568": graphite,
+        "#748493": mat("#515962", 0.82, 0.32, "metal"),
+        "#bac2cb": steel,
+        "#b2b8be": steel,
+        "#c18a33": gold,
+        "#d6a34a": brass,
+        "#097a72": pcb,
+        "#1664a7": blue,
+        "#19232e": tire,
+        "#242729": black,
+        "#ee962a": amber,
+        "#2b323f": black,
+        "#e9ad1f": mat("#f6bd17", 0.04, 0.39, "polymer"),
+    }.get(color, mat(color, 0.05, 0.4, "polymer"))
+
+
+binary = (ROOT / "exports/assembly.bin").read_bytes()
+(n,) = struct.unpack("<I", binary[:4])
+parts = json.loads(binary[4 : 4 + n])
+cache = {}
+for row in parts:
+    name = row["name"]
+    pos = row["pos"]
+    offset, nv = row["span"]
+    if offset not in cache:
+        raw = np.frombuffer(binary, dtype="<f4", count=nv * 3, offset=4 + n + offset).reshape(
+            (-1, 3)
+        )
+        points, t = np.unique(raw.round(5), axis=0, return_inverse=True)
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata((points * S).tolist(), [], t.reshape((-1, 3)).tolist())
+        mesh.validate()
+        mesh.update()
+        mesh.shade_smooth()
+        mesh.set_sharp_from_angle(angle=math.radians(33))
+        cache[offset] = mesh
+    omit = row["layer"] in ("tools", "camera", "left", "right", "cooling", "fan") or (
+        row["layer"] == "fasteners" and pos[0] in (79, 113, -116, -55)
+    )
+    setup(name, cache[offset], surface(name, row["color"]), pos, row["rot"], omit)
+
+
+# Render-only finishes, solder lands, markings, glass and screens. No mating
+# features are derived from these cosmetic objects.
+@lru_cache(None)
+def cube(size, material):
+    w, d, h = size
+    mesh = bpy.data.meshes.new("detail")
+    mesh.from_pydata(
+        [mm((a * w / 2, b * d / 2, c * h / 2)) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)],
+        [],
+        [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)],
+    )
+    return mesh
+
+
+def box(pos, size, m, omit=False, rot=(0, 0, 0)):
+    return setup("Detail", cube(size, m), m, pos, rot, omit)
+
+
+@lru_cache(None)
+def cylinder(r, h, m):
+    mesh = bpy.data.meshes.new("face")
+    angles = np.arange(64) * math.tau / 64
+    mesh.from_pydata(
+        [mm((r * math.cos(t), r * math.sin(t), z)) for z in (-h / 2, h / 2) for t in angles],
+        [],
+        [tuple(reversed(range(64))), tuple(range(64, 128))]
+        + [(i, (i + 1) % 64, (i + 1) % 64 + 64, i + 64) for i in range(64)],
+    )
+    mesh.update()
+    mesh.shade_smooth()
+    mesh.set_sharp_from_angle(angle=0.6)
+    return mesh
+
+
+def circle(pos, r, h, m, omit=False, front=False):
+    return setup("Face", cylinder(r, h, m), m, pos, (0, 90, 0) if front else (0, 0, 0), omit)
+
+
+def label(text, pos, sz, material=ink, rot=(0, 0, 0), omit=False):
+    crv = bpy.data.curves.new("print", "FONT")
+    crv.body = text
+    crv.size = sz * S
+    crv.align_x = "CENTER"
+    crv.align_y = "CENTER"
+    crv.space_character = 1.12
+    setup(text, crv, material, pos, rot, omit)
+
+
+for side in (-1, 1):
+    for i in range(22):
+        x = (i - 10.5) * 2.54
+        y = 11.43 * side
+        circle((x, y, 74.28), 0.83, 0.06, steel)
+        for ys in (y, 27 * side):
+            circle((x, ys, 75.32), 0.49, 0.28, steel)
+        label(str(i + 1), (x, side * 29.35, 61.64), 0.97)
+    for i in range(14):
+        box((-25.95 + i * 1.22, side * 9, 74.45), (0.71, 1.54, 0.42), steel)
+    for i in range(8):
+        for v in (-1, 1):
+            circle((65 + (i - 3.5) * 2.54, 14 * side + 5.08 * v, 48.63), 0.82, 0.08, gold)
+    for i in range(9):
+        x = -7 + i * 3.52
+        box((x, side * 7, 74.54), (1.6, 0.87, 0.6), steel)
+        box((x, side * 7, 74.58), (1.1, 0.88, 0.63), black if i % 2 else brass)
+    box((35.48, side * 6.7, 75.74), (0.09, 5.97, 2.14), black)
+    box((35.54, side * 6.7, 75.74), (0.12, 4.9, 0.56), steel)
+    circle((143.76, side * 13, 25), 6.87, 0.10, black, front=True)
+    for t in np.arange(-6.25, 6.3, 0.48):
+        length = 2 * math.sqrt(44 - t * t)
+        box((143.83, side * 13 + t, 25), (0.06, 0.08, length), steel)
+        box((143.87, side * 13, 25 + t), (0.06, length, 0.08), graphite)
+    for i in range(8):
+        circle((25 + 1.7 * i, -21.3 if side < 0 else -10.7, 83.44), 0.57, 0.09, steel)
+    for i in range(16):
+        z = 112.1 + i * 2.5
+        box((108.42, side * 11.6, z), (0.35, 1.54, 1.68), steel, True)
+        box((108.68, side * 11.6, z), (0.25, 0.62, 0.62), gold, True)
+    for i in range(12):
+        box((-96 + i * 1.65, -27 + side * 6.5, 75.18), (0.75, 0.76, 2.1), gold, True)
+for x in [-4, 4, 14]:
+    box((x, 0, 74.76), (5.1, 5.1, 1), black)
+    for side in (-1, 1):
+        for k in range(8):
+            box((x - 2.17 + 0.62 * k, side * 2.8, 74.53), (0.29, 1, 0.39), steel)
+label("ESP32-S3", (-18, 1.8, 77.68), 2.2, black)
+label("1U   N16R8", (-18, -2, 77.68), 1.36, black)
+label("T I T A N    /    V 2", (-9, -32, 61.66), 3)
+label("CONTROL    D", (-9, 32, 61.66), 2.1)
+label("T I T A N     /     0 2", (96, -32, 76.05), 2.8, omit=True)
+label("P E R M I T", (86.5, -18, 62.68), 1.72)
+label("74AHCT00", (86.5, 0, 67.52), 1.78, ink, (0, 0, 90))
+label("HM-10", (-87, -27, 76.26), 2, omit=True)
+label("GY-271", (31, -18, 83.46), 1.35)
+box((31, -14.6, 83.8), (3.1, 3.1, 0.8), black)
+box((108.5, 0, 118), (0.54, 16, 10), steel, True)
+box((108.6, 0, 136.7), (0.72, 13, 13), black, True)
+circle((118.95, 0, 136.7), 5.84, 0.75, black, True, True)
+circle((119.38, 0, 136.7), 4.8, 0.19, graphite, True, True)
+circle((119.53, 0, 136.7), 4.3, 0.21, black, True, True)
+glass = circle((119.73, 0, 136.7), 3.62, 0.40, mat("#0a192f", 0.63, 0.095), True, True)
+label("OV2640", (108.35, 0, 146), 1.8, ink, (90, 0, 90), True)
+# Representative package markings, solder joints, terminal shrouds, and plated lands.
+# The open cassette is shown without a wiring loom in the bench macro.
+for cy in (-22.5, 0, 22.5):
+    motor = cy == 0
+    edge = -98 + (8.89 if motor else 10.16)
+    x = edge - 1.27
+    for i, legend in enumerate(("EN", "IN", "–", "–", "OUT")):
+        y = cy - 3.175 + i * 2.54
+        if not i:
+            circle((x, y, 54.596), 0.91, 0.015, gold)
+            circle((x, y, 54.607), 0.51, 0.010, black)
+        label(legend, (x - 1.94, y, 54.608), 0.61, ink, (0, 0, 90))
+    for u, v in [(5.209 if motor else 4.191, 8.382 if motor else 8.763), (13.716, 7.112)]:
+        a, b = edge - v, cy + u - 8.89
+        circle((a, b, 60.692), 3.11, 0.03, mat("#bec0be", 0.75, 0.34, "metal"))
+        # Generic stamped vents and polarity band. No inferred component values.
+        for ang in (-42, 42):
+            box((a, b, 60.72), (4.25, 0.085, 0.016), graphite, rot=(0, 0, ang))
+        box((a + 2.29, b, 60.726), (0.49, 3.4, 0.023), graphite)
+    label(
+        "VM   3V3" if motor else ("LOGIC   5V" if cy < 0 else "SERVO   5V"),
+        (-85.8, cy, 49.022),
+        1.78,
+        graphite,
+        (0, 0, 90),
+    )
+    for k in range(4):
+        y = cy - 0.635 + k * 2.54
+        box((x, y, 57.156), (0.88, 0.88, 0.07), steel)
+for x in (-65,):
+    box((x, 22, 56.58), (5, 4, 1.16), black)
+    box((x - 6, 22, 56.5), (3.3, 5, 1), steel)
+    label("R010", (x - 6, 22, 57.06), 0.89, black, (0, 0, 90))
+    label("INA226", (x, 17.4, 56.09), 1.72)
+    for j in range(6):
+        circle((x - 7.5 + j * 2.54, 27.8, 56.09), 0.86, 0.18, steel)
+for k in range(7):
+    for side in (-1, 1):
+        box((86.5 + 3.68 * side, (k - 3) * 2.54, 64.3), (0.86, 0.6, 0.27), steel)
+for x, y in ((-19, 27), (25, -27), (0, -27), (19, -27), (16, 27), (25, 27), (21, 27), (-12, 27)):
+    box((x, y, 73), (2.5, 2.49, 5.8), black)
+    box((x, y, 75.7), (1.16, 1.16, 1.3), graphite)
+for s in (-1, 1):
+    x = 83
+    y = 14 * s
+    circle((x, y, 58.98), 3.69, 0.06, graphite)
+    circle((x, y, 59.01), 3.32, 0.05, steel)
+    for turn in (-45, 45):
+        box((x, y, 59.04), (5.6, 0.11, 0.015), graphite, rot=(0, 0, turn))
+    box((21.7, 5.35 * s, 75.12), (4.0, 3.4, 1.74), steel)
+    circle((21.7, 5.35 * s, 76.2), 1.12, 0.55, black)
+    label("BOOT" if s < 0 else "RST", (17.9, 5.35 * s, 74.34), 1.02)
+circle((-26.24, 0, 77.91), 1.16, 0.52, gold)
+circle((-26.24, 0, 78.19), 0.65, 0.07, black)
+circle((-26.24, 0, 78.25), 0.24, 0.13, gold)
+for x in (-119,):
+    for i in range(9):
+        circle((x, -6, 76 + i), 4.92, 0.24, graphite, True)
+for x, y, z in ((65, 0, 70), (65, 22, 70), (65, -22, 70)):
+    box((x, y, z), (6.6, 2.2, 4.2), black, True)
+for i in range(2):
+    circle((-69.5 + i * 7, -20, 50), 1.64, 1.44, steel, front=True)
+for i in range(8):
+    box((108.85, -6 + 1.6 * i, 126), (0.79, 0.87, 1.8), steel, True)
+    box((108.94, -6 + 1.6 * i, 126), (0.77, 0.87, 1.12), black, True)
+box((108.8, 0, 130.5), (0.95, 12, 1.86), black, True)
+box((108.99, -7.72, 145.2), (1.46, 3.23, 3.23), ink, True)
+box((109.81, -7.72, 145.2), (0.22, 2.2, 2.2), mat("#ffdd9b"), True)
+box((108.91, 0, 119.2), (0.61, 10.62, 6.46), graphite, True)
+label("microSD", (109.25, 0, 119.2), 1.87, ink, (90, 0, 90), True)
+label("ESP32-CAM", (108.31, 0, 113.4), 1.62, ink, (90, 0, 90), True)
+# A two-colour cable jacket indicates bundled routing only. Lengths use
+# the individual conductor schedule in electronics/cut-list.csv.
+for data in json.loads((ROOT / "results/loom.json").read_text()):
+    name = data["name"]
+    if data.get("individual"):
+        # Model the tinned bare section at the solder post, then the jacket.
+        for pts, diam, finish in [
+            (data["points"][:2], 0.381, steel),
+            (data["points"][1:], data["width"], mat(data["color"], 0.02, 0.39, "rubber")),
+        ]:
+            crv = bpy.data.curves.new("Power cable", "CURVE")
+            crv.dimensions = "3D"
+            crv.bevel_depth = diam * S
+            crv.bevel_resolution = 4
+            crv.use_fill_caps = True
+            line = crv.splines.new("POLY")
+            line.points.add(len(pts) - 1)
+            for v, p in zip(line.points, pts):
+                v.co = (*mm(p), 1)
+            setup(name, crv, finish, (0, 0, 0))
+        continue
+    count = min(3, data["conductors"])
+    mset = (
+        ("#2b2a27", "#932c1d", "#e4ad53")
+        if name.startswith("CH") or name in ("VM", "BAT", "LOGIC", "SVO", "CAM", "FAN")
+        else ("#26272c", data["color"], "#969996")
+    )
+    for i in range(count):
+        crv = bpy.data.curves.new("Cable", "CURVE")
+        crv.dimensions = "3D"
+        crv.bevel_depth = (0.68 if name == "RF" else data["width"] * 0.56) * S
+        crv.bevel_resolution = 4
+        crv.use_fill_caps = True
+        line = crv.splines.new("POLY")
+        line.points.add(len(data["points"]) - 1)
+        for v, p in zip(line.points, data["points"]):
+            jitter = Vector((0.47, 0.49, 0.66)) * (i - (count - 1) / 2) * data["width"]
+            v.co = (*mm(Vector(p) + jitter), 1)
+        setup(
+            name,
+            crv,
+            mat(mset[i], 0.01, 0.45, "rubber"),
+            (0, 0, 0),
+            omit=name in ("CH0", "CH1", "CH2", "RF", "BLE", "CAM", "FAN"),
+        )
+
+box((0, 0, -19.85), (12000, 12000, 10), mat("#30363e", 0.12, 0.57, "floor"))
+
+
+def point(o, dest):
+    o.rotation_euler = (mm(dest) - o.location).to_track_quat("-Z", "Y").to_euler()
+
+
+def softbox(pos, target, width, height, power, color):
+    lamp = bpy.data.lights.new("Softbox", "AREA")
+    lamp.shape = "RECTANGLE"
+    lamp.size = width * S
+    lamp.size_y = height * S
+    lamp.energy = power
+    lamp.color = color
+    o = bpy.data.objects.new("Softbox", lamp)
+    scene.collection.objects.link(o)
+    o.location = mm(pos)
+    point(o, target)
+
+
+softbox((120, -330, 440), (35, 0, 0), 520, 240, 34500, (1, 0.91, 0.82))
+softbox((-170, 250, 260), (-65, 0, 50), 450, 65, 22800, (0.8, 0.89, 1))
+softbox((450, 120, 116), (98, 0, 80), 190, 290, 14200, (1, 0.87, 0.71))
+softbox((-380, -120, 160), (-65, 0, 50), 120, 250, 15000, (0.66, 0.79, 1))
+cam = bpy.data.cameras.new("Studio")
+scene.camera = bpy.data.objects.new("Studio", cam)
+scene.collection.objects.link(scene.camera)
+cam.clip_end = 3000
+shots = {
+    "hero": ((425, -709, 347), (14, 0, 68), 70),
+    "board": ((56, -220, 532), (0, 0, 57), 79),
+    "power": ((43, -12, 241), (-101, 0, 54), 87),
+    "drive": ((156, -296, 100), (61, -55, 19), 91),
+}
+for key, (position, target, lens) in shots.items():
+    if args and key not in args:
+        continue
+    for obj in board_omit:
+        obj.hide_render = key in ("board", "power") and not obj.name.startswith("ACM column")
+    for obj in scene.objects:
+        if obj.type == "CURVE" and obj not in board_omit:
+            obj.hide_render = key == "power"
+    scene.camera.location = mm(position)
+    cam.lens = lens
+    point(scene.camera, target)
+    scene.render.filepath = str(out / (key + ".png"))
+    bpy.ops.render.render(write_still=True)
+    (out / (key + ".json")).write_text(
+        json.dumps(
+            dict(
+                assembly_sha256=hashlib.sha256(binary).hexdigest(),
+                parts=len(parts),
+                lens=lens,
+                position=position,
+                target=target,
+                blender=bpy.app.version_string,
+                samples=scene.cycles.samples,
+            ),
+            indent=2,
+        )
+        + "\n"
+    )

@@ -1,0 +1,26 @@
+[
+  {
+    "code": 2849,
+    "sha256": "837286fb2babc311ab61de1822ca82b1a3c3f1984da8df38336c5e1c74196406",
+    "verified_bores": 9,
+    "gap_to_base_mm": 2.8,
+    "gap_to_ACM_mm": 8.3219,
+    "interference_mm3": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "code": 2851,
+    "sha256": "1ae491b0447280613943202f74a5f2e6c53b0e6962b078a7f263601dbd28f8a9",
+    "verified_bores": 9,
+    "gap_to_base_mm": 2.9,
+    "gap_to_ACM_mm": 8.3252,
+    "interference_mm3": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  }
+]

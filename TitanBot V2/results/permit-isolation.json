@@ -1,0 +1,13 @@
+{
+  "min_copper_gap_mm": 0.64,
+  "min_edge_mm": 0.565,
+  "adjacent": [
+    "SERVO_OE",
+    "ENABLE"
+  ],
+  "holes": 34,
+  "path_length_mm": 473.28,
+  "effective_width_mm": 0.27,
+  "position_allowance_per_side_mm": 0.055,
+  "residual_mm": 0.26
+}

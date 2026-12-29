@@ -1,0 +1,17 @@
+{
+  "assembly_sha256": "4925aef7229962374ccf60a2a926083f3a0e43b712e8df29b6d86a575cd737ac",
+  "parts": 454,
+  "lens": 91,
+  "position": [
+    156,
+    -296,
+    100
+  ],
+  "target": [
+    61,
+    -55,
+    19
+  ],
+  "blender": "5.3.1",
+  "samples": 96
+}

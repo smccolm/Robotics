@@ -1,0 +1,993 @@
+const $ = (id) => document.getElementById(id),
+  all = (selector) => [...document.querySelectorAll(selector)];
+const read = async (url) => {
+  const r = await fetch('/' + url + '.json');
+  if (!r.ok) throw new Error(url);
+  return r.json();
+};
+const fixed = (v, n = 2) => Number(v).toFixed(n),
+  pct = (v) => fixed(v * 100, 1) + '%';
+let sim,
+  ws,
+  render = () => {},
+  tab = 'twin',
+  option = 0,
+  cursor = [0.53, 0.38],
+  data = {};
+const keys = new Set(),
+  inputs = all('[data-key]'),
+  down = (k) => Number(keys.has(k));
+function send(op, params = {}) {
+  if (ws?.readyState === 1) ws.send(JSON.stringify({ op, ...params }));
+}
+function hold(k, press) {
+  if (press && manual()) keys.add(k);
+  else keys.delete(k);
+  inputs.find((el) => el.dataset.key === k)?.classList.toggle('pressed', keys.has(k));
+}
+function clear() {
+  for (const k of [...keys]) hold(k, false);
+  $('pan').value = $('grip').value = 0;
+}
+const manual = () => sim?.owner && !sim.demo && tab === 'twin';
+function neutral(op) {
+  if ((op === 'test' || op === 'arm') && !$('photographs').hidden)
+    document.querySelector('[data-view="arena"]').click();
+  clear();
+  send(op);
+}
+function refresh() {
+  if (sim?.owner)
+    send('axes', {
+      axes: [
+        down('w') - down('s'),
+        down('a') - down('d'),
+        down('q') - down('e'),
+        $('pan').value / 100,
+        $('grip').value / 100,
+      ],
+    });
+}
+for (const b of inputs) {
+  const key = b.dataset.key;
+  b.onpointerdown = (e) => {
+    b.setPointerCapture(e.pointerId);
+    hold(key, true);
+    refresh();
+  };
+  b.onlostpointercapture =
+    b.onpointercancel =
+    b.onpointerup =
+      () => {
+        hold(key, false);
+        refresh();
+      };
+  b.oncontextmenu = (e) => e.preventDefault();
+}
+window.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+  if (e.key === 'Escape') {
+    neutral('stop');
+    return;
+  }
+  if (!manual()) return;
+  if ('qweasd'.includes(e.key.toLowerCase())) hold(e.key.toLowerCase(), true);
+});
+window.addEventListener('keyup', (e) => hold(e.key.toLowerCase(), false));
+window.addEventListener('blur', () => {
+  if (sim?.owner && !sim.demo) neutral('stop');
+  clear();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && sim?.owner) neutral('stop');
+});
+for (const id of ['stop', 'reset', 'test', 'arm']) $(id).onclick = () => neutral(id);
+for (const op of ['payload', 'narrow', 'wide']) $(op).onclick = () => {
+  document.querySelector('[data-view="gripper"]').click();
+  neutral(op);
+};
+$('rail').onchange = (e) => send('supply', { mode: e.target.value });
+$('fault').onchange = (e) => send('fault', { name: e.target.value });
+setInterval(refresh, 60);
+const metrics = [
+  ['Speed', 'm/s'],
+  ['Heading', '°'],
+  ['Pack', 'V'],
+  ['Draw', 'A'],
+  ['Board', '°C'],
+  ['Radio', 'dBm'],
+];
+$('meters').innerHTML = metrics
+  .map(
+    ([name, unit]) =>
+      '<div class="metric"><small>' + name + '</small><b><span>—</span> <i>' + unit + '</i></b></div>',
+  )
+  .join('');
+const values = all('.metric span');
+function update(s) {
+  if (sim?.owner && !s.owner) clear();
+  sim = s;
+  render(s);
+  $('trip').textContent = s.brake ? 'Braking' : s.demo ? 'Testing' : s.trip;
+  $('test').disabled = $('arm').disabled = s.busy || s.brake || !s.signal || !!s.payload;
+  $('payload').disabled = s.busy || !!s.payload || s.brake || s.fault !== 'clear';
+  $('reset').disabled = $('fault').disabled = s.busy && !s.owner;
+  $('fault').value = s.fault;
+  $('rail').disabled = $('payload').disabled;
+  $('opening').hidden = s.rail !== 'installed';
+  $('wide').disabled = $('narrow').disabled = $('payload').disabled;
+  if (document.activeElement !== $('rail') || $('rail').disabled) $('rail').value = s.rail;
+  $('vm').textContent = fixed(s.VM) + ' V';
+  for (const el of [...inputs, $('grip'), $('pan')]) el.disabled = !manual();
+  $('guide').textContent =
+    s.busy && !s.owner
+      ? 'Another window is driving. Stop is always available.'
+      : s.demo
+        ? 'Forward, strafe, turn, then lose radio contact.'
+        : !s.signal
+          ? 'Link lost. Reset to repeat or clear the radio fault.'
+          : s.collision
+            ? 'Contact recorded. Reset to return to the start.'
+            : s.trip === 'range'
+              ? 'Forward guard tripped. Check the path and rearm to back out.'
+              : s.owner
+                ? s.cm <= 21
+                  ? 'Range guard active · Forward inhibited'
+                  : 'Hold QWE / ASD · Esc stops · ' + fixed(s.cm, 0) + ' cm ahead'
+                : s.trip === 'idle'
+                  ? 'Arm for manual motion, or run the verification sequence.'
+                  : 'Check the fault, then arm again or reset.';
+  if (s.payload && (!s.busy || s.owner)) {
+    const p = s.payload;
+    const phase = p.opening
+      ? (s.t < .8 ? 'Gripping' : s.t < 1.55 ? 'Opening' : p.z < -25 ? 'Released' : 'Caught on ledges')
+      : p.support
+      ? 'Closing'
+      : s.t < 1.6
+        ? 'Forward'
+        : s.t < 2.6
+          ? 'Strafing'
+          : s.t < 3.6
+            ? 'Turning'
+            : s.trip === 'timeout'
+              ? 'Radio timeout'
+              : 'Link loss';
+    $('guide').textContent =
+      (s.demo || s.trip === 'timeout' || (p.opening && s.t >= 1.55) ? phase : 'Stopped') +
+      ' · 50 g · ΔZ ' +
+      fixed(p.z) +
+      ' mm' +
+      (s.demo ? '' : ' · Reset for new trial.');
+  }
+  [
+    fixed(s.speed),
+    fixed((s.xyh[2] * 180) / Math.PI, 1),
+    fixed(s.V),
+    fixed(s.A),
+    fixed(s.degC, 1),
+    s.signal ? fixed(s.rssi, 0) : '—',
+  ].forEach((v, i) => (values[i].textContent = v));
+}
+function connect() {
+  ws = new WebSocket('ws://' + location.host + '/sim');
+  ws.onmessage = (e) => {
+    update(JSON.parse(e.data));
+    $('status').textContent = 'Live sim';
+    $('status').className = 'on';
+  };
+  ws.onclose = () => {
+    sim = null;
+    clear();
+    $('status').textContent = 'Reconnecting';
+    $('status').className = '';
+    setTimeout(connect, 1500);
+  };
+}
+connect();
+import('/scene.js')
+  .then((m) => m.setup())
+  .then((fn) => (render = fn))
+  .catch((e) => {
+    console.error(e);
+    $('description').textContent = '3D unavailable · Check WebGL 2 and reload';
+    $('views').hidden = true;
+  });
+const pages = {
+  fea: ['Structure', 'Deck under a 4 g load', 'fea.json', ['Stress', 'Deflection', 'Jaw convergence', 'Power carrier']],
+  scope: [
+    'Oscilloscope',
+    'Power and signal integrity',
+    'scope.csv',
+    ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage'],
+  ],
+  logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators']],
+  power: [
+    'Power & cooling',
+    'Pack discharge and rail limits',
+    'power.csv',
+    ['Nominal', 'Cell mismatch', 'Blocked blower', 'Servo overload'],
+  ],
+  rf: ['Radio', 'Indoor link budget', 'rf.csv', ['Timeout', 'Packet loss', 'RSSI']],
+  pcb: [
+    'Carrier PCB',
+    'Breakout and test points',
+    'Carrier.pdf',
+    ['Copper', 'Isolation preview', 'Permit board', 'Permit isolation'],
+  ],
+  validation: [
+    'Test results',
+    'Build and payload screening',
+    'mission.csv',
+    [
+      '3.3 V holdout',
+      'Fitted builds',
+      'Payload holdout',
+      'Washer trace',
+      'Free hinge',
+      'Flat pads',
+      'Drilling tolerance',
+      'Earlier estimate',
+    ],
+  ],
+};
+const colors = ['#78eacb', '#ffb257', '#94bbff', '#f294b5', '#d0a5ff'];
+function sidebar(name, stats, text, limit) {
+  $('case').textContent = name;
+  $('stats').replaceChildren(
+    ...stats.map(([label, value]) => {
+      const el = document.createElement('div'),
+        b = document.createElement('b');
+      el.textContent = label;
+      b.textContent = value;
+      el.append(b);
+      return el;
+    }),
+  );
+  $('theory').textContent = text;
+  $('limits').textContent = limit;
+}
+const plot = $('plot'),
+  ctx = plot.getContext('2d');
+const clamp = (v) => Math.max(0, Math.min(1, v));
+let w, h;
+function line(x, y, x1, y1, color = '#33404f') {
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x1, y1);
+  ctx.stroke();
+}
+function label(text, x, y, color = '#a9bacb', align = 'left') {
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.fillText(text, x, y);
+}
+function traces(rows, series, unit, digital = false) {
+  // Each channel has an explicit scale. The probe snaps to a real sample.
+  const lo = rows[0][0],
+    hi = rows.at(-1)[0],
+    x = (v) => 10 + ((v - lo) / (hi - lo)) * (w - 23);
+  const near = rows.reduce((a, b) =>
+    Math.abs(x(a[0]) - cursor[0] * w) < Math.abs(x(b[0]) - cursor[0] * w) ? a : b,
+  );
+  const timeLabel = (value) => (unit === 'µs' && value >= 1000 ? +value.toFixed(2) : value) + ' ' + unit;
+  const step = (h - 26) / series.length,
+    probe = [timeLabel(near[0])];
+  for (let k = 0; k <= 10; k++)
+    line(x(lo + ((hi - lo) * k) / 10), 0, x(lo + ((hi - lo) * k) / 10), h - 22);
+  series.forEach(([col, name, bottom, top, scale = '', digits = 2], i) => {
+    const y = (v) => i * step + 22 + ((top - v) / (top - bottom)) * (step - 33);
+    const color = colors[i];
+    label(name, 12, i * step + 13, color);
+    label(bottom + ' … ' + top + ' ' + scale, w - 13, i * step + 13, '#adbccb', 'right');
+    const v = near[col];
+    probe.push(name + ' ' + fixed(v, digits) + ' ' + scale);
+    line(10, y(bottom), w - 13, y(bottom));
+    if (bottom < 0 && top > 0) line(10, y(0), w - 13, y(0));
+    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    rows.forEach((r, j) => {
+      if (j && digital) ctx.lineTo(x(r[0]), y(rows[j - 1][col]));
+      ctx.lineTo(x(r[0]), y(r[col]));
+    });
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(x(near[0]), y(v), 3.8, 0, 2 * Math.PI);
+    ctx.fillStyle = color;
+    ctx.fill();
+  });
+  line(x(near[0]), 0, x(near[0]), h - 22, '#ffffffaa');
+  label(timeLabel(lo), 10, h - 4);
+  label(timeLabel(hi), w - 13, h - 4, '#a9bacb', 'right');
+  label('↔  ' + timeLabel(near[0]), w / 2, h - 4, '#fff', 'center');
+  $('probe').textContent = probe.join('   ·   ');
+}
+function structure() {
+  const carrier=option===3;
+  if (!carrier) $('title').textContent = 'Deck under a 4 g load';
+  const f = carrier ? data.fea.carrier : data.fea;
+  if (option === 2) {
+    const j = f.jaw.at(-1);
+    sidebar(
+      '6 N lateral load',
+      [
+        ['Section', '7 × 6 mm'],
+        ['Free span', '48 mm'],
+        ['Brick elements', j.bricks],
+        ['Tip motion', fixed(j.tip_mm, 3) + ' mm'],
+        ['Beam estimate', fixed(j.beam_mm, 3) + ' mm'],
+      ],
+      'A separate solid model checks finger compliance. Each refinement doubles the mesh density along all three axes.',
+      'Isotropic polymer assumption. Print direction, creep, pad slip and servo backlash need measurements.',
+    );
+    traces(
+      f.jaw.map((a) => [a.bricks, a.tip_mm, a.beam_mm]),
+      [
+        [1, 'Hex solve', 0.55, 0.7, 'mm', 4],
+        [2, 'Beam reference', 0.55, 0.7, 'mm', 4],
+      ],
+      'cells',
+    );
+    return;
+  }
+  if (carrier) {
+    $('title').textContent = 'D048 under a 4 g load';
+    sidebar('3 mm PEEK converter carrier', [
+      ['Q4 elements', f.elements.toLocaleString()],
+      ['Bare carrier', fixed(f.mass_kg*1000,2)+' g'],
+      ['Load', fixed(f.applied_N,3)+' N'],
+      ['Peak stress', fixed(f.peak_MPa,3)+' MPa'],
+      ['Peak deflection', fixed(f.deflection_mm*1000,2)+' µm'],
+    ], 'Two rear post patches restrain the carrier. Board weights act at six screw locations. The aluminium deck provides no support in this lift case.',
+    'Linear static model at room temperature. Inspect hot creep, cable pull and local threads on coupons.');
+  } else sidebar(
+    '3 mm aluminium bridge',
+    [
+      ['Elements', f.elements.toLocaleString()],
+      ['Peak stress', fixed(f.peak_MPa) + ' MPa'],
+      ['99th percentile', fixed(f.p99_MPa) + ' MPa'],
+      ['Peak deflection', fixed(f.deflection_mm * 1000, 2) + ' µm'],
+      ['Peak reaction', fixed(f.reaction_N) + ' N'],
+    ],
+    'Eight support patches carry the deck, distributed mass and a 350 g equivalent load at the nose. The two slots are open. Move the probe to inspect a cell.',
+    'Linear static plate model. The 350 g load is a structural test case. Grip trials start at 50 g. Local screw contact and impact remain unverified.',
+  );
+  const grid = option ? f.displacement : f.field,
+    ny = grid.length,
+    nx = grid[0].length,
+    unit = option ? 'µm' : 'MPa',
+    m = option ? 1000 : 1;
+  const width = carrier ? 36 : 264, height = carrier ? 81 : 86;
+  const size = Math.min((w - 18) / width, (h - 88) / height),
+    dx = (size * width) / nx,
+    dy = (size * height) / ny;
+  const x = (w - size * width) / 2,
+    y = (h - size * height) / 2;
+  const peak = option ? f.deflection_mm : f.peak_MPa;
+  const color = (t) => 'hsl(' + (222 - clamp(t) * 219) + ',79%,' + (23 + clamp(t) * 37) + '%)';
+  label(option ? '|Vertical displacement|' : 'von Mises stress', x, y - 16);
+  grid.forEach((row, j) =>
+    row.forEach((v, i) => {
+      ctx.fillStyle = v === 0 ? '#101822' : color(Math.abs(v) / peak);
+      ctx.fillRect(x + dx * i, y + dy * (ny - 1 - j), dx + 0.5, dy + 0.5);
+    }),
+  );
+  for (let i = 0; i < 180; i++) {
+    ctx.fillStyle = color(i / 179);
+    ctx.fillRect(x + (size * width * i) / 180, y + size * height + 16, (size * width) / 180 + 1, 7);
+  }
+  label('0', x, y + size * height + 39);
+  label(fixed(m * peak) + ' ' + unit, x + size * width, y + size * height + 39, '#fff', 'right');
+  const i = Math.round(clamp((cursor[0] * w - x) / (size * width)) * (nx - 1)),
+    j = Math.round(clamp(1 - (cursor[1] * h - y) / (size * height)) * (ny - 1));
+  ctx.strokeStyle = 'white';
+  ctx.strokeRect(x + (i + 0.5) * dx - 5, y + (ny - j - 0.5) * dy - 5, 10, 10);
+  $('probe').textContent =
+    'X ' +
+    fixed(((i + 0.5) * width) / nx - width/2, 1) +
+    ' mm   ·   Y ' +
+    fixed(((j + 0.5) * height) / ny - height/2, 1) +
+    ' mm   ·   ' +
+    (grid[j][i] === 0 ? 'Opening / zero' : fixed(Math.abs(grid[j][i]) * m, 3) + ' ' + unit);
+}
+function draw() {
+  if (tab === 'twin' || tab === 'catalog' || !data.holdout) return;
+  const {
+    spice: { buffered: b, unbuffered: a },
+    evidence,
+    logic,
+    scope,
+    rf,
+  } = data;
+  $('pcb').hidden = tab !== 'pcb';
+  plot.hidden = tab === 'pcb';
+  if (tab === 'pcb') {
+    const secondary = option >= 2;
+    const svg = (secondary ? '/permit-' : '/') + (option % 2 ? 'isolation.svg' : 'copper.svg');
+    $('title').textContent = secondary ? 'Actuator permit board' : 'Breakout and test points';
+    $('export').href = secondary ? '/Permit.pdf' : '/Carrier.pdf';
+    if ($('pcb').getAttribute('src') !== svg) $('pcb').src = svg;
+    if (option % 2) {
+      const iso = secondary ? data['permit-isolation'] : data.isolation;
+      const screen = data.build_mc.metrics.find(
+        ([id]) => id === (secondary ? 'permit_isolation_mm' : 'isolation_mm'),
+      );
+      sidebar(
+        'Isolation milling',
+        [
+          ['Holes', iso.holes],
+          ['Narrowest gap', iso.min_copper_gap_mm + ' mm'],
+          ['Copper to edge', iso.min_edge_mm + ' mm'],
+          ['Cut width', iso.effective_width_mm + ' mm'],
+          ['Remaining gap', iso.residual_mm + ' mm'],
+          ['Path length', fixed(iso.path_length_mm / 1000) + ' m'],
+        ],
+        'A geometric sweep of the cutter checks the reconstructed copper, including unconnected pads. The closest pair is ' +
+          iso.adjacent.join(' and ') +
+          '. ' +
+          (data.build_mc.n - screen.at(-1)).toLocaleString() +
+          ' of ' +
+          data.build_mc.n.toLocaleString() +
+          ' simulated cuts kept the 0.08 mm reserve.',
+        'This is a top-view preview. Verify tool runout, depth, underside registration and a coupon before fabrication.',
+      );
+      $('probe').textContent = 'Amber  ·  Copper      Mint  ·  Swept cutter      Black  ·  Drills';
+      return;
+    }
+    if (secondary) {
+      const permit = evidence.permit;
+      sidebar(
+        'SN74AHCT00N',
+        [
+          ['Board', '23 × 58 mm'],
+          ['Pin assignment', permit.connected_pads + ' / 32'],
+          ['Signal nets', permit.nets],
+          ['ERC / DRC', permit.erc + ' / ' + permit.drc],
+          ['Sleep line open', fixed(data.permit.opencircuit_max_V, 3) + ' V'],
+        ],
+        'A separate board gates the drivers and the PCA9685 using the hardware run contact. Each sleep input requires its own 1.8 kΩ pull-down on the driver end.',
+        'This is combinational logic. Keep the independent, manually reset power disconnect. Isolate power before reconnecting any wire.',
+      );
+      $('probe').textContent = 'B.Cu  ·  Open Oscilloscope → Interlock for simulated line faults.';
+      return;
+    }
+    sidebar(
+      'Single copper layer',
+      [
+        ['Board', '94 × 72 mm'],
+        ['Pitch', '2.54 mm'],
+        ['Mapped pads', evidence.board.connected_pads],
+        ['Nets', evidence.board.nets],
+        ['ERC / DRC', evidence.board.erc + ' / ' + evidence.board.drc],
+      ],
+      'KiCad schematic and routed board use the same pin map as the controller firmware. Download the schematic with Data.',
+      'Logic breakout only. Power, interlocks, level conversion and sensors require the external harness. Confirm header pitch and mill a coupon before assembly.',
+    );
+    $('probe').textContent =
+      'B.Cu  ·  KiCad plot in board coordinates  ·  Use the fabrication files for tooling.';
+    return;
+  }
+  w = plot.clientWidth;
+  h = plot.clientHeight;
+  if (!w || !h) return;
+  const dpr = devicePixelRatio;
+  plot.width = w * dpr;
+  plot.height = h * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.font = '12px Consolas, monospace';
+  if (tab === 'fea') structure();
+  if (tab === 'validation') {
+    const m = data.mission,
+      mc = data.build_mc,
+      p = data.evidence.physical;
+    const config = data.grasp;
+    if (option === -2) {
+      const t = data['motor-wide'], pair = data.opening;
+      $('title').textContent = '3.3 V drive and wide release';
+      $('export').href = '/motor-wide.csv';
+      sidebar(t.n + ' new simulated builds', [
+        ['First pair', t.first_pair.passed + ' / ' + t.n],
+        ['With one spare', t.one_spare.passed + ' / ' + t.n],
+        ['95% lower bound', pct(t.one_spare.lower)],
+        ['Paired releases', pair.standard + ' → ' + pair.wide],
+        ['Lowest motor rail', fixed(t.min_vm_V, 3) + ' V'],
+        ['Physical units', p.n],
+      ], 'Two chassis fit failures and one rejected washer set. A separate paired trial compares the two openings on the same 320 tokens.',
+      'Simulated estimates only. Zero on the release trace means failed or untested. The converter sits on D048. Inspect Motor voltage in Oscilloscope.');
+      traces(data.motorTrials, [
+        [1, 'Chassis fit', 0, 1, '', 0],
+        [2, 'Washer fit', 0, 1, '', 0],
+        [3, 'Release', 0, 1, '', 0],
+        [4, 'All gates', 0, 1, '', 0],
+      ], 'seed', true);
+      return;
+    }
+    if (option === -1) {
+      const test = data.acceptance;
+      $('title').textContent='Fit, travel, radio loss and release';
+      $('export').href='/acceptance.csv';
+      sidebar('240 simulated builds', [
+        ['First pair',test.first_pair.passed+' / '+test.n],
+        ['First pair lower bound',pct(test.first_pair.lower)],
+        ['Spare pairs used',test.second_pairs],
+        ['With one spare',test.one_spare.passed+' / '+test.n],
+        ['With spare lower bound',pct(test.one_spare.lower)],
+        ['Physical units', p.n],
+      ],'Each trial applies the fitted washer torque to both motion and release. A rejected washer pair may be replaced once before motion. No failed drive or release is retried.',
+      'Three tokens dropped on radio loss and two jammed on release. Bounds are one-sided 95% estimates within this model only. Use a catch fixture.');
+      traces(data.fitted,[
+        [3,'Left drag',20,30,'mNm'],
+        [4,'Right drag',20,30,'mNm'],
+        [9,'Loss ΔZ',-100,5,'mm'],
+        [10,'Release ΔZ',-100,5,'mm']
+      ],'seed');
+      return;
+    }
+    if (option < 4) {
+      const fit=data['insert-fit'];
+      const kind = ['final', 'washer', 'trim', 'flat'][option],
+        study = config[kind];
+      $('title').textContent = option === 0 ? 'Contact and radio loss' : '50 g token · Seed 42004';
+      $('export').href = option === 0 ? '/grip-final.csv' : '/grip-' + kind + '-trace.csv';
+      if (option === 0) {
+        sidebar(
+          'Free-body simulation',
+          [
+            ['Motion and hold', study.passed + ' / ' + study.n],
+            ['All checks',fit.joint_passed+' / '+fit.joint_n],
+            ['Model lower bound', pct(fit.lower)],
+            ['Commanded release', config.release.passed + ' / ' + config.release.n],
+            ['Physical units', p.n],
+          ],
+          'The plot tracks displacement through travel and 2.65 s of radio loss. All checks include washer fit and a separate release test.',
+          'The 20–30 mN·m hinge drag and slip response are assumptions. The softer hinge model passed ' +
+            config.relaxed.passed +
+            ' of ' +
+            config.relaxed.n +
+            '. Use a catch surface.',
+        );
+        const series = data.gripRuns;
+        traces(
+          series,
+          [
+            [7, 'Forward shift', 0, Math.ceil(Math.max(5, ...series.map((r) => r[7]))), 'mm'],
+            [8, 'Lateral shift', 0, Math.ceil(Math.max(3, ...series.map((r) => r[8]))), 'mm'],
+            [19, 'Stop |ΔZ|', 0, Math.ceil(Math.max(5, ...series.map((r) => r[19]))), 'mm'],
+            [13, 'Pack', 6.3, 8.5, 'V'],
+          ],
+          'seed',
+        );
+      } else {
+        const full = option === 1;
+        const row = study.example;
+        sidebar(
+          ['', 'Recessed washers', 'Unresisted hinges', 'Original flat pads'][option],
+          [
+            ['Grip command', full ? '96%' : option === 2 ? '86%' : '100%'],
+            ['Max travel |ΔX|', fixed(row[7]) + ' mm'],
+            ['Max travel |ΔY|', fixed(row[8]) + ' mm'],
+            ['Max travel |ΔZ|', fixed(row[9]) + ' mm'],
+            ['Last ΔZ', fixed(row[16]) + ' mm'],
+          ],
+          'The support withdraws at 600 ms. Radio loss begins at 3,600 ms. The contact count includes each compliant side pad carrying over 5 mN.',
+          full
+            ? 'Washer drag can resist opening after the servo is disabled. Actual torque, wear and slip need bench measurements.'
+            : 'No passive holding torque. The token can fall after the servos lose power.',
+        );
+        traces(
+          study.trace,
+          [
+            [1, 'Left jaw', -16, 16, '°'],
+            [2, 'Right jaw', -16, 16, '°'],
+            [7, 'Token ΔZ', full ? -6 : -95, 2, 'mm'],
+            [8, 'Pads in contact', 0, 2, '', 0],
+          ],
+          'ms',
+        );
+      }
+      return;
+    }
+    $('title').textContent = option === 4 ? 'Drilling tolerance' : 'Revision C · analytical grip';
+    $('export').href = option === 4 ? '/drilling.csv' : '/mission.csv';
+    if (option === 5) {
+      sidebar(
+        '50 g token · 1–5 m radio',
+        [
+          ['Loaded runs', m.passed + ' / ' + m.n],
+          ['Model lower bound', pct(m.lower)],
+          ['Lowest servo rail', fixed(m.min_servo_V, 3) + ' V'],
+          ['Worst retention', fixed(m.worst_retention_ratio) + ' ×'],
+          ['Physical units', p.n],
+        ],
+        'Earlier centered-token estimate using a friction margin. It omits contact motion and release. Compare with Payload holdout.',
+        'The 95% lower confidence bound applies only to these simulation assumptions. Physical reliability requires independent prototype trials.',
+      );
+      traces(
+        data.trials,
+        [
+          [1, 'Fit', 0, 1, '', 0],
+          [6, 'Retention', 0, 6, '×'],
+          [8, 'Pack', 6.3, 8.5, 'V'],
+          [10, 'Peak draw', 0, 4, 'A'],
+        ],
+        'seed',
+      );
+    } else {
+      const old = mc.drilling.filter((r) => r[1] === 3.6),
+        now = mc.drilling.filter((r) => r[1] === 3.8);
+      sidebar(
+        data.clearance.screws + ' structural fasteners',
+        [
+          ['Sample size', mc.n.toLocaleString()],
+          ['Initial at 80 µm', pct(old[2][2] / old[2][3])],
+          ['Revised at 80 µm', pct(now[2][2] / now[2][3])],
+          ['Combined screens', mc.passed.toLocaleString()],
+          ['Engagement', data.clearance.min_engagement_mm + ' mm'],
+        ],
+        'The horizontal axis is the assumed standard deviation of position error per axis. Both designs use the same random offsets and require radial clearance and support under the head.',
+        'Runout, systematic shifts, thread fit and material creep still need inspection. A loose fit can also reduce clamping performance.',
+      );
+      traces(
+        old.map((a, i) => [Math.round(a[0] * 1000), (100 * a[2]) / a[3], (100 * now[i][2]) / now[i][3]]),
+        [
+          [1, 'Ø 3.6 mm', 0, 100, '%'],
+          [2, 'Ø 3.8 mm', 0, 100, '%'],
+        ],
+        'µm',
+      );
+    }
+  }
+  if (tab === 'scope') {
+    if (option === 7) {
+      const { fast, slow, low } = data.regulated;
+      const { metrics, rows } = data['vm-scope'];
+      $('title').textContent = 'Motor terminals at hard shutdown';
+      $('export').href = '/vm-scope.csv';
+      sidebar('Same 240 simulated builds', [
+        ['2S · original', data.acceptance.one_spare.passed + ' passed'],
+        ['5 V · fast decay', fast.passed + ' passed'],
+        ['5 V · slow decay', slow.passed + ' passed'],
+        ['3.3 V · slow decay', low.passed + ' passed'],
+        ['3.3 V · cutoff', fixed(metrics.low.cutoff_min_V) + ' V'],
+      ], 'Motion, fit and release use one spare pair. The separate ngspice traces show a stopped rotor, high input corner and bridge disable at 1,325 µs.',
+      'Comparison models exclude the installed harness. The 3.3 V option uses a separate motor supply. Never draw motor current from a controller pin.');
+      traces(rows, [
+        [2, '2S · fast', -10, 10, 'V'],
+        [5, '5 V · fast', -10, 10, 'V'],
+        [8, '5 V · slow', -10, 10, 'V'],
+        [11, '3.3 V · slow', -10, 10, 'V'],
+      ], 'µs');
+      return;
+    }
+    $('export').href = option >= 3 ? '/permit-scope.csv' : '/scope.csv';
+    $('title').textContent = option >= 3 ? 'Interlock line faults' : 'Power and signal integrity';
+    if (option >= 3) {
+      const p = data.permit;
+      sidebar(
+        'Logic-level transient',
+        [
+          ['Truth table', p.truth.length + ' states'],
+          ['Open sleep bias', fixed(p.opencircuit_max_V, 3) + ' V'],
+          ['Contact to inhibit', fixed(p.contact_sleep_us, 2) + ' µs'],
+          ['Broken enable', fixed(p.enable_open_us, 2) + ' µs'],
+          ['Sleep disconnect', fixed(p.remote_open_us, 2) + ' µs'],
+        ],
+        'Run opens at 2 ms, ENABLE opens at 4 ms and the sleep wire opens at 5 ms. The last case disables the motors while the servo request stays active. High OE inhibits servo pulses.',
+        'Simulated electrical propagation only. No physical contact delay or stopping distance is included. A reconnected command lead can re-enable an active request.',
+      );
+      traces(
+        option === 3 ? p.overview : p.edges[option - 4],
+        [
+          [1, 'Enable', 0, 3.5, 'V'],
+          [2, 'Run feedback', 0, 3.5, 'V'],
+          [5, 'Driver nSLEEP', 0, 5, 'V'],
+          [6, 'Servo OE', 0, 5, 'V'],
+        ],
+        'µs',
+      );
+      return;
+    }
+    sidebar(
+      'ngspice transient',
+      [
+        ['Baseline minimum', fixed(a.min_bus, 3) + ' V'],
+        ['Revised minimum', fixed(b.min_bus, 3) + ' V'],
+        ['Source peak', fixed(b.peak_source) + ' A'],
+        ['Winding peak', fixed(b.peak_coil) + ' A'],
+        ['SDA rise', fixed(b.rise_ns, 0) + ' ns'],
+      ],
+      'Four motor branches share a 2S supply. Local capacitance and shorter leads reduce bus ripple. Probe the captured switching cycles or bridge shutdown.',
+      'Ideal switches and assumed parasitics. Verify flyback, logic thresholds and 100 kHz bus timing on the assembled harness.',
+    );
+    traces(
+      option === 1 ? scope.stop : scope.rows,
+      option === 2
+        ? [
+            [2, 'PWM', 0, 3.5, 'V'],
+            [5, 'Echo', 0, 3.5, 'V'],
+            [6, 'SDA', 0, 3.5, 'V'],
+            [7, 'Enable', 0, 3.5, 'V'],
+          ]
+        : [
+            [1, 'Supply', 6.9, 7.5, 'V', 3],
+            [option ? 7 : 2, option ? 'Enable' : 'PWM', 0, 3.5, 'V'],
+            [3, 'FL coil', -0.1, 0.9, 'A', 3],
+            [4, 'Source', -0.5, 2.7, 'A'],
+          ],
+      'µs',
+    );
+  }
+  if (tab === 'logic') {
+    sidebar(
+      'Native controller replay',
+      [
+        ['Controller period', '10 ms'],
+        ['Last command', '780 ms'],
+        ['Timeout', logic.samples.find((r) => r[3] && !r[2])[0] + ' ms'],
+        ['Braking window', '250 ms'],
+        ['Fault tests', logic.faults.length + ' passed'],
+      ],
+      'Replay of the compiled control loop. At 400 ms a reversal starts a 140 ms brake. After radio silence the controller briefly shorts the motor windings, then releases the bridge.',
+      'Sampled state transitions. Interrupt latency, real bridge decay and hardware cutout timing need bench traces.',
+    );
+    traces(
+      logic.samples,
+      option
+        ? [
+            [4, 'FL duty', -0.59, 0.59],
+            [8, 'Pan', -1, 1],
+            [9, 'Grip', 0, 1],
+          ]
+        : [
+            [1, 'RX', 0, 1, '', 0],
+            [2, 'Armed', 0, 1, '', 0],
+            [3, 'Brake', 0, 1, '', 0],
+            [4, 'FL duty', -0.59, 0.59],
+          ],
+      'ms',
+      true,
+    );
+  }
+  if (tab === 'power') {
+    const run = data.power[['nominal', 'imbalance', 'blocked', 'overload'][option]];
+    sidebar(
+      '2S pack · 31 °C ambient',
+      [
+        ['First limit', run.reason],
+        ['Elapsed', fixed(run.seconds / 60, 1) + ' min'],
+        ['Peak input', fixed(run.high_A) + ' A'],
+        ['Minimum servo', fixed(run.min_servo_V) + ' V'],
+        ['Peak hotspot', fixed(run.hot_C, 1) + ' °C'],
+      ],
+      'The model repeats a one-minute drive, strafe, turn and grip cycle. Cell state of charge and temperature evolve separately. The trace ends at the first modeled limit.',
+      'Assumed pack curves, regulator dropout and cooling. A one-second model misses inrush. The sample firmware cannot detect every simulated cutoff.',
+    );
+    traces(
+      run.rows,
+      [
+        [1, 'Cell 1', 3, 4.3, 'V'],
+        [2, 'Cell 2', 3, 4.3, 'V'],
+        [6, 'Servo rail', 3, 5.2, 'V'],
+        [7, 'Hotspot', 28, 75, '°C', 1],
+      ],
+      's',
+    );
+  }
+  if (tab === 'rf') {
+    const outside = rf.filter((r) => r[0] === 'outside'),
+      inside = rf.filter((r) => r[0] === 'inside'),
+      col = [4, 3, 2][option];
+    sidebar(
+      '2.437 GHz · Indoor',
+      [
+        ['External at 15 m', pct(outside[5][4])],
+        ['Internal at 15 m', pct(inside[5][4])],
+        ['External at 20 m', pct(outside[6][4])],
+        ['Trial radius', '≤ 5 m'],
+        ['Burst missions', data.burst.passed + ' / ' + data.burst.n],
+      ],
+      'Each distance has 700 ten-second links. A 160 ms refresh gap trips the watchdog. Antenna placement changes the assumed obstruction loss by 14 dB.',
+      'No field calibration. The independent burst campaign also drives the robot over a 1–15 m link with 200 ms shadowing intervals.',
+    );
+    const range = option === 2 ? [-105, -30, 'dBm'] : [0, 100, '%'];
+    traces(
+      outside.map((r, i) => [
+        r[1],
+        r[col] * (option === 2 ? 1 : 100),
+        inside[i][col] * (option === 2 ? 1 : 100),
+      ]),
+      [
+        [1, 'External', ...range],
+        [2, 'Enclosed', ...range],
+      ],
+      'm',
+    );
+  }
+}
+function select(id) {
+  if (id !== 'twin' && sim?.owner) neutral('stop');
+  tab = id;
+  option = id === 'validation' ? -2 : 0;
+  $('twin').hidden = id !== 'twin';
+  $('study').hidden = id === 'twin' || id === 'catalog';
+  $('catalog').hidden = id !== 'catalog';
+  all('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === id));
+  if (id === 'twin') return;
+  if (id === 'catalog') return showCatalog();
+  const [domain, title, file, options] = pages[id];
+  $('domain').textContent = domain;
+  $('title').textContent = title;
+  $('export').href = '/' + file;
+  $('options').hidden = !options.length;
+  $('options').replaceChildren(
+    ...options.map((name, i) => {
+      const b = document.createElement('button');
+      b.textContent = name;
+      b.classList.toggle('active', i === 0);
+      b.onclick = () => {
+        option = id === 'validation' ? i - 2 : i;
+        all('#options button').forEach((a) => a.classList.toggle('active', a === b));
+        draw();
+      };
+      return b;
+    }),
+  );
+  draw();
+}
+plot.onpointermove = plot.onpointerdown = (e) => {
+  cursor = [e.offsetX / w, e.offsetY / h];
+  draw();
+};
+plot.tabIndex = 0;
+plot.onkeydown = (e) => {
+  if (e.key.startsWith('Arrow')) {
+    e.preventDefault();
+    cursor = [
+      clamp(cursor[0] + 0.01 * ((e.key === 'ArrowRight') - (e.key === 'ArrowLeft'))),
+      clamp(cursor[1] + 0.02 * ((e.key === 'ArrowDown') - (e.key === 'ArrowUp'))),
+    ];
+    draw();
+  }
+};
+new ResizeObserver(draw).observe($('surface'));
+all('[data-tab]').forEach((b) => (b.onclick = () => select(b.dataset.tab)));
+select('twin');
+const names = [
+  'regulated',
+  'motor-holdout',
+  'motor-hot',
+  'motor-wide',
+  'opening',
+  'vm-scope',
+  'grasp',
+  'insert-fit',
+  'acceptance',
+  'permit',
+  'permit-isolation',
+  'mission',
+  'isolation',
+  'power',
+  'burst',
+  'scope',
+  'logic',
+  'spice',
+  'fea',
+  'rf',
+  'build_mc',
+  'holdout',
+  'evidence',
+  'clearance',
+];
+Promise.all([
+  ...names.map(read),
+  fetch('/motor-wide.csv').then((r) => r.text()),
+  fetch('/acceptance.csv').then((r) => r.text()),
+  fetch('/grip-final.csv').then((r) => r.text()),
+  fetch('/mission.csv').then((r) => r.text()),
+])
+  .then((results) => {
+    data = Object.fromEntries(names.map((k, i) => [k, results[i]]));
+    data.motorTrials = results.at(-4).trim().split('\n').slice(1).map((line) => {
+      const r = line.split(',');
+      return [+r[0], +r[13], +(r[2] !== ''), +(r[12] !== 'release' && r[2] !== ''), +(r[12] === 'ok')];
+    });
+    data.fitted = results.at(-3).trim().split('\n').slice(1).map((line) =>
+      line.split(',').slice(0,13).map(Number));
+    data.gripRuns = results
+      .at(-2)
+      .trim()
+      .split('\n')
+      .slice(1)
+      .map((line) => line.split(',').slice(0, 22).map(Number));
+    data.trials = results
+      .at(-1)
+      .trim()
+      .split('\n')
+      .slice(1)
+      .map((line) => line.split(',').slice(0, 11).map(Number));
+    const {
+      clearance: c,
+      evidence: { physical: p },
+    } = data;
+    $('checks').textContent =
+      data['motor-wide'].one_spare.passed +
+      ' / ' +
+      data['motor-wide'].n +
+      ' simulated builds   ·   ' +
+      c.screws +
+      ' M3 + 3 provisional M2 + ' + c.converter_screws + ' M1.6   ·   ' +
+      c.clashes.length +
+      ' static clashes';
+    $('proof').textContent = p.n
+      ? p.passed + ' / ' + p.n + ' physical builds passed'
+      : 'No physical builds qualified';
+    draw();
+  })
+  .catch((e) => ($('checks').textContent = 'Missing study data · ' + e.message));
+
+let parts, list='buy';
+function itemLink(text, url, file) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.textContent = text;
+  if (file) a.download = file;
+  else { a.target='_blank'; a.rel='noreferrer'; }
+  return a;
+}
+function makeRow(tag, entries) {
+  const tr = document.createElement('tr');
+  for (const value of entries) {
+    const cell = document.createElement(tag);
+    cell.append(...(Array.isArray(value) ? value : [value]));
+    tr.append(cell);
+  }
+  return tr;
+}
+const evidenceFiles = {
+  B06: ['fasteners.csv', 'M3x8.step'],
+  B07: ['fasteners.csv', 'M3x6.step'],
+  B10: ['devkit-drill.csv'],
+  B43: ['cut-list.csv'],
+  B44: ['cut-list.csv'],
+  B45: ['cut-list.csv'],
+  B54: ['horn-fasteners.csv', 'M2x4.step'],
+  B55: ['horn-fasteners.csv', 'M2x5.step'],
+};
+function supplierEvidence(r) {
+  return [r.evidence, ...(evidenceFiles[r.id] || []).map((f) =>
+    itemLink(' ' + f.split('.').pop().toUpperCase() + ' ↓', '/' + f, f))];
+}
+async function showCatalog() {
+  if (!parts) {
+    try { parts=await read('catalog'); }
+    catch { $('caution').textContent='Parts list unavailable. Reload the local lab.'; return; }
+  }
+  const buy=list==='buy', term=$('filter').value.toLowerCase().trim();
+  const rows=parts[list].filter(r=>Object.values(r).join(' ').toLowerCase().includes(term));
+  for (const b of all('[data-list]')) b.classList.toggle('active', b.dataset.list===list);
+  $('deckprint').hidden = $('powerprint').hidden = buy;
+  $('inspection').hidden = !buy;
+  $('sheet').href='/'+list+'.csv';
+  $('matches').textContent=rows.length+' of '+parts[list].length;
+  $('caution').textContent=buy
+    ? 'Supplier references · 29 Dec 2026 · Fit, stock and substitutions need confirmation.'
+    : 'Millimetres · Review files for quoting. DW1–7 are alternatives. Make a second D033 pair for screening. The CSV covers mechanical parts.';
+  $('columns').replaceChildren(makeRow('th',buy
+    ? ['ID','Part','Qty','Part number','Supplier ↗','Evidence','Verify before ordering']
+    : ['ID','Part','Qty','Material','Size in mm','Process','Design files']));
+  $('inventory').replaceChildren(...rows.map(r=>makeRow('td',[
+    r.id,r.item,r.quantity,...(buy
+      ? [r.part_no,itemLink(r.supplier,r.url),supplierEvidence(r),r.verification]
+      : [r.material,[r.x_mm,r.y_mm,r.z_mm].join(' × '),r.route,
+        [r.solid,...r.additional.split(' ').filter(Boolean)].map(f=>
+          itemLink(f.split('.').pop().replace('kicad_','').toUpperCase()+' ↓','/parts/'+f,f))])
+  ])));
+}
+for (const b of all('[data-list]')) b.onclick=()=>{
+  list=b.dataset.list;
+  $('filter').value='';
+  showCatalog();
+};
+$('filter').oninput=showCatalog;

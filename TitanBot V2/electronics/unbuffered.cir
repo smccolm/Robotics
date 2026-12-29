@@ -1,0 +1,59 @@
+Titan V2 | unbuffered | four simultaneously switched inductive loads
+Vpack cell 0 7.4
+Rcell cell fuse 0.105
+Rloom fuse lead 0.11
+Lloom lead vm 1.3u
+Resr vm bulk 0.028
+Cbulk bulk 0 22u
+Cbypass vm 0 1u
+Ilogic vm 0 PWL(0 0.38 2m 0.38 2.005m 1.55 4m 1.55 4.005m 0.38 7m 0.38)
+Vpwm gate 0 pulse(0 3.3 200u 40n 40n 29.5u 50.0u)
+Vrun run 0 PWL(0 3.3 4.93m 3.3 4.9301m 0)
+Bctrl pwm 0 V=V(gate)*V(run)/3.3
+.model FET sw(Ron=0.18 Roff=100Meg Vt=1.65 Vh=0.05)
+.model free D(IS=2e-8 RS=.05 N=1.2 Cjo=40p)
+Sh0 vm a0 pwm 0 FET
+Sl0 b0 0 pwm 0 FET
+Dh0 b0 vm free
+Dl0 0 a0 free
+Rw0 a0 c0 4.0
+Lw0 c0 b0 190u
+Cw0 a0 b0 10n
+Sh1 vm a1 pwm 0 FET
+Sl1 b1 0 pwm 0 FET
+Dh1 b1 vm free
+Dl1 0 a1 free
+Rw1 a1 c1 4.0
+Lw1 c1 b1 190u
+Cw1 a1 b1 10n
+Sh2 vm a2 pwm 0 FET
+Sl2 b2 0 pwm 0 FET
+Dh2 b2 vm free
+Dl2 0 a2 free
+Rw2 a2 c2 4.0
+Lw2 c2 b2 190u
+Cw2 a2 b2 10n
+Sh3 vm a3 pwm 0 FET
+Sl3 b3 0 pwm 0 FET
+Dh3 b3 vm free
+Dl3 0 a3 free
+Rw3 a3 c3 4.0
+Lw3 c3 b3 190u
+Cw3 a3 b3 10n
+Vecho echo5 0 PULSE(0 5 1m 40n 40n 1.2m 10m)
+R9 echo5 echo3 10k
+R5 echo3 0 15k
+Cpin echo3 0 25p
+V33 logic 0 3.3
+R7 logic sda 3300
+Cbus sda 0 140p
+Sdata sda 0 gate 0 FET
+.options method=gear reltol=0.0005
+.control
+set wr_singlescale
+set wr_vecnames
+tran 0.25u 6m 0 0.25u
+wrdata exports/unbuffered.dat v(vm) v(pwm) i(Lw0) i(Lloom) v(echo3) v(sda) v(run)
+quit
+.endc
+.end

@@ -1,0 +1,548 @@
+import * as T from 'three';
+import { OrbitControls } from '/OrbitControls.js';
+import { RoomEnvironment } from '/RoomEnvironment.js';
+const vec = (...v) => new T.Vector3(...v),
+  rad = Math.PI / 180;
+const looks = {
+  photo: ['TitanBot V2', 'CAD render · Open image for full resolution'],
+  assembly: ['Rolling chassis', '264 mm frame · 60 mm Mecanum wheels'],
+  board: [
+    'Power and control',
+    'Tool deck removed · ESP32-S3, drive and permit boards · Nominal cable paths',
+  ],
+  exploded: ['Stack and service access', 'Control carrier, cooling cassette and tool bridge'],
+  arena: ['Motion test', '2.5 × 2.0 m · Position in the simulated arena'],
+  camera: ['Pan camera', 'Synthetic view · 75° vertical field'],
+  gripper: ['Gripper detail', 'Mirrored jaws · 2 mm support ledges'],
+  screw: ['M3 × 0.5', '8 mm shank · 60° flank profile · 2.5 mm socket'],
+};
+export async function setup() {
+  const canvas = document.querySelector('#scene'),
+    scene = new T.Scene();
+  const [cfg, file] = await Promise.all([
+    fetch('/world').then((r) => r.json()),
+    fetch('/assembly.bin').then((r) => r.arrayBuffer()),
+  ]);
+  const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  const room = new RoomEnvironment(),
+    gen = new T.PMREMGenerator(renderer);
+  scene.environment = gen.fromScene(room, 0.04).texture;
+  scene.environmentIntensity = 0.27;
+  gen.dispose();
+  room.dispose();
+  const camera = new T.PerspectiveCamera(28, 1, 0.25, 10000);
+  camera.up.set(0, 0, 1);
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.enablePan = false;
+  const light = new T.DirectionalLight(0xfff0dd, 1.82);
+  light.position.set(240, -420, 680);
+  light.castShadow = true;
+  light.shadow.mapSize.set(2048, 2048);
+  light.shadow.normalBias = 0.16;
+  light.shadow.bias = -0.00009;
+  const fill = new T.DirectionalLight(0xabcfff, 1.3);
+  fill.position.set(-350, 50, 290);
+  const edge = new T.DirectionalLight(0xfff4dc, 1.27);
+  edge.position.set(-130, 220, 50);
+  scene.add(light, fill, edge, new T.HemisphereLight(0xffffff, 0xa1b6dd, 0.5));
+  const group = (parent, p) => {
+    const g = new T.Group();
+    parent.add(g);
+    if (p) g.position.copy(p);
+    return g;
+  };
+  const bot = group(scene),
+    floor = group(scene),
+    arena = group(scene),
+    macro = group(scene),
+    layers = {};
+  const material = (color, metalness = 0.12, roughness = 0.55) =>
+    new T.MeshStandardMaterial({ color, metalness, roughness });
+  function mesh(p, g, m, x = 0, y = 0, z = 0) {
+    const o = new T.Mesh(g, m);
+    o.position.set(x, y, z);
+    o.castShadow = o.receiveShadow = true;
+    p.add(o);
+    return o;
+  }
+  const box = (p, w, d, h, m, x, y, z) => mesh(p, new T.BoxGeometry(w, d, h), m, x, y, z);
+  const post = (p, r, h, m, x, y, z) => {
+    const part = mesh(p, new T.CylinderGeometry(r, r, h, 32), m, x, y, z);
+    part.rotation.x = Math.PI / 2;
+    return part;
+  };
+  const length = new DataView(file).getUint32(0, true);
+  const parts = JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, length)));
+  const geo = new Map(),
+    mats = new Map(),
+    pivots = {
+      camera: [106, 0, 104.7],
+      fan: [-87.5, 14.75, 72],
+      left: [116, 22, 79],
+      right: [116, -22, 79],
+    };
+  const wheels = ['FL', 'FR', 'RL', 'RR'];
+  wheels.forEach((w, i) => (pivots[w] = [i < 2 ? 60.4 : -60.4, i % 2 ? -62 : 62, 15.15]));
+  const fasteners = [],
+    rollers = [],
+    pins = [],
+    pack = [];
+  // Project fine machining marks in part coordinates to avoid UV seams on the STEP tessellation.
+  function finish(m, brushed) {
+    m.onBeforeCompile = (shader) => {
+      shader.vertexShader =
+        'varying vec3 partP;\n' +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\n partP = position;',
+        );
+      shader.fragmentShader =
+        'varying vec3 partP;\n' +
+        shader.fragmentShader.replace(
+          '#include <roughnessmap_fragment>',
+          '#include <roughnessmap_fragment>\n' +
+            'float f = fract(sin(dot(floor(partP * vec3(' +
+            (brushed ? '0.16,9.0,8.0' : '4.0,4.0,4.0') +
+            ')),vec3(127.1,311.7,45.7)))*453.3);\n' +
+            'roughnessFactor += (f-0.5)*0.13; diffuseColor.rgb *= 0.95 + f*0.08;',
+        );
+    };
+    m.customProgramCacheKey = () => (brushed ? 'grain' : 'rubber');
+    return m;
+  }
+
+  for (const {
+    name,
+    color,
+    pos,
+    rot,
+    layer,
+    span: [offset, n],
+  } of parts) {
+    const pivot = vec(...(pivots[layer] || [0, 0, 0]));
+    if (!layers[layer]) layers[layer] = group(bot, pivot);
+    if (!geo.has(offset)) {
+      const g = new T.BufferGeometry();
+      g.setAttribute(
+        'position',
+        new T.BufferAttribute(new Float32Array(file, length + 4 + offset, 3 * n), 3),
+      );
+      g.computeVertexNormals();
+      geo.set(offset, g);
+    }
+    if (!mats.has(color)) {
+      const metal = ['#bac2cb', '#748493', '#d6a34a', '#475568'].includes(color);
+      mats.set(
+        color,
+        finish(
+          material(color, metal ? 0.62 : 0.13, metal ? 0.42 : color === '#19232e' ? 0.84 : 0.46),
+          metal,
+        ),
+      );
+    }
+    const part = mesh(layers[layer], geo.get(offset), mats.get(color));
+    part.position.fromArray(pos).sub(pivot);
+    part.rotation.set(...rot.map((t) => t * rad), 'ZYX');
+    if (name.startsWith('M3x8') && !macro.children.length) {
+      const bolt = mesh(macro, part.geometry, part.material, 0, 0, -5.5);
+      bolt.rotation.z = 0.3;
+      macro.rotation.y = 1.02;
+    }
+    if (layer === 'fasteners') fasteners.push([part, pos[2]]);
+    if (layer === 'latch') pins.push([part, pos]);
+    if (/^(Pack |Sled|Foam|End cushion)/.test(name)) pack.push([part, pos[1]]);
+    if (name.startsWith('Roller ')) {
+      const side = wheels.indexOf(layer),
+        i = Number(name.split(' ')[2]) - 1;
+      const axis = vec(
+        -[1, -1, -1, 1][side] * Math.cos((i * Math.PI * 2) / 9),
+        1,
+        [1, -1, -1, 1][side] * Math.sin((i * Math.PI * 2) / 9),
+      ).normalize();
+      rollers.push({ part, side, i, axis, initial: part.quaternion.clone() });
+    }
+  }
+  // Pad and housing detail shares the V2 carrier's header pitch. Inspection
+  // envelopes in the STEP file stay independent of the display artwork.
+  const tin = material(0xcdd4d9, 0.85, 0.25),
+    copper = material(0xf8b653, 0.69, 0.26),
+    ink = material(0x121922),
+    blue = material(0x255b94);
+  for (const y of [-27, -11.43, 11.43, 27])
+    for (let j = 0; j < 22; j++) {
+      const x = 2.54 * (j - 10.5);
+      if (Math.abs(y) < 20) post(layers.control, 0.86, 0.07, copper, x, y, 74.29);
+      post(layers.control, 0.49, 0.28, tin, x, y, 75.32);
+    }
+  for (const y of [-14, 14])
+    for (const sign of [-1, 1])
+      for (let i = 0; i < 8; i++)
+        post(layers.power, 0.78, 0.06, tin, 65 + (i - 3.5) * 2.54, y + sign * 5.08, 48.6);
+  for (let i = 0; i < 4; i++) box(layers.control, 4, 4, 0.7, ink, -4 + i * 7, 0, 74.6);
+  for (const y of [-13, 13]) {
+    const face = mesh(layers.control, new T.CircleGeometry(6.85, 48), ink, 143.79, y, 25);
+    face.rotation.y = Math.PI / 2;
+  }
+  // Keyed reference artwork follows the nominal board placement.
+  const white = material(0xe0edee),
+    red = material(0xe6493b),
+    gold = material(0xd99834, 0.6, 0.42);
+  function silk(parent, s, x, y, z, width, height, vertical = false) {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 128;
+    const cg = c.getContext('2d');
+    cg.fillStyle = '#f2f9ff';
+    cg.font = 'bold 92px monospace';
+    cg.textAlign = 'center';
+    cg.textBaseline = 'middle';
+    cg.fillText(s, 256, 64, 500);
+    const tex = new T.CanvasTexture(c);
+    tex.anisotropy = 4;
+    const part = mesh(
+      parent,
+      new T.PlaneGeometry(width, height),
+      new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }),
+      x,
+      y,
+      z,
+    );
+    if (vertical) part.rotation.x = Math.PI / 2;
+    part.castShadow = false;
+    return part;
+  }
+  // Signal board over the local reservoirs, exposed in Electronics.
+  silk(layers.power, 'PERMIT', 86.5, -18.9, 62.69, 14, 3.3);
+  silk(layers.power, '74AHCT00', 86.5, 0, 67.56, 13, 3).rotation.z = Math.PI / 2;
+  post(layers.power, 0.52, 0.13, white, 84.55, 8, 67.52);
+  for (let pin = -3; pin <= 3; pin++) {
+    for (const side of [-1, 1]) {
+      const y = pin * 2.54;
+      box(layers.power, 0.68, 0.54, 1.8, tin, 86.5 + 3.81 * side, y, 63.51);
+      box(layers.power, 0.84, 0.54, 0.26, tin, 86.5 + 3.56 * side, y, 64.38);
+    }
+  }
+  for (const [count, y] of [
+    [6, 17.78],
+    [4, -5.08],
+  ]) {
+    for (let pin = 0; pin < count; pin++) {
+      box(layers.power, 1.05, 1.05, 0.24, gold, 77.61, y - pin * 2.54, 67.41);
+    }
+  }
+  silk(layers.control, 'ESP32-S3', -18, 1, 77.69, 15, 4);
+  silk(layers.control, '1U   ·   N16R8', -18, -4, 77.69, 14, 2);
+  silk(layers.control, 'TITAN   /   V2', -11, -32, 61.75, 29, 3.7);
+  silk(layers.control, 'CONTROL', -8, 32, 61.75, 20, 3.3);
+  silk(layers.cooling, 'HM-10', -86, -27, 76.24, 13, 4);
+  silk(layers.tools, 'T  /  02', 91, -31, 76.05, 24, 4);
+  for (let s of [-1, 1]) {
+    for (let i = 0; i < 14; i++)
+      box(layers.control, 1.1, 1, 0.25, -1 === s ? gold : tin, -25.5 + i * 1.13, s * 9, 74.39);
+    for (let i = 0; i < 9; i++)
+      box(layers.control, 1.5, 0.88, 0.6, i % 3 ? ink : tin, -7 + i * 3.5, s * 7.35, 74.59);
+    box(layers.control, 6, 0.8, 1, ink, 35.52, 6.7 * s, 75.8).rotation.z = Math.PI / 2;
+    const rim = post(layers.power, 4.01, 0.12, ink, 83, s * 14, 58.94);
+    for (let i = 0; i < 2; i++)
+      box(layers.power, 6, 0.3, 0.18, tin, 83, 14 * s, 58.99).rotation.z = (i * Math.PI) / 2;
+    for (let i = 0; i < 3; i++) {
+      const ring = mesh(
+        layers.control,
+        new T.TorusGeometry(6.7 - i * 1.55, 0.2, 5, 48),
+        tin,
+        143.85,
+        13 * s,
+        25,
+      );
+      ring.rotation.y = Math.PI / 2;
+    }
+  }
+  const lens = mesh(layers.camera, new T.CylinderGeometry(6.5, 6.5, 7, 48), ink, 10, 0, 32);
+  lens.rotation.z = Math.PI / 2;
+  const glass = mesh(
+    layers.camera,
+    new T.SphereGeometry(4.8, 32, 16),
+    material(0x123f62, 0.42, 0.13),
+    13.6,
+    0,
+    32,
+  );
+  glass.scale.x = 0.22;
+  for (const y of [-10, 10])
+    for (const z of [11, 41]) {
+      const screw = mesh(layers.camera, new T.CylinderGeometry(1.36, 1.36, 1, 6), tin, 2.3, y, z);
+      screw.rotation.z = Math.PI / 2;
+    }
+  for (let i = 0; i < 11; i++) {
+    box(layers.camera, 1, 1, 1, tin, 2.25, 10, 16 + 1.85 * i);
+    box(layers.camera, 1, 1, 1, tin, 2.25, -10, 16 + 1.85 * i);
+  }
+  const loom = group(bot);
+  const toolLeads = group(loom);
+  for (const bundle of await fetch('/loom.json').then((r) => r.json())) {
+    const bundleParent = /^(CAM|CH[012])$/.test(bundle.name) ? toolLeads : loom;
+    if (bundle.individual) {
+      for (const [pts, radius, finish] of [
+        [bundle.points.slice(0, 2), .381, tin],
+        [bundle.points.slice(1), bundle.width, material(bundle.color, .05, .45)],
+      ]) {
+        const line = new T.CatmullRomCurve3(pts.map((v) => vec(...v)));
+        mesh(bundleParent, new T.TubeGeometry(line, pts.length * 2, radius, 10, false), finish);
+      }
+      continue;
+    }
+    const path = new T.CatmullRomCurve3(
+      bundle.points.map((v) => vec(...v)),
+      false,
+      'catmullrom',
+      0.14,
+    );
+    mesh(
+      bundleParent,
+      new T.TubeGeometry(path, bundle.points.length * 3, bundle.width, 9, false),
+      material(bundle.color, 0.12, 0.49),
+    );
+    for (const xyz of [bundle.points[0], bundle.points.at(-1)])
+      box(bundleParent, 3.8, 3.8, 3.8, ink, ...xyz);
+  }
+  const payload = group(scene);
+  const token = group(payload);
+  const amber = material(0xf65726, 0.13, 0.31);
+  box(token, 18, 1, 30, amber, 0, 0, 0);
+  for (const z of [-10, 10]) box(token, 18.08, 1.005, 1.2, white, 0, 0, z);
+  const support = box(payload, 22, 6, 2, tin, 166, 0, 80.95);
+  const grid = new T.GridHelper(2900, 58, 0x5a7486, 0x394854);
+  grid.rotation.x = Math.PI / 2;
+  grid.position.z = 0.1;
+  grid.material.opacity = 0.55;
+  grid.material.transparent = true;
+  arena.add(grid);
+  box(arena, 2900, 2900, 4, material(0x24303c), 0, 0, -2);
+  cfg.blocks.forEach(([x, y, w, d, h], i) => {
+    box(arena, w * 1000, d * 1000, h * 1000 - 6, material(0x394653), x * 1000, y * 1000, h * 500 - 3);
+    box(
+      arena,
+      w * 1000,
+      d * 1000,
+      6,
+      i < 4 ? tin : material(0xf4a33f),
+      x * 1000,
+      y * 1000,
+      h * 1000 - 3,
+    );
+  });
+  post(floor, 198, 6, material(0x162330, 0.27, 0.66), 0, 0, -3.5);
+  post(floor, 194, 2, material(0x355467, 0.58, 0.3), 0, 0, -7.4);
+  const ticks = new T.InstancedMesh(new T.BoxGeometry(1.4, 9, 0.18), tin, 120),
+    o = new T.Object3D();
+  for (let i = 0; i < 120; i++) {
+    const a = (i * Math.PI) / 60;
+    o.position.set(189 * Math.sin(a), 189 * Math.cos(a), -0.4);
+    o.rotation.z = -a;
+    o.scale.y = i % 5 ? 0.49 : 1;
+    o.updateMatrix();
+    ticks.setMatrixAt(i, o.matrix);
+  }
+  floor.add(ticks);
+  const shade = mesh(
+    floor,
+    new T.PlaneGeometry(410, 410),
+    new T.ShadowMaterial({ opacity: 0.27 }),
+    0,
+    0,
+    -0.22,
+  );
+  shade.castShadow = false;
+  let mode = 'assembly',
+    sample,
+    spread = 0;
+  let invalidate = true,
+    rendered = -1;
+  controls.addEventListener('change', () => (invalidate = true));
+  function home() {
+    invalidate = true;
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    const photo = mode === 'photo';
+    document.querySelector('#photographs').hidden = !photo;
+    if (photo) {
+      document.querySelector('[data-shot].active').click();
+      return;
+    }
+    const board = mode === 'board';
+    loom.visible = board || mode === 'assembly';
+    for (const layer of [layers.tools, layers.camera, layers.left, layers.right, toolLeads]) {
+      layer.visible = !board;
+    }
+    // The mesh origin is at the thread tip. Hide both bolts on each removed post.
+    for (const [bolt] of fasteners) {
+      const { x, y } = bolt.position;
+      if ((x === 79 || x === 113) && Math.abs(y) === 35) bolt.visible = !board;
+    }
+    const big = mode === 'arena' || mode === 'camera',
+      detail = mode === 'screw',
+      apart = mode === 'exploded';
+    const r = big ? 1700 : detail ? 12 : 315;
+    light.position.set(240, -420, 680).multiplyScalar(big ? 4 : 1);
+    Object.assign(light.shadow.camera, {
+      left: -r,
+      right: r,
+      top: r,
+      bottom: -r,
+      near: 5,
+      far: big ? 6000 : 1600,
+    });
+    light.shadow.camera.updateProjectionMatrix();
+    camera.aspect = w / h;
+    camera.fov = mode === 'camera' ? 75 : 28;
+    camera.updateProjectionMatrix();
+    controls.enabled = mode !== 'camera';
+    const grasp = mode === 'gripper';
+    controls.minDistance = detail ? 5 : grasp ? 42 : 120;
+    controls.maxDistance = big ? 9000 : detail ? 80 : 2600;
+    controls.maxPolarAngle = detail ? Math.PI : Math.PI * 0.49;
+    controls.target.set(0, 0, big || detail ? 0 : apart ? 130 : board ? 79 : 53);
+    if (grasp) controls.target.set(156, 0, 91);
+    const scale = Math.max(1, (1.58 * h) / w);
+    const distance = grasp
+      ? 170 * scale
+      : big
+        ? Math.max(5000, (6300 * h) / w)
+        : detail
+          ? 24 * scale
+          : apart
+            ? 959 * scale
+            : board
+              ? 360 * scale
+              : 701 * scale;
+    camera.position.copy(controls.target).add(
+      vec(
+        ...(grasp
+          ? [1, -0.88, 0.42]
+          : big
+            ? [0, -0.48, 1]
+            : board
+              ? [0.12, -0.56, 1]
+              : [0.64, -1, 0.63]),
+      )
+        .normalize()
+        .multiplyScalar(distance),
+    );
+    controls.update();
+    macro.visible = detail;
+    bot.visible = !detail;
+    arena.visible = big;
+    floor.visible = !big && !detail;
+    scene.background = mode === 'camera' ? new T.Color(0x4e6072) : null;
+    const [name, desc] = looks[mode];
+    document.querySelector('#name').textContent = name;
+    document.querySelector('#description').textContent = desc;
+    document.querySelector('#label').textContent = 'V2   /   0' + (Object.keys(looks).indexOf(mode) + 1);
+    document.querySelector('#hint').hidden = mode === 'camera';
+  }
+  const titles = { hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', drive: 'Mecanum drive' };
+  for (const btn of document.querySelectorAll('[data-shot]')) {
+    btn.onclick = () => {
+      const key = btn.dataset.shot;
+      for (const b of document.querySelectorAll('[data-shot]')) b.classList.toggle('active', btn === b);
+      const image = document.querySelector('#still');
+      if (!image.src.endsWith('/' + key + '.png')) image.src = '/' + key + '.png';
+      image.alt = titles[key] + ' CAD render';
+      document.querySelector('#full').href = image.src;
+      document.querySelector('#name').textContent = titles[key];
+      document.querySelector('#label').textContent = 'V2   /   D';
+      document.querySelector('#description').textContent = key === 'power' ? 'Harness removed · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
+    };
+  }
+  function choose(btn) {
+    mode = btn.dataset.view;
+    for (const el of document.querySelectorAll('[data-view]')) el.classList.toggle('active', btn === el);
+    home();
+  }
+  for (const btn of document.querySelectorAll('[data-view]')) btn.onclick = () => choose(btn);
+  new ResizeObserver(home).observe(canvas);
+  choose(document.querySelector('[data-view]'));
+  const q = new T.Quaternion();
+  function draw() {
+    requestAnimationFrame(draw);
+    if (mode === 'photo' || !sample || !canvas.clientWidth || document.hidden) return;
+    if (!invalidate && rendered === sample.t && Math.abs(spread - (mode === 'exploded' ? 1 : 0)) < 0.001)
+      return;
+    rendered = sample.t;
+    invalidate = false;
+    const world = arena.visible,
+      s = sample;
+    spread += ((mode === 'exploded' ? 1 : 0) - spread) * 0.12;
+    if (world) {
+      bot.position.fromArray(s.pose).multiplyScalar(1000);
+      bot.quaternion.set(s.pose[4], s.pose[5], s.pose[6], s.pose[3]);
+    } else {
+      bot.position.set(0, 0, 30);
+      bot.quaternion.identity();
+    }
+    bot.translateZ(-15.15);
+    for (const [layer, z] of Object.entries({
+      drive: 6,
+      control: 78,
+      battery: 0,
+      power: 27,
+      cooling: 113,
+      fan: 113,
+      tools: 65,
+      camera: 118,
+      left: 88,
+      right: 88,
+    })) {
+      layers[layer].position.z = (pivots[layer]?.[2] || 0) + spread * z;
+    }
+    for (const [p, y] of pack) p.position.y = y - spread * 116;
+    for (const [p, v] of pins) {
+      p.position.fromArray(v);
+      if (v[2] === 0) p.position.z -= spread * 50;
+      else p.position.y -= spread * 171;
+    }
+    for (const [p, z] of fasteners)
+      p.position.z = z + spread * (z > 45 ? 148 : z > 30 ? 39 : z < 10 ? -24 : 15);
+    layers.camera.rotation.z = s.out[4] * 36 * rad;
+    layers.left.rotation.z = -(s.payload?.joints[0] ?? s.jaw_us * 0.09 * rad);
+    layers.right.rotation.z = s.payload?.joints[1] ?? s.jaw_us * 0.09 * rad;
+    payload.visible = !!s.payload && mode !== 'exploded' && mode !== 'board' && mode !== 'screw';
+    if (payload.visible) {
+      const p = s.payload;
+      token.scale.y = p.width;
+      token.position.fromArray(p.position).multiplyScalar(1000);
+      token.quaternion.set(p.rotation[1], p.rotation[2], p.rotation[3], p.rotation[0]);
+      support.visible = p.support;
+      // Payload is a free body. In display modes undo the moving chassis frame.
+      payload.quaternion.identity();
+      payload.position.set(0, 0, 0);
+      if (!world) {
+        payload.quaternion.set(s.pose[4], s.pose[5], s.pose[6], s.pose[3]).invert();
+        payload.position.fromArray(s.pose).applyQuaternion(payload.quaternion).multiplyScalar(-1000);
+        payload.position.z += 30;
+      }
+    }
+    if (s.fan) layers.fan.rotation.z = s.t * 12;
+    wheels.forEach((w, i) => {
+      layers[w].rotation.y = s.hubs[i];
+      layers[w].position.y = pivots[w][1] + spread * (i % 2 ? -47 : 47);
+    });
+    rollers.forEach(({ part, axis, initial, side, i }) =>
+      part.quaternion.copy(q.setFromAxisAngle(axis, s.rollers[side][i])).multiply(initial),
+    );
+    if (mode === 'camera') {
+      layers.camera.updateWorldMatrix(true, false);
+      camera.position.copy(layers.camera.localToWorld(vec(16, 0, 32)));
+      camera.lookAt(layers.camera.localToWorld(vec(300, 0, 12)));
+    } else controls.update();
+    renderer.render(scene, camera);
+  }
+  draw();
+  return (s) => (sample = s);
+}

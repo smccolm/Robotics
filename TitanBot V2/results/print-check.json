@@ -1,0 +1,23 @@
+{
+  "watertight_oriented_triangles": {
+    "D009_Fork_support.stl": 444,
+    "D011_Sled.stl": 444,
+    "D016_End_stop.stl": 12,
+    "D017_Quick_keeper.stl": 1292,
+    "D022_PCA_spacer.stl": 12,
+    "D024_Compass_riser.stl": 12,
+    "D025_Sonar_base.stl": 12,
+    "D026_Fuse_cradle.stl": 660,
+    "D027_ACM_plate.stl": 2988,
+    "D029_Outlet_loft.stl": 56,
+    "D030_BLE_rail_1.stl": 20,
+    "D031_BLE_rail_2.stl": 20,
+    "D032_HM10_cassette.stl": 12,
+    "D038_Finger_right.stl": 868,
+    "D040_Support_shoe_right.stl": 28,
+    "D042_Finger_left.stl": 868,
+    "D044_Support_shoe_left.stl": 28,
+    "D047_Camera_mount.stl": 868
+  },
+  "step_reimports": 55
+}

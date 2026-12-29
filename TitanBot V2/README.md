@@ -1,0 +1,125 @@
+# TitanBot V2 engineering lab
+
+**Revision D · 29 December 2026 · speculative prototype**
+
+[Open the local lab](http://127.0.0.1:8790/) · [Assembly STEP](exports/Titan-V2.step) · [KiCad](electronics/Titan.kicad_pro) · [Actuator permit](electronics/permit/README.md) · [Wiring](electronics/wiring.md) · [Build notes](assembly.md) · [Physical qualification](bench/README.md)
+
+**317 of 320 new simulated builds passed** with the [fitted 3.3 V motor supply](electronics/motor-supply.md), hot bridge, wiring loss, wide release and at most one spare washer pair during fitting. The one-sided 95% lower bound was 97.59% under these assumptions. With the first pair alone, 299 passed and the bound was 90.69%. Two chassis fits failed and one build rejected both washer pairs. **Zero physical units have been tested.** Real-world success above 90% has not been demonstrated. Review the [physical release gates](sourcing/inspection.csv) before ordering parts or energizing hardware.
+
+[Supplier BOM](sourcing/buy.csv) · [Evidence and dimensions](sourcing/README.md) · [Fabrication package](fabrication/README.md) · [A3 deck drawing](fabrication/decks.svg) · [Fitted 3.3 V results](results/motor-wide.csv) · [Power carrier drawing](fabrication/power.svg) · [2S comparison](results/acceptance.csv)
+
+![TitanBot V2 CAD studio render](renders/hero.png)
+
+The [control deck](renders/board.png), [converter close-up](renders/power.png) and [drive detail](renders/drive.png) are rendered from the same assembly. Use **Parts & fabrication** in the lab to search by part number, material or supplier and download individual design files. The [reconciliation](sourcing/coverage.csv) links 454 CAD instances in 159 groups to 59 purchase lines, 55 custom mechanical variants including shim alternatives and two custom PCBs. Purchase lines include external harness and fixture items. Hardware provenance ranges from original supplier STEP data to provisional envelopes.
+
+## Use the lab
+
+On the prepared Windows workspace, launch from this folder with `python project.py lab`. If it is already running, follow the link above. The server binds to loopback only and controls a simulated robot. It never connects to a physical radio.
+
+1. Open **Digital twin → Studio** for still images. Choose **Assembly** to orbit or **Arena → Run sequence** to exercise the controller. The robot drives forward, strafes, rotates and loses its radio signal. Wait for the brake to release, then reset. The lab opens on **3.3 V · fitted**. Select **Original release**, reset and choose **Wide release** to compare the same 50 g token on specimen 127034. Changing the rail resets the arena. Use **Oscilloscope → Motor voltage** and **Test results → 3.3 V holdout** to review the comparison.
+2. **Arm** grants one browser manual control. Hold W/S for forward/reverse, A/D for strafe and Q/E to turn. Use the pan and grip sliders. Esc stops. A second browser may stop the sim. Changing study tabs, closing the driving window or missing the client heartbeat ends control.
+3. Try **Fault injection**. For a stall, hold a drive command. For the 10 cm obstacle, request forward motion. Clear the fault and arm again. The blower fault changes the thermal model gradually. The separate power study shows longer cases.
+4. Inspect **Electronics** with the tool deck removed, **Exploded**, **Camera** and **M3 thread**. Drag to orbit and scroll to zoom. The camera view is synthetic. The presentation turntable stays centered while Arena tracks world position.
+5. Choose **Run 50 g payload trial** to see the jaws close on a free body, the support withdraw, and the link fail. Check the final vertical shift and reset.
+6. In the engineering tabs, move the probe or focus the plot and use arrow keys. **Data** downloads the corresponding study. Plots replay reproducible analyses. The bottom telemetry strip shows the current live simulation independently. See **Test results** for the fit and loaded campaigns.
+
+## Scope and provenance
+
+There was no separately enumerated TitanBot wishlist in the workspace. The design uses the [pinned TitanBot BOM](https://github.com/TrueNorthMech/TitanBot/blob/811f1314258d096d35ee0950c2469369b3753ab2/Docs/BOM.md), [lesson and CAD audit](https://github.com/smccolm/Robotics/blob/main/docs/titanbot.md), upstream issues and [project roadmap](https://github.com/TrueNorthMech/.github/blob/cb6db8851628671acdbe26c82aed9630712f53ed/profile/README.md). The name V2 here identifies this proposal. The published v2.4 assembly and v2.5 parts are different designs.
+
+| Source | Implemented in this folder | Remaining physical work |
+|---|---|---|
+| [Cooling and BLE mount, issue 1](https://github.com/TrueNorthMech/TitanBot/issues/1) | 5015 tray, tapered outlet, 25 mm cassette, 15 mm bend, tach input and blocked-air study | Measure the blower outlet, fit the cassette, check airflow and noise |
+| [Power matrix, issue 2](https://github.com/TrueNorthMech/TitanBot/issues/2) | Protected 2S pack envelope, slide-out sled, shunt, power distribution, mismatch and protection models | Confirm pack revision, validate protection and measure sag |
+| [Arduino integration, issue 3](https://github.com/TrueNorthMech/TitanBot/issues/3) | [Alternate Uno and shield stack](exports/Uno-stack.step), threaded inserts, pilot coupon, harness schedule and EMI checks | Verify clone geometry, inserts, crimp samples and magnetic interference |
+| [Controller migration, issue 4](https://github.com/TrueNorthMech/TitanBot/issues/4) | ESP32-S3 N16R8 firmware, two external DRV8833s, external PCA9685, two routed single-sided boards for control and actuator gating, KiCad libraries, Gerbers and isolation check | Fabricate a coupon, validate external interfaces, populate and test |
+| [Forward deck lesson](https://www.youtube.com/watch?v=sdpmSdS1Ohg&t=11s) | Panning camera, mirrored two-servo gripper, finger FEA, animated controls and loaded mission | Check camera and servo interfaces, calibrate endpoints, verify grasp and video transport |
+| Roadmap ideas from SparkBot | Stiffer paired aluminium decks and tool-free side battery access, adapted to TitanBot | Check stiffness, wear and service time on the prototype |
+
+This is a new 264 mm open frame that preserves the 60 mm wheel concept with axle centres at X ±60.4 and Y ±62 mm. Original shell compatibility is unverified. The rear, control and tool modules remain exposed for inspection. Physical assembly, recording tutorials, publishing, cell welding and firmware upload have not been performed.
+
+## What the tests found
+
+| Check | Earlier design or stress case | Revised result and evidence |
+|---|---|---|
+| [Drilling sensitivity](results/drilling.csv) | At 80 µm per-axis position deviation, 3.6 mm holes fit 9,508 of 12,000 builds | 3.8 mm holes fit 11,988. At 120 µm only 6,664 fit. Measure the process before ordering. |
+| [Plate and finger FEA](results/fea.json) | At equal 3 mm mesh spacing, 1.5 mm deck peak deflection 35.64 µm | 3 mm deck gave 5.25 µm on the same mesh. Final 1.5 mm mesh gives 6.53 µm and 2.90 MPa. Jaw tip 0.670 mm at 6 N. |
+| [Power transient](results/spice.json) | 22 µF, 110 mΩ harness, minimum 6.385 V | 940 µF, 42 mΩ harness, minimum 6.997 V. Modeled shutdown tail below 1.1 mA after 5.3 ms. |
+| [Logic](results/logic.json) | 397 ns I²C rise exceeds the 400 kHz fast-mode budget | 100 kHz bus. Twelve fault cases pass. Radio watchdog trips 160 ms after last valid command. |
+| [Radio](results/rf.csv) | Enclosed antenna loses the link in every modeled 10 s trial at 15 m | External antenna times out in 4.29% at 15 m and 33% at 20 m. Restrict first trials to 5 m. |
+| [Discharge](results/power.json) | Under assumed duty at 31 °C, weaker cell hits pack protection at 64.6 min | Nominal first cutoff at 87.6 min. Blocked blower hits 72 °C at 22.7 min. A 4.2 A servo overload trips the input-current screen at 91 s. The servo rail falls to 3.207 V. |
+| [KiCad](results/drc.txt) and [ERC](results/erc.txt) | Initial symbols and footprint references needed local libraries | Zero errors, warnings or unconnected pads. Cross-check matches 82 assigned pads on 27 nets. [Cutter screen](results/isolation.json) includes 114 holes. |
+| [Permit board](electronics/permit/README.md) | The proposed driver module biases the sleep input high when detached. | Added two driver-end resistors and a four-gate circuit. All 8 logic cases passed. [Open-wire model](results/permit-corners.csv) peaks at 0.335 V. [KiCad routing](results/permit-drc.txt) and [schematic](results/permit-erc.txt) agree on 32 assigned pins across 10 nets. |
+| [Permit isolation](results/permit-routing.csv) | 0.485 mm gap cleared the nominal cutter check but only 8,182 of 12,000 tolerance cases | Rerouted the ground return. Minimum spacing is now 0.640 mm. All 12,000 sampled cuts clear the 0.08 mm reserve on both boards. |
+| [DevKit fit](results/devkit-fit.json) | Original controller outline offset 6.40 mm and male spacer missing | [All 44 holes](sourcing/devkit-drill.csv) register with the supplier drawing. Stack height 11.05 mm. Inspect contacts, module revision and USB reach. |
+| [Geometry](results/clearance.json) and [service](results/service.json) | Early axle, clamp, encoder and blower conflicts. Keeper could not exit downwards. | 454 instances, 389 checked, zero inter-assembly clashes in that screen. Three internal 815 model overlaps are reported separately. Two pin withdrawals, side egress, 49 tool poses and six exact M3 thread pairs checked. All six M1.6 pairs enter the static assembly check. |
+
+In **Carrier PCB** compare both boards and their cutter paths. In **Oscilloscope** inspect the interlock trace and open-wire edges. Opening the motor sleep wire alone leaves servo pulses enabled. A reconnected request can restore both outputs. Keep both actuator supply branches on a separate, manually reset disconnect. The gate study assumes stable rails and runs separately from the vehicle dynamics.
+
+### Control iterations
+
+A final telemetry check also caught stale movement current after output inhibit and duplicate pan current in the payload calculation. The campaigns below use the corrected supply load. The [regression suite](results/regression.txt) checks that the idle draw returns to 0.48 A when the radio times out.
+
+The first obstacle check was invalid because the V2 model had omitted the obstacle group used by sonar and contact classification. The corrected check exposed [49 contacts in 160 runs](results/failed-contact.json). A regression now deliberately recreates a collision with the previous controller and verifies the same seed clears it with the revised controller.
+
+| Campaign | Passed | Design decision |
+|---|---:|---|
+| [Initial](results/initial.csv), seeds 100–147 | 28 / 48 | More wire resistance, antenna behind metal and coasting on changes |
+| [Revised power and RF](results/coast.csv), same seeds | 40 / 48 | All 8 remaining failures include contact |
+| [Revised control](results/candidate.csv), same seeds | 48 / 48 | 140 ms active braking on abrupt vector change, 250 ms on lost link or range trip |
+| [New holdout](results/holdout.csv), seeds 23000–23159 | 160 / 160 | Independent constant-shadow runs with packet jitter |
+| [Burst campaign](results/burst.csv), seeds 29000–29199 | 200 / 200 | 200 ms correlated shadowing during short drive trials |
+| [Loaded mission](results/mission.csv), seeds 42000–42159 | 159 / 160 | 50 g token, 1–5 m link, fit sampling and servo load. Seed 42114 fails the build screen. |
+
+The short drive gates are ≥100 mm forward, ≥75 mm strafe, ≥0.5 rad yaw, no obstacle contact, intentional timeout, ≤45 mm/s and ≤0.25 rad/s residual motion after 650 ms of radio loss, and ≤1.6 A modeled winding peak. [rig.py](rig.py) uses 1 ms MuJoCo steps, 10 ms native controller updates and 20 ms commands. It varies mass 1.45–1.95 kg, friction 0.62–0.98, charge 36–100%, resistance, back EMF, temperature and link conditions. A seven-ray front range guard covers forward requests only. It cannot protect reverse, sideways or overhead motion.
+
+The [loaded validation](mission.py) draws a new build mask and plant parameters independently. It adds 50 g, varies a 14–18 mm token, calculates pad and finger compliance in series, limits force by derated servo torque, feeds estimated servo current back into supply sag and checks friction against sampled acceleration. The lowest holding ratio was 1.69, lowest servo rail 4.911 V, lowest pack bus 6.809 V. The model assumes a centered token initially positioned between the jaws and a functioning servo. There is no simulated pickup, dropping impact or vision tracking. Grip is required during travel only. A fault can release it.
+
+The [mission summary](results/mission.json) reports a **97.07% one-sided 95% exact lower bound within this sampled model**. The shorter drive sweeps use Wilson bounds. Neither method accounts for missing failure modes, correlated manufacturing errors, bad connectors, uncalibrated motor constants, unmodeled voltage spikes, heat flow or radio interference. Do not multiply campaign percentages or count simulations as physical evidence. The [real-unit ledger](bench/units.csv) starts empty.
+
+### Contact, fitting and release
+
+[grasp.py](grasp.py) adds two independent jaw axes and a free 50 g token in MuJoCo. A support retracts after 600 ms. Motion lasts 3 s and the radio stays off through 6.25 s. The controller cuts servo torque on timeout. A separate command trial checks actual downward travel after opening. The 14–18 mm token starts between the jaws. Floor pickup, vision and uncontrolled payloads are outside this study.
+
+The centered analytical estimate missed a failure mode. On [unresisted hinges](results/grip-holdout.csv), all 160 tokens fell after shutdown despite meeting the motion gates. Adding two recessed drag washers held 160/160 in the [contact run](results/grip-final.csv). Increasing the release opening from nominal zero to −2.88° improved 147/160 earlier releases to [158/160](results/grip-release.csv) alongside the supplier-based drive revision. Both changes matter. The 24-case sensitivity study varies friction response and timestep. At the more compliant setting 23/24 passed. See [MuJoCo contact parameters](https://mujoco.readthedocs.io/en/3.3.7/modeling.html) and [trace data](results/grasp.json).
+
+[Washer fitting](washer.py) samples friction, spring rate, axial play and insert thickness. At 0.025 mm shim increments, 11,330 of 12,000 pairs met the assumed torque and axial limits. The first [paired review](results/payload-joint.csv) passed 151/160. Its independent drag draw used the acceptance range. The subsequent [240-build run](acceptance.py) applies the actual calculated left and right drag to both tests. Its seeds 85000–85239 were separate from tuning. One optional replacement washer pair was allocated before motion to the 12 cases failing the first fit. No drive or release was retried.
+
+| Fitting policy | Passed | One-sided exact 95% lower bound within this model |
+|---|---:|---:|
+| First pair only | 223 / 240 | 89.56% |
+| One spare available | 235 / 240 | 95.67% |
+
+The [raw cases](results/acceptance.csv) retain jams 85007 and 85121 and drops 85107, 85138 and 85160. The [summary](results/acceptance.json) describes simulated conditions only. Replacing a washer pair assumes an independent sample. A bad lot, inaccurate torque model or excessive shaft thrust can invalidate that assumption. The 20–30 mN·m drag model is sensitive to friction response. Measure breakaway, sliding drag, wear, release clearance and thrust with a catch fixture. Never rely on this mechanism to retain a load over people.
+
+### Lower motor voltage
+
+The [separate motor supply study](electronics/motor-supply.md) compares fast and slow decay on the same 240 builds. Both slow-decay cases passed 238 missions. In the simulated hard cutoff, the 5 V option reached −6.38 V at the motor terminals and the 3.3 V option reached −4.55 V. I selected the lower rail for a [new 320-build trial](results/motor-holdout.json). The [higher-resistance check](results/motor-hot.json) repeats those cases. The long-duration study retains the original 2S reference.
+
+### Mounted power supply and release check
+
+The [cassette study](electronics/cassette.md) adds B56 between the two logic and servo converters and includes the nominal harness in the twin. The first [wired cohort](results/motor-installed.json) passed 309/320. Contact traces showed a tilting token bridging both lower ledges during release. An extra 56 µs of opening offset phased in and back out increased [paired stationary releases](results/opening.csv) from 310 to 320 of the same 320 specimens. [Nominal and wide traces](results/opening-trace.csv) show the same specimen as the lab. The [fresh 320-build cohort](results/motor-wide.json) uses new seeds. A closed loop, guarded catch fixture and synchronized video, jaw encoders and rail measurements remain necessary to check the motion on hardware.
+
+## Reproduce
+
+Use Python 3.12, Node with npm, a 64-bit C++17 compiler (Visual Studio C++ Build Tools with vswhere on Windows, g++ on Linux) and WebGL 2. Keep the sibling Simulation folder with its dynamics.py and npm lock. From a clean checkout, run these commands in this folder.
+
+```powershell
+python project.py install
+python project.py test
+python project.py lab
+```
+
+The included lab assets support a fast launch. The installer creates a project-local environment and installs Three.js from the sibling lock if missing. The native simulator compiles the same [controller](src/control.h) used by the MCU. The optional [bench pilot](pilot.py) is isolated from the website. Its [trace inspector](capture.py) checks controller timestamps, sensor limits and missing samples offline. See the [recording procedure](bench/README.md).
+
+| Command | Output |
+|---|---|
+| `python project.py prepare` | Regenerate CAD, individual STEP/STL parts, FEA, wiring, power studies and native library |
+| `python project.py electronics` | Rebuild KiCad, ngspice and isolation outputs with the Docker toolchain |
+| `python project.py render` | Rebuild all four studio shots after changing geometry or wiring. Requires Blender 5.x on PATH or the default Windows install. |
+| `python project.py firmware` | Compile the original and mounted 3.3 V motor rail targets with PlatformIO. No upload. |
+| `python project.py test` | Recompute parity, logic, RF, tolerance and ledger summaries. Run the regression tests and JS syntax checks. |
+| `python project.py rebuild` | Run all engineering stages, tuning, holdouts, integrated validation and tests |
+| `python project.py pack` | Create a checksummed review ZIP in exports with sources, results and fabrication references |
+
+Use a writable local checkout. The full build needs Blender 5.x and Docker and downloads packages on first use. The verification container runs without networking. The reviewed build used KiCad CLI 9.0.2, ngspice 44.2, CadQuery 2.7, MuJoCo 3.3.7, scikit-fem 13.1, PlatformIO 6.2 and Espressif32 6.12. Registry snapshots and floating OS packages can change. Restart the lab after a firmware or physics change. Do not regenerate outputs during a bench session.

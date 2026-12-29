@@ -1,0 +1,9 @@
+{
+  "n": 48,
+  "passed": 40,
+  "lower": 0.72764,
+  "statuses": {
+    "ok": 40,
+    "contact": 8
+  }
+}

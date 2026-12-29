@@ -1,0 +1,296 @@
+"""Reproduce the V2 lab, engineering checks and offline review archive."""
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import venv
+import zipfile
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+ENV = BASE / ".venv"
+PY = ENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+SIM = BASE.parent / "Simulation"
+EXPORT = BASE / "exports"
+os.environ.update(
+    XDG_CACHE_HOME=str(BASE / ".cache"),
+    OPENBLAS_NUM_THREADS="1",
+    PLATFORMIO_CORE_DIR=str(BASE / ".tools/pio"),
+    PLATFORMIO_SETTING_ENABLE_TELEMETRY="no",
+)
+
+
+def call(*cmd, cwd=BASE):
+    print("+", " ".join(map(str, cmd)), flush=True)
+    subprocess.run(list(cmd), check=True, cwd=cwd)
+
+
+def install():
+    if not PY.is_file():
+        venv.EnvBuilder(with_pip=True).create(ENV)
+    call(PY, "-m", "pip", "install", "-r", "requirements.txt")
+    if not (SIM / "node_modules/three/build/three.module.min.js").exists():
+        call(
+            shutil.which("npm") or "npm",
+            "ci",
+            "--ignore-scripts",
+            "--no-fund",
+            "--no-audit",
+            cwd=SIM,
+        )
+
+
+def prepare():
+    call(PY, "pcb.py")
+    call(PY, "permit.py")
+    call(PY, "mechanics.py", "--step")
+    call(PY, "service.py")
+    call(PY, "fabricate.py")
+    call(PY, "loom.py")
+    call(PY, "wire_fit.py")
+    call(PY, "power_print.py")
+    call(PY, "power.py")
+    call(PY, "fea.py")
+    call(PY, "control.py")
+
+
+def render():
+    exe = shutil.which("blender")
+    if not exe and os.name == "nt":
+        options = sorted(
+            (Path(os.environ["ProgramFiles"]) / "Blender Foundation").glob(
+                "Blender 5.*/blender.exe"
+            )
+        )
+        if options:
+            exe = options[-1]
+    if not exe:
+        raise SystemExit("Install Blender 5.x or put blender on PATH for studio rendering.")
+    call(
+        exe,
+        "--background",
+        "--factory-startup",
+        "--python-exit-code",
+        "1",
+        "--python",
+        "studio/render.py",
+        "--",
+        "hero",
+        "board",
+        "drive",
+        "power",
+    )
+
+
+def electronics():
+    call(PY, "permit.py")
+    call(PY, "electrical.py")
+    call(PY, "vm_scope.py")
+    tag = "titan-v2-tools:local"
+    call("docker", "build", "-t", tag, "toolchain")
+    call(
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--mount",
+        f"type=bind,source={BASE},target=/work",
+        tag,
+        "sh",
+        "toolchain/check.sh",
+    )
+    call(PY, "permit_sim.py")
+    call(
+        "docker",
+        "run",
+        "--rm",
+        "--network",
+        "none",
+        "--mount",
+        f"type=bind,source={BASE},target=/work",
+        tag,
+        "ngspice",
+        "-b",
+        "electronics/permit/permit.cir",
+    )
+    call(PY, "permit_sim.py", "--read")
+    call(PY, "electrical.py", "--read")
+    call(PY, "vm_scope.py", "--read")
+    call(PY, "isolation.py")
+
+
+def firmware():
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3")):
+        call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
+        binary = BASE / ".pio/build" / target / "firmware.bin"
+        info = {
+            "environment": target,
+            "bytes": binary.stat().st_size,
+            "sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+            "upload": False,
+        }
+        (BASE / f"results/{report}.json").write_text(json.dumps(info, indent=2) + "\n")
+
+
+def verify():
+    if (EXPORT / "permit.dat").exists():
+        call(PY, "permit_sim.py", "--read")
+    call(PY, "isolation.py")
+    call(PY, "interfaces.py")
+    call(PY, "qualify.py")
+    call(PY, "washer.py")
+    tests = subprocess.run(
+        [PY, "-m", "unittest", "-v"],
+        cwd=BASE,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+    )
+    print(tests.stdout, flush=True)
+    (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
+    tests.check_returncode()
+    for js in ("lab", "scene"):
+        call("node", "--check", f"web/{js}.js")
+
+
+def pack():
+    # Pin the shared physics source and npm lock. Exclude environments,
+    # device binaries, local toolchains, captures and live bench evidence.
+    items = [
+        p
+        for p in BASE.iterdir()
+        if p.is_file() and p.suffix in {".md", ".py", ".ini", ".txt", ".cpp"}
+    ]
+    for root in (
+        "web",
+        "toolchain",
+        "src",
+        "electronics",
+        "results",
+        "bench",
+        "exports",
+        "vendor",
+        "fabrication",
+        "sourcing",
+        "studio",
+        "renders",
+    ):
+        for p in (BASE / root).rglob("*"):
+            if (
+                not p.is_file()
+                or "__pycache__" in p.parts
+                or p.suffix in {".lck", ".log", ".kicad_prl", ".bak", ".zip"}
+                or p.name.startswith("~")
+            ):
+                continue
+            if (
+                root == "exports"
+                and p.suffix.lower()
+                not in {".step", ".stl", ".pdf", ".csv", ".gbl", ".drl", ".gm1", ".gto", ".gbrjob"}
+                and p.name != "assembly.bin"
+            ):
+                continue
+            if root == "exports" and p.stem in {"Saddle_pillar23", "Bypass_100n", "Permit_C1"}:
+                continue
+            if root == "bench" and p.name not in ("README.md", "units.csv"):
+                continue
+            items.append(p)
+    items.extend(SIM / n for n in ("dynamics.py", "package.json", "package-lock.json"))
+    archive = EXPORT / "TitanBot-V2-review.zip"
+    manifest = []
+    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+        for p in sorted(items):
+            name = p.relative_to(BASE.parent).as_posix()
+            z.write(p, name)
+            manifest.append(hashlib.sha256(p.read_bytes()).hexdigest() + "  " + name)
+        z.writestr("SHA256SUMS.txt", "\n".join(manifest) + "\n")
+    with zipfile.ZipFile(archive) as z:
+        assert z.testzip() is None
+        for n in [
+            "README.md",
+            "exports/Titan-V2.step",
+            "exports/horn-fasteners.csv",
+            "results/devkit-fit.json",
+            "electronics/Titan.kicad_sch",
+            "electronics/permit/Permit.kicad_pcb",
+            "results/grasp.json",
+            "results/motor-holdout.json",
+            "results/vm-scope.csv",
+            "vendor/adafruit/1143.step",
+            "sourcing/buy.csv",
+            "fabrication/make.csv",
+            "renders/hero.png",
+            "renders/power.png",
+            "results/motor-wide.csv",
+            "exports/converter-fasteners.csv",
+            "electronics/power-pins.csv",
+            "results/insert-fit.json",
+            "exports/Friction_washer.step",
+            "exports/Support_shoe_left.step",
+            "exports/Support_shoe_right.step",
+            "src/main.cpp",
+            "web/lab.js",
+        ]:
+            assert BASE.name + "/" + n in z.namelist()
+    print(archive, len(items), "files", archive.stat().st_size, "bytes")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "action",
+        choices=[
+            "install",
+            "lab",
+            "prepare",
+            "render",
+            "electronics",
+            "firmware",
+            "test",
+            "rebuild",
+            "pack",
+        ],
+        default="lab",
+        nargs="?",
+    )
+    parser.add_argument("--no-browser", action="store_true")
+    q = parser.parse_args()
+    if q.action == "install":
+        return install()
+    if q.action == "pack":
+        return pack()
+    if not PY.is_file():
+        sys.exit("Run python project.py install first.")
+    if q.action == "lab":
+        if not (EXPORT / "assembly.bin").is_file():
+            prepare()
+        call(PY, "lab.py", *(["--no-browser"] if q.no_browser else []))
+    if q.action in ("prepare", "rebuild"):
+        prepare()
+    if q.action in ("render", "rebuild"):
+        render()
+    if q.action in ("electronics", "rebuild"):
+        call(PY, "pcb.py")
+        electronics()
+    if q.action in ("firmware", "rebuild"):
+        firmware()
+    if q.action == "rebuild":
+        call(PY, "sweep.py")
+        call(PY, "sweep.py", "--holdout")
+        call(PY, "sweep.py", "--burst")
+        call(PY, "mission.py")
+        call(PY, "grasp.py")
+        call(PY, "acceptance.py")
+        call(PY, "regulated.py")
+        call(PY, "release_check.py")
+    if q.action in ("test", "rebuild"):
+        verify()
+
+
+if __name__ == "__main__":
+    main()

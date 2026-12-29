@@ -1,0 +1,9 @@
+numpy==2.3.5
+scipy==1.18.1
+cadquery==2.7.0
+scikit-fem==13.1.0
+mujoco==3.3.7
+sexpdata==1.0.2
+platformio==6.2.0
+aiohttp==3.14.5
+shapely==2.2.0

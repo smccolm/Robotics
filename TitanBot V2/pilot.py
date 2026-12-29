@@ -1,0 +1,211 @@
+"""Hand-held bench console. No socket is created on import or in the web lab."""
+
+import json
+import time
+from contextlib import nullcontext
+
+from capture import Recorder, validate
+from protocol import TRIPS, frame
+
+
+class Pilot:
+    def __init__(self):
+        self.telemetry = {}
+        self.last = -1
+        self.seq = 0
+        self.session = None
+        self.requested = None
+        self.axes = [0.0] * 5
+        self.driving = False
+        self.stop_left = 0
+
+    def report(self, now, t):
+        if not isinstance(t, dict) or not all(
+            type(t.get(k)) is int for k in ["trip", "session", "seq", "ms"]
+        ):
+            return False
+        if not (
+            0 <= t["trip"] < len(TRIPS)
+            and 0 < t["session"] <= 0xFFFFFFFF
+            and 0 <= t["seq"] <= 0xFFFFFFFF
+            and 0 <= t["ms"] <= 0xFFFFFFFF
+        ):
+            return False
+        if t["session"] == self.session:
+            delta = (t["ms"] - self.telemetry["ms"]) & 0xFFFFFFFF
+            if not 0 < delta < 0x80000000:
+                return False
+        # A queued report after a UI pause must never revive motion.
+        if self.expired(now):
+            self.stop()
+        if t["session"] != self.session:
+            if self.driving or self.requested is not None:
+                self.stop()
+            self.session = t["session"]
+            self.seq = t["seq"]
+        self.last = now
+        self.telemetry = t
+        if self.requested is not None and t["trip"] == 1 and t["seq"] == self.seq:
+            self.driving = True
+            self.requested = None
+        elif self.driving and t["trip"] != 1:
+            self.stop()
+        return True
+
+    def arm(self, now):
+        if (
+            self.session
+            and now - self.last < 0.14
+            and not self.stop_left
+            and self.telemetry["trip"] != 1
+            and self.requested is None
+            and not any(self.axes)
+        ):
+            self.requested = now
+            self.seq = (self.seq + 1) & 0xFFFFFFFF
+
+    def stop(self):
+        self.driving = False
+        self.requested = None
+        self.stop_left = 3
+        self.axes = [0.0] * 5
+
+    def expired(self, now):
+        return (self.driving and now - self.last >= 0.15) or (
+            self.requested is not None and now - self.requested >= 0.15
+        )
+
+    def output(self, now):
+        if self.expired(now):
+            self.stop()
+        if self.stop_left:
+            self.stop_left -= 1
+            return frame(0, 0, 0)
+        if self.requested is not None:
+            return frame(self.session, self.seq, 1)
+        if self.driving:
+            self.seq = (self.seq + 1) & 0xFFFFFFFF
+            return frame(self.session, self.seq, 2, self.axes)
+        return frame(0, 0, 3)
+
+
+def run(recorder=None):
+    import socket
+    import tkinter as tk
+
+    p = Pilot()
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.connect(("192.168.4.1", 4242))
+    s.setblocking(False)
+    root = tk.Tk()
+    root.title("TitanBot V2  /  Hardware bench")
+    status = tk.StringVar(value="Waiting for telemetry")
+    tk.Label(
+        root, text="Hardware bench  ·  Keep the independent cutoff within reach", padx=16, pady=10
+    ).pack()
+    tk.Label(root, textvariable=status, font=("Consolas", 12), height=4).pack()
+    buttons = tk.Frame(root)
+    buttons.pack()
+    tk.Button(buttons, text="ARM at neutral", command=lambda: p.arm(time.monotonic())).pack(side="left")
+    tk.Button(buttons, text="STOP  ·  Esc", command=p.stop, bg="#ed7774").pack(side="left")
+    pad = tk.Frame(root)
+    pad.pack(pady=10)
+
+    def move(axis, value):
+        if p.driving:
+            p.axes[axis] = value
+
+    for i, (name, axis, value) in enumerate(
+        [
+            ("Turn left", 2, 0.68),
+            ("Forward", 0, 0.75),
+            ("Turn right", 2, -0.68),
+            ("Crab left", 1, 0.75),
+            ("Back", 0, -0.75),
+            ("Crab right", 1, -0.75),
+        ]
+    ):
+        b = tk.Button(pad, text=name, width=12, height=2)
+        b.grid(row=i // 3, column=i % 3)
+        b.bind("<ButtonPress-1>", lambda e, a=axis, v=value: move(a, v))
+        b.bind("<Leave>", lambda e: p.axes.__setitem__(slice(0, 3), [0.0] * 3))
+    sliders = []
+    for name, low in [("Pan", -100), ("Gripper", 0)]:
+        bar = tk.Scale(root, label=name, from_=low, to=100, orient="horizontal", length=360)
+        bar.set(0)
+        bar.pack()
+        sliders.append(bar)
+    root.bind("<ButtonRelease-1>", lambda e: p.axes.__setitem__(slice(0, 3), [0.0] * 3))
+    root.bind("<Escape>", lambda e: p.stop())
+    root.bind("<FocusOut>", lambda e: p.stop() if e.widget is root else None)
+
+    def close():
+        p.stop()
+        try:
+            for _ in range(3):
+                s.send(p.output(time.monotonic()))
+        except OSError:
+            pass
+        s.close()
+        root.destroy()
+
+    root.protocol("WM_DELETE_WINDOW", close)
+
+    def loop():
+        now = time.monotonic()
+        try:
+            for _ in range(8):
+                try:
+                    report = json.loads(s.recv(512))
+                    accepted = validate(report) and p.report(now, report)
+                    if recorder:
+                        recorder.add(now, report, accepted)
+                except BlockingIOError:
+                    break
+                except (ValueError, UnicodeError):
+                    if recorder:
+                        recorder.invalid += 1
+                    continue
+            if p.driving:
+                if root.focus_displayof() is None:
+                    p.stop()
+                else:
+                    p.axes[3:] = [b.get() / 100 for b in sliders]
+            else:
+                for b in sliders:
+                    b.set(0)
+            s.send(p.output(now))
+        except OSError:
+            p.stop()
+        t = p.telemetry
+        if now - p.last > 0.15:
+            status.set("No fresh return link · Disarmed")
+        else:
+            status.set(
+                ("DRIVE" if p.driving else "INHIBITED")
+                + " / "
+                + TRIPS[t["trip"]]
+                + "\n"
+                + "    ".join(str(t.get(k, "?")) + k for k in ["V", "A", "C", "cm"])
+                + "\nEncoder edges  "
+                + str(t.get("ticks"))
+            )
+        root.after(20, loop)
+
+    loop()
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--bench", action="store_true", required=True, help="Contact the physical bench AP only"
+    )
+    parser.add_argument(
+        "--record", metavar="RUN_ID", help="Store timestamped telemetry locally for offline inspection"
+    )
+    args = parser.parse_args()
+    with Recorder(args.record) if args.record is not None else nullcontext() as recorder:
+        run(recorder)

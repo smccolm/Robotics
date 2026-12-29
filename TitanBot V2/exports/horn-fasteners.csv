@@ -1,0 +1,4 @@
+joint,candidate,x_mm,y_mm,seat_z,tip_z,length_mm,pitch_mm,grip_mm,penetration_mm,tip_above_spline_base_mm,status
+right,B55,116.0,-22.0,79.0,74.0,5,0.4,2.22,2.78,0.72,"HOLD: verify OEM tap, depth and head"
+left,B55,116.0,22.0,79.0,74.0,5,0.4,2.22,2.78,0.72,"HOLD: verify OEM tap, depth and head"
+camera,B54,106.0,0.0,107.7,103.7,4,0.4,0.92,3.08,0.42,"HOLD: verify OEM tap, depth and head"

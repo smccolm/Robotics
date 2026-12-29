@@ -1,0 +1,51 @@
+Titan V2 hardware permit bench | AHCT threshold model with loaded outputs
+* 5V and 3.3V logic valid. Deliberate stuck request during interlock open.
+* Contact transition and return at 2/3 ms. Release ENABLE via open wire at 4 ms.
+* At 5 ms interrupt only the enable line near the motor pair.
+Vlogic V5 0 5
+V3 V33 0 3.3
+Vvm vm 0 8.55
+Ven cmd 0 PWL(0 0 .9999m 0 1m 3.3 2.7499m 3.3 2.75m 0 3.4999m 0 3.5m 3.3)
+Voe cmdOE 0 PWL(0 3.3 1.2999m 3.3 1.3m 0 2.7499m 0 2.75m 3.3 3.5999m 3.3 3.6m 0)
+Vcontact sw 0 PWL(0 0 .4999m 0 .5m 3.3 1.9999m 3.3 2m 0 2.9999m 0 3m 3.3)
+Vwire wire 0 PWL(0 3.3 3.9999m 3.3 4m 0 4.4999m 0 4.5m 3.3)
+Vopen link 0 PWL(0 3.3 4.9999m 3.3 5m 0)
+.model contact sw(Ron=1 Roff=1G Vt=1.6 Vh=.05)
+Srun RUN_OK V33 sw 0 contact
+Sen ENABLE cmd wire 0 contact
+Ro SERVO_OE cmdOE 30
+Cin1 ENABLE 0 130p
+Cin2 RUN_OK 0 150p
+Cin3 SERVO_OE 0 150p
+Sconnect SLEEP remote link 0 contact
+Ch remote 0 240p
+Rhigh1 vm remote 44.65k
+Rhigh2 vm remote 44.65k
+Rdown1 remote 0 1818
+Rdown2 remote 0 1818
+Roe PWM_OE V5 10k
+Cp PWM_OE 0 200p
+R1 ENABLE 0 10k
+R2 RUN_OK 0 10k
+R3 SERVO_OE V33 10k
+C1 V5 0 100n
+B0 logic0 0 V=0.15+4.35*(1-(V(ENABLE)>1.5)*(V(RUN_OK)>1.5))
+Rgate0 logic0 INHIBIT 42
+Cgate0 INHIBIT 0 32p
+B1 logic1 0 V=0.15+4.35*(1-(V(INHIBIT)>1.5)*(V(INHIBIT)>1.5))
+Rgate1 logic1 SLEEP 42
+Cgate1 SLEEP 0 32p
+B2 logic2 0 V=0.15+4.35*(1-(V(SLEEP)>1.5)*(V(SERVO_ON)>1.5))
+Rgate2 logic2 PWM_OE 42
+Cgate2 PWM_OE 0 32p
+B3 logic3 0 V=0.15+4.35*(1-(V(SERVO_OE)>1.5)*(V(SERVO_OE)>1.5))
+Rgate3 logic3 SERVO_ON 42
+Cgate3 SERVO_ON 0 32p
+.control
+set wr_singlescale
+set wr_vecnames
+tran .2u 5.5m 0 .2u
+wrdata exports/permit.dat v(ENABLE) v(RUN_OK) v(SERVO_OE) v(SLEEP) v(remote) v(PWM_OE)
+quit
+.endc
+.end

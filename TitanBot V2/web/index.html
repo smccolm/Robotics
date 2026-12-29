@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TitanBot V2 · Engineering lab</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/lab.css" />
+    <script type="importmap">
+      { "imports": { "three": "/three.js" } }
+    </script>
+  </head>
+  <body>
+    <header>
+      <svg viewBox="0 0 36 36" fill="currentColor">
+        <path d="M2 4h32v18h-7V11H9v11H2zM12 14h12v19H12z" />
+      </svg>
+      <h1>TitanBot <em>V2</em></h1>
+      <b class="subtitle">Engineering lab</b><span id="status">Starting</span>
+      <a class="parts" href="/buy.csv" download>Supplier BOM ↓</a>
+      <a class="parts" href="/make.csv" download>Custom parts ↓</a>
+      <a href="/Titan-V2.step" download>Assembly STEP ↓</a>
+    </header>
+    <nav aria-label="Engineering views">
+      <button data-tab="twin">Digital twin</button>
+      <button data-tab="catalog">Parts &amp; fabrication</button>
+      <button data-tab="fea">Structure</button>
+      <button data-tab="scope">Oscilloscope</button>
+      <button data-tab="logic">Logic</button>
+      <button data-tab="rf">Radio</button>
+      <button data-tab="power">Power &amp; cooling</button>
+      <button data-tab="pcb">Carrier PCB</button>
+      <button data-tab="validation">Test results</button>
+    </nav>
+    <main>
+      <section id="twin">
+        <div id="studio">
+          <canvas
+            id="scene"
+            aria-label="TitanBot V2 physical assembly. Drag to rotate, scroll to zoom."
+          ></canvas>
+          <div id="photographs">
+            <a id="full" href="/hero.png" target="_blank" rel="noopener" title="Open full resolution CAD render">
+              <img id="still" src="/hero.png" alt="TitanBot V2 three-quarter CAD render" />
+            </a>
+            <div class="switch" id="shots" aria-label="Studio renders">
+              <button class="active" data-shot="hero">Full build</button>
+              <button data-shot="board">Control deck</button>
+              <button data-shot="power">Power</button>
+              <button data-shot="drive">Wheel detail</button>
+            </div>
+          </div>
+          <div id="views" class="switch">
+            <button data-view="photo" class="active">Studio</button><button data-view="assembly">Assembly</button><button data-view="board">Electronics</button
+            ><button data-view="exploded">Exploded</button><button data-view="arena">Arena</button
+            ><button data-view="camera">Camera</button><button data-view="gripper">Gripper</button
+            ><button data-view="screw">M3 thread</button>
+          </div>
+          <div id="hint">Drag to orbit · Scroll to zoom</div>
+          <div class="legend">
+            <small id="label">V2 / D</small>
+            <h2 id="name">TitanBot V2</h2>
+            <span id="description">CAD render · Open image for full resolution</span>
+          </div>
+        </div>
+        <aside>
+          <div class="row">
+            <h3>Simulated controls</h3>
+            <b id="trip">Idle</b>
+          </div>
+          <div class="row">
+            <button id="test" class="primary">Run sequence</button><button id="arm">Arm</button
+            ><button id="stop">Stop</button>
+          </div>
+          <label><span>Motor rail <output id="vm"></output></span>
+            <select id="rail" title="Change the simulated motor supply and reset the arena">
+              <option value="installed" selected>3.3 V · fitted</option>
+              <option value="pack">2S · original</option>
+              <option value="fast">5 V · fast decay</option>
+              <option value="slow">5 V · slow decay</option>
+              <option value="low">3.3 V · slow decay</option>
+            </select>
+          </label>
+          <button id="payload">Run 50 g payload trial</button>
+          <div id="opening" aria-label="Compare release on specimen 127034">
+            <button id="narrow" title="Original release on a 50 g token">Original release</button>
+            <button id="wide" title="Open wider once and return">Wide release</button>
+          </div>
+          <div id="keys">
+            <button data-key="q" title="Rotate left">↶ <small>Q</small></button
+            ><button data-key="w" title="Forward">↑ <small>W</small></button
+            ><button data-key="e" title="Rotate right">↷ <small>E</small></button>
+            <button data-key="a" title="Strafe left">← <small>A</small></button
+            ><button data-key="s" title="Reverse">↓ <small>S</small></button
+            ><button data-key="d" title="Strafe right">→ <small>D</small></button>
+          </div>
+          <label>Camera pan <input type="range" id="pan" min="-100" max="100" value="0" /></label>
+          <label>Grip <input type="range" id="grip" min="0" max="100" value="0" /></label>
+          <hr />
+          <label
+            >Fault injection
+            <select id="fault">
+              <option value="clear">None</option>
+              <option value="link">Radio loss</option>
+              <option value="bridge">Driver fault</option>
+              <option value="bus">I²C outage</option>
+              <option value="stall">Stalled wheels</option>
+              <option value="run">Interlock open</option>
+              <option value="near">Obstacle at 10 cm</option>
+              <option value="fan">Blower off</option>
+            </select></label
+          >
+          <div class="row">
+            <span id="guide">Arm for manual motion, or run the verification sequence.</span
+            ><button id="reset">Reset</button>
+          </div>
+        </aside>
+      </section>
+      <section id="catalog" hidden>
+        <div class="row">
+          <div class="switch">
+            <button data-list="buy" class="active">Purchased</button>
+            <button data-list="make">Custom</button>
+          </div>
+          <span id="matches" aria-live="polite"></span>
+          <input id="filter" type="search" aria-label="Filter parts" placeholder="Find a part, supplier or material" />
+          <a id="inspection" href="/inspection.csv" download>Inspection ↓</a>
+          <a id="deckprint" href="/decks.svg" target="_blank" rel="noopener" hidden>Deck drawing ↗</a>
+          <a id="powerprint" href="/power.svg" target="_blank" rel="noopener" hidden>Power drawing ↗</a>
+          <a id="sheet" download href="/buy.csv">CSV ↓</a>
+        </div>
+        <p id="caution"></p>
+        <div class="table-scroll">
+          <table><thead id="columns"></thead><tbody id="inventory"></tbody></table>
+        </div>
+      </section>
+      <section id="study" hidden>
+        <article>
+          <div class="row">
+            <div>
+              <small id="domain"></small>
+              <h2 id="title"></h2>
+            </div>
+            <a download id="export">Data ↓</a>
+          </div>
+          <div id="options" class="switch"></div>
+          <div id="surface">
+            <canvas id="plot"></canvas
+            ><img id="pcb" src="/copper.svg" alt="KiCad bottom copper traces and board outline" hidden />
+          </div>
+          <div id="probe"></div>
+        </article>
+        <aside>
+          <h3 id="case"></h3>
+          <div id="stats"></div>
+          <p id="theory"></p>
+          <p id="limits"></p>
+        </aside>
+      </section>
+      <section id="meters"></section>
+      <footer>
+        <b>Simulation only</b><span id="checks"></span
+        ><span id="proof">No physical builds qualified</span>
+      </footer>
+    </main>
+    <script type="module" src="/lab.js"></script>
+  </body>
+</html>

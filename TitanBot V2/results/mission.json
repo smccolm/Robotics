@@ -1,0 +1,13 @@
+{
+  "first_seed": 42000,
+  "n": 160,
+  "passed": 159,
+  "lower": 0.9706954801830361,
+  "statuses": {
+    "ok": 159,
+    "fit": 1
+  },
+  "min_servo_V": 4.9108,
+  "min_pack_V": 6.80942,
+  "worst_retention_ratio": 1.68966
+}

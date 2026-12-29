@@ -1,0 +1,16 @@
+{
+  "n": 12000,
+  "selected_increment_mm": 0.025,
+  "bare": 215,
+  "coarse": 5151,
+  "medium": 11330,
+  "fine": 11357,
+  "thrust_p95_N": 18.7435,
+  "shim_range_mm": [
+    0.0,
+    0.175
+  ],
+  "joint_n": 160,
+  "joint_passed": 151,
+  "lower": 0.9038968453555429
+}

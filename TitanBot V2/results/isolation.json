@@ -1,0 +1,13 @@
+{
+  "min_copper_gap_mm": 0.64,
+  "min_edge_mm": 4.505,
+  "adjacent": [
+    "BLE_RX",
+    "BLE_TX"
+  ],
+  "holes": 114,
+  "path_length_mm": 1786.14,
+  "effective_width_mm": 0.27,
+  "position_allowance_per_side_mm": 0.055,
+  "residual_mm": 0.26
+}

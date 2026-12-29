@@ -1,0 +1,20 @@
+{
+  "unbuffered": {
+    "min_bus": 6.38491,
+    "peak_bus": 7.96558,
+    "peak_coil": 0.79642,
+    "peak_source": 4.41309,
+    "max_echo": 3.01286,
+    "rise_ns": 392.73901,
+    "stop_tail_ma": 1.12069
+  },
+  "buffered": {
+    "min_bus": 6.99711,
+    "peak_bus": 7.40529,
+    "peak_coil": 0.82587,
+    "peak_source": 2.52381,
+    "max_echo": 3.01446,
+    "rise_ns": 397.35991,
+    "stop_tail_ma": 1.06739
+  }
+}

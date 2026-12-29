@@ -1,0 +1,118 @@
+#pragma once
+#include <initializer_list>
+#include <cmath>
+#include <cstdint>
+#include "pins.h"
+
+namespace titan {
+// Little-endian wire format. The radio session changes at each stop/fault.
+struct Frame {
+    uint32_t session, seq;
+    int16_t x, y, yaw, pan, grip; // thousandths of full range
+    uint8_t mode, version;
+};
+static_assert(sizeof(Frame) == 20, "wire layout");
+enum Mode : uint8_t { STOP=0, ARM=1, DRIVE=2 };
+enum Trip : uint8_t { IDLE=0, OK, LOST, SUPPLY, CURRENT, INTERLOCK, BRIDGE, BUS, STALL, HOT, RANGE };
+struct Inputs {
+    float volts, amps, temp, cm;
+    bool run, driver, bus;
+    uint32_t ticks[4];
+};
+inline float clamp(float n, float lo, float hi) {
+    return n<lo?lo:n>hi?hi:n;
+}
+inline void mix(float x, float y, float w, float *out) {
+    out[0]=x-y-w; out[1]=x+y+w; out[2]=x+y-w; out[3]=x-y+w;
+    float scale=1;
+    for(int i=0;i<4;i++) scale=fmaxf(scale,fabsf(out[i]));
+    for(int i=0;i<4;i++) out[i]/=scale;
+}
+struct Controller {
+    uint32_t session=1, sequence=0, last=0, lastTick[4]={}, counts[4]={};
+    float pwm[4]={}, pan=0, grip=0;
+    Frame cmd={};
+    Trip state=IDLE;
+    bool brake=false;
+    bool brakeOnChange=true;
+    // One outward sweep per deliberate full opening from a held grip at rest.
+    bool gripped=false;
+    uint8_t sweep=0;
+    int jawWidth(bool wide) const {
+        const int base=int(162*grip)-32;
+        if(!wide || !active() || brake || !sweep)return base;
+        const int ramp=sweep<8?sweep:(sweep<=16?8:24-sweep);
+        return base - ramp*7;
+    }
+    uint32_t brakeStart=0;
+    bool active() const { return state==OK; }
+    void stop(Trip reason,uint32_t now=0) {
+        brake=active() && (reason==LOST || reason==RANGE);
+        brakeStart=now;
+        if(active()) { if(++session==0) session=1; sequence=0; }
+        state=reason;
+        for(float &u:pwm) u=0;
+        cmd={}; pan=grip=0; gripped=false; sweep=0;
+    }
+    bool receive(const Frame &f,uint32_t now) {
+        if(f.version!=2 || f.mode>DRIVE) return false;
+        if(f.mode==STOP) {stop(IDLE); return true;}
+        if(f.session!=session || int32_t(f.seq-sequence)<=0) return false;
+        if(active() && now-last>=TIMEOUT_MS) {stop(LOST,now);return false;}
+        for(auto n:{f.x,f.y,f.yaw,f.pan,f.grip}) if(n>1000||n< -1000)return false;
+        if(f.grip<0)return false;
+        if(f.mode==ARM) {
+            if(brake || active() || f.x || f.y || f.yaw || f.pan || f.grip) return false;
+            state=OK;
+            for(auto &t:lastTick)t=now;
+        }else if(!active())return false;
+        last=now; sequence=f.seq; cmd=f;
+        return true;
+    }
+    // One update per 10 ms. Link timeout or forward range trip shorts the windings briefly. Other faults disable the bridge.
+    void tick(uint32_t now, const Inputs &in) {
+        if(brake && now-brakeStart>=(active()?140u:250u))brake=false;
+        if(!active()&&!brake) return;
+        if(!in.run) return stop(INTERLOCK);
+        if(!in.driver)return stop(BRIDGE);
+        if(!in.bus || !std::isfinite(in.volts) || !std::isfinite(in.amps) || !std::isfinite(in.temp))return stop(BUS);
+        if(in.volts<6.40f || in.volts>8.55f)return stop(SUPPLY);
+        if(fabsf(in.amps)> 4.5f)return stop(CURRENT);
+        if(in.temp>72)return stop(HOT);
+        if(active() && now-last>=TIMEOUT_MS)return stop(LOST,now);
+        if(brake){sweep=0;return;}
+        if(cmd.x>0 && (!(in.cm>21) || !std::isfinite(in.cm)))return stop(RANGE,now);
+        const float x=cmd.x*.001f;
+        float target[4]; mix(x,cmd.y*.001f,cmd.yaw*.001f,target);
+        // Remove stored motion before a sharp vector change or stick release.
+        // Test in wheel coordinates to include combined translation and rotation.
+        float previous=0,projection=0;
+        for(int i=0;i<4;i++){
+            previous+=pwm[i]*pwm[i];
+            projection+=target[i]*MAX_DUTY*pwm[i];
+        }
+        if(brakeOnChange && previous>.048f && projection<.21f*previous){
+            brake=true; brakeStart=now; sweep=0;
+            for(float &u:pwm)u=0;
+            return;
+        }
+        for(int i=0;i<4;i++){
+            if(in.ticks[i]!=counts[i] || fabsf(pwm[i])<.36f)lastTick[i]=now;
+            if(now-lastTick[i]>300)return stop(STALL);
+            counts[i]=in.ticks[i];
+            float v=target[i]*MAX_DUTY;
+            if(v*pwm[i]<0)v=0; // at least one complete cycle coasting during reversal
+            pwm[i]+=clamp(v-pwm[i],-.048f,.048f);
+        }
+        pan+=clamp(cmd.pan*.001f-pan,-.02f,.02f);
+        grip+=clamp(cmd.grip*.001f-grip,-.025f,.025f);
+        if(grip>=.8f)gripped=true;
+        const bool rest=cmd.x==0 && cmd.y==0 && cmd.yaw==0 && previous<.001f;
+        if(cmd.grip!=0 || !rest)sweep=0;
+        if(grip<=.25f && cmd.grip==0 && gripped){
+            gripped=false;
+            if(rest)sweep=1;
+        }else if(sweep && ++sweep>=24)sweep=0;
+    }
+};
+} // namespace titan

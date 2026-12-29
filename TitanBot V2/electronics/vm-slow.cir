@@ -1,0 +1,52 @@
+Titan V2 | slow | 4 aligned drives, hard disable at 1.325 ms
+Bsrc 0 vm I=max(0,(5.2-v(vm))/0.042)
+Resr vm bulk 0 0.028
+Cbulk bulk 0 940u
+Cbypass vm 0 1u
+Vpwm gate 0 pulse(0 3.3 200u 40n 40n 29.5u 50.0u)
+Vrun run 0 PWL(0 3.3 1.325m 3.3 1.32504m 0)
+Bhi hi 0 V=V(gate)*V(run)/3.3
+Brec rec 0 V=V(run)*(1-V(gate)/3.3)
+.model FET sw(Ron=0.18 Roff=100Meg Vt=1.65 Vh=0.05)
+.model free D(IS=2e-8 RS=.05 N=1.2 Cjo=40p)
+Sh0 vm a0 hi 0 FET
+Sl0 b0 0 run 0 FET
+Sr0 a0 0 rec 0 FET
+Dh0 b0 vm free
+Dl0 0 a0 free
+Rw0 a0 c0 4.0
+Lw0 c0 b0 190u
+Cw0 a0 b0 10n
+Sh1 vm a1 hi 0 FET
+Sl1 b1 0 run 0 FET
+Sr1 a1 0 rec 0 FET
+Dh1 b1 vm free
+Dl1 0 a1 free
+Rw1 a1 c1 4.0
+Lw1 c1 b1 190u
+Cw1 a1 b1 10n
+Sh2 vm a2 hi 0 FET
+Sl2 b2 0 run 0 FET
+Sr2 a2 0 rec 0 FET
+Dh2 b2 vm free
+Dl2 0 a2 free
+Rw2 a2 c2 4.0
+Lw2 c2 b2 190u
+Cw2 a2 b2 10n
+Sh3 vm a3 hi 0 FET
+Sl3 b3 0 run 0 FET
+Sr3 a3 0 rec 0 FET
+Dh3 b3 vm free
+Dl3 0 a3 free
+Rw3 a3 c3 4.0
+Lw3 c3 b3 190u
+Cw3 a3 b3 10n
+.options method=gear reltol=0.0005
+.control
+set wr_singlescale
+set wr_vecnames
+tran 0.1u 1.6m 0 0.1u
+wrdata exports/vm-slow.dat v(vm) v(a0,b0) i(Lw0) v(run)
+quit
+.endc
+.end

@@ -1,0 +1,13 @@
+{
+  "n": 48,
+  "passed": 28,
+  "lower": 0.46492,
+  "statuses": {
+    "turn,contact": 1,
+    "ok": 28,
+    "strafe,turn": 6,
+    "forward,strafe,turn": 7,
+    "contact": 4,
+    "turn": 2
+  }
+}

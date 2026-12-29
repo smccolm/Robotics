@@ -1,0 +1,77 @@
+joint,x_mm,y_mm,seat_z,direction,M3x0.5_length,grip,tap_depth,engagement
+post,-33,-36,0,up,8,3,7,5
+post,-33,-36,46,down,8,3,7,5
+post,-126,-36,0,up,8,3,7,5
+post,-126,-36,46,down,8,3,7,5
+post,-33,36,0,up,8,3,7,5
+post,-33,36,46,down,8,3,7,5
+post,-126,36,0,up,8,3,7,5
+post,-126,36,46,down,8,3,7,5
+post,33,-36,0,up,8,3,7,5
+post,33,-36,46,down,8,3,7,5
+post,126,-36,0,up,8,3,7,5
+post,126,-36,46,down,8,3,7,5
+post,33,36,0,up,8,3,7,5
+post,33,36,46,down,8,3,7,5
+post,126,36,0,up,8,3,7,5
+post,126,36,46,down,8,3,7,5
+motor clamp,-73,-11,0,up,8,3,7,5
+motor clamp,-73,-11,30,down,8,3,7,5
+motor clamp,-73,-40,0,up,8,3,7,5
+motor clamp,-73,-40,30,down,8,3,7,5
+motor clamp,-96,-11,0,up,8,3,7,5
+motor clamp,-96,-11,30,down,8,3,7,5
+motor clamp,-96,-40,0,up,8,3,7,5
+motor clamp,-96,-40,30,down,8,3,7,5
+motor clamp,-73,11,0,up,8,3,7,5
+motor clamp,-73,11,30,down,8,3,7,5
+motor clamp,-73,40,0,up,8,3,7,5
+motor clamp,-73,40,30,down,8,3,7,5
+motor clamp,-96,11,0,up,8,3,7,5
+motor clamp,-96,11,30,down,8,3,7,5
+motor clamp,-96,40,0,up,8,3,7,5
+motor clamp,-96,40,30,down,8,3,7,5
+motor clamp,73,-11,0,up,8,3,7,5
+motor clamp,73,-11,30,down,8,3,7,5
+motor clamp,73,-40,0,up,8,3,7,5
+motor clamp,73,-40,30,down,8,3,7,5
+motor clamp,96,-11,0,up,8,3,7,5
+motor clamp,96,-11,30,down,8,3,7,5
+motor clamp,96,-40,0,up,8,3,7,5
+motor clamp,96,-40,30,down,8,3,7,5
+motor clamp,73,11,0,up,8,3,7,5
+motor clamp,73,11,30,down,8,3,7,5
+motor clamp,73,40,0,up,8,3,7,5
+motor clamp,73,40,30,down,8,3,7,5
+motor clamp,96,11,0,up,8,3,7,5
+motor clamp,96,11,30,down,8,3,7,5
+motor clamp,96,40,0,up,8,3,7,5
+motor clamp,96,40,30,down,8,3,7,5
+logic pillar,-42,-31,43,up,8,3,6.5,5
+carrier,-42,-31,61.6,down,6,1.6,6.5,4.4
+logic pillar,-42,31,43,up,8,3,6.5,5
+carrier,-42,31,61.6,down,6,1.6,6.5,4.4
+logic pillar,42,-31,43,up,8,3,6.5,5
+carrier,42,-31,61.6,down,6,1.6,6.5,4.4
+logic pillar,42,31,43,up,8,3,6.5,5
+carrier,42,31,61.6,down,6,1.6,6.5,4.4
+permit pillar,86.5,-25,43,up,8,3,6.5,5
+permit,86.5,-25,62.6,down,6,1.6,6.5,4.4
+permit pillar,86.5,25,43,up,8,3,6.5,5
+permit,86.5,25,62.6,down,6,1.6,6.5,4.4
+ACM rear,-116,-37,43,up,10,6,7,4
+ACM,-116,-37,72,down,8,3,7,5
+ACM,-55,-37,43,up,8,3,7,5
+ACM,-55,-37,72,down,8,3,7,5
+ACM rear,-116,37,43,up,10,6,7,4
+ACM,-116,37,72,down,8,3,7,5
+ACM,-55,37,43,up,8,3,7,5
+ACM,-55,37,72,down,8,3,7,5
+tool bridge,113,-35,43,up,8,3,7,5
+tool bridge,113,-35,76,down,8,3,7,5
+tool bridge,113,35,43,up,8,3,7,5
+tool bridge,113,35,76,down,8,3,7,5
+tool bridge,79,-35,43,up,8,3,7,5
+tool bridge,79,-35,76,down,8,3,7,5
+tool bridge,79,35,43,up,8,3,7,5
+tool bridge,79,35,76,down,8,3,7,5

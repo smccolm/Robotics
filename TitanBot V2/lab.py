@@ -1,0 +1,419 @@
+"""Local V2 design lab. WebSocket controls never reach a physical robot."""
+
+import argparse
+import csv
+import asyncio
+import json
+import sys
+import time
+import webbrowser
+
+from aiohttp import web
+
+from design import OUT, ROOT
+from rig import Rig, base
+from regulated import Supply
+from grasp import plant, command as payload_command
+
+THREE = ROOT.parent / "Simulation/node_modules/three"
+ASSETS = {
+    "/": ROOT / "web/index.html",
+    "/inspection.csv": ROOT / "sourcing/inspection.csv",
+    "/devkit-drill.csv": ROOT / "sourcing/devkit-drill.csv",
+    "/cut-list.csv": ROOT / "electronics/cut-list.csv",
+    "/buy.csv": ROOT / "sourcing/buy.csv",
+    "/power.svg": ROOT / "fabrication/power.svg",
+    "/decks.svg": ROOT / "fabrication/decks.svg",
+    "/make.csv": ROOT / "fabrication/make.csv",
+    "/hero.png": ROOT / "renders/hero.png",
+    "/power.png": ROOT / "renders/power.png",
+    "/board.png": ROOT / "renders/board.png",
+    "/drive.png": ROOT / "renders/drive.png",
+    "/lab.css": ROOT / "web/lab.css",
+    "/lab.js": ROOT / "web/lab.js",
+    "/scene.js": ROOT / "web/scene.js",
+    "/three.js": THREE / "build/three.module.min.js",
+    "/three.core.min.js": THREE / "build/three.core.min.js",
+    "/OrbitControls.js": THREE / "examples/jsm/controls/OrbitControls.js",
+    "/RoomEnvironment.js": THREE / "examples/jsm/environments/RoomEnvironment.js",
+}
+for name in [
+    "permit.json",
+    "permit-scope.csv",
+    "permit-truth.csv",
+    "permit-isolation.json",
+    "permit-isolation.svg",
+    "permit-copper.svg",
+    "mission.json",
+    "acceptance.json",
+    "motor-holdout.json",
+    "motor-holdout.csv",
+    "motor-hot.json",
+    "motor-hot.csv",
+    "motor-installed.json",
+    "motor-installed.csv",
+    "motor-wide.json",
+    "motor-wide.csv",
+    "opening.json",
+    "opening.csv",
+    "opening-trace.csv",
+    "regulated.json",
+    "regulated.csv",
+    "vm-scope.json",
+    "vm-scope.csv",
+    "acceptance.csv",
+    "grasp.json",
+    "insert-fit.json",
+    "payload-joint.csv",
+    "grip-trim-trace.csv",
+    "grip-flat-trace.csv",
+    "grip-holdout.csv",
+    "grip-final.csv",
+    "grip-washer-trace.csv",
+    "grip-release.csv",
+    "mission.csv",
+    "drilling.csv",
+    "isolation.svg",
+    "isolation.json",
+    "fea.json",
+    "logic.json",
+    "scope.json",
+    "spice.json",
+    "rf.json",
+    "loom.json",
+    "power.json",
+    "power.csv",
+    "burst.json",
+    "burst.csv",
+    "service.json",
+    "initial.json",
+    "candidate.json",
+    "holdout.json",
+    "evidence.json",
+    "build_mc.json",
+    "clearance.json",
+    "scope.csv",
+    "copper.svg",
+    "logic.csv",
+    "rf.csv",
+    "holdout.csv",
+    "build_mc.csv",
+]:
+    ASSETS["/" + name] = OUT / name
+for name in [
+    "assembly.bin",
+    "Titan-V2.step",
+    "Carrier.pdf",
+    "Permit.pdf",
+    "fasteners.csv",
+    "horn-fasteners.csv",
+    "M2x4.step",
+    "M2x5.step",
+    "M3x6.step",
+    "M3x8.step",
+]:
+    ASSETS["/" + name] = ROOT / "exports" / name
+
+
+# Only serve the explicitly indexed design files, never the workspace itself.
+def read_list(path):
+    with (ROOT / path).open(encoding="utf-8") as file:
+        return list(csv.DictReader(file))
+
+
+CATALOG = {"buy": read_list("sourcing/buy.csv"), "make": read_list("fabrication/make.csv")}
+for record in CATALOG["make"]:
+    for name in [record["solid"], *record["additional"].split()]:
+        assert name.isascii() and name.replace(".", "").replace("_", "").isalnum()
+        assert name.endswith((".step", ".stl", ".dxf"))
+        ASSETS["/parts/" + name] = ROOT / "fabrication/parts" / name
+for title, project, location in (
+    ("Controller carrier", "Titan", "electronics"),
+    ("Actuator permit", "Permit", "electronics/permit"),
+):
+    for ext in (".kicad_pcb", ".kicad_sch"):
+        ASSETS["/parts/" + project + ext] = ROOT / location / (project + ext)
+    CATALOG["make"].append(
+        dict(
+            id=project,
+            item=title,
+            quantity=1,
+            material="FR4",
+            x_mm=94 if project == "Titan" else 23,
+            y_mm=72 if project == "Titan" else 58,
+            z_mm=1.6,
+            route="Bottom copper · check drills and coupon before fabrication",
+            solid=project + ".kicad_pcb",
+            additional=project + ".kicad_sch",
+        )
+    )
+
+
+class Bench:
+    def __init__(self):
+        self.rail = "installed"
+        self.r = Rig()
+        self.opening = None
+        self.fit_supply(5)
+        self.owner = None
+        self.clients = set()
+        self.fault = "clear"
+        self.coast = 0
+        self.last = 0
+        self.demo = False
+
+    def fit_supply(self, seed):
+        if self.rail != "pack":
+            self.r.drive_supply = Supply(seed, self.rail)
+
+    def command(self, socket, m):
+        if not isinstance(m, dict):
+            return
+        action = m.get("op")
+        if action == "stop":
+            self.r.stop()
+            self.demo = False
+            self.owner = None
+            return
+        if self.owner is not None and socket != self.owner:
+            return
+        if action == "supply":
+            if self.r.armed or self.r.ctrl.brake or self.r.tool or self.fault != "clear":
+                return
+            if m.get("mode") not in ("pack", "fast", "slow", "low", "installed"):
+                return
+            self.rail = m["mode"]
+            action = "reset"
+        if action == "reset":
+            self.opening = None
+            self.r = Rig()
+            self.fit_supply(5)
+            self.coast = 0
+            self.demo = False
+            self.owner = None
+            self.fault = "clear"
+        if action in ("payload", "narrow", "wide"):
+            if self.r.armed or self.r.ctrl.brake or self.fault != "clear" or self.r.tool:
+                return
+            if action == "payload":
+                self.opening = None
+                self.r = plant(42004, "washer")
+                self.fit_supply(42004)
+            else:
+                if self.rail != "installed":
+                    return
+                # Use the exact fitted specimen from the paired experiment.
+                from acceptance import specimens
+
+                seed, _, _, torque, _, _ = specimens(320, 127000)[34]
+                self.r = plant(seed, "washer", drag=torque * 0.001)
+                self.r.tool.wide_open = action == "wide"
+                self.opening = action
+                self.fit_supply(seed)
+            self.demo = self.r.arm()
+            self.owner = socket
+            self.last = time.monotonic()
+            self.teststart = self.r.now
+            return
+        if action in ("arm", "test") and not self.r.tool and not self.r.armed and self.r.arm():
+            self.owner = socket
+            self.demo = action == "test"
+            self.teststart = self.r.now
+            self.last = time.monotonic()
+        if action == "axes" and self.owner == socket:
+            ax = m.get("axes")
+            if (
+                not isinstance(ax, list)
+                or len(ax) != 5
+                or not all(type(v) in (int, float) and -1 <= v <= 1 for v in ax)
+                or ax[-1] < 0
+            ):
+                return
+            if not self.demo:
+                self.r.axes = ax
+            self.last = time.monotonic()
+        if action == "fault":
+            fault = m.get("name")
+            if fault not in ["link", "run", "bus", "bridge", "fan", "stall", "clear", "near"]:
+                return
+            self.fault = fault
+            self.r.flags = {"run": 6, "bus": 3, "bridge": 5}.get(fault, 7)
+            self.r.fan = fault != "fan"
+            self.r.signal = fault != "link"
+            self.r.jammed = fault == "stall"
+            self.r.override = 10 if fault == "near" else None
+
+    async def loop(self):
+        deadline = time.monotonic()
+        while True:
+            if self.clients:
+                if self.owner is not None and time.monotonic() - self.last > 0.36:
+                    self.owner = None
+                    self.r.stop()
+                    self.demo = False
+                if self.demo and self.r.tool:
+                    if self.opening:
+                        self.r.axes = [0, 0, 0, 0, 0.96 if self.r.now < 800 else 0]
+                        if self.r.now >= 1550:
+                            self.r.stop()
+                            self.demo = False
+                            self.owner = None
+                            self.coast = 0
+                    else:
+                        payload_command(self.r)
+                    if not self.r.signal:
+                        self.fault = "link"
+                elif self.demo:
+                    n = (self.r.now - self.teststart) // 1000
+                    if n < 3:
+                        self.r.axes = [0.94 * (n == 0), 0.94 * (n == 1), 0.86 * (n == 2), 0.55, 0.6]
+                    else:
+                        self.r.signal = False
+                        self.fault = "link"
+                # Pause a settled idle rig. Leaving a browser open overnight
+                # must not drain the simulated pack or busy-loop the solver.
+                if self.r.armed or self.r.ctrl.brake or self.r.now < 1500 or self.coast > 0:
+                    if self.r.armed:
+                        self.coast = 350
+                    else:
+                        self.coast = max(0, self.coast - 1)
+                    self.r.step()
+                    if self.r.tool:
+                        self.r.tool.observe(self.r, False)
+                    if not self.r.armed:
+                        self.owner = None
+                        self.demo = False
+                    continue_after_step = bool(self.r.now % 40)
+                else:
+                    continue_after_step = False
+                    # A command can replace a sleeping plant. The new fixture
+                    # has no contact observation until its first solver step.
+                    sleeping = self.r
+                    await asyncio.sleep(0.11)
+                    deadline = time.monotonic()
+                    if sleeping is not self.r:
+                        continue
+                if not continue_after_step:
+                    state = self.r.state()
+                    state["rail"] = self.rail
+                    state["jaw_us"] = self.r.ctrl.jaw_width(self.rail == "installed")
+                    source = self.r.drive_supply
+                    state["VM"] = float(source.vm if source else self.r.volts)
+                    state["fault"] = self.fault
+                    if self.r.tool:
+                        tool = self.r.tool
+                        d = self.r.d
+                        state["payload"] = dict(
+                            opening=self.opening,
+                            width=tool.g.width,
+                            position=d.xpos[tool.body_id].tolist(),
+                            rotation=d.xquat[tool.body_id].tolist(),
+                            support=bool(d.mocap_pos[0, 2] > 0),
+                            joints=d.qpos[tool.joints].tolist(),
+                            z=float(tool.final_z),
+                            max_shift=tool.max_shift.tolist(),
+                            gap_ms=int(tool.longest),
+                        )
+                    if self.r.override is not None:
+                        state["cm"] = self.r.override
+                    for sock in list(self.clients):
+                        try:
+                            await asyncio.wait_for(
+                                sock.send_json(
+                                    dict(
+                                        **state,
+                                        owner=self.owner == sock,
+                                        busy=self.owner is not None,
+                                        demo=self.demo,
+                                    )
+                                ),
+                                0.075,
+                            )
+                        except (TimeoutError, ConnectionError, RuntimeError):
+                            self.clients.discard(sock)
+            deadline = max(deadline + 0.01, time.monotonic() - 0.03)
+            await asyncio.sleep(max(0, deadline - time.monotonic()))
+
+    async def stream(self, req):
+        if req.headers.get("Origin") != "http://" + req.host:
+            raise web.HTTPForbidden()
+        ws = web.WebSocketResponse(max_msg_size=512, heartbeat=6)
+        await ws.prepare(req)
+        self.clients.add(ws)
+        try:
+            async for m in ws:
+                if m.type != web.WSMsgType.TEXT:
+                    break
+                try:
+                    self.command(ws, json.loads(m.data))
+                except (ValueError, RecursionError):
+                    break
+        finally:
+            self.clients.discard(ws)
+            if self.owner is ws:
+                self.r.stop()
+                self.owner = None
+                self.demo = False
+        return ws
+
+
+def app(port):
+    bench = Bench()
+
+    @web.middleware
+    async def local(req, handler):
+        if req.host not in [f"127.0.0.1:{port}", f"localhost:{port}"]:
+            raise web.HTTPForbidden()
+        return await handler(req)
+
+    async def asset(req):
+        res = web.FileResponse(
+            ASSETS[req.path],
+            headers={
+                "Cache-Control": "no-store",
+                "Content-Security-Policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
+            },
+        )
+        if req.path.endswith(".js"):
+            res.content_type = "text/javascript"
+        return res
+
+    async def config(req):
+        return web.json_response(dict(blocks=base.BLOCKS))
+
+    async def context(_):
+        task = asyncio.create_task(bench.loop())
+        yield
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
+    application = web.Application(middlewares=[local])
+    for path in ASSETS:
+        application.router.add_get(path, asset)
+
+    async def catalogue(req):
+        return web.json_response(CATALOG)
+
+    application.router.add_get("/catalog.json", catalogue)
+    application.router.add_get("/world", config)
+    application.router.add_get("/sim", bench.stream)
+    application.cleanup_ctx.append(context)
+    return application
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8790)
+    parser.add_argument("--no-browser", action="store_true")
+    args = parser.parse_args()
+    for path in ASSETS.values():
+        if not path.is_file():
+            sys.exit(f"Missing {path}. Run the engineering build first.")
+
+    def show(*_):
+        url = f"http://127.0.0.1:{args.port}/"
+        print(url, flush=True)
+        if not args.no_browser:
+            webbrowser.open(url)
+
+    web.run_app(app(args.port), host="127.0.0.1", port=args.port, print=show, access_log=None)

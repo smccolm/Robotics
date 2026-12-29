@@ -1,0 +1,160 @@
+model_item,instances,decision,references
+22 way,4,buy or included,B24
+2G4 whip,1,buy or included,B11
+ACM column,2,make,D028
+ACM column20,2,make,D049
+ACM plate,1,make,D027
+AHCT00,1,buy or included,B25
+Axial R1,1,buy or included,B29
+Axial R2,1,buy or included,B30
+Axial R3,1,buy or included,B31
+Axial R4,1,buy or included,B31
+Axial R5,1,buy or included,B32
+Axial R6,1,buy or included,B33
+Axial R7,1,buy or included,B33
+Axial R8,1,buy or included,B31
+Axial R9,1,buy or included,B31
+BLE module,1,buy or included,B13
+BLE rail,2,make,D030 D031
+Blower rotor,1,buy or included,B20
+Blower5015,1,buy or included,B20
+Bridge,1,make,D002
+Bridge QFN,2,buy or included,B09
+Bridge bypass,2,buy or included,B09
+Bridge ceramic,2,buy or included,B09
+Bridge input,2,buy or included,B09
+Bypass 100n,1,buy or included,B26
+Bypass 47u,1,buy or included,B27
+Cable pins,2,buy or included,B37
+Cable strip,2,buy or included,B37
+Camera ESP32,1,buy or included,B14
+Camera mount,1,make,D047
+Clamp pad 73,4,make,D006
+Clamp pad 96,4,make,D007
+Compass riser,1,make,D024
+Controller carrier,1,make,Titan.kicad_pcb
+Converter carrier,1,make,D048
+DRV8833,2,buy or included,B09
+Detent pin,2,make,D019
+DevKit pins,2,buy or included,B10
+DevKit strip,2,buy or included,B10
+Driver bond,2,make,D021
+ESP32 S3 1U,1,buy or included,B10
+Encoder,4,make,D010
+End cushion,2,make,D014
+End stop,1,make,D016
+Finger left,1,make,D042
+Finger right,1,make,D038
+Foam,2,make,D013
+Fork support,4,make,D009
+Friction washer,2,make,D033
+Fuse cradle,1,make,D026
+Fused input,1,buy or included,B23
+HM10 cassette,1,make,D032
+Horn left,1,make,D041
+Horn right,1,make,D037
+Hub FL,1,buy or included,B02
+Hub FR,1,buy or included,B03
+Hub RL,1,buy or included,B03
+Hub RR,1,buy or included,B02
+INA226,1,buy or included,B19
+Impeller,24,buy or included,B20
+Jaw grip left,1,make,D043
+Jaw grip right,1,make,D039
+Keel,1,make,D001
+Lead R1,2,buy or included,B29
+Lead R2,2,buy or included,B30
+Lead R3,2,buy or included,B31
+Lead R4,2,buy or included,B31
+Lead R5,2,buy or included,B32
+Lead R6,2,buy or included,B33
+Lead R7,2,buy or included,B33
+Lead R8,2,buy or included,B31
+Lead R9,2,buy or included,B31
+Lens,1,buy or included,B14
+Local reservoir,2,buy or included,B28
+Logic pillar14,4,make,D020
+M1.6x5,6,buy or included,B59
+M2x4,1,buy or included,B54
+M2x5,2,buy or included,B55
+M3x10,2,buy or included,B58
+M3x6,6,buy or included,B07
+M3x8,68,buy or included,B06
+MG90D boss,3,buy or included,B05
+MG90D pigtail,3,buy or included,B05
+MG90D shell,3,buy or included,B05
+MG90D spline,3,buy or included,B05
+MPU6500,1,buy or included,B16
+Optical fork,4,buy or included,B04
+Outlet loft,1,make,D029
+PCA IC,1,buy or included,B08
+PCA contacts,1,buy or included,B08
+PCA insulator,1,buy or included,B08
+PCA parts,1,buy or included,B08
+PCA spacer,2,make,D022
+PCA terminal,1,buy or included,B08
+PCA9685,1,buy or included,B08
+Pack 2S,1,buy or included,B22
+Pan bond,1,make,D045
+Pan hub,1,make,D046
+Permit C1,1,buy or included,B26
+Permit PCB,1,make,Permit.kicad_pcb
+Permit R1,1,buy or included,B31
+Permit R2,1,buy or included,B31
+Permit R3,1,buy or included,B31
+Permit lead,32,buy or included,B25
+Permit loom J1,1,buy or included,B36
+Permit loom J2,1,buy or included,B36
+Permit pillar15,2,make,D023
+Pillar40,8,make,D003
+Power collar,3,buy or included,B36
+Power tails,3,buy or included,B36
+QMC5883,1,buy or included,B17
+Quick keeper,1,make,D017
+R2849 MLCC,1,buy or included,B56
+R2849 PCB,1,buy or included,B56
+R2849 cans,1,buy or included,B56
+R2849 choke,1,buy or included,B56
+R2849 contacts,1,buy or included,B56
+R2849 silicon,1,buy or included,B56
+R2849 winding,1,buy or included,B56
+R2851 MLCC,2,buy or included,B21
+R2851 PCB,2,buy or included,B21
+R2851 cans,2,buy or included,B21
+R2851 choke,2,buy or included,B21
+R2851 contacts,2,buy or included,B21
+R2851 silicon,2,buy or included,B21
+R2851 winding,2,buy or included,B21
+Retaining clip,2,buy or included,B53
+Roller FL,9,buy or included,B02
+Roller FR,9,buy or included,B03
+Roller RL,9,buy or included,B03
+Roller RR,9,buy or included,B02
+Saddle pillar24,16,make,D004
+Servo bond,2,make,D036
+Shim,4,make,D008
+Sled,1,make,D011
+Slide guide,2,make,D012 D015
+Socket tails,4,buy or included,B24
+Sonar base,1,make,D025
+Sonar board,1,buy or included,B15
+Sonar can,2,buy or included,B15
+Spider FL,1,buy or included,B02
+Spider FR,1,buy or included,B03
+Spider RL,1,buy or included,B03
+Spider RR,1,buy or included,B02
+Support shoe left,1,make,D044
+Support shoe right,1,make,D040
+TMP102,1,buy or included,B18
+TT coupling,4,buy or included,B02
+TT end cap,4,buy or included,B01
+TT housing,4,buy or included,B01
+TT motor can,4,buy or included,B01
+TT shaft,4,buy or included,B01
+TT terminal,4,buy or included,B01
+TT tie,8,make,D005
+Tool bridge,1,make,D034
+Tool column,4,make,D035
+UFL mast,1,buy or included,B12
+USB,2,buy or included,B10
+WROOM shield,1,buy or included,B10

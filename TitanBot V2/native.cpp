@@ -1,0 +1,23 @@
+// Exact firmware controller, exposed to the Python rig without a second mixer.
+#include "src/control.h"
+#ifdef _WIN32
+#define API extern "C" __declspec(dllexport)
+#else
+#define API extern "C"
+#endif
+using namespace titan;
+API Controller* make_controller() { return new Controller; }
+API void coast_comparison(Controller* q){q->brakeOnChange=false;}
+API void release_controller(Controller* q) {delete q;}
+API uint32_t current_session(Controller* q) {return q->session;}
+API int jaw_width(Controller* q,int wide){return q->jawWidth(wide!=0);}
+API int braking(Controller* q){ return q->brake; }
+API int accept_frame(Controller* q, uint32_t ms, Frame* p) {return q->receive(*p,ms);}
+API int advance(Controller* q,uint32_t ms, float* analog, int flags, uint32_t* ticks,float* output){
+    Inputs in{analog[0],analog[1],analog[2],analog[3],bool(flags&1),bool(flags&2),bool(flags&4),{}};
+    for(int i=0;i<4;i++)in.ticks[i]=ticks[i];
+    q->tick(ms,in);
+    for(int i=0;i<4;i++)output[i]=q->pwm[i];
+    output[4]=q->pan;output[5]=q->grip;
+    return int(q->state);
+}

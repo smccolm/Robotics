@@ -1,0 +1,36 @@
+id,route,conductors,AWG_nominal,radius_mm,nominal_mm,rough_cut_mm
+BLE,HM10 to J4 UART and 3V3,4,24,15,93.42,120
+RF,1U to 2G4 feed,1,,6,121.07,150
+logic-IN+,logic converter pad 2,1,22,58.72,38.31,65
+logic-IN-,logic converter pad 3,1,22,58.72,38.31,65
+logic-OUT-,logic converter pad 4,1,22,18.11,119.67,145
+logic-OUT+,logic converter pad 5,1,22,18.22,117.16,145
+motor-IN+,motor converter pad 2,1,22,63.11,39.57,65
+motor-IN-,motor converter pad 3,1,22,63.11,39.57,65
+motor-OUT-,motor converter pad 4,1,22,27.04,141.76,170
+motor-OUT+,motor converter pad 5,1,22,27.04,141.76,170
+servo-IN+,servo converter pad 2,1,22,58.72,38.31,65
+servo-IN-,servo converter pad 3,1,22,58.72,38.31,65
+servo-OUT-,servo converter pad 4,1,22,27.04,140.92,170
+servo-OUT+,servo converter pad 5,1,22,27.04,140.92,170
+PWM,J2 to bridge inputs and return,9,24,6,111.4,140
+I2C,J2 to PCA and sensor bus,4,24,6,68.15,95
+FAN,5015 power and tach,3,24,6,100.57,130
+CAM,Camera service loop,2,24,7,121.28,175
+FL,DRV to TT motor,2,22,5,130.82,160
+ENC-FL,Fork to J2,3,24,5,111.66,140
+RL,DRV to TT motor,2,22,5,218.82,245
+ENC-RL,Fork to J2,3,24,5,131.66,160
+FR,DRV to TT motor,2,22,5,130.82,160
+ENC-FR,Fork to J2,3,24,5,95.66,125
+RR,DRV to TT motor,2,22,5,218.82,245
+ENC-RR,Fork to J2,3,24,5,115.66,145
+PERMIT,J2/J4 to Permit J1,6,24,3,91.77,120
+SLEEP-A,Permit J2 to driver A and return,2,24,3,67.74,95
+SLEEP-B,Permit J2 to driver B and return,2,24,3,79.74,105
+OE,Permit J2 to PWM OE and ground,2,24,4,34.48,60
+CH0,PCA to actuator,3,22,5,46.71,75
+CH1,PCA to actuator,3,22,5,47.71,75
+CH2,PCA to actuator,3,22,5,47.71,75
+SONAR,J4 through level buffer,4,24,5,217.72,245
+BAT,Pack disconnect to fuse,2,18,7,95.98,145

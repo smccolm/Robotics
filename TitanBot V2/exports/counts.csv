@@ -1,0 +1,160 @@
+item,quantity
+22 way,4
+2G4 whip,1
+ACM column,2
+ACM column20,2
+ACM plate,1
+AHCT00,1
+Axial R1,1
+Axial R2,1
+Axial R3,1
+Axial R4,1
+Axial R5,1
+Axial R6,1
+Axial R7,1
+Axial R8,1
+Axial R9,1
+BLE module,1
+BLE rail,2
+Blower rotor,1
+Blower5015,1
+Bridge,1
+Bridge QFN,2
+Bridge bypass,2
+Bridge ceramic,2
+Bridge input,2
+Bypass 100n,1
+Bypass 47u,1
+Cable pins,2
+Cable strip,2
+Camera ESP32,1
+Camera mount,1
+Clamp pad 73,4
+Clamp pad 96,4
+Compass riser,1
+Controller carrier,1
+Converter carrier,1
+DRV8833,2
+Detent pin,2
+DevKit pins,2
+DevKit strip,2
+Driver bond,2
+ESP32 S3 1U,1
+Encoder,4
+End cushion,2
+End stop,1
+Finger left,1
+Finger right,1
+Foam,2
+Fork support,4
+Friction washer,2
+Fuse cradle,1
+Fused input,1
+HM10 cassette,1
+Horn left,1
+Horn right,1
+Hub FL,1
+Hub FR,1
+Hub RL,1
+Hub RR,1
+INA226,1
+Impeller,24
+Jaw grip left,1
+Jaw grip right,1
+Keel,1
+Lead R1,2
+Lead R2,2
+Lead R3,2
+Lead R4,2
+Lead R5,2
+Lead R6,2
+Lead R7,2
+Lead R8,2
+Lead R9,2
+Lens,1
+Local reservoir,2
+Logic pillar14,4
+M1.6x5,6
+M2x4,1
+M2x5,2
+M3x10,2
+M3x6,6
+M3x8,68
+MG90D boss,3
+MG90D pigtail,3
+MG90D shell,3
+MG90D spline,3
+MPU6500,1
+Optical fork,4
+Outlet loft,1
+PCA IC,1
+PCA contacts,1
+PCA insulator,1
+PCA parts,1
+PCA spacer,2
+PCA terminal,1
+PCA9685,1
+Pack 2S,1
+Pan bond,1
+Pan hub,1
+Permit C1,1
+Permit PCB,1
+Permit R1,1
+Permit R2,1
+Permit R3,1
+Permit lead,32
+Permit loom J1,1
+Permit loom J2,1
+Permit pillar15,2
+Pillar40,8
+Power collar,3
+Power tails,3
+QMC5883,1
+Quick keeper,1
+R2849 MLCC,1
+R2849 PCB,1
+R2849 cans,1
+R2849 choke,1
+R2849 contacts,1
+R2849 silicon,1
+R2849 winding,1
+R2851 MLCC,2
+R2851 PCB,2
+R2851 cans,2
+R2851 choke,2
+R2851 contacts,2
+R2851 silicon,2
+R2851 winding,2
+Retaining clip,2
+Roller FL,9
+Roller FR,9
+Roller RL,9
+Roller RR,9
+Saddle pillar24,16
+Servo bond,2
+Shim,4
+Sled,1
+Slide guide,2
+Socket tails,4
+Sonar base,1
+Sonar board,1
+Sonar can,2
+Spider FL,1
+Spider FR,1
+Spider RL,1
+Spider RR,1
+Support shoe left,1
+Support shoe right,1
+TMP102,1
+TT coupling,4
+TT end cap,4
+TT housing,4
+TT motor can,4
+TT shaft,4
+TT terminal,4
+TT tie,8
+Tool bridge,1
+Tool column,4
+UFL mast,1
+USB,2
+WROOM shield,1

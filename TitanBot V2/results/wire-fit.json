@@ -1,0 +1,42 @@
+{
+  "clearance_below_0_02_mm": [],
+  "worst_within_1_mm": [
+    [
+      0.4872,
+      "logic-OUT-",
+      "jacket",
+      "Cable pins 1"
+    ],
+    [
+      0.51754,
+      "logic-OUT+",
+      "jacket",
+      "Cable pins 1"
+    ],
+    [
+      0.812,
+      "servo-OUT+",
+      "jacket",
+      "INA226 1"
+    ],
+    [
+      0.812,
+      "servo-OUT-",
+      "jacket",
+      "INA226 1"
+    ],
+    [
+      1.88377,
+      "motor-OUT+",
+      "jacket",
+      "Controller carrier 1"
+    ],
+    [
+      1.88377,
+      "motor-OUT-",
+      "jacket",
+      "Controller carrier 1"
+    ]
+  ],
+  "tails": 12
+}
