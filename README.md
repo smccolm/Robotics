@@ -6,6 +6,8 @@ A working reference for 11 robotics projects, from the early tethered Sumobots t
 
 **[Run TitanBot in 3D](Simulation/README.md)** with `python Simulation/start.py`. Drive the four Mecanum wheels, inspect the CAD in cutaway, or compare encoder estimates with the MuJoCo trajectory over a ten-target circuit.
 
+**[Open the remote console](Network%20and%20Telemetry/README.md)** with `python "Network and Telemetry/start.py"`. Connect to the same simulation from multiple browsers, steer with the joystick, inspect live charts and export telemetry. The guide covers SSH forwarding and paired HTTPS access on a private LAN.
+
 ## Where to start
 
 | Project | What you can use | What to resolve first |

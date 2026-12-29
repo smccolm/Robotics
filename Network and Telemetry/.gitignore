@@ -1,0 +1,6 @@
+.venv/
+*.log
+*.key
+*.crt
+*.pem
+.env

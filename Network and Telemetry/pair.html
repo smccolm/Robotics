@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pair with TitanBot</title>
+  <link rel="stylesheet" href="/console.css" />
+  <body class="pair">
+    <main class="card">
+      <h1>TitanBot remote console</h1>
+      <form method="post" action="/pair">
+        <label
+          >Enter the private pairing key shown in the terminal on the simulator host.
+          <input type="password" name="code" required autocomplete="off" maxlength="256"
+        /></label>
+        <button class="btn">Connect</button>
+      </form>
+    </main>
+  </body>
+</html>

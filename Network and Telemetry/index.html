@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f6fa" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/console.css" />
+    <title>TitanBot · Remote console</title>
+    <script nonce="IMPORT_NONCE" type="importmap">
+      { "imports": { "three": "/three.module.min.js" } }
+    </script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <path d="M2 4h32v7H22v22l-4 2-4-2V11H2zM2 14h9v13l-9-6zm32 0h-9v13l9-6z" />
+          </svg>
+          <h1>TitanBot</h1>
+          <span>Remote console</span>
+        </div>
+        <div class="links">
+          <button id="network" popovertarget="linkInfo" aria-label="Connection details">
+            <i></i><b id="live">Linking</b><span id="latency">— ms</span><svg data-i="chevron"></svg>
+          </button>
+          <div id="linkInfo" popover>
+            <h3>Connection</h3>
+            <dl>
+              <dt>Dashboard</dt>
+              <dd id="transport">—</dd>
+              <dt>Round trip</dt>
+              <dd id="rtt">—</dd>
+              <dt>Simulator response</dt>
+              <dd id="upstream">—</dd>
+              <dt>Update rate</dt>
+              <dd id="hz">—</dd>
+              <dt>Connected consoles</dt>
+              <dd id="clients">—</dd>
+              <dt>Drive access</dt>
+              <dd id="access">—</dd>
+            </dl>
+          </div>
+          <a id="csv" class="btn" href="/telemetry.csv" download
+            ><svg data-i="download"></svg>Export CSV</a
+          >
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="warning" role="status" hidden></div>
+      <section id="stats" aria-label="Live readings">
+        <article>
+          <div>
+            <h2>Speed</h2>
+            <strong id="speed">—</strong> m/s
+          </div>
+          <canvas id="spark" aria-label="Recent speed"></canvas>
+        </article>
+        <article>
+          <div>
+            <h2>Heading</h2>
+            <strong id="heading">—</strong><strong>°</strong>
+          </div>
+          <canvas id="compass" aria-label="Direction in the arena"></canvas>
+        </article>
+        <article>
+          <div>
+            <h2>Front range</h2>
+            <strong id="range">—</strong> cm
+          </div>
+          <canvas id="sonar" aria-label="Ultrasonic range"></canvas>
+        </article>
+        <article>
+          <div>
+            <h2>Battery</h2>
+            <strong id="battery">—</strong> %
+          </div>
+          <div id="power">
+            <div class="cell"><div></div></div>
+            <span id="voltage">— V</span>
+          </div>
+        </article>
+      </section>
+      <div class="layout">
+        <section class="viewport" aria-label="Robot position">
+          <canvas id="robot"></canvas>
+          <canvas id="arena" aria-label="Arena map"></canvas>
+          <div class="cameraTools">
+            <div class="toggle dark" id="views">
+              <button data-mode="follow" class="active"><svg data-i="cube"></svg>3D view</button>
+              <button data-mode="map"><svg data-i="map"></svg>Map</button>
+            </div>
+            <button id="expand" aria-label="Toggle expanded view" title="Expand view">
+              <svg data-i="expand"></svg>
+            </button>
+          </div>
+          <div class="sceneTools">
+            <button id="recenter" aria-label="Recenter camera" title="Recenter camera">
+              <svg data-i="target"></svg>
+            </button>
+            <button id="beam" aria-pressed="false" aria-label="Show sonar" title="Show sonar">
+              <svg data-i="sonar"></svg>
+            </button>
+            <button
+              id="cutaway"
+              aria-pressed="false"
+              aria-label="Show internal components"
+              title="Cutaway"
+            >
+              <svg data-i="layers"></svg>
+            </button>
+          </div>
+          <div id="sceneMessage" hidden></div>
+          <div class="overlay">
+            <div class="position">
+              <span id="phase">Simulation</span>
+              <div>X <b id="x">—</b> m <em></em> Y <b id="y">—</b> m</div>
+            </div>
+            <div id="elapsed"><svg data-i="clock"></svg><time>00:00:00</time></div>
+          </div>
+        </section>
+        <section class="card pilot" aria-label="Drive controls">
+          <div class="head">
+            <h2>Drive controls</h2>
+            <div class="commandTools">
+              <button id="pause" aria-label="Pause" title="Pause simulation">
+                <svg data-i="pause"></svg>
+              </button>
+              <button id="reset" aria-label="Reset" title="Reset to the origin and clear the log">
+                <svg data-i="reset"></svg>
+              </button>
+            </div>
+          </div>
+          <div class="toggle modes">
+            <button id="manual">Manual</button><button id="demo">Auto demo</button>
+          </div>
+          <div id="pad">
+            <button data-key="q" aria-label="Rotate left" title="Hold to rotate left">
+              <svg data-i="ccw"></svg>Q
+            </button>
+            <div id="stick" role="group" aria-label="Drag to drive or use W A S D">
+              <div class="reticle"></div>
+              <button data-key="w" aria-label="Drive forward">W</button>
+              <button data-key="s" aria-label="Reverse">S</button>
+              <button data-key="a" aria-label="Strafe left">A</button>
+              <button data-key="d" aria-label="Strafe right">D</button>
+              <div id="knob"><svg data-i="grip"></svg></div>
+            </div>
+            <button data-key="e" aria-label="Rotate right" title="Hold to rotate right">
+              <svg data-i="cw"></svg>E
+            </button>
+          </div>
+          <label for="limit">Throttle <output id="pct">65%</output></label>
+          <input id="limit" type="range" min="10" max="100" value="65" step="5" />
+          <button id="stop"><i></i>Stop<kbd>Space</kbd></button>
+        </section>
+        <section class="card history">
+          <div class="head">
+            <h2>Telemetry</h2>
+            <select id="window" aria-label="History window">
+              <option value="15">Last 15 s</option>
+              <option value="30" selected>Last 30 s</option>
+              <option value="60">Last 60 s</option>
+            </select>
+          </div>
+          <div id="series" role="group" aria-label="Signal shown">
+            <button data-signal="speed_m_s" class="active">Speed</button>
+            <button data-signal="current_A">Current</button>
+            <button data-signal="range_m">Range</button>
+            <button data-signal="gz_rad_s">Yaw rate</button>
+          </div>
+          <div id="graph">
+            <canvas id="trace" aria-label="Live signal history"></canvas
+            ><output id="tooltip" hidden></output>
+          </div>
+        </section>
+        <section class="card details">
+          <div class="head">
+            <h2 id="detailTitle">Drivetrain</h2>
+            <div class="toggle" id="readouts">
+              <button id="motorTab" class="active">Wheels</button><button id="sensorTab">Sensors</button>
+            </div>
+          </div>
+          <table id="motors">
+            <thead>
+              <tr>
+                <th>Wheel</th>
+                <th>RPM</th>
+                <th>Drive</th>
+                <th>Ticks</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <dl id="sensors" hidden>
+            <dt>Yaw rate</dt>
+            <dd id="gyro"></dd>
+            <dt>Acceleration X / Y</dt>
+            <dd id="accel"></dd>
+            <dt>Odometry error</dt>
+            <dd id="drift"></dd>
+            <dt>Current</dt>
+            <dd id="current"></dd>
+            <dt>Power draw</dt>
+            <dd id="watts"></dd>
+            <dt>Contact</dt>
+            <dd id="contact"></dd>
+          </dl>
+        </section>
+      </div>
+    </main>
+    <dialog id="confirm">
+      <h2 id="question"></h2>
+      <p>
+        This clears the shared telemetry log and returns TitanBot to the origin. Export CSV first to keep
+        the data.
+      </p>
+      <form method="dialog">
+        <button value="cancel" class="btn" autofocus>Cancel</button
+        ><button value="go" id="go" class="btn">Reset</button>
+      </form>
+    </dialog>
+    <script type="module" src="/console.js"></script>
+  </body>
+</html>
