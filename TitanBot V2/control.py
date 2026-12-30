@@ -12,7 +12,7 @@ from design import ROOT
 from protocol import TRIPS as TRIPS
 from protocol import frame as frame
 
-SOURCES = (ROOT / "native.cpp", ROOT / "src/control.h", ROOT / "src/pins.h", ROOT / "src/axial.h")
+SOURCES = (ROOT / "native.cpp", ROOT / "src/control.h", ROOT / "src/pins.h", ROOT / "src/axial.h", ROOT / "src/monitor.h")
 revision = hashlib.sha256(b"".join(p.read_bytes() for p in SOURCES)).hexdigest()[:16]
 DLL = ROOT / "exports" / ("controller-" + revision + (".dll" if os.name == "nt" else ".so"))
 
@@ -81,6 +81,9 @@ def load():
     api = CDLL(str(DLL))
     for fn, result, params in [
         ("use_rl809", None, [c_void_p]),
+        ("use_metered", None, [c_void_p]),
+        ("monitor_ok", c_int, [c_int]*5),
+        ("monitor_amps", c_float, [c_int]*2),
         ("use_buffered", None, [c_void_p]),
         ("fitted_strafe", None, [c_void_p, c_float]),
         ("coast_comparison", None, [c_void_p]),
@@ -135,9 +138,12 @@ class Controller:
         return bool(API.motor_short(self.obj))
 
     def transitions(self, mode):
-        if mode not in (0,1,2,3,4,5,6):
+        if mode not in (0,1,2,3,4,5,6,7,8,9):
             raise ValueError("unknown transition controller")
         API.set_transitions(self.obj,mode)
+
+    def use_metered(self):
+        API.use_metered(self.obj)
 
     def use_buffered(self):
         API.use_buffered(self.obj)

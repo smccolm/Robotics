@@ -21,9 +21,9 @@ ASSETS = {
     "/": ROOT / "web/index.html",
     "/wheel-assembly.mp4": ROOT / "renders/wheel-assembly.mp4",
     "/wheel-chapters.json": ROOT / "web/wheel-chapters.json",
-    "/wheel-study.md": ROOT / "fabrication/hub/assembly.md",
-    "/wheel-FL-RR.step": ROOT / "fabrication/hub/Wheel-L-FL-RR.step",
-    "/wheel-FR-RL.step": ROOT / "fabrication/hub/Wheel-L-FR-RL.step",
+    "/wheel-study.md": ROOT / "fabrication/hub/registered.md",
+    "/wheel-FL-RR.step": ROOT / "fabrication/hub/Wheel-N-FL-RR.step",
+    "/wheel-FR-RL.step": ROOT / "fabrication/hub/Wheel-N-FR-RL.step",
     "/inspection.csv": ROOT / "sourcing/inspection.csv",
     "/fork-template.csv": ROOT / "bench/fork-template.csv",
     "/axle-template.csv": ROOT / "bench/axle-template.csv",
@@ -66,6 +66,9 @@ ASSETS = {
     "/RoomEnvironment.js": THREE / "examples/jsm/environments/RoomEnvironment.js",
 }
 for name in [
+    "wheel-drivers.csv","wheel-paths.csv","keyed-joint-probes.csv","roller-options.csv",
+    "keyed-check.json","keyed-system.csv","keyed-damping.csv","keyed-registration.json",
+    "meter-corners.csv","meter-refined.csv","meter-report.json",
     "preload.json",
     "buffered-check.json","buffered-system.csv","validation-check.json","validation-system.csv",
     "matched-check.json","matched-system.csv","screened-check.json","screened-system.csv",

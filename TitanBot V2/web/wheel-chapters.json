@@ -7,78 +7,78 @@
   ],
   [
     3,
-    "Join the rim halves",
-    "Seat the two faces on the split plane.",
-    "K03 inner     +     L04 drilled outer"
+    "Locate the rim halves",
+    "Align the single key. Slide the lip into its recess.",
+    "N01 + N02     •     1.10 mm lip     •     0.12 mm radial play"
   ],
   [
-    6,
-    "Engage the five screws",
-    "Start by hand. Tighten in a star pattern.",
-    "M2 × 0.4     •     13 turns     •     Cross driver"
+    7,
+    "Drive the five rim screws",
+    "Engage the cross bit and turn in star order.",
+    "M2 × 0.40     •     13 turns     •     5.20 mm advance"
   ],
   [
-    13,
+    36,
     "Load the first roller",
     "Feed radially between the two ears.",
     "27.8 mm barrel     •     0.20 mm end gap per side"
   ],
   [
-    16,
-    "Insert the axle pin",
-    "Push along the 45° bore. Centre the pin.",
-    "Ø1.80 mm pin     •     Ø1.84 mm finished seat"
+    39,
+    "Insert the screw axle",
+    "Guide the smooth journal into the blind seat.",
+    "N03     •     Ø1.80 journal     •     Ø1.84 mm seat"
   ],
   [
-    19,
-    "Close the access hole",
-    "Bond the plug flush. Keep the bearing dry.",
-    "Ø1.78 × 0.80 mm     •     Retention needs testing"
+    42,
+    "Seat the recessed head",
+    "Turn the hex driver until the shoulder seats.",
+    "M2.5 × 0.45     •     5 turns     •     1.30 mm key"
   ],
   [
-    22,
+    46,
     "Index the wheel",
-    "Repeat the same three moves at each station.",
+    "Withdraw the driver before moving to the next ear.",
     "Eight more rollers     •     40° per station"
   ],
   [
-    31,
+    78,
     "Fit the turbine insert",
     "Locate on the central land. Hold until captured.",
     "K01     •     White PA12     •     Ø29.60 mm"
   ],
   [
-    34,
+    81,
     "Start on the bench",
     "Fit the shutter, then pass the drawbar through.",
     "Removed rotor     •     Ø2.00 mm through bore"
   ],
   [
-    38,
+    85,
     "Key the drive sleeve",
     "Slide onto the flats. Fit the cushion over the key.",
     "D061     +     D062     •     Free thickness 2.00 mm"
   ],
   [
-    41,
+    88,
     "Mount the wheel",
     "Align the hex and slide up to the cushion.",
     "6.71 mm male     •     6.90 mm socket"
   ],
   [
-    44,
+    91,
     "Capture the face",
     "Fit the cap, spring and measured guide cup.",
     "D057     •     D-111     •     D059 or short D063"
   ],
   [
-    47,
+    94,
     "Set the spring load",
     "Hold the drawbar. Advance a fresh locknut.",
     "M1.6 × 0.35     •     Gauge load and remaining travel"
   ],
   [
-    50,
+    97,
     "Verify free rotation",
     "Check all nine rollers and measure runout.",
     "Prototype study     •     Bench validation required"

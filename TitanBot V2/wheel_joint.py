@@ -9,7 +9,7 @@ from mecanum import SCREWS, positions
 from mecanum_cad import O, Z
 
 
-def measure():
+def measure(keyed=False):
     rows = []
     for hand in HANDS.values():
 
@@ -18,7 +18,10 @@ def measure():
             assert part.isValid() and len(part.Solids()) == 1
             return part
 
-        inner, outer = load(f"K03-{hand}-in"), load(f"L04-{hand}-out")
+        if keyed:
+            inner, outer = load(f"N01-{hand}"), load(f"N02-{hand}")
+        else:
+            inner, outer = load(f"K03-{hand}-in"), load(f"L04-{hand}-out")
         for station in range(SCREWS):
 
             def prism(y, z, dy, dz):
@@ -45,7 +48,7 @@ def measure():
             assert abs(missing - 0.05) < 1e-7
             rows.append([hand, station + 1, "open control", 0.30, round(missing, 8), 1])
     table(
-        OUT / "wheel-joint.csv",
+        OUT / ("keyed-joint-probes.csv" if keyed else "wheel-joint.csv"),
         "hand station probe probe_mm3 missing_mm3 negative_control".split(),
         rows,
     )
@@ -92,4 +95,5 @@ def joint_load():
 
 if __name__ == "__main__":
     measure()
+    measure(keyed=True)
     joint_load()

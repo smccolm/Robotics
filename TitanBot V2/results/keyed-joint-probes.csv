@@ -1,0 +1,41 @@
+hand,station,probe,probe_mm3,missing_mm3,negative_control
+FL-RR,1,side,17.76,0.0,0
+FL-RR,1,end,0.96,0.0,0
+FL-RR,1,split,0.3,0.0,0
+FL-RR,1,open control,0.3,0.05,1
+FL-RR,2,side,17.76,0.0,0
+FL-RR,2,end,0.96,0.0,0
+FL-RR,2,split,0.3,0.0,0
+FL-RR,2,open control,0.3,0.05,1
+FL-RR,3,side,17.76,0.0,0
+FL-RR,3,end,0.96,0.0,0
+FL-RR,3,split,0.3,0.0,0
+FL-RR,3,open control,0.3,0.05,1
+FL-RR,4,side,17.76,0.0,0
+FL-RR,4,end,0.96,0.0,0
+FL-RR,4,split,0.3,0.0,0
+FL-RR,4,open control,0.3,0.05,1
+FL-RR,5,side,17.76,0.0,0
+FL-RR,5,end,0.96,0.0,0
+FL-RR,5,split,0.3,0.0,0
+FL-RR,5,open control,0.3,0.05,1
+FR-RL,1,side,17.76,0.0,0
+FR-RL,1,end,0.96,0.0,0
+FR-RL,1,split,0.3,0.0,0
+FR-RL,1,open control,0.3,0.05,1
+FR-RL,2,side,17.76,0.0,0
+FR-RL,2,end,0.96,0.0,0
+FR-RL,2,split,0.3,0.0,0
+FR-RL,2,open control,0.3,0.05,1
+FR-RL,3,side,17.76,0.0,0
+FR-RL,3,end,0.96,0.0,0
+FR-RL,3,split,0.3,0.0,0
+FR-RL,3,open control,0.3,0.05,1
+FR-RL,4,side,17.76,0.0,0
+FR-RL,4,end,0.96,0.0,0
+FR-RL,4,split,0.3,0.0,0
+FR-RL,4,open control,0.3,0.05,1
+FR-RL,5,side,17.76,0.0,0
+FR-RL,5,end,0.96,0.0,0
+FR-RL,5,split,0.3,0.0,0
+FR-RL,5,open control,0.3,0.05,1

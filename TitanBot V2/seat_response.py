@@ -30,11 +30,11 @@ def fitted_cup(q):
 
 
 @lru_cache(None)
-def moving():
+def moving(keyed=False):
     # Drawbar, cup, sleeve and lock stay with the shaft. A third of a
     # distributed linear spring's mass moves at the end velocity equivalently.
     total = 0.0
-    for row in st.h.read("cushion-mass"):
+    for row in st.h.read("keyed-mass" if keyed else "cushion-mass"):
         part = row["component"]
         if part.startswith("Axle ") and not part.startswith(
             ("Axle cap", "Axle spring", "Axle cushion")
@@ -45,7 +45,7 @@ def moving():
     return total
 
 
-def response(f, q, p, k, pad, zeta=0.15, dt=1.0, step=0.01):
+def response(f, q, p, k, pad, zeta=0.15, dt=1.0, step=0.01, *, keyed=False):
     # Linearization at preload. D062 in series with the original support.
     # Damping is a system ratio. Give no credit for increased damping.
     q = fitted_cup(q)
@@ -54,7 +54,7 @@ def response(f, q, p, k, pad, zeta=0.15, dt=1.0, step=0.01):
     # Installed D062 changes the measured position of the hub. Cup length
     # is set AFTER seating. Account for projection and thread clearance.
     offset = 0.20 - pre / pad
-    values, _ = solve(f, ke, zeta, q["travel_mm"], pre, q["rate_N_mm"], dt, step, mass=moving())
+    values, _ = solve(f, ke, zeta, q["travel_mm"], pre, q["rate_N_mm"], dt, step, mass=moving(keyed))
     seat, cup, x0, x1, bearing, stop, coil = values[:7]
     stroke = x1 - x0
     lift = max(0.0, x1 - pre / ke)
@@ -114,7 +114,7 @@ def impacts(args):
         assert abs(float(row[wheel + "_pull_N"]) - max(f[:, j])) < 1e-6
         for k in st.CORNERS:
             for pad in PADS:
-                m = response(f[:, j], q, p, k, pad)
+                m = response(f[:, j], q, p, k, pad,keyed=prefix=="keyed")
                 rows.append([seed, beam, wheel, k, pad, *np.round(m[:-2], 8), *m[-2:]])
     return rows
 
@@ -144,7 +144,7 @@ def run(prefix):
     todo = [(prefix, beam, r) for beam in BEAMS for r in st.h.read(prefix + "-" + beam)]
     with ProcessPoolExecutor(8) as pool:
         rows = [r for group in pool.map(impacts, todo, chunksize=2) for r in group]
-    print(prefix, moving(), len(rows), len(set(x[0] for x in rows if not x[-1])), flush=True)
+    print(prefix, moving(prefix=="keyed"), len(rows), len(set(x[0] for x in rows if not x[-1])), flush=True)
     table(
         OUT / (prefix + "-impacts.csv"),
         ["seed", "beam", "station", "stiffness_N_mm", "pad_N_mm", *COLS],

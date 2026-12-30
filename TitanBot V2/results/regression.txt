@@ -74,11 +74,11 @@ test_stalled_motion (test_lab.EngineeringTests.test_stalled_motion) ... ok
 test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and_nut_bores) ... ok
 test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
 test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
-test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... Executing <Task pending name='Task-23' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1462> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.141 seconds
-ok
+test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
-test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
+test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... Executing <Task pending name='Task-70' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1462> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.156 seconds
+ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
 test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
 test_adapter_first_contact (test_lab.WheelTests.test_adapter_first_contact) ... ok
@@ -103,6 +103,12 @@ test_replay (test_preload.SpringTests.test_replay) ... ok
 test_resolution (test_preload.SpringTests.test_resolution) ... ok
 test_shift_and_phase (test_preload.SpringTests.test_shift_and_phase) ... ok
 test_transitions (test_preload.SpringTests.test_transitions) ... ok
+test_assembly_paths (test_registered.RegisteredTests.test_assembly_paths) ... ok
+test_frame_selection (test_registered.RegisteredTests.test_frame_selection) ... ok
+test_local_voltage (test_registered.RegisteredTests.test_local_voltage) ... ok
+test_monitor (test_registered.RegisteredTests.test_monitor) ... ok
+test_pinout (test_registered.RegisteredTests.test_pinout) ... ok
+test_turns (test_registered.RegisteredTests.test_turns) ... ok
 test_joint_cohort (test_retainer.AxleTests.test_joint_cohort) ... ok
 test_local_screen (test_retainer.AxleTests.test_local_screen) ... ok
 test_mission_replay_and_impacts (test_retainer.AxleTests.test_mission_replay_and_impacts) ... ok
@@ -121,6 +127,6 @@ Rim 6050.044693793256 1
 ok
 
 ----------------------------------------------------------------------
-Ran 110 tests in 88.255s
+Ran 116 tests in 86.389s
 
 OK

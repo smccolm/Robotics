@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>/work/electronics/monitor/Monitor.kicad_sch</source>
+    <date>2026-12-30T12:23:09+0000</date>
+    <tool>Eeschema 9.0.2+dfsg-1</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title/>
+        <company/>
+        <rev/>
+        <date/>
+        <source>Monitor.kicad_sch</source>
+        <comment number="1" value=""/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="C1">
+      <value>100 nF</value>
+      <footprint>TB:C1</footprint>
+      <fields>
+        <field name="Footprint">TB:C1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="TB" part="C1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="Monitor.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>5791aca8-702d-5d2f-9be7-81e02873b115</tstamps>
+    </comp>
+    <comp ref="J1">
+      <value>20 AWG</value>
+      <footprint>TB:J1</footprint>
+      <fields>
+        <field name="Footprint">TB:J1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="TB" part="J1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="Monitor.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>e79b482c-0df7-52fa-96c5-9735a2afd45d</tstamps>
+    </comp>
+    <comp ref="J2">
+      <value>I2C 3V3</value>
+      <footprint>TB:J2</footprint>
+      <fields>
+        <field name="Footprint">TB:J2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="TB" part="J2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="Monitor.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>137588d5-3bd7-571d-8c0b-3815a939ef2d</tstamps>
+    </comp>
+    <comp ref="U1">
+      <value>INA260AIPWR</value>
+      <footprint>TB:U1</footprint>
+      <fields>
+        <field name="Footprint">TB:U1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="TB" part="U1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="Monitor.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>87f36ac2-30a1-58d9-b9e9-f0968e729363</tstamps>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="TB" part="C1">
+      <fields>
+        <field name="Reference">C1</field>
+        <field name="Value">100 nF</field>
+        <field name="Footprint">TB:C1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="TB" part="J1">
+      <fields>
+        <field name="Reference">J1</field>
+        <field name="Value">20 AWG</field>
+        <field name="Footprint">TB:J1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="SW" type="passive"/>
+        <pin num="2" name="RAW" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="TB" part="J2">
+      <fields>
+        <field name="Reference">J2</field>
+        <field name="Value">I2C 3V3</field>
+        <field name="Footprint">TB:J2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="V33" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="3" name="SDA" type="passive"/>
+        <pin num="4" name="SCL" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="TB" part="U1">
+      <fields>
+        <field name="Reference">U1</field>
+        <field name="Value">INA260AIPWR</field>
+        <field name="Footprint">TB:U1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="IN+" type="passive"/>
+        <pin num="2" name="IN+" type="passive"/>
+        <pin num="3" name="IN+" type="passive"/>
+        <pin num="4" name="A1" type="passive"/>
+        <pin num="5" name="A0" type="passive"/>
+        <pin num="6" name="GND" type="passive"/>
+        <pin num="7" name="ALERT" type="open_collector"/>
+        <pin num="8" name="SDA" type="bidirectional"/>
+        <pin num="9" name="SCL" type="input"/>
+        <pin num="10" name="VS" type="passive"/>
+        <pin num="11" name="GND" type="passive"/>
+        <pin num="12" name="VBUS" type="passive"/>
+        <pin num="13" name="NC" type="passive"/>
+        <pin num="14" name="IN-" type="passive"/>
+        <pin num="15" name="IN-" type="passive"/>
+        <pin num="16" name="IN-" type="passive"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries>
+    <library logical="TB">
+      <uri>/work/electronics/monitor/TB.kicad_sym</uri>
+    </library>
+  </libraries>
+  <nets>
+    <net code="1" name="/GND" class="Default">
+      <node ref="C1" pin="1" pintype="passive"/>
+      <node ref="J2" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="U1" pin="11" pinfunction="GND" pintype="passive"/>
+      <node ref="U1" pin="5" pinfunction="A0" pintype="passive"/>
+      <node ref="U1" pin="6" pinfunction="GND" pintype="passive"/>
+    </net>
+    <net code="2" name="/RAW" class="Default">
+      <node ref="J1" pin="2" pinfunction="RAW" pintype="passive"/>
+      <node ref="U1" pin="12" pinfunction="VBUS" pintype="passive"/>
+      <node ref="U1" pin="14" pinfunction="IN-" pintype="passive"/>
+      <node ref="U1" pin="15" pinfunction="IN-" pintype="passive"/>
+      <node ref="U1" pin="16" pinfunction="IN-" pintype="passive"/>
+    </net>
+    <net code="3" name="/SCL" class="Default">
+      <node ref="J2" pin="4" pinfunction="SCL" pintype="passive"/>
+      <node ref="U1" pin="9" pinfunction="SCL" pintype="input"/>
+    </net>
+    <net code="4" name="/SDA" class="Default">
+      <node ref="J2" pin="3" pinfunction="SDA" pintype="passive"/>
+      <node ref="U1" pin="8" pinfunction="SDA" pintype="bidirectional"/>
+    </net>
+    <net code="5" name="/SW" class="Default">
+      <node ref="J1" pin="1" pinfunction="SW" pintype="passive"/>
+      <node ref="U1" pin="1" pinfunction="IN+" pintype="passive"/>
+      <node ref="U1" pin="2" pinfunction="IN+" pintype="passive"/>
+      <node ref="U1" pin="3" pinfunction="IN+" pintype="passive"/>
+    </net>
+    <net code="6" name="/V33" class="Default">
+      <node ref="C1" pin="2" pintype="passive"/>
+      <node ref="J2" pin="1" pinfunction="V33" pintype="passive"/>
+      <node ref="U1" pin="10" pinfunction="VS" pintype="passive"/>
+      <node ref="U1" pin="4" pinfunction="A1" pintype="passive"/>
+    </net>
+    <net code="7" name="unconnected-(U1-ALERT-Pad7)" class="Default">
+      <node ref="U1" pin="7" pinfunction="ALERT" pintype="open_collector+no_connect"/>
+    </net>
+    <net code="8" name="unconnected-(U1-NC-Pad13)" class="Default">
+      <node ref="U1" pin="13" pinfunction="NC" pintype="passive+no_connect"/>
+    </net>
+  </nets>
+</export>

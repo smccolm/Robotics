@@ -134,12 +134,12 @@ def inclined(p, hand):
 
 
 @lru_cache(None)
-def seat(hand, sign):
+def seat(hand, sign, *, edge=1.17):
     # ±14.1 from the roller centre to the bearing face. One blind pin
     # seat in each moulding. Rounded load path to the inner split rim.
     if hand == 1:
-        return seat(-1, sign).mirror("YZ")
-    tip = inclined(tube(2.28, 14.10, 17.70).faces(">Z").edges().fillet(1.17), hand)
+        return seat(-1, sign, edge=edge).mirror("YZ")
+    tip = inclined(tube(2.28, 14.10, 17.70).faces(">Z").edges().fillet(edge), hand)
     stem = (
         cq.Workplane("XZ", origin=(0, 24.8, 0))
         .center(11.24 * hand, 11.24)
@@ -188,23 +188,29 @@ def install(a, u, v, label, retained=True):
     def add(name, obj, material, point=centre, rot=turn):
         a.add(name + " " + label, obj, point, material, label, rot)
 
-    if retained in ("spring","cushion"):
+    if retained in ("spring","cushion","keyed"):
         import spring_cad
-        spring_cad.install(a, u, v, label, buffered=retained=="cushion")
+        spring_cad.install(a, u, v, label, buffered=retained!="spring")
     elif retained:
         import retainer
         retainer.install(a,u,v,label)
     else:
         add("TT coupling", adapter(), "ivory", (u * MOTOR_X, v * g.FACE, 15.15))
-    add("Hub", socket(), "nylon")
-    add("Rim", body(), "nylon")
+    keyed=retained=="keyed"
+    if keyed:
+        from wheel_register import FOLDER,HANDS,axle
+        for tag,name in [("N01","Hub"),("N02","Rim")]:
+            add(name,cq.importers.importStep(str(FOLDER/f"{tag}-{HANDS[hand]}.step")),"nylon")
+    else:
+        add("Hub", socket(), "nylon")
+        add("Rim", body(), "nylon")
+        for sign in (-1, 1):
+            add("Inboard web" if sign < 0 else "Outboard web", web(hand, sign), "nylon")
     add("Spider", insert(), "ivory")
-    for sign in (-1, 1):
-        add("Inboard web" if sign < 0 else "Outboard web", web(hand, sign), "nylon")
     for x, y in g.positions():
         pos = (centre[0] + v * x, centre[1], centre[2] - y)
         add("Wheel screw", screw(), "nylon", pos)
-        add("Wheel boss", receiver(), "nylon", pos)
+        if not keyed: add("Wheel boss", receiver(), "nylon", pos)
     for i in range(ROLLERS):
         angle = math.tau * i / ROLLERS
         p = (
@@ -212,7 +218,7 @@ def install(a, u, v, label, retained=True):
             centre[1],
             centre[2] - WHEEL_RHO * math.cos(angle),
         )
-        for name, part, m in [("Roller", barrel(), "tire"), ("Wheel pin", pin(), "alloy")]:
+        for name, part, m in [("Roller", barrel(), "tire"), ("Wheel pin", axle() if keyed else pin(), "alloy")]:
             add(
                 name, part.rotate(O, Y, hand * 45).rotate(O, X, -90), m, p, (Y, math.degrees(angle))
             )

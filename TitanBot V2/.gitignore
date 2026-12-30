@@ -19,6 +19,7 @@
 *.stl
 exports/*
 !exports/Carrier.pdf
+!exports/Monitor.pdf
 !exports/cam/
 !exports/fasteners.csv
 !exports/horn-fasteners.csv

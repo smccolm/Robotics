@@ -1,0 +1,213 @@
+"""N • locally referenced, hot-cut harness model for a 10 ms mission sample."""
+
+from functools import lru_cache
+from itertools import product
+import json
+import numpy as np
+import harness_check as h
+from design import OUT, table
+
+LSB = 0.00125
+# The screening allowance includes quantization. Endpoints here use 49 mV/mA
+# before rounding, leaving 1 mV/mA for conversion and numeric rounding.
+ERROR = 0.049
+
+
+def ocv(soc):
+    # Same per-cell interpolation as power.py, balanced pair only.
+    return float(
+        np.interp(soc, [0, 0.08, 0.2, 0.5, 0.8, 1], [6.1, 6.84, 7.16, 7.44, 7.96, 8.4])
+    )
+
+
+@lru_cache(maxsize=1)
+def responses():
+    data = json.loads(h.SOURCE.read_text())
+    edges = h.passive(data, h.matrix(data), 1.0, 0.050, 0.004, False, h.N_PATH)
+    for k in "LMS":
+        edges.extend([(k + ".3", k + ".4", 0.002, 0), (k + ".5", k + ".4", 0.014, 0)])
+    idx, A, rhs = h.stamp(edges)
+    # Columns: unit battery, 3 input currents, logic, traction, pan, right, left.
+    b = np.zeros((len(A), 9))
+    b[:, 0] = rhs
+
+    def sink(i, p, n, f=1.0):
+        b[idx[p], i] -= f
+        b[idx[n], i] += f
+
+    for i, k in enumerate("LMS", 1):
+        sink(i, k + ".2", k + ".3")
+    for p, n, f in h.LOGIC:
+        sink(4, p, n, f)
+    for k in ("DRVL", "DRVR"):
+        sink(5, k + ".VIN", k + ".PG", 0.5)
+    for i, k in enumerate(("PAN", "JAW_R", "JAW_L"), 6):
+        sink(i, k + ".VS", k + ".GND")
+    x = np.linalg.solve(A, b)
+    assert np.max(abs(A @ x - b)) < 1.0e-8
+
+    def row(p, n):
+        return x[idx[p]] - x[idx[n]]
+
+    return np.stack(
+        [
+            *(row(k + ".2", k + ".3") for k in "LMS"),
+            row("INA.OUT", "INA.GND"),
+            row("J2.21", "J2.22"),
+            row("CAM.V5", "CAM.GND"),
+            *(row(k + ".VS", k + ".GND") for k in ("PAN", "JAW_R", "JAW_L")),
+        ]
+    )
+
+
+def sample(v, logic, vm, branches, eff=0.90, servo=5.0, drive=3.3, eta_vm=0.86):
+    a = responses()
+    w = np.array([logic * 5 / eff, vm * drive / eta_vm, sum(branches) * servo / eff])
+    u = np.array([v, 0.0, 0.0, 0.0, logic, vm, *branches])
+    # Vout sources each shift an isolated positive rail. Returns and the
+    # measured bus voltage are solved directly, including parallel paths.
+    fixed = a[:, 0] * v + a[:, 4:] @ u[4:]
+    z = a[:3, 1:4]
+    vin = fixed[:3]
+    for _ in range(9):
+        u[1:4] = w / np.maximum(4.0, vin)
+        vin = fixed[:3] + z @ u[1:4]
+    if np.max(abs(w - u[1:4] * np.maximum(4.0, vin))) > 1e-6:
+        raise ArithmeticError("constant-power residual")
+    y = fixed[3:] + a[3:, 1:4] @ u[1:4]
+    return (
+        float(y[0]),
+        float(sum(u[1:4])),
+        float(min(y[3:]) + servo),
+        float(min(y[1:3]) + 5.0),
+        *map(float, vin),
+    )
+
+
+def quantize(x):
+    return round(x / LSB) * LSB
+
+
+def update(r, vm):
+    supply = r.drive_supply
+    # Fitted motor module controls its own cap and terminal loop. Use the
+    # solved M input on the next tick, without adding the motor loop twice.
+    b = r.tool.branches
+    v, i, vs, logic, vl, supply.vin, servo_in = sample(
+        ocv(r.soc),
+        0.90 if r.fan else 0.69,
+        vm,
+        b,
+        drive=supply.setpoint,
+        eta_vm=supply.eff,
+    )
+    r.volts, r.amps = quantize(v), quantize(i)
+    r.tool.rail = vs
+    r.tool.min_rail = min(r.tool.min_rail, vs)
+    r.low = min(r.low, v)
+    r.max_a = max(r.max_a, i)
+    r.soc = max(0.0, r.soc - i * 0.010 / (2.9 * 3600))
+    margin = min(vl - 6.0, supply.vin - 4.5, servo_in - max(6.0, 5.75 + 0.16 * sum(b)))
+    supply.minima = [
+        min(x, y) for x, y in zip(supply.minima, (v, vs, logic, margin), strict=True)
+    ]
+
+
+def sweep():
+    data = json.loads(h.SOURCE.read_text())
+    wires = h.matrix(data)
+    rows = []
+    for v, eff, setpoint, j in product(
+        (7.4, 7.6, 8.4), (0.85, 0.90, 0.95), (4.98, 5.0, 5.02), range(4)
+    ):
+        b = [1.0] * 3 if j == 3 else [1.5 if i == j else 0.75 for i in range(3)]
+        t = h.dc(
+            data,
+            wires,
+            v,
+            2.3,
+            3.0,
+            1.5,
+            revision="N",
+            efficiency=eff,
+            servo_v=setpoint,
+            split=[i / 3 for i in b],
+        )
+        y = sample(v, 1.5, 2.3, b, eff, setpoint)
+        expected = [
+            t["shunt_V"],
+            t["pack_A"],
+            t["servo_min"],
+            min(t["esp"], t["cam"]),
+            t["logic_in"],
+            t["drive_in"],
+            t["servo_in"],
+        ]
+        assert max(abs(x - z) for x, z in zip(y, expected, strict=True)) < 0.000006
+        for dv, di in product((-ERROR, ERROR), repeat=2):
+            sensed = {"shunt_V": quantize(y[0] + dv), "pack_A": quantize(y[1] + di)}
+            ms, state = h.pulse_test(sensed, metered=True)
+            rows.append(
+                [
+                    v,
+                    eff,
+                    setpoint,
+                    *b,
+                    t["servo_margin"],
+                    t["servo_min"],
+                    t["shunt_V"],
+                    t["pack_A"],
+                    dv,
+                    di,
+                    round(sensed["shunt_V"], 5),
+                    round(sensed["pack_A"], 5),
+                    ms,
+                    state,
+                ]
+            )
+    table(
+        OUT / "meter-corners.csv",
+        "ocv efficiency setpoint pan_A right_A left_A margin_V low_servo_V local_V pack_A bias_V bias_A sensed_V sensed_A disable_ms state".split(),
+        rows,
+    )
+    from collections import Counter
+
+    print(Counter((r[0], r[-2], r[-1]) for r in rows))
+
+
+def summary():
+    import csv
+    from design import save
+
+    def read(name):
+        with (OUT / (name + ".csv")).open() as f:
+            return list(csv.DictReader(f))
+
+    corners = read("meter-corners")
+    peak = [r for r in corners if r["ocv"] == "7.6"]
+    mission = read("keyed-broad") + read("keyed-narrow")
+    damping = read("keyed-damping")
+    failed = {r["seed"] for r in damping if r["zeta"] == "0.05" and r["pass"] == "0"}
+    result = dict(
+        low_damping_fail=len(failed),
+        blocked=sum(r["ocv"] == "7.4" and r["state"] == "3" for r in corners),
+        pulse=sum(r["disable_ms"] == "200" for r in peak),
+        margin=min(float(r["margin_V"]) for r in peak),
+        terminal=min(float(r["low_servo_V"]) for r in peak),
+        servo_V=min(float(r["min_servo_V"]) for r in mission),
+        monitor_V=min(float(r["min_monitor_V"]) for r in mission),
+        peak_A=max(float(r["peak_pack_A"]) for r in mission),
+        strafe_mm=min(float(r["strafe_m"]) * 1000 for r in mission),
+        sweep=[],
+    )
+    for v in np.linspace(6.8, 8.4, 161):
+        local, current, _, _, _, _, source = sample(v, 1.5, 2.3, (1.0, 1.0, 1.0))
+        result["sweep"].append(
+            [round(float(z), 6) for z in (v, current, local, source, source - 6.23)]
+        )
+    save("meter-report.json", result)
+
+
+if __name__ == "__main__":
+    sweep()
+    summary()

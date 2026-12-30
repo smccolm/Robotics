@@ -30,12 +30,15 @@ class Drive:
     retained: bool = True
     seated: bool = False
     buffered: bool = False
+    metered: bool = False
+    keyed: bool = False
     transitions: int = 0
 
     @property
     def inertia(self):
         if self.seated:
             assert self.retained and not any(w.travel for w in self.wheels)
+            if self.keyed: return cushion_mass("keyed")
             return cushion_mass() if self.buffered else spring_mass()
         return mass(self.retained)
 
@@ -47,8 +50,8 @@ class Drive:
 
 
 @lru_cache(None)
-def cushion_mass():
-    return json.loads((OUT / "cushion-inertia.json").read_text())
+def cushion_mass(name="cushion"):
+    return json.loads((OUT / (name+"-inertia.json")).read_text())
 
 
 def seated_drive():

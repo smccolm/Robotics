@@ -93,8 +93,14 @@ class InstallationTests(unittest.TestCase):
         self.assertGreater(heavy['pack_margin'],4.5)
         self.assertGreater(heavy['servo_margin'],.50)
         self.assertAlmostEqual(h.dc(self.data,w,7.4,2.3,3.,1.5,revision="K")['servo_margin'],.05518)
-        self.assertTrue(heavy['pulse'])
-        self.assertEqual(h.pulse_test(heavy),(200,4))
+        self.assertAlmostEqual(heavy['battery_ref_V'],6.90792)
+        self.assertAlmostEqual(heavy['return_lift_V'],.06586)
+        self.assertAlmostEqual(heavy['shunt_V'],6.84206)
+        self.assertFalse(heavy['pulse'])
+        self.assertEqual(h.pulse_test(heavy),(0,3))
+        high=h.dc(self.data,w,7.6,2.3,3.,1.5)
+        self.assertTrue(high['pulse'])
+        self.assertEqual(h.pulse_test(high),(200,4))
         self.assertEqual(h.pulse_test(nominal),(None,1))
         self.assertEqual(h.pulse_test(low),(0,3))
         self.assertLess(low['shunt_V'],6.4)
@@ -115,7 +121,7 @@ class InstallationTests(unittest.TestCase):
                 self.assertEqual((r['controller_state'],r['disable_ms']),('3','0'))
             if float(r['pack_A'])>5.65:
                 self.assertEqual(r['disable_ms'],'0')
-        self.assertEqual(sum(float(r['pulse']) for r in cases if r['pack_ohms']=='0.115'),7)
+        self.assertEqual(sum(float(r['pulse']) for r in cases if r['pack_ohms']=='0.115'),6)
 
     def test_pulse_budget(self):
         from control import Controller

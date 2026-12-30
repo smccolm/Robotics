@@ -272,13 +272,18 @@ class Fixture:
             ]
         # Use previous solved servo torques to load the supply next tick.
         self.amps = 0.0
+        self.branches=(0.,0.,0.)
         if r.armed:
-            self.amps = sum(
+            jaws = tuple(
                 0.055 + 0.40 * min(1.0, abs(t) / cap) + 0.13 * (self.prev != target)
                 for t, cap in zip(r.d.actuator_force[4:], self.limit)
             )
-            self.amps += 0.28 if abs(r.axes[3] - r.out[4]) > 0.02 else 0.08
+            pan = 0.28 if abs(r.axes[3] - r.out[4]) > 0.02 else 0.08
+            self.amps = sum(jaws) + pan
+            self.branches = (pan, jaws[1], jaws[0])  # SIDES = left, right
         self.prev = target
+        if r.metered:
+            return 0.0  # metered rail updated from all three branches at tick end
         self.rail = min(5.05, r.volts - 0.95) - 0.096 * self.amps
         self.min_rail = min(self.min_rail, self.rail)
         return self.amps * 5 / (0.88 * max(5.5, r.volts))

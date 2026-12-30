@@ -6,8 +6,15 @@
 #define API extern "C"
 #endif
 #include "src/axial.h"
+#include "src/monitor.h"
 using namespace titan;
 API Controller* make_controller() { return new Controller; }
+API void use_metered(Controller* q){q->useBufferedDrive(true);}
+API int monitor_ok(int n,int maker,int die,int config,int status){
+    Monitor m{n!=0};
+    return m.matches(maker,die,config) && m.fresh(status) ? m.address() : 0;
+}
+API float monitor_amps(int n,int raw){return Monitor{n!=0}.amperes(raw);}
 API void use_buffered(Controller* q){q->useBufferedDrive();}
 API void use_rl809(Controller* q){q->highDrain=true;}
 API void fitted_strafe(Controller* q,float reserve){q->strafeReserve=reserve;}

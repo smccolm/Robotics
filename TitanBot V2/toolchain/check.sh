@@ -13,6 +13,7 @@ kicad-cli pcb export svg --layers B.Cu,Edge.Cuts --page-size-mode 2 --exclude-dr
 sh toolchain/distribution.sh
 sh toolchain/permit.sh
 sh toolchain/encoder.sh
+sh toolchain/monitor.sh
 ngspice -b electronics/encoder/encoder.cir
 ngspice -b electronics/unbuffered.cir
 ngspice -b electronics/buffered.cir

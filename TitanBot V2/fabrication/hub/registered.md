@@ -1,0 +1,44 @@
+# N · Registered mecanum wheel
+
+30 December 2026 · Custom replacement · All dimensions in millimetres · Unpowered prototype
+
+[Front left and rear right STEP](Wheel-N-FL-RR.step) · [Front right and rear left STEP](Wheel-N-FR-RL.step) · [99-second assembly film](../../renders/wheel-assembly.mp4) · [Parts and checksums](registered-parts.csv)
+
+Each exchange wheel contains **26 solids**. An annular register centres the two rims. A single key prevents a 72° assembly error even though the five screws would line up. Every roller has one removable screw axle with a smooth journal and an internal hex at its accessible end. No adhesive cap is fitted. This is a proposed replacement for the L wheel. Do not mix halves or mirror a threaded solid.
+
+## Parts for one robot
+
+| Quantity | Part | Proposed process |
+|---|---|---|
+| 2 per hand | N01 inner · [FL/RR](N01-FL-RR.step) · [FR/RL](N01-FR-RL.step) | PA12 preform, finish machine register, blind seats and mating faces |
+| 2 per hand | N02 outer · [FL/RR](N02-FL-RR.step) · [FR/RL](N02-FR-RL.step) | PA12 preform, finish matching rebate, tapped bosses and roller seats |
+| 36 | [N03 screw axle](N03-axle.step) | Turn stainless stock, grind journal, cut external thread and form hex |
+| 36 | [L07 roller](L07-roller.step) | Mould TPU and finish the Ø2.04 bore |
+| 20 | [L08 cross screw](L08-screw.step) | Custom turned stainless, M2 × 0.4, matching cross recess |
+| 4 | [K01 face insert](K01-cap.step) | Finish the white PA12 mounting land |
+
+Request process review from [PCBWay CNC](https://www.pcbway.com/rapid-prototyping/manufacture/?type=1). The STEP files define nominal finished geometry. Quote gauge access, thread runout, undercuts, shrinkage and post-machining separately. A supplier has yet to approve the small internal thread and the wall at the counterbore. Use the existing [axle hardware and cup selection](assembly.md) for the rotor mount. N01, N02 and N03 replace K03, L04, L05 and L06 in that schedule.
+
+## Follow the film on a removed wheel
+
+1. **3 s · Register the rims.** The highlighted N01 pilot projects 1.10 with a 0.12 lead chamfer. Its inside radius is 17.60. N02 has a 17.48 mating radius, 1.25 depth and a 3.20 pocket for the single 3.00 key at 36° from the first boss. Allow 0.12 radially, 0.10 per key flank and 0.15 at the pilot end. The five bosses bear at the original split. Support the faces on a jig and verify seating before fitting screws. The 0.10 radial screw clearance is tighter than the pilot clearance. Centre the pattern with gauges. Never use screw torque to force registration.
+2. **7 s · Cross driver.** Start on the inboard face and use order 1, 3, 5, 2, 4. Bring each captive screw to thread entry, engage the cross bit, drive clockwise through 13 turns for 5.20 travel and pull the bit clear. The dark marks are on the rotating head and tool. The custom cruciform tip spans 2.24 with 0.36 blades. The film shows thread travel to first seating. It does not prescribe torque, a preload sequence or power-tool settings.
+3. **36 s · Roller.** Insert radially. Hold centred with 0.20 end clearance at each side. The pin never crosses either blind seat during rim closure.
+4. **39–46 s · Screw axle.** At 45° guide the Ø1.80 smooth section from the outboard end through the roller into the blind seat. The tip ends 0.34 short of the bottom. Engage a 1.30 AF hex in the 1.36 socket. Five right-hand turns at 0.45 pitch advance 2.25. The M2.5 thread occupies axial stations 14.55 to 16.80 from the roller centre. The Ø3.20 head bears in a Ø3.46 recess and ends 0.14 below the end plane. The roller turns on the journal. The shoulder bears on the ear, keeping the threads out of the roller bore. Reverse with the same tool for service. The [Wiha 42431](https://digicat.wiha.com/int/en/tools/screwdrivers/precision-screwdrivers/picofinish/hexagon-socket/picofinish-fine-screwdriver/42431) is a candidate for the drive size. The film uses a custom short tool envelope. Check the actual driver before use.
+5. **46 s · Repeat** at 40° increments after extracting the driver. Check each roller independently for binding, float and runout. **78 s onward** fit the insert, shutter, drawbar, keyed sleeve, cushion, cap, spring, measured guide and fresh locknut. Use [the spring and axle gauges](../../bench/README.md#spring-loaded-axles).
+
+## Alternative axle retention
+
+The [L design](assembly.md) used a plug to close an inclined access hole. Only 1.15 remains beyond the old pin, including its end float. A separate 2.25-long threaded retainer would run into the pin by 1.10 before allowing any end clearance. N03 integrates the thread and journal so the wheel retains the full blind-end support.
+
+For two nuts, the [Accu HNN-M1.6-A2](https://www.accu.co.uk/hexagon-nylon-locking-nuts/429108-HNN-M1-6-A2) used on the drawbar would need 72 more nuts per robot. The [rotating envelope](../../results/roller-options.csv) leaves about 0.36 to the tread cylinder for the steel portion, compared with 0.75 for N03. With two threads past the nut the width margin is 0.53 per side. Neither calculation covers tread compression. The nut option also needs two through holes, two bearing lands, controlled end float and room to counterhold. The [left](../../results/roller-nuts-FL-RR.csv) and [right](../../results/roller-nuts-FR-RL.csv) studies check a 5 mm OD socket. Even after removing a Ø3.22 cavity for the full tool length, the tool wall intersects both current support stems. Smaller tooling or relieved ears could change that result. The alternate axle itself has not been qualified.
+
+## Evidence and release conditions
+
+- [668 CAD comparisons](../../results/wheel-paths.csv) cover both hands. Continuous geometric envelopes cover barrel feed, journal insertion and tools. The moving threads use matched leads and selected solid intersections. Other stations repeat by symmetry. Ten deliberate faults include key misindexing, eccentricity, half-pitch error and incorrect bit orientation. [Existing rim screw, drawbar and socket checks](../../results/wheel-access.csv) complement these sweeps.
+- [Driver timing](../../results/wheel-drivers.csv) uses the same poses as the film. Driver and fastener share the same unwrapped phase and axis while engaged. Check frame by frame or at quarter speed. The counter reads turns from first engagement. The model does not simulate tooth contact, elastic thread deformation, cam-out or tool retention.
+- [Joint probes](../../results/keyed-joint-probes.csv) check the integral posts and deliberately opened split. These verify local nominal continuity. The [opening calculation](../../results/wheel-opening.csv) still requires measured retained preload. The 0.02 radial journal clearance requires finishing and paired inspection after conditioning. Check both hands with a gauge and verify the actual tolerance stack, including angular error and eccentricity.
+- [320 simulated builds](../../results/keyed-system.csv) use the new CAD inertia and the N controller. Five needed a replacement frame set. The [damping sweep](../../results/keyed-damping.csv) found one lifting axle shoulder at 5% damping with 50 and 55 N/mm cushions. Screen D062 for an effective 45 ± 1 N/mm under the actual preload, frequency and temperature. All three sampled stiffnesses in that band passed at 5%, 10% and 15% damping. Qualify stiffness and damping experimentally. This is a proposed selection range.
+- Before powered use, test sacrificial tapped ears for cracking, strip torque, pull-out, loosening in both rotation directions, creep, repeated service and moisture effects. Test tool reaction, plug-free axle retention and joint preload after cycling. Inspect runout, dynamic balance, free rotation, actual floor clearance and the guard. No safe working torque, lifetime or field reliability has been established.
+
+Reproduce with `wheel_register.py`, `wheel_paths.py`, `wheel_joint.py` and `wheel_film.py` from the V2 environment. [Power and joint simulation protocol](../../electronics/revision-n.md).

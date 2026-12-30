@@ -130,7 +130,12 @@ class Rig:
         self.drive_supply = None  # Optional external VM study, independent of the pack monitor.
         self.rng = random.Random(seed)
         self.drive = drive
-        if drive and drive.buffered:
+        self.metered = bool(drive and drive.metered)
+        if self.metered:
+            import meter
+            self.meter = meter
+            self.ctrl.use_metered()
+        elif drive and drive.buffered:
             self.ctrl.use_buffered()
         if drive and drive.transitions:
             self.ctrl.transitions(drive.transitions)
@@ -179,7 +184,7 @@ class Rig:
         self.K = K
         self.ambient = ambient
         self.temp = 75.0 if hot else ambient
-        self.volts = 6.4 + 2 * soc
+        self.volts = self.meter.ocv(soc) if self.metered else 6.4 + 2 * soc
         self.low = self.volts
         self.amps = 0.0
         self.peak = 0.0
@@ -308,6 +313,9 @@ class Rig:
         )
         cooling = 1 / 54 + (1 / 21 - 1 / 54) * self.flow / NORMAL_FLOW
         blower_credit = 0 if self.fan else 1.05 / (0.89 * max(4, self.volts))
+        total_vm = 0.
+        if self.metered and (not self.tool or not getattr(self.drive_supply, "installed", False)):
+            raise ValueError("N requires the gripper and fitted 3.3 V supply")
         for _ in range(self.substeps):
             load = 0.48 + accessory - blower_credit
             heat = 0.0
@@ -328,13 +336,18 @@ class Rig:
                 else:
                     drive_load += bus
                 self.peak = max(self.peak, peak)
-            if self.drive_supply is not None:
-                load += self.drive_supply.draw(self.volts, drive_load, self.dt)
-            self.amps = load
-            self.max_a = max(self.max_a, load)
-            self.soc = max(0, self.soc - load * self.dt / (2.5 * 3600))
-            self.volts = 6.4 + 2 * self.soc - self.wire * load
-            self.low = min(self.low, self.volts)
+            if self.metered:
+                supply = self.drive_supply
+                supply.draw(supply.vin or self.volts, drive_load, self.dt)
+                total_vm += supply.source
+            else:
+                if self.drive_supply is not None:
+                    load += self.drive_supply.draw(self.volts, drive_load, self.dt)
+                self.amps = load
+                self.max_a = max(self.max_a, load)
+                self.soc = max(0, self.soc - load * self.dt / (2.5 * 3600))
+                self.volts = 6.4 + 2 * self.soc - self.wire * load
+                self.low = min(self.low, self.volts)
             self.temp += self.dt * (heat + 0.32 - (self.temp - self.ambient) * cooling) / 7
             mj.mj_step(self.m, self.d)
             if self.axial:
@@ -351,6 +364,8 @@ class Rig:
                 ch.advance(float(self.d.qpos[self.q[i]]), self.encoder_mask & (1 << i))
             if not self.collision:
                 self.collision = bool((self.m.geom_group[self.d.contact.geom] == 1).any())
+        if self.metered:
+            self.meter.update(self, total_vm/self.substeps)
         self.now += 10
 
     def observe_seat(self):

@@ -1,6 +1,7 @@
 // Titan V2 bench firmware for ESP32-S3-DevKitC-1U-N16R8. Boots inhibited.
 // No movement unless the lid interlock, monitor, fresh neutral arm and drive frames agree.
 #include "control.h"
+#include "monitor.h"
 #include "bridge.h"
 #ifdef EXTERNAL_MOTOR_3V3
 constexpr bool slowDecay=true;
@@ -18,7 +19,12 @@ WiFiUDP udp;
 constexpr uint8_t motor[8]={PIN_FL_A,PIN_FL_B,PIN_FR_A,PIN_FR_B,PIN_RL_A,PIN_RL_B,PIN_RR_A,PIN_RR_B};
 constexpr uint8_t enc[4]={PIN_ENC_FL,PIN_ENC_FR,PIN_ENC_RL,PIN_ENC_RR};
 volatile uint32_t counts[4]={}, fanEdges=0, rise=0, echo=0, stamp=0;
-constexpr uint8_t INA=0x41, TEMP=0x49, PCA=0x40, IMU=0x68, MAG=0x0d;
+#ifdef N_MONITOR
+constexpr Monitor monitor{true};
+#else
+constexpr Monitor monitor{false};
+#endif
+constexpr uint8_t INA=monitor.address(), TEMP=0x49, PCA=0x40, IMU=0x68, MAG=0x0d;
 void IRAM_ATTR edge(void* arg){++counts[uintptr_t(arg)];}
 // Latch even a brief disconnect between 100 Hz polls. A new neutral ARM
 // is required after the loop observes any falling contact.
@@ -50,11 +56,8 @@ bool servo(uint8_t ch,int us){
 }
 bool setupMonitor(){
     int16_t maker=0, die=0, config=0;
-    // Require a TI INA226 with the expected shunt and bus conversion settings.
-    // The die ID low nibble can differ with country of origin.
-    return read16(INA,0xfe,maker) && maker==0x5449 &&
-           read16(INA,0xff,die) && (die&0xfff0)==0x2260 &&
-           read16(INA,0,config) && (config&0x0fff)==0x0127;
+    return read16(INA,0xfe,maker) && read16(INA,0xff,die) &&
+           read16(INA,0,config) && monitor.matches(maker,die,config);
 }
 bool setupPca(){
     // Internal 25 MHz oscillator. Prescale 121 gives approximately 50 Hz.
@@ -109,7 +112,7 @@ void apply(){
 bool ready=false;
 void setup(){
 #ifdef L_BUFFERED
-    ctl.useBufferedDrive();
+    ctl.useBufferedDrive(monitor.integrated);
 #endif
 #ifdef K_HIGH_DRAIN
     ctl.highDrain=true;
@@ -180,9 +183,12 @@ void loop(){
     if(ctl.active() && now-prev>30)ctl.stop(LOST,now);
     prev=now;
     int16_t bus=0,shunt=0,raw=0;
-    bool ok=ready&&read16(INA,2,bus)&&read16(INA,1,shunt)&&read16(TEMP,0,raw);
+    // Reading Mask/Enable clears CVRF. A subsequent poll needs a new conversion.
+    int16_t status=0;
+    bool ok=ready && (!monitor.integrated || (read16(INA,6,status) && monitor.fresh(status)))
+        && read16(INA,2,bus) && read16(INA,1,shunt) && read16(TEMP,0,raw);
     float cm=stamp && micros()-stamp<180000?echo*.01715f:0;
-    Inputs in{bus*.00125f,shunt*.00025f,raw/256.f,cm,bool(digitalRead(PIN_RUN_OK)),bool(digitalRead(PIN_FAULT_N)),ok,{}};
+    Inputs in{monitor.volts(bus),monitor.amperes(shunt),raw/256.f,cm,bool(digitalRead(PIN_RUN_OK)),bool(digitalRead(PIN_FAULT_N)),ok,{}};
     for(int i=0;i<4;i++)in.ticks[i]=counts[i];
     ctl.tick(now,in);apply();
     if(now-lastReport>=50){

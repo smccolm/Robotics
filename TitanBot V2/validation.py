@@ -7,7 +7,7 @@ import sys
 import numpy as np
 from scipy.stats import beta
 import acm_fit
-from buffered import COHORTS, L, M, N, BEAMS, drive, forks
+from buffered import COHORTS, L, M, METERED, FIT, N, BEAMS, drive, forks
 from regulated import specimens, Supply
 import spring_trials as st
 import pickup
@@ -24,7 +24,7 @@ def combine(prefix):
     for beam in BEAMS:
         stem = prefix + "-" + beam
         acm_fit.run(stem, stem + "-acm", scheduled=True)
-    sensors = fork_lot.select(stream, prefix, start) if prefix in M else forks(prefix)
+    sensors = fork_lot.select(stream, prefix, start) if prefix in M or prefix in METERED else forks(prefix)
     pickup.study(start, stream, prefix, lambda _: sensors)
     temperatures = defaultdict(list)
     for r in audit(prefix):
@@ -43,7 +43,7 @@ def combine(prefix):
         heat = temperatures[seed]
         assert len(heat) == 3
         gates = j["failures"].split()
-        if prefix in M and sensors["shortage"][i]:
+        if (prefix in M or prefix in METERED) and sensors["shortage"][i]:
             gates.append("fork_stock")
         if not all(a[-1] for a in heat):
             gates.append("thermal_bias")
@@ -104,7 +104,7 @@ def combine(prefix):
         mean_pause_s=sum(r[6] for r in summary) / N,
         max_seat_N=max(r[7] for r in summary),
         min_stop_mm=min(r[12] for r in summary),
-        loaded_mass_g=moving(),
+        loaded_mass_g=moving(prefix=="keyed"),
         force_checks=sum(map(len, forces.values())),
         rows=[[r[0], r[7], r[8], r[9], r[-2]] for r in summary],
     )
@@ -116,7 +116,9 @@ def combine(prefix):
 def setup(prefix, beam):
     start, _ = COHORTS[prefix]
     data = forks(prefix)
-    return specimens(N, start, pairs=3), pickup.channels(
+    from fit_station import station
+    fit = station(start,N) if prefix in FIT else None
+    return specimens(N, start, pairs=3, registration=fit), pickup.channels(
         data, pickup.measure(data, pickup.FINAL, BEAMS[beam])
     )
 
@@ -146,7 +148,7 @@ def replay(args):
     rows = []
     for z in (0.05, 0.15, 0.30):
         cases = [
-            response(f[:, j], q, p, k, pad, z, dt)
+            response(f[:, j], q, p, k, pad, z, dt,keyed=prefix=="keyed")
             for j, (q, p) in enumerate(zip(st.springs(seed), st.h.stack(seed), strict=True))
             for k in st.CORNERS
             for pad in PADS
@@ -176,7 +178,11 @@ def refine(cohorts=L):
         seeds = {int(r["seed"]) for r in rows if r["K_failure"] or not int(r["combined"])}
         if prefix == "screened":
             seeds.update(int(r["seed"]) for r in read("validation-system") if r["combined"] == "0")
-        if prefix in M:
+        if prefix == "rerun":
+            seeds.add(920035)
+        if prefix=="registered":
+            seeds.update(int(r["seed"]) for r in read("independent-system") if r["combined"]=="0")
+        if prefix in M or prefix in METERED:
             motion = read(prefix + "-broad")
             for key in ("forward_m", "strafe_m", "yaw_rad"):
                 seeds.add(
@@ -197,7 +203,7 @@ def refine(cohorts=L):
     with ProcessPoolExecutor(8) as pool:
         results = [r for group in pool.map(replay, jobs) for r in group]
     table(
-        OUT / ("buffered-refined.csv" if cohorts == L else "lot-refined.csv"),
+        OUT / ("buffered-refined.csv" if cohorts == L else "meter-refined.csv" if cohorts == METERED else "lot-refined.csv"),
         "series seed beam step_ms zeta forward_m strafe_m yaw_rad motion peak_N lift_mm stop_gap_mm axle_pass".split(),
         results,
     )
@@ -212,3 +218,5 @@ if __name__ == "__main__":
         refine()
     if "--lot-refine" in sys.argv:
         refine(M)
+    if "--n-refine" in sys.argv:
+        refine(METERED)

@@ -6,9 +6,9 @@
 
 Each exchange assembly contains two halves, a face insert, five threaded screws and nine sets of three roller parts. The plugs are coloured orange for inspection. The drawing origin is the centre of the mating plane. The drive sleeve, shutter and clamping hardware are in the [chassis assembly](../preload/Titan-V2-I.step).
 
-[52-second animation](../../renders/wheel-assembly.mp4) · [Tool and thread checks](../../results/wheel-access.csv) · [FL / RR paths](../../results/process-FL-RR.csv) · [FR / RL paths](../../results/process-FR-RL.csv) · [Manufacturing files and checksums](assembly-parts.csv)
+[Current N assembly with screw axles](registered.md) · [Tool and thread checks](../../results/wheel-access.csv) · [FL / RR paths](../../results/process-FL-RR.csv) · [FR / RL paths](../../results/process-FR-RL.csv) · [Manufacturing files and checksums](assembly-parts.csv)
 
-**Build the wheel on the bench.** Work on a removed, isolated rotor. The animation uses the front left wheel. The rear right uses the same parts. For the other diagonal use both opposite-hand mouldings. Mirroring the complete wheel would reverse the threads.
+**Build the wheel on the bench.** Work on a removed, isolated rotor. This document preserves the L plug design. The current film shows N, which replaces the L retention method. The rear right uses the same parts. For the other diagonal use both opposite-hand mouldings. Mirroring the complete wheel would reverse the threads.
 
 ## Why the original assembly failed
 

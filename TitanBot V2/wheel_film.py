@@ -10,17 +10,19 @@ import numpy as np
 import vtk
 from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray, vtk_to_numpy
 from PIL import Image, ImageDraw, ImageFont
-from wheel_access import shaft, tooling
+from wheel_access import shaft
+import wheel_register as joint
+import wheel_motion as motion
 import mecanum as g
 import mecanum_cad as m
 import retainer as h
 import spring_cad as sc
 from mecanum_cad import tube
-from wheel_process import access, roll, slug
+from wheel_process import roll
 from axle_cad import disk
 from design import ROOT, MOTOR_Y
 
-W, H, FPS, END = 1600, 900, 30, 52
+W, H, FPS, END = 1600, 900, motion.FPS, motion.END
 DEST = ROOT / "renders" / "wheel-assembly.mp4"
 CUES = [
     (
@@ -31,78 +33,78 @@ CUES = [
     ),
     (
         3,
-        "Join the rim halves",
-        "Seat the two faces on the split plane.",
-        "K03 inner     +     L04 drilled outer",
+        "Locate the rim halves",
+        "Align the single key. Slide the lip into its recess.",
+        "N01 + N02     •     1.10 mm lip     •     0.12 mm radial play",
     ),
     (
-        6,
-        "Engage the five screws",
-        "Start by hand. Tighten in a star pattern.",
-        "M2 × 0.4     •     13 turns     •     Cross driver",
+        7,
+        "Drive the five rim screws",
+        "Engage the cross bit and turn in star order.",
+        "M2 × 0.40     •     13 turns     •     5.20 mm advance",
     ),
     (
-        13,
+        36,
         "Load the first roller",
         "Feed radially between the two ears.",
         "27.8 mm barrel     •     0.20 mm end gap per side",
     ),
     (
-        16,
-        "Insert the axle pin",
-        "Push along the 45° bore. Centre the pin.",
-        "Ø1.80 mm pin     •     Ø1.84 mm finished seat",
+        39,
+        "Insert the screw axle",
+        "Guide the smooth journal into the blind seat.",
+        "N03     •     Ø1.80 journal     •     Ø1.84 mm seat",
     ),
     (
-        19,
-        "Close the access hole",
-        "Bond the plug flush. Keep the bearing dry.",
-        "Ø1.78 × 0.80 mm     •     Retention needs testing",
+        42,
+        "Seat the recessed head",
+        "Turn the hex driver until the shoulder seats.",
+        "M2.5 × 0.45     •     5 turns     •     1.30 mm key",
     ),
     (
-        22,
+        46,
         "Index the wheel",
-        "Repeat the same three moves at each station.",
+        "Withdraw the driver before moving to the next ear.",
         "Eight more rollers     •     40° per station",
     ),
     (
-        31,
+        78,
         "Fit the turbine insert",
         "Locate on the central land. Hold until captured.",
         "K01     •     White PA12     •     Ø29.60 mm",
     ),
     (
-        34,
+        81,
         "Start on the bench",
         "Fit the shutter, then pass the drawbar through.",
         "Removed rotor     •     Ø2.00 mm through bore",
     ),
     (
-        38,
+        85,
         "Key the drive sleeve",
         "Slide onto the flats. Fit the cushion over the key.",
         "D061     +     D062     •     Free thickness 2.00 mm",
     ),
     (
-        41,
+        88,
         "Mount the wheel",
         "Align the hex and slide up to the cushion.",
         "6.71 mm male     •     6.90 mm socket",
     ),
     (
-        44,
+        91,
         "Capture the face",
         "Fit the cap, spring and measured guide cup.",
         "D057     •     D-111     •     D059 or short D063",
     ),
     (
-        47,
+        94,
         "Set the spring load",
         "Hold the drawbar. Advance a fresh locknut.",
         "M1.6 × 0.35     •     Gauge load and remaining travel",
     ),
     (
-        50,
+        97,
         "Verify free rotation",
         "Check all nine rollers and measure runout.",
         "Prototype study     •     Bench validation required",
@@ -121,14 +123,18 @@ def ramp(t, a, b):
 
 def rot(angle):
     a = math.radians(angle)
-    return np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1.0]])
+    return np.array(
+        [[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1.0]]
+    )
 
 
 def poly(shape):
     points, tri = shape.tessellate(0.014, 0.125)
     xyz = np.array([p.toTuple() for p in points], dtype="f")
     cells = vtk.vtkCellArray()
-    cells.SetData(3, numpy_to_vtkIdTypeArray(np.array(tri, dtype=np.int64).ravel(), deep=True))
+    cells.SetData(
+        3, numpy_to_vtkIdTypeArray(np.array(tri, dtype=np.int64).ravel(), deep=True)
+    )
     p = vtk.vtkPoints()
     p.SetData(numpy_to_vtk(xyz, deep=True))
     raw = vtk.vtkPolyData()
@@ -207,8 +213,12 @@ def film():
     mtl = "b6c8d9"
     gold = "efac52"
     graphite = "354252"
-    add("in", m.socket().val(), graphite)
-    add("out", m.body().val(), graphite)
+    # Render the two fused STEP solids. The keyed lip belongs to the inner rim.
+    import cadquery as cq
+
+    for name, tag, tint in [("in", "N01", "3b5267"), ("out", "N02", "516479")]:
+        shape = cq.importers.importStep(str(joint.FOLDER / (tag + "-FL-RR.step"))).val()
+        add(name, shape, tint)
     add("face", m.insert().val(), "f2eee4", 0.18, 26)
     # The pocket floors are a finish, modelled as an independent colour on
     # the coplanar facets of the exact insert.
@@ -218,19 +228,46 @@ def film():
     color = np.full((len(tri), 3), [242, 238, 228], np.uint8)
     color[(abs(pts[tri, 2] - 10.4) < 0.0001).all(axis=1)] = [33, 40, 52]
     face.GetCellData().SetScalars(numpy_to_vtk(color, deep=True))
-    shapes = [m.seat(-1, -1).val(), access(-1), roll(m.barrel(), -1), roll(m.pin(), -1), slug(-1)]
+
+    def paint(key, selector, base, accent):
+        # Face colours are tied to the tessellated part and rotate with it.
+        data = actors[key].GetMapper().GetInput()
+        pts = vtk_to_numpy(data.GetPoints().GetData())
+        tri = vtk_to_numpy(data.GetPolys().GetConnectivityArray()).reshape(-1, 3)
+        color = np.full((len(tri), 3), base, np.uint8)
+        color[selector(*pts[tri].mean(axis=1).T)] = accent
+        data.GetCellData().SetScalars(numpy_to_vtk(color, deep=True))
+
+    paint(
+        "in",
+        lambda x, y, z: (z > 0.005) & (np.hypot(x, y) > 16),
+        [59, 82, 103],
+        [74, 189, 193],
+    )
+    barrel = roll(m.barrel(), -1)
+    journal = joint.axle().val()
     for i in range(9):
-        for tag, s, c, k in zip(
-            ["ear", "lug", "tread", "pin", "plug"],
-            shapes,
-            [graphite, graphite, "151d28", mtl, gold],
-            [0.23, 0.23, 0.15, 0.73, 0.32],
-        ):
-            add(tag + str(i), s, c, k)
+        add("tread" + str(i), barrel, "151d28", 0.15)
+        add("pin" + str(i), journal, mtl, 0.68)
+    bolt = m.screw().val()
     for i in range(5):
-        add("boss" + str(i), m.receiver().val(), graphite)
-        add("bolt" + str(i), m.screw().val(), mtl, 0.62)
-    add("bit", tooling().val(), gold, 0.47)
+        add("bolt" + str(i), bolt, mtl, 0.62)
+    paint(
+        "pin0",
+        lambda x, y, z: (z > 16.8) & (x > 0) & (abs(y) < 0.38 * x),
+        [182, 200, 217],
+        [23, 43, 60],
+    )
+    paint(
+        "bolt0",
+        lambda x, y, z: (z < -10.81) & (x > 0) & (abs(y) < 0.33 * x),
+        [182, 200, 217],
+        [18, 44, 62],
+    )
+    for name, hexagonal in [("cross", False), ("hex", True)]:
+        grip, mark = motion.driver(hexagonal)
+        add(name, grip.val(), "e99132", 0.43)
+        add(name + "line", mark.val(), "102338", 0.16)
     add("rotor", shaft(), mtl, 0.46)
     add("disk", disk().val(), "2f3a47")
     add("sleeve", h.sleeve(sc.RECESS).val(), mtl, 0.6)
@@ -245,6 +282,12 @@ def film():
     hold = tube(4.3, -16, -0.1).cut(m.hexagon(5.60, -2.1, 0.1))
     add("socket", socket.val(), gold, 0.46)
     add("hold", hold.val(), gold, 0.46)
+    paint(
+        "socket",
+        lambda x, y, z: (x > 0) & (abs(y) < 0.22 * x),
+        [239, 172, 82],
+        [16, 35, 56],
+    )
     read = vtk.vtkWindowToImageFilter()
     read.SetInput(window)
     read.ReadFrontBufferOff()
@@ -266,65 +309,68 @@ def film():
             a.SetOrientation(0, 0, angle)
             a.SetScale(*scale)
 
-        overview = t < 3 or t >= 50
-        preload = ramp(t, 48.4, 49.75)
+        clock = t
+        # Keep the original local times of the final shaft and spring sequence.
+        t = t - 47 if clock >= 78 else t
+        overview = clock < 3 or clock >= 97
+        preload = ramp(t, 48.4, 49.75) if clock >= 81 else 0
         shift = 0.20 * (1 - preload)
-        hubZ = 0 if t < 34 else (shift + 32 * (1 - ramp(t, 41, 43.6)))
-        index = sum(ramp(t, 22 + j * 1.1, 22.24 + j * 1.1) for j in range(8))
-        angle = -40 * index if 22 <= t < 31 else 40 if 31 <= t < 34 else 0
-        if t < 3:
+        hubZ = 0 if clock < 81 else shift + 32 * (1 - ramp(t, 41, 43.6))
+        index = sum(ramp(clock, 46 + j * 4, 46.35 + j * 4) for j in range(8))
+        angle = -40 * index if clock < 81 else 0
+        if clock < 3:
             angle = -24 + 8 * t
-        if t < 34 or t >= 41:
-            out = hubZ + (0 if overview else 26 * (1 - ramp(t, 3.18, 5.72)))
+        reading = None
+        if clock < 81 or clock >= 88:
+            out = hubZ + (0 if overview else 20 * (1 - ramp(clock, 3.4, 6.7)))
             show("in", (0, 0, hubZ), angle)
             show("out", (0, 0, out), angle)
             for i, (x, y) in enumerate(g.positions()):
                 x, y, _ = rot(angle) @ [x, y, 0]
-                show("boss" + str(i), (x, y, out), angle)
-                start = [6.0, 10.9, 8.9, 11.9, 9.9][i]
-                if not overview and t < start:
+                u = clock - (7 + motion.ORDER.index(i) * 5.8)
+                if u < 0 and not overview:
                     continue
-                duration = 2.85 if i == 0 else 0.97
-                u = (t - start) / duration
-                advance = 1 if overview else ramp(u, 0, 0.38)
-                turn = 1 if overview else ramp(u, 0.38, 0.88)
-                height = hubZ - 21 * (1 - advance) - 5.2 * (1 - turn)
-                phase = angle - 13 * 360 * (1 - turn)
-                show("bolt" + str(i), (x, y, height), phase)
-                if not overview and 0 <= u < 1:
-                    show("bit", (x, y, height - 16 * ramp(u, 0.88, 1)), phase)
+                p = motion.screw(100 if overview else clock, i)
+                show("bolt" + str(i), (x, y, hubZ + p.z), angle + p.degrees)
+                if 0 <= u < 5.8:
+                    for k in ("cross", "crossline"):
+                        show(k, (x, y, hubZ + p.z - p.clearance), angle + p.degrees)
+                    reading = ("RIM", i + 1, 5, p, 13, 0.4)
             for i in range(9):
                 a = angle + i * 40
-                show("ear" + str(i), (0, 0, hubZ), a)
-                show("lug" + str(i), (0, 0, out), a)
-                start = 13 if not i else 22.24 + (i - 1) * 1.1
-                if not overview and t < start:
+                if clock < motion.loader(i) and not overview:
                     continue
-                feed = 1 if overview else ramp(t, start, 15.7 if i == 0 else start + 0.34)
-                show("tread" + str(i), rot(a) @ [0, 40 * (1 - feed), hubZ], a)
-                pin = 16 if not i else start + 0.34
-                if overview or t >= pin:
-                    s = (
-                        0
-                        if overview
-                        else 46 * (1 - ramp(t, pin, 18.8 if i == 0 else pin + 0.31)) / math.sqrt(2)
-                    )
-                    show("pin" + str(i), rot(a) @ [-s, 0, hubZ + s], a)
-                plug = 19 if not i else start + 0.65
-                if overview or t >= plug:
-                    s = (
-                        0
-                        if overview
-                        else 11
-                        * (1 - ramp(t, plug, 21.4 if i == 0 else plug + 0.18))
-                        / math.sqrt(2)
-                    )
-                    show("plug" + str(i), rot(a) @ [-s, 0, hubZ + s], a)
-            if overview or t >= 31:
+                local = 100 if overview else clock
+                show("tread" + str(i), rot(a) @ [0, motion.roller(local, i), hubZ], a)
+                u = clock - (39 if not i else motion.loader(i) + 0.65)
+                if u < 0 and not overview:
+                    continue
+                p = motion.spindle(local, i)
+                # Apply phase about the pin's own axis BEFORE tilting to 45 degrees.
+                c = math.sqrt(0.5)
+                tilt = rot(a) @ np.array([[c, 0, -c], [0, 1, 0], [c, 0, c]])
+
+                def on_axis(name, z):
+                    transform = np.eye(4)
+                    transform[:3, :3] = tilt @ rot(p.degrees)
+                    transform[:3, 3] = rot(a) @ [0, 24.8, hubZ] + tilt @ [0, 0, z]
+                    mat = vtk.vtkMatrix4x4()
+                    mat.DeepCopy(transform.ravel())
+                    actors[name].SetUserMatrix(mat)
+                    actors[name].VisibilityOn()
+
+                on_axis("pin" + str(i), p.z)
+                if 0 <= u < (6.8 if not i else 2.93):
+                    for k in ("hex", "hexline"):
+                        on_axis(k, p.z + p.clearance)
+                    reading = ("AXLE", i + 1, 9, p, 5, 0.45)
+            if overview or clock >= 78:
                 show(
-                    "face", (0, 0, hubZ + (0 if overview else 26 * (1 - ramp(t, 31, 33.55)))), angle
+                    "face",
+                    (0, 0, hubZ + (0 if overview else 26 * (1 - ramp(t, 31, 33.55)))),
+                    angle,
                 )
-        if t >= 34:
+        if clock >= 81:
 
             def at(name, z, d=0, spin=0):
                 show(name, (0, 0, z - MOTOR_Y + d), spin)
@@ -339,7 +385,10 @@ def film():
                 rel = 20 * (1 - ramp(t, 39.45, 40.9))
                 # Axial compression. Installed radial growth lives in the CAD check.
                 show(
-                    "pad", (0, 0, h.STOP - sc.RECESS - MOTOR_Y + rel), 0, (1, 1, 1 - 0.10 * preload)
+                    "pad",
+                    (0, 0, h.STOP - sc.RECESS - MOTOR_Y + rel),
+                    0,
+                    (1, 1, 1 - 0.10 * preload),
                 )
             if t >= 44:
                 at("cap", h.CAP_FACE, shift + 19 * (1 - ramp(t, 44, 44.95)))
@@ -381,6 +430,27 @@ def film():
             ((0, 0, 20), (1, 0.22, 0.45), 13),
             ((0, -2.5, 0), (0.55 - 0.18 * (t - 50), 0.3, 1), 44),
         ][step]
+        if step == 1:
+            aim, view, radius = (-7, 9, 5), (-0.8, 0.62, 0.35), 27
+        if step == 2 and reading:
+            i = reading[1] - 1
+            u_local = clock - 7 - motion.ORDER.index(i) * 5.8
+            x, y = g.positions()[i]
+            p = reading[3]
+            # Look across the bit so the witness stripe and axial feed are visible.
+            if i == 0 or 0.68 < u_local < 5.45:
+                aim = (x, y - 1, -16 + p.z * 0.78)
+                view = (0.72, -0.48, -0.73)
+                radius = 15.5 if i == 0 else 23
+            else:
+                aim, view, radius = (0, 0, -9), (0.36, 0.3, -1), 37
+        if step == 4:
+            aim, view, radius = (-15, 24.8, 15), (0.36, 0.72, 0.75), 30
+        if step == 5:
+            aim, view, radius = (-14, 24.8, 14), (-0.15, 0.81, 1), 10.5
+        if step == 6:
+            aim, view, radius = (-4, 7, 5), (-0.38, 0.48, 1), 47
+        t = clock
         camera.SetFocalPoint(*aim)
         camera.SetPosition(*(np.array(aim) + np.array(view) * 150))
         camera.SetViewUp(0, 1, 0)
@@ -389,7 +459,9 @@ def film():
         window.Render()
         read.Modified()
         read.Update()
-        frame = vtk_to_numpy(read.GetOutput().GetPointData().GetScalars()).reshape(H, W, 3)
+        frame = vtk_to_numpy(read.GetOutput().GetPointData().GetScalars()).reshape(
+            H, W, 3
+        )
         img = Image.fromarray(frame[::-1].copy())
         canvas = ImageDraw.Draw(img, "RGBA")
         white = "#f4f7fb"
@@ -397,26 +469,79 @@ def film():
         canvas.rectangle((0, 0, W, 72), fill=(10, 19, 30, 230))
         canvas.text((44, 17), "TITANBOT   /   V2", font=label, fill=white)
         canvas.text(
-            (275, 20), "MECHANICAL STUDIES     /     MECANUM WHEEL", font=small, fill="#aabed2"
+            (275, 20),
+            "MECHANICAL STUDIES     /     MECANUM WHEEL",
+            font=small,
+            fill="#aabed2",
         )
         canvas.text(
             (W - 43, 19),
-            f"L     /     {step + 1:02d}   OF   {len(CUES)}",
+            f"N     /     {step + 1:02d}   OF   {len(CUES)}",
             font=small,
             anchor="ra",
             fill=orange,
         )
+        if reading:
+            label0, k, total, p, n, lead = reading
+            status = (
+                "DRIVING" if p.driving else ("SEATED" if p.turns >= n else "ALIGNING")
+            )
+            canvas.rounded_rectangle(
+                (38, 103, 362, 256), radius=12, fill=(8, 17, 26, 222)
+            )
+            canvas.text(
+                (58, 120),
+                f"{label0}   {k} / {total}      {status}",
+                font=small,
+                fill=orange,
+            )
+            canvas.text(
+                (58, 157), f"{p.turns:05.2f} / {n} turns", font=regular, fill=white
+            )
+            canvas.text((58, 197), f"{p.turns * lead:.2f} mm", font=regular, fill=white)
+            # Viewed from the handle both right-handed drives turn clockwise.
+            phi = math.tau * p.turns
+            x, y = 307, 196
+            canvas.ellipse((x - 31, y - 31, x + 31, y + 31), outline="#7b8a98", width=3)
+            canvas.line(
+                (x, y, x + 28 * math.sin(phi), y - 28 * math.cos(phi)),
+                fill=orange,
+                width=6,
+            )
+            canvas.ellipse((x - 4, y - 4, x + 4, y + 4), fill=white)
         canvas.rectangle((0, H - 133, W, H), fill=(10, 19, 30, 245))
         canvas.text((44, H - 128), CUES[step][1], font=title, fill=white)
         canvas.text((44, H - 65), CUES[step][2], font=regular, fill="#cfdae5")
-        canvas.text((W - 43, H - 74), CUES[step][3], font=label, anchor="rm", fill=orange)
+        canvas.text(
+            (W - 43, H - 74), CUES[step][3], font=label, anchor="rm", fill=orange
+        )
         canvas.rectangle((0, H - 6, int(t / END * W), H), fill=orange)
         for tm, *_ in CUES:
-            canvas.rectangle((int(tm / END * W), H - 12, int(tm / END * W) + 3, H), fill="#8499ae")
+            canvas.rectangle(
+                (int(tm / END * W), H - 12, int(tm / END * W) + 3, H), fill="#8499ae"
+            )
         return img
 
     if "--proof" in sys.argv:
-        for t in (1, 4.5, 7.7, 14.8, 17.65, 20.4, 28.55, 32.6, 36.9, 40, 42, 45.8, 48.45, 51):
+        for t in (
+            1,
+            4.5,
+            8.2,
+            9.5,
+            9.6,
+            11.9,
+            16.5,
+            37,
+            40.5,
+            42.5,
+            43.2,
+            48.65,
+            79,
+            86,
+            89,
+            95.5,
+            98,
+        ):
             thumb = draw(t)
             thumb.thumbnail((640, 360))
             thumb.save(ROOT / ".cache" / f"film{t}.png")

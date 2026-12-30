@@ -52,7 +52,9 @@ class BufferedTests(unittest.TestCase):
         ]
         self.assertEqual(len(matched), 3)
         self.assertGreater(min(float(r["servo_margin"]) for r in matched), 0.49)
-        self.assertTrue(all(r["disable_ms"] == "200" for r in matched))
+        self.assertEqual([r["disable_ms"] for r in matched], ["0", "0", "200"])
+        self.assertEqual([r["controller_state"] for r in matched], ["3", "3", "4"])
+        self.assertEqual([float(r["shunt_V"]) for r in matched],[6.81581,6.84206,6.86534])
         self.assertTrue(all(float(r["servo_margin"]) > 0.4 for r in rows if float(r["pulse"])))
         self.assertTrue(all(not float(r["pulse"]) for r in rows if r["ocv"] == "6.8"))
         self.assertEqual(result("harness-check")["revision"], "L")
@@ -60,11 +62,12 @@ class BufferedTests(unittest.TestCase):
         self.assertEqual(len(outputs), 60)
         fitted = [r for r in outputs if 4.98 <= float(r["setpoint_V"]) <= 5.02]
         self.assertEqual(len(fitted), 36)
+        self.assertEqual(sum(float(r["pulse"]) for r in fitted),12)
         self.assertTrue(
             all(
                 float(r["servo_margin"]) > 0.47
                 and float(r["servo_min"]) >= 4.8
-                and float(r["pulse"]) == 1
+                and float(r["pulse"]) == int(float(r["shunt_V"]) >= 6.85)
                 for r in fitted
             )
         )

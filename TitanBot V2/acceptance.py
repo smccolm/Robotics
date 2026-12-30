@@ -39,8 +39,9 @@ def test_unit(args):
     ]
 
 
-def specimens(n=240, start=85000, *, pairs=2):
-    fit = tolerances(seed=start + 553, n=n, return_mask=True)
+def specimens(n=240, start=85000, *, pairs=2, registration=None):
+    fit = tolerances(seed=start + 553, n=n, return_mask=True) if registration is None else registration
+    assert len(fit) == n
     banks = [sample(n, start + 1122 + 1003*j) for j in range(pairs)]
     todo = []
     for i in range(n):

@@ -15,7 +15,7 @@ def estimate(retained=True):
     density = {"Wheel pin": 7.85, "Wheel screw": 7.85, "Roller": 1.13, "TT coupling": 1.41}
     if retained:
         density.update({"Axle drawbar":7.8,"Axle locknut":7.9,"Axle lock ring":1.15,"Axle sleeve":2.70,"Axle cap":2.70})
-    if retained in ("spring","cushion"):
+    if retained in ("spring","cushion","keyed"):
         density["Axle cushion"] = 1.15
         density["Axle cup"] = 2.70
         density["Axle long drawbar"] = 7.8
@@ -49,7 +49,7 @@ def estimate(retained=True):
     assert np.max(np.abs(centre[[0, 2]])) < 0.00001
     assert np.max(abs(tensor - np.diag(np.diag(tensor)))) < 2e-9
     table(
-        OUT / ("cushion-mass.csv" if retained=="cushion" else "spring-mass.csv" if retained == "spring" else "axle-mass.csv" if retained else "wheel-mass.csv"),
+        OUT / ("keyed-mass.csv" if retained=="keyed" else "cushion-mass.csv" if retained=="cushion" else "spring-mass.csv" if retained == "spring" else "axle-mass.csv" if retained else "wheel-mass.csv"),
         ["component", "mm3", "assumed_g_cc", "grams", "cg_x_mm", "cg_y_mm", "cg_z_mm"],
         rows,
     )

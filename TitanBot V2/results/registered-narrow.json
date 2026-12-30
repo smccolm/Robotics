@@ -1,0 +1,22 @@
+{
+  "first_seed": 1030000,
+  "n": 320,
+  "status": {
+    "ok": 320
+  },
+  "replacement_attempts": 14,
+  "peak_coil_A": 0.646143,
+  "peak_pack_A": 2.117902,
+  "peak_output_A": 1.282692,
+  "min_vm_V": 3.063446,
+  "min_forward_m": 0.105724,
+  "min_strafe_m": 0.082991,
+  "first_pair": {
+    "passed": 306,
+    "lower": 0.9324491542593705
+  },
+  "one_spare": {
+    "passed": 320,
+    "lower": 0.9906820205911159
+  }
+}

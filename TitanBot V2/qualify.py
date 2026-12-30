@@ -124,7 +124,7 @@ def rf(seed=853):
     return rows
 
 
-def tolerances(seed=972, n=12000, return_mask=False):
+def tolerances(seed=972, n=12000, return_mask=False, *, detail=False):
     # Shop priors are assumptions. Draw the dimensions again for every build.
     rng = np.random.default_rng(seed)
 
@@ -185,6 +185,8 @@ def tolerances(seed=972, n=12000, return_mask=False):
         "carrier_perimeter_mm": (stock[""][1], 0.08, None),
         "permit_perimeter_mm": (stock["permit-"][1], 0.08, None),
     }
+    if detail:
+        return metrics
     ok = np.ones(n, dtype=bool)
     rows = []
     for name, (arr, lo, hi) in metrics.items():

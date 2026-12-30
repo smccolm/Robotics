@@ -1,0 +1,669 @@
+hand,motion,obstacle,method,gap_mm,intersection_mm3,negative_control,pass
+FL-RR,register 1.25,lip and key,bounds,0.15,0.0,0,1
+FL-RR,register 0.75,lip and key,BRep,0.1,0.0,0,1
+FL-RR,register 0.25,lip and key,BRep,0.1,0.0,0,1
+FL-RR,register 0,lip and key,BRep,0.1,0.0,0,1
+FL-RR,wrong index,72 degrees,BRep,0.0,3.73391032,1,1
+FL-RR,eccentric,0.25 mm,BRep,0.0,3.34144071,1,1
+FL-RR,head swept,eye,BRep,0.0,0.0,0,1
+FL-RR,shaft swept,eye,BRep,0.02,0.0,0,1
+FL-RR,helix 5.0,tapped ear,BRep,0.02,0.0,0,1
+FL-RR,helix 4.625,tapped ear,BRep,0.02,0.0,0,1
+FL-RR,helix 3.25,tapped ear,BRep,0.02,0.0,0,1
+FL-RR,helix 2.5,tapped ear,BRep,0.02,0.0,0,1
+FL-RR,helix 1.75,tapped ear,BRep,0.02,0.0,0,1
+FL-RR,helix 0.125,tapped ear,BRep,0.02,0.0,0,1
+FL-RR,helix 0.0,tapped ear,BRep,0.0,0.0,0,1
+FL-RR,wrong lead,half pitch,BRep,0.0,0.70581485,1,1
+FL-RR,driver seat,cross,BRep,0.05,0.0,0,1
+FL-RR,misaligned driver,cross,BRep,0.0,0.65829838,1,1
+FL-RR,driver seat,hex,BRep,0.03,0.0,0,1
+FL-RR,misaligned driver,hex,BRep,0.0,0.05069882,1,1
+FL-RR,barrel,inner,bounds,0.8999998,0.0,0,1
+FL-RR,barrel,outer,bounds,0.8999999,0.0,0,1
+FL-RR,barrel,inner lug 0,BRep,0.2,0.0,0,1
+FL-RR,barrel,inner lug 1,BRep,5.4238903,0.0,0,1
+FL-RR,barrel,eye1,bounds,4.9799423,0.0,0,1
+FL-RR,barrel,roller1,BRep,2.597105,0.0,0,1
+FL-RR,barrel,axle1,BRep,6.4314992,0.0,0,1
+FL-RR,barrel,inner lug 2,bounds,1.8159898,0.0,0,1
+FL-RR,barrel,eye2,bounds,20.5223678,0.0,0,1
+FL-RR,barrel,roller2,bounds,6.5885203,0.0,0,1
+FL-RR,barrel,axle2,bounds,9.2522391,0.0,0,1
+FL-RR,barrel,inner lug 3,bounds,17.5946307,0.0,0,1
+FL-RR,barrel,eye3,bounds,32.3120722,0.0,0,1
+FL-RR,barrel,roller3,bounds,20.7721397,0.0,0,1
+FL-RR,barrel,axle3,bounds,21.2149609,0.0,0,1
+FL-RR,barrel,inner lug 4,bounds,30.4609847,0.0,0,1
+FL-RR,barrel,eye4,bounds,37.8276677,0.0,0,1
+FL-RR,barrel,roller4,bounds,36.2087511,0.0,0,1
+FL-RR,barrel,axle4,bounds,38.0527471,0.0,0,1
+FL-RR,barrel,inner lug 5,bounds,37.8276677,0.0,0,1
+FL-RR,barrel,eye5,bounds,30.4609847,0.0,0,1
+FL-RR,barrel,roller5,bounds,36.2087511,0.0,0,1
+FL-RR,barrel,axle5,bounds,37.1244265,0.0,0,1
+FL-RR,barrel,inner lug 6,bounds,32.3120722,0.0,0,1
+FL-RR,barrel,eye6,bounds,17.5946307,0.0,0,1
+FL-RR,barrel,roller6,bounds,20.7721397,0.0,0,1
+FL-RR,barrel,axle6,bounds,20.0308187,0.0,0,1
+FL-RR,barrel,inner lug 7,bounds,20.5223678,0.0,0,1
+FL-RR,barrel,eye7,bounds,1.4309207,0.0,0,1
+FL-RR,barrel,roller7,bounds,6.5885203,0.0,0,1
+FL-RR,barrel,axle7,bounds,8.4310646,0.0,0,1
+FL-RR,barrel,inner lug 8,bounds,4.9799423,0.0,0,1
+FL-RR,barrel,eye8,BRep,5.4238903,0.0,0,1
+FL-RR,barrel,roller8,BRep,2.597105,0.0,0,1
+FL-RR,barrel,axle8,BRep,6.4314992,0.0,0,1
+FL-RR,load,inner,bounds,6.0999998,0.0,0,1
+FL-RR,load,outer,bounds,6.0999999,0.0,0,1
+FL-RR,load,inner lug 0,BRep,0.2,0.0,0,1
+FL-RR,load,inner lug 1,BRep,5.4736167,0.0,0,1
+FL-RR,load,eye1,bounds,10.1799423,0.0,0,1
+FL-RR,load,roller1,BRep,2.8531323,0.0,0,1
+FL-RR,load,axle1,BRep,6.4972727,0.0,0,1
+FL-RR,load,inner lug 2,bounds,7.0159898,0.0,0,1
+FL-RR,load,eye2,bounds,25.7223678,0.0,0,1
+FL-RR,load,roller2,bounds,8.3485502,0.0,0,1
+FL-RR,load,axle2,bounds,9.2522391,0.0,0,1
+FL-RR,load,inner lug 3,bounds,22.7946307,0.0,0,1
+FL-RR,load,eye3,bounds,37.5120722,0.0,0,1
+FL-RR,load,roller3,bounds,25.9721397,0.0,0,1
+FL-RR,load,axle3,bounds,26.4149609,0.0,0,1
+FL-RR,load,inner lug 4,bounds,35.6609847,0.0,0,1
+FL-RR,load,eye4,bounds,43.0276677,0.0,0,1
+FL-RR,load,roller4,bounds,41.4087511,0.0,0,1
+FL-RR,load,axle4,bounds,43.2527471,0.0,0,1
+FL-RR,load,inner lug 5,bounds,43.0276677,0.0,0,1
+FL-RR,load,eye5,bounds,35.6609847,0.0,0,1
+FL-RR,load,roller5,bounds,41.4087511,0.0,0,1
+FL-RR,load,axle5,bounds,42.3244265,0.0,0,1
+FL-RR,load,inner lug 6,bounds,37.5120722,0.0,0,1
+FL-RR,load,eye6,bounds,22.7946307,0.0,0,1
+FL-RR,load,roller6,bounds,25.9721397,0.0,0,1
+FL-RR,load,axle6,bounds,25.2308187,0.0,0,1
+FL-RR,load,inner lug 7,bounds,25.7223678,0.0,0,1
+FL-RR,load,eye7,bounds,6.6309207,0.0,0,1
+FL-RR,load,roller7,bounds,8.3485502,0.0,0,1
+FL-RR,load,axle7,bounds,8.4310646,0.0,0,1
+FL-RR,load,inner lug 8,bounds,10.1799423,0.0,0,1
+FL-RR,load,eye8,BRep,5.4736167,0.0,0,1
+FL-RR,load,roller8,BRep,2.8531323,0.0,0,1
+FL-RR,load,axle8,BRep,6.4972727,0.0,0,1
+FL-RR,start,inner,bounds,40.8999998,0.0,0,1
+FL-RR,start,outer,bounds,40.8999999,0.0,0,1
+FL-RR,start,inner lug 0,bounds,32.5199998,0.0,0,1
+FL-RR,start,inner lug 1,bounds,30.9301728,0.0,0,1
+FL-RR,start,eye1,bounds,44.9799423,0.0,0,1
+FL-RR,start,roller1,bounds,31.2242835,0.0,0,1
+FL-RR,start,axle1,bounds,32.3235892,0.0,0,1
+FL-RR,start,inner lug 2,bounds,41.8159898,0.0,0,1
+FL-RR,start,eye2,bounds,60.5223678,0.0,0,1
+FL-RR,start,roller2,bounds,43.1485502,0.0,0,1
+FL-RR,start,axle2,bounds,43.1924137,0.0,0,1
+FL-RR,start,inner lug 3,bounds,57.5946307,0.0,0,1
+FL-RR,start,eye3,bounds,72.3120722,0.0,0,1
+FL-RR,start,roller3,bounds,60.7721397,0.0,0,1
+FL-RR,start,axle3,bounds,61.2149609,0.0,0,1
+FL-RR,start,inner lug 4,bounds,70.4609847,0.0,0,1
+FL-RR,start,eye4,bounds,77.8276677,0.0,0,1
+FL-RR,start,roller4,bounds,76.2087511,0.0,0,1
+FL-RR,start,axle4,bounds,78.0527471,0.0,0,1
+FL-RR,start,inner lug 5,bounds,77.8276677,0.0,0,1
+FL-RR,start,eye5,bounds,70.4609847,0.0,0,1
+FL-RR,start,roller5,bounds,76.2087511,0.0,0,1
+FL-RR,start,axle5,bounds,77.1244265,0.0,0,1
+FL-RR,start,inner lug 6,bounds,72.3120722,0.0,0,1
+FL-RR,start,eye6,bounds,57.5946307,0.0,0,1
+FL-RR,start,roller6,bounds,60.7721397,0.0,0,1
+FL-RR,start,axle6,bounds,60.0308187,0.0,0,1
+FL-RR,start,inner lug 7,bounds,60.5223678,0.0,0,1
+FL-RR,start,eye7,bounds,41.4309207,0.0,0,1
+FL-RR,start,roller7,bounds,43.1485502,0.0,0,1
+FL-RR,start,axle7,bounds,41.9727765,0.0,0,1
+FL-RR,start,inner lug 8,bounds,44.9799423,0.0,0,1
+FL-RR,start,eye8,bounds,30.6090845,0.0,0,1
+FL-RR,start,roller8,bounds,31.2242835,0.0,0,1
+FL-RR,start,axle8,bounds,31.2319184,0.0,0,1
+FL-RR,shaft,inner,bounds,5.1999999,0.0,0,1
+FL-RR,shaft,outer,bounds,5.2,0.0,0,1
+FL-RR,shaft,inner lug 0,BRep,0.02,0.0,0,1
+FL-RR,shaft,inner lug 1,BRep,9.5142825,0.0,0,1
+FL-RR,shaft,eye1,bounds,9.2799424,0.0,0,1
+FL-RR,shaft,roller1,BRep,6.4314992,0.0,0,1
+FL-RR,shaft,axle1,BRep,10.562481,0.0,0,1
+FL-RR,shaft,inner lug 2,bounds,6.1159899,0.0,0,1
+FL-RR,shaft,eye2,bounds,24.8223679,0.0,0,1
+FL-RR,shaft,roller2,bounds,7.4485503,0.0,0,1
+FL-RR,shaft,axle2,bounds,7.4924138,0.0,0,1
+FL-RR,shaft,inner lug 3,bounds,21.8946308,0.0,0,1
+FL-RR,shaft,eye3,bounds,36.6120723,0.0,0,1
+FL-RR,shaft,roller3,bounds,25.0721398,0.0,0,1
+FL-RR,shaft,axle3,bounds,25.514961,0.0,0,1
+FL-RR,shaft,inner lug 4,bounds,34.7609848,0.0,0,1
+FL-RR,shaft,eye4,bounds,42.1276678,0.0,0,1
+FL-RR,shaft,roller4,bounds,40.5087512,0.0,0,1
+FL-RR,shaft,axle4,bounds,42.3527472,0.0,0,1
+FL-RR,shaft,inner lug 5,bounds,42.1276678,0.0,0,1
+FL-RR,shaft,eye5,bounds,34.7609848,0.0,0,1
+FL-RR,shaft,roller5,bounds,40.5087512,0.0,0,1
+FL-RR,shaft,axle5,bounds,41.4244266,0.0,0,1
+FL-RR,shaft,inner lug 6,bounds,36.6120723,0.0,0,1
+FL-RR,shaft,eye6,bounds,21.8946308,0.0,0,1
+FL-RR,shaft,roller6,bounds,25.0721398,0.0,0,1
+FL-RR,shaft,axle6,bounds,24.3308188,0.0,0,1
+FL-RR,shaft,inner lug 7,bounds,24.8223679,0.0,0,1
+FL-RR,shaft,eye7,bounds,5.7309208,0.0,0,1
+FL-RR,shaft,roller7,bounds,7.4485503,0.0,0,1
+FL-RR,shaft,axle7,bounds,8.3499954,0.0,0,1
+FL-RR,shaft,inner lug 8,bounds,9.2799424,0.0,0,1
+FL-RR,shaft,eye8,BRep,9.5142825,0.0,0,1
+FL-RR,shaft,roller8,BRep,6.4314992,0.0,0,1
+FL-RR,shaft,axle8,BRep,10.562481,0.0,0,1
+FL-RR,thread,inner,bounds,7.0045202,0.0,0,1
+FL-RR,thread,outer,bounds,4.85,0.0,0,1
+FL-RR,thread,inner lug 0,bounds,17.7625222,0.0,0,1
+FL-RR,thread,inner lug 1,bounds,17.7625222,0.0,0,1
+FL-RR,thread,eye1,bounds,8.9299424,0.0,0,1
+FL-RR,thread,roller1,BRep,6.5875306,0.0,0,1
+FL-RR,thread,axle1,BRep,10.8629355,0.0,0,1
+FL-RR,thread,inner lug 2,bounds,17.7625222,0.0,0,1
+FL-RR,thread,eye2,bounds,24.4723679,0.0,0,1
+FL-RR,thread,roller2,bounds,7.0985503,0.0,0,1
+FL-RR,thread,axle2,bounds,7.1424138,0.0,0,1
+FL-RR,thread,inner lug 3,bounds,21.5446308,0.0,0,1
+FL-RR,thread,eye3,bounds,36.2620723,0.0,0,1
+FL-RR,thread,roller3,bounds,24.7221398,0.0,0,1
+FL-RR,thread,axle3,bounds,25.164961,0.0,0,1
+FL-RR,thread,inner lug 4,bounds,34.4109848,0.0,0,1
+FL-RR,thread,eye4,bounds,41.7776678,0.0,0,1
+FL-RR,thread,roller4,bounds,40.1587512,0.0,0,1
+FL-RR,thread,axle4,bounds,42.0027472,0.0,0,1
+FL-RR,thread,inner lug 5,bounds,41.7776678,0.0,0,1
+FL-RR,thread,eye5,bounds,34.4109848,0.0,0,1
+FL-RR,thread,roller5,bounds,40.1587512,0.0,0,1
+FL-RR,thread,axle5,bounds,41.0744266,0.0,0,1
+FL-RR,thread,inner lug 6,bounds,36.2620723,0.0,0,1
+FL-RR,thread,eye6,bounds,27.2708517,0.0,0,1
+FL-RR,thread,roller6,bounds,24.7221398,0.0,0,1
+FL-RR,thread,axle6,bounds,24.224124,0.0,0,1
+FL-RR,thread,inner lug 7,bounds,26.6300485,0.0,0,1
+FL-RR,thread,eye7,bounds,22.8898856,0.0,0,1
+FL-RR,thread,roller7,bounds,28.2509847,0.0,0,1
+FL-RR,thread,axle7,bounds,30.0935289,0.0,0,1
+FL-RR,thread,inner lug 8,bounds,24.3050016,0.0,0,1
+FL-RR,thread,eye8,bounds,10.7786998,0.0,0,1
+FL-RR,thread,roller8,bounds,14.9286531,0.0,0,1
+FL-RR,thread,axle8,bounds,14.5322295,0.0,0,1
+FL-RR,head,inner,bounds,8.3480231,0.0,0,1
+FL-RR,head,outer,bounds,4.5,0.0,0,1
+FL-RR,head,inner lug 0,bounds,19.1060251,0.0,0,1
+FL-RR,head,inner lug 1,bounds,19.1060251,0.0,0,1
+FL-RR,head,eye1,bounds,8.5799424,0.0,0,1
+FL-RR,head,roller1,BRep,6.7083474,0.0,0,1
+FL-RR,head,axle1,BRep,10.8899565,0.0,0,1
+FL-RR,head,inner lug 2,bounds,19.1060251,0.0,0,1
+FL-RR,head,eye2,bounds,24.1223679,0.0,0,1
+FL-RR,head,roller2,bounds,6.7485503,0.0,0,1
+FL-RR,head,axle2,bounds,6.7924138,0.0,0,1
+FL-RR,head,inner lug 3,bounds,21.1946308,0.0,0,1
+FL-RR,head,eye3,bounds,35.9120723,0.0,0,1
+FL-RR,head,roller3,bounds,24.3721398,0.0,0,1
+FL-RR,head,axle3,bounds,24.814961,0.0,0,1
+FL-RR,head,inner lug 4,bounds,34.0609848,0.0,0,1
+FL-RR,head,eye4,bounds,41.4276678,0.0,0,1
+FL-RR,head,roller4,bounds,39.8087512,0.0,0,1
+FL-RR,head,axle4,bounds,41.6527472,0.0,0,1
+FL-RR,head,inner lug 5,bounds,41.4276678,0.0,0,1
+FL-RR,head,eye5,bounds,34.0609848,0.0,0,1
+FL-RR,head,roller5,bounds,39.8087512,0.0,0,1
+FL-RR,head,axle5,bounds,40.7244266,0.0,0,1
+FL-RR,head,inner lug 6,bounds,35.9120723,0.0,0,1
+FL-RR,head,eye6,bounds,28.6143546,0.0,0,1
+FL-RR,head,roller6,bounds,24.3721398,0.0,0,1
+FL-RR,head,axle6,bounds,25.5676269,0.0,0,1
+FL-RR,head,inner lug 7,bounds,27.9735514,0.0,0,1
+FL-RR,head,eye7,bounds,24.2333884,0.0,0,1
+FL-RR,head,roller7,bounds,29.5944876,0.0,0,1
+FL-RR,head,axle7,bounds,31.4370318,0.0,0,1
+FL-RR,head,inner lug 8,bounds,25.6485045,0.0,0,1
+FL-RR,head,eye8,bounds,12.1222027,0.0,0,1
+FL-RR,head,roller8,bounds,16.272156,0.0,0,1
+FL-RR,head,axle8,bounds,15.8757324,0.0,0,1
+FL-RR,hex shaft,inner,bounds,11.5512168,0.0,0,1
+FL-RR,hex shaft,outer,bounds,4.98,0.0,0,1
+FL-RR,hex shaft,inner lug 0,bounds,22.3092188,0.0,0,1
+FL-RR,hex shaft,inner lug 1,bounds,22.3092188,0.0,0,1
+FL-RR,hex shaft,eye1,bounds,9.0599424,0.0,0,1
+FL-RR,hex shaft,roller1,bounds,1.6932726,0.0,0,1
+FL-RR,hex shaft,axle1,bounds,0.4596194,0.0,0,1
+FL-RR,hex shaft,inner lug 2,bounds,22.3092188,0.0,0,1
+FL-RR,hex shaft,eye2,bounds,24.6023679,0.0,0,1
+FL-RR,hex shaft,roller2,bounds,7.2285503,0.0,0,1
+FL-RR,hex shaft,axle2,bounds,7.2724138,0.0,0,1
+FL-RR,hex shaft,inner lug 3,bounds,22.3092188,0.0,0,1
+FL-RR,hex shaft,eye3,bounds,36.3920723,0.0,0,1
+FL-RR,hex shaft,roller3,bounds,24.8521398,0.0,0,1
+FL-RR,hex shaft,axle3,bounds,25.294961,0.0,0,1
+FL-RR,hex shaft,inner lug 4,bounds,34.5409848,0.0,0,1
+FL-RR,hex shaft,eye4,bounds,41.9076678,0.0,0,1
+FL-RR,hex shaft,roller4,bounds,40.2887512,0.0,0,1
+FL-RR,hex shaft,axle4,bounds,42.1327472,0.0,0,1
+FL-RR,hex shaft,inner lug 5,bounds,41.9076678,0.0,0,1
+FL-RR,hex shaft,eye5,bounds,34.5409848,0.0,0,1
+FL-RR,hex shaft,roller5,bounds,40.2887512,0.0,0,1
+FL-RR,hex shaft,axle5,bounds,41.2044266,0.0,0,1
+FL-RR,hex shaft,inner lug 6,bounds,36.3920723,0.0,0,1
+FL-RR,hex shaft,eye6,bounds,31.8175483,0.0,0,1
+FL-RR,hex shaft,roller6,bounds,27.3007782,0.0,0,1
+FL-RR,hex shaft,axle6,bounds,28.7708206,0.0,0,1
+FL-RR,hex shaft,inner lug 7,bounds,31.1767451,0.0,0,1
+FL-RR,hex shaft,eye7,bounds,27.4365822,0.0,0,1
+FL-RR,hex shaft,roller7,bounds,32.7976813,0.0,0,1
+FL-RR,hex shaft,axle7,bounds,34.6402255,0.0,0,1
+FL-RR,hex shaft,inner lug 8,bounds,28.8516982,0.0,0,1
+FL-RR,hex shaft,eye8,bounds,15.3253964,0.0,0,1
+FL-RR,hex shaft,roller8,bounds,19.4753497,0.0,0,1
+FL-RR,hex shaft,axle8,bounds,19.0789261,0.0,0,1
+FL-RR,hex grip,inner,bounds,12.0249783,0.0,0,1
+FL-RR,hex grip,outer,bounds,2.5,0.0,0,1
+FL-RR,hex grip,inner lug 0,bounds,22.7829804,0.0,0,1
+FL-RR,hex grip,inner lug 1,bounds,22.7829804,0.0,0,1
+FL-RR,hex grip,eye1,bounds,6.5799424,0.0,0,1
+FL-RR,hex grip,roller1,bounds,2.1670342,0.0,0,1
+FL-RR,hex grip,axle1,bounds,0.933381,0.0,0,1
+FL-RR,hex grip,inner lug 2,bounds,22.7829804,0.0,0,1
+FL-RR,hex grip,eye2,bounds,22.1223679,0.0,0,1
+FL-RR,hex grip,roller2,bounds,4.7485503,0.0,0,1
+FL-RR,hex grip,axle2,bounds,4.7924138,0.0,0,1
+FL-RR,hex grip,inner lug 3,bounds,22.7829804,0.0,0,1
+FL-RR,hex grip,eye3,bounds,33.9120723,0.0,0,1
+FL-RR,hex grip,roller3,bounds,22.3721398,0.0,0,1
+FL-RR,hex grip,axle3,bounds,22.814961,0.0,0,1
+FL-RR,hex grip,inner lug 4,bounds,32.0609848,0.0,0,1
+FL-RR,hex grip,eye4,bounds,39.4276678,0.0,0,1
+FL-RR,hex grip,roller4,bounds,37.8087512,0.0,0,1
+FL-RR,hex grip,axle4,bounds,39.6527472,0.0,0,1
+FL-RR,hex grip,inner lug 5,bounds,39.4276678,0.0,0,1
+FL-RR,hex grip,eye5,bounds,32.0609848,0.0,0,1
+FL-RR,hex grip,roller5,bounds,37.8087512,0.0,0,1
+FL-RR,hex grip,axle5,bounds,38.7244266,0.0,0,1
+FL-RR,hex grip,inner lug 6,bounds,33.9120723,0.0,0,1
+FL-RR,hex grip,eye6,bounds,32.2913099,0.0,0,1
+FL-RR,hex grip,roller6,bounds,27.7745397,0.0,0,1
+FL-RR,hex grip,axle6,bounds,29.2445822,0.0,0,1
+FL-RR,hex grip,inner lug 7,bounds,31.6505067,0.0,0,1
+FL-RR,hex grip,eye7,bounds,27.9103437,0.0,0,1
+FL-RR,hex grip,roller7,bounds,33.2714428,0.0,0,1
+FL-RR,hex grip,axle7,bounds,35.1139871,0.0,0,1
+FL-RR,hex grip,inner lug 8,bounds,29.3254597,0.0,0,1
+FL-RR,hex grip,eye8,bounds,15.7991579,0.0,0,1
+FL-RR,hex grip,roller8,bounds,19.9491112,0.0,0,1
+FL-RR,hex grip,axle8,bounds,19.5526876,0.0,0,1
+FL-RR,barrel,own eye,BRep,0.2,0.0,0,1
+FL-RR,load,own eye,BRep,0.2,0.0,0,1
+FL-RR,shaft,own barrel,BRep,0.12,0.0,0,1
+FL-RR,thread,own barrel,BRep,0.65,0.0,0,1
+FL-RR,handle0,inner,bounds,2.69,0.0,0,1
+FL-RR,handle0,inner lugs,bounds,2.7499999,0.0,0,1
+FL-RR,bit0,inner,BRep,0.0,0.0,0,1
+FL-RR,bit0,inner lugs,BRep,3.5985252,0.0,0,1
+FL-RR,shank0,inner,BRep,0.125,0.0,0,1
+FL-RR,shank0,inner lugs,BRep,4.4935252,0.0,0,1
+FL-RR,handle1,inner,bounds,2.69,0.0,0,1
+FL-RR,handle1,inner lugs,bounds,2.7499999,0.0,0,1
+FL-RR,bit1,inner,BRep,0.0,0.0,0,1
+FL-RR,bit1,inner lugs,BRep,3.23,0.0,0,1
+FL-RR,shank1,inner,BRep,0.125,0.0,0,1
+FL-RR,shank1,inner lugs,BRep,4.125,0.0,0,1
+FL-RR,handle2,inner,bounds,2.69,0.0,0,1
+FL-RR,handle2,inner lugs,bounds,2.7499999,0.0,0,1
+FL-RR,bit2,inner,BRep,0.0,0.0,0,1
+FL-RR,bit2,inner lugs,BRep,3.23,0.0,0,1
+FL-RR,shank2,inner,BRep,0.125,0.0,0,1
+FL-RR,shank2,inner lugs,BRep,4.125,0.0,0,1
+FL-RR,handle3,inner,bounds,2.69,0.0,0,1
+FL-RR,handle3,inner lugs,bounds,2.7499999,0.0,0,1
+FL-RR,bit3,inner,BRep,0.0,0.0,0,1
+FL-RR,bit3,inner lugs,BRep,3.23,0.0,0,1
+FL-RR,shank3,inner,BRep,0.125,0.0,0,1
+FL-RR,shank3,inner lugs,BRep,4.125,0.0,0,1
+FL-RR,handle4,inner,bounds,2.69,0.0,0,1
+FL-RR,handle4,inner lugs,bounds,2.7499999,0.0,0,1
+FL-RR,bit4,inner,BRep,0.0,0.0,0,1
+FL-RR,bit4,inner lugs,BRep,3.403913,0.0,0,1
+FL-RR,shank4,inner,BRep,0.125,0.0,0,1
+FL-RR,shank4,inner lugs,BRep,4.298913,0.0,0,1
+FR-RL,register 1.25,lip and key,bounds,0.15,0.0,0,1
+FR-RL,register 0.75,lip and key,BRep,0.1,0.0,0,1
+FR-RL,register 0.25,lip and key,BRep,0.1,0.0,0,1
+FR-RL,register 0,lip and key,BRep,0.1,0.0,0,1
+FR-RL,wrong index,72 degrees,BRep,0.0,3.73391032,1,1
+FR-RL,eccentric,0.25 mm,BRep,0.0,3.34144071,1,1
+FR-RL,head swept,eye,BRep,0.0,0.0,0,1
+FR-RL,shaft swept,eye,BRep,0.02,0.0,0,1
+FR-RL,helix 5.0,tapped ear,BRep,0.02,0.0,0,1
+FR-RL,helix 4.625,tapped ear,BRep,0.02,0.0,0,1
+FR-RL,helix 3.25,tapped ear,BRep,0.02,0.0,0,1
+FR-RL,helix 2.5,tapped ear,BRep,0.02,0.0,0,1
+FR-RL,helix 1.75,tapped ear,BRep,0.02,0.0,0,1
+FR-RL,helix 0.125,tapped ear,BRep,0.02,0.0,0,1
+FR-RL,helix 0.0,tapped ear,BRep,0.0,0.0,0,1
+FR-RL,wrong lead,half pitch,BRep,0.0,0.70581485,1,1
+FR-RL,driver seat,cross,BRep,0.05,0.0,0,1
+FR-RL,misaligned driver,cross,BRep,0.0,0.65829838,1,1
+FR-RL,driver seat,hex,BRep,0.03,0.0,0,1
+FR-RL,misaligned driver,hex,BRep,0.0,0.05069882,1,1
+FR-RL,barrel,inner,bounds,0.8999998,0.0,0,1
+FR-RL,barrel,outer,bounds,0.8999999,0.0,0,1
+FR-RL,barrel,inner lug 0,BRep,0.2,0.0,0,1
+FR-RL,barrel,inner lug 1,bounds,4.9799423,0.0,0,1
+FR-RL,barrel,eye1,BRep,5.4238903,0.0,0,1
+FR-RL,barrel,roller1,BRep,2.597105,0.0,0,1
+FR-RL,barrel,axle1,BRep,6.4314992,0.0,0,1
+FR-RL,barrel,inner lug 2,bounds,20.5223678,0.0,0,1
+FR-RL,barrel,eye2,bounds,1.4309207,0.0,0,1
+FR-RL,barrel,roller2,bounds,6.5885203,0.0,0,1
+FR-RL,barrel,axle2,bounds,8.4310646,0.0,0,1
+FR-RL,barrel,inner lug 3,bounds,32.3120722,0.0,0,1
+FR-RL,barrel,eye3,bounds,17.5946307,0.0,0,1
+FR-RL,barrel,roller3,bounds,20.7721397,0.0,0,1
+FR-RL,barrel,axle3,bounds,20.0308187,0.0,0,1
+FR-RL,barrel,inner lug 4,bounds,37.8276677,0.0,0,1
+FR-RL,barrel,eye4,bounds,30.4609847,0.0,0,1
+FR-RL,barrel,roller4,bounds,36.2087511,0.0,0,1
+FR-RL,barrel,axle4,bounds,37.1244265,0.0,0,1
+FR-RL,barrel,inner lug 5,bounds,30.4609847,0.0,0,1
+FR-RL,barrel,eye5,bounds,37.8276677,0.0,0,1
+FR-RL,barrel,roller5,bounds,36.2087511,0.0,0,1
+FR-RL,barrel,axle5,bounds,38.0527471,0.0,0,1
+FR-RL,barrel,inner lug 6,bounds,17.5946307,0.0,0,1
+FR-RL,barrel,eye6,bounds,32.3120722,0.0,0,1
+FR-RL,barrel,roller6,bounds,20.7721397,0.0,0,1
+FR-RL,barrel,axle6,bounds,21.2149609,0.0,0,1
+FR-RL,barrel,inner lug 7,bounds,1.8159898,0.0,0,1
+FR-RL,barrel,eye7,bounds,20.5223678,0.0,0,1
+FR-RL,barrel,roller7,bounds,6.5885203,0.0,0,1
+FR-RL,barrel,axle7,bounds,9.2522391,0.0,0,1
+FR-RL,barrel,inner lug 8,BRep,5.4238903,0.0,0,1
+FR-RL,barrel,eye8,bounds,4.9799423,0.0,0,1
+FR-RL,barrel,roller8,BRep,2.597105,0.0,0,1
+FR-RL,barrel,axle8,BRep,6.4314992,0.0,0,1
+FR-RL,load,inner,bounds,6.0999998,0.0,0,1
+FR-RL,load,outer,bounds,6.0999999,0.0,0,1
+FR-RL,load,inner lug 0,BRep,0.2,0.0,0,1
+FR-RL,load,inner lug 1,bounds,10.1799423,0.0,0,1
+FR-RL,load,eye1,BRep,5.4736167,0.0,0,1
+FR-RL,load,roller1,BRep,2.8531323,0.0,0,1
+FR-RL,load,axle1,BRep,6.4972727,0.0,0,1
+FR-RL,load,inner lug 2,bounds,25.7223678,0.0,0,1
+FR-RL,load,eye2,bounds,6.6309207,0.0,0,1
+FR-RL,load,roller2,bounds,8.3485502,0.0,0,1
+FR-RL,load,axle2,bounds,8.4310646,0.0,0,1
+FR-RL,load,inner lug 3,bounds,37.5120722,0.0,0,1
+FR-RL,load,eye3,bounds,22.7946307,0.0,0,1
+FR-RL,load,roller3,bounds,25.9721397,0.0,0,1
+FR-RL,load,axle3,bounds,25.2308187,0.0,0,1
+FR-RL,load,inner lug 4,bounds,43.0276677,0.0,0,1
+FR-RL,load,eye4,bounds,35.6609847,0.0,0,1
+FR-RL,load,roller4,bounds,41.4087511,0.0,0,1
+FR-RL,load,axle4,bounds,42.3244265,0.0,0,1
+FR-RL,load,inner lug 5,bounds,35.6609847,0.0,0,1
+FR-RL,load,eye5,bounds,43.0276677,0.0,0,1
+FR-RL,load,roller5,bounds,41.4087511,0.0,0,1
+FR-RL,load,axle5,bounds,43.2527471,0.0,0,1
+FR-RL,load,inner lug 6,bounds,22.7946307,0.0,0,1
+FR-RL,load,eye6,bounds,37.5120722,0.0,0,1
+FR-RL,load,roller6,bounds,25.9721397,0.0,0,1
+FR-RL,load,axle6,bounds,26.4149609,0.0,0,1
+FR-RL,load,inner lug 7,bounds,7.0159898,0.0,0,1
+FR-RL,load,eye7,bounds,25.7223678,0.0,0,1
+FR-RL,load,roller7,bounds,8.3485502,0.0,0,1
+FR-RL,load,axle7,bounds,9.2522391,0.0,0,1
+FR-RL,load,inner lug 8,BRep,5.4736167,0.0,0,1
+FR-RL,load,eye8,bounds,10.1799423,0.0,0,1
+FR-RL,load,roller8,BRep,2.8531323,0.0,0,1
+FR-RL,load,axle8,BRep,6.4972727,0.0,0,1
+FR-RL,start,inner,bounds,40.8999998,0.0,0,1
+FR-RL,start,outer,bounds,40.8999999,0.0,0,1
+FR-RL,start,inner lug 0,bounds,32.5199998,0.0,0,1
+FR-RL,start,inner lug 1,bounds,44.9799423,0.0,0,1
+FR-RL,start,eye1,bounds,30.6090845,0.0,0,1
+FR-RL,start,roller1,bounds,31.2242835,0.0,0,1
+FR-RL,start,axle1,bounds,31.2319184,0.0,0,1
+FR-RL,start,inner lug 2,bounds,60.5223678,0.0,0,1
+FR-RL,start,eye2,bounds,41.4309207,0.0,0,1
+FR-RL,start,roller2,bounds,43.1485502,0.0,0,1
+FR-RL,start,axle2,bounds,41.9727765,0.0,0,1
+FR-RL,start,inner lug 3,bounds,72.3120722,0.0,0,1
+FR-RL,start,eye3,bounds,57.5946307,0.0,0,1
+FR-RL,start,roller3,bounds,60.7721397,0.0,0,1
+FR-RL,start,axle3,bounds,60.0308187,0.0,0,1
+FR-RL,start,inner lug 4,bounds,77.8276677,0.0,0,1
+FR-RL,start,eye4,bounds,70.4609847,0.0,0,1
+FR-RL,start,roller4,bounds,76.2087511,0.0,0,1
+FR-RL,start,axle4,bounds,77.1244265,0.0,0,1
+FR-RL,start,inner lug 5,bounds,70.4609847,0.0,0,1
+FR-RL,start,eye5,bounds,77.8276677,0.0,0,1
+FR-RL,start,roller5,bounds,76.2087511,0.0,0,1
+FR-RL,start,axle5,bounds,78.0527471,0.0,0,1
+FR-RL,start,inner lug 6,bounds,57.5946307,0.0,0,1
+FR-RL,start,eye6,bounds,72.3120722,0.0,0,1
+FR-RL,start,roller6,bounds,60.7721397,0.0,0,1
+FR-RL,start,axle6,bounds,61.2149609,0.0,0,1
+FR-RL,start,inner lug 7,bounds,41.8159898,0.0,0,1
+FR-RL,start,eye7,bounds,60.5223678,0.0,0,1
+FR-RL,start,roller7,bounds,43.1485502,0.0,0,1
+FR-RL,start,axle7,bounds,43.1924137,0.0,0,1
+FR-RL,start,inner lug 8,bounds,30.9301728,0.0,0,1
+FR-RL,start,eye8,bounds,44.9799423,0.0,0,1
+FR-RL,start,roller8,bounds,31.2242835,0.0,0,1
+FR-RL,start,axle8,bounds,32.3235892,0.0,0,1
+FR-RL,shaft,inner,bounds,5.1999999,0.0,0,1
+FR-RL,shaft,outer,bounds,5.2,0.0,0,1
+FR-RL,shaft,inner lug 0,BRep,0.02,0.0,0,1
+FR-RL,shaft,inner lug 1,bounds,9.2799424,0.0,0,1
+FR-RL,shaft,eye1,BRep,9.5142825,0.0,0,1
+FR-RL,shaft,roller1,BRep,6.4314992,0.0,0,1
+FR-RL,shaft,axle1,BRep,10.562481,0.0,0,1
+FR-RL,shaft,inner lug 2,bounds,24.8223679,0.0,0,1
+FR-RL,shaft,eye2,bounds,5.7309208,0.0,0,1
+FR-RL,shaft,roller2,bounds,7.4485503,0.0,0,1
+FR-RL,shaft,axle2,bounds,8.3499954,0.0,0,1
+FR-RL,shaft,inner lug 3,bounds,36.6120723,0.0,0,1
+FR-RL,shaft,eye3,bounds,21.8946308,0.0,0,1
+FR-RL,shaft,roller3,bounds,25.0721398,0.0,0,1
+FR-RL,shaft,axle3,bounds,24.3308188,0.0,0,1
+FR-RL,shaft,inner lug 4,bounds,42.1276678,0.0,0,1
+FR-RL,shaft,eye4,bounds,34.7609848,0.0,0,1
+FR-RL,shaft,roller4,bounds,40.5087512,0.0,0,1
+FR-RL,shaft,axle4,bounds,41.4244266,0.0,0,1
+FR-RL,shaft,inner lug 5,bounds,34.7609848,0.0,0,1
+FR-RL,shaft,eye5,bounds,42.1276678,0.0,0,1
+FR-RL,shaft,roller5,bounds,40.5087512,0.0,0,1
+FR-RL,shaft,axle5,bounds,42.3527472,0.0,0,1
+FR-RL,shaft,inner lug 6,bounds,21.8946308,0.0,0,1
+FR-RL,shaft,eye6,bounds,36.6120723,0.0,0,1
+FR-RL,shaft,roller6,bounds,25.0721398,0.0,0,1
+FR-RL,shaft,axle6,bounds,25.514961,0.0,0,1
+FR-RL,shaft,inner lug 7,bounds,6.1159899,0.0,0,1
+FR-RL,shaft,eye7,bounds,24.8223679,0.0,0,1
+FR-RL,shaft,roller7,bounds,7.4485503,0.0,0,1
+FR-RL,shaft,axle7,bounds,7.4924138,0.0,0,1
+FR-RL,shaft,inner lug 8,BRep,9.5142825,0.0,0,1
+FR-RL,shaft,eye8,bounds,9.2799424,0.0,0,1
+FR-RL,shaft,roller8,BRep,6.4314992,0.0,0,1
+FR-RL,shaft,axle8,BRep,10.562481,0.0,0,1
+FR-RL,thread,inner,bounds,7.0045202,0.0,0,1
+FR-RL,thread,outer,bounds,4.85,0.0,0,1
+FR-RL,thread,inner lug 0,bounds,17.7625222,0.0,0,1
+FR-RL,thread,inner lug 1,bounds,24.3050016,0.0,0,1
+FR-RL,thread,eye1,bounds,10.7786998,0.0,0,1
+FR-RL,thread,roller1,bounds,14.9286531,0.0,0,1
+FR-RL,thread,axle1,bounds,14.5322295,0.0,0,1
+FR-RL,thread,inner lug 2,bounds,26.6300485,0.0,0,1
+FR-RL,thread,eye2,bounds,22.8898856,0.0,0,1
+FR-RL,thread,roller2,bounds,28.2509847,0.0,0,1
+FR-RL,thread,axle2,bounds,30.0935289,0.0,0,1
+FR-RL,thread,inner lug 3,bounds,36.2620723,0.0,0,1
+FR-RL,thread,eye3,bounds,27.2708517,0.0,0,1
+FR-RL,thread,roller3,bounds,24.7221398,0.0,0,1
+FR-RL,thread,axle3,bounds,24.224124,0.0,0,1
+FR-RL,thread,inner lug 4,bounds,41.7776678,0.0,0,1
+FR-RL,thread,eye4,bounds,34.4109848,0.0,0,1
+FR-RL,thread,roller4,bounds,40.1587512,0.0,0,1
+FR-RL,thread,axle4,bounds,41.0744266,0.0,0,1
+FR-RL,thread,inner lug 5,bounds,34.4109848,0.0,0,1
+FR-RL,thread,eye5,bounds,41.7776678,0.0,0,1
+FR-RL,thread,roller5,bounds,40.1587512,0.0,0,1
+FR-RL,thread,axle5,bounds,42.0027472,0.0,0,1
+FR-RL,thread,inner lug 6,bounds,21.5446308,0.0,0,1
+FR-RL,thread,eye6,bounds,36.2620723,0.0,0,1
+FR-RL,thread,roller6,bounds,24.7221398,0.0,0,1
+FR-RL,thread,axle6,bounds,25.164961,0.0,0,1
+FR-RL,thread,inner lug 7,bounds,17.7625222,0.0,0,1
+FR-RL,thread,eye7,bounds,24.4723679,0.0,0,1
+FR-RL,thread,roller7,bounds,7.0985503,0.0,0,1
+FR-RL,thread,axle7,bounds,7.1424138,0.0,0,1
+FR-RL,thread,inner lug 8,bounds,17.7625222,0.0,0,1
+FR-RL,thread,eye8,bounds,8.9299424,0.0,0,1
+FR-RL,thread,roller8,BRep,6.5875306,0.0,0,1
+FR-RL,thread,axle8,BRep,10.8629355,0.0,0,1
+FR-RL,head,inner,bounds,8.3480231,0.0,0,1
+FR-RL,head,outer,bounds,4.5,0.0,0,1
+FR-RL,head,inner lug 0,bounds,19.1060251,0.0,0,1
+FR-RL,head,inner lug 1,bounds,25.6485045,0.0,0,1
+FR-RL,head,eye1,bounds,12.1222027,0.0,0,1
+FR-RL,head,roller1,bounds,16.272156,0.0,0,1
+FR-RL,head,axle1,bounds,15.8757324,0.0,0,1
+FR-RL,head,inner lug 2,bounds,27.9735514,0.0,0,1
+FR-RL,head,eye2,bounds,24.2333884,0.0,0,1
+FR-RL,head,roller2,bounds,29.5944876,0.0,0,1
+FR-RL,head,axle2,bounds,31.4370318,0.0,0,1
+FR-RL,head,inner lug 3,bounds,35.9120723,0.0,0,1
+FR-RL,head,eye3,bounds,28.6143546,0.0,0,1
+FR-RL,head,roller3,bounds,24.3721398,0.0,0,1
+FR-RL,head,axle3,bounds,25.5676269,0.0,0,1
+FR-RL,head,inner lug 4,bounds,41.4276678,0.0,0,1
+FR-RL,head,eye4,bounds,34.0609848,0.0,0,1
+FR-RL,head,roller4,bounds,39.8087512,0.0,0,1
+FR-RL,head,axle4,bounds,40.7244266,0.0,0,1
+FR-RL,head,inner lug 5,bounds,34.0609848,0.0,0,1
+FR-RL,head,eye5,bounds,41.4276678,0.0,0,1
+FR-RL,head,roller5,bounds,39.8087512,0.0,0,1
+FR-RL,head,axle5,bounds,41.6527472,0.0,0,1
+FR-RL,head,inner lug 6,bounds,21.1946308,0.0,0,1
+FR-RL,head,eye6,bounds,35.9120723,0.0,0,1
+FR-RL,head,roller6,bounds,24.3721398,0.0,0,1
+FR-RL,head,axle6,bounds,24.814961,0.0,0,1
+FR-RL,head,inner lug 7,bounds,19.1060251,0.0,0,1
+FR-RL,head,eye7,bounds,24.1223679,0.0,0,1
+FR-RL,head,roller7,bounds,6.7485503,0.0,0,1
+FR-RL,head,axle7,bounds,6.7924138,0.0,0,1
+FR-RL,head,inner lug 8,bounds,19.1060251,0.0,0,1
+FR-RL,head,eye8,bounds,8.5799424,0.0,0,1
+FR-RL,head,roller8,BRep,6.7083474,0.0,0,1
+FR-RL,head,axle8,BRep,10.8899565,0.0,0,1
+FR-RL,hex shaft,inner,bounds,11.5512168,0.0,0,1
+FR-RL,hex shaft,outer,bounds,4.98,0.0,0,1
+FR-RL,hex shaft,inner lug 0,bounds,22.3092188,0.0,0,1
+FR-RL,hex shaft,inner lug 1,bounds,28.8516982,0.0,0,1
+FR-RL,hex shaft,eye1,bounds,15.3253964,0.0,0,1
+FR-RL,hex shaft,roller1,bounds,19.4753497,0.0,0,1
+FR-RL,hex shaft,axle1,bounds,19.0789261,0.0,0,1
+FR-RL,hex shaft,inner lug 2,bounds,31.1767451,0.0,0,1
+FR-RL,hex shaft,eye2,bounds,27.4365822,0.0,0,1
+FR-RL,hex shaft,roller2,bounds,32.7976813,0.0,0,1
+FR-RL,hex shaft,axle2,bounds,34.6402255,0.0,0,1
+FR-RL,hex shaft,inner lug 3,bounds,36.3920723,0.0,0,1
+FR-RL,hex shaft,eye3,bounds,31.8175483,0.0,0,1
+FR-RL,hex shaft,roller3,bounds,27.3007782,0.0,0,1
+FR-RL,hex shaft,axle3,bounds,28.7708206,0.0,0,1
+FR-RL,hex shaft,inner lug 4,bounds,41.9076678,0.0,0,1
+FR-RL,hex shaft,eye4,bounds,34.5409848,0.0,0,1
+FR-RL,hex shaft,roller4,bounds,40.2887512,0.0,0,1
+FR-RL,hex shaft,axle4,bounds,41.2044266,0.0,0,1
+FR-RL,hex shaft,inner lug 5,bounds,34.5409848,0.0,0,1
+FR-RL,hex shaft,eye5,bounds,41.9076678,0.0,0,1
+FR-RL,hex shaft,roller5,bounds,40.2887512,0.0,0,1
+FR-RL,hex shaft,axle5,bounds,42.1327472,0.0,0,1
+FR-RL,hex shaft,inner lug 6,bounds,22.3092188,0.0,0,1
+FR-RL,hex shaft,eye6,bounds,36.3920723,0.0,0,1
+FR-RL,hex shaft,roller6,bounds,24.8521398,0.0,0,1
+FR-RL,hex shaft,axle6,bounds,25.294961,0.0,0,1
+FR-RL,hex shaft,inner lug 7,bounds,22.3092188,0.0,0,1
+FR-RL,hex shaft,eye7,bounds,24.6023679,0.0,0,1
+FR-RL,hex shaft,roller7,bounds,7.2285503,0.0,0,1
+FR-RL,hex shaft,axle7,bounds,7.2724138,0.0,0,1
+FR-RL,hex shaft,inner lug 8,bounds,22.3092188,0.0,0,1
+FR-RL,hex shaft,eye8,bounds,9.0599424,0.0,0,1
+FR-RL,hex shaft,roller8,bounds,1.6932726,0.0,0,1
+FR-RL,hex shaft,axle8,bounds,0.4596194,0.0,0,1
+FR-RL,hex grip,inner,bounds,12.0249783,0.0,0,1
+FR-RL,hex grip,outer,bounds,2.5,0.0,0,1
+FR-RL,hex grip,inner lug 0,bounds,22.7829804,0.0,0,1
+FR-RL,hex grip,inner lug 1,bounds,29.3254597,0.0,0,1
+FR-RL,hex grip,eye1,bounds,15.7991579,0.0,0,1
+FR-RL,hex grip,roller1,bounds,19.9491112,0.0,0,1
+FR-RL,hex grip,axle1,bounds,19.5526876,0.0,0,1
+FR-RL,hex grip,inner lug 2,bounds,31.6505067,0.0,0,1
+FR-RL,hex grip,eye2,bounds,27.9103437,0.0,0,1
+FR-RL,hex grip,roller2,bounds,33.2714428,0.0,0,1
+FR-RL,hex grip,axle2,bounds,35.1139871,0.0,0,1
+FR-RL,hex grip,inner lug 3,bounds,33.9120723,0.0,0,1
+FR-RL,hex grip,eye3,bounds,32.2913099,0.0,0,1
+FR-RL,hex grip,roller3,bounds,27.7745397,0.0,0,1
+FR-RL,hex grip,axle3,bounds,29.2445822,0.0,0,1
+FR-RL,hex grip,inner lug 4,bounds,39.4276678,0.0,0,1
+FR-RL,hex grip,eye4,bounds,32.0609848,0.0,0,1
+FR-RL,hex grip,roller4,bounds,37.8087512,0.0,0,1
+FR-RL,hex grip,axle4,bounds,38.7244266,0.0,0,1
+FR-RL,hex grip,inner lug 5,bounds,32.0609848,0.0,0,1
+FR-RL,hex grip,eye5,bounds,39.4276678,0.0,0,1
+FR-RL,hex grip,roller5,bounds,37.8087512,0.0,0,1
+FR-RL,hex grip,axle5,bounds,39.6527472,0.0,0,1
+FR-RL,hex grip,inner lug 6,bounds,22.7829804,0.0,0,1
+FR-RL,hex grip,eye6,bounds,33.9120723,0.0,0,1
+FR-RL,hex grip,roller6,bounds,22.3721398,0.0,0,1
+FR-RL,hex grip,axle6,bounds,22.814961,0.0,0,1
+FR-RL,hex grip,inner lug 7,bounds,22.7829804,0.0,0,1
+FR-RL,hex grip,eye7,bounds,22.1223679,0.0,0,1
+FR-RL,hex grip,roller7,bounds,4.7485503,0.0,0,1
+FR-RL,hex grip,axle7,bounds,4.7924138,0.0,0,1
+FR-RL,hex grip,inner lug 8,bounds,22.7829804,0.0,0,1
+FR-RL,hex grip,eye8,bounds,6.5799424,0.0,0,1
+FR-RL,hex grip,roller8,bounds,2.1670342,0.0,0,1
+FR-RL,hex grip,axle8,bounds,0.933381,0.0,0,1
+FR-RL,barrel,own eye,BRep,0.2,0.0,0,1
+FR-RL,load,own eye,BRep,0.2,0.0,0,1
+FR-RL,shaft,own barrel,BRep,0.12,0.0,0,1
+FR-RL,thread,own barrel,BRep,0.65,0.0,0,1
+FR-RL,handle0,inner,bounds,2.69,0.0,0,1
+FR-RL,handle0,inner lugs,bounds,2.7499999,0.0,0,1
+FR-RL,bit0,inner,BRep,0.0,0.0,0,1
+FR-RL,bit0,inner lugs,BRep,3.5985252,0.0,0,1
+FR-RL,shank0,inner,BRep,0.125,0.0,0,1
+FR-RL,shank0,inner lugs,BRep,4.4935252,0.0,0,1
+FR-RL,handle1,inner,bounds,2.69,0.0,0,1
+FR-RL,handle1,inner lugs,bounds,2.7499999,0.0,0,1
+FR-RL,bit1,inner,BRep,0.0,0.0,0,1
+FR-RL,bit1,inner lugs,BRep,3.403913,0.0,0,1
+FR-RL,shank1,inner,BRep,0.125,0.0,0,1
+FR-RL,shank1,inner lugs,BRep,4.298913,0.0,0,1
+FR-RL,handle2,inner,bounds,2.69,0.0,0,1
+FR-RL,handle2,inner lugs,bounds,2.7499999,0.0,0,1
+FR-RL,bit2,inner,BRep,0.0,0.0,0,1
+FR-RL,bit2,inner lugs,BRep,3.23,0.0,0,1
+FR-RL,shank2,inner,BRep,0.125,0.0,0,1
+FR-RL,shank2,inner lugs,BRep,4.125,0.0,0,1
+FR-RL,handle3,inner,bounds,2.69,0.0,0,1
+FR-RL,handle3,inner lugs,bounds,2.7499999,0.0,0,1
+FR-RL,bit3,inner,BRep,0.0,0.0,0,1
+FR-RL,bit3,inner lugs,BRep,3.23,0.0,0,1
+FR-RL,shank3,inner,BRep,0.125,0.0,0,1
+FR-RL,shank3,inner lugs,BRep,4.125,0.0,0,1
+FR-RL,handle4,inner,bounds,2.69,0.0,0,1
+FR-RL,handle4,inner lugs,bounds,2.7499999,0.0,0,1
+FR-RL,bit4,inner,BRep,0.0,0.0,0,1
+FR-RL,bit4,inner lugs,BRep,3.23,0.0,0,1
+FR-RL,shank4,inner,BRep,0.125,0.0,0,1
+FR-RL,shank4,inner lugs,BRep,4.125,0.0,0,1

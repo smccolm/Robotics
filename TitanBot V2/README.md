@@ -1,8 +1,14 @@
 # TitanBot V2 engineering lab
 
-**Revision M · 30 December 2026 · unpowered prototype**
+**Revision N · 30 December 2026 · unpowered prototype**
 
-[Open the lab](http://127.0.0.1:8790/) · [Watch the wheel assembly](renders/wheel-assembly.mp4) · [Assembly steps and collision evidence](fabrication/hub/assembly.md) · [Power, controls and test report](electronics/revision-l.md)
+[Open the lab](http://127.0.0.1:8790/) · [Watch the wheel assembly](renders/wheel-assembly.mp4) · [Assembly steps and collision evidence](fabrication/hub/registered.md) · [Power, controls and test report](electronics/revision-n.md)
+
+The [N wheel](fabrication/hub/registered.md) has a keyed annular register, five cross screws and nine removable screw axles. The film shows every tool turn. [Both wheel hands](results/wheel-paths.csv) cleared the nominal assembly paths. [320 of 320 simulated builds](results/keyed-system.csv) passed with frame inspection. [One low-damping case](results/keyed-damping.csv) lifted with stiffer cushions. All passed at the sampled 44, 45 and 46 N/mm. **Zero physical builds have been qualified.**
+
+[The corrected ground reference](electronics/revision-n.md) invalidates the previous 7.4 V peak admission. N reaches the 200 ms cutoff in all 144 peak simulations at 7.6 V open circuit. The battery, monitor and actuator assembly remain on hold for bench tests.
+
+### Revision M baseline
 
 [Revision M](electronics/revision-m.md) adds measured fork sorting and a shorter turn transition. It passed [all 320 L replay cases](results/screened-system.csv) and [319 of 320 new builds](results/prospective-system.csv). One new build fell 1.84 mm short on strafe. This is simulation evidence only. The [sectioned wheel](renders/retainer.png) now shows integral threaded posts. Check [joint continuity and the opening-load study](fabrication/hub/assembly.md#the-joint-through-the-screw-line) before machining.
 
@@ -12,15 +18,16 @@ The redesigned wheel, gripper fitting process and cooling controls recovered [al
 
 | In the lab | What to inspect |
 |---|---|
-| Wheel assembly | Fourteen chapters, step and frame controls, left and right path checks, access tools and actual CAD models. [Manufacturing records](fabrication/hub/assembly-parts.csv) |
+| Wheel assembly | Fourteen chapters, step and frame controls, left and right path checks, access tools and actual CAD models. [Manufacturing records](fabrication/hub/registered-parts.csv) |
 | Digital twin → Electronics | Follow each of 123 leads and the coax. The [K harness](fabrication/harness/Harness-K.step) retains 0.409 mm wire separation and at least 0.444 mm sampled clearance after allowance on the L chassis. |
-| Power & cooling → Wired load sweep | [Peak servo headroom](results/load-flow.csv) at 7.4 V increased from 0.055 V to 0.526 V. Require the new protected pack, checked disconnects and screened regulator. Peak demand of 4.99 A remains pulse only. |
+| Power & cooling → N · Peak demand | [432 simulated cases](results/meter-corners.csv). The N monitor inhibits 96/144 at 7.4 V. At 7.6 V the worst modeled servo headroom is 0.714 V. |
+| Test results → N | [Keyed wheel](results/keyed-check.json), [inspection](results/keyed-registration.csv) and [damping comparison](results/keyed-damping.csv). |
 | Test results → M | New builds, both historical replays and the [comparison register](results/lot-comparison.csv). The longest cooling pause total reached 27 min 33 s in the new group. |
 | Test results → L | Compare matched and validation runs. Each includes 20 minutes of work. Cooling can add up to 19 min 15 s. [Low-damping replays](results/buffered-refined.csv) include both guide cups. |
 
 [Assembly STEP](fabrication/preload/Titan-V2-I.step) · [Purchase list](fabrication/preload/buy.csv) · [Mechanical list](fabrication/preload/make.csv) · [Wheel parts](fabrication/hub/make.csv) · [Terminal schedule](electronics/circuit.csv) · [KiCad](electronics/Titan.kicad_pro) · [Physical qualification](bench/README.md)
 
-The [nominal assembly](fabrication/preload/coverage.csv) contains 751 CAD instances in 217 groups. The filename keeps the original spring-platform identifier for compatibility. Use the L04 outer and separate L05 plug drawings for production planning. D063 replaces D059 on short springs. Confirm the custom B22 pack, plug retention, roller rotation, measured stiffness, hot cable clearances and regulator transients before any powered trial.
+The [nominal assembly](fabrication/preload/coverage.csv) contains 751 CAD instances in 217 groups. The filename keeps the original spring-platform identifier for compatibility. For N, substitute the [registered wheel parts](fabrication/hub/registered.md) and [new monitor](electronics/revision-n.md) for the earlier parts in the reference chassis. D063 replaces D059 on short springs. Confirm the custom B22 pack, screw retention, roller rotation, measured stiffness, hot cable clearances and regulator transients before any powered trial.
 
 ![TitanBot V2 with the compliant wheel assembly](renders/seated.png)
 

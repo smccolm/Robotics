@@ -39,10 +39,11 @@ struct Controller {
     bool highDrain=false;
     // L is a separately qualified source and wheel stack. A one-minute
     // operating block can start only below the thermal admission limit.
-    bool guarded=false, admission=true;
+    bool guarded=false, admission=true, metered=false;
     uint32_t blockStart=0;
     static constexpr float ENTRY_C=58.5f, RUN_C=65.0f;
-    void useBufferedDrive() {
+    void useBufferedDrive(bool integrated=false) {
+        metered=integrated;
         guarded=true;
         highDrain=true;
     }
@@ -72,6 +73,7 @@ struct Controller {
     // 1 = shorten entry to strafe. 2 = also modulate brake on entry to yaw.
     // 3 = same as 2 with four more lateral duty points.
     // 4, 5 and 6 vary the brake interval during pure yaw entry.
+    // 7 shortens strafe braking to 60 ms. 8 and 9 add lateral authority.
     uint8_t transitions=0, changeMs=140;
     bool yawChange=false, coastSlot=false;
     bool shorted() const { return brake && !coastSlot; }
@@ -79,7 +81,9 @@ struct Controller {
         // Reduce lateral headroom as forward or yaw demand increases.
         const float lateral=clamp((fabsf(float(cmd.y))-fabsf(float(cmd.x))-
                                    fabsf(float(cmd.yaw)))*.001f,0,1);
-        const float bonus=(transitions==3 && strafeReserve>=.16f) ? .04f : 0;
+        const float bonus=strafeReserve<.16f ? 0 :
+            (transitions==3 ? .04f : guarded && transitions==8 ? .015f :
+             guarded && transitions==9 ? .03f : 0);
         return MAX_DUTY+(clamp(strafeReserve,0,.16f)+bonus)*lateral;
     }
     // One outward sweep per deliberate full opening from a held grip at rest.
@@ -126,8 +130,13 @@ struct Controller {
         if(!in.driver)return stop(BRIDGE);
         if(!in.bus || !std::isfinite(in.volts) || !std::isfinite(in.amps) || !std::isfinite(in.temp))return stop(BUS);
         if(in.volts<6.40f || in.volts>8.55f)return stop(SUPPLY);
+        // N screens a 50 mV and 50 mA total measurement allowance, including
+        // rounding. Apply it toward the stricter limit, including pulse debt.
+        const float amps=metered ? in.amps+copysignf(.05f,in.amps) : in.amps;
         if(guarded) {
-            if(in.volts < (in.amps>4.5f ? 6.85f : 6.70f))return stop(SUPPLY);
+            const float margin=metered ? .05f : 0;
+            if(in.volts < (amps>4.5f ? 6.85f : 6.70f)+margin ||
+               in.volts > 8.55f-margin)return stop(SUPPLY);
             if(in.temp>=RUN_C)return stop(HOT);
             if(active() && (admission || now-blockStart>=60000u)) {
                 if(in.temp>ENTRY_C)return stop(HOT);
@@ -135,7 +144,7 @@ struct Controller {
                 admission=false;
             }
         }
-        if(overCurrent(in.amps,now))return stop(CURRENT);
+        if(overCurrent(amps,now))return stop(CURRENT);
         if(in.temp>72)return stop(HOT);
         if(active() && now-last>=TIMEOUT_MS)return stop(LOST,now);
         if(brake){
@@ -160,7 +169,9 @@ struct Controller {
             const bool fitted=transitions && strafeReserve>0;
             changeMs=(fitted && !cmd.x && !cmd.yaw && std::abs(int(cmd.y))>=750)?80:140;
             yawChange=fitted && transitions>=2 && !cmd.x && !cmd.y && cmd.yaw;
-            if(yawChange && guarded && transitions>=4) changeMs=transitions==4 ? 120 : (transitions==5 ? 100 : 160);
+            if(guarded && transitions==7 && changeMs==80) changeMs=60;
+            if(yawChange && guarded && transitions>=4)
+                changeMs=transitions==4 ? 120 : (transitions==6 ? 160 : 100);
             brake=true; brakeStart=now; sweep=0;
             for(float &u:pwm)u=0;
             return;

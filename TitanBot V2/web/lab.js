@@ -223,7 +223,7 @@ const pages = {
     'Power & cooling',
     'Pack discharge and rail limits',
     'power.csv',
-    ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', '2S overload test', 'Wired load sweep'],
+    ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', '2S overload test', 'L · Wired load sweep', 'N · Peak demand'],
   ],
   rf: ['Radio', 'Indoor link budget', 'rf.csv', ['Timeout', 'Packet loss', 'RSSI']],
   pcb: [
@@ -237,7 +237,7 @@ const pages = {
     'Build and payload screening',
     'mission.csv',
     [
-      'M · new builds','M · L replay','M · K replay','L · matched','L · validation','K · spring fit',
+      'N · Keyed wheel','M · new builds','M · L replay','M · K replay','L · matched','L · validation','K · spring fit',
       'Impact',
       'Resolution',
       'H axial fit',
@@ -589,6 +589,20 @@ function draw() {
       mc = data.build_mc,
       p = data.evidence.physical;
     const config = data.grasp;
+    if (option === -16) {
+      const d=data['keyed-check'], r=data['meter-report'];
+      $('title').textContent='N · Keyed rim and removable screw axles';
+      $('export').href='/keyed-system.csv';
+      sidebar('Integrated simulation',[
+        ['Nominal passes',d.passed+' / '+d.n],['Second frames',data['keyed-registration'].second],
+        ['Minimum strafe',fixed(r.strafe_mm,2)+' mm'],['Minimum servo',fixed(r.servo_V,3)+' V'],
+        ['Local bus minimum',fixed(r.monitor_V,3)+' V'],['Peak pack',fixed(r.peak_A,2)+' A'],
+        ['Peak shoulder',fixed(d.max_seat_N,2)+' N'],['Stop clearance',fixed(d.min_stop_mm,3)+' mm'],
+        ['Peak temperature',fixed(d.peak_C,1)+' °C'],['Physical trials',p.n]
+      ],'The chart uses 15% damping. At 5%, '+r.low_damping_fail+' build showed lift with a stiff pad. All passed at 44, 45 and 46 N/mm.',
+        'Check the wheel assembly video for tool engagement. Thread retention, damping and current limits need bench measurements.');
+      return traces(d.rows,[[1,'Shoulder',0,20,'N'],[2,'Cup',0,20,'N'],[3,'Bearing',0,20,'N'],[4,'Nominal pass',0,1,'',0]],'seed');
+    }
     if (option >= -15 && option <= -13) {
       const [name,heading] = [
         ['prospective','Independent builds'],['screened','Replaying L validation'],['matched','Replaying K builds']
@@ -1099,6 +1113,19 @@ function draw() {
   }
   if (tab === 'power') {
     if (option === 0) return airflow();
+    if (option === 10) {
+      const d=data['meter-report'];
+      $('title').textContent='N · Local voltage and servo headroom';
+      $('export').href='/meter-corners.csv';
+      sidebar('Simulated peak demand',[
+        ['Monitor','INA260 · 0x44'],['Pack path','50 mΩ'],['Monitor path','6.5 mΩ'],
+        ['Servo demand','3.00 A'],['7.4 V inhibited',d.blocked+' / 144'],
+        ['7.6 V pulse',d.pulse+' / 144'],['Pulse cutoff','200 ms'],
+        ['Min headroom at 7.6 V',fixed(d.margin,3)+' V'],['Min servo at 7.6 V',fixed(d.terminal,3)+' V']
+      ],'Open-circuit pack voltage on the horizontal axis. Lines assume 90% buck efficiency and a 5 V servo setpoint.',
+      'The monitor reads RAW relative to its own return. This DC calculation excludes switching transients and does not authorize operation.');
+      return traces(d.sweep,[[1,'Pack current',3.5,6,'A'],[2,'Local bus',6,8.5,'V'],[3,'Servo input',6,8.5,'V'],[4,'Headroom',0,2,'V']],'V');
+    }
     if (option === 9) {
       const d = data['harness-check'];
       $('title').textContent = 'L · protected 2S · 7.4 V load sweep';
@@ -1114,9 +1141,10 @@ function draw() {
         ['Wire clearance',fixed(d.min_segment_gap_mm,3)+' mm'],
         ['Continuous trip',fixed(d.continuous_trip_A,2)+' A'],
         ['Pulse trip',fixed(d.peak_trip_A,2)+' A'],
-        ['Pulse budget',d.heavy.disable_ms+' ms'],
+        ['Monitor voltage',fixed(d.heavy.shunt_V,3)+' V'],
+        ['Heavy cutoff',d.heavy.disable_ms+' ms'],
         ['First pulse-only step',(d.sweep.find(row=>!row[5] && row[6])?.[0] ?? '—')+'%'],
-      ], 'The L build permits the peak for 200 ms at 7.4 V. Validate the 50 mΩ pack and 4 mΩ switch limits under load.',
+      ], 'At peak demand, the L monitor reads below 6.85 V. The controller inhibits immediately.',
       'The custom protected P30B pack needs supplier confirmation. Demand past cutoff is hypothetical.');
       traces(d.sweep,[[1,'Pack current',0,6,'A'],[2,'After shunt',6.2,7.5,'V'],[3,'Motor buck input',6.2,7.5,'V'],[4,'Servo buck input',6.2,7.5,'V']],'%');
       return;
@@ -1186,7 +1214,7 @@ const video = $('assemblyFilm');
 let chapters, currentStep=0;
 function scrub(time) {
   video.pause();
-  video.currentTime = Math.max(0, Math.min(time,video.duration || 52));
+  video.currentTime = Math.max(0, Math.min(time,video.duration || 99));
 }
 async function assemblyStudy() {
   if (chapters) return;
@@ -1211,6 +1239,11 @@ async function assemblyStudy() {
   $('nextStep').onclick=()=>scrub(chapters[currentStep+1][0]+.04);
   $('backFrame').onclick=()=>scrub(video.currentTime-1/30);
   $('nextFrame').onclick=()=>scrub(video.currentTime+1/30);
+  $('slowFilm').onclick=()=>{
+    video.playbackRate=video.playbackRate===1 ? .25 : 1;
+    $('slowFilm').setAttribute('aria-pressed',String(video.playbackRate===.25));
+    $('slowFilm').textContent=video.playbackRate===.25 ? 'Normal speed' : '¼ speed';
+  };
   video.ontimeupdate=update;
   video.onseeked=update;
   update();
@@ -1218,7 +1251,7 @@ async function assemblyStudy() {
 function select(id) {
   if (id !== 'twin' && sim?.owner) neutral('stop');
   tab = id;
-  option = id === 'validation' ? -15 : 0;
+  option = id === 'validation' ? -16 : 0;
   $('twin').hidden = id !== 'twin';
   $('study').hidden = id === 'twin' || id === 'catalog' || id === 'wheel';
   $('wheel').hidden = id !== 'wheel';
@@ -1239,7 +1272,7 @@ function select(id) {
       b.textContent = name;
       b.classList.toggle('active', i === 0);
       b.onclick = () => {
-        option = id === 'validation' ? i - 15 : i;
+        option = id === 'validation' ? i - 16 : i;
         all('#options button').forEach((a) => a.classList.toggle('active', a === b));
         draw();
       };
@@ -1271,6 +1304,7 @@ const names = [
   'pickup',
   'drive',
   'sorted',
+  'keyed-check','keyed-registration','meter-report',
   'prospective-check','screened-check','matched-check','lot-comparison',
   'buffered-check','validation-check','preload',
   'pulse',
@@ -1318,7 +1352,7 @@ function updateChecks() {
   const study = !sim || (sim.rail !== 'installed' && !seated)
     ? 'Comparison mode'
     : (seated ? 'M' : 'H') + ' · ' + results.passed + ' / ' + results.n + ' simulated · both beams';
-  $('checks').textContent = study + ' · ' + c.parts + ' parts · ' +
+  $('checks').textContent = 'Base twin · ' + study + ' · ' + c.parts + ' parts · ' +
     (c.screws + c.duct_screws) + ' M3 + ' + c.blower_screws + ' M4 + ' +
     (c.slide_screws + c.encoder_screws) + ' M2 + ' + c.wheel_screws + ' wheel screws + ' +
     c.provisional_horn_screws + ' provisional M2 + ' + (c.converter_screws + c.axle_drawbars) +

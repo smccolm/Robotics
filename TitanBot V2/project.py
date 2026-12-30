@@ -48,9 +48,12 @@ def prepare():
     call(PY, "pcb.py")
     call(PY, "permit.py")
     call(PY, "encoder_board.py")
+    call(PY, "monitor_board.py")
     call(PY, "wheel_study.py")
     call(PY, "wheel_access.py","--parts","--assembled","--check")
     call(PY, "wheel_process.py")
+    call(PY, "wheel_register.py")
+    call(PY, "wheel_paths.py")
     call(PY, "rotor_fea.py")
     call(PY, "retainer_print.py")
     call(PY, "optical_study.py")
@@ -65,6 +68,7 @@ def prepare():
     call(PY, "wire_fit.py")
     call(PY, "cable_motion.py")
     call(PY, "harness_step.py")
+    call(PY, "monitor_mount.py")
     call(PY, "power_print.py")
     call(PY, "acm_print.py")
     call(PY, "power.py")
@@ -132,6 +136,7 @@ def render():
 def electronics():
     call(PY, "permit.py")
     call(PY, "encoder_board.py")
+    call(PY, "monitor_board.py")
     call(PY, "optical_study.py")
     call(PY, "distribution.py")
     call(PY, "electrical.py")
@@ -172,7 +177,7 @@ def electronics():
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -203,6 +208,8 @@ def verify():
     call(PY,"validation.py","buffered","validation")
     call(PY,"validation.py","matched","screened","prospective")
     call(PY,"lot_study.py","--summary")
+    call(PY,"meter.py")
+    call(PY,"validation.py","rerun","independent","registered","reserve","keyed")
     call(PY,"wheel_joint.py")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
@@ -357,6 +364,7 @@ def pack():
             "results/firmware-rl809.json",
             "results/firmware-buffered.json",
             "results/firmware-sorted.json",
+            "results/firmware-metered.json",
             "results/lot-turns.csv",
             "results/lot-turn-traces.csv",
             "results/lot-comparison.csv",
@@ -376,6 +384,23 @@ def pack():
             "web/wheel-chapters.json",
             "fabrication/hub/assembly.md",
             "fabrication/hub/assembly-parts.csv",
+            "fabrication/hub/Wheel-N-FL-RR.step",
+            "fabrication/hub/Wheel-N-FR-RL.step",
+            "fabrication/hub/registered-parts.csv",
+            "fabrication/hub/registered.md",
+            "results/wheel-drivers.csv",
+            "results/wheel-paths.csv",
+            "results/keyed-check.json",
+            "results/keyed-joint-probes.csv",
+            "results/meter-corners.csv",
+            "results/meter-refined.csv",
+            "electronics/revision-n.md",
+            "fabrication/monitor/N01-monitor.step",
+            "fabrication/monitor/N01-support.step",
+            "electronics/monitor/Monitor.kicad_pcb",
+            "electronics/monitor/Monitor.kicad_sch",
+            "exports/Monitor.pdf",
+            "exports/cam/monitor/Monitor.drl",
             "fabrication/hub/Wheel-L-FL-RR.step",
             "fabrication/hub/Wheel-L-FR-RL.step",
             "electronics/revision-l.md",
@@ -518,6 +543,14 @@ def main():
         call(PY,"buffered.py","matched","screened","prospective")
         call(PY,"seat_response.py","matched","screened","prospective")
         call(PY,"validation.py","matched","screened","prospective","--lot-refine")
+        call(PY,"n_pilot.py")
+        call(PY,"fit_station.py")
+        for tag in ("rerun","independent","registered","reserve","keyed"):
+            call(PY,"buffered.py",tag)
+            call(PY,"seat_response.py",tag)
+            call(PY,"validation.py",tag)
+        call(PY,"validation.py","--n-refine")
+        call(PY,"seat_damping.py")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

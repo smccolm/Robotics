@@ -79,6 +79,8 @@ class Supply:
         }[mode]
         self.low = self.high = self.vm = self.setpoint
         self.peak_a = 0.0
+        self.vin = None
+        self.minima = [float("inf")]*4
 
     def coil(self, u, omega, r, k):
         return self.coil_model(u, omega, self.vm, r, k)
@@ -96,6 +98,7 @@ class Supply:
         source = max(0.0, current + self.cap * (self.vm - v0) / dt)
         self.low = min(self.low, self.vm)
         self.high = max(self.high, self.vm)
+        self.source = source
         self.peak_a = max(self.peak_a, source)
         return (source * self.vm) / (vin * self.eff)
 
@@ -108,8 +111,9 @@ def compare(args):
     reactions=[] if observe else None
     seated = bool(drive and drive.seated)
     trace = [] if seated and len(extra)>2 else None
+    metered = bool(drive and drive.metered)
     if choice is None:
-        return [seed, mode, *[""] * 10, *([""]*16 if observe else []), "insert"]
+        return [seed, mode, *[""] * 10, *([""]*16 if observe else []), *([""]*4 if metered else []), "insert"]
     t = tuple(a * 0.001 for a in torque)
     supply_mode = "installed" if mode == "wide" else mode
     source = Supply(seed, supply_mode)
@@ -118,10 +122,16 @@ def compare(args):
         from spring_trials import cache_forces
         cache_forces(extra[2],seed,trace)
     # Identical stationary opening control. No motor command, fresh initial conditions.
+    release_supply = Supply(seed, supply_mode)
     opened = release(
-        seed, drag=t, supply=Supply(seed, supply_mode), wide=mode == "wide", drive=drive
+        seed, drag=t, supply=release_supply, wide=mode == "wide", drive=drive
     )[-1]
     status = [] if m[-1] == "ok" else m[-1].split(",")
+    minima = []
+    if metered:
+        minima = [round(min(x,y),6) for x,y in zip(source.minima, release_supply.minima, strict=True)]
+        if any(x < threshold for x, threshold in zip(minima,(6.70,4.75,4.75,0.),strict=True)):
+            status.append("harness")
     if not opened:
         status.append("release")
     if source.high > 6 or source.low < 3 or source.peak_a > source.limit:
@@ -134,7 +144,7 @@ def compare(args):
             round(float(x), 6)
             for x in (m[4], m[5], m[6], m[14], m[15], m[16], source.low, source.high, source.peak_a)
         ),
-        *(reactions or []),
+        *(reactions or []), *minima,
         "+".join(status) or "ok",
     ]
 
@@ -156,7 +166,7 @@ HEAD = [
 ]
 
 
-def holdout(mode="low", axle=False, optical=None, drives=None, *, pairs=2):
+def holdout(mode="low", axle=False, optical=None, drives=None, *, pairs=2, registration=None):
     # Lock the 3.3 V candidate and both fitting policies before new specimens.
     key = "motor-hot" if mode == "hot" else "motor-holdout"
     n, start = 320, 93000
@@ -171,7 +181,7 @@ def holdout(mode="low", axle=False, optical=None, drives=None, *, pairs=2):
         assert mode == "wide" and not axle
         key, start, channels = optical
         assert len(channels) == n
-    todo = specimens(n, start, pairs=pairs)
+    todo = specimens(n, start, pairs=pairs, registration=registration)
     with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
         args = (
             (mode, case, channels[i] if optical else None, drives[i] if drives else None, key)
@@ -181,6 +191,8 @@ def holdout(mode="low", axle=False, optical=None, drives=None, *, pairs=2):
     fields = list(HEAD)
     if drives and drives[0].retained:
         fields[-1:-1]=[station+"_"+tag for station in ("FL","FR","RL","RR") for tag in ("push_N","pull_N","low_mm","high_mm")]
+    if drives and drives[0].metered:
+        fields[-1:-1]=["min_monitor_V","min_servo_V","min_logic_V","min_input_margin_V"]
     expanded = []
     for r, unit in zip(rows, todo, strict=True):
         seed, fit, choice, torque, shim, axial = unit

@@ -115,14 +115,12 @@ def continuity(data,wires):
     return rows
 
 
-def dc(data,wires,ocv,vm,vs,logic,resistance=None,*,legacy=False,revision="L",
-       contact=None,efficiency=.90,servo_v=5.,split=(1/3,1/3,1/3)):
-    # L specifies a new supplier-built source and screens both external
-    # disconnects by four-wire measurement. K and the old 5 A control keep
-    # the original source and contact assumptions for paired comparisons.
-    buffered=not legacy and revision=="L"
-    if resistance is None: resistance=.050 if buffered else .115
-    if contact is None: contact=.004 if buffered else .012
+N_PATH=.0065  # N acceptance ceiling including monitor package, pads and copper
+LOGIC=[('J2.21','J2.22',.5),('CAM.V5','CAM.GND',.28),('FAN.V5','FAN.GND',.17),
+       ('PER.J1.3','PER.J1.1',.02),('PING.V5','PING.GND',.02),('U5.V5','U5.GND',.01)]
+
+
+def passive(data,wires,ocv,resistance,contact,legacy,rmon):
     # Modified nodal analysis with controlled current sinks at converter
     # inputs. Outputs share returns with their own input, never with VOUT.
     edges=[]
@@ -134,7 +132,7 @@ def dc(data,wires,ocv,vm,vs,logic,resistance=None,*,legacy=False,revision="L",
         if data['terminals'][chain[0]]['net'] not in ('PACK','VM','GND','RAW','ACT','V5'):continue
         for a,b in zip(chain,chain[1:]): add(a,b,.001)
     for a,b,r in [('F1.IN','F1.OUT',.018 if legacy else .014),('MASTER.FUSED','MASTER.SW',contact),
-                  ('INA.IN','INA.OUT',.010),('CUT.RAW','CUT.ACT',contact),
+                  ('INA.IN','INA.OUT',rmon),('CUT.RAW','CUT.ACT',contact),
                   ('PCA.GND','PCA.RET',.004),('PER.J1.1','PER.J2.2',.004),
                   ('PER.J1.1','PER.J2.3',.004),('DRVL.SG','DRVL.PG',.003),
                   ('DRVR.SG','DRVR.PG',.003)]: add(a,b,r)
@@ -142,11 +140,10 @@ def dc(data,wires,ocv,vm,vs,logic,resistance=None,*,legacy=False,revision="L",
         add('PCA.VS',f'CH{i}.1',.012)
         add('PCA.RET',f'CH{i}.2',.005)
     add('BAT.PACK','BAT.GND',resistance,ocv)
-    assert len(split)==3 and min(split)>=0 and abs(sum(split)-1)<1.e-9
-    loads=[('L',logic,5.,efficiency),('M',vm,3.3,.86),('S',vs,servo_v,efficiency)]
-    for key,current,v,eff in loads:
-        add(key+'.3',key+'.4',.002)
-        add(key+'.5',key+'.4',.014,v)
+    return edges
+
+
+def stamp(edges):
     nodes=sorted(set(x for e in edges for x in e[:2]))
     idx={x:i for i,x in enumerate(nodes)}
     A=np.zeros((len(nodes),len(nodes)))
@@ -157,6 +154,25 @@ def dc(data,wires,ocv,vm,vs,logic,resistance=None,*,legacy=False,revision="L",
         A[i,j]-=1/r; A[j,i]-=1/r
         rhs[i]+=emf/r; rhs[j]-=emf/r
     A[idx['BAT.GND'],idx['BAT.GND']]+=1e5
+    return idx,A,rhs
+
+
+def dc(data,wires,ocv,vm,vs,logic,resistance=None,*,legacy=False,revision="L",
+       contact=None,efficiency=.90,servo_v=5.,split=(1/3,1/3,1/3)):
+    # L specifies a new supplier-built source and screens both external
+    # disconnects by four-wire measurement. K and the old 5 A control keep
+    # the original source and contact assumptions for paired comparisons.
+    buffered=not legacy and revision in ("L","N")
+    if resistance is None: resistance=.050 if buffered else .115
+    if contact is None: contact=.004 if buffered else .012
+    rmon=N_PATH if revision=="N" else .010
+    edges=passive(data,wires,ocv,resistance,contact,legacy,rmon)
+    assert len(split)==3 and min(split)>=0 and abs(sum(split)-1)<1.e-9
+    loads=[('L',logic,5.,efficiency),('M',vm,3.3,.86),('S',vs,servo_v,efficiency)]
+    for key,current,v,eff in loads:
+        edges.append((key+'.3',key+'.4',.002,0))
+        edges.append((key+'.5',key+'.4',.014,v))
+    idx,A,rhs=stamp(edges)
     vin=dict.fromkeys('LMS',ocv)
     for _ in range(24):
         rhs1=rhs.copy()
@@ -165,9 +181,7 @@ def dc(data,wires,ocv,vm,vs,logic,resistance=None,*,legacy=False,revision="L",
             rhs1[idx[b]]+=current
         for key,current,v,eff in loads:
             sink(key+'.2',key+'.3',current*v/(max(4,vin[key])*eff))
-        for a,b,fraction in [('J2.21','J2.22',.5),('CAM.V5','CAM.GND',.28),
-                ('FAN.V5','FAN.GND',.17),('PER.J1.3','PER.J1.1',.02),
-                ('PING.V5','PING.GND',.02),('U5.V5','U5.GND',.01)]:sink(a,b,logic*fraction)
+        for a,b,fraction in LOGIC:sink(a,b,logic*fraction)
         for side in ('L','R'):sink('DRV'+side+'.VIN','DRV'+side+'.PG',vm/2)
         for k,fraction in zip(['PAN','JAW_R','JAW_L'],split):sink(k+'.VS',k+'.GND',vs*fraction)
         sol=np.linalg.solve(A,rhs1)
@@ -175,7 +189,8 @@ def dc(data,wires,ocv,vm,vs,logic,resistance=None,*,legacy=False,revision="L",
         vin={k:diff(k+'.2',k+'.3') for k in 'LMS'}
     assert np.max(abs(A@sol-rhs1))<1e-7
     out={'ocv':ocv,'load5':logic,'loadVM':vm,'loadVS':vs,
-         'pack_A':diff('INA.IN','INA.OUT')/.010,'shunt_V':diff('INA.OUT','BAT.GND'),
+         'pack_A':diff('INA.IN','INA.OUT')/rmon,'shunt_V':diff('INA.OUT','INA.GND'),
+         'battery_ref_V':diff('INA.OUT','BAT.GND'),'return_lift_V':diff('INA.GND','BAT.GND'),
          'logic_in':vin['L'],'drive_in':vin['M'],'servo_in':vin['S'],
          'esp':diff('J2.21','J2.22'),'cam':diff('CAM.V5','CAM.GND'),
          'vm_min':min(diff(k+'.VIN',k+'.PG') for k in ('DRVL','DRVR')),
@@ -242,12 +257,13 @@ def table(file,header,rows):
         w.writerows(rows)
 
 
-def pulse_test(demand,buffered=True):
+def pulse_test(demand,buffered=True,*,metered=False):
     # Exercise the same C++ controller as the target. Refresh the link
     # while maintaining demand to isolate the supply trip from timeouts.
     from control import Controller
     c=Controller(rl809=True)
-    if buffered: c.use_buffered()
+    if metered: c.use_metered()
+    elif buffered: c.use_buffered()
     assert c.send(0,1)
     for ms in range(0,301,10):
         if ms%50==0: assert c.send(ms,2,(.3,0,0,0,.3))
