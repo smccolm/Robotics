@@ -1,5 +1,7 @@
 # Control carrier and harness
 
+For the [P sensor variant](thermal/README.md), remove B18 and terminate the existing TEMP harness at TB-P01. The [ten dedicated sensor leads](../fabrication/thermal/leads.csv) are additional to the K harness.
+
 **Revision K supersedes the old cable estimates.** Use the [terminal assignment and load study](revision-k.md), [wire schedule](circuit.csv) and [distribution boards](distribution). The earlier cut list and disconnected loom below are archival comparisons only.
 
 **Review revision D • 29 December 2026 • unpowered prototype design**

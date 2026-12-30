@@ -12,7 +12,7 @@ from design import ROOT
 from protocol import TRIPS as TRIPS
 from protocol import frame as frame
 
-SOURCES = (ROOT / "native.cpp", ROOT / "src/control.h", ROOT / "src/pins.h", ROOT / "src/axial.h", ROOT / "src/monitor.h", ROOT / "src/cooling.h")
+SOURCES = (ROOT / "native.cpp", ROOT / "src/control.h", ROOT / "src/pins.h", ROOT / "src/axial.h", ROOT / "src/monitor.h", ROOT / "src/cooling.h", ROOT / "src/local.h")
 revision = hashlib.sha256(b"".join(p.read_bytes() for p in SOURCES)).hexdigest()[:16]
 DLL = ROOT / "exports" / ("controller-" + revision + (".dll" if os.name == "nt" else ".so"))
 
@@ -82,6 +82,12 @@ def load():
     for fn, result, params in [
         ("use_rl809", None, [c_void_p]),
         ("cooling_poll", c_int, [c_void_p,c_uint32,c_uint32,c_int,c_int]),
+        ("use_local",None,[c_void_p]),
+        ("replay_local",c_int,[POINTER(c_float),c_int,POINTER(c_float)]),
+        ("local_command",c_int,[c_void_p]),
+        ("local_temp",c_float,[c_void_p,c_int]),
+        ("local_reading",c_float,[c_void_p,c_int]),
+        ("local_poll",c_int,[c_void_p,c_uint32,c_uint32,c_int]),
         ("cooling_waiting", c_int, [c_void_p]),
         ("cooling_rpm", c_int, [c_void_p]),
         ("cooling_estimate", c_float, [c_void_p]),
@@ -142,6 +148,18 @@ class Controller:
     @property
     def shorted(self):
         return bool(API.motor_short(self.obj))
+
+    def use_local(self):
+        API.use_local(self.obj)
+
+    def local_poll(self,now,edges,code):
+        return API.local_poll(self.obj,now,edges,code)
+
+    def local_command(self):
+        return API.local_command(self.obj)
+
+    def local_readings(self):
+        return [API.local_reading(self.obj,i) for i in range(5)]
 
     def cooling_poll(self,now,edges,config,raw):
         return API.cooling_poll(self.obj,now,edges,config,raw)

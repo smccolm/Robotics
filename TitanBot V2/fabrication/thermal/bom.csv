@@ -1,0 +1,8 @@
+reference,quantity,part_no,source,url,process
+P01,1,TB-P01,PCBWay,https://www.pcbway.com/capabilities.html,"16 x 16 x 1.60 mm FR4 two layers 1 oz. See electronics/thermal. No headers."
+U1,1,ADS7828E/250,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/ADS7828E-250/417223,"TI PW TSSOP16. A0 and A1 low. External VDD reference."
+R1-R5,5,RT0402BRD0722KL,DigiKey,https://www.digikey.com/en/products/detail/yageo/RT0402BRD0722KL/1069136,"Yageo 22k 0.1 percent 0402. Confirm drift over operating range."
+C1-C7,7,GRM155R71C104KA88D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM155R71C104KA88D/702802,"Murata 100 nF 16 V X7R 0402. Check effective capacitance."
+J2-J6,5,223Fµ5183,SEMITEC,https://www.semitec-global.com/products/thermistor_f%CE%BC/,"Custom AWG38 insulated pair to leads.csv plus termination allowance. Qualify enamel removal and bend limits. Quote required."
+Feet and probes,1 shared kit,8349TFM-45ML,DigiKey,https://www.digikey.com/en/products/detail/mg-chemicals/8349TFM-45ML/25557549,"B75 coupon candidate. Validate adhesion and thermal coupling before any build. Three isolated 2.8 x 3.0 x 1.4 mm feet."
+J1,1 reused,TEMP harness,Existing O,../../electronics/circuit.csv,"Remove B18. Keep W091 W079 W104 W098 in order."

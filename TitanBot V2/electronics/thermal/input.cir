@@ -1,0 +1,39 @@
+TB-P01 external input capacitor, charge sharing and opening a hot probe
+* Bounds, not a vendor macro model. 25 pF input per TI ADS7828 table.
+* Previous sample at either rail. Effective shunt C reduced to 60 nF.
+* Use an idealized 100 ohm switch with a 2 us aperture.
+Vref ref 0 3.3
+Vs gate 0 pulse(0 3.3 10u 1n 1n 2u 1)
+.model mux sw(ron=100 roff=1e13 vt=1.65 vh=0.05)
+Rup1 ref cold 22k
+Rt1 cold 0 100.3k
+Cf1 cold 0 60n
+S1 cold q0 gate 0 mux
+Cs1 q0 0 25p
+Ri1 q0 0 100meg
+Rup2 ref hot 22k
+Rt2 hot 0 4.7k
+Cf2 hot 0 60n
+S2 hot q1 gate 0 mux
+Cs2 q1 0 25p
+Ri2 ref q1 100meg
+* Open the sensor at 10 us. Bound the slowest rising edge using a
+* 120 nF shunt. The upper useful code corresponds to R(-10 C).
+Rup3 ref broken 22k
+Cf3 broken 0 120n
+Rt3 tip 0 4.7k
+Vopen close 0 pulse(3.3 0 10u 1n 1n 1 2)
+.model cable sw(ron=0.01 roff=1e13 vt=1.65 vh=0.05)
+S3 broken tip close 0 cable
+.control
+set wr_vecnames
+set wr_singlescale
+set numdgt=12
+tran 5u 12m 0 5u
+let errcold = 4096*(v(cold)/3.3-100.3/122.3)
+let errhot = 4096*(v(hot)/3.3-4.7/26.7)
+let broken_code = 4096*v(broken)/3.3
+wrdata exports/thermal.dat errcold errhot broken_code
+quit
+.endc
+.end

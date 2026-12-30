@@ -97,10 +97,10 @@ test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and
 test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
 test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
-test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
-test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
-test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... Executing <Task pending name='Task-76' coro=<RequestHandler._handle_request() running at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:577> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:449> cb=[Task.task_wakeup()] created at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:682> took 0.141 seconds
+test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... Executing <Task pending name='Task-34' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1462> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.141 seconds
 ok
+test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
+test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
 test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
 test_adapter_first_contact (test_lab.WheelTests.test_adapter_first_contact) ... ok
@@ -156,8 +156,17 @@ test_live_rollers (test_rolling.InstalledBearingTests.test_live_rollers) ... ok
 test_motion_and_thermal (test_rolling.InstalledBearingTests.test_motion_and_thermal) ... ok
 test_parts (test_rolling.InstalledBearingTests.test_parts) ... ok
 test_rim_joint (test_rolling.InstalledBearingTests.test_rim_joint) ... ok
+test_capture (test_thermal.ProbeTests.test_capture) ... ok
+test_faults_and_corners (test_thermal.ProbeTests.test_faults_and_corners) ... ok
+test_fixture_input_and_swaps (test_thermal.ProbeTests.test_fixture_input_and_swaps) ... ok
+test_input_charge_and_open_delay (test_thermal.ProbeTests.test_input_charge_and_open_delay) ... ok
+test_installed_carrier (test_thermal.ProbeTests.test_installed_carrier) ... ok
+test_kit_integrity (test_thermal.ProbeTests.test_kit_integrity) ... ok
+test_lab_fault_injection (test_thermal.ProbeTests.test_lab_fault_injection) ... ok
+test_mux_calibration_and_expiry (test_thermal.ProbeTests.test_mux_calibration_and_expiry) ... ok
+test_netlist_and_installed_pads (test_thermal.ProbeTests.test_netlist_and_installed_pads) ... ok
 
 ----------------------------------------------------------------------
-Ran 146 tests in 94.198s
+Ran 155 tests in 83.803s
 
 OK

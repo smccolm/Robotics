@@ -29,6 +29,8 @@ In the [separate thermal replay](../results/cooling-obstruction.csv), the rotor 
 
 The 50% case stops at the second block boundary. The 25% case exceeds the screen. A clear inlet and fully responsive probe can also stop a cool drive. Changing one threshold cannot resolve unknown placement. The original twenty-block pauses in [the system report](../fabrication/integrated/README.md) use the earlier schedule.
 
+The [P alternative](thermal/README.md) puts one probe on each of the five modeled heat sources and tests loss of contact separately from broken wiring.
+
 ## Driver bond comparison
 
 Run `python integrated_bom.py` and `python deck_heat.py`. The [D021 drawing](../fabrication/integrated/make.csv) retains two 14 × 7 × 1 mm footprints. B75 is a prototype coupon candidate, [MG Chemicals 8349TFM-45ML at DigiKey](https://www.digikey.com/en/products/detail/mg-chemicals/8349TFM-45ML/25557549). Its [September 2025 data sheet](https://mgchemicals.com/downloads/tds/tds-8349TFM.pdf#page=2) lists 0.9 W/(m·K) at 25 °C and 80 °C glass transition. The [8329TCM alternative](https://mgchemicals.com/downloads/tds/tds-8329tcm-2parts.pdf#page=2) offers higher conductivity but lower glass transition. Glass transition alone cannot establish service life.

@@ -106,7 +106,7 @@ $('meters').innerHTML = metrics
   )
   .join('');
 const values = all('.metric span');
-const isBearing = s => ['rolling','thick'].includes(s?.rail);
+const isBearing = s => ['rolling','thick','thermal'].includes(s?.rail);
 function update(s) {
   if (sim?.owner && !s.owner) clear();
   const swapped = sim?.rail !== s.rail;
@@ -123,7 +123,10 @@ function update(s) {
   render(s);
   $('trip').textContent = s.brake ? 'Braking' : s.demo ? 'Testing' : s.trip;
   const cool=s.cooling;
-  const inhibited=cool && (!cool.tach_ok || !cool.probe_ok || cool.rise_C>58.5);
+  const entry=s.local_C?60:58.5;
+  $('localKit').hidden=!s.local_C;
+  for(const k of ['open_ntc','hot_ntc']) $('fault').querySelector('option[value="'+k+'"]').disabled=!s.local_C;
+  const inhibited=cool && (!cool.tach_ok || !cool.probe_ok || cool.rise_C>entry);
   $('test').disabled = $('arm').disabled = s.busy || s.brake || !s.signal || !!s.payload || !!inhibited;
   for(const k of ['tach','probe']) $('fault').querySelector('option[value="'+k+'"]').disabled=!cool;
   $('payload').disabled = s.busy || !!s.payload || s.brake || s.fault !== 'clear';
@@ -144,7 +147,13 @@ function update(s) {
     $('powerSample').textContent = 'Servo ' + fixed(p.servo_V, 3) + ' V · ' + fixed(p.servo_A) +
       ' A\nInput margin ' + fixed(p.servo_margin_V,3) + ' V · Logic ' + fixed(p.logic_V,3) + ' V';
     if (s.bearing) $('powerSample').textContent += '\nRoller peak ' + fixed(s.bearing.peak_N,1) + ' N · ' + fixed(s.bearing.drag_Nmm,3) + ' N mm';
-    if(cool) $('powerSample').textContent+='\nTach '+(cool.tach_ok?cool.rpm+' rpm':'unverified')+
+    if(s.local_C){
+      const readings=s.local_C.map(v=>fixed(v,1)).join(' / ');
+      $('powerSample').textContent+='\nTach '+(cool.tach_ok?cool.rpm+' rpm':'unverified')+
+        ' · '+(cool.probe_ok?'Peak '+fixed(cool.reading_C,1)+' °C':'Invalid sample')+
+        (cool.probe_ok?'\nR / L / Logic / Servo / Motor · °C\n'+readings:'');
+    }
+    else if(cool) $('powerSample').textContent+='\nTach '+(cool.tach_ok?cool.rpm+' rpm':'unverified')+
       ' · TMP102 '+(cool.probe_ok?fixed(cool.reading_C,1)+' °C · Guard '+fixed(cool.rise_C,1)+' °C':'stale');
     $('powerSample').title = 'Simulated INA260 · ' + (p.contact_solver ? 'Payload contact model' : 'Manual motion current estimate');
     $('powerSample').classList.toggle('low',p.margin_V < 0);
@@ -192,7 +201,7 @@ function update(s) {
   }
   if(cool && !s.payload && !s.busy && inhibited)
     $('guide').textContent=!cool.tach_ok?'Check tach feedback. Clear the fault and wait for two good windows.':
-      !cool.probe_ok?'No fresh temperature. Clear the fault before arming.':'Waiting for the rise estimate to fall to 58.5 °C.';
+      !cool.probe_ok?'No fresh temperature. Clear the fault before arming.':'Waiting for cooling below '+entry+' °C.';
   else if(cool && s.fault==='inlet')
     $('guide').textContent='Blower turning · Restricted flow. Tach alone cannot detect a blocked inlet.';
   [
@@ -243,7 +252,7 @@ const pages = {
     'Power & cooling',
     'Pack discharge and rail limits',
     'power.csv',
-    ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', '2S overload test', 'L · Wired load sweep', 'N · Peak demand', 'O · Fan cutoff', 'O · Sensor lag', 'O · Driver heat'],
+    ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', '2S overload test', 'L · Wired load sweep', 'N · Peak demand', 'O · Fan cutoff', 'O · Sensor lag', 'O · Driver heat', 'P · Local probes', 'P · ADC scope'],
   ],
   rf: ['Radio', 'Indoor link budget', 'rf.csv', ['Timeout', 'Packet loss', 'RSSI']],
   pcb: [
@@ -1195,6 +1204,32 @@ function draw() {
   }
   if (tab === 'power') {
     if (option === 0) return airflow();
+    if (option === 15) {
+      const d=data['p-analog'];
+      $('title').textContent='P · Sampling error and open lead';
+      $('export').href='/p-analog.csv';
+      sidebar('ngspice · TB-P01',[
+        ['Peak error',fixed(d.kick_counts,2)+' counts'],['Added margin','2 counts'],
+        ['Open threshold',d.first_high_code+' counts'],['Open to threshold',fixed(d.open_ms,2)+' ms'],
+        ['Full scan',d.scan_ms+' ms'],['Open plus scan',fixed(d.open_and_scan_ms,2)+' ms']
+      ],'The first two traces show charge sharing at the cold and hot limits. The third shows a hot sensor disconnecting at 0.01 ms.',
+      'The switch and capacitor values are model assumptions. Check acquisition and timing with a scope on the built board.');
+      return traces(d.chart,[[1,'Cold input',-1.6,.2,'counts'],[2,'Hot input',-.2,1.6,'counts'],[3,'Open lead',0,4096,'counts',0]],'ms');
+    }
+    if (option === 14) {
+      const d=data['p-local'],c=d.cases,total=' / '+d.n;
+      $('title').textContent='P · Five local probes, blocked inlet';
+      $('export').href='/p-schedules.csv';
+      sidebar('20 min simulation',[
+        ['O · Full response',data['o-bond'].cases.epoxy.full+total],['P · Same heat model',c.shared.continuous+total],
+        ['P · Package rise',c.local.continuous+total],['Early stops',c.local.stopped],
+        ['Stress · stops',c.stress.stopped+total],['Stress · above 67 °C',c.stress.exceeded+total],
+        ['Right loose · above 67 °C',c.loose_right.exceeded+total],['Open code · sampled',d.delays.open+' ms max'],
+        ['Frozen ADC',d.delays.frozen+' ms max']
+      ],'The chart shows a separate inlet test with 95% thermal coupling, 1.5 s lag and low readings. Peak '+fixed(d.inlet.bond_low.hot_C,1)+' °C at shutdown.',
+      'A loose probe can give a valid but cold reading. At 25% coupling the hot spot reached '+fixed(d.inlet.lifted_low.hot_C,1)+' °C. Verify every bond on a fixture.');
+      return traces(d.chart,[[1,'Hot spot',30,70,'°C'],[2,'Probe',30,70,'°C'],[3,'ADC',500,2100,'counts',0]],'s');
+    }
     if (option === 11) {
       const d=data['cooling-watch'], limit=d.max_ms;
       $('title').textContent='O · Blower power lost at 1,200 ms';
@@ -1487,7 +1522,7 @@ const names = [
   'holdout',
   'evidence',
   'clearance',
-  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond',
+  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog',
 ];
 
 function updateChecks() {
@@ -1495,6 +1530,10 @@ function updateChecks() {
   const keyed = sim?.rail === 'keyed', seated = keyed || sim?.rail === 'seated';
   const c = isBearing(sim) ? data['o-clearance'] : keyed ? data['keyed-clearance'] : seated ? data['spring-clearance'] : data.clearance;
   const results = isBearing(sim) ? data[sim.rail==='thick'?'o-drag-check':'o-trial-check'] : keyed ? data['keyed-check'] : seated ? data['prospective-check'] : data.retention;
+  if(sim?.rail==='thermal'){
+    $('checks').textContent='P · O bearing drive with five local probes · 10 added leads · Prototype only · Verify thermal contact before powered use';
+    return;
+  }
   const study = isBearing(sim) ? 'O · ' + results.passed + ' / ' + results.n + ' short runs · 72 bearings' : !sim || (sim.rail !== 'installed' && !seated)
     ? 'Comparison mode'
     : (keyed ? 'N · baseline without load-dependent drag' : seated ? 'M' : 'H') + ' · ' + results.passed + ' / ' + results.n + ' simulated · both beams';

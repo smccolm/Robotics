@@ -161,7 +161,10 @@ void setup(){
     }
     inhibit();Wire.begin(PIN_SDA,PIN_SCL,100000);Wire.setTimeOut(2);
     ready=pwmOK && setupMonitor() && setupPca();
-    if(ctl.needsCooling()){
+#ifdef LOCAL_PROBES
+    ctl.distributed=true;
+#endif
+    if(ctl.needsCooling() && !ctl.distributed){
         ready=ready && thermometer.write(Thermometer::SHUTDOWN_CFG);
         delay(20); // Finish any existing conversion while outputs are inhibited.
     }
@@ -211,8 +214,15 @@ void loop(){
         && read16(INA,2,bus) && read16(INA,1,shunt);
     if(ctl.needsCooling()){
         ctl.blower.poll(now,fanEdges);
-        ctl.probe.poll(now,thermometer);
-        raw=ctl.probe.raw;
+        if(ctl.distributed){
+            int16_t word=0;
+            bool read=read16(LocalScan::ADDRESS,ctl.local.command(),word);
+            ctl.local.accept(now,read ? int(word) : -1);
+            raw=int16_t(ctl.local.peak()*256.f);
+        }else{
+            ctl.probe.poll(now,thermometer);
+            raw=ctl.probe.raw;
+        }
     } else ok=ok && read16(TEMP,0,raw);
     float cm=stamp && micros()-stamp<180000?echo*.01715f:0;
     Inputs in{monitor.volts(bus),monitor.amperes(shunt),raw/256.f,cm,bool(digitalRead(PIN_RUN_OK)),bool(digitalRead(PIN_FAULT_N)),ok,{}};
@@ -224,10 +234,17 @@ void loop(){
         bool gyro=read16(IMU,0x47,gz);
         bool compass=read16(MAG,0,mx,true)&&read16(MAG,2,my,true);
         char msg[512];
-        const int n=snprintf(msg,sizeof(msg),"{\"session\":%u,\"seq\":%u,\"trip\":%d,\"V\":%.3f,\"A\":%.3f,\"C\":%.2f,\"cm\":%.1f,\"ticks\":[%u,%u,%u,%u],\"fan\":%u,\"gyro_ok\":%d,\"gz_raw\":%d,\"mag_ok\":%d,\"mag_xy\":[%d,%d],\"ms\":%u,\"age\":%u,\"brake\":%d,\"run_ok\":%d,\"fault_n\":%d,\"bus_ok\":%d,\"cool_req\":%d,\"rpm\":%u,\"cool_ok\":%d,\"temp_ok\":%d,\"rise_C\":%.2f}",
+        int n=snprintf(msg,sizeof(msg),"{\"session\":%u,\"seq\":%u,\"trip\":%d,\"V\":%.3f,\"A\":%.3f,\"C\":%.2f,\"cm\":%.1f,\"ticks\":[%u,%u,%u,%u],\"fan\":%u,\"gyro_ok\":%d,\"gz_raw\":%d,\"mag_ok\":%d,\"mag_xy\":[%d,%d],\"ms\":%u,\"age\":%u,\"brake\":%d,\"run_ok\":%d,\"fault_n\":%d,\"bus_ok\":%d,\"cool_req\":%d,\"rpm\":%u,\"cool_ok\":%d,\"temp_ok\":%d,\"rise_C\":%.2f}",
           ctl.session,ctl.sequence,int(ctl.state),in.volts,in.amps,in.temp,cm,counts[0],counts[1],counts[2],counts[3],fanEdges,gyro,gz,compass,mx,my,
           now,now-ctl.last,int(ctl.brake),int(in.run),int(in.driver),int(in.bus),
-          int(ctl.needsCooling()),unsigned(ctl.blower.rpm),int(ctl.blower.valid(now)),int(ctl.probe.valid(now)),ctl.probe.riseEstimate());
+          int(ctl.needsCooling()),unsigned(ctl.blower.rpm),int(ctl.blower.valid(now)),int(ctl.probeOK(now)),ctl.estimate());
+        if(ctl.distributed && n>0 && n<int(sizeof(msg))){
+            const auto &t=ctl.local.sample;
+            int extra=snprintf(msg+n-1,sizeof(msg)-n+1,
+                ",\"local_C\":[%.2f,%.2f,%.2f,%.2f,%.2f]}",t[0],t[1],t[2],t[3],t[4]);
+            if(extra<=0)return;
+            n+=extra-1;
+        }
         if(n<=0 || n>=int(sizeof(msg)))return;
         // Discard a diagnostic line rather than blocking the control task.
         if(Serial.availableForWrite()>=n+2)Serial.println(msg);

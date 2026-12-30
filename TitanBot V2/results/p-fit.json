@@ -1,0 +1,24 @@
+{
+  "solids": 92,
+  "min_body_mm": 0.5,
+  "min_board_wire_mm": 0.58804,
+  "closest": {
+    "pair": "TP4",
+    "start": "Motor regulator",
+    "end": "J6",
+    "obstacle": "J power star",
+    "gap_mm": "0.4913",
+    "x_mm": "-82.3624",
+    "y_mm": "2.9711",
+    "z_mm": "48.6289",
+    "bonded": "0"
+  },
+  "sha256": {
+    "fabrication/thermal/P01-sensors.step": "4d25ea611d421896e9893b99845d0924188ce29c683a49657d1ef8904188452f",
+    "results/p-kit.json": "c1e2c789959279fc80cabb95768f5bd2514caf2af46703dd1eaf49d39f33cf71",
+    "results/p-gaps.csv": "a81f6cf2e737bcf35afa9502d9edf3053c85dd34157139fe603c50c80088bc2b",
+    "results/p-knots.json": "7c3317fbf4be311fb7d7149101a2a56de2307dbec27e504774e6f801485ae0aa",
+    "results/harness.json": "d98d643276eeb676261dfd3e909fe4cb47b6651782b102abbdbbe6731e43e1c3",
+    "fabrication/thermal/leads.csv": "184460a155c6e3929169eedaa5abe88a593bff209e8e86230b194a9bd18512ea"
+  }
+}

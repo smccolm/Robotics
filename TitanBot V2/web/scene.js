@@ -81,6 +81,7 @@ export async function setup() {
     return part;
   };
   const swap = [];
+  let remoteSensor, sample;
   const parts = [baseMesh, springMesh, registeredMesh, rollingMesh].flatMap((file, version) => {
     const length = new DataView(file).getUint32(0, true);
     return JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, length)))
@@ -188,6 +189,7 @@ export async function setup() {
     }
     const part = mesh(layers[layer], geo.get(address), finishMaterial);
     // Original (1), M (2), N (4), O (8). The base barrel is absent only on O.
+    if (name.startsWith('TMP102 ')) remoteSensor=part;
     if (version === 3) swap.push([part, 8]);
     else if (version === 2) swap.push([part, 4]);
     else if (version === 1) swap.push([part, name.startsWith('Axle cup ') ? 6 : 14]);
@@ -353,7 +355,19 @@ export async function setup() {
     const path = new T.CatmullRomCurve3(points.map((v) => vec(...v)));
     return mesh(parent,new T.TubeGeometry(path,Math.max(2,points.length*2),r,9,false),finish);
   };
-  for (const w of harness.wires) {
+  const kit=await fetch('/p-kit.json').then(r=>r.json());
+  const localBoard=group(layers.power);
+  for(const item of kit.parts){
+    const [w,d,h]=item.size;
+    const paint=material(item.color,item.kind==='pad'?.75:.12,.38);
+    if(item.kind==='bead'){
+      const bead=post(localBoard,d/2,w,paint,...item.at);
+      bead.rotation.set(0,0,Math.PI/2);
+    }else if(item.kind==='pad')post(localBoard,w/2,h,paint,...item.at);
+    else box(localBoard,w,d,h,paint,...item.at);
+  }
+  const localGroup=new Option('P · Temperature leads','local');
+  for (const w of [...harness.wires,...kit.wires]) {
     const parent = group(['camera','tools'].includes(w.group) ? toolLeads : loom);
     const p = w.points;
     if (w.individual) {
@@ -374,6 +388,7 @@ export async function setup() {
       traction:'3.3 V drive',servo5:'5 V servos',inhibit:'Interlock',drive:'Bridge inputs',
       motors:'Motor leads',tools:'Servo leads',encoder:'Encoders',logic:'Logic & sensors',range:'Sonar',
       cooling:'Blower',camera:'Camera',radio:'Radio'})) branch.add(new Option(label,key));
+  branch.add(localGroup);
   // Interpolate the same constant-length paths checked by cable_motion.py.
   // Replace only the two moving leads when the pan command changes.
   function panLeads(angle) {
@@ -397,7 +412,7 @@ export async function setup() {
   }
   function listWires() {
     conductor.replaceChildren(new Option('All conductors',''));
-    for (const {w} of routes) if (!branch.value || w.group === branch.value)
+    for (const {w} of routes) if ((w.group!=='local' || sample?.rail==='thermal') && (!branch.value || w.group === branch.value))
       conductor.add(new Option(w.name+'   '+w.start+' → '+w.end,w.name));
   }
   listWires();
@@ -407,6 +422,10 @@ export async function setup() {
     let caption = '';
     const board = mode === 'board' || mode === 'meter';
     const requested = routes.filter(({w}) => conductor.value ? w.name === conductor.value : w.group === branch.value);
+    const probes = sample?.rail === 'thermal' && requested.some(({w}) => w.group === 'local');
+    trace.querySelector('#wire-list').href = probes ? '/thermal-leads.csv' : '/circuit.csv';
+    trace.querySelector('#wire-step').href = probes ? '/P01-sensors.step' : '/Harness-K.step';
+    trace.querySelector('#wire-bom').href = probes ? '/thermal-bom.csv' : '/harness-changes.csv';
     const rear = !board || mode !== 'meter' && requested.some(({w}) => ['cooling','radio'].includes(w.group) || w.start.startsWith('BLE.'));
     const tool = !board || mode !== 'meter' && requested.some(({w}) => ['camera','tools'].includes(w.group));
     for (const layer of [layers.cooling,layers.fan]) layer.visible = rear;
@@ -417,6 +436,10 @@ export async function setup() {
       if ((x === 79 || x === 113) && Math.abs(y)===35) bolt.visible=tool;
     }
     for (const {w,parent,overlay,mm} of routes) {
+      if(w.group==='local' && sample?.rail!=='thermal'){
+        parent.visible=overlay.visible=false;
+        continue;
+      }
       const on = conductor.value ? w.name === conductor.value : w.group === branch.value;
       const covered = ['cooling','radio'].includes(w.group) || w.start.startsWith('BLE.');
       parent.visible = mode === 'meter' ? [w.start,w.end].some(k => k.startsWith('INA.')) :
@@ -480,7 +503,6 @@ export async function setup() {
   );
   shade.castShadow = false;
   let mode = 'assembly',
-    sample,
     spread = 0;
   let invalidate = true,
     rendered = -1;
@@ -567,13 +589,13 @@ export async function setup() {
     scene.background = mode === 'camera' ? new T.Color(0x4e6072) : null;
     const [name, desc] = looks[mode];
     document.querySelector('#name').textContent = name;
-    document.querySelector('#description').textContent = mode === 'meter' && ['keyed','rolling','thick'].includes(sample?.rail)
+    document.querySelector('#description').textContent = mode === 'meter' && ['keyed','rolling','thick','thermal'].includes(sample?.rail)
       ? 'TB-N01 · Six connected leads · Other cables and solder mask hidden' : desc;
     document.querySelector('#label').textContent = 'V2   /   0' + (Object.keys(looks).indexOf(mode) + 1);
     document.querySelector('#hint').hidden = mode === 'camera';
     inspectWire();
   }
-  const isO = s => !s || ['rolling','thick'].includes(s.rail);
+  const isO = s => !s || ['rolling','thick','thermal'].includes(s.rail);
   const bearings = {hero:'integrated',hub:'wheelO',board:'boardO',power:'powerO',drive:'driveO',monitor:'monitorO'};
   const updated = {registerN:'registerN',journalN:'journalN',hero:'registered',hub:'wheelN',board:'boardN',power:'powerN',drive:'driveN',monitor:'monitor'};
   const titles = { integrated:'TitanBot V2 · O',wheelO:'Bearing wheel',boardO:'Control deck',powerO:'Converter carrier',driveO:'Bearing drive',monitorO:'INA260 · TB-N01', bearingO:'O · Bearing roller', registerN:'N · Rim joint',journalN:'N · Roller section',registered:'TitanBot V2 · N', wheelN:'Registered rim', boardN:'Control deck', powerN:'Converter carrier', driveN:'Registered drive', monitor:'INA260 · TB-N01', hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
@@ -697,6 +719,13 @@ export async function setup() {
     const changed = sample?.rail !== s.rail;
     sample = s;
     if (changed) {
+      const local=s.rail==='thermal';
+      if(remoteSensor)remoteSensor.visible=!local;
+      localBoard.visible=local;
+      localGroup.disabled=localGroup.hidden=!local;
+      if(!local && branch.value==='local')branch.value='';
+      listWires();
+      inspectWire();
       invalidate = true;
       if (mode === 'photo') document.querySelector('[data-shot].active')?.click();
       else if (mode === 'meter') home();

@@ -6,6 +6,8 @@
 
 ![Front right wheel with recessed screw axles, twin bearings per roller and a keyed white face](renders/wheelO.png)
 
+**P thermal prototype · 30 December 2026.** Select **Digital twin → Motor rail → 3.3 V · P local probes** to try five independent readings on the O chassis. Trace the added conductors under **Electronics → P · Temperature leads**. **Power & cooling** includes the temperature and ADC traces. The [P design and test results](electronics/thermal/README.md) cover a [replacement board](exports/Thermal.pdf), [installed STEP overlay](fabrication/thermal/P01-sensors.step) and [kit BOM](fabrication/thermal/bom.csv). The O files remain the base design. In stress tests with a loose right driver probe, 331 of 640 simulated builds exceeded 67 °C before the controller could protect them. Verify the [physical attachment](bench/README.md#p-five-probe-transfer-check) before considering powered use.
+
 **Cooling remains a release blocker.** The [O feedback study](electronics/cooling-o.md) includes 1,080 simulated faults and controls. A blocked inlet can leave the blower at full speed. With a probe seeing only 25% of the temperature rise, the modeled hot spot reached **84.3 °C**. Strong coupling can cause early shutdown. Use **Power & cooling → O · Sensor lag** to inspect both cases.
 
 In **Wheel assembly → Show gold ring**, the gold [D062 silicone cushion](fabrication/preload/D062_Cushion.step) sits on the hex between the sleeve shoulder and wheel hub. The spring preloads the ring to absorb axial shocks. The hex transmits torque. Check the [specified stiffness](fabrication/integrated/make.csv) on the assembled joint.

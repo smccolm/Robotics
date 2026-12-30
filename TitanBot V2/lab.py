@@ -78,6 +78,7 @@ for name in [
     "rolling-paths.csv","o-register.csv","rolling-video.csv","rolling-axle-video.csv","rolling-drive.csv","rolling-stress.csv","rolling-refine.csv",
     "cooling-faults.csv","cooling-events.csv","cooling-obstruction.csv","cooling-watch.json",
     "o-bond.json","o-bond.csv","o-bond-trace.csv",
+    "p-local.json","p-analog.json","p-analog.csv","p-schedules.csv","p-inlet.csv","p-gaps.csv","p-kit.json","p-faults.csv",
     "o-clearance.json","o-installed.csv","o-cartridges.csv","o-jackets.csv","o-wire-fit.json","o-summary.json",
     "o-trial-check.json","o-drag-check.json","o-trial-system.csv","o-drag-system.csv","o-trial-gaps.csv","o-trial-cups.csv",
     "o-trial-heat.csv","o-trial-impacts.csv","o-refined.csv","o-scope.csv",
@@ -338,7 +339,11 @@ for part in CATALOG["rolling"]["make"]:
 for name in ("integrated","wheelO","driveO","boardO","powerO","monitorO"):
     ASSETS["/"+name+".png"]=ROOT/"renders"/(name+".png")
 
-O_RAILS = ("rolling","thick")
+O_RAILS = ("rolling","thick","thermal")
+ASSETS["/P01-sensors.step"]=ROOT/"fabrication/thermal/P01-sensors.step"
+ASSETS["/thermal-leads.csv"]=ROOT/"fabrication/thermal/leads.csv"
+ASSETS["/thermal-bom.csv"]=ROOT/"fabrication/thermal/bom.csv"
+ASSETS["/Thermal.pdf"]=ROOT/"exports/Thermal.pdf"
 
 
 class Bench:
@@ -367,6 +372,9 @@ class Bench:
         return seated_drive() if self.rail=="seated" else Drive()
 
     def fit_supply(self, seed):
+        if self.rail=="thermal":
+            from local_plant import LocalPlant
+            self.r.local=self.r.sensors=LocalPlant(self.r.ctrl,self.r.ambient)
         if self.rail == "seated":
             self.r.ctrl.use_rl809()
         if self.rail != "pack":
@@ -448,6 +456,8 @@ class Bench:
                 "fan",
                 "tach",
                 "probe",
+                "open_ntc",
+                "hot_ntc",
                 "inlet",
                 "stall",
                 "encoder",
@@ -457,6 +467,11 @@ class Bench:
                 "near",
             ]:
                 return
+            if fault in ("open_ntc","hot_ntc") and not self.r.local:
+                return
+            if self.r.local:
+                self.r.local.unplugged=fault=="open_ntc"
+                self.r.local.hot=fault=="hot_ntc"
             if fault in ("tach","probe") and not self.r.sensors:
                 return
             if self.r.sensors:
@@ -505,7 +520,7 @@ class Bench:
                 # Pause a settled idle rig. Leaving a browser open overnight
                 # must not drain the simulated pack or busy-loop the solver.
                 cooling = (self.r.sensors and self.r.fan and self.fault=="clear"
-                           and self.r.ctrl.cooling_status(self.r.now)["rise_C"]>58.5)
+                           and self.r.ctrl.cooling_status(self.r.now)["rise_C"]>(60 if self.r.local else 58.5))
                 if self.r.armed or self.r.ctrl.brake or self.r.now < 1500 or self.coast > 0 or cooling:
                     if self.r.armed:
                         self.coast = 350

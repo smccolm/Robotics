@@ -35,6 +35,11 @@ def validate(d):
             and type(d.get("rise_C")) in (int,float) and abs(d["rise_C"])<1e6
             and all(integer(d.get(k), 1) for k in ("cool_req","cool_ok","temp_ok"))
         ))
+        and ("local_C" not in d or (
+            d.get("cool_req")==1 and type(d["local_C"]) is list and len(d["local_C"])==5
+            and all(type(t) in (int,float) and -10<=t<=70 for t in d["local_C"])
+            and abs(max(d["local_C"])-d["rise_C"])<0.02
+        ))
         and all(
             integer(d[k], 1) for k in ["brake", "run_ok", "fault_n", "bus_ok", "gyro_ok", "mag_ok"]
         )
@@ -69,7 +74,7 @@ class Recorder:
             self.dropped += 1
         else:
             self.rows.append(
-                dict(host_s=now, accepted=accepted, telemetry={k: report[k] for k in [*FIELDS,*COOLING] if k in report})
+                dict(host_s=now, accepted=accepted, telemetry={k: report[k] for k in [*FIELDS,*COOLING,'local_C'] if k in report})
             )
 
     def __exit__(self, kind, *_):
@@ -166,7 +171,7 @@ def inspect(path):
             or not 6.4 <= d["V"] <= 8.55
             or abs(d["A"]) > 4.5
             or d["C"] > 72
-            or (d.get("cool_req") and (not d["cool_ok"] or not d["temp_ok"] or d["C"] >= 65 or d["rise_C"] >= 61))
+            or (d.get("cool_req") and (not d["cool_ok"] or not d["temp_ok"] or d["C"] >= 65 or d["rise_C"] >= (62 if "local_C" in d else 61)))
         ):
             bad.append(d["ms"])
         last = t

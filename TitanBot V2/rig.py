@@ -210,6 +210,7 @@ class Rig:
         self.blower_rpm = float(RATED)
         self.fg_phase = 0.0
         self.flow = NORMAL_FLOW
+        self.local = None
         self.sensors = None
         if self.metered and drive.transitions == 10:
             self.sensors = cooling_loop.Sensors(self.ctrl,self.temp)
@@ -326,6 +327,7 @@ class Rig:
         blower_credit = 0 if self.fan else 1.05 / (0.89 * max(4, self.volts))
         total_vm = 0.
         conduction = 0.
+        bridge_loss = [0., 0.]
         record_loss = getattr(self.drive_supply, 'loss_trace', None)
         if self.metered and not getattr(self.drive_supply, "installed", False):
             raise ValueError("N requires the fitted 3.3 V supply")
@@ -348,6 +350,8 @@ class Rig:
                     # Upper conduction estimate, max path resistance and
                     # instantaneous peak over each abbreviated PWM solution.
                     conduction += 0.65 * peak**2
+                    if self.local:
+                        bridge_loss[1-i%2] += 0.65*peak**2/self.substeps
                 if self.drive_supply is None:
                     load += bus
                 else:
@@ -385,7 +389,9 @@ class Rig:
         if self.metered:
             vm = total_vm/self.substeps
             self.meter.update(self, vm)
-            if self.sensors:
+            if self.local:
+                self.temp=self.local.advance(self.flow,self.fan,vm,supply,self.power_sample["servo_A"],bridge_loss)
+            elif self.sensors:
                 g = cooling_loop.conductance(self.flow,.065)
                 heat = cooling_loop.losses(vm,supply.setpoint,supply.eff,
                                             self.power_sample["servo_A"],conduction/self.substeps,self.fan)
@@ -463,6 +469,7 @@ class Rig:
             V=self.volts,
             A=self.amps,
             degC=self.temp,
+            local_C=self.ctrl.local_readings() if self.local else None,
             cooling=self.ctrl.cooling_status(self.now) if self.sensors else None,
             cm=self.range * 100,
             rssi=self.rssi,

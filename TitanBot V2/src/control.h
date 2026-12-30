@@ -4,6 +4,7 @@
 #include <cstdint>
 #include "pins.h"
 #include "cooling.h"
+#include "local.h"
 
 namespace titan {
 // Little-endian wire format. The radio session changes at each stop/fault.
@@ -102,11 +103,17 @@ struct Controller {
     bool active() const { return state==OK; }
     BlowerWatch blower;
     Thermometer probe;
+    bool distributed=false;
+    LocalScan local;
+    bool probeOK(uint32_t now) const {return distributed?local.valid(now):probe.valid(now);}
+    float estimate() const {return distributed?local.peak():probe.riseEstimate();}
+    float entryLimit() const {return distributed?LocalScan::ENTRY:ENTRY_C;}
     bool needsCooling() const { return metered && transitions==10; }
     Trip coolingCheck(uint32_t now) const {
         if(!needsCooling()) return OK;
         if(!blower.valid(now)) return TACH_FAULT;
-        if(!probe.valid(now)) return PROBE_FAULT;
+        if(!probeOK(now)) return PROBE_FAULT;
+        if(distributed)return local.peak()>=LocalScan::LIMIT ? HOT : OK;
         if(probe.celsius()>=RUN_C) return HOT;
         if(probe.riseEstimate()>=61.f) return HEAT_RISE;
         return OK;
@@ -131,7 +138,7 @@ struct Controller {
             if(brake || active() || f.x || f.y || f.yaw || f.pan || f.grip) return false;
             const Trip gate=coolingCheck(now);
             if(gate!=OK){state=gate;return false;}
-            if(needsCooling() && probe.riseEstimate()>ENTRY_C){state=HEAT_RISE;return false;}
+            if(needsCooling() && estimate()>entryLimit()){state=HEAT_RISE;return false;}
             state=OK; admission=true;
             for(auto &t:lastTick)t=now;
         }else if(!active())return false;
@@ -148,7 +155,7 @@ struct Controller {
         if(!in.bus || !std::isfinite(in.volts) || !std::isfinite(in.amps) || !std::isfinite(in.temp))return stop(BUS);
         const Trip gate=coolingCheck(now);
         if(gate!=OK)return stop(gate);
-        const float temperature=needsCooling()?probe.riseEstimate():in.temp;
+        const float temperature=needsCooling()?estimate():in.temp;
         if(in.volts<6.40f || in.volts>8.55f)return stop(SUPPLY);
         // N screens a 50 mV and 50 mA total measurement allowance, including
         // rounding. Apply it toward the stricter limit, including pulse debt.
@@ -159,7 +166,7 @@ struct Controller {
                in.volts > 8.55f-margin)return stop(SUPPLY);
             if(temperature>=RUN_C)return stop(HOT);
             if(active() && (admission || now-blockStart>=60000u)) {
-                if(temperature>ENTRY_C)return stop(HOT);
+                if(temperature>entryLimit())return stop(HOT);
                 blockStart=now;
                 admission=false;
             }

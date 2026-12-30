@@ -1,0 +1,38 @@
+pair,start,end,obstacle,gap_mm,x_mm,y_mm,z_mm,bonded
+TP0,Right driver,J2,Bridge QFN 1,0.16,65.52,-14.51,49.95,1
+TP1,Left driver,J3,Bridge QFN 2,0.16,65.97,14.68,49.95,1
+TP2,Logic regulator,J4,R2851 silicon 1,0.165,-98.12,-21.865,51.85,1
+TP2,Logic regulator,J4,R2851 contacts 1,0.8749,-95.0071,-21.865,50.8778,0
+TP2,Logic regulator,J4,R2851 MLCC 1,0.9585,-94.4709,-21.8648,50.7565,0
+TP3,Servo regulator,J5,R2851 silicon 2,0.165,-98.12,23.135,51.85,1
+TP3,Servo regulator,J5,Converter carrier 1,0.865,-88.2176,22.3615,50.05,0
+TP3,Servo regulator,J5,R2851 contacts 2,0.8781,-95.0082,23.1324,50.8748,0
+TP3,Servo regulator,J5,R2851 MLCC 2,0.9699,-94.4739,23.1242,50.7451,0
+TP4,Motor regulator,J6,R2849 silicon 1,0.165,-98.12,0.635,51.85,1
+TP4,Motor regulator,J6,J power star,0.4913,-82.3624,2.9711,48.6289,0
+TP4,Motor regulator,J6,Converter carrier 1,0.4949,-83.6372,2.025,49.575,0
+TP4,Motor regulator,J6,R2849 contacts 1,0.5868,-95.9059,0.6351,51.1847,0
+TP4,Motor regulator,J6,R2849 MLCC 1,0.7361,-95.3424,0.6361,50.9789,0
+TP0-bead,Right driver,J2,Bridge QFN 1,0.095,63.22,-14.51,49.95,1
+TP1-bead,Left driver,J3,Bridge QFN 2,0.095,63.67,14.68,49.95,1
+TP2-bead,Logic regulator,J4,R2851 silicon 1,0.1,-100.42,-21.865,51.85,1
+TP3-bead,Servo regulator,J5,R2851 silicon 2,0.1,-100.42,23.135,51.85,1
+TP4-bead,Motor regulator,J6,R2849 silicon 1,0.1,-100.42,0.635,51.85,1
+TP2,Logic regulator,J4,W026,0.9981,77.55,-13.1612,55.25,0
+TP2,Logic regulator,J4,W104,0.9277,83.661,-2.089,56.4158,0
+TP3,Servo regulator,J5,W035,0.6853,47.7426,15.1074,50.05,0
+TP3,Servo regulator,J5,W037,0.8761,73.8873,8.2084,54.6,0
+TP3,Servo regulator,J5,W098,0.5205,84.9105,-0.0262,51.6731,0
+TP3,Servo regulator,J5,W117,0.7475,46.5936,16.2564,50.05,0
+TP4,Motor regulator,J6,W111,0.8761,63.7252,-2.35,47.45,0
+TP4,Motor regulator,J6,W098,0.9278,83.634,-2.4831,52.0707,0
+TP4,Motor regulator,J6,W113,0.6323,69.5745,-2.35,47.45,0
+TP0-tail1,Right driver,J2,TP1-tail0,0.98,85.08,5.82,49.0,0
+TP1-bead,Left driver,J3,W035,0.5036,63.67,14.68,49.95,0
+TP1-tail0,Left driver,J3,TP0-tail1,0.98,85.08,4.68,49.0,0
+TP1-tail1,Left driver,J3,TP2-tail0,0.98,85.08,3.58,49.0,0
+TP2-tail0,Logic regulator,J4,TP1-tail1,0.98,85.08,2.44,49.0,0
+TP2-tail1,Logic regulator,J4,TP3-tail0,0.98,85.08,1.34,49.0,0
+TP3-tail0,Servo regulator,J5,TP2-tail1,0.98,85.08,0.2,49.0,0
+TP3-tail1,Servo regulator,J5,TP4-tail0,0.98,85.08,-0.9,49.0,0
+TP4-tail0,Motor regulator,J6,TP3-tail1,0.98,85.08,-2.04,49.0,0

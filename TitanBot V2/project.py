@@ -81,6 +81,8 @@ def prepare():
     call(PY, "registered_build.py", "--rolling")
     call(PY, "integrated_bom.py")
     call(PY, "registered_fit.py", "--rolling")
+    call(PY, "thermal_route.py")
+    call(PY, "thermal_install.py")
     call(PY, "registered_fit.py")
     call(PY, "power_print.py")
     call(PY, "acm_print.py")
@@ -160,6 +162,7 @@ def electronics():
     call(PY, "permit.py")
     call(PY, "encoder_board.py")
     call(PY, "monitor_board.py")
+    call(PY, "thermal_board.py")
     call(PY, "optical_study.py")
     call(PY, "distribution.py")
     call(PY, "electrical.py")
@@ -194,13 +197,14 @@ def electronics():
     )
     call(PY, "permit_sim.py", "--read")
     call(PY, "optical_study.py", "--read")
+    call(PY, "thermal_analog.py")
     call(PY, "electrical.py", "--read")
     call(PY, "vm_scope.py", "--read")
     call(PY, "isolation.py")
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -241,6 +245,9 @@ def verify():
     call(PY,"integrated_report.py")
     call(PY,"cooling_watch.py")
     call(PY,"deck_heat.py")
+    if (EXPORT / "thermal.dat").exists():
+        call(PY, "thermal_analog.py")
+    call(PY, "thermal_local.py")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -326,6 +333,7 @@ def pack():
                 "retainer-template.csv",
                 "spring-template.csv",
                 "thermal-template.csv",
+                "probes-template.csv",
             ):
                 continue
             items.append(p)
@@ -384,6 +392,32 @@ def pack():
             "results/cooling-faults.csv",
             "results/cooling-obstruction.csv",
             "results/cooling-events.csv",
+            "src/local.h",
+            "exports/Thermal.pdf",
+            "electronics/thermal/Thermal.kicad_pcb",
+            "electronics/thermal/Thermal.kicad_sch",
+            "results/Thermal.xml",
+            "results/p-local.json",
+            "results/p-analog.json",
+            "results/p-analog.csv",
+            "electronics/thermal/input.cir",
+            "results/p-fit.json",
+            "results/p-kit.json",
+            "results/p-gaps.csv",
+            "results/p-knots.json",
+            "results/p-schedules.csv",
+            "results/p-inlet.csv",
+            "results/p-faults.csv",
+            "results/thermal-drc.txt",
+            "results/thermal-erc.txt",
+            "results/thermal-copper.svg",
+            "results/firmware-thermal.json",
+            "fabrication/thermal/P01-sensors.step",
+            "fabrication/thermal/bom.csv",
+            "fabrication/thermal/leads.csv",
+            "electronics/thermal/README.md",
+            "bench/probes-template.csv",
+            "probe_fit.py",
             "results/o-bond.json",
             "results/o-bond.csv",
             "results/o-bond-trace.csv",

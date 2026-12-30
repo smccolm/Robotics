@@ -130,8 +130,10 @@ def panel():
     (DIR / "Monitor.kicad_pcb").write_text("\n".join(a) + ")\n", encoding="utf8")
 
 
-def schematic():
-    doc = uid("monitor")
+def write_sheet(directory, project, parts, pin_names, coordinates, notes):
+    """Shared 16-pin converter schematic with local TB libraries."""
+    prefix = project.lower()
+    doc = uid(prefix)
     a = [
         f'(kicad_sch (version 20231120)(generator "eeschema")(uuid "{doc}")(paper "A4")(lib_symbols'
     ]
@@ -163,7 +165,7 @@ def schematic():
         for i, (net, x, y) in enumerate(rows, 1):
             dx, dy = pin(ref, i)
             name = (
-                PIN_NAMES[i - 1] if ref == "U1" else net if ref.startswith("J") else "~"
+                pin_names[i - 1] if ref == "U1" else net if ref.startswith("J") else "~"
             )
             direction = (
                 {"ALERT": "open_collector", "SDA": "bidirectional", "SCL": "input"}.get(
@@ -177,15 +179,10 @@ def schematic():
             )
         a.append("))")
     a.append(")")
-    for ref, (xx, yy) in {
-        "J1": (38.10, 48.26),
-        "U1": (121.92, 48.26),
-        "C1": (223.52, 48.26),
-        "J2": (38.10, 93.98),
-    }.items():
+    for ref, (xx, yy) in coordinates.items():
         val, rows = parts[ref]
         a.append(
-            f'(symbol(lib_id "TB:{ref}")(at {xx} {yy} 0)(unit 1)(in_bom yes)(on_board yes)(uuid "{uid("monitor_" + ref)}")'
+            f'(symbol(lib_id "TB:{ref}")(at {xx} {yy} 0)(unit 1)(in_bom yes)(on_board yes)(uuid "{uid(prefix + "_" + ref)}")'
         )
         a.extend(
             [
@@ -195,21 +192,35 @@ def schematic():
             ]
         )
         for i in range(1, len(rows) + 1):
-            a.append(f'(pin "{i}"(uuid "{uid("monitor_" + ref + str(i))}"))')
+            a.append(f'(pin "{i}"(uuid "{uid(prefix + "_" + ref + str(i))}"))')
         a.append(
-            f'(instances(project "Monitor"(path "/{doc}"(reference "{ref}")(unit 1)))))'
+            f'(instances(project "{project}"(path "/{doc}"(reference "{ref}")(unit 1)))))'
         )
         for i, (net, _, _) in enumerate(rows, 1):
             dx, dy = pin(ref, i)
             if net in ("ALERT", "NC"):
                 a.append(
-                    f'(no_connect(at {xx + dx:.3f} {yy + dy:.3f})(uuid "{uid("monitornc" + net)}"))'
+                    f'(no_connect(at {xx + dx:.3f} {yy + dy:.3f})(uuid "{uid(prefix + "nc" + net)}"))'
                 )
                 continue
             a.append(
                 f'(label "{net}"(at {xx + dx:.3f} {yy + dy:.3f} {0 if dx else 180})(effects(font(size 1.1 1.1))(justify {"left" if dx else "right"} bottom)))'
             )
-    for y, msg in [
+    for y, msg in notes:
+        a.append(
+            f'(text "{msg}" (at 22.86 {y} 0)(effects(font(size 1.7 1.7))(justify left bottom)))'
+        )
+    a.append('(sheet_instances(path "/"(page "1"))))')
+    (directory / f"{project}.kicad_sch").write_text("\n".join(a) + "\n", encoding="utf8")
+
+
+def schematic():
+    write_sheet(DIR, "Monitor", parts, PIN_NAMES, {
+        "J1": (38.10, 48.26),
+        "U1": (121.92, 48.26),
+        "C1": (223.52, 48.26),
+        "J2": (38.10, 93.98),
+    }, [
         (
             20.32,
             "TITANBOT V2    /    N01     HIGH-SIDE MONITOR    /    UNPOWERED PROTOTYPE",
@@ -226,12 +237,7 @@ def schematic():
             152.40,
             "U1    Pin 1 at lower left on component face.    Fit C1 across pins 10 and 11.    Do not populate B19.",
         ),
-    ]:
-        a.append(
-            f'(text "{msg}" (at 22.86 {y} 0)(effects(font(size 1.7 1.7))(justify left bottom)))'
-        )
-    a.append('(sheet_instances(path "/"(page "1"))))')
-    (DIR / "Monitor.kicad_sch").write_text("\n".join(a) + "\n", encoding="utf8")
+    ])
 
 
 def generate():

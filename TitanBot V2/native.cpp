@@ -25,13 +25,57 @@ API int cooling_poll(Controller* q,uint32_t ms,uint32_t edges,int config,int raw
     q->probe.poll(ms,p);
     return int(q->coolingCheck(ms));
 }
+API void use_local(Controller* q){q->distributed=true;}
+API int local_command(Controller* q){return q->local.command();}
+API float local_temp(Controller* q,int code){return LocalScan::temperature(code);}
+API float local_reading(Controller* q,int i){return q->local.sample[i];}
+API int local_poll(Controller* q,uint32_t ms,uint32_t edges,int code){
+    q->blower.poll(ms,edges);
+    q->local.accept(ms,code);
+    return int(q->coolingCheck(ms));
+}
+// Fixture only. Interpolate five analog ADC levels between successive
+// one-second thermal states. The firmware still clocks one mux word per tick.
+API int replay_local(const float* levels,int seconds,float* result) {
+    Controller c;
+    c.useBufferedDrive(true);
+    c.transitions=10;
+    c.distributed=true;
+    uint32_t seq=0;
+    int end=seconds*100;
+    float peak=-100.f;
+    for(int j=-50;j<end;++j) {
+        uint32_t ms=uint32_t(j*10);
+        c.blower.poll(ms,uint32_t((j+50)*3/2));
+        unsigned i=c.local.channel();
+        int code=i==6 ? 4095 : 0;
+        if(i<5) {
+            int tick=j>0 ? j : 0;
+            const float *v=levels+5*(tick/100)+i;
+            code=int(v[0]+(v[5]-v[0])*(.01f*(tick%100)));
+        }
+        c.local.accept(ms,code);
+        if(j<0)continue;
+        if(!j)c.receive({c.session,++seq,0,0,0,0,0,ARM,2},ms);
+        if(j%5==0)c.receive({c.session,++seq,400,0,0,0,0,DRIVE,2},ms);
+        Inputs in{7.8f,1.5f,c.estimate(),100.f,true,true,true,{ms,ms,ms,ms}};
+        c.tick(ms,in);
+        peak=fmaxf(peak,c.estimate());
+        if(!c.active()) {
+            result[0]=peak; result[1]=c.estimate(); result[2]=float(c.state);
+            return j;
+        }
+    }
+    result[0]=peak; result[1]=c.estimate(); result[2]=float(c.state);
+    return end;
+}
 API int cooling_waiting(Controller* q){return int(q->probe.waiting);}
 API int cooling_rpm(Controller* q){return q->blower.rpm;}
 API int cooling_valid(Controller* q,uint32_t ms){
-    return int(q->blower.valid(ms)) | (int(q->probe.valid(ms))<<1);
+    return int(q->blower.valid(ms)) | (int(q->probeOK(ms))<<1);
 }
-API float cooling_estimate(Controller* q){return q->probe.riseEstimate();}
-API float cooling_temp(Controller* q){return q->probe.celsius();}
+API float cooling_estimate(Controller* q){return q->estimate();}
+API float cooling_temp(Controller* q){return q->distributed?q->local.peak():q->probe.celsius();}
 API void use_metered(Controller* q){q->useBufferedDrive(true);}
 API int monitor_ok(int n,int maker,int die,int config,int status){
     Monitor m{n!=0};

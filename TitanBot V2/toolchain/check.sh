@@ -14,6 +14,7 @@ sh toolchain/distribution.sh
 sh toolchain/permit.sh
 sh toolchain/encoder.sh
 sh toolchain/monitor.sh
+sh toolchain/thermal.sh
 ngspice -b electronics/encoder/encoder.cir
 ngspice -b electronics/unbuffered.cir
 ngspice -b electronics/buffered.cir
