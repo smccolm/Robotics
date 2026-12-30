@@ -30,13 +30,17 @@ def mesh(path):
         return json.loads(f.read(struct.unpack("<I", f.read(4))[0]))
 
 
-def retained(name):
+def retained(name,rolling=False):
+    if rolling and name.startswith("Roller "):return False
     return not name.startswith(REMOVE + ("Axle drawbar ", "Axle lock", "Axle sleeve "))
 
 
-def groups():
-    base = [r for r in mesh(ROOT / "exports/assembly.bin") if retained(r["name"])]
-    full = base + mesh(FAB / "preload/spring.bin") + mesh(DEST / "integration.bin")
+def groups(rolling=False):
+    folder=FAB/"integrated" if rolling else DEST
+    base = [r for r in mesh(ROOT / "exports/assembly.bin") if retained(r["name"],rolling)]
+    spring = mesh(FAB / "preload/spring.bin")
+    if rolling:spring = [r for r in spring if not r["name"].startswith("Axle cup ")]
+    full = base + spring + mesh(folder / "integration.bin")
     counts = Counter(p["name"].rsplit(" ", 1)[0] for p in full)
     assert len({p["name"] for p in full}) == len(full)
     return counts

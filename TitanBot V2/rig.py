@@ -174,6 +174,9 @@ class Rig:
         self.thrust=np.zeros(4)
         self.axle_trace=None
         self.wrench_probe = None
+        if drive and drive.rolling:
+            from journal_drag import Bearing, CASES, GREASE
+            self.wrench_probe = Bearing(CASES[drive.drag_case][1], GREASE[drive.drag_case])
         self.seated = bool(drive and drive.seated)
         if self.seated:
             self.rims = np.array([self.m.body(n+"_tread").id for n in base.WHEELS])
@@ -315,6 +318,8 @@ class Rig:
         cooling = 1 / 54 + (1 / 21 - 1 / 54) * self.flow / NORMAL_FLOW
         blower_credit = 0 if self.fan else 1.05 / (0.89 * max(4, self.volts))
         total_vm = 0.
+        conduction = 0.
+        record_loss = getattr(self.drive_supply, 'loss_trace', None)
         if self.metered and not getattr(self.drive_supply, "installed", False):
             raise ValueError("N requires the fitted 3.3 V supply")
         for _ in range(self.substeps):
@@ -332,6 +337,10 @@ class Rig:
                     peak = abs(current)
                 self.d.ctrl[i] = 0.0523 * current
                 heat += 0.48 * current**2
+                if record_loss is not None:
+                    # Upper conduction estimate, max path resistance and
+                    # instantaneous peak over each abbreviated PWM solution.
+                    conduction += 0.65 * peak**2
                 if self.drive_supply is None:
                     load += bus
                 else:
@@ -366,7 +375,13 @@ class Rig:
             if not self.collision:
                 self.collision = bool((self.m.geom_group[self.d.contact.geom] == 1).any())
         if self.metered:
-            self.meter.update(self, total_vm/self.substeps)
+            vm = total_vm/self.substeps
+            self.meter.update(self, vm)
+            if record_loss is not None:
+                record_loss.append((vm, self.power_sample["servo_A"],
+                                    conduction/self.substeps, self.amps, self.volts,
+                                    self.power_sample["servo_V"], self.power_sample["logic_V"],
+                                    self.wrench_probe.max_torque, self.wrench_probe.side_peak))
         self.now += 10
 
     def observe_seat(self):

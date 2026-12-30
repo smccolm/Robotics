@@ -21,11 +21,12 @@ const looks = {
 export async function setup() {
   const canvas = document.querySelector('#scene'),
     scene = new T.Scene();
-  const [cfg, baseMesh, springMesh, registeredMesh] = await Promise.all([
+  const [cfg, baseMesh, springMesh, registeredMesh, rollingMesh] = await Promise.all([
     fetch('/world').then((r) => r.json()),
     fetch('/assembly.bin').then((r) => r.arrayBuffer()),
     fetch('/preload/spring.bin').then((r) => r.arrayBuffer()),
     fetch('/registered/integration.bin').then((r) => r.arrayBuffer()),
+    fetch('/integrated/integration.bin').then((r) => r.arrayBuffer()),
   ]);
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
@@ -80,7 +81,7 @@ export async function setup() {
     return part;
   };
   const swap = [];
-  const parts = [baseMesh, springMesh, registeredMesh].flatMap((file, version) => {
+  const parts = [baseMesh, springMesh, registeredMesh, rollingMesh].flatMap((file, version) => {
     const length = new DataView(file).getUint32(0, true);
     return JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, length)))
       .map(row => ({...row, version, file, length}));
@@ -186,9 +187,11 @@ export async function setup() {
       }
     }
     const part = mesh(layers[layer], geo.get(address), finishMaterial);
-    // Bit flags for original (1), spring (2) and registered (4) configurations.
-    if (version === 2) swap.push([part, 4]);
-    else if (version === 1) swap.push([part, 6]);
+    // Original (1), M (2), N (4), O (8). The base barrel is absent only on O.
+    if (version === 3) swap.push([part, 8]);
+    else if (version === 2) swap.push([part, 4]);
+    else if (version === 1) swap.push([part, name.startsWith('Axle cup ') ? 6 : 14]);
+    else if (name.startsWith('Roller ')) swap.push([part, 7]);
     else if (/^(Axle drawbar |Axle lock|Axle sleeve )/.test(name)) swap.push([part, 1]);
     else if (/^(Hub |Rim |Wheel pin |Wheel screw |Inboard web |Outboard web |Wheel boss |INA226 )/.test(name)) swap.push([part, 3]);
     part.position.fromArray(pos).sub(pivot);
@@ -205,7 +208,7 @@ export async function setup() {
       shafts.push({ part, side: wheels.indexOf(layer), initial: part.quaternion.clone(),
         initialY: part.position.y, coupling: name.startsWith('Axle sleeve') });
     }
-    if (name.startsWith('Roller ')) {
+    if (/^(Roller |Core )/.test(name)) {
       const side = wheels.indexOf(layer),
         i = Number(name.split(' ')[2]) - 1;
       // Match the signed joint axis in MuJoCo, including the diagonal pair.
@@ -564,18 +567,20 @@ export async function setup() {
     scene.background = mode === 'camera' ? new T.Color(0x4e6072) : null;
     const [name, desc] = looks[mode];
     document.querySelector('#name').textContent = name;
-    document.querySelector('#description').textContent = mode === 'meter' && sample?.rail === 'keyed'
+    document.querySelector('#description').textContent = mode === 'meter' && ['keyed','rolling','thick'].includes(sample?.rail)
       ? 'TB-N01 · Six connected leads · Other cables and solder mask hidden' : desc;
     document.querySelector('#label').textContent = 'V2   /   0' + (Object.keys(looks).indexOf(mode) + 1);
     document.querySelector('#hint').hidden = mode === 'camera';
     inspectWire();
   }
+  const isO = s => !s || ['rolling','thick'].includes(s.rail);
+  const bearings = {hero:'integrated',hub:'wheelO',board:'boardO',power:'powerO',drive:'driveO',monitor:'monitorO'};
   const updated = {registerN:'registerN',journalN:'journalN',hero:'registered',hub:'wheelN',board:'boardN',power:'powerN',drive:'driveN',monitor:'monitor'};
-  const titles = { bearingO:'O · Bearing roller', registerN:'N · Rim joint',journalN:'N · Roller section',registered:'TitanBot V2 · N', wheelN:'Registered rim', boardN:'Control deck', powerN:'Converter carrier', driveN:'Registered drive', monitor:'INA260 · TB-N01', hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
+  const titles = { integrated:'TitanBot V2 · O',wheelO:'Bearing wheel',boardO:'Control deck',powerO:'Converter carrier',driveO:'Bearing drive',monitorO:'INA260 · TB-N01', bearingO:'O · Bearing roller', registerN:'N · Rim joint',journalN:'N · Roller section',registered:'TitanBot V2 · N', wheelN:'Registered rim', boardN:'Control deck', powerN:'Converter carrier', driveN:'Registered drive', monitor:'INA260 · TB-N01', hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
   for (const btn of document.querySelectorAll('[data-shot]')) {
     btn.onclick = () => {
       const shot = btn.dataset.shot;
-      const key = (!sample || sample.rail === 'keyed') && updated[shot] ? updated[shot]
+      const key = isO(sample) && bearings[shot] ? bearings[shot] : sample?.rail === 'keyed' && updated[shot] ? updated[shot]
         : shot === 'hero' && sample?.rail === 'seated' ? 'seated' : shot;
       for (const b of document.querySelectorAll('[data-shot]')) b.classList.toggle('active', btn === b);
       const image = document.querySelector('#still');
@@ -583,12 +588,13 @@ export async function setup() {
       image.alt = titles[key] + ' CAD render';
       document.querySelector('#full').href = image.src;
       document.querySelector('#name').textContent = titles[key];
-      document.querySelector('#label').textContent = 'V2   /   ' + (key === 'bearingO' ? 'O' : Object.values(updated).includes(key) ? 'N' : key === 'seated' ? 'M' : 'Reference');
+      document.querySelector('#label').textContent = 'V2   /   ' + (key === 'bearingO' || Object.values(bearings).includes(key) ? 'O' : Object.values(updated).includes(key) ? 'N' : key === 'seated' ? 'M' : 'Reference');
       document.querySelector('#description').textContent = key === 'registerN' ? 'Top · Key and rebate. Bottom · M2 screw and integral post. Inner rim in teal.' :
         key === 'bearingO' ? 'O prototype · Gold MR52ZZ envelopes, blue aluminium core and a Ø1.992 mm removable screw axle' :
         key === 'journalN' ? 'Ø1.80 journal · 0.20 mm end gaps · M2.5 thread and hex recess on right' :
+        key === 'wheelO' ? 'Keyed rim · Nine screw axles · Eighteen MR52ZZ bearing envelopes' :
         key === 'wheelN' ? 'One keyed joint · Five cross screws · Nine removable screw axles' :
-        key === 'monitor' ? '20 × 20 mm · U1 and C1 · Copper shown without solder mask' : key === 'hub' ? 'Ø29.60 mm · White PA12 · Ten graphite pockets' : key === 'spring' ? 'D062 compliant seat · 1.80 mm installed · D-111 spring · 0.29 mm stop gap' : key === 'retainer' ? 'M1.6 drawbar · Cut through the shaft and hub · Housing omitted' : key === 'interface' ? '60 mm wheel · Sleeve withdrawn 36 mm · Reconstructed hub' : key === 'gauge' ? 'Gauge against both shafts · Remove before fitting rotors' : key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Wired cassette · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
+        ['monitor','monitorO'].includes(key) ? '20 × 20 mm · U1 and C1 · Copper shown without solder mask' : key === 'hub' ? 'Ø29.60 mm · White PA12 · Ten graphite pockets' : key === 'spring' ? 'D062 compliant seat · 1.80 mm installed · D-111 spring · 0.29 mm stop gap' : key === 'retainer' ? 'M1.6 drawbar · Cut through the shaft and hub · Housing omitted' : key === 'interface' ? '60 mm wheel · Sleeve withdrawn 36 mm · Reconstructed hub' : key === 'gauge' ? 'Gauge against both shafts · Remove before fitting rotors' : key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Wired cassette · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
     };
   }
   function choose(btn) {
@@ -609,7 +615,7 @@ export async function setup() {
     invalidate = false;
     const world = arena.visible,
       s = sample;
-    const active = s.rail === 'keyed' ? 4 : s.rail === 'seated' ? 2 : 1;
+    const active = isO(s) ? 8 : s.rail === 'keyed' ? 4 : s.rail === 'seated' ? 2 : 1;
     for (const [part, mask] of swap) part.visible = !!(active & mask);
     spread += ((mode === 'exploded' ? 1 : 0) - spread) * 0.12;
     if (world) {

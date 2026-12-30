@@ -186,6 +186,10 @@ parts = json.loads(binary[4 : 4 + n])
 base_digest = hashlib.sha256(binary).hexdigest()
 addon_meta = {}
 n_shots = {"registered","monitor","wheelN","boardN","powerN","driveN","registerN","journalN","bearingO"}
+o_shots = {"integrated","wheelO","driveO","boardO","powerO","monitorO"}
+rolling = bool(o_shots.intersection(args))
+if rolling:
+    n_shots = o_shots
 registered = bool(n_shots.intersection(args))
 if "seated" in args or registered:
     assert set(args) <= (n_shots if registered else {"seated"}) | {"draft"}, "Render one revision per process"
@@ -200,7 +204,10 @@ if "seated" in args or registered:
     addon_meta["supplement_sha256"] = hashlib.sha256(addon).hexdigest()
     assert len(parts) == json.loads((ROOT/"results/spring-clearance.json").read_text())["parts"]
 if registered:
-    addon = (ROOT/"fabrication/registered/integration.bin").read_bytes()
+    folder="integrated" if rolling else "registered"
+    addon = (ROOT/"fabrication"/folder/"integration.bin").read_bytes()
+    if rolling:
+        parts = [p for p in parts if not p["name"].startswith(("Roller ","Axle cup "))]
     m = struct.unpack("<I",addon[:4])[0]
     extra = json.loads(addon[4:4+m])
     parts = [p for p in parts if not p["name"].startswith(("Hub ", "Rim ", "Wheel pin ", "Wheel screw ", "Inboard web ", "Outboard web ", "Wheel boss ", "INA226 "))]
@@ -209,7 +216,7 @@ if registered:
     parts += extra
     binary += addon[4+m:]
     addon_meta["registered_sha256"] = hashlib.sha256(addon).hexdigest()
-    assert len(parts) == json.loads((ROOT/"results/keyed-clearance.json").read_text())["parts"]
+    assert len(parts) == json.loads((ROOT/"results"/("o-clearance.json" if rolling else "keyed-clearance.json")).read_text())["parts"]
 cache = {}
 axle_objects = set()
 dry_motors = set()
@@ -698,6 +705,9 @@ if registered:
              "registerN":((2,-73,8),(0,1,-.6),76),
              "journalN":((9,-87,6),(0,1,0),75),
              "bearingO":((6,-86,7),(0,1,0),75)}
+    if rolling:
+        shots = {new:shots[old] for new,old in (("integrated","registered"),("wheelO","wheelN"),("driveO","driveN"),
+                  ("monitorO","monitor"),("boardO","boardN"),("powerO","powerN"))}
 axle_light = False
 extra_box = None
 for key, (position, target, lens) in shots.items():
@@ -705,7 +715,7 @@ for key, (position, target, lens) in shots.items():
     if args and key not in args:
         continue
     for obj in board_omit:
-        obj.hide_render = key in ("board", "power","monitor","boardN","powerN") and not obj.name.startswith("ACM column")
+        obj.hide_render = key in ("board", "power","monitor","boardN","powerN","boardO","powerO","monitorO") and not obj.name.startswith("ACM column")
     for obj in scene.objects:
         if obj.type == "CURVE" and obj not in board_omit:
             obj.hide_render = False

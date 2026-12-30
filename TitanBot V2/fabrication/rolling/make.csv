@@ -8,5 +8,6 @@ O04,36,6061-T6 aluminium,O04.step,Turn core. Mill opposed flats. Finish bearing 
 O05,36,TPU,O05.step,Overmould on O04 before fitting bearings. Inspect loaded profile and concentricity.
 O06,1,Gauge steel,O06-mandrel.step,Grind and calibrate diameter 2.016 and shoulder to tip 33.55. Bench tool.
 O07,2,Tool steel,O07-pusher.step,Turn and grind annular press tips. Check outer-ring contact and shield clearance. Bench tool.
+O08,as fitted,6061-T6,O08-Cup.step,Turn pocket 4.29 +/-0.02 deep. Use below 4.76 measured installed spring length. Keep base fixed.
 K01-cap,4,PA12,../hub/K01-cap.step,Reuse N face insert unchanged.
 L08-screw,20,Stainless steel,../hub/L08-screw.step,Reuse N rim screw unchanged.

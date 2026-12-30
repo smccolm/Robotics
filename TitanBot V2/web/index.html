@@ -17,9 +17,9 @@
       </svg>
       <h1>TitanBot <em>V2</em></h1>
       <b class="subtitle">Engineering lab</b><span id="status">Starting</span>
-      <a id="purchases" class="parts" href="/registered/buy.csv" download>Supplier BOM ↓</a>
-      <a id="customs" class="parts" href="/registered/make.csv" download>Custom parts ↓</a>
-      <a id="stepModel" href="/registered/Titan-V2-N.step" download>Assembly STEP ↓</a>
+      <a id="purchases" class="parts" href="/integrated/buy.csv" download>Supplier BOM ↓</a>
+      <a id="customs" class="parts" href="/integrated/make.csv" download>Custom parts ↓</a>
+      <a id="stepModel" href="/integrated/Titan-V2-O.step" download>Assembly STEP ↓</a>
     </header>
     <nav aria-label="Engineering views">
       <button data-tab="twin">Digital twin</button>
@@ -54,7 +54,8 @@
           <p id="wheelDescription">O · Two MR52ZZ bearings locate each roller. Gold shows the bearing envelopes. Check both halves with the O06 gauge before fitting rollers. This prototype uses a dedicated drive profile.</p>
           <div class="film-controls" id="rollingLinks">
             <a href="/bearingO.png" target="_blank" rel="noopener">Bearing section ↗</a>
-            <a href="/rolling-paths.csv" download>Collision checks ↓</a>
+            <a href="/rolling-paths.csv" download>Roller paths ↓</a>
+            <a href="/o-register.csv" download>Rim fit &amp; tools ↓</a>
             <a href="/rolling-video.csv" download>Rim turns ↓</a>
             <a href="/rolling-axle-video.csv" download>Axle turns ↓</a>
             <a href="/rolling-gauge.csv" download>O06 gauge ↓</a>
@@ -99,13 +100,13 @@
             aria-label="TitanBot V2 physical assembly. Drag to rotate, scroll to zoom."
           ></canvas>
           <div id="photographs">
-            <a id="full" href="/registered.png" target="_blank" rel="noopener" title="Open full resolution CAD render">
-              <img id="still" src="/registered.png" alt="TitanBot V2 three-quarter CAD render" />
+            <a id="full" href="/integrated.png" target="_blank" rel="noopener" title="Open full resolution CAD render">
+              <img id="still" src="/integrated.png" alt="TitanBot V2 three-quarter CAD render" />
             </a>
             <div class="switch" id="shots" aria-label="Studio renders">
               <button class="active" data-shot="hero">Full build</button>
               <button data-shot="board">Control deck</button>
-              <button data-shot="monitor">N board</button>
+              <button data-shot="monitor">Monitor</button>
               <button data-shot="power">Power</button>
               <button data-shot="cooling">Cooling</button>
               <button data-shot="drive">Drive</button>
@@ -151,7 +152,9 @@
           </div>
           <label><span>Motor rail <output id="vm"></output></span>
             <select id="rail" title="Change the simulated motor supply and reset the arena">
-              <option value="keyed" selected>3.3 V · N registered</option>
+              <option value="rolling" selected>3.3 V · O bearings</option>
+              <option value="thick">3.3 V · O higher drag</option>
+              <option value="keyed">3.3 V · N registered</option>
               <option value="seated">3.3 V · M drive</option>
               <option value="installed">3.3 V · H gap</option>
               <option value="pack">2S · original</option>

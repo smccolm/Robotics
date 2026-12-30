@@ -183,12 +183,25 @@ def mesh_key(name, label):
 @lru_cache(None)
 def registered_rim(tag,hand):
     from wheel_register import FOLDER, HANDS
-    return cq.importers.importStep(str(FOLDER / f"{tag}-{HANDS[hand]}.step"))
+    folder=FOLDER
+    if tag.startswith("O"):
+        from rolling_cad import DEST
+        folder=DEST
+    return cq.importers.importStep(str(folder / f"{tag}-{HANDS[hand]}.step"))
 
 
 @lru_cache(None)
 def orient_journal(part, tilt):
     return part.rotate(O, Y, tilt).rotate(O, X, -90)
+
+
+@lru_cache(None)
+def cartridge():
+    import rolling_cad as o
+    return [("Roller",o.boot(),"tire"),("Core",o.core(),"alloy"),
+            ("Blind bearing",o.bearing().translate((0,0,-o.B)),"alloy"),
+            ("Outer bearing",o.bearing().translate((0,0,o.B)),"alloy"),
+            ("Wheel pin",o.pin(),"alloy")]
 
 
 def install(a, u, v, label, retained=True):
@@ -199,7 +212,7 @@ def install(a, u, v, label, retained=True):
     def add(name, obj, material, point=centre, rot=turn):
         a.add(name + " " + label, obj, point, material, label, rot)
 
-    if retained in ("spring","cushion","keyed"):
+    if retained in ("spring","cushion","keyed","rolling"):
         import spring_cad
         spring_cad.install(a, u, v, label, buffered=retained!="spring")
     elif retained:
@@ -207,11 +220,11 @@ def install(a, u, v, label, retained=True):
         retainer.install(a,u,v,label)
     else:
         add("TT coupling", adapter(), "ivory", (u * MOTOR_X, v * g.FACE, 15.15))
-    keyed=retained=="keyed"
+    keyed=retained in ("keyed","rolling")
     if keyed:
         from wheel_register import axle
         for tag,name in [("N01","Hub"),("N02","Rim")]:
-            add(name,registered_rim(tag,hand),"nylon")
+            add(name,registered_rim(tag.replace("N","O") if retained=="rolling" else tag,hand),"nylon")
     else:
         add("Hub", socket(), "nylon")
         add("Rim", body(), "nylon")
@@ -229,7 +242,9 @@ def install(a, u, v, label, retained=True):
             centre[1],
             centre[2] - WHEEL_RHO * math.cos(angle),
         )
-        for name, part, m in [("Roller", barrel(), "tire"), ("Wheel pin", axle() if keyed else pin(), "alloy")]:
+        parts = cartridge() if retained=="rolling" else [
+            ("Roller", barrel(), "tire"), ("Wheel pin", axle() if keyed else pin(), "alloy")]
+        for name, part, m in parts:
             # On the starboard wheels the journal points to negative world Y.
             # Rotate the local component, including the helical datum, as a unit.
             # The old pin was symmetric so reversing it made no visible difference.

@@ -104,13 +104,13 @@ def fit(seed, hole, finish):
     ]
 
 
-def peak_temp(flow, eps, ambient, eff, seconds=1200):
+def peak_temp(flow, eps, ambient, eff, seconds=1200, *, logic=0.70):
     # Same converter/driver loss cycle as power.endurance(fitted=True).
     g = 1 / 36 + eps * flow * CFM * RHO * CP
     hot = peak = ambient
     for t in range(seconds):
         motor, servo = cycle(t % 60)
-        q = dissipation(motor, servo, 0.70, eff)
+        q = dissipation(motor, servo, logic, eff)
         hot = hot + (q - (hot - ambient) * g) / 9
         peak = np.maximum(peak, hot)
     return peak
@@ -133,7 +133,8 @@ def run(source="motor-wide", destination="acm-fit", *, scheduled=False):
         dims = np.array([v for _, v in rows])
         if scheduled:
             from thermal_guard import scheduled as replay
-            peaks = replay(*dims[:, 3:].T)[0]
+            from buffered import ROLLING
+            peaks = replay(*dims[:, 3:].T, logic=.90 if source.rsplit("-",1)[0] in ROLLING else .70)[0]
         else:
             peaks = peak_temp(*dims[:, 3:].T)
         fail = Counter()

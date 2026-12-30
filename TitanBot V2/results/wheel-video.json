@@ -1,0 +1,9 @@
+{
+  "sha256": {
+    "renders/wheel-assembly.mp4": "4a26b4c3c91de7c43a6ce2a77454ff3945700ddb3b3b29232a911013a62b44c0",
+    "web/wheel-chapters.json": "47e92fc14afcf3917c8ea4235c899da879c62762ce202b19775eeb3f9ec95e8f",
+    "results/wheel-video.csv": "36e6cd76c317ec8a15b9eddd872cccf67caf888c019ee27cb98aa239543c3cd9"
+  },
+  "frames_per_second": 30,
+  "stations": 5
+}

@@ -106,16 +106,17 @@ $('meters').innerHTML = metrics
   )
   .join('');
 const values = all('.metric span');
+const isBearing = s => ['rolling','thick'].includes(s?.rail);
 function update(s) {
   if (sim?.owner && !s.owner) clear();
   const swapped = sim?.rail !== s.rail;
   sim = s;
   if (swapped) {
     const keyed = s.rail === 'keyed', seated = s.rail === 'seated';
-    const folder = keyed ? '/registered/' : seated ? '/preload/' : '/';
+    const folder = isBearing(s) ? '/integrated/' : keyed ? '/registered/' : seated ? '/preload/' : '/';
     $('purchases').href = folder + 'buy.csv';
     $('customs').href = folder + 'make.csv';
-    $('stepModel').href = keyed ? '/registered/Titan-V2-N.step' : seated ? '/preload/Titan-V2-I.step' : '/Titan-V2.step';
+    $('stepModel').href = isBearing(s) ? '/integrated/Titan-V2-O.step' : keyed ? '/registered/Titan-V2-N.step' : seated ? '/preload/Titan-V2-I.step' : '/Titan-V2.step';
     updateChecks();
     if (tab === 'catalog') showCatalog();
   }
@@ -139,6 +140,7 @@ function update(s) {
     const p = s.power;
     $('powerSample').textContent = 'Servo ' + fixed(p.servo_V, 3) + ' V · ' + fixed(p.servo_A) +
       ' A\nInput margin ' + fixed(p.servo_margin_V,3) + ' V · Logic ' + fixed(p.logic_V,3) + ' V';
+    if (s.bearing) $('powerSample').textContent += '\nRoller peak ' + fixed(s.bearing.peak_N,1) + ' N · ' + fixed(s.bearing.drag_Nmm,3) + ' N mm';
     $('powerSample').title = 'Simulated INA260 · ' + (p.contact_solver ? 'Payload contact model' : 'Manual motion current estimate');
     $('powerSample').classList.toggle('low',p.margin_V < 0);
   }
@@ -224,7 +226,7 @@ const pages = {
     'Oscilloscope',
     'Power and signal integrity',
     'scope.csv',
-    ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage', 'Fan tach', 'Tach rise', 'Encoder', 'Stray light'],
+    ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage', 'Fan tach', 'Tach rise', 'Encoder', 'Stray light', 'O · Loaded rails'],
   ],
   logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators']],
   power: [
@@ -245,7 +247,7 @@ const pages = {
     'Build and payload screening',
     'mission.csv',
     [
-      'N · Keyed wheel','M · new builds','M · L replay','M · K replay','L · matched','L · validation','K · spring fit',
+      'O · Integrated', 'O · Higher drag', 'N · Keyed wheel','M · new builds','M · L replay','M · K replay','L · matched','L · validation','K · spring fit',
       'Impact',
       'Resolution',
       'H axial fit',
@@ -418,7 +420,7 @@ function structure() {
       ['O · revised',count('rolling-drive')],['O · higher drag',count('rolling-stress')],
       ['Fine replay misses',m.fine_failures.length],['Bearing load index',fixed(m.screen.end_N,2)+' N']
     ],'Orange marks travel below 75 mm. The chart compares the plain journal with the bearing prototype at 78% and 84% maximum lateral duty.',
-      'Drag and loaded radii are estimates. The 3D twin uses N with the original friction model. See Wheel assembly for the O prototype.');
+      'Drag and loaded radii are estimates. The live twin offers both O settings. The N option reproduces the original viscous model.');
     return traces(m.chart,[[2,'N · sliding',-10,190,'mm'],[3,'O · original',-10,190,'mm'],[5,'O · revised',-10,190,'mm'],[6,'O · higher drag',-10,190,'mm']],'seed',false,75);
   }
   $('export').href = option === 4 ? '/rotor-stress.csv' : '/fea.json';
@@ -634,6 +636,20 @@ function draw() {
       mc = data.build_mc,
       p = data.evidence.physical;
     const config = data.grasp;
+    if (option === -18 || option === -17) {
+      const key=option===-18?'o-trial':'o-drag', o=data['o-summary'].series[key], c=data[key+'-check'];
+      $('title').textContent=option===-18?'O · Integrated bearing drive':'O · Higher bearing losses';
+      $('export').href='/'+key+'-system.csv';
+      sidebar('Paired builds · two beams',[
+        ['Combined passes',c.passed+' / '+c.n],['Original frames',o.first_frames+' / '+c.n],
+        ['Min. strafe',fixed(o.strafe_mm,2)+' mm'],['Peak axle seat',fixed(c.max_seat_N,2)+' N'],
+        ['Stop reserve',fixed(c.min_stop_mm,3)+' mm'],['Min. servo rail',fixed(o.servo_V,3)+' V'],
+        ['Thermal peak',fixed(o.peak_C,2)+' °C'],['Longest pause total',fixed(o.wait_s/60,1)+' min'],
+        ['Physical trials',p.n]
+      ],'Each simulated build includes frame selection, hinge fitting, both encoder beam profiles, payload release and the spring stop sweep. The heat screen allows cooling pauses during 20 minutes of active operation.',
+      'The two loss settings share the same 320 builds. Results assume the bearing fits pass inspection. Check the short plastic axle support for creep and wear before power.');
+      return traces(c.rows,[[1,'Shoulder',0,22,'N'],[2,'Cup',0,22,'N'],[3,'Bearing',0,22,'N'],[4,'Pass',0,1,'',0]],'seed');
+    }
     if (option === -16) {
       const d=data['keyed-check'], r=data['meter-report'];
       $('title').textContent='N · Keyed rim and removable screw axles';
@@ -1000,6 +1016,17 @@ function draw() {
     }
   }
   if (tab === 'scope') {
+    if (option === 12) {
+      const o=data['o-summary'];
+      $('title').textContent='O · Simulated local rails at 10 ms';
+      $('export').href='/o-scope.csv';
+      sidebar('Higher drag · build '+o.seed,[
+        ['Motion', '0–6.25 s'], ['Opening control','6.25–7.80 s'],
+        ['Servo minimum',fixed(o.scope_servo_V,3)+' V'],['Bus minimum',fixed(o.scope_bus_V,3)+' V']
+      ],'The motion test and stationary opening test start independently. The plot joins both recordings for comparison. The selected specimen is the hottest higher-drag replay at zero sensor bias.',
+      'The meter model samples mean converter current. Inrush, switching ripple and ADC timing still require physical measurements.');
+      return traces(o.scope,[[1,'Traction',0,1.7,'A',3],[2,'Servo load',0,2,'A',3],[3,'Local bus',6.5,8.5,'V',3],[4,'Servo rail',4.75,5.05,'V',3],[5,'Pack current',0,2.5,'A',3]],'ms');
+    }
     if (option === 11) {
       const e = data.encoder, a = e.ambient;
       $('title').textContent = 'Collector voltage under stray light';
@@ -1311,7 +1338,7 @@ async function assemblyStudy(id=filmId) {
 function select(id) {
   if (id !== 'twin' && sim?.owner) neutral('stop');
   tab = id;
-  option = id === 'validation' ? -16 : 0;
+  option = id === 'validation' ? -18 : 0;
   $('twin').hidden = id !== 'twin';
   $('study').hidden = id === 'twin' || id === 'catalog' || id === 'wheel';
   $('wheel').hidden = id !== 'wheel';
@@ -1332,7 +1359,7 @@ function select(id) {
       b.textContent = name;
       b.classList.toggle('active', i === 0);
       b.onclick = () => {
-        option = id === 'validation' ? i - 16 : i;
+        option = id === 'validation' ? i - 18 : i;
         all('#options button').forEach((a) => a.classList.toggle('active', a === b));
         draw();
       };
@@ -1401,20 +1428,20 @@ const names = [
   'holdout',
   'evidence',
   'clearance',
-  'spring-clearance','keyed-clearance',
+  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary',
 ];
 
 function updateChecks() {
   if (!data.preload) return;
   const keyed = sim?.rail === 'keyed', seated = keyed || sim?.rail === 'seated';
-  const c = keyed ? data['keyed-clearance'] : seated ? data['spring-clearance'] : data.clearance;
-  const results = keyed ? data['keyed-check'] : seated ? data['prospective-check'] : data.retention;
-  const study = !sim || (sim.rail !== 'installed' && !seated)
+  const c = isBearing(sim) ? data['o-clearance'] : keyed ? data['keyed-clearance'] : seated ? data['spring-clearance'] : data.clearance;
+  const results = isBearing(sim) ? data[sim.rail==='thick'?'o-drag-check':'o-trial-check'] : keyed ? data['keyed-check'] : seated ? data['prospective-check'] : data.retention;
+  const study = isBearing(sim) ? 'O · ' + results.passed + ' / ' + results.n + ' simulated · 72 bearings' : !sim || (sim.rail !== 'installed' && !seated)
     ? 'Comparison mode'
     : (keyed ? 'N · baseline without load-dependent drag' : seated ? 'M' : 'H') + ' · ' + results.passed + ' / ' + results.n + ' simulated · both beams';
   $('checks').textContent = 'Live twin · ' + study + ' · ' + c.parts + ' parts · ' +
     (c.screws + c.duct_screws) + ' M3 + ' + c.blower_screws + ' M4 + ' +
-    (c.slide_screws + c.encoder_screws + (keyed ? 2 : 0)) + ' M2 + ' + c.wheel_screws + ' wheel screws + ' + (keyed ? '36 screw axles + ' : '') +
+    (c.slide_screws + c.encoder_screws + (keyed || isBearing(sim) ? 2 : 0)) + ' M2 + ' + c.wheel_screws + ' wheel screws + ' + (keyed || isBearing(sim) ? '36 screw axles + ' : '') +
     c.provisional_horn_screws + ' provisional M2 + ' + (c.converter_screws + c.axle_drawbars) +
     ' M1.6 · ' + c.clashes.length + ' static clashes';
 }
@@ -1497,11 +1524,18 @@ function supplierEvidence(r) {
 function designLinks(r) {
   const links = [r.solid, ...r.additional.split(' ').filter(Boolean)].map(f =>
     itemLink(f.split('.').pop().replace('kicad_', '').toUpperCase() + ' ↓', '/parts/' + f, f));
-  const keyed = sim?.rail === 'keyed', seated = keyed || sim?.rail === 'seated';
+  const keyed = isBearing(sim) || sim?.rail === 'keyed', seated = keyed || sim?.rail === 'seated';
   if (r.id === 'TB-N01') {
     links.push(itemLink('Assembly ↓','/parts/N01-monitor.step','N01-monitor.step'));
     links.push(itemLink('Copper ↓','/monitor-sheet.csv','monitor-sheet.csv'));
   }
+  if (isBearing(sim) && r.id==='J03') links.push(itemLink('Cable gaps ↓','/o-jackets.csv','o-jackets.csv'));
+  if (isBearing(sim) && ['D059','D063','O08','D062'].includes(r.id)) {
+    links.push(itemLink('Fitted cups ↓','/o-trial-cups.csv','o-trial-cups.csv'));
+    links.push(itemLink('Loads ↓','/o-trial-impacts.csv','o-trial-impacts.csv'));
+  }
+  if (r.id==='O03') links.push(itemLink('Mounts ↓','/o-installed.csv','o-installed.csv'));
+  if (r.id==='O06') links.push(itemLink('Fit record ↓','/roller-template.csv','roller-template.csv'));
   if (keyed && r.id === 'J03') links.push(itemLink('Cable gaps ↓','/keyed-jackets.csv','keyed-jackets.csv'));
   if (r.id === 'N03-axle') links.push(itemLink('Mounts ↓','/keyed-installed.csv','keyed-installed.csv'));
   if (['D059','D061','D062','D063'].includes(r.id) && !keyed) {
@@ -1521,7 +1555,7 @@ function designLinks(r) {
   if (r.id === 'D054') {
     links.push(itemLink('Fork depths ↓', '/fork-template.csv', 'fork-template.csv'));
     links.push(itemLink('Fit sheet ↓', '/axle-template.csv', 'axle-template.csv'));
-    const gaps=keyed?'keyed-gaps.csv':seated?'prospective-gaps.csv':'retained-gaps.csv';
+    const gaps=isBearing(sim)?'o-trial-gaps.csv':keyed?'keyed-gaps.csv':seated?'prospective-gaps.csv':'retained-gaps.csv';
     links.push(itemLink('Simulated gaps ↓', '/'+gaps, gaps));
   }
   return links;
@@ -1533,16 +1567,17 @@ async function showCatalog() {
   }
   const buy=list==='buy', term=$('filter').value.toLowerCase().trim();
   const keyed=sim?.rail==='keyed', seated=sim?.rail==='seated';
-  const catalog=keyed?parts.keyed:seated?parts.seated:parts;
+  const catalog=isBearing(sim)?parts.rolling:keyed?parts.keyed:seated?parts.seated:parts;
   const rows=catalog[list].filter(r=>Object.values(r).join(' ').toLowerCase().includes(term));
   for (const b of all('[data-list]')) b.classList.toggle('active', b.dataset.list===list);
   $('retainerPrint').hidden = $('gaugePrint').hidden = $('axlePrint').hidden = $('acmPrint').hidden = $('fcstd').hidden = $('deckprint').hidden = $('powerprint').hidden = buy;
   $('springPrint').hidden = buy || !seated;
   $('inspection').hidden = !buy;
-  $('sheet').href=(keyed?'/registered/':seated?'/preload/':'/')+list+'.csv';
-  $('matches').textContent=(keyed?'N · ':seated?'M · ':'H · ')+rows.length+' of '+catalog[list].length;
+  $('sheet').href=(isBearing(sim)?'/integrated/':keyed?'/registered/':seated?'/preload/':'/')+list+'.csv';
+  $('matches').textContent=(isBearing(sim)?'O · ':keyed?'N · ':seated?'M · ':'H · ')+rows.length+' of '+catalog[list].length;
   $('caution').textContent=buy
     ? 'Supplier references · 29–30 Dec 2026 · Fit, stock and substitutions need confirmation.'
+    : isBearing(sim) ? 'Revision O · mm · Prototype only. Match the rim halves and bearing fits. Select one cup per station from the installed spring length.'
     : keyed ? 'Revision N · mm · Prototype only. Use the K loom, both rim hands and one TB-N01. Inspect all fits before ordering.'
     : 'Millimetres · Review files for quoting. D030–31 are included in D027. DW1–7 are alternatives. Make a second D033 pair for screening. The CSV covers mechanical parts.';
   $('columns').replaceChildren(makeRow('th',buy

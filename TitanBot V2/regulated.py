@@ -117,15 +117,26 @@ def compare(args):
     t = tuple(a * 0.001 for a in torque)
     supply_mode = "installed" if mode == "wide" else mode
     source = Supply(seed, supply_mode)
+    record = trace is not None and drive.rolling
+    if record:
+        source.loss_trace = []
     m = trial(seed, fit=fit, profile="washer", drag=t, supply=source, pickups=pickups, drive=drive, reactions=reactions, seat_trace=trace)
     if trace is not None:
         from spring_trials import cache_forces
         cache_forces(extra[2],seed,trace)
     # Identical stationary opening control. No motor command, fresh initial conditions.
     release_supply = Supply(seed, supply_mode)
+    if record:
+        release_supply.loss_trace = []
     opened = release(
         seed, drag=t, supply=release_supply, wide=mode == "wide", drive=drive
     )[-1]
+    if record:
+        import numpy as np
+        from spring_trials import CACHE
+        profile = np.asarray(source.loss_trace + release_supply.loss_trace)
+        assert profile.shape == (780,9) and profile[-1,7] > 0
+        np.save(CACHE/f"{extra[2]}-{seed}-loads.npy", profile, allow_pickle=False)
     status = [] if m[-1] == "ok" else m[-1].split(",")
     minima = []
     if metered:

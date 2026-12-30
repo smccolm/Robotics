@@ -25,7 +25,7 @@ The [cable screen](../../results/keyed-wire-fit.json) compares 124 routes agains
 
 ![Current monitor with solder mask omitted for inspection](../../renders/monitor.png)
 
-The local lab uses the N wheel inertia and 3.3 V motor profile. Manual driving estimates servo loads while slewing. The payload trial draws current from simulated jaw forces. The servo and logic voltages are calculated branch minima. The displayed input margin is servo converter input less its modeled minimum. The on-board INA260 observes local bus voltage and current only. Use [the full electrical report](../../electronics/revision-n.md) for overload cutoffs and physical limits.
+Select N registered in the lab to use the N wheel inertia and 3.3 V motor profile. The [installed O revision](../integrated/README.md) is the default. Manual driving estimates servo loads while slewing. The payload trial draws current from simulated jaw forces. The servo and logic voltages are calculated branch minima. The displayed input margin is servo converter input less its modeled minimum. The on-board INA260 observes local bus voltage and current only. Use [the full electrical report](../../electronics/revision-n.md) for overload cutoffs and physical limits.
 
 ## Reproduction
 

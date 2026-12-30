@@ -137,8 +137,15 @@ Hub 6981.056983055983 1
 Face 1688.8690633944746 1
 Rim 6050.044693793256 1
 ok
+test_cups (test_rolling.InstalledBearingTests.test_cups) ... ok
+test_film_measurements (test_rolling.InstalledBearingTests.test_film_measurements) ... ok
+test_installed_model (test_rolling.InstalledBearingTests.test_installed_model) ... ok
+test_live_rollers (test_rolling.InstalledBearingTests.test_live_rollers) ... ok
+test_motion_and_thermal (test_rolling.InstalledBearingTests.test_motion_and_thermal) ... ok
+test_parts (test_rolling.InstalledBearingTests.test_parts) ... ok
+test_rim_joint (test_rolling.InstalledBearingTests.test_rim_joint) ... ok
 
 ----------------------------------------------------------------------
-Ran 129 tests in 80.273s
+Ran 136 tests in 88.306s
 
 OK

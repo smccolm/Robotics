@@ -1,18 +1,24 @@
 # TitanBot V2 engineering lab
 
-**Bearing wheel O · 30 December 2026 · unpowered prototype**
+**Integrated bearing drive O · 30 December 2026 · simulation and unpowered prototype drawings**
+
+[Open the engineering lab](http://127.0.0.1:8790/) · [Complete STEP](fabrication/integrated/Titan-V2-O.step) · [Harness STEP](fabrication/harness/Harness-K.step) · [Installed parts and verification](fabrication/integrated/README.md) · [Buy](fabrication/integrated/buy.csv) · [Make](fabrication/integrated/make.csv)
+
+![Front right wheel with recessed screw axles, twin bearings per roller and a keyed white face](renders/wheelO.png)
+
+The default live model has all four bearing wheels, 36 screw axles and 72 bearings. [320 additional simulated builds](results/o-trial-system.csv) passed the combined checks under both assumed bearing drag levels after frame inspection and spring cup selection. The same 320 builds were reused for [higher drag](results/o-drag-system.csv) and for cup development. Five required replacement frames and nineteen used a second hinge pair. The smallest stop reserve in the [refined replays](results/o-refined.csv) was **0.103 mm**. The conservative cooling schedule required up to **42.4 minutes paused** for 20 minutes active on these builds. No physical builds have been qualified.
 
 [Watch the wheel assembly](renders/rolling-assembly.mp4) · [Build sequence, CAD and tests](fabrication/rolling/README.md) · [Bearing section](renders/bearingO.png) · [Motion comparison](results/journal-comparison.csv)
 
 The two rim halves interlock. A cross driver advances each rim screw through 13 turns. A hex driver seats each removable screw axle in five turns. The O prototype adds two shielded bearings per roller. The [original N result](results/keyed-system.csv) omits load-dependent sliding friction. Replaying with assumed sliding friction reduced loaded mission passes to **225/320**. The revised bearing wheel and metered drive reached **320/320** at both tested drag levels. The smallest margin across 80 finer replays was 0.574 mm of sideways travel. The roller fit, seat pressure and physical reliability remain open.
 
-In the lab, choose **Wheel assembly** to switch films, **Studio → Bearing roller** for the section or **Structure → Roller drag** to compare the same builds. The full robot remains N. Keep each matched rim pair together. Use the gauge for its revision before fitting rollers.
+In the lab, choose **Wheel assembly** to switch films, **Studio → Bearing roller** for the section or **Structure → Roller drag** to compare the same builds. Use **Wheel** to inspect the fitted wheels, **Test results** for both load cases and **Oscilloscope → O · Loaded rails** for simulated measurements. Keep each matched rim pair together. Use the gauge for its revision before fitting rollers.
 
-**Integrated revision N**
+**Earlier revision N · plain journals**
 
 [Open the lab](http://127.0.0.1:8790/) · [Watch the plain-journal assembly](renders/wheel-assembly.mp4) · [Assembly steps and collision evidence](fabrication/hub/registered.md) · [Power, controls and test report](electronics/revision-n.md)
 
-The live twin opens in **N registered**. Use **Wheel** to orbit the front right assembly and **Monitor** to isolate the six current-monitor leads. **Studio → Rim joint** and **Plain roller** show the [cutaways](fabrication/hub/registered.md#read-the-sections). **Electronics** shows the complete loom. Earlier supply settings load their own geometry and purchase lists.
+Select **N registered** to repeat the earlier study. Use **Wheel** to orbit the front right assembly and **Monitor** to isolate the six current-monitor leads. **Studio → Rim joint** and **Plain roller** show the [cutaways](fabrication/hub/registered.md#read-the-sections). **Electronics** shows the complete loom. Earlier supply settings load their own geometry and purchase lists.
 
 [Integrated build and limits](fabrication/registered/README.md) · [N assembly STEP](fabrication/registered/Titan-V2-N.step) · [K harness STEP](fabrication/harness/Harness-K.step) · [Purchases](fabrication/registered/buy.csv) · [Custom parts](fabrication/registered/make.csv) · [Model references](fabrication/registered/coverage.csv)
 

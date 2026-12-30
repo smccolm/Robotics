@@ -1,0 +1,9 @@
+{
+  "sha256": {
+    "renders/rolling-assembly.mp4": "14720cd0373ff16552301b43bbe67a097ee2496a86ff3968fd527722fb008417",
+    "web/rolling-chapters.json": "cf800e93e4a691f9dcec8f12a256ad00cc38118ff3566bb259bb13b982e30a0d",
+    "results/rolling-video.csv": "d5da3bc06cf6b7348d620bfbd68167b7987b5106d348e18da348578944923f12"
+  },
+  "frames_per_second": 30,
+  "stations": 5
+}

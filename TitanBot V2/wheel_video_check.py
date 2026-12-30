@@ -4,12 +4,36 @@ Use predicted camera and handle centre only. Unwrap the angle measured from pixe
 
 import subprocess as sp
 import sys
-from design import ROOT, OUT, table
+from hashlib import sha256
+from design import ROOT, OUT, save, table
 import numpy as np
 from wheel_motion import screw, FPS, ORDER
 
 
 STEM = "rolling" if "--rolling" in sys.argv else "wheel"
+
+
+def record(stem, suffix, headings, rows):
+    """Bind each measurement to the encoded film and its chapter timings."""
+    name = stem + suffix
+    data = OUT / (name + ".csv")
+    table(data, headings.split(), rows)
+    files = [
+        ROOT / "renders" / (stem + "-assembly.mp4"),
+        ROOT / "web" / (stem + "-chapters.json"),
+        data,
+    ]
+    save(
+        name + ".json",
+        {
+            "sha256": {
+                f.relative_to(ROOT).as_posix(): sha256(f.read_bytes()).hexdigest()
+                for f in files
+            },
+            "frames_per_second": FPS,
+            "stations": len(rows),
+        },
+    )
 
 
 def verify():
@@ -21,7 +45,7 @@ def verify():
             "-ss",
             "8",
             "-i",
-            str(ROOT / "renders" / (STEM+"-assembly.mp4")),
+            str(ROOT / "renders" / (STEM + "-assembly.mp4")),
             "-t",
             "28",
             "-pix_fmt",
@@ -90,9 +114,10 @@ def verify():
         )
     p.stdout.close()
     assert p.wait() == 0
-    table(
-        OUT / (STEM+"-video.csv"),
-        "station samples measured_turns min_delta_deg max_delta_deg".split(),
+    record(
+        STEM,
+        "-video",
+        "station samples measured_turns min_delta_deg max_delta_deg",
         rows,
     )
 

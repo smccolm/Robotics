@@ -168,7 +168,7 @@ class Assembly:
         )
 
 
-def chassis(a, seated=False, *, keyed=False):
+def chassis(a, seated=False, *, keyed=False, rolling=False):
     holes = POSTS + CLAMPS + [(x, -40.25) for x in [-19, 19]]
     floor = slab(*FRAME, holes[:-2], r=3).faces(">Z").workplane().pushPoints(holes[-2:]).hole(3.6)
     floor = floor.faces(">Z").workplane().pushPoints(axle.KEEL).hole(2.6)
@@ -217,7 +217,7 @@ def chassis(a, seated=False, *, keyed=False):
                     ((0, 1, 0), -90 * u),
                 )
             a.add("Shim", slab(49, 17, 0.95), (u * 75, 25.5 * v, 3), "tire")
-            mecanum_cad.install(a, u, v, label, 'keyed' if keyed else 'cushion' if seated else True)
+            mecanum_cad.install(a, u, v, label, 'rolling' if rolling else 'keyed' if keyed else 'cushion' if seated else True)
             if v == -1:
                 axle_cad.install(a, u)
             a.add(
@@ -536,7 +536,7 @@ def inspect(a, seated=False, *, keyed=False):
         min_bottom_margin_mm=min(j[-2] - j[-1] for j in a.fasteners),
     )
     if seated:
-        save("keyed-clearance.json" if keyed else "spring-clearance.json",result)
+        save("o-clearance.json" if getattr(a,'rolling',False) else "keyed-clearance.json" if keyed else "spring-clearance.json",result)
         return result
     table(
         OUT / "fasteners.csv",
@@ -672,12 +672,14 @@ def export(a, step=False, target=None):
     print("Mesh bytes", len(data), flush=True)
 
 
-def build(seated=False, *, keyed=False):
+def build(seated=False, *, keyed=False, rolling=False):
+    keyed = keyed or rolling
     if keyed and not seated:
         raise ValueError("The registered wheel requires the seated stack")
     a = Assembly()
     a.keyed = keyed
-    chassis(a, seated, keyed=keyed)
+    a.rolling = rolling
+    chassis(a, seated, keyed=keyed, rolling=rolling)
     logic(a, keyed=keyed)
     payload(a)
     return a

@@ -11,7 +11,7 @@ import webbrowser
 from aiohttp import web
 
 from design import OUT, ROOT
-from wheel_drive import Drive,seated_drive,registered_drive
+from wheel_drive import Drive,seated_drive,registered_drive,rolling_drive
 from rig import Rig, base
 from regulated import Supply
 from grasp import plant, command as payload_command
@@ -19,6 +19,7 @@ from grasp import plant, command as payload_command
 THREE = ROOT.parent / "Simulation/node_modules/three"
 ASSETS = {
     "/": ROOT / "web/index.html",
+    "/roller-template.csv": ROOT/"bench/roller-template.csv",
     "/rolling-assembly.mp4": ROOT/"renders/rolling-assembly.mp4",
     "/rolling-chapters.json": ROOT/"web/rolling-chapters.json",
     "/rolling-study.md": ROOT/"fabrication/rolling/README.md",
@@ -74,7 +75,10 @@ ASSETS = {
 }
 for name in [
     "journal-report.json","journal-motion.json","journal-screen.csv","journal-comparison.csv","journal-strafe.csv","journal-fea.csv",
-    "rolling-paths.csv","rolling-video.csv","rolling-axle-video.csv","rolling-drive.csv","rolling-stress.csv","rolling-refine.csv",
+    "rolling-paths.csv","o-register.csv","rolling-video.csv","rolling-axle-video.csv","rolling-drive.csv","rolling-stress.csv","rolling-refine.csv",
+    "o-clearance.json","o-installed.csv","o-cartridges.csv","o-jackets.csv","o-wire-fit.json","o-summary.json",
+    "o-trial-check.json","o-drag-check.json","o-trial-system.csv","o-drag-system.csv","o-trial-gaps.csv","o-trial-cups.csv",
+    "o-trial-heat.csv","o-trial-impacts.csv","o-refined.csv","o-scope.csv",
     "rolling-gauge.csv","journal-register.csv","journal-gauge.csv","journal-sliding.csv",
     "wheel-video.csv","wheel-axle-video.csv","keyed-jackets.csv","keyed-wire-fit.json","wheel-drivers.csv","wheel-paths.csv","keyed-joint-probes.csv","roller-options.csv",
     "keyed-gaps.csv","keyed-clearance.json","keyed-installed.csv","keyed-check.json","keyed-system.csv","keyed-damping.csv","keyed-registration.json",
@@ -322,10 +326,23 @@ for ext in ("pcb","sch"):
 ASSETS["/monitor-sheet.csv"] = OUT / "monitor-sheet.csv"
 
 
+INTEGRATED = ROOT / "fabrication/integrated"
+CATALOG["rolling"]={kind:read_list(f"fabrication/integrated/{kind}.csv") for kind in ("buy","make")}
+for name in ("Titan-V2-O.step","integration.bin","buy.csv","make.csv","coverage.csv"):
+    ASSETS["/integrated/"+name]=INTEGRATED/name
+for part in CATALOG["rolling"]["make"]:
+    if part["id"].startswith("O"):
+        ASSETS["/parts/"+part["solid"]]=ROOT/"fabrication/rolling"/part["solid"]
+for name in ("integrated","wheelO","driveO","boardO","powerO","monitorO"):
+    ASSETS["/"+name+".png"]=ROOT/"renders"/(name+".png")
+
+O_RAILS = ("rolling","thick")
+
+
 class Bench:
     def __init__(self):
-        self.rail = "keyed"
-        self.r = Rig(drive=self.wheelset())
+        self.rail = "rolling"
+        self.r = self.unloaded()
         self.opening = None
         self.fit_supply(5)
         self.owner = None
@@ -335,7 +352,14 @@ class Bench:
         self.last = 0
         self.demo = False
 
+    def unloaded(self):
+        from design import MASS
+        drive=self.wheelset()
+        return Rig(drive=drive,mass=MASS+drive.added_kg)
+
     def wheelset(self):
+        if self.rail in O_RAILS:
+            return rolling_drive(case="thick" if self.rail=="thick" else "bearing")
         if self.rail == "keyed":
             return registered_drive()
         return seated_drive() if self.rail=="seated" else Drive()
@@ -344,7 +368,7 @@ class Bench:
         if self.rail == "seated":
             self.r.ctrl.use_rl809()
         if self.rail != "pack":
-            self.r.drive_supply = Supply(seed, "installed" if self.rail in ("seated","keyed") else self.rail)
+            self.r.drive_supply = Supply(seed, "installed" if self.rail in ("seated","keyed",*O_RAILS) else self.rail)
 
     def command(self, socket, m):
         if not isinstance(m, dict):
@@ -360,13 +384,13 @@ class Bench:
         if action == "supply":
             if self.r.armed or self.r.ctrl.brake or self.r.tool or self.fault != "clear":
                 return
-            if m.get("mode") not in ("pack", "fast", "slow", "low", "installed", "seated", "keyed"):
+            if m.get("mode") not in ("pack", "fast", "slow", "low", "installed", "seated", "keyed", *O_RAILS):
                 return
             self.rail = m["mode"]
             action = "reset"
         if action == "reset":
             self.opening = None
-            self.r = Rig(drive=self.wheelset())
+            self.r = self.unloaded()
             self.fit_supply(5)
             self.coast = 0
             self.demo = False
@@ -494,7 +518,10 @@ class Bench:
                 if not continue_after_step:
                     state = self.r.state()
                     state["rail"] = self.rail
-                    state["jaw_us"] = self.r.ctrl.jaw_width(self.rail in ("installed","seated","keyed"))
+                    state["jaw_us"] = self.r.ctrl.jaw_width(self.rail in ("installed","seated","keyed",*O_RAILS))
+                    if self.rail in O_RAILS:
+                        p=self.r.wrench_probe
+                        state["bearing"]=dict(peak_N=float(p.side_peak),drag_Nmm=float(p.max_torque),case=self.r.drive.drag_case)
                     source = self.r.drive_supply
                     state["VM"] = float(source.vm if source else self.r.volts)
                     state["fault"] = self.fault

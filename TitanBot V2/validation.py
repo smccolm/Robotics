@@ -7,12 +7,12 @@ import sys
 import numpy as np
 from scipy.stats import beta
 import acm_fit
-from buffered import COHORTS, L, M, METERED, FIT, N, BEAMS, drive, forks
+from buffered import ROLLING, COHORTS, L, M, METERED, FIT, N, BEAMS, drive, forks
 from regulated import specimens, Supply
 import spring_trials as st
 import pickup
 import fork_lot
-from seat_response import response, moving, PADS
+from seat_response import response, moving, PADS, O_PADS, O_DAMPING, inertia_case
 from design import OUT, save, table
 from thermal_guard import audit
 
@@ -24,7 +24,11 @@ def combine(prefix):
     for beam in BEAMS:
         stem = prefix + "-" + beam
         acm_fit.run(stem, stem + "-acm", scheduled=True)
-    sensors = fork_lot.select(stream, prefix, start) if prefix in M or prefix in METERED else forks(prefix)
+    sensors = (
+        fork_lot.select(stream, prefix, start)
+        if prefix in M or prefix in METERED
+        else forks(prefix)
+    )
     pickup.study(start, stream, prefix, lambda _: sensors)
     temperatures = defaultdict(list)
     for r in audit(prefix):
@@ -32,6 +36,10 @@ def combine(prefix):
     forces = defaultdict(list)
     for r in read(prefix + "-impacts"):
         forces[int(r["seed"])].append(r)
+    waveform = defaultdict(list)
+    if prefix in ROLLING:
+        for item in read(prefix + "-heat"):
+            waveform[int(item["seed"])].append(item)
     joint = read(prefix + "-joint")
     old = read("pulse-system") if prefix in ("buffered", "matched") else None
     summary = []
@@ -47,10 +55,19 @@ def combine(prefix):
             gates.append("fork_stock")
         if not all(a[-1] for a in heat):
             gates.append("thermal_bias")
+        if prefix in ROLLING:
+            curves = waveform[seed]
+            if not curves or not all(r["pass"] == "1" for r in curves):
+                gates.append("mission_heat")
+            if curves:
+                assert {(r["beam"], float(r["bias_C"])) for r in curves} == {
+                    (b, z) for b in BEAMS for z in (-1.0, 0.0, 1.0)
+                }
         if not rows or not all(r["pass"] == "1" for r in rows):
             gates.append("axle")
         if rows:
-            assert len(rows) == len(BEAMS) * len(st.LABELS) * len(st.CORNERS) * len(PADS)
+            cases = len(O_PADS) * len(O_DAMPING) if prefix in ROLLING else len(PADS)
+            assert len(rows) == len(BEAMS) * len(st.LABELS) * len(st.CORNERS) * cases
         ok = int(j["joint"] == "1" and not gates)
         assert ok == int(not gates)
         failed.update(gates)
@@ -104,7 +121,7 @@ def combine(prefix):
         mean_pause_s=sum(r[6] for r in summary) / N,
         max_seat_N=max(r[7] for r in summary),
         min_stop_mm=min(r[12] for r in summary),
-        loaded_mass_g=moving(prefix=="keyed"),
+        loaded_mass_g=moving(inertia_case(prefix)),
         force_checks=sum(map(len, forces.values())),
         rows=[[r[0], r[7], r[8], r[9], r[-2]] for r in summary],
     )
@@ -117,7 +134,8 @@ def setup(prefix, beam):
     start, _ = COHORTS[prefix]
     data = forks(prefix)
     from fit_station import station
-    fit = station(start,N) if prefix in FIT else None
+
+    fit = station(start, N) if prefix in FIT or prefix in ROLLING else None
     return specimens(N, start, pairs=3, registration=fit), pickup.channels(
         data, pickup.measure(data, pickup.FINAL, BEAMS[beam])
     )
@@ -146,12 +164,14 @@ def replay(args):
     f = np.asarray(trace)
     assert f.shape == (round(6250 / dt), 4)
     rows = []
-    for z in (0.05, 0.15, 0.30):
+    for z in O_DAMPING if prefix in ROLLING else (0.05, 0.15, 0.30):
         cases = [
-            response(f[:, j], q, p, k, pad, z, dt,keyed=prefix=="keyed")
-            for j, (q, p) in enumerate(zip(st.springs(seed), st.h.stack(seed), strict=True))
+            response(f[:, j], q, p, k, pad, z, dt, keyed=inertia_case(prefix))
+            for j, (q, p) in enumerate(
+                zip(st.springs(seed), st.h.stack(seed), strict=True)
+            )
             for k in st.CORNERS
-            for pad in PADS
+            for pad in (O_PADS if prefix in ROLLING else PADS)
         ]
         rows.append(
             [
@@ -175,35 +195,72 @@ def refine(cohorts=L):
     jobs = []
     for prefix in cohorts:
         rows = read(prefix + "-system")
-        seeds = {int(r["seed"]) for r in rows if r["K_failure"] or not int(r["combined"])}
+        seeds = {
+            int(r["seed"]) for r in rows if r["K_failure"] or not int(r["combined"])
+        }
         if prefix == "screened":
-            seeds.update(int(r["seed"]) for r in read("validation-system") if r["combined"] == "0")
+            seeds.update(
+                int(r["seed"])
+                for r in read("validation-system")
+                if r["combined"] == "0"
+            )
         if prefix == "rerun":
             seeds.add(920035)
-        if prefix=="registered":
-            seeds.update(int(r["seed"]) for r in read("independent-system") if r["combined"]=="0")
+        if prefix in ROLLING:
+            # Retain the tightest locations found before adding the third cup length.
+            seeds.add(
+                {"o-match": 1250219, "o-trial": 1630209, "o-drag": 1630013}[prefix]
+            )
+        if prefix == "registered":
+            seeds.update(
+                int(r["seed"])
+                for r in read("independent-system")
+                if r["combined"] == "0"
+            )
         if prefix in M or prefix in METERED:
             motion = read(prefix + "-broad")
             for key in ("forward_m", "strafe_m", "yaw_rad"):
                 seeds.add(
-                    int(min((r for r in motion if r[key]), key=lambda r: float(r[key]))["seed"])
+                    int(
+                        min((r for r in motion if r[key]), key=lambda r: float(r[key]))[
+                            "seed"
+                        ]
+                    )
                 )
-            seeds = {s for s in seeds if rows[s - COHORTS[prefix][0]]["broad_status"] != "insert"}
+            seeds = {
+                s
+                for s in seeds
+                if rows[s - COHORTS[prefix][0]]["broad_status"] != "insert"
+            }
         for key in ("seat_N", "min_stop_gap_mm", "peak_C"):
             seeds.add(
                 int(
                     max(
-                        rows, key=lambda r: float(r[key]) * (-1 if key == "min_stop_gap_mm" else 1)
+                        rows,
+                        key=lambda r: float(r[key])
+                        * (-1 if key == "min_stop_gap_mm" else 1),
                     )["seed"]
                 )
             )
         jobs.extend(
-            (prefix, s, beam, t) for s in sorted(seeds) for beam in BEAMS for t in (1, 0.5, 0.25)
+            (prefix, s, beam, t)
+            for s in sorted(seeds)
+            for beam in BEAMS
+            for t in (1, 0.5, 0.25)
         )
     with ProcessPoolExecutor(8) as pool:
         results = [r for group in pool.map(replay, jobs) for r in group]
     table(
-        OUT / ("buffered-refined.csv" if cohorts == L else "meter-refined.csv" if cohorts == METERED else "lot-refined.csv"),
+        OUT
+        / (
+            "buffered-refined.csv"
+            if cohorts == L
+            else "o-refined.csv"
+            if cohorts == ROLLING
+            else "meter-refined.csv"
+            if "rerun" in cohorts
+            else "lot-refined.csv"
+        ),
         "series seed beam step_ms zeta forward_m strafe_m yaw_rad motion peak_N lift_mm stop_gap_mm axle_pass".split(),
         results,
     )
@@ -219,4 +276,6 @@ if __name__ == "__main__":
     if "--lot-refine" in sys.argv:
         refine(M)
     if "--n-refine" in sys.argv:
-        refine(METERED)
+        refine({k: v for k, v in METERED.items() if k not in ROLLING})
+    if "--o-refine" in sys.argv:
+        refine(ROLLING)

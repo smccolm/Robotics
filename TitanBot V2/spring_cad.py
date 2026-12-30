@@ -86,6 +86,8 @@ def modules(buffered=True):
 def install(a, u, v, label, buffered=True):
     turn = (X, -90) if v > 0 else ((0, 1, -1), 180)
     for name, p, finish, pos in modules(buffered):
+        if getattr(a,'rolling',False) and name=='Axle cup':
+            p=cup(4.39)
         a.add(name, p, (u * MOTOR_X, v * pos, 15.15), finish, label, turn)
 
 

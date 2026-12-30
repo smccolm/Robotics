@@ -1,4 +1,4 @@
-"""Jacket clearance at the N assembly datum, using the three actual viewer meshes."""
+"""Jacket clearance at the N or O assembly datum, using the three actual viewer meshes."""
 
 import hashlib
 import json
@@ -15,20 +15,24 @@ FILES = [
 ]
 
 
-def surfaces():
-    for i, filename in enumerate(FILES):
+def surfaces(files=FILES, rolling=False):
+    for i, filename in enumerate(files):
         for name, points, part in meshes(ROOT / filename):
-            if i or retained(name):
+            if rolling and i == 1 and name.startswith("Axle cup "):
+                continue
+            if i or retained(name, rolling):
                 yield name, points, part
 
 
-def check():
+def check(rolling=False):
+    files = [*FILES[:2], "fabrication/integrated/integration.bin"] if rolling else FILES
+    stem = "o" if rolling else "keyed"
     data = json.loads(SOURCE.read_bytes())
-    index = index_mesh(source=surfaces)
-    assert len(index[1]) == sum(groups().values())
+    index = index_mesh(source=lambda: surfaces(files, rolling))
+    assert len(index[1]) == sum(groups(rolling).values())
     rows = collisions(data, index)
     table(
-        OUT / "keyed-jackets.csv",
+        OUT / (stem + "-jackets.csv"),
         "wire start end obstacle distance_mm x_mm y_mm z_mm".split(),
         rows,
     )
@@ -37,7 +41,7 @@ def check():
     report = dict(
         sha256={
             file: hashlib.sha256((ROOT / file).read_bytes()).hexdigest()
-            for file in [*FILES, "results/harness.json"]
+            for file in [*files, "results/harness.json"]
         },
         parts=len(index[1]),
         wires=len(data["wires"]),
@@ -46,10 +50,12 @@ def check():
         exceptions=bad,
         step_mm=0.025,
     )
-    save("keyed-wire-fit.json", report)
+    save(stem + "-wire-fit.json", report)
     print(report)
     assert not bad
 
 
 if __name__ == "__main__":
-    check()
+    import sys
+
+    check("--rolling" in sys.argv)

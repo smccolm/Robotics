@@ -104,6 +104,12 @@ def pusher():
 
 
 def tools():
+    from spring_cad import cup
+    guide=cup(4.29).val()
+    out=DEST/"O08-Cup.step"
+    cq.exporters.export(guide,str(out))
+    solid=cq.importers.importStep(str(out)).val()
+    assert solid.isValid() and len(solid.Solids())==1 and abs(solid.Volume()-guide.Volume())<1e-6
     file = DEST / "O07-pusher.step"
     cq.exporters.export(pusher(), str(file))
     check = cq.importers.importStep(str(file)).val()

@@ -3,7 +3,8 @@ the unobstructed tool witness on the remaining eight insertions."""
 
 import subprocess
 import numpy as np
-from design import ROOT, OUT, table
+from design import ROOT
+from wheel_video_check import record
 from wheel_motion import FPS, loader, spindle
 import sys
 
@@ -50,7 +51,7 @@ def observed(i):
             "-ss",
             str(first / FPS),
             "-i",
-            str(ROOT / "renders" / (STEM+"-assembly.mp4")),
+            str(ROOT / "renders" / (STEM + "-assembly.mp4")),
             "-vf",
             f"crop=200:200:{x}:{y}",
             "-frames:v",
@@ -124,9 +125,10 @@ def verify():
         row = [i + 1, "screw head" if not i else "hex handle", *measure(observed(i))]
         print(row, flush=True)
         rows.append(row)
-    table(
-        OUT / (STEM+"-axle-video.csv"),
-        "station witness frames visible longest_gap_frames measured_turns max_visible_deg_per_frame".split(),
+    record(
+        STEM,
+        "-axle-video",
+        "station witness frames visible longest_gap_frames measured_turns max_visible_deg_per_frame",
         rows,
     )
 

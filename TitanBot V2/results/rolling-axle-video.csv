@@ -1,10 +1,10 @@
 station,witness,frames,visible,longest_gap_frames,measured_turns,max_visible_deg_per_frame
-1,screw head,94,79,3,-4.99938,24.295
-2,hex handle,52,52,0,-4.99959,38.298
-3,hex handle,52,52,0,-4.99841,38.053
-4,hex handle,52,52,0,-4.99705,38.536
-5,hex handle,52,52,0,-5.00018,38.597
-6,hex handle,52,52,0,-4.99705,38.537
-7,hex handle,52,52,0,-5.00146,39.094
-8,hex handle,52,52,0,-4.99987,39.545
-9,hex handle,52,52,0,-5.00066,39.128
+1,screw head,94,80,3,-4.99938,29.158
+2,hex handle,52,52,0,-4.99959,38.375
+3,hex handle,52,52,0,-4.99875,38.18
+4,hex handle,52,52,0,-5.00108,39.04
+5,hex handle,52,52,0,-5.0001,38.116
+6,hex handle,52,52,0,-4.99886,38.312
+7,hex handle,52,52,0,-4.99889,39.317
+8,hex handle,52,52,0,-4.99703,38.242
+9,hex handle,52,52,0,-5.00002,39.081

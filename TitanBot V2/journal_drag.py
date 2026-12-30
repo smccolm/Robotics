@@ -106,6 +106,7 @@ def run(args):
         spec,
         transitions=mode[0] if mode else 9,
         rolling=case in GREASE,
+        drag_case=case,
         wheels=tuple(replace(w, dr=w.dr - loss) for w in spec.wheels),
     )
     units, sensors = setup("keyed", beam)

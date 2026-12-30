@@ -119,6 +119,7 @@ if ROLLING:
 
     CUES[0] = (0, "Seat both bearings", "Press on the outer rings with opposed tools.", "MR52ZZ   •   Section view   •   Nominal envelopes")
     CUES[1] = (*CUES[1][:3], "O01 + O02     •     1.10 mm lip     •     0.12 mm radial play")
+    CUES[-3] = (*CUES[-3][:3], "D063     •     4.39 mm depth     •     4.80 mm spring length")
     CUES[3] = (*CUES[3][:3], "27.80 mm over bearings     •     0.08 mm per side")
     CUES[4] = (*CUES[4][:3], "O03     •     Ø1.992 journal     •     Ø2.04 mm seat")
 
@@ -305,7 +306,7 @@ def film():
     add("bar", h.tie(sc.EXTEND).val(), mtl, 0.57)
     add("cap", h.cap().val(), "b7c4ce", 0.53)
     add("coil", sc.coil(5.5).val(), "a9b9c9", 0.75)
-    add("cup", sc.cup().val(), "8da3b7", 0.59)
+    add("cup", (sc.cup(4.39) if ROLLING else sc.cup()).val(), "8da3b7", 0.59)
     add("nut", h.locknut()[0].val(), mtl, 0.6)
     add("nylon", h.locknut()[1].val(), "2961aa", 0.3)
     socket = tube(2.50, 0.05, 17, 1.1).cut(m.hexagon(2.78, 0, 2.5))
@@ -626,7 +627,7 @@ def film():
     p.stdin.close()
     assert p.wait() == 0
     (ROOT / "web" / (STEM + "-chapters.json")).write_text(
-        json.dumps(CUES, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
+        json.dumps(CUES, ensure_ascii=False, indent=2) + "\n", encoding="utf8", newline="\n"
     )
     print(DEST, hashlib.sha256(DEST.read_bytes()).hexdigest(), flush=True)
 

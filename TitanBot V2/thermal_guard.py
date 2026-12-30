@@ -11,12 +11,12 @@ ENTRY = 58.5
 LIMIT = 65.0
 
 
-def scheduled(flow, eps, ambient, eff, *, bias=0.0, blocks=20):
+def scheduled(flow, eps, ambient, eff, *, bias=0.0, blocks=20, logic=0.70):
     g = 1 / 36 + eps * flow * CFM * RHO * CP
     # Step exactly as acm_fit. Inhibit servos while parked, retain full fan,
     # receiver and idling bridge loss. Round pauses UP to a whole second.
     decay = 1 - g / 9
-    rest = ambient + dissipation(0, 0, 0.70, eff) / g
+    rest = ambient + dissipation(0, 0, logic, eff) / g
     hot = peak = ambient.copy()
     wait = np.zeros_like(hot)
     stops = np.zeros_like(hot)
@@ -33,22 +33,24 @@ def scheduled(flow, eps, ambient, eff, *, bias=0.0, blocks=20):
         hot = np.where(need & ~possible, np.inf, hot)
         for tick in range(60):
             motor, servo = cycle(tick)
-            hot = hot + (dissipation(motor, servo, 0.70, eff) - (hot - ambient) * g) / 9
+            hot = hot + (dissipation(motor, servo, logic, eff) - (hot - ambient) * g) / 9
             peak = np.maximum(peak, hot)
     return peak, wait, stops
 
 
 def audit(prefix):
     import acm_fit
+    from buffered import ROLLING
     from retention_study import read
 
     data = read(prefix + "-broad")
     draws = [acm_fit.fit(int(r["seed"]), 0.08, 0.08)[1][3:] for r in data]
     inputs = np.array(draws).T
-    base = acm_fit.peak_temp(*inputs)
+    logic = .90 if prefix in ROLLING else .70
+    base = acm_fit.peak_temp(*inputs, logic=logic)
     rows = []
     for bias in (0.0, -1.0, 1.0):
-        peak, wait, n = scheduled(*inputs, bias=bias)
+        peak, wait, n = scheduled(*inputs, bias=bias, logic=logic)
         for r, p, q, w, count in zip(data, base, peak, wait, n, strict=True):
             ok = np.isfinite(q) and q <= 67 and q + bias < LIMIT
             rows.append(

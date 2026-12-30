@@ -34,6 +34,7 @@ class Drive:
     keyed: bool = False
     transitions: int = 0
     rolling: bool = False
+    drag_case: str = 'bearing'
 
     @property
     def inertia(self):
@@ -63,6 +64,19 @@ def seated_drive():
 
 def registered_drive():
     return replace(seated_drive(), keyed=True, metered=True, transitions=9)
+
+
+def rolling_drive(spec=None, case="bearing"):
+    from journal_drag import CASES, GREASE
+    if case not in GREASE:
+        raise ValueError("Unknown bearing drag case")
+    d = registered_drive() if spec is None else spec
+    if d.rolling or not d.seated:
+        raise ValueError("Expected a seated drive before bearing substitution")
+    loss = CASES[case][0]
+    return replace(d, rolling=True, drag_case=case, transitions=10, keyed=True,
+                   buffered=True, metered=True,
+                   wheels=tuple(replace(w, dr=w.dr-loss) for w in d.wheels))
 
 
 def sample(seed, retained=False):

@@ -77,6 +77,10 @@ def prepare():
     call(PY, "rolling_cad.py")
     call(PY, "journal_gauge.py","--rolling")
     call(PY, "rolling_paths.py")
+    call(PY, "rolling_register.py")
+    call(PY, "registered_build.py", "--rolling")
+    call(PY, "integrated_bom.py")
+    call(PY, "registered_fit.py", "--rolling")
     call(PY, "registered_fit.py")
     call(PY, "power_print.py")
     call(PY, "acm_print.py")
@@ -143,6 +147,8 @@ def render():
         call(exe,"--background","--factory-startup","--python-exit-code","1","--python","studio/render.py","--",option)
     call(exe,"--background","--factory-startup","--python-exit-code","1","--python","studio/render.py","--",
          "registered","monitor","wheelN","driveN","boardN","powerN","registerN","journalN","bearingO")
+    call(exe,"--background","--factory-startup","--python-exit-code","1","--python","studio/render.py","--",
+         "integrated","wheelO","driveO","boardO","powerO","monitorO")
     call(PY,"wheel_film.py")
     call(PY,"wheel_video_check.py")
     call(PY,"wheel_axle_video.py")
@@ -231,6 +237,8 @@ def verify():
     call(PY,"wheel_joint.py")
     call(PY,"journal_study.py")
     call(PY,"rolling_study.py")
+    call(PY,"validation.py","o-match","o-trial","o-drag")
+    call(PY,"integrated_report.py")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -360,6 +368,23 @@ def pack():
             "bench/retainer-template.csv",
             "bench/spring-template.csv",
             "spring_inspect.py",
+            "fabrication/integrated/integration.bin",
+            "fabrication/integrated/Titan-V2-O.step",
+            "fabrication/integrated/coverage.csv",
+            "fabrication/integrated/buy.csv",
+            "fabrication/integrated/make.csv",
+            "fabrication/rolling/O08-Cup.step",
+            "renders/integrated.png",
+            "results/o-roundtrip.json",
+            "results/o-summary.json",
+            "results/rolling-video.json",
+            "results/rolling-axle-video.json",
+            "results/wheel-video.json",
+            "results/wheel-axle-video.json",
+            "results/o-cup-comparison.csv",
+            "results/o-scope.csv",
+            "results/o-refined.csv",
+            "results/o-register.csv",
             "fabrication/registered/integration.bin",
             "fabrication/registered/Titan-V2-N.step",
             "fabrication/registered/coverage.csv",
@@ -599,6 +624,10 @@ def main():
         call(PY,"journal_loads.py")
         for flags in ([],["--slide"],["--bearing"],["--thick"],["--drive"],["--stress"],["--refine"]):
             call(PY,"journal_drag.py",*flags)
+        variants=("o-match","o-trial","o-drag")
+        for script in ("buffered.py","seat_response.py","rolling_heat.py"):
+            call(PY,script,*variants)
+        call(PY,"validation.py",*variants,"--o-refine")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

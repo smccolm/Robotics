@@ -1,0 +1,23 @@
+{
+  "sha256": {
+    "exports/assembly.bin": "63cbc2c186014c0b648360944b4c8760dc9d7ffb803e2cbe4481c19975191e2f",
+    "fabrication/preload/spring.bin": "9b9623c238940928e6871ecc6275df9785da580d2387734d6b38b22b062abb63",
+    "fabrication/integrated/integration.bin": "e3f68eabe7352d3f48b237193ef22fec1fd82cb868f5fd0012a48e34863f131f",
+    "results/harness.json": "d98d643276eeb676261dfd3e909fe4cb47b6651782b102abbdbbe6731e43e1c3"
+  },
+  "parts": 892,
+  "wires": 124,
+  "closest": [
+    "W026",
+    "CR.VM",
+    "DRVR.CAP0",
+    "Permit lead 24",
+    0.4568,
+    78.4205,
+    -12.25,
+    59.0894
+  ],
+  "lower_mm": 0.44425,
+  "exceptions": [],
+  "step_mm": 0.025
+}

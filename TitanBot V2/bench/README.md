@@ -6,6 +6,12 @@
 
 For N and O, keep rim halves paired and check each empty journal path against the tapped axis after conditioning. Follow the [N04 procedure](../fabrication/hub/registered.md#registration-loads-and-fit) or the [O06 procedure](../fabrication/rolling/README.md#build-the-matched-parts). Record the 36 bearing roller fits in a copy of [roller-template.csv](roller-template.csv) outside the repository. Check with `python roller_fit.py path/to/copy.csv` from the V2 folder. Reject unidentified measurements and any station that binds. Confirm actual ring clearance, grease drag, reversal thrust and loaded radius across temperature. Test tapping, pull-out, head retention, seat creep and wear on sacrificial parts before authorising a powered build. Compare measured values to the [study assumptions](../fabrication/rolling/README.md#evidence-assumptions-and-outstanding-tests). Freeze materials, machining, assembly method and controller settings before independent trials.
 
+### Integrated O build
+
+Follow the [installed O inspection sequence](../fabrication/integrated/README.md#select-the-guide-on-each-drawbar). Log the measured installed spring length in mm and the chosen guide at all four wheels. Use O08 below 4.76, D063 from 4.76 to below 4.88 and D059 from 4.88. Establish measurement uncertainty of at most ±0.020 mm and check both adjacent selections near a boundary. Check actual spring force, available travel, thread projection, seat alignment and stop reserve. Compare low damping under repeated impacts with the 0.103 mm simulated minimum. Stop if a guide bottoms, a seat lifts or an axle loosens. Measure clamp load, breakaway torque and bearing drag in both directions after cycling. Record the fitted frame and any replacement hinge pair.
+
+Measure actual loss and cooling at the 0.90 A logic allowance. Count all rest time, monitor the independent thermal cutoff and repeat during a blocked airflow bench test under supervision with dummy loads. Verify battery energy and temperature separately before any endurance claim.
+
 ## Revision L prerequisites
 
 Use the [new supply specification](../electronics/revision-l.md) and the [wheel assembly study](../fabrication/hub/assembly.md). Require evidence for the full warm source and contact resistance budgets, BMS/fuse coordination, selected B21 setpoint, minimum voltage at each servo, and temperature monitor bias and delay. Control test runs with the L firmware only after bench verification. Log actual active time and cooling pauses separately.

@@ -2,7 +2,7 @@
 
 30 December 2026 · No powered qualification · [Wheel assembly](../fabrication/hub/registered.md) · [Lab](http://127.0.0.1:8790/)
 
-**The physical build remains on hold.** TitanBot has no demonstrated field reliability. The [N build](../fabrication/registered/README.md) combines the registered wheels, TB-N01 and a metered drive in the default live twin. The [N schedule](../fabrication/registered/buy.csv) already includes these substitutions. Select M to reproduce the earlier comparison. Fit only one monitor.
+**The physical build remains on hold.** TitanBot has no demonstrated field reliability. The [N build](../fabrication/registered/README.md) combines the registered wheels, TB-N01 and a metered drive under the N registered option. The [installed O version](../fabrication/integrated/README.md) now opens by default. The [N schedule](../fabrication/registered/buy.csv) already includes these substitutions. Select M to reproduce the earlier comparison. Fit only one monitor.
 
 ## Wheel sensitivity
 

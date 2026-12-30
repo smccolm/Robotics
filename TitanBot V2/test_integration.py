@@ -131,7 +131,7 @@ class IntegratedTests(unittest.TestCase):
     def test_supply_switch(self):
         lab = Bench()
         client = object()
-        self.assertEqual(lab.rail, "keyed")
+        self.assertEqual(lab.rail, "rolling")
         for mode in ("seated", "installed", "keyed"):
             lab.command(client, dict(op="supply", mode=mode))
             rig = lab.r
