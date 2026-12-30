@@ -165,6 +165,7 @@ class Rig:
         self.extreme_travel=np.zeros((2,4))
         self.thrust=np.zeros(4)
         self.axle_trace=None
+        self.wrench_probe = None
         self.seated = bool(drive and drive.seated)
         if self.seated:
             self.rims = np.array([self.m.body(n+"_tread").id for n in base.WHEELS])
@@ -355,6 +356,8 @@ class Rig:
         # the linear force to get external demand on a seated joint.
         m, d = self.m, self.d
         mj.mj_rnePostConstraint(m, d)
+        if self.wrench_probe is not None:
+            self.wrench_probe(self)
         force = d.cfrc_int[self.rims, 3:]
         self.thrust = -np.sum(force * d.xaxis[self.j], axis=1) * self.outboard
         np.maximum(self.peak_stop[0], -self.thrust, out=self.peak_stop[0])

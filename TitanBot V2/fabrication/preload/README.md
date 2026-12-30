@@ -1,5 +1,7 @@
 # TitanBot V2 · spring-loaded wheel seat · revision I
 
+For the updated wheel, counts and independent electrical limits see [revision J](../../electronics/revision-j.md). The figures below record the earlier I run. Files regenerated in place use the revised mass.
+
 Reviewed 29 December 2026. **Engineering hold.** The proposed joint needs a destructive inspection of a spare gearmotor and wheel, then a measured bearing load limit and a guarded endurance test. There is no measured hardware performance.
 
 [Whole robot](Titan-V2-I.step) · [Wheel load path](Seated-wheel.step) · [A3 detail DR-02](spring.svg) · [Purchase list](buy.csv) · [Mechanical parts](make.csv) · [Model reconciliation](coverage.csv) · [Inspection plan](../../bench/README.md#spring-loaded-axles)

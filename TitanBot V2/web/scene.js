@@ -8,7 +8,7 @@ const looks = {
   assembly: ['Rolling chassis', '264 mm frame · 60 mm Mecanum wheels'],
   board: [
     'Power and control',
-    'Tool deck removed · ESP32-S3, drive and permit boards · Nominal cable paths',
+    'Tool deck removed · ESP32-S3, drive and permit boards · Terminal routes',
   ],
   exploded: ['Stack and service access', 'Control carrier, cooling cassette and tool bridge'],
   arena: ['Motion test', '2.5 × 2.0 m · Position in the simulated arena'],
@@ -304,33 +304,77 @@ export async function setup() {
   }
   const loom = group(bot);
   const toolLeads = group(loom);
-  for (const bundle of await fetch('/loom.json').then((r) => r.json())) {
-    const bundleParent = /^(CAM|CH[012])$/.test(bundle.name) ? toolLeads : loom;
-    if (bundle.individual) {
-      for (const [pts, radius, finish] of [
-        [bundle.points.slice(0, 2), .381, tin],
-        [bundle.points.slice(1), bundle.width, material(bundle.color, .05, .45)],
-      ]) {
-        const line = new T.CatmullRomCurve3(pts.map((v) => vec(...v)));
-        mesh(bundleParent, new T.TubeGeometry(line, pts.length * 2, radius, 10, false), finish);
-      }
-      continue;
-    }
-    const path = new T.CatmullRomCurve3(
-      bundle.points.map((v) => vec(...v)),
-      false,
-      'catmullrom',
-      0.14,
-    );
-    mesh(
-      bundleParent,
-      new T.TubeGeometry(path, bundle.points.length * 3, bundle.width, 9, false),
-      material(bundle.color, 0.12, 0.49),
-    );
-    if (bundle.lead || bundle.name === 'RF' || bundle.name.startsWith('ENC-')) continue;
-    for (const xyz of [bundle.points[0], bundle.points.at(-1)])
-      box(bundleParent, 3.8, 3.8, 3.8, ink, ...xyz);
+  const harness = await fetch('/harness.json').then((r) => r.json());
+  const trace = document.querySelector('#trace');
+  const branch = document.querySelector('#branch');
+  const conductor = document.querySelector('#conductor');
+  for (const block of harness.parts)
+    box(loom, ...block.size, material(block.color, .28, .42), ...block.at);
+  for (const pin of Object.values(harness.terminals)) {
+    if (pin.origin === 'bus') post(loom, 1.17, .14, copper, ...pin.point);
   }
+  const routes = [];
+  const traceMaterial = new T.MeshBasicMaterial({color:0x52f4d3, depthTest:false, depthWrite:false});
+  const ends = new T.SphereGeometry(1.45, 14, 10);
+  const tube = (parent,points,r,finish) => {
+    const path = new T.CatmullRomCurve3(points.map((v) => vec(...v)));
+    return mesh(parent,new T.TubeGeometry(path,Math.max(2,points.length*2),r,9,false),finish);
+  };
+  for (const w of harness.wires) {
+    const parent = group(['camera','tools'].includes(w.group) ? toolLeads : loom);
+    const p = w.points;
+    if (w.individual) {
+      tube(parent,p.slice(0,2),w.core,tin);
+      tube(parent,p.slice(-2),w.core,tin);
+    }
+    tube(parent,w.individual?p.slice(1,-1):p,w.width,material(w.color,.02,.44));
+    const overlay = group(loom);
+    tube(overlay,p,Math.max(.73,w.width),traceMaterial).renderOrder = 11;
+    for (const pt of [p[0],p.at(-1)]) mesh(overlay,ends,traceMaterial,...pt).renderOrder = 12;
+    overlay.visible = false;
+    overlay.children.forEach(o=>o.castShadow=o.receiveShadow=false);
+    const mm = p.slice(1).reduce((sum,b,i)=>sum+vec(...b).distanceTo(vec(...p[i])),0);
+    routes.push({w,parent,overlay,mm});
+  }
+  for(const [key,label] of Object.entries({'':'All circuits',pack:'Battery & cutoff',logic5:'5 V logic',
+      traction:'3.3 V drive',servo5:'5 V servos',inhibit:'Interlock',drive:'Bridge inputs',
+      motors:'Motor leads',tools:'Servo leads',encoder:'Encoders',logic:'Logic & sensors',range:'Sonar',
+      cooling:'Blower',camera:'Camera',radio:'Radio'})) branch.add(new Option(label,key));
+  function listWires() {
+    conductor.replaceChildren(new Option('All conductors',''));
+    for (const {w} of routes) if (!branch.value || w.group === branch.value)
+      conductor.add(new Option(w.name+'   '+w.start+' → '+w.end,w.name));
+  }
+  listWires();
+  function inspectWire() {
+    invalidate = true;
+    const filter = mode === 'board' && (conductor.value || branch.value);
+    let caption = '';
+    const board = mode === 'board';
+    const requested = routes.filter(({w}) => conductor.value ? w.name === conductor.value : w.group === branch.value);
+    const rear = !board || requested.some(({w}) => ['cooling','radio'].includes(w.group) || w.start.startsWith('BLE.'));
+    const tool = !board || requested.some(({w}) => ['camera','tools'].includes(w.group));
+    for (const layer of [layers.cooling,layers.fan]) layer.visible = rear;
+    for (const layer of [layers.tools,layers.camera,layers.left,layers.right,toolLeads]) layer.visible = tool;
+    for (const [bolt] of fasteners) {
+      const {x,y}=bolt.position;
+      if (x === -116 || x === -55) bolt.visible=rear;
+      if ((x === 79 || x === 113) && Math.abs(y)===35) bolt.visible=tool;
+    }
+    for (const {w,parent,overlay,mm} of routes) {
+      const on = conductor.value ? w.name === conductor.value : w.group === branch.value;
+      const covered = ['cooling','radio'].includes(w.group) || w.start.startsWith('BLE.');
+      parent.visible = (!filter || on) && (!covered || rear);
+      overlay.visible = Boolean(filter && on);
+      if (conductor.value && on) caption = w.net+'  ·  '+(w.awg ? w.awg+' AWG' : 'factory coax')+'  ·  '+mm.toFixed(1)+' mm  ·  '+w.start+' → '+w.end;
+    }
+    if (mode === 'board') {
+      document.querySelector('#description').textContent = caption || (filter ? 'Selected circuit shown through the chassis' : 'Select a circuit to trace its terminals');
+      document.querySelector('#hint').hidden = !!caption;
+    }
+  }
+  branch.onchange = () => { listWires(); inspectWire(); };
+  conductor.onchange = inspectWire;
   const payload = group(scene);
   const token = group(payload);
   const amber = material(0xf65726, 0.13, 0.31);
@@ -393,15 +437,14 @@ export async function setup() {
     renderer.setSize(w, h, false);
     const photo = mode === 'photo';
     document.querySelector('#photographs').hidden = !photo;
+    trace.hidden = mode !== "board";
     if (photo) {
       document.querySelector('[data-shot].active').click();
       return;
     }
     const board = mode === 'board';
     loom.visible = board || mode === 'assembly';
-    for (const layer of [layers.tools, layers.camera, layers.left, layers.right, toolLeads]) {
-      layer.visible = !board;
-    }
+
     // The mesh origin is at the thread tip. Hide both bolts on each removed post.
     for (const [bolt] of fasteners) {
       const { x, y } = bolt.position;
@@ -426,10 +469,11 @@ export async function setup() {
     camera.updateProjectionMatrix();
     controls.enabled = mode !== 'camera';
     const grasp = mode === 'gripper';
-    controls.minDistance = detail ? 5 : grasp ? 42 : 120;
+    controls.minDistance = detail ? 5 : grasp || board ? 42 : 120;
     controls.maxDistance = big ? 9000 : detail ? 80 : 2600;
     controls.maxPolarAngle = detail ? Math.PI : Math.PI * 0.49;
     controls.target.set(0, 0, big || detail ? 0 : apart ? 130 : board ? 79 : 53);
+    if (board) controls.target.set(-13,0,54);
     if (grasp) controls.target.set(156, 0, 91);
     const scale = Math.max(1, (1.58 * h) / w);
     const distance = grasp
@@ -441,7 +485,7 @@ export async function setup() {
           : apart
             ? 959 * scale
             : board
-              ? 360 * scale
+              ? 495 * scale
               : 701 * scale;
     camera.position.copy(controls.target).add(
       vec(
@@ -467,8 +511,9 @@ export async function setup() {
     document.querySelector('#description').textContent = desc;
     document.querySelector('#label').textContent = 'V2   /   0' + (Object.keys(looks).indexOf(mode) + 1);
     document.querySelector('#hint').hidden = mode === 'camera';
+    inspectWire();
   }
-  const titles = { seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
+  const titles = { hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
   for (const btn of document.querySelectorAll('[data-shot]')) {
     btn.onclick = () => {
       const key = btn.dataset.shot === 'hero' && (!sample || sample.rail === 'seated')
@@ -479,8 +524,8 @@ export async function setup() {
       image.alt = titles[key] + ' CAD render';
       document.querySelector('#full').href = image.src;
       document.querySelector('#name').textContent = titles[key];
-      document.querySelector('#label').textContent = ['spring','seated'].includes(key) ? 'V2   /   I' : 'V2   /   H';
-      document.querySelector('#description').textContent = key === 'spring' ? 'D-111 · Ground ends · 4.80 mm installed · 0.29 mm stop gap' : key === 'retainer' ? 'M1.6 drawbar · Cut through the shaft and hub · Housing omitted' : key === 'interface' ? '60 mm wheel · Sleeve withdrawn 36 mm · Reconstructed hub' : key === 'gauge' ? 'Gauge against both shafts · Remove before fitting rotors' : key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Harness removed · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
+      document.querySelector('#label').textContent = ['spring','seated'].includes(key) ? 'V2   /   I' : 'V2   /   J';
+      document.querySelector('#description').textContent = key === 'spring' ? 'D-111 · Ground ends · 4.80 mm installed · 0.29 mm stop gap' : key === 'retainer' ? 'M1.6 drawbar · Cut through the shaft and hub · Housing omitted' : key === 'interface' ? '60 mm wheel · Sleeve withdrawn 36 mm · Reconstructed hub' : key === 'gauge' ? 'Gauge against both shafts · Remove before fitting rotors' : key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Wired cassette · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
     };
   }
   function choose(btn) {

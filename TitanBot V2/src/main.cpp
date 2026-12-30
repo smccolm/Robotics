@@ -20,6 +20,10 @@ constexpr uint8_t enc[4]={PIN_ENC_FL,PIN_ENC_FR,PIN_ENC_RL,PIN_ENC_RR};
 volatile uint32_t counts[4]={}, fanEdges=0, rise=0, echo=0, stamp=0;
 constexpr uint8_t INA=0x41, TEMP=0x49, PCA=0x40, IMU=0x68, MAG=0x0d;
 void IRAM_ATTR edge(void* arg){++counts[uintptr_t(arg)];}
+// Latch even a brief disconnect between 100 Hz polls. A new neutral ARM
+// is required after the loop observes any falling contact.
+volatile bool contactOpened=false;
+void IRAM_ATTR opened(){contactOpened=true;}
 void IRAM_ATTR fan(){++fanEdges;}
 void IRAM_ATTR ping(){
     const uint32_t now=micros();
@@ -36,10 +40,21 @@ bool read16(uint8_t addr,uint8_t reg,int16_t &out,bool le=false){
     return true;
 }
 bool servo(uint8_t ch,int us){
-    uint16_t t=(us*4096L+10000)/20000;
+    // Keep command pulse edges separated within each 20 ms frame.
+    // This does not cap servo stall current.
+    const uint16_t on=uint16_t(ch)*1365;
+    const uint16_t off=(on+(us*4096L+10000)/20000)&4095;
     Wire.beginTransmission(PCA);Wire.write(uint8_t(6+4*ch));
-    for(int v:{0,0,int(t&255),int(t>>8)})Wire.write(uint8_t(v));
+    for(int v:{int(on&255),int(on>>8),int(off&255),int(off>>8)})Wire.write(uint8_t(v));
     return Wire.endTransmission()==0;
+}
+bool setupMonitor(){
+    int16_t maker=0, die=0, config=0;
+    // Require a TI INA226 with the expected shunt and bus conversion settings.
+    // The die ID low nibble can differ with country of origin.
+    return read16(INA,0xfe,maker) && maker==0x5449 &&
+           read16(INA,0xff,die) && (die&0xfff0)==0x2260 &&
+           read16(INA,0,config) && (config&0x0fff)==0x0127;
 }
 bool setupPca(){
     // Internal 25 MHz oscillator. Prescale 121 gives approximately 50 Hz.
@@ -52,6 +67,7 @@ void inhibit(){
     for(int i=0;i<8;i++)ledcWrite(i,0);
 }
 void apply(){
+    if(contactOpened){ ctl.stop(INTERLOCK); inhibit(); return; }
     if(!digitalRead(PIN_RUN_OK)||!digitalRead(PIN_FAULT_N)){
         if(ctl.active()||ctl.brake)ctl.stop(!digitalRead(PIN_RUN_OK)?INTERLOCK:BRIDGE);
         inhibit();return;
@@ -84,8 +100,8 @@ void apply(){
             ledcWrite(i*2+1,ports.b);ledcWrite(i*2,ports.a);
         }
     }
-    if(!digitalRead(PIN_RUN_OK)||!digitalRead(PIN_FAULT_N)||millis()-ctl.last>=TIMEOUT_MS) {
-        ctl.stop(!digitalRead(PIN_RUN_OK)?INTERLOCK:!digitalRead(PIN_FAULT_N)?BRIDGE:LOST,millis());
+    if(contactOpened || !digitalRead(PIN_RUN_OK)||!digitalRead(PIN_FAULT_N)||millis()-ctl.last>=TIMEOUT_MS) {
+        ctl.stop((contactOpened || !digitalRead(PIN_RUN_OK))?INTERLOCK:!digitalRead(PIN_FAULT_N)?BRIDGE:LOST,millis());
         inhibit();return;
     }
     digitalWrite(PIN_SERVO_OE,LOW);digitalWrite(PIN_ENABLE,HIGH);
@@ -103,6 +119,7 @@ void setup(){
     Serial.setTxBufferSize(1024);
     Serial.begin(115200);Serial1.begin(9600,SERIAL_8N1,PIN_BLE_RX,PIN_BLE_TX);
     pinMode(PIN_RUN_OK,INPUT);pinMode(PIN_FAULT_N,INPUT);
+    attachInterrupt(PIN_RUN_OK,opened,FALLING);
     pinMode(PIN_TRIG,OUTPUT);digitalWrite(PIN_TRIG,LOW);
     pinMode(PIN_ECHO3,INPUT);attachInterrupt(PIN_ECHO3,ping,CHANGE);
     pinMode(PIN_FAN_TACH,INPUT);attachInterrupt(PIN_FAN_TACH,fan,FALLING);
@@ -116,7 +133,7 @@ void setup(){
         ledcAttachPin(motor[i],i);
     }
     inhibit();Wire.begin(PIN_SDA,PIN_SCL,100000);Wire.setTimeOut(2);
-    ready=pwmOK && setupPca();
+    ready=pwmOK && setupMonitor() && setupPca();
     write8(IMU,0x6b,1);write8(MAG,0x0b,1);write8(MAG,9,0x1d);
     WiFi.mode(WIFI_AP);
     char pass[25];snprintf(pass,sizeof(pass),"%08lx%08lx%08lx",(long)esp_random(),(long)esp_random(),(long)esp_random());
@@ -130,6 +147,10 @@ IPAddress peer; uint16_t port=0;
 void loop(){
     esp_task_wdt_reset();
     const uint32_t now=millis();
+    if(contactOpened){
+        contactOpened=false;
+        ctl.stop(INTERLOCK);inhibit();
+    }
     if((ctl.active()||ctl.brake) && (!digitalRead(PIN_RUN_OK)||!digitalRead(PIN_FAULT_N)||(ctl.active()&&now-ctl.last>=TIMEOUT_MS))){
         ctl.stop(!digitalRead(PIN_RUN_OK)?INTERLOCK:!digitalRead(PIN_FAULT_N)?BRIDGE:LOST,now);
         inhibit();

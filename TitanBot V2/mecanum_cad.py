@@ -98,16 +98,22 @@ def body():
 
 @lru_cache(None)
 def insert():
-    # Five paired radial ribs with recessed spokes and raised outer lip.
-    p = tube(14.80, 9.6, 12.8, 12.95).faces(">Z").edges().fillet(0.26)
+    # Continuous backing. Rectangular pads previously left triangular
+    # openings at the hub. Keep ribs inside both shoulders before blending.
+    p = tube(14.80, 9.6, 12.8, 12.95).union(tube(13.1, 9.6, 10.4, 4.5))
     p = p.union(tube(4.7, 9.6, 13, 1.72)).union(tube(4.0, 13, 13.82, 3.25))
+    p = p.rotate(O, Z, 18)  # keep the surface seam between ribs
     for i in range(5):
         for a in (-14, 14):
-            rib = cq.Workplane("XY").box(1.15, 10.65, 3.85).translate((0, 8.8, 11.525))
-            rib = rib.faces(">Z").edges().fillet(0.22)
+            rib = (cq.Workplane("XY", origin=(0, 0, 9.6))
+                   .polyline([(-0.53, 4.15), (0.53, 4.15), (0.73, 13.7), (-0.73, 13.7)])
+                   .close().extrude(3.05))
             p = p.union(rib.rotate(O, Z, i * 72 + a))
-        block = cq.Workplane("XY").box(6.45, 8.8, 1.3).translate((0, 8.90, 10.25))
-        p = p.union(block.rotate(O, Z, i * 72))
+    p = p.edges("|Z").filter(lambda e: abs(e.Length() - 2.25) < 1e-4).fillet(0.31)
+    p = p.edges().filter(lambda e: abs(e.Center().z - 10.4) < 1e-5).fillet(0.18)
+    p = p.edges().filter(lambda e: abs(e.Center().z - 12.65) < 1e-5).fillet(0.09)
+    p = p.edges().filter(lambda e: abs(e.Center().z - 12.8) < 1e-5 and e.Length() > 85).fillet(0.26)
+    assert p.val().isValid() and len(p.val().Solids()) == 1
     return p
 
 

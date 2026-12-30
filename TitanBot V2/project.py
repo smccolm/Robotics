@@ -59,7 +59,9 @@ def prepare():
     call(PY, "spring_package.py")
     call(PY, "gauge.py")
     call(PY, "loom.py")
+    call(PY, "distribution.py")
     call(PY, "wire_fit.py")
+    call(PY, "harness_step.py")
     call(PY, "power_print.py")
     call(PY, "acm_print.py")
     call(PY, "power.py")
@@ -111,6 +113,7 @@ def render():
         "hero",
         "board",
         "drive",
+        "hub",
         "power",
         "cooling",
         "encoder",
@@ -126,6 +129,7 @@ def electronics():
     call(PY, "permit.py")
     call(PY, "encoder_board.py")
     call(PY, "optical_study.py")
+    call(PY, "distribution.py")
     call(PY, "electrical.py")
     call(PY, "vm_scope.py")
     tag = "titan-v2-tools:local"
@@ -177,6 +181,7 @@ def firmware():
 
 
 def verify():
+    call(PY, "harness_check.py")
     if (EXPORT / "permit.dat").exists():
         call(PY, "permit_sim.py", "--read")
     call(PY, "isolation.py")
@@ -327,6 +332,10 @@ def pack():
             "fabrication/preload/buy.csv",
             "fabrication/preload/make.csv",
             "fabrication/preload/README.md",
+            "renders/hub.png",
+            "results/harness.json",
+            "electronics/circuit.csv",
+            "fabrication/harness/Harness-J.step",
             "renders/spring.png",
             "renders/seated.png",
             "results/preload.json",

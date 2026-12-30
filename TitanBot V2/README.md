@@ -1,16 +1,20 @@
 # TitanBot V2 engineering lab
 
-**Revision I · 29 December 2026 · speculative prototype**
+**Revision J · 29 December 2026 · unpowered prototype**
 
-[Open the local lab](http://127.0.0.1:8790/) · [Assembly STEP](fabrication/preload/Titan-V2-I.step) · [KiCad](electronics/Titan.kicad_pro) · [Actuator permit](electronics/permit/README.md) · [Wiring](electronics/wiring.md) · [Build notes](assembly.md) · [Physical qualification](bench/README.md) · [Cooling and radio CAD](fabrication/ACM-01.md)
+[Wheel detail](renders/hub.png) · [Wiring and evidence](electronics/revision-j.md) · [Terminal schedule](electronics/circuit.csv) · [Harness STEP](fabrication/harness/Harness-J.step) · [Purchase and board changes](fabrication/harness/changes.csv) · [DC load study](results/load-flow.csv)
 
-**308 of 320 simulated builds passed (96.25%).** The exact one-sided 95% lower bound is 93.99% for the assumed population. **Zero physical builds have been qualified.** The real-world 90% target remains open. Hold before ordering or machining the rotor. Inspect a spare gearbox and hub, measure stiffness and loads, and check the cooling margin under sustained duty.
+Open **Digital twin → Electronics** to trace individual conductors. **Studio → Hub** shows the continuous wheel backing. Use **Power & cooling → Wired load sweep** to probe simultaneous demand. The harness is a separate assembly referenced to the same origin as the spring-loaded chassis. The J purchase list supplements the I mechanical BOM.
+
+[Open the local lab](http://127.0.0.1:8790/) · [Assembly STEP](fabrication/preload/Titan-V2-I.step) · [KiCad](electronics/Titan.kicad_pro) · [Actuator permit](electronics/permit/README.md) · [Carrier wiring](electronics/wiring.md) · [Build notes](assembly.md) · [Physical qualification](bench/README.md) · [Cooling and radio CAD](fabrication/ACM-01.md)
+
+**309 of 320 simulated builds passed (96.56%).** The one-sided 95% lower bound is 94.37% for that model population. This excludes integration of the J harness. The separate electrical study passed 5 of 12 load and source combinations. **Zero physical builds have been qualified.** The real-world 90% target remains open. Hold before ordering or machining the rotor. Inspect a spare gearbox and hub, measure stiffness and loads, and check the cooling margin under sustained duty.
 
 [Wheel cutaway](renders/spring.png) · [A3 section](fabrication/preload/spring.svg) · [Design and sources](fabrication/preload/README.md) · [Supplier BOM](fabrication/preload/buy.csv) · [Mechanical parts](fabrication/preload/make.csv) · [All trials](results/pulse-system.csv) · [Force trace](results/spring-impact-trace.csv) · [Bench procedure](bench/README.md#spring-loaded-axles)
 
-A calibrated spring holds each wheel on its shoulder. A common length met the modeled preload limits at every wheel in 200/320 sets. Individual settings passed the dimensional screen in 320/320. On 36 selected difficult cases, a shorter brake before strafing and pulsed braking before yaw improved combined passes from 18 to 35. The headline result uses **320 different builds**. Two failed washer fit, six missed the cooling reserve and four failed joint limits. Both optical profiles and all four modeled stiffness values are required. The 50 µA stray-light stress remains outside the accepted envelope.
+A calibrated spring holds each wheel on its shoulder. A common length met the modeled preload limits at every wheel in 200/320 sets. Individual settings passed the dimensional screen in 320/320. On 33 selected difficult cases, a shorter brake before strafing and pulsed braking before yaw improved combined passes from 18 to 31. The headline result uses **320 different builds**. Eight failed earlier gates and three more exceeded the seat limit. Both optical profiles and all four modeled stiffness values are required. The 50 µA stray-light stress remains outside the accepted envelope.
 
-**Load predictions remain sensitive to simulation step size.** Among [21 selected replays](results/spring-refined.csv), the motion passed at all three resolutions but the joint failed on 4, 0 and 3 cases at 1, 0.5 and 0.25 ms. The peak shoulder reaction exceeded the proposed 20 N limit. The one-way load model and [shaft FEA](results/rotor.json) need physical correlation. No catalog bearing capacity was inferred.
+**Load predictions remain sensitive to simulation step size.** Among [19 selected replays](results/spring-refined.csv), the motion passed at all three resolutions but the joint failed on 3, 3 and 4 cases at 1, 0.5 and 0.25 ms. The peak shoulder reaction exceeded the proposed 20 N limit. The one-way load model and [shaft FEA](results/rotor.json) need physical correlation. No catalog bearing capacity was inferred.
 
 ![TitanBot V2 with spring-loaded axle hardware](renders/seated.png)
 
@@ -20,7 +24,7 @@ The [reconciliation](fabrication/preload/coverage.csv) links 747 CAD instances i
 
 [Free-play assembly](exports/Titan-V2.step) · [Free-play purchase list](sourcing/buy.csv) · [Free-play shop list](fabrication/make.csv)
 
-**307 of 320 simulated builds passed (95.94%).** The one-sided 95% lower bound is **93.62% for this model population**. Zero physical builds have been qualified. The 90% real-world target remains open. **Hold for rotor and hub inspection, bearing loads and impact testing.** A stiff joint could exceed the proposed proof load.
+**306 of 320 simulated builds passed (95.63%)** in the free-play comparison after the insert change. Zero physical builds have been qualified. The 90% real-world target remains open. **Hold for rotor and hub inspection, bearing loads and impact testing.** A stiff joint could exceed the proposed proof load.
 
 [Axle section](renders/retainer.png) · [A3 machining drawing](fabrication/retainer.svg) · [Geometry and assumptions](fabrication/retainer.md) · [Individual results](results/retained-system.csv) · [Inspection record](bench/retainer-template.csv) · [Bench procedure](bench/README.md#retained-axles)
 
@@ -103,7 +107,7 @@ This is a new 264 mm open frame that preserves the 60 mm wheel concept with axle
 | [Wheel and drive](fabrication/wheel.md) | An ideal coupling hid nearly 8° of possible free travel. With modeled clearance 57/64 passed the loaded sequence. | The 3.3 V controller permits more lateral duty. 63/64 passed at both contact resolutions. Two seeds exchanged outcomes. |
 | [Spring seat](results/spring-clearance.json) | The 1 ms replay with free play reached 105.44 N net reaction at the stiff limit. | The preloaded joint reached 11.84 N net and 21.67 N internally at the shoulder. The static geometry check covers 747 instances. See the [model limits](fabrication/preload/README.md). |
 | [H geometry](results/clearance.json) and [service](results/service.json) | Early axle, clamp, encoder and blower conflicts. Keeper could not exit downwards. | 739 instances, 739 checked, zero inter-assembly clashes in that screen. Three internal 815 model overlaps are reported separately. Two pin withdrawals, side egress, 49 tool poses and six exact M3 thread pairs checked. All eight M2 × 8 encoder screws, six M1.6 mounting pairs, four M1.6 drawbars, six cooling and slide screw pairs and the radio bulkhead enter the static assembly check. |
-| [Cooling and cable fit](fabrication/ACM-01.md) | 4.5 mm tray bores accepted 10,919/12,000 sampled blower pairs. The original routing entered the wrong face of the antenna mount. | 5.2 mm accepted all sampled pairs. [Coax clearance](results/wire-fit.json) 0.70 mm. Duct delivery drops from 2.19 to 0.84 CFM at 88% obstruction while the tach still reads 150 Hz. |
+| [Cooling and cable fit](fabrication/ACM-01.md) | 4.5 mm tray bores accepted 10,919/12,000 sampled blower pairs. The original routing entered the wrong face of the antenna mount. | 5.2 mm accepted all sampled pairs. [Coax clearance](results/wire-fit.json) 0.55 mm in the mesh screen. Duct delivery drops from 2.19 to 0.84 CFM at 88% obstruction while the tach still reads 150 Hz. |
 
 In **Carrier PCB** compare both boards and their cutter paths. In **Oscilloscope** inspect the interlock trace and open-wire edges. Opening the motor sleep wire alone leaves servo pulses enabled. A reconnected request can restore both outputs. Keep both actuator supply branches on a separate, manually reset disconnect. The gate study assumes stable rails and runs separately from the vehicle dynamics.
 

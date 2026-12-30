@@ -1,4 +1,4 @@
-"""Clearance audit of the twelve rear power tails against the neutral mechanical assembly."""
+"""Neutral harness clearance. --legacy reproduces the old isolated-tail study and its conflicts."""
 
 import json
 import cadquery as cq
@@ -10,7 +10,7 @@ from antenna import RADIUS, BEND, feed
 from loom import fan_leads, FAN_RADIUS
 
 
-def audit():
+def legacy_audit():
     bodies = []
     for name, obj, loc, finish, layer, check in build().items:
         shape = obj.moved(loc)
@@ -114,8 +114,35 @@ def audit():
     print(result)
     if hits:
         raise SystemExit(1)
-    save("wire-fit.json", result)
+    save("legacy-wire-fit.json", result)
 
 
-if __name__ == "__main__":
-    audit()
+def audit():
+    """Recompute J geometry. Both the interactive and studio models consume this same file."""
+    import harness_check as h
+    import surface_check
+    import hashlib
+    data=json.loads(h.SOURCE.read_bytes())
+    report=h.run()
+    rows=surface_check.collisions(data)
+    h.table(OUT/'jacket-clearance.csv',['wire','from','to','solid','surface_gap_mm','x','y','z'],rows)
+    length,coax=feed()
+    rf,=[w for w in data['wires'] if w['name']=='RF']
+    import numpy as np
+    np.testing.assert_allclose(rf['points'],coax,atol=.0001)
+    hits=[row for row in rows if row[4]<.02]
+    save('wire-fit.json',dict(
+        harness=report['sha256'],
+        assembly=hashlib.sha256((OUT.parent/'exports/assembly.bin').read_bytes()).hexdigest(),
+        rf=dict(radius_mm=BEND,length_mm=length,minimum_mm=min(r[4] for r in rows if r[0]=='RF')),
+        blower_leads=sum(w['start'].startswith('FAN.') for w in data['wires']),
+        tails=sum(w['start'][:2] in ('M.','L.','S.') for w in data['wires']),
+        jacket_step_mm=.025,wire_gap_mm=report['min_segment_gap_mm'],
+        closest_to_assembly=min(rows,key=lambda r:r[4]),clearance_below_0_02_mm=hits,
+        scope='Neutral pose. Sampled mesh surface and distribution envelopes. Excludes stripped ends, dynamic sweep, installation and tolerance.'))
+    if hits: raise ValueError(hits)
+
+
+if __name__=='__main__':
+    import sys
+    legacy_audit() if '--legacy' in sys.argv else audit()

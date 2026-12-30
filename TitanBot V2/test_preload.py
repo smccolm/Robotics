@@ -43,7 +43,7 @@ class SpringTests(unittest.TestCase):
             )
         clear = report("spring-clearance")
         self.assertEqual((clear["checked_solids"], clear["clashes"]), (747, []))
-        self.assertAlmostEqual(report("spring-inertia")["assembly_g"], 54.508)
+        self.assertAlmostEqual(report("spring-inertia")["assembly_g"], 54.506)
         a = json.loads((ROOT / "renders/seated.json").read_text())
         self.assertEqual(a["parts"], 747)
         sha = hashlib.sha256((P / "spring.bin").read_bytes()).hexdigest()
@@ -146,7 +146,7 @@ class SpringTests(unittest.TestCase):
             groups[x["seed"]].append(x)
         self.assertEqual(len(groups), 318)
         result = report("preload")
-        self.assertEqual([row[2] for row in result["tuning"]], [18, 33, 35, 33])
+        self.assertEqual([row[2] for row in result["tuning"]], [18, 30, 31, 31])
         self.assertTrue(set(groups).isdisjoint(r["seed"] for r in st.h.read("spring-system")))
         total = fixed = 0
         for i, (s, j) in enumerate(
@@ -180,14 +180,14 @@ class SpringTests(unittest.TestCase):
             ok = valid and safe and j["joint"] == "1"
             self.assertEqual(int(s["combined"]), ok)
             total += ok
-        self.assertEqual((i + 1, fixed, total), (320, 200, 308))
+        self.assertEqual((i + 1, fixed, total), (320, 200, 309))
         self.assertAlmostEqual(beta.ppf(0.05, total, 321 - total), result["final"]["lower"])
 
     def test_resolution(self):
         r = st.h.read("spring-refined")
-        self.assertEqual(len(r), 21 * 3 * 4 * 3)
+        self.assertEqual(len(r), 19 * 3 * 4 * 3)
         self.assertEqual({x["status"] for x in r}, {"ok"})
-        for z, expected in [(0.05, [6, 1, 7]), (0.15, [4, 0, 3])]:
+        for z, expected in [(0.05, [4, 4, 5]), (0.15, [3, 3, 4])]:
             self.assertEqual(
                 [
                     len(
@@ -203,7 +203,7 @@ class SpringTests(unittest.TestCase):
                 ],
                 expected,
             )
-        self.assertEqual(len(st.h.read("spring-sensitivity")), 432)
+        self.assertEqual(len(st.h.read("spring-sensitivity")), 528)
 
     def test_inspection(self):
         from spring_inspect import FIELDS, inspect

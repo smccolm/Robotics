@@ -1,0 +1,43 @@
+file,feature,label,solids,volume_mm3,bbox_x_mm,bbox_y_mm,bbox_z_mm
+2S Welding Jig.FCStd,Body,Body,1,38844.109,75.0,50.0,68.0
+Battery Case 2.FCStd,Body001,18650 A,1,18429.368,65.0,19.0,19.0
+Battery Case 2.FCStd,Body,18650 B,1,18429.368,65.0,19.0,19.0
+Battery Case 2.FCStd,Body002,Box,1,68225.107,106.0,56.5,25.0
+Battery Case 2.FCStd,Body004,Fuse Clip,1,3818.38,12.3,48.0,22.736
+Battery Case 2.FCStd,Body005,Strain Relief,1,613.637,5.5,21.2,10.486
+Battery Case 2.FCStd,Body006,Meter Clip,1,2445.727,6.0,56.5,25.0
+Battery Case 2.FCStd,Body007,Lid,1,23572.981,108.0,56.5,15.0
+Battery Case 2.1.FCStd,Body001,18650 A,1,18429.368,65.0,19.0,19.0
+Battery Case 2.1.FCStd,Body,18650 B,1,18429.368,65.0,19.0,19.0
+Battery Case 2.1.FCStd,Body002,Box,1,68192.585,106.0,56.5,25.0
+Battery Case 2.1.FCStd,Body004,Fuse Clip,1,3818.38,12.3,48.0,22.736
+Battery Case 2.1.FCStd,Body005,Strain Relief,1,613.637,5.5,21.2,10.486
+Battery Case 2.1.FCStd,Body006,Meter Clip,1,2445.727,6.0,56.5,25.0
+Battery Case 2.1.FCStd,Body007,Lid,1,23572.981,108.0,56.5,15.0
+TitanBot V2.6.FCStd,Body,Mobility Platform,1,79024.584,242.449,140.0,3.0
+TitanBot V2.6.FCStd,Body001,Rail Pedestal (Rear),1,10246.448,19.0,94.0,13.87
+TitanBot V2.6.FCStd,Body002,Battery,1,190836.0,57.0,108.0,31.0
+TitanBot V2.6.FCStd,Body003,Vertical Frame Rail (Rear),1,11906.265,10.0,94.0,85.0
+TitanBot V2.6.FCStd,Body004,Battery Tray,1,10810.922,64.0,114.0,8.0
+TitanBot V2.6.FCStd,Body005,Logic Tray,1,14320.676,64.0,94.0,11.0
+TitanBot V2.6.FCStd,Body006,Vertical Frame Rail (Front),1,11906.265,10.0,94.0,85.0
+TitanBot V2.6.FCStd,Body007,Vetronics Deck,1,50296.594,80.239,94.0,30.0
+TitanBot V2.6.FCStd,Body008,PCB Clearance Spacer,1,50.58,6.0,6.0,2.5
+TitanBot V2.6.FCStd,Body009,Rail Pedestal (Front),1,10246.448,19.0,94.0,13.87
+TitanBot V2.6.FCStd,Body010,Ultrasonic Sensor Bezel,1,4212.746,10.0,48.0,30.0
+TitanBot V2.6.FCStd,Body011,Accessory Deck,1,49417.908,74.458,94.0,30.0
+TitanBot V2.6.FCStd,Body012,XT60 Retention Cradle,1,4988.738,58.0,12.5,23.0
+TitanBot V2.6.FCStd,Body013,Switch Adapter Housing,1,2354.243,22.0,18.0,25.5
+TitanBot V2.6.FCStd,Body014,Current Sense Cradle,1,1377.882,16.0,29.5,9.0
+TitanBot V2.6.FCStd,Body015,Gearbox Bracket Shim,1,60.863,15.0,5.0,1.0
+TitanBot V2.6.FCStd,Body016,Cab Door,1,5678.467,64.0,12.0,41.4
+TitanBot V2.6.FCStd,Body017,Rear Fender Panel - Right,1,7910.09,88.5,12.0,85.0
+TitanBot V2.6.FCStd,Body018,Trunk,1,14735.01,89.381,100.0,45.687
+TitanBot V2.6.FCStd,Body019,Citadel Roof Deck,1,23034.036,76.0,100.0,8.5
+TitanBot V2.6.FCStd,Body020,Cap,1,1739.02,22.9,21.9,7.0
+TitanBot V2.6.FCStd,Body021,Front Fender Panel - Right,1,6797.092,85.95,12.0,85.0
+TitanBot V2.6.FCStd,Body022,Motor Mount Front,1,60.863,15.0,5.0,1.0
+TitanBot V2.6.FCStd,Body023,Windshield,1,5101.865,11.043,100.0,33.882
+TitanBot V2.6.FCStd,Body024,Hood,1,14026.47,61.23,100.0,11.186
+TitanBot V2.6.FCStd,Body025,Grille,1,4332.18,3.0,100.0,19.027
+TitanBot V2.6.FCStd,Body026,Body,1,100.0,1.0,15.0,14.0

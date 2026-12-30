@@ -353,7 +353,7 @@ circle((119.53, 0, 136.7), 4.3, 0.21, black, True, True)
 glass = circle((119.73, 0, 136.7), 3.62, 0.40, mat("#0a192f", 0.63, 0.095), True, True)
 label("OV2640", (108.35, 0, 146), 1.8, ink, (90, 0, 90), True)
 # Representative package markings, solder joints, terminal shrouds, and plated lands.
-# The open cassette is shown without a wiring loom in the bench macro.
+# Opening the cassette exposes wired modules and the power star.
 for cy in (-22.5, 0, 22.5):
     motor = cy == 0
     edge = -98 + (8.89 if motor else 10.16)
@@ -426,56 +426,90 @@ box((109.81, -7.72, 145.2), (0.22, 2.2, 2.2), mat("#ffdd9b"), True)
 box((108.91, 0, 119.2), (0.61, 10.62, 6.46), graphite, True)
 label("microSD", (109.25, 0, 119.2), 1.87, ink, (90, 0, 90), True)
 label("ESP32-CAM", (108.31, 0, 113.4), 1.62, ink, (90, 0, 90), True)
-# A two-colour cable jacket indicates bundled routing only. Lengths use
-# the individual conductor schedule in electronics/cut-list.csv.
-for data in json.loads((ROOT / "results/loom.json").read_text()):
-    name = data["name"]
-    if data.get("individual"):
-        # Model the tinned bare section at the solder post, then the jacket.
-        for pts, diam, finish in [
-            (data["points"][:2], 0.381, steel),
-            (data["points"][1:], data["width"], mat(data["color"], 0.02, 0.39, "rubber")),
-        ]:
-            crv = bpy.data.curves.new("Power cable", "CURVE")
-            crv.dimensions = "3D"
-            crv.bevel_depth = diam * S
-            crv.bevel_resolution = 4
-            crv.use_fill_caps = True
-            line = crv.splines.new("POLY")
-            line.points.add(len(pts) - 1)
-            for v, p in zip(line.points, pts):
-                v.co = (*mm(p), 1)
-            setup(name, crv, finish, (0, 0, 0))
-        continue
-    count = min(3, data["conductors"])
-    mset = (
-        ("#2b2a27", "#932c1d", "#e4ad53")
-        if name.startswith("CH") or name in ("VM", "BAT", "LOGIC", "SVO", "CAM")
-        else ("#26272c", data["color"], "#969996")
-    )
-    for i in range(count):
-        crv = bpy.data.curves.new("Cable", "CURVE")
-        crv.dimensions = "3D"
-        crv.bevel_depth = (
-            data["width"]
-            * (1 if data.get("lead") or name == "RF" or name.startswith("ENC-") else 0.56)
-        ) * S
-        crv.bevel_resolution = 4
-        crv.use_fill_caps = True
-        line = crv.splines.new("POLY")
-        line.points.add(len(data["points"]) - 1)
-        for v, p in zip(line.points, data["points"]):
-            jitter = Vector((0.47, 0.49, 0.66)) * (i - (count - 1) / 2) * data["width"]
-            v.co = (*mm(Vector(p) + jitter), 1)
-        setup(
-            name,
-            crv,
-            mat(
-                data["color"] if data.get("lead") or name == "RF" else mset[i], 0.01, 0.45, "rubber"
-            ),
-            (0, 0, 0),
-            omit=name.startswith("FAN") or name in ("CH0", "CH1", "CH2", "RF", "BLE", "CAM"),
-        )
+# Use the same ordered, terminal-resolved conductors as the interactive lab.
+harness_source = (ROOT / "results/harness.json").read_bytes()
+harness = json.loads(harness_source)
+addon_meta['harness_sha256'] = hashlib.sha256(harness_source).hexdigest()
+for block in harness['parts']:
+    trace = block['name'].startswith("Strip ")
+    finish = mat(block["color"], .78 if trace else .06, .32, "metal" if trace else "epoxy")
+    obj = box(block['at'], tuple(block['size']), finish)
+    obj.name = block['name']
+    bevel = obj.modifiers.new(name="Edge breaks", type="BEVEL")
+    bevel.width = (.01 if trace else .25) * S
+    bevel.segments = 3
+for name,y in (("MASTER",-20),("ACT",20)):
+    label(name, (-156,y,68.52), 2.5, ink)
+for name,p in harness["terminals"].items():
+    x,y,z = p['point']
+    if p['origin'] == 'bus':
+        circle((x,y,z+.025),1.19,.05,gold)
+        circle((x,y,z+.19),.79,.31,steel)
+    if p['origin'] in ('Pololu','permit','carrier','2130','815'):
+        circle((x,y,z+.02),.54,.36,steel)
+for sign in [-1,1]:
+    for x in [71.35,73.89]:
+        circle((x,14*sign-5.08,49.7),.36,2.28,steel)
+    for i in (-1,1):
+        circle((83,14*sign+i*1.75,59.35),.29,.70,steel)
+    for i in (-1,1):
+        x=66.27+i*2.22
+        box((x,14*sign+5.08,53),(.35,1.52,1.52),steel)
+    label("182",(66.27,14*sign+5.08,53.84),.82,black)
+for a,b,z in [(-66,22,56),(-6,1,50),(91,1,49)]:
+    box((a,b,z+.35),(4.4,4.4,.7),black)
+    for side in (-1,1):
+        for i in range(5):
+            box((a+side*2.42,b+(i-2)*.78,z+.19),(.8,.39,.38),steel)
+box((-60,21,56.7),(4.4,2.6,1.4),graphite)
+label("R010",(-60,21,57.42),.96,ink)
+label("INA226",(-65,15.6,56.06),1.2)
+label("74AHCT125",(2,19,53.23),1.6)
+for x,y,t in [(-105,-20,'5V   LOG'),(-105,2,'3V3   VM'),(-105,24,'5V   AUX')]:
+    box((-113,y,53.1),(5.6,14,.14),graphite)
+    label(t,(-113,y,53.19),1.65,ink,(0,0,90))
+def cable(name,points,radius,finish,omit):
+    crv=bpy.data.curves.new(name, "CURVE")
+    crv.dimensions="3D"
+    crv.bevel_depth=radius*S
+    crv.bevel_resolution=4
+    crv.use_fill_caps=True
+    line=crv.splines.new("POLY")
+    line.points.add(len(points)-1)
+    for v,p in zip(line.points,points):
+        v.co=(*mm(p),1)
+    setup(name,crv,finish,(0,0,0),omit=omit)
+
+
+for w in harness["wires"]:
+    p=w["points"]
+    hide=w["group"] in ("tools","camera","cooling","radio") or w["start"].startswith("BLE.")
+    if w['start'].startswith(('MASTER.','CUT.')) or w['end'].startswith('MASTER.'):
+        plug = p[:2] if w['start'].startswith(('MASTER.','CUT.')) else p[-2:]
+        cable('Spade boot',plug,1.72,graphite,hide)
+    if w["name"]!="RF":
+        if w["awg"]==20:
+            for i,k in [(0,'start'),(-1,'end')]:
+                x,y,z=p[i]
+                if w[k].startswith(('MASTER.','CUT.')): continue
+                # Solder meniscus around the stripped tail, ferrule colour at the exit.
+                circle((x,y,z+.1),.64,.28,steel)
+                if w[k][:2] in ('S.','M.','L.'):
+                    colour={'M':'#bb8722','L':'#4479a5','S':'#923234'}[w[k][0]]
+                    a,b,c=p[1]
+                    cable('Sleeve marker',[(a+.15,b,c),(a+.88,b,c)],.81,mat(colour,.01,.5,'rubber'),hide)
+        for end in (p[:2],p[-2:]):
+            cable(w['name']+" bare",end,w['core'],steel,hide)
+        p=p[1:-1]
+    if w['start'].startswith(('CR.','CL.')):
+        cable(w['name'],p,.25,steel,hide)
+    else:
+        cable(w['name'],p,w['width'],mat(w['color'],.018,.46,'rubber'),hide)
+for side,sign in (("R",-1),("L",1)):
+    for suffix,x in [("SLP",64.22),("SG",68.32)]:
+        a,b,z=harness["terminals"]["DRV"+side+"."+suffix]["point"]
+        cable("Bias lead",[(a,b,z),(a,b,52.4),(a+(x-a)*.16,b,53),(x,b,53)],.19,steel,False)
+cable("OE bias lead",[(55,26,63),(55,26.2,62),(57.065,29.21,62),(57.065,29.21,59.57)],.19,steel,False)
 
 
 def turned(name, center, rotation, profile, materials):
@@ -622,9 +656,10 @@ cam.clip_end = 3000
 shots = {
     "hero": ((425, -709, 347), (14, 0, 68), 70),
     "seated": ((425, -709, 347), (14, 0, 68), 70),
-    "board": ((56, -220, 532), (0, 0, 57), 79),
-    "power": ((43, -12, 241), (-101, 0, 54), 87),
+    "board": ((44, -229, 605), (-12, 0, 55), 64),
+    "power": ((-12, -75, 302), (-87, 0, 55), 71),
     "cooling": ((-151, 168, 268), (-85, 16, 77), 56),
+    "hub": ((89, -204, 45), (60.4, -73, 15.15), 109),
     "drive": ((156, -296, 100), (61, -55, 19), 91),
     "encoder": ((138, -57, 53), (50.5, 0, 17.8), 56),
     "gauge": ((85, -3, 128), (55.5, 0, 19), 85),
@@ -642,7 +677,7 @@ for key, (position, target, lens) in shots.items():
         obj.hide_render = key in ("board", "power") and not obj.name.startswith("ACM column")
     for obj in scene.objects:
         if obj.type == "CURVE" and obj not in board_omit:
-            obj.hide_render = key == "power"
+            obj.hide_render = False
     if key in ("encoder", "gauge"):
         if not axle_light:
             axle_box = softbox((145, -15, 45), (50, 0, 16), 55, 82, 850, (0.85, 0.94, 1))

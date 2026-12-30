@@ -48,7 +48,8 @@
               <button data-shot="board">Control deck</button>
               <button data-shot="power">Power</button>
               <button data-shot="cooling">Cooling</button>
-              <button data-shot="drive">Wheel</button>
+              <button data-shot="drive">Drive</button>
+              <button data-shot="hub">Hub</button>
               <button data-shot="encoder">Encoder</button>
               <button data-shot="gauge">Gauge</button>
               <button data-shot="interface">Socket</button>
@@ -61,6 +62,13 @@
             ><button data-view="exploded">Exploded</button><button data-view="arena">Arena</button
             ><button data-view="camera">Camera</button><button data-view="gripper">Gripper</button
             ><button data-view="screw">M3 thread</button>
+          </div>
+          <div id="trace" hidden>
+            <select id="branch" aria-label="Circuit"></select>
+            <select id="conductor" aria-label="Wire"></select>
+            <a href="/circuit.csv" download>Wire list ↓</a>
+            <a href="/Harness-J.step" download>STEP ↓</a>
+            <a href="/harness-changes.csv" download>J parts ↓</a>
           </div>
           <div id="hint">Drag to orbit · Scroll to zoom</div>
           <div class="legend">

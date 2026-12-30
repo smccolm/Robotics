@@ -8,6 +8,6 @@
     "fit": 1
   },
   "min_servo_V": 4.9108,
-  "min_pack_V": 6.80942,
-  "worst_retention_ratio": 1.68966
+  "min_pack_V": 6.80896,
+  "worst_retention_ratio": 1.70136
 }

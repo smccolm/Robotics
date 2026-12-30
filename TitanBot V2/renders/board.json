@@ -1,16 +1,17 @@
 {
-  "assembly_sha256": "5cbaf5bc4ff3124c95709dc7eed4213e98c5546d6ef5c366b8e88e245e7feea6",
+  "assembly_sha256": "cedb50ffb8dc9ba1a6625d7b080589f5a00da9cd6616e46404890e4a01df9ed4",
+  "harness_sha256": "94aaece9bc3d9ff413a8de5cfe69d78f23faf6df326077573a0a27e94b863f4e",
   "parts": 739,
-  "lens": 79,
+  "lens": 64,
   "position": [
-    56,
-    -220,
-    532
+    44,
+    -229,
+    605
   ],
   "target": [
+    -12,
     0,
-    0,
-    57
+    55
   ],
   "blender": "5.3.1",
   "samples": 96

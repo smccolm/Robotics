@@ -2,24 +2,24 @@
   "first_seed": 420000,
   "n": 320,
   "status": {
-    "ok": 312,
+    "ok": 311,
     "motion": 5,
     "insert": 1,
-    "retention": 2
+    "retention": 3
   },
   "replacement_attempts": 19,
-  "peak_coil_A": 0.597611,
-  "peak_pack_A": 1.888454,
-  "peak_output_A": 1.200857,
-  "min_vm_V": 3.061327,
-  "min_forward_m": 0.106945,
-  "min_strafe_m": 0.072346,
+  "peak_coil_A": 0.597534,
+  "peak_pack_A": 1.889392,
+  "peak_output_A": 1.205472,
+  "min_vm_V": 3.063923,
+  "min_forward_m": 0.106991,
+  "min_strafe_m": 0.072008,
   "first_pair": {
     "passed": 295,
     "lower": 0.8925919286116558
   },
   "one_spare": {
-    "passed": 312,
-    "lower": 0.955344760740776
+    "passed": 311,
+    "lower": 0.9514350788899534
   }
 }

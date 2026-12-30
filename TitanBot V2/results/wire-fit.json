@@ -1,72 +1,25 @@
 {
+  "harness": "94aaece9bc3d9ff413a8de5cfe69d78f23faf6df326077573a0a27e94b863f4e",
+  "assembly": "cedb50ffb8dc9ba1a6625d7b080589f5a00da9cd6616e46404890e4a01df9ed4",
   "rf": {
     "radius_mm": 10.4,
     "length_mm": 148.65500000000006,
-    "minimum_mm": 0.7
+    "minimum_mm": 0.55
   },
   "blower_leads": 3,
-  "clearance_below_0_02_mm": [],
-  "worst_within_1_mm": [
-    [
-      0.15,
-      "FAN+",
-      "factory jacket",
-      "FAN-"
-    ],
-    [
-      0.15,
-      "FAN-FG",
-      "factory jacket",
-      "FAN+"
-    ],
-    [
-      0.3872,
-      "FAN-",
-      "factory jacket",
-      "logic-OUT-"
-    ],
-    [
-      0.4872,
-      "logic-OUT-",
-      "jacket",
-      "Cable pins 1"
-    ],
-    [
-      0.51754,
-      "logic-OUT+",
-      "jacket",
-      "Cable pins 1"
-    ],
-    [
-      0.7,
-      "RF",
-      "RG178",
-      "WROOM shield 1"
-    ],
-    [
-      0.812,
-      "servo-OUT+",
-      "jacket",
-      "INA226 1"
-    ],
-    [
-      0.812,
-      "servo-OUT-",
-      "jacket",
-      "INA226 1"
-    ],
-    [
-      1.88377,
-      "motor-OUT+",
-      "jacket",
-      "Controller carrier 1"
-    ],
-    [
-      1.88377,
-      "motor-OUT-",
-      "jacket",
-      "Controller carrier 1"
-    ]
+  "tails": 12,
+  "jacket_step_mm": 0.025,
+  "wire_gap_mm": 0.10118,
+  "closest_to_assembly": [
+    "W103",
+    "MAG.SCL",
+    "BUS8.SCL.4",
+    "QMC5883 1",
+    0.0351,
+    31.273,
+    -22.8408,
+    83.7851
   ],
-  "tails": 12
+  "clearance_below_0_02_mm": [],
+  "scope": "Neutral pose. Sampled mesh surface and distribution envelopes. Excludes stripped ends, dynamic sweep, installation and tolerance."
 }

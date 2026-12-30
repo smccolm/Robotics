@@ -1,5 +1,7 @@
 # Control carrier and harness
 
+**Revision J supersedes the old cable estimates.** Use the [terminal assignment and load study](revision-j.md), [wire schedule](circuit.csv) and [distribution boards](distribution). The earlier cut list and disconnected loom below are archival comparisons only.
+
 **Review revision D • 29 December 2026 • unpowered prototype design**
 
 The carrier is a single-sided 94 × 72 × 1.6 mm breakout for an ESP32-S3-DevKitC-1 with WROOM-1U-N16R8. It contains logic connections, bias resistors, input bypass and the sonar divider. Two separate DRV8833 modules and a PCA9685 board sit on the front shelf. The [permit board](permit/README.md) gates the two sleep inputs and the PWM inhibit signal. The power disconnect, regulators and protection circuitry are separate from the logic PCB. The [rear carrier](cassette.md) now holds all three regulators. They require an electrical review before energizing hardware. The carrier alone cannot run a robot.

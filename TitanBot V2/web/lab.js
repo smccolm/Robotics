@@ -223,7 +223,7 @@ const pages = {
     'Power & cooling',
     'Pack discharge and rail limits',
     'power.csv',
-    ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', 'Servo overload'],
+    ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', 'Servo overload', 'Wired load sweep'],
   ],
   rf: ['Radio', 'Indoor link budget', 'rf.csv', ['Timeout', 'Packet loss', 'RSSI']],
   pcb: [
@@ -598,7 +598,7 @@ function draw() {
         ['Fixed length · load',total(r.fixed)], ['Measured fit',total(r.fit)],
         ['Before tuning',total(initial.passed)], ['Fresh builds',total(r.passed)],
         ['95% lower bound',pct(r.lower)], ['Physical trials',p.n],
-      ], 'Measure the spring before assembly. A 9.8 N preload holds the wheel against its shoulder. The new braking sequence passed 35 of 36 selected cases. This chart shows an independent run.',
+      ], 'Measure the spring before assembly. A 9.8 N preload holds the wheel against its shoulder. The new braking sequence passed 31 of 33 selected cases. This chart shows an independent run.',
       'Two builds failed fitting before motion and show zero force. Six missed the thermal reserve and four failed the seat checks. The bound applies only to this simulation.');
       return traces(r.chart, [[1,'Fixed setting · preload',0,1,'',0],[8,'Shoulder peak',0,24,'N'],[10,'Bearing peak',0,14,'N'],
         [3,'All four stiffnesses',0,1,'',0],[5,'Combined pass',0,1,'',0]],'seed');
@@ -1064,6 +1064,22 @@ function draw() {
   }
   if (tab === 'power') {
     if (option === 0) return airflow();
+    if (option === 9) {
+      const d = data['harness-check'];
+      $('title').textContent = 'Harness J · 7.4 V source';
+      $('export').href = '/load-flow.csv';
+      sidebar('Simulated DC demand', [
+        ['Conductors', d.pin_pairs+' + coax'],
+        ['Path length', fixed(d.conductor_m,2)+' m'],
+        ['Working load',fixed(d.working.pack_A,2)+' A'],
+        ['Heavy load',fixed(d.heavy.pack_A,2)+' A'],
+        ['Firmware trip', '4.50 A'],
+        ['First rejected step', d.sweep.find(row=>!row[5])[0]+'%'],
+      ], 'Move the cursor to probe calculated current and input voltages. Demand rises from light load to a simultaneous drive and servo stress case. The download covers four source voltages.',
+      'Values beyond cutoff show requested demand. Pack resistance, efficiency, contacts and loads are assumptions. The controller cannot guarantee pack protection.');
+      traces(d.sweep,[[1,'Pack current',0,6,'A'],[2,'After shunt',6.2,7.5,'V'],[3,'Motor buck input',6.2,7.5,'V'],[4,'Servo buck input',6.2,7.5,'V']],'%');
+      return;
+    }
     const fitted = option < 5;
     const run = fitted ? data.cooling.cases[['normal','restricted','off','bypass'][option-1]] :
       data.power[['nominal', 'imbalance', 'blocked', 'overload'][option-5]];
@@ -1202,6 +1218,7 @@ const names = [
   'mission',
   'isolation',
   'power',
+  'harness-check',
   'burst',
   'scope',
   'logic',
@@ -1287,7 +1304,7 @@ const evidenceFiles = {
   B06: ['fasteners.csv', 'M3x8.step'],
   B07: ['fasteners.csv', 'M3x6.step'],
   B10: ['devkit-drill.csv'],
-  B12: ['cut-list.csv'],
+  B12: ['circuit.csv'],
   B20: ['acm-bores.csv','ACM-01.FCStd'],
   B60: ['acm-fasteners.csv','M4x25_PH2.step'],
   B61: ['acm-fasteners.csv','M4_nut.step'],
@@ -1295,9 +1312,9 @@ const evidenceFiles = {
   B65: ['axle-fasteners.csv','M2x8.step'],
   B63: ['acm-fasteners.csv','M2x12.step'],
   B64: ['acm-fasteners.csv','M2_nut.step'],
-  B43: ['cut-list.csv'],
-  B44: ['cut-list.csv'],
-  B45: ['cut-list.csv'],
+  B43: ['circuit.csv'],
+  B44: ['circuit.csv'],
+  B45: ['circuit.csv'],
   B54: ['horn-fasteners.csv', 'M2x4.step'],
   B55: ['horn-fasteners.csv', 'M2x5.step'],
 };

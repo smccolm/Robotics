@@ -11,32 +11,32 @@
         "locks": 180,
         "slide": 60,
         "mast": 27,
-        "motion": 7,
+        "motion": 8,
         "heat": 7,
         "flange": 2,
         "fan": 1
       }
     },
     "bored": {
-      "passed": 252,
+      "passed": 251,
       "n": 320,
-      "no_reserve": 254,
-      "lower": 0.7463994587738714,
+      "no_reserve": 253,
+      "lower": 0.7430979147678456,
       "peak_C": 74.103,
       "rejections": {
         "slide": 60,
-        "motion": 7,
+        "motion": 8,
         "heat": 7
       }
     },
     "finished": {
-      "passed": 307,
+      "passed": 306,
       "n": 320,
-      "no_reserve": 312,
-      "lower": 0.9361857094932068,
+      "no_reserve": 311,
+      "lower": 0.9324491542593705,
       "peak_C": 73.953,
       "rejections": {
-        "motion": 7,
+        "motion": 8,
         "heat": 6
       }
     }
@@ -513,10 +513,10 @@
     ],
     [
       520067,
-      1,
       0,
-      1,
-      1
+      0,
+      0,
+      0
     ],
     [
       520068,

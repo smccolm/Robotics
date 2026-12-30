@@ -16,14 +16,14 @@
   "start": 340000,
   "stream": 610031,
   "n": 320,
-  "pre": 299,
-  "passed": 292,
-  "lower": 0.8820019754574427,
+  "pre": 298,
+  "passed": 291,
+  "lower": 0.8784917657399944,
   "negative_control_uA": 50,
   "failures": {
     "heat": 10,
     "clearance": 8,
-    "motion": 11
+    "motion": 12
   },
   "cases": {
     "E_bright": {
@@ -34,37 +34,37 @@
     },
     "pull_only_bright": {
       "optics": 224,
-      "passed": 207,
+      "passed": 206,
       "min_high": 2.44318,
       "max_low": 1.69076
     },
     "F_dim": {
       "optics": 312,
-      "passed": 292,
+      "passed": 291,
       "min_high": 3.04791,
       "max_low": 0.6639
     },
     "F_broad": {
       "optics": 312,
-      "passed": 292,
+      "passed": 291,
       "min_high": 2.95354,
       "max_low": 0.6639
     },
     "F_narrow": {
       "optics": 312,
-      "passed": 292,
+      "passed": 291,
       "min_high": 2.95354,
       "max_low": 0.4
     },
     "F_bright": {
       "optics": 312,
-      "passed": 292,
+      "passed": 291,
       "min_high": 2.44318,
       "max_low": 0.6639
     },
     "F_narrow_bright": {
       "optics": 312,
-      "passed": 292,
+      "passed": 291,
       "min_high": 2.44318,
       "max_low": 0.4
     },
@@ -886,11 +886,11 @@
     ],
     [
       340101,
-      1,
       0,
-      1,
       0,
-      1
+      0,
+      0,
+      0
     ],
     [
       340102,
@@ -918,11 +918,11 @@
     ],
     [
       340105,
+      1,
       0,
+      1,
       0,
-      0,
-      0,
-      0
+      1
     ],
     [
       340106,
@@ -2622,11 +2622,11 @@
     ],
     [
       340318,
-      1,
       0,
-      1,
       0,
-      1
+      0,
+      0,
+      0
     ],
     [
       340319,

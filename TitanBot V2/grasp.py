@@ -378,14 +378,21 @@ def trial(
     drive=None,
     reactions=None,
     seat_trace=None,
+    wrench_probe=None,
 ):
     r = plant(seed, profile, impratio, dt, drag, drive)
+    if wrench_probe is not None:
+        assert r.seated
+        r.wrench_probe = wrench_probe
     if seat_trace is not None:
         assert r.seated
         r.axle_trace = seat_trace
     r.drive_supply = supply
     if pickups is not None:
-        r.encoders = pickups
+        # A cached specimen can be replayed at several time steps in one worker.
+        # Preserve the same optical parameters with independent counter states.
+        from copy import deepcopy
+        r.encoders = deepcopy(pickups)
     fixture = r.tool
     g = fixture.g
     r.arm()
