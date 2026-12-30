@@ -40,7 +40,7 @@ def compare(bounds, old):
             sep = np.maximum(part[0] - other[1], other[0] - part[1])
             if sep.max() > 3:
                 continue
-            if name.startswith(("U01 film ", "W01 film ", "X01 film ", "Z01 film ")) and label == "Bridge 1":
+            if name.startswith(("U01 film ", "W01 film ", "X01 film ", "Z01 film ", "AA01 film ")) and label == "Bridge 1":
                 assert abs(sep.max()) < 1e-5
                 seat.append(name)
                 continue
@@ -166,10 +166,10 @@ def clearance(data, parts, ports):
 def check(bleed=False):
     inputs = list(INPUTS)
     directory, _, rev = variant(bleed)
-    prefix, tag = rev + " ", rev[0].lower()
+    prefix, tag = rev + " ", rev[:-2].lower()
     inputs[-1] = ROOT / "fabrication" / directory.name / (directory.name + ".bin")
     harness, kit = [json.loads(f.read_bytes()) for f in inputs[3:5]]
-    if bleed == "loop":
+    if bleed in ("loop","edge"):
         from loop_fit import revision
         harness = revision()
         inputs.extend((OUT/"z-leads.json", OUT/"y-leads.json"))

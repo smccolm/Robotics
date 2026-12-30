@@ -56,7 +56,7 @@ QUIET = {
 }
 
 
-def run_one(args, *, window=None, timing=None, interrupt=None, three_series=False):
+def run_one(args, *, window=None, timing=None, interrupt=None, three_series=False, probe=None):
     group, beam, dt, unit, pickups = args
     seed, fit, pair, torque, *_ = unit
     assert pair is not None
@@ -96,14 +96,14 @@ def run_one(args, *, window=None, timing=None, interrupt=None, three_series=Fals
             r.drive_supply.extra_logic_A = window.logic
             if timing is not None:
                 from verified_pwm import install
-                install(r,timing)
+                install(r,timing,edge=three_series=="edge")
         if group in QUIET:
             r.tool.memory_ms, r.tool.cut_us, r.tool.quiet_delay = QUIET[group]
         if mode_s:
             r.ctrl.use_recovery()
             if three_series:
                 from series_pack import install
-                install(r, baseline=three_series=="initial",loop=three_series=="loop")
+                install(r, baseline=three_series=="initial",loop=three_series in ("loop","edge"))
             assert r.ctrl.send(0, INSPECTED)
         else:
             r.ctrl.use_response()
@@ -122,6 +122,8 @@ def run_one(args, *, window=None, timing=None, interrupt=None, three_series=Fals
         # The packet and controller run at the start of the step, qpos and
         # rail readings are taken after integrating that same step.
         now = r.now - 10
+        if probe is not None:
+            probe(r)
         if interrupt and r.now==interrupt[0]:
             r.gate.inject=interrupt[1:]
         if now < 3600 and now % 20 == 0 and r.gap == 0 and r.armed:
@@ -285,6 +287,8 @@ def run_one(args, *, window=None, timing=None, interrupt=None, three_series=Fals
                     r.gate.accepted,r.gate.failed_at if r.gate.failed_at is not None else -1,
                     r.gate.mixed,round(r.gate.max_error_us,5),int(r.gate.latched),
                     int(r.gate.power),int(r.tool.enabled)])
+        if r.gate.paired_jaws:
+            row.extend([r.gate.handoffs,r.gate.partial_left,r.gate.incomplete])
     return row, np.round(trace, 6).tolist()
 
 

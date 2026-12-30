@@ -1,0 +1,7 @@
+case,board,phases,completed,mixed,truncated,off
+broad,Z,4096,1082,128,,4096
+broad,AA,4096,1369,0,0,4096
+slow,Z,4096,1368,128,,4096
+slow,AA,4096,1655,0,0,4096
+fast,Z,4096,1081,128,,4096
+fast,AA,4096,1368,0,0,4096

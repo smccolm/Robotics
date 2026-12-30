@@ -2,6 +2,16 @@
 
 **No physical trial has been claimed.** Keep the [unit ledger](units.csv) separate from generated results. The estimand is the chance that an independently fabricated unit of one frozen revision can be assembled without unplanned rework, powered, controlled and stopped on one predeclared mission. A different environment, duty cycle or process requires a new qualification. Do not treat repeat drives on one robot as independent builds.
 
+## AA01 paired jaws
+
+The [AA study](../electronics/edge/README.md) uses Z02, the Y tray and the same O wheel drive. Apply the Z, Y and X checks below with the AA01 netlist in place of Z01. Do not treat completion of a register write as evidence that both servos received valid commands.
+
+1. With all power sources disconnected, confirm A5 high, A0–A4 low, the U18 orientation, grounded C, P1 to B, P2 to A, output to U5 pin 10 and C20 bypass. Trace J5 and J6 back through U5 and check connector polarity. Verify the AA controller configuration. Reject any board or wiring mismatch.
+2. After independent review, use an isolated logic fixture with dummy receivers and no motors, servos or pack. Capture SCL, SDA, RUN, P1, P2, U18 output, both connector signals, supply rails, permit and return on one time base. Test every byte boundary, clock stretching, reset, missing clocks, stuck inputs and interrupted writes near both falling edges. Check for extra transitions and excessively short or long pulses under actual harness loading.
+3. Separately interrupt RUN across the full frame and measure actual signal and power removal. Record the cutoff timing relative to the start of P1, current, rail decay and backfeed for each discharge path. Reject any loss of inhibit or unexpected rearm. A low output voltage alone cannot establish what the servo last accepted.
+4. Only after a guarded review, characterize each unloaded servo with mechanical support and independent isolation. Measure the pulse acceptance threshold, last-command memory, residual torque, release time and end stops. Verify that skew and the extreme commands clear both stops. Preserve synchronized traces and raw measurements against the [simulated cases](../results/aa-payload.csv).
+5. **Payload retention remains unresolved.** Require a physical catch, exclusion of people from the travel and drop zones, and separate approval before any loaded work. Reject unintended opening or a dropped load. The 5 mm and 25 mm simulation markers are diagnostic thresholds. Do not infer allowable motion or a safe payload from them.
+
 ## Z drive return
 
 The [Z design](../electronics/loop/README.md) inherits the Y supply and X contact checks below. Keep traction power, servos and the proposed pack disconnected during unpowered inspections. The following qualification plan requires independent electrical review, a guarded fixture, an independent energy disconnect and supported loads before any energized work. The logic interlock cannot replace an emergency stop.

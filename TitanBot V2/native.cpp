@@ -8,7 +8,10 @@
 #include "src/axial.h"
 #include "src/monitor.h"
 #include "src/window.h"
-#include "src/verified.h"
+#include "src/edge.h"
+API int frame_edge(uint8_t* buf,int pan,int offset,int opening,int previous,int lastPanLow){
+    return titan::jaw_edge::encode(buf,pan,offset,opening!=0,previous,uint8_t(lastPanLow));
+}
 API int frame_verified(uint8_t* buf,int pan,int offset,int opening,int previous,int lastPanLow){
     return titan::verified::encode(buf,pan,offset,opening!=0,previous,uint8_t(lastPanLow));
 }

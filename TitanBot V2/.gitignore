@@ -26,9 +26,11 @@ exports/*
 !exports/Bleed.pdf
 !exports/Drain.pdf
 !exports/Loop.pdf
+!exports/Edge.pdf
 !exports/Return.pdf
 !fabrication/loop/return.bin
 !fabrication/loop/loop.bin
+!fabrication/edge/edge.bin
 !fabrication/bleed/bleed.bin
 !fabrication/drain/drain.bin
 !fabrication/series/*.bin

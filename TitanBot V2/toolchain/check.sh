@@ -18,6 +18,8 @@ sh toolchain/window.sh
 sh toolchain/bleed.sh
 sh toolchain/drain.sh
 sh toolchain/loop.sh
+sh toolchain/edge.sh
+ngspice -b electronics/edge/edge.cir
 sh toolchain/return.sh
 ngspice -b electronics/loop/loop.cir
 ngspice -b electronics/drain/drain.cir

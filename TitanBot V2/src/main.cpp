@@ -5,6 +5,9 @@
 #include "window.h"
 #ifdef VERIFIED_PWM
 #include "verified.h"
+#ifdef JAW_EDGE
+#include "edge.h"
+#endif
 int previousOffset=titan::verified::idle;
 uint8_t lastPanLow=0;
 bool failedBank=false;
@@ -39,7 +42,15 @@ constexpr Monitor monitor{true};
 #else
 constexpr Monitor monitor{false};
 #endif
-constexpr uint8_t INA=monitor.address(), TEMP=0x49, PCA=0x40, IMU=0x68, MAG=0x0d;
+constexpr uint8_t INA=monitor.address(), TEMP=0x49, IMU=0x68, MAG=0x0d;
+#ifdef JAW_EDGE
+#ifndef RUN_RETURN
+#error AA01 requires Z02 and return monitoring
+#endif
+constexpr uint8_t PCA=jaw_edge::address;
+#else
+constexpr uint8_t PCA=0x40;
+#endif
 void IRAM_ATTR edge(void* arg){++counts[uintptr_t(arg)];}
 // Latch even a brief disconnect between 100 Hz polls. A new neutral ARM
 // is required after the loop observes any falling contact.
@@ -72,7 +83,11 @@ bool read16(uint8_t addr,uint8_t reg,int16_t &out,bool le=false){
 bool writeFrame(int pan,int offset,bool opening,bool setup=false){
     uint8_t buf[16];
 #ifdef VERIFIED_PWM
+#ifdef JAW_EDGE
+    const int candidate=jaw_edge::encode(buf,pan,offset,opening,previousOffset,lastPanLow);
+#else
     const int candidate=verified::encode(buf,pan,offset,opening,previousOffset,lastPanLow);
+#endif
     if(candidate==verified::idle)return false;
 #else
     if(!window::frame(buf,pan,offset,opening))return false;

@@ -1,0 +1,31 @@
+AA01 interrupted byte 7. Pulse widths in seconds, one 20 ms frame excerpt
+* P1 has the new +100 us jaw request. Z still has the old +96 us right.
+* P2 is 440..774 on AA. No independent new right value is transferred.
+* Lumped response only. R-C delays approximate thresholds, not TI models.
+Vrun run 0 3.3
+Vp1 p1 0 PULSE(0 3.3 781.25u 4n 4n 1601.5625u 20m)
+Vp2 p2 0 PULSE(0 3.3 2148.4375u 4n 4n 1630.859375u 20m)
+Vz stale 0 PULSE(0 3.3 781.25u 4n 4n 1406.25u 20m)
+* SN74LVC1G58, B=P1 A=P2 C=0
+B18 y 0 V=(v(p2)>1.65 && v(p1)<1.65)?3.3:0
+R18 y right 45
+C18 right 0 150p
+* U5 and W045/048 approximate loads, include unequal receiver capacitance
+B1 l0 0 V=(v(run)>1.65 && v(p1)>1.65)?3.3:0
+B2 r0 0 V=(v(run)>1.65 && v(right)>1.65)?3.3:0
+Bz z0 0 V=(v(run)>1.65 && v(stale)>1.65)?3.3:0
+R1 l0 left_out 45
+C1 left_out 0 90p
+R2 r0 right_out 45
+C2 right_out 0 500p
+R3 z0 z_out 45
+C3 z_out 0 500p
+.control
+set wr_singlescale
+set wr_vecnames
+set numdgt=13
+tran 100n 4.3m 0 150n
+wrdata exports/aa.dat v(p1) v(p2) v(right) v(left_out) v(right_out) v(z_out)
+quit
+.endc
+.end

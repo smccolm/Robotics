@@ -1,0 +1,106 @@
+feature,object,gap_mm
+AA01 U02 0 1,Bridge 1,0.132
+AA01 U02 1 1,Bridge 1,0.132
+AA01 C18 end 0 1,fixture OE 10k,0.43
+AA01 C18 1,fixture OE 10k,0.455
+AA01 U16 1,fixture OE 10k,0.48
+AA01 lead U16.1 1,fixture OE 10k,0.83
+AA01 lead U16.2 1,fixture OE 10k,0.83
+AA01 lead U16.3 1,fixture OE 10k,0.84994
+AA01 C18 end 1 1,fixture OE 10k,0.86886
+AA01 lead U16.7 1,fixture OE 10k,0.93708
+AA01 lead U16.8 1,fixture OE 10k,0.93708
+AA01 lead U16.6 1,fixture OE 10k,0.95479
+AA01 lead U16.4 1,fixture OE 10k,1.07489
+AA01 lead U16.5 1,fixture OE 10k,1.15958
+AA01 land J2.1 1,fixture OE 10k,1.38
+AA01 land U16.1 1,fixture OE 10k,1.38
+AA01 land U16.2 1,fixture OE 10k,1.38
+AA01 land C18.2 1,fixture OE 10k,1.38
+AA01 laminate 1,Controller carrier 1,1.38066
+AA01 land U16.3 1,fixture OE 10k,1.38659
+AA01 laminate 1,fixture OE 10k,1.415
+AA01 J4 1,Permit PCB 1,1.44
+AA01 J5 1,Permit PCB 1,1.44
+AA01 J6 1,Permit PCB 1,1.44
+AA01 land U16.7 1,fixture OE 10k,1.47122
+AA01 land U16.8 1,fixture OE 10k,1.47122
+AA01 land U16.6 1,fixture OE 10k,1.47741
+AA01 land C18.1 1,fixture OE 10k,1.48008
+AA01 land U16.4 1,fixture OE 10k,1.51909
+AA01 J3 1,Controller carrier 1,1.52
+AA01 land U16.5 1,fixture OE 10k,1.60241
+AA01 C5 1,Controller carrier 1,1.875
+AA01 C5 end 0 1,Controller carrier 1,1.875
+AA01 C5 end 1 1,Controller carrier 1,1.875
+AA01 land C5.1 1,Controller carrier 1,1.92367
+AA01 land C5.2 1,Controller carrier 1,1.92367
+AA01 laminate 1,Permit PCB 1,1.95863
+AA01 lead U9.3 1,Permit PCB 1,2.03059
+AA01 lead U9.4 1,Permit PCB 1,2.03059
+AA01 lead U10.3 1,Permit PCB 1,2.03059
+AA01 lead U10.4 1,Permit PCB 1,2.03059
+AA01 lead U11.3 1,Permit PCB 1,2.03059
+AA01 lead U11.4 1,Permit PCB 1,2.03059
+AA01 lead U15.7 1,fixture OE 10k,2.11469
+AA01 lead U15.8 1,fixture OE 10k,2.11469
+AA01 lead U15.6 1,fixture OE 10k,2.11483
+AA01 lead U15.5 1,fixture OE 10k,2.21951
+AA01 land U9.3 1,Permit PCB 1,2.25996
+AA01 land U9.4 1,Permit PCB 1,2.25996
+AA01 land U10.3 1,Permit PCB 1,2.25996
+AA01 land U10.4 1,Permit PCB 1,2.25996
+AA01 land U11.3 1,Permit PCB 1,2.25996
+AA01 land U11.4 1,Permit PCB 1,2.25996
+AA01 land U15.1 1,Controller carrier 1,2.29072
+AA01 land U15.2 1,Controller carrier 1,2.29072
+AA01 land U15.3 1,Controller carrier 1,2.29072
+AA01 land U15.4 1,Controller carrier 1,2.29072
+AA01 land U15.6 1,fixture OE 10k,2.32005
+AA01 land U15.7 1,fixture OE 10k,2.32005
+AA01 land U15.8 1,fixture OE 10k,2.32005
+AA01 land J4.3 1,Permit PCB 1,2.3264
+AA01 land J5.3 1,Permit PCB 1,2.3264
+AA01 land J6.3 1,Permit PCB 1,2.3264
+AA01 lead U15.1 1,Controller carrier 1,2.33
+AA01 lead U15.2 1,Controller carrier 1,2.33
+AA01 lead U15.3 1,Controller carrier 1,2.33
+AA01 lead U15.4 1,Controller carrier 1,2.33
+AA01 contact J4.3 1,Permit PCB 1,2.39
+AA01 contact J5.3 1,Permit PCB 1,2.39
+AA01 contact J6.3 1,Permit PCB 1,2.39
+AA01 land U15.5 1,fixture OE 10k,2.3989
+AA01 land C17.1 1,fixture OE 10k,2.40117
+AA01 C17 end 1 1,fixture OE 10k,2.40377
+AA01 R3 end 1 1,Permit PCB 1,2.41307
+AA01 R4 end 1 1,Permit PCB 1,2.41307
+AA01 R5 end 1 1,Permit PCB 1,2.41307
+AA01 land R3.2 1,Permit PCB 1,2.43834
+AA01 land R4.2 1,Permit PCB 1,2.43834
+AA01 land R5.2 1,Permit PCB 1,2.43834
+AA01 laminate 1,Tool column 3,2.46505
+AA01 laminate 1,Tool column 4,2.46505
+AA01 land J7.1 1,Controller carrier 1,2.53671
+AA01 land U17.1 1,Controller carrier 1,2.586
+AA01 land U17.2 1,Controller carrier 1,2.586
+AA01 lead U17.1 1,Controller carrier 1,2.63
+AA01 lead U17.2 1,Controller carrier 1,2.63
+AA01 C17 1,fixture OE 10k,2.68385
+AA01 R3 1,Permit PCB 1,2.82284
+AA01 R4 1,Permit PCB 1,2.82284
+AA01 R5 1,Permit PCB 1,2.82284
+AA01 land Y1.1 1,Controller carrier 1,2.91192
+AA01 land Y1.4 1,Controller carrier 1,2.91192
+AA01 film 1 1 1,fixture OE 10k,2.95
+AA01 land R12.1 1,fixture OE 10k,3.02138
+AA01 R12 end 1 1,fixture OE 10k,3.05364
+AA01 lead U13.1 1,fixture OE 10k,3.07898
+AA01 lead U13.2 1,fixture OE 10k,3.07898
+AA01 lead U13.3 1,fixture OE 10k,3.0977
+AA01 land R9.2 1,Permit PCB 1,3.14403
+AA01 land R10.2 1,Permit PCB 1,3.14403
+AA01 land R11.2 1,Permit PCB 1,3.14403
+AA01 land U13.1 1,fixture OE 10k,3.19807
+AA01 land U13.2 1,fixture OE 10k,3.19807
+AA01 land U13.3 1,fixture OE 10k,3.20341
+AA01 R12 1,fixture OE 10k,3.25563

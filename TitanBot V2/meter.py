@@ -62,7 +62,7 @@ def responses(window=False, bleed=False, source=PAIR):
         sink(5, k + ".VIN", k + ".PG", 0.5)
     for i, k in enumerate(("PAN", "JAW_R", "JAW_L"), 6):
         sink(i, k + ".VS", k + ".GND")
-    if bleed in ("drain","loop"):
+    if bleed in ("drain","loop","edge"):
         for i in range(3):
             sink(9+i, f"R{i+3}.1", f"U{i+9}.3")
         # The X01 LED branches tap VS upstream of U7. Lump their small
@@ -97,7 +97,7 @@ def sample(v, logic, vm, branches, eff=0.90, servo=5.0, drive=3.3, eta_vm=0.86, 
         raise ValueError("W01 needs all four bleed port currents")
     if loop and opto is None:
         raise ValueError("Z01 requires monitored contacts")
-    a = responses(window, ("loop" if loop else "drain") if opto is not None else bool(bleed), source)
+    a = responses(window, ("edge" if loop=="edge" else "loop" if loop else "drain") if opto is not None else bool(bleed), source)
     w = np.array([logic * 5 / eff, vm * drive / eta_vm, (sum(branches) + sum(bleed)) * servo / eff])
     u = np.array([v, 0.0, 0.0, 0.0, logic, vm, *branches, *bleed])
     # Vout sources each shift an isolated positive rail. Returns and the
@@ -162,7 +162,7 @@ def update(r, vm):
         servo=getattr(supply, "servo_setting", 5.0),
         window=getattr(supply, "window_board", False),
         bleed=bleed, opto=opto, source=TRIPLE if triple else PAIR,
-        loop=getattr(getattr(r,"gate",None),"loop",False),
+        loop="edge" if getattr(getattr(r,"gate",None),"paired_jaws",False) else getattr(getattr(r,"gate",None),"loop",False),
     )
     r.volts, r.amps = quantize(v), quantize(i)
     if r.tool:

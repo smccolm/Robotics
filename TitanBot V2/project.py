@@ -170,6 +170,7 @@ def electronics():
     call(PY, "window_board.py", "--bleed")
     call(PY, "window_board.py", "--drain")
     call(PY, "window_board.py", "--loop")
+    call(PY, "window_board.py", "--edge")
     call(PY, "thermal_board.py")
     call(PY, "thermal_board.py","--paired")
     call(PY, "optical_study.py")
@@ -197,6 +198,8 @@ def electronics():
     call(PY, "window_copper.py", "--drain")
     call(PY, "window_copper.py", "--loop")
     call(PY, "loop_study.py", "--spice")
+    call(PY, "window_copper.py", "--edge")
+    call(PY, "edge_study.py", "--spice")
     call(PY, "drain_study.py", "--spice")
     call(PY, "window_study.py", "--spice")
     call(
@@ -232,7 +235,7 @@ def electronics():
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window"),("verified_3v3","firmware-verified"),("three_series_3v3","firmware-three-series"),("return_3v3","firmware-return")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window"),("verified_3v3","firmware-verified"),("three_series_3v3","firmware-three-series"),("return_3v3","firmware-return"),("edge_3v3","firmware-edge")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -297,6 +300,8 @@ def verify():
     call(PY, "series_pack.py", "--report")
     call(PY, "drain_heat.py", "--loop")
     call(PY, "loop_study.py")
+    call(PY, "drain_heat.py", "--edge")
+    call(PY, "edge_study.py")
     regression()
 
 
@@ -525,6 +530,32 @@ def pack():
             "results/v-prefix.csv",
             "results/v-stall.json",
             "results/v-stall.csv",
+            "edge_study.py",
+            "edge_payload.py",
+            "results/aa-payload.csv",
+            "results/aa-payload.json",
+            "edge_pwm.py",
+            "src/edge.h",
+            "test_edge.py",
+            "toolchain/edge.sh",
+            "electronics/edge/README.md",
+            "electronics/edge/Edge.kicad_pcb",
+            "electronics/edge/Edge.kicad_sch",
+            "electronics/edge/parts.csv",
+            "electronics/edge/edge.cir",
+            "exports/Edge.pdf",
+            "exports/cam/edge/Edge-job.gbrjob",
+            "fabrication/edge/Edge.step",
+            "fabrication/edge/edge.bin",
+            "fabrication/edge/kit.csv",
+            "results/aa-study.json",
+            "results/aa-missions.csv",
+            "results/aa-scope.csv",
+            "results/aa-prefix.csv",
+            "results/aa-trips.csv",
+            "results/aa-cut.csv",
+            "results/aa-fit.json",
+            "results/firmware-edge.json",
             "loop_fit.py",
             "loop_study.py",
             "test_loop.py",
@@ -965,6 +996,10 @@ def main():
         call(PY,"loop_fit.py")
         call(PY,"window_fit.py","--loop")
         call(PY,"verified_trials.py","--loop")
+        call(PY,"window_install.py","--edge")
+        call(PY,"window_fit.py","--edge")
+        call(PY,"verified_trials.py","--edge")
+        call(PY,"edge_payload.py")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

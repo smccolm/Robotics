@@ -214,7 +214,7 @@ def equivalent(z, labels):
 def generate(bleed=False):
     dest, stem, rev = variant(bleed)
     pcb = dest / f"{stem}.kicad_pcb"
-    tag = rev[0].lower()
+    tag = rev[:-2].lower()
     art = artwork(pcb)
     rows = []
     last = None
@@ -242,7 +242,7 @@ def generate(bleed=False):
     )
     pos = ["PCA.VS", "CH0.1", "CH2.1", "CH1.1"]
     ret = ["PCA.RET", "CH0.2", "CH2.2", "CH1.2", "PCA.GND"]
-    if bleed in ("drain", "loop"):
+    if bleed in ("drain", "loop", "edge"):
         pos.extend(["R3.1", "R4.1", "R5.1"])
         ret.extend(["U9.3", "U10.3", "U11.3"])
     elif bleed:
@@ -264,7 +264,7 @@ def generate(bleed=False):
 
 @lru_cache(None)
 def branches(bleed=False):
-    tag = variant(bleed)[2][0].lower()
+    tag = variant(bleed)[2][:-2].lower()
     return tuple(
         tuple(edge)
         for edge in json.loads((OUT / (tag + "-impedance.json")).read_text())["edges"]

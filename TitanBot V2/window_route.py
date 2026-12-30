@@ -120,7 +120,7 @@ def route(pcb):
     # needs a via to the inner plane. PTH ground tails land on plane 1.
     shared = "U1.2 U1.3 U1.4 U1.5 U1.23 U5.12 U4.7 U4.8 U5.14 U1.28 U2.5 U3.5 U6.5 U7.6 U7.7 Y1.1 Y1.4".split()
     extra = []
-    if pcb.bleed in ("drain", "loop"):
+    if pcb.bleed in ("drain", "loop", "edge"):
         shared.extend("U8.8 U12.8 U13.5 U14.8 U15.7 U15.8".split())
         extra = ["U8.1 U8.3", "U8.3 U8.6", "U14.3 U8.1",
                  "R6.2 U9.1", "R7.2 U10.1", "R8.2 U11.1",
@@ -132,12 +132,16 @@ def route(pcb):
                  "U12.1 R9.1", "U12.3 R10.1", "U12.6 R11.1",
                  "U9.4 U12.1", "U10.4 U12.3", "U11.4 U12.6",
                  "U5.11 U4.6", "U5.12 U6.2", "U5.13 U14.5"]
-    if pcb.bleed == "loop":
+    if pcb.bleed in ("loop","edge"):
         shared.extend(["U16.8","U17.3"])
         extra.remove("U14.5 U15.3")
         extra.remove("U14.6 U15.6")
         extra = ["U15.3 U16.1", "U16.1 U16.5",
                  "U17.2 U15.6", "U16.7 U14.5"] + extra
+    if pcb.bleed=="edge":
+        shared.remove("U1.23")
+        shared.append("U18.5")
+        extra.extend(["U1.7 U18.1","U1.8 U18.3"])
     for p in pcb.pads.values():
         if p.name in shared or p.net not in ("GND", "V33") or p.drill:
             continue
@@ -149,11 +153,11 @@ def route(pcb):
         "C1.1 U3.2",
         "U2.4 R1.1",
         "U3.4 U6.2",
-        "U8.1 R2.1" if pcb.bleed in ("drain", "loop") else "U6.4 R2.1",
+        "U8.1 R2.1" if pcb.bleed in ("drain", "loop", "edge") else "U6.4 R2.1",
         "U1.9 U4.1",
         "U1.6 U5.1",
         "U1.7 U5.4",
-        "U1.8 U5.10",
+        "U18.4 U5.10" if pcb.bleed=="edge" else "U1.8 U5.10",
         "U5.8 J6.1",
         "U4.5 U5.2",
         "U1.26 J1.3",
@@ -162,7 +166,7 @@ def route(pcb):
         "U2.2 J1.2",
         "U6.1 R1.1",
         "U6.1 U4.2",
-        *([] if pcb.bleed in ("drain", "loop") else ["U6.2 U4.6"]),
+        *([] if pcb.bleed in ("drain", "loop", "edge") else ["U6.2 U4.6"]),
     ]:
         p, q = [pcb.pads[k] for k in pair.split()]
         assert p.net == q.net, (p, q)

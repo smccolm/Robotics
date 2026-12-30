@@ -9,10 +9,10 @@ from lab import Bench
 from window_board import check
 
 
-def truth():
+def truth(variant="loop"):
     from xml.etree import ElementTree as ET
     from permit import GATES
-    x=check(OUT/"Loop.xml","loop")
+    x=check(OUT/(variant.title()+".xml"),variant)
     xml=ET.parse(OUT/"Return.xml")
     p={(q.get("ref"),int(q.get("pin"))):n.get("name").lstrip("/")
        for n in xml.findall("nets/net") for q in n.findall("node")}

@@ -163,11 +163,16 @@ def assembly(bleed=False):
             put(ref, case, "body")
             for pin in pins:
                 px, py = xyz(*pin.pos)
+                # Work along the lead axis, including a quarter-turn package.
+                vertical = angle % 180 != 0
+                if vertical:
+                    px,py = x+py-y,y+x-px
+                pw,ph,span=(pin.h,pin.w,d) if vertical else (pin.w,pin.h,w)
                 s = 1 if px > x else -1
-                start = x + s * w / 2
-                toe = px + s * (pin.w / 2 - 0.08)
-                bend = toe - s * min(0.5, pin.w * 0.45)
-                t = .4 if ref in ("U9", "U10", "U11") else min(0.29, pin.h * 0.68)
+                start = x + s * span / 2
+                toe = px + s * (pw / 2 - 0.08)
+                bend = toe - s * min(0.5, pw * 0.45)
+                t = .4 if ref in ("U9", "U10", "U11") else min(0.29, ph * 0.68)
                 profile = [
                     (start, 0.55),
                     (bend - s * 0.28, 0.55),
@@ -186,6 +191,8 @@ def assembly(bleed=False):
                     .translate((0, py + t / 2, TOP))
                     .val()
                 )
+                if vertical:
+                    shape=shape.rotate((x,y,0),(x,y,1),90)
                 put("lead " + pin.name, shape, "metal")
     for i, s in enumerate((-1, 1)):
         put("U02 " + str(i), block(60, s * 28.65, 46 + TAPE, 9, 4, BLOCK), "mount")
@@ -220,7 +227,7 @@ def export(bleed=False):
     directory, stem, revision = variant(bleed)
     dest = DEST.parent / directory.name
     dest.mkdir(exist_ok=True)
-    tag = revision[0].lower()
+    tag = revision[:-2].lower()
     a, art = assembly(bleed)
     issues = inspect(a)
     print("Intersections", len(issues), issues[:8], flush=True)

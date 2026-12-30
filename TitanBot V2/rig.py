@@ -344,7 +344,10 @@ class Rig:
         record_loss = getattr(self.drive_supply, 'loss_trace', None)
         if self.metered and not getattr(self.drive_supply, "installed", False):
             raise ValueError("N requires the fitted 3.3 V supply")
-        for _ in range(self.substeps):
+        edge_tool = self.tool and self.gate and self.gate.paired_jaws
+        for sub in range(self.substeps):
+            if edge_tool:
+                self.gate.advance_jaws(self,sub)
             load = 0.48 + accessory - blower_credit
             heat = 0.0
             drive_load = 0.0

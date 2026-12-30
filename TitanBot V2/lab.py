@@ -351,8 +351,8 @@ for part in CATALOG["rolling"]["make"]:
 for name in ("integrated","wheelO","driveO","boardO","powerO","monitorO"):
     ASSETS["/"+name+".png"]=ROOT/"renders"/(name+".png")
 
-JAW_RAILS = ("recovery","verified","bleed","drain","series","loop")
-O_RAILS = ("rolling","thick","thermal","paired","response","recovery","verified","bleed","drain","series","loop")
+JAW_RAILS = ("recovery","verified","bleed","drain","series","loop","edge")
+O_RAILS = ("rolling","thick","thermal","paired","response","recovery","verified","bleed","drain","series","loop","edge")
 ASSETS["/Q02.step"]=ROOT/"fabrication/paired/Q02.step"
 ASSETS["/Q02.dxf"]=ROOT/"fabrication/paired/Q02.dxf"
 ASSETS["/Q01-sensors.step"]=ROOT/"fabrication/paired/Q01-sensors.step"
@@ -361,6 +361,13 @@ ASSETS["/paired-bom.csv"]=ROOT/"fabrication/paired/bom.csv"
 ASSETS["/Paired.pdf"]=ROOT/"exports/Paired.pdf"
 for yname in ("Series.step","Space.step","series.bin","space.bin","kit.csv","make.csv","leads.csv","Leads.step","plug.bin"):
     ASSETS["/series/"+yname]=ROOT/"fabrication/series"/yname
+for file in ("aa-art.json","aa-loads.csv","aa-jackets.csv","aa-study.json","aa-payload.json","aa-payload.csv","aa-scope.csv","aa-phases.csv","aa-prefix.csv","aa-cut.csv","aa-loss.csv","aa-trips.csv","aa-missions.csv"):
+    ASSETS["/"+file]=ROOT/"results"/file
+ASSETS["/edge.bin"]=ROOT/"fabrication/edge/edge.bin"
+ASSETS["/Edge.step"]=ROOT/"fabrication/edge/Edge.step"
+ASSETS["/aa-kit.csv"]=ROOT/"fabrication/edge/kit.csv"
+ASSETS["/Edge.kicad_pcb"]=ROOT/"electronics/edge/Edge.kicad_pcb"
+ASSETS["/Edge.pdf"]=ROOT/"exports/Edge.pdf"
 for file in ("z-art.json","z-loop-motion.csv","z-series-motion.csv","z-leads.json","z-loads.csv","z-jackets.csv","z-loop.json","z-scope.csv","z-trip.csv","z-route.json"):
     ASSETS["/"+file]=ROOT/"results"/file
 for file in ("loop.bin","return.bin","Loop.step","Return.step","ReturnLeads.step","leads.csv","kit.csv"):
@@ -413,7 +420,7 @@ class Bench:
 
     def wheelset(self):
         if self.rail in O_RAILS:
-            if self.rail in ("series","loop"):
+            if self.rail in ("series","loop","edge"):
                 from dataclasses import replace
                 return replace(rolling_drive(),three_series=True)
             return rolling_drive(case="thick" if self.rail=="thick" else "bearing")
@@ -423,7 +430,7 @@ class Bench:
 
     def fit_supply(self, seed):
         self.last_pan, self.last_jaw = 0.0, -32
-        if self.rail in ("thermal","paired","response","recovery","verified","bleed","drain","series","loop"):
+        if self.rail in ("thermal","paired","response","recovery","verified","bleed","drain","series","loop","edge"):
             from local_plant import LocalPlant
             self.r.local=self.r.sensors=LocalPlant(self.r.ctrl,self.r.ambient,paired=self.rail!="thermal")
             if self.rail in JAW_RAILS:
@@ -437,19 +444,19 @@ class Bench:
         if self.rail != "pack":
             self.r.drive_supply = Supply(seed, "installed" if self.rail in ("seated","keyed",*O_RAILS) else self.rail)
 
-        if self.rail in ("verified","bleed","drain","series","loop"):
+        if self.rail in ("verified","bleed","drain","series","loop","edge"):
             from verified_pwm import install, Timing
             timing = Timing()
-            if self.rail in ("bleed","drain","series","loop"):
-                if self.rail in ("drain","series","loop"):
+            if self.rail in ("bleed","drain","series","loop","edge"):
+                if self.rail in ("drain","series","loop","edge"):
                     from drain_study import profile
                 else:
                     from bleed_study import profile
                 timing = profile()
-            install(self.r, timing)
-            if self.rail in ("series","loop"):
+            install(self.r, timing, edge=self.rail=="edge")
+            if self.rail in ("series","loop","edge"):
                 from series_pack import install as install_pack
-                install_pack(self.r,loop=self.rail=="loop")
+                install_pack(self.r,loop=self.rail in ("loop","edge"))
 
     def command(self, socket, m):
         if not isinstance(m, dict):
@@ -571,19 +578,19 @@ class Bench:
                 "near",
             ]:
                 return
-            if fault=="wire" and self.rail!="loop":
+            if fault=="wire" and self.rail not in ("loop","edge"):
                 return
-            if self.rail=="loop":
+            if self.rail in ("loop","edge"):
                 self.r.gate.broken=fault=="wire"
-            if fault == "contact" and self.rail not in ("drain","series","loop"):
+            if fault == "contact" and self.rail not in ("drain","series","loop","edge"):
                 return
-            if self.rail in ("drain","series","loop"):
+            if self.rail in ("drain","series","loop","edge"):
                 self.r.gate.contact_fault(fault == "contact")
             if fault in ("pwm_stop","pwm_flip"):
                 if not self.r.gate or not self.r.armed or self.r.ctrl.jaw_phase in (WAIT,READY):
                     return
                 self.r.gate.inject=(7,None) if fault=="pwm_stop" else (12,95)
-            if fault in ("pair_split","pair_alias","both_lift") and self.rail not in ("paired","response","recovery","verified","bleed","drain","series","loop"):
+            if fault in ("pair_split","pair_alias","both_lift") and self.rail not in ("paired","response","recovery","verified","bleed","drain","series","loop","edge"):
                 return
             if fault in ("open_ntc","hot_ntc") and not self.r.local:
                 return

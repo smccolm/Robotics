@@ -52,6 +52,8 @@ def dk(ref, part, page, at, signals, note, pins=""):
 
 
 def variant(bleed):
+    if bleed == "edge":
+        return DIR.parent / "edge", "Edge", "AA01"
     if bleed == "loop":
         return DIR.parent / "loop", "Loop", "Z01"
     if bleed == "drain":
@@ -64,6 +66,8 @@ def variant(bleed):
 
 
 def option(argv):
+    if "--edge" in argv:
+        return "edge"
     if "--loop" in argv:
         return "loop"
     return "drain" if "--drain" in argv else "--bleed" in argv
@@ -107,8 +111,8 @@ def circuit(bleed=False):
         "GND " * 5
         + "P0 P1 P2 SAMPLE NC NC NC NC GND "
         + "NC " * 8
-        + "GND GND XO SCL SDA V33",
-        "TSSOP28, OE and A0 to A5 low",
+        + ("GND V33 XO SCL SDA V33" if bleed=="edge" else "GND GND XO SCL SDA V33"),
+        "TSSOP28, A5 high, OE and A0 to A4 low" if bleed=="edge" else "TSSOP28, OE and A0 to A5 low",
         "A0 A1 A2 A3 A4 "
         + " ".join("LED" + str(i) for i in range(8))
         + " VSS "
@@ -138,7 +142,7 @@ def circuit(bleed=False):
         "SN74LVC1G74",
         "DCTR",
         (52, 15),
-        ("SAMPLE ALLOW NC GND RUN CLR_OK V33 V33" if bleed in ("drain", "loop") else
+        ("SAMPLE ALLOW NC GND RUN CLR_OK V33 V33" if bleed in ("drain", "loop", "edge") else
          "SAMPLE ALLOW NC GND RUN DELAY V33 V33"),
         "CLK D ~{Q} GND Q ~{CLR} ~{PRE} VCC",
     )
@@ -147,7 +151,8 @@ def circuit(bleed=False):
         "SN74LVC08A",
         "PWR",
         (75, 15),
-        ("P0 RUN PWM0 P1 RUN PWM1 GND PWM2 RUN P2 CLR_OK DELAY SAFE V33" if bleed in ("drain", "loop") else
+        ("P0 RUN PWM0 P1 RUN PWM1 GND PWM2 RUN RIGHT CLR_OK DELAY SAFE V33" if bleed=="edge" else
+         "P0 RUN PWM0 P1 RUN PWM1 GND PWM2 RUN P2 CLR_OK DELAY SAFE V33" if bleed in ("drain", "loop", "edge") else
          "P0 RUN PWM0 P1 RUN PWM1 GND PWM2 RUN P2 NC GND GND V33"),
         "1A 1B 1Y 2A 2B 2Y GND 3Y 3B 3A 4Y 4A 4B VCC",
     )
@@ -156,7 +161,7 @@ def circuit(bleed=False):
         "SN74LVC1G32",
         "DBVR",
         (52, 29),
-        "ALLOW DELAY GND REQ V33" if bleed in ("drain", "loop") else "ALLOW DELAY GND POWER V33",
+        "ALLOW DELAY GND REQ V33" if bleed in ("drain", "loop", "edge") else "ALLOW DELAY GND POWER V33",
         "A B GND Y VCC",
     )
     ti(
@@ -197,13 +202,13 @@ def circuit(bleed=False):
     if bleed:
         dk(
             "C4",
-            "C0805C473J5RACTU" if bleed in ("drain", "loop") else "C0805C333J5RACTU",
-            "kemet/C0805C473J5RACTU/2212856" if bleed in ("drain", "loop") else "kemet/C0805C333J5RACTU/2212599",
+            "C0805C473J5RACTU" if bleed in ("drain", "loop", "edge") else "C0805C333J5RACTU",
+            "kemet/C0805C473J5RACTU/2212856" if bleed in ("drain", "loop", "edge") else "kemet/C0805C333J5RACTU/2212599",
             (96, 48),
             "SLEW GND",
-            ("47nF" if bleed in ("drain", "loop") else "33nF") + " 50V X7R 5%, screen U7 rise under load",
+            ("47nF" if bleed in ("drain", "loop", "edge") else "33nF") + " 50V X7R 5%, screen U7 rise under load",
         )
-        if bleed in ("drain", "loop"):
+        if bleed in ("drain", "loop", "edge"):
             # Separate open-drain outputs. All three gates sense the U7 ON line.
             ti("U8", "SN74LVC3G06", "DCUR", (12, 91),
                "POWER K3 POWER GND K2 POWER K1 V33",
@@ -219,10 +224,10 @@ def circuit(bleed=False):
             ti("U14", "SN74LVC2G08", "DCUR", (63, 119),
                "BAD DELAY POWER GND SAFE REQ TRIP V33", "1A 1B 2Y GND 2A 2B 1Y VCC")
             ti("U15", "SN74LVC1G74", "DCTR", (88, 119),
-               ("TRIP V33 HEALTH GND NC RESET_N V33 V33" if bleed == "loop"
+               ("TRIP V33 HEALTH GND NC RESET_N V33 V33" if bleed in ("loop","edge")
                 else "TRIP V33 SAFE GND NC REQ V33 V33"),
                "CLK D ~{Q} GND Q ~{CLR} ~{PRE} VCC")
-            if bleed == "loop":
+            if bleed in ("loop","edge"):
                 # Independent outputs keep the off-board driver off the internal SAFE net.
                 ti("U16", "SN74LVC2G08", "DCUR", (12,145),
                    "HEALTH RESET_N SEND GND HEALTH RESET_N SAFE V33",
@@ -237,6 +242,13 @@ def circuit(bleed=False):
                    (105,145),"SEND LOOP","150R 1% 0603")
                 add("J7","Return source",(130,145),"LOOP")
                 TAPS["J7"]="PCA.LOOP"
+                if bleed=="edge":
+                    # TI 1G58 table 7-1, C=0 makes Y = A AND NOT B.
+                    ti("U18","SN74LVC1G58","DBVR",(12,169),
+                       "P1 GND P2 RIGHT V33 GND","B GND A Y VCC C")
+                    dk("C20","GRM188R71H104KA93D",
+                       "murata-electronics/GRM188R71H104KA93D/587143",
+                       (38,169),"V33 GND","100nF at U18")
             for j in range(4):
                 dk(f"C{j+14}", "GRM188R71H104KA93D",
                    "murata-electronics/GRM188R71H104KA93D/587143",
@@ -422,14 +434,14 @@ def sheet(bleed=False):
             "",
             "03     POWER      /      5 V",
             "J3     Pin 1 from S.5. Pin 2 returns to S.4.",
-            "U6     Hold REQ until DELAY falls." if bleed in ("drain", "loop") else "U6     Keep U7 on until DELAY falls.",
+            "U6     Hold REQ until DELAY falls." if bleed in ("drain", "loop", "edge") else "U6     Keep U7 on until DELAY falls.",
             "U7     Do not fit the N variant without discharge.",
             "J4     Pan               J5     Left               J6     Right",
             "",
             "04     VERIFY ON ISOLATED DUMMY LOADS",
             "Scope SAMPLE, ALLOW, RUN, PWM1 and VOUT.",
             "Check startup and falling thresholds at temperature.",
-            "U8 drives U9 to U11. Check two open paths." if bleed in ("drain", "loop") else "R3 to R6 bleed VOUT. Test decay with one open." if bleed else "Measure output decay with actual load capacitance.",
+            "U8 drives U9 to U11. Check two open paths." if bleed in ("drain", "loop", "edge") else "R3 to R6 bleed VOUT. Test decay with one open." if bleed else "Measure output decay with actual load capacitance.",
             "No PCB release. Never bridge the emergency cut.",
             *(["", "05     CONTACT SUPERVISION",
                "U12   Sense D1, D2 and D3 with Schmitt inputs.",
@@ -439,24 +451,28 @@ def sheet(bleed=False):
                "U14   Gate POWER with SAFE. U5 clears U4.",
                "C14 to C17 bypass U12 to U15 respectively.",
                "No fault readback on the existing harness."]
-              if bleed in ("drain", "loop") else []),
+              if bleed in ("drain", "loop", "edge") else []),
         ]
     ):
         if msg:
             a.append(
                 f'(text "{msg}"(at 291 {38 + y * 7.62:.2f} 0)(effects(font(size 1.55 1.55))(justify left bottom)))'
             )
-    if bleed in ("drain", "loop"):
+    if bleed in ("drain", "loop", "edge"):
         a.append('(text "POWER high opens U9 to U11. Each dark contact connects one 47 ohm branch to GND. C13 bypasses U8."(at 24 284 0)(effects(font(size 1.55 1.55))(justify left bottom)))')
     a.append('(sheet_instances(path "/"(page "1"))))')
     sch = "\n".join(a) + "\n"
-    if bleed in ("drain", "loop"):
+    if bleed in ("drain", "loop", "edge"):
         sch = sch.replace('(paper "A3")', '(paper "User" 420 355)')
-    if bleed == "loop":
+    if bleed in ("loop","edge"):
         sch = (sch.replace("420 355", "420 412")
                .replace("U15   Hold SAFE low until REQ drops.", "U15   Lock until U17 asserts reset.")
                .replace("No fault readback on the existing harness.", "U16   SAFE and SEND require HEALTH and RESET_N.")
                .replace("(sheet_instances", '(text "J7 via W087 to CUT auxiliary contact. Remove its old V33 feed. Return RUN_OK to Permit and GPIO39."(at 24 395 0)(effects(font(size 1.65 1.65))(justify left bottom)))\n(sheet_instances'))
+    if bleed=="edge":
+        sch=(sch.replace("420 412","420 468").replace("0x40","0x60")
+             .replace("V starts pan at 96 and both jaws at 160.", "AA starts pan at 96 and left jaw at 160.")
+             .replace("(sheet_instances", '(text "U18 passes P2 only after P1 falls. Hold P2 at 440 to 774. Strap A5 high. Use edge_3v3 only." (at 155 428 0)(effects(font(size 1.6 1.6))(justify left bottom)))\n(sheet_instances'))
     (dest / f"{name}.kicad_sch").write_text(sch, encoding="utf8")
     syms = next(row for row in loads(sch)[1:] if row[0] == Symbol("lib_symbols"))[1:]
     for sym in syms:
@@ -484,7 +500,7 @@ def generate(bleed=False):
     sheet(bleed)
     table(dest / "parts.csv", "ref part supplier source specification".split(), ITEMS)
     points = json.loads((OUT / "harness.json").read_text())["terminals"]
-    if bleed == "loop":
+    if bleed in ("loop","edge"):
         from window_layout import Layout, WORLD
         pad = Layout(bleed).pads["J7.1"]
         points["PCA.LOOP"] = dict(net=pad.net, point=[round(WORLD[0]+pad.x,4),

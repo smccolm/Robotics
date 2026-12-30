@@ -1,0 +1,11 @@
+{
+  "parts": 500,
+  "solids": 500,
+  "overlaps": [],
+  "hashes": {
+    "fabrication/edge/Edge.step": "ec50575396654d962a912ba8ebcd0697e86e2e68a2f25b3ba07c66f61aec64d5",
+    "fabrication/edge/edge.bin": "e4e2fa90f0447520ad2fac2e168e010c44bfa2a00942b296abde470843a15f41",
+    "fabrication/window/U02.step": "3c537640c305072d6eb3fe9cc1cb3d6a2ca1eef58ce145c7389b0548b031e099",
+    "fabrication/window/U02.stl": "b72f5f04a97abb0e177b7a3275ca8bbd3378983c072d88f132061e370180597a"
+  }
+}

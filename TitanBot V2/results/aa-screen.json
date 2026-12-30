@@ -1,0 +1,27 @@
+{
+  "phases": 12288,
+  "mixed_old": 384,
+  "mixed_new": 0,
+  "prefix_old": 185536,
+  "prefix_new": 0,
+  "late_ms": 10,
+  "drift_mm": 28.743907826570965,
+  "rotation_deg": 14.490157433381082,
+  "trips": 27,
+  "stress": 432,
+  "max_A": 3.44147067780756,
+  "servo_V": 4.839128508174161,
+  "logic_V": 4.948267418520231,
+  "cuts": {
+    "Z": {
+      "single": 24849,
+      "over": 102584,
+      "worst": 1000.0
+    },
+    "AA": {
+      "single": 323570,
+      "over": 174778,
+      "worst": 627.92969
+    }
+  }
+}

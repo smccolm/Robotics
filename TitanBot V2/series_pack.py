@@ -16,7 +16,7 @@ def install(r, *, baseline=False, loop=False):
         from control import API
         API.use_loop(r.ctrl.obj)
         r.gate.loop = True
-        r.drive_supply.extra_logic_A += .003
+        r.drive_supply.extra_logic_A += .004 if r.gate.paired_jaws else .003
     r.volts = r.low = 1.5 * ocv(r.soc)
 
 

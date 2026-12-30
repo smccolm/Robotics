@@ -1,0 +1,39 @@
+{
+  "assets": {
+    "exports/assembly.bin": "63cbc2c186014c0b648360944b4c8760dc9d7ffb803e2cbe4481c19975191e2f",
+    "fabrication/preload/spring.bin": "9b9623c238940928e6871ecc6275df9785da580d2387734d6b38b22b062abb63",
+    "fabrication/integrated/integration.bin": "e3f68eabe7352d3f48b237193ef22fec1fd82cb868f5fd0012a48e34863f131f",
+    "results/harness.json": "d98d643276eeb676261dfd3e909fe4cb47b6651782b102abbdbbe6731e43e1c3",
+    "results/q-kit.json": "2e3c2f1537b5d2573c5b648ffc6761b7652fca36de29a2ebc60cd6f2bd09e7e5",
+    "fabrication/edge/edge.bin": "e4e2fa90f0447520ad2fac2e168e010c44bfa2a00942b296abde470843a15f41",
+    "results/z-leads.json": "a97492714efd3ce63cf84b50ae74c2bac0a547039012fd0822e3a01650d4ca30",
+    "results/y-leads.json": "3b765d30db2f01f72ffc69e33925469f713f34eb98289f2a4fc932d1d9409793",
+    "fabrication/bleed/B31.step": "9ddc9341f4e86373491b9b13287180bed6a4a171428303b00dafad40b7a20d45",
+    "results/aa-bias.json": "068347543e065d4a23fbe9605d78138ddfa31aa8d2020704aadc2f6f9bc628a2"
+  },
+  "parts": 500,
+  "obstacles": 1071,
+  "contacts": 18,
+  "wires": 144,
+  "closest": [
+    "W120",
+    "AA01 laminate 1",
+    0.508202,
+    74.50447,
+    2.0615,
+    60.01774
+  ],
+  "exit_gap": [
+    "B31",
+    "R_OE.2",
+    "AA01 land C18.2 1",
+    0.809,
+    0.251
+  ],
+  "rigid": [
+    "AA01 U02 0 1",
+    "Bridge 1",
+    0.132
+  ],
+  "lower_mm": 0.495692
+}

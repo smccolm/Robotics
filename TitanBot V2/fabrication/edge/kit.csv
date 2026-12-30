@@ -1,0 +1,7 @@
+action,reference,qty,part,supplier,source,check
+start,Z,1,TB-Z,project,../loop/kit.csv,Use the Z02 permit board and W087 W118 changes on the Y 3S configuration
+replace,Z01,1,TB-AA01,PCBWay,../../electronics/edge/Edge.kicad_pcb,Custom four layer engineering sample. Keep U02 and B31. Do not populate Z01
+populate,AA01,55,see parts list,individual suppliers,../../electronics/edge/parts.csv,Verify A5 high and all other address pins low. Check orientation on rotated U18
+verify,U18,1,SN74LVC1G58DBVR,Texas Instruments,https://www.ti.com/product/SN74LVC1G58/part-details/SN74LVC1G58DBVR,Included in 55 placements. Pins 1 and 3 take P1 and P2. Check C input low
+verify,C20,1,GRM188R71H104KA93D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71H104KA93D/587143,Included in 55 placements. Bypass at U18
+select,ESP32-S3,1,edge_3v3,project,../../platformio.ini,Requires AA01 address 0x60 and Z02. Compiled only

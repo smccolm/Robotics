@@ -80,7 +80,7 @@ def sweep(*, three_series=False, loop=False):
             bank = tuple(vs/9800 + (vs/RMIN if i < closed else .000001) for i in range(3))
             opto = 0 if mode == "dark" else LED_MAX
             bus, i, term, logic, vl, motor, servo = sample(
-                ocv, 1.543 if loop else 1.54, vm, demand, eff, vs, window=True, bleed=bank, opto=opto, loop=loop,
+                ocv, 1.544 if loop=="edge" else 1.543 if loop else 1.54, vm, demand, eff, vs, window=True, bleed=bank, opto=opto, loop=loop,
                 source=TRIPLE if three_series else PAIR)
             draw = amps + sum(bank) + opto
             margin = servo - max(6, 5.75+.16*draw+vs-5)

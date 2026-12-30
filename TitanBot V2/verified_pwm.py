@@ -67,6 +67,13 @@ class Timing:
 
 
 class Gate:
+    paired_jaws = False
+    encode = staticmethod(bank)
+
+    @staticmethod
+    def pair(buf):
+        return width(buf, 1), width(buf, 2)
+
     def __init__(self, timing=Timing(), record=False):
         self.p = timing
         self.bleed_A = ()
@@ -80,7 +87,7 @@ class Gate:
         self.residual = timing.backfeed_mA * self.discharge / 1000
         self.start_v = self.end_v = 0.0
         self.tick = TICK / (1 + timing.ppm / 1e6)
-        self.buf = bank(1500, 0)[1]
+        self.buf = self.encode(1500, 0)[1]
         self.events = []
         self.ticket = 0
         self.prior = IDLE
@@ -149,7 +156,7 @@ class Gate:
 
     def contact_fault(self, stuck):
         if not self.p.close_us:
-            raise ValueError("The contact monitor requires X01 or Z01")
+            raise ValueError("The contact monitor requires X01, Z01 or AA01")
         self.stuck = stuck
         self.supply()
 
@@ -268,12 +275,12 @@ class Gate:
             self.failure = "dwell"
             enabled = False
         if enabled:
-            next_offset, wanted = bank(pan, offset, opening, self.prior, self.buf[2])
+            next_offset, wanted = self.encode(pan, offset, opening, self.prior, self.buf[2])
             n, flip = self.inject or (12, None)
             self.inject = None
             actual = wanted[:n] + self.buf[n:]
             if n < 12:
-                self.split = [(width(v, 1), width(v, 2)) for v in (self.buf, wanted)]
+                self.split = [self.pair(v) for v in (self.buf, wanted)]
             stop = t + BEFORE + (n + 2) * 90 + self.p.extra_us
             self.schedule(stop, "stop", actual)
             read = bytearray(actual)
@@ -393,12 +400,16 @@ class Gate:
         )
 
 
-def install(r, timing=Timing(), record=False):
+def install(r, timing=Timing(), record=False, *, edge=False):
     supply = r.drive_supply
     supply.window_board = True
     supply.servo_setting = timing.output
     supply.extra_logic_A = 0.040
-    r.gate = Gate(timing, record)
+    if edge:
+        from edge_pwm import EdgeGate
+        r.gate = EdgeGate(timing, record)
+    else:
+        r.gate = Gate(timing, record)
     if r.tool:
         r.tool.wide_open = True
     return r.gate

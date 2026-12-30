@@ -19,7 +19,7 @@ def loads(faults=0, loop=False):
     led = (5.08 - .90) / 489
     return ([.09, .07, .062, .002 + .55 * 3 * led] +
             [led**2 * 509] * 3 + [1.5 * led + .0001] * 3 + [.001] * 4 + [5.08**2 / 9800]*3 +
-            ([.003, .001, .0002] if loop else []) +
+            ([.003, .001, .0002] if loop else []) + ([.002] if loop=='edge' else []) +
             [5.08**2 / 46 if i < faults else 0 for i in range(3)])
 
 
@@ -55,9 +55,12 @@ def pulse(art, pitch, dt, names, loop):
 
 
 def run(loop=False):
-    tag = "z" if loop else "x"
+    tag = "aa" if loop=="edge" else "z" if loop else "x"
     names = NAMES[:-3] + ["U16","U17","R12"] + NAMES[-3:] if loop else NAMES
-    art = artwork(ROOT/"electronics/loop/Loop.kicad_pcb" if loop else PCB)
+    if loop=="edge":
+        names.insert(-3,"U18")
+    art = artwork(ROOT/"electronics/edge/Edge.kicad_pcb" if loop=="edge" else
+                  ROOT/"electronics/loop/Loop.kicad_pcb" if loop else PCB)
     rows = []
     for pitch, h, k, via in [
         (.5, 12, .4, True), (.35, 12, .4, True), (.25, 12, .4, True),
@@ -94,4 +97,4 @@ def run(loop=False):
 
 if __name__ == "__main__":
     import sys
-    run("--loop" in sys.argv)
+    run("edge" if "--edge" in sys.argv else "--loop" in sys.argv)

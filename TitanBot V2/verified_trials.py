@@ -57,7 +57,7 @@ def evaluate(job, bleed=False):
     group, i, unit, pickup = job
     timing = settings(group, i)
     if bleed:
-        if bleed in ("drain","series","initial","loop"):
+        if bleed in ("drain","series","initial","loop","edge"):
             from drain_study import profile
         else:
             from bleed_study import profile
@@ -74,14 +74,15 @@ def evaluate(job, bleed=False):
         (group, beam, 1.0, unit, pickup),
         window=Window(phase=timing.phase_us / 1000, servo=timing.output),
         timing=timing,
-        interrupt=cut, three_series=bleed if bleed in ("initial","loop") else bleed == "series",
+        interrupt=cut, three_series=bleed if bleed in ("initial","loop","edge") else bleed == "series",
     )
     return row, trace
 
 
 def study(quick=False, bleed=False):
     from functools import partial
-    tag = "z" if bleed=="loop" else "y-first" if bleed=="initial" else "y" if bleed == "series" else "x" if bleed == "drain" else "w" if bleed else "v"
+    tag = "aa" if bleed=="edge" else "z" if bleed=="loop" else "y-first" if bleed=="initial" else "y" if bleed == "series" else "x" if bleed == "drain" else "w" if bleed else "v"
+    extra=["handoffs","truncated_left","truncated_right"] if bleed=="edge" else []
     inputs = {k: setup("o-trial", k) for k in ("narrow", "broad")}
     jobs = []
     for group, n in PLAN.items():
@@ -96,13 +97,13 @@ def study(quick=False, bleed=False):
                     len(rows),
                     row[:2],
                     row[-15:],
-                    Counter(x[-12] for x in rows),
+                    Counter(x[COLUMNS.index("failures")] for x in rows),
                     flush=True,
                 )
             if trace and not quick:
                 table(OUT / (tag + "-" + row[0] + ".csv"), SCOPE, trace)
     if not quick:
-        table(OUT / (tag + "-missions.csv"), COLUMNS, rows)
+        table(OUT / (tag + "-missions.csv"), COLUMNS + extra, rows)
 
 
 if __name__ == "__main__":

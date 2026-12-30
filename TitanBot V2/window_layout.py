@@ -141,12 +141,12 @@ class Layout:
             ("C1", 12.9, 17.4, 180),
             ("C2", 9.05, 34.25, 90),
             ("C3", 16.25, 35.5, 270),
-            ("C4", 15.67 if self.bleed in ("drain", "loop") else 15.95, 31.925, 0),
+            ("C4", 15.67 if self.bleed in ("drain", "loop", "edge") else 15.95, 31.925, 0),
             ("C5", 1.05, 50.2, 270),
             ("C6", 8.3, 10.55, 0),
             ("C7", 18.3, 16.6, 0),
             ("C8", 6.7, 35.85, 180),
-            ("C9", 14.6, 44.9, 180) if self.bleed in ("drain", "loop") else ("C9", 16, 44.9, 0),
+            ("C9", 14.6, 44.9, 180) if self.bleed in ("drain", "loop", "edge") else ("C9", 16, 44.9, 0),
             ("C10", 11.3, 21.55, 0),
             ("C11", 3.23, 57.55, 0),
             ("C12", 10.8, 30.25, 180),
@@ -162,7 +162,7 @@ class Layout:
                 dims = (0.8, 0.90, 0.95)
             gap, w, h = dims
             self.part(ref, x, y, angle, body, [(-gap, 0, w, h), (gap, 0, w, h)])
-        if self.bleed in ("drain", "loop"):
+        if self.bleed in ("drain", "loop", "edge"):
             self.part("U12", 21.6, 12.1, 0, (2.1, 2.1, .9), pair(4, 1.55, .5, .85, .3))
             self.part("U13", 14.55, 6.0, 0, (1.75, 3.05, 1.45), pair(3, 1.3, .95, 1.1, .6))
             self.part("U14", 14.55, 11.4, 0, (2.1, 2.1, .9), pair(4, 1.55, .5, .85, .3))
@@ -190,7 +190,7 @@ class Layout:
                     f"R{i+3}", 21.6, 25.5 + 3.65*i, 0, (3.2, 1.7, 0.65),
                     [(-1.45, 0, 1.15, 1.8), (1.45, 0, 1.15, 1.8)],
                 )
-        if self.bleed == "loop":
+        if self.bleed in ("loop","edge"):
             self.part("U16", 9.2, 6.5, 0, (2.1,2.1,.9), pair(4,1.55,.5,.85,.30))
             self.part("U17", 3.1, 17.45, 0, (1.75,3.05,1.45),
                       [(-1.30,-.95,1.10,.60), (-1.30,.95,1.10,.60), (1.30,0,1.10,.60)])
@@ -198,6 +198,9 @@ class Layout:
                 self.part(ref,x,y,180,(1.7,.95,.6 if ref=="R12" else .95),
                           [(-.8,0,.9,.95),(.8,0,.9,.95)])
             self.part("J7", 2.05, 10.7, 0, (1.7,2.2,0), [(0,0,1.7,2.2)])
+        if self.bleed=="edge":
+            self.part("U18",10.95,42.95,270,(1.75,3.05,1.45),pair(3,1.3,.95,1.1,.6))
+            self.part("C20",9.25,40.3,180,(1.7,.95,.95),[(-.8,0,.9,.95),(.8,0,.9,.95)])
         assert set(self.parts) == set(PARTS)
 
     def line(self, net, width, *points, side=0):
@@ -226,13 +229,13 @@ class Layout:
             self.line("VOUT", 0.36, p.pos, (p.x, 35.6))
         self.line("VOUT", 1.43, (13.08, 34.7), (13.08, 36.0))
         self.line("VOUT", 1.2, (13.08, 36), (14.03, 36.95), "C3.1")
-        if self.bleed in ("drain", "loop"):
+        if self.bleed in ("drain", "loop", "edge"):
             self.line("VOUT", 3.6, (13.08,36.5), (13.08,38.63), (21.0,46.55), (21.45,46.55))
         else:
             self.line("VOUT", 3.4, (13.08, 36.5), (14.55, 37.97))
             self.line("VOUT", 5.0, (14.55, 37.97), (21.45, 44.87), (21.45, 46.55))
         self.line("VOUT", 2.15, (21.45, 46.55), "J6.2", "J5.2", "J4.2")
-        if self.bleed in ("drain", "loop"):
+        if self.bleed in ("drain", "loop", "edge"):
             self.line("VOUT", 1.70, (21.25,20.25), "R3.1", "R4.1", "R5.1", (21.25, 44.67))
             for i in range(3):
                 y = self.pads[f"R{i+3}.2"].y
@@ -253,13 +256,15 @@ class Layout:
             "POWER", 0.20, "U7.5", (11.5, 31.55), (10.75, 30.8), (10.75, 29.15), "R2.1"
         )
         # Strap address and clock pins, then bypass adjacent logic parts.
-        for start, end in [(1, 5), (23, 24)]:
+        if self.bleed=="edge":
+            self.line("V33", .23, "U18.5", (10.95,40.7), "C20.1")
+        for start, end in ([(1, 5)] if self.bleed=="edge" else [(1, 5), (23, 24)]):
             self.line("GND", 0.25, f"U1.{start}", f"U1.{end}")
-        if self.bleed in ("drain", "loop"):
+        if self.bleed in ("drain", "loop", "edge"):
             for j in range(4):
                 self.line("V33", .23, f"U{j+12}.{5 if j==1 else 8}", f"C{j+14}.1")
             self.line("V33", .23, "U15.7", "U15.8")
-            if self.bleed == "loop":
+            if self.bleed in ("loop","edge"):
                 self.line("V33", .23, "U16.8", "C18.1")
                 self.line("RESET_N", .18, "U15.6",(6.01,6.625),(6.385,6.25),"U16.2")
                 self.line("RESET_N", .18, "U16.2",(8.5,6.25),(9,6.75),"U16.6")
@@ -417,10 +422,10 @@ def board(pcb):
         a.append(
             f'(zone(net {names[n]})(net_name "/{n}")(layer "{layer}")(hatch edge .5)(connect_pads yes (clearance .25))(min_thickness .20)(filled_areas_thickness no)(fill yes(thermal_gap .3)(thermal_bridge_width .3))(polygon(pts(xy 120.48 90.48)(xy 144.92 90.48)(xy 144.92 151.75)(xy 120.48 151.75))))'
         )
-    header = 1.6 if pcb.bleed in ("drain", "loop") else 5
+    header = 1.6 if pcb.bleed in ("drain", "loop", "edge") else 5
     for text, x, y in [
         ("TB-" + pcb.revision, 15, header),
-        ("SERVO", 15, header+1.6 if pcb.bleed in ("drain", "loop") else 7),
+        ("SERVO", 15, header+1.6 if pcb.bleed in ("drain", "loop", "edge") else 7),
         ("S", 18.91, 57.8),
         ("+", 21.45, 57.8),
         ("-", 23.99, 57.8),
@@ -435,12 +440,14 @@ def board(pcb):
             p = pcb.pads[ref + ".1"]
             tx = p.x + (0 if ref == "Y1" else (-1 if p.x < x else 1) * (p.w / 2 + 0.42))
             ty = p.y if ref != "Y1" else p.y + 1.18
+            if ref == "U18":
+                tx,ty=p.x,p.y+1.02
             if ref == "U3":
                 tx, ty = p.x, p.y - 0.92
             if ref in ("U9", "U10", "U11"):
                 tx, ty = p.x, p.y - .94
             if ref == "U7":
-                tx, ty = p.x + (0.29 if pcb.bleed in ("drain", "loop") else 0.55), p.y - 0.6
+                tx, ty = p.x + (0.29 if pcb.bleed in ("drain", "loop", "edge") else 0.55), p.y - 0.6
             a.append(
                 f'(gr_circle(center {pt((tx, ty))})(end {pt((tx + 0.14, ty))})(stroke(width .12)(type default))(fill solid)(layer "F.SilkS"))'
             )
@@ -451,7 +458,7 @@ def board(pcb):
         ("D", 13.845, 58.25),
         ("3V3", 16.385, 58.25),
         ("OE", 11.6, 1.9),
-        *([("Z", 1.05, 13.4)] if pcb.bleed == "loop" else []),
+        *([("A" if pcb.bleed=="edge" else "Z", 1.05, 13.4)] if pcb.bleed in ("loop","edge") else []),
         ("U1", 5.65, 40.45),
         ("U5", 13.85, 51.95),
         ("U4", 1.6, 38.0),

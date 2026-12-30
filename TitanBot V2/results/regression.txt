@@ -32,6 +32,17 @@ test_replayed_units (test_drain.XBoard.test_replayed_units) ... ok
 test_startup_fault (test_drain.XBoard.test_startup_fault) ... ok
 test_thermal_challenge (test_drain.XBoard.test_thermal_challenge) ... ok
 test_voltage_and_timing (test_drain.XBoard.test_voltage_and_timing) ... ok
+test_exports_and_fit (test_edge.JawBoard.test_exports_and_fit) ... ok
+test_lead_contacts (test_edge.JawBoard.test_lead_contacts) ... ok
+test_netlist (test_edge.JawBoard.test_netlist) ... ok
+test_abrupt_cutoff_is_a_different_failure (test_edge.JawPulse.test_abrupt_cutoff_is_a_different_failure) ... ok
+test_actual_bytes (test_edge.JawPulse.test_actual_bytes) ... ok
+test_all_register_stops (test_edge.JawPulse.test_all_register_stops) ... ok
+test_cutoff_payload_evidence (test_edge.JawPulse.test_cutoff_payload_evidence) ... ok
+test_dashboard (test_edge.JawPulse.test_dashboard) ... ok
+test_permit_timestamp_does_not_select_jaw_mode (test_edge.JawPulse.test_permit_timestamp_does_not_select_jaw_mode) ... ok
+test_same_release_interruption (test_edge.JawPulse.test_same_release_interruption) ... ok
+test_spice_and_mission_files (test_edge.JawPulse.test_spice_and_mission_files) ... ok
 test_bad_joints_rejected (test_harness.InstallationTests.test_bad_joints_rejected) ... ok
 test_boss_bridges_and_bores (test_harness.InstallationTests.test_boss_bridges_and_bores) ... ok
 test_bus_drills (test_harness.InstallationTests.test_bus_drills) ... ok
@@ -245,6 +256,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 234 tests in 198.065s
+Ran 245 tests in 194.911s
 
 OK

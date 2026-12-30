@@ -114,13 +114,13 @@ $('meters').innerHTML = metrics
   )
   .join('');
 const values = all('.metric span');
-const isBearing = s => ['rolling','thick','thermal','paired','response','recovery','verified','bleed','drain','series','loop'].includes(s?.rail);
+const isBearing = s => ['rolling','thick','thermal','paired','response','recovery','verified','bleed','drain','series','loop','edge'].includes(s?.rail);
 function update(s) {
   if (sim?.owner && !s.owner) clear();
   const swapped = sim?.rail !== s.rail;
   sim = s;
   if (swapped) {
-    const paired=['paired','response','recovery','verified','bleed','drain','series','loop'].includes(s.rail);
+    const paired=['paired','response','recovery','verified','bleed','drain','series','loop','edge'].includes(s.rail);
     $('kitSheet').href=paired?'/Paired.pdf':'/Thermal.pdf';
     $('kitSheet').textContent=paired?'Q01 schematic ↗':'P01 schematic ↗';
     $('kitStep').href=paired?'/Q01-sensors.step':'/P01-sensors.step';
@@ -129,16 +129,16 @@ function update(s) {
     $('kitTile').hidden=!paired;
     for(const k of ['pair_split','pair_alias','both_lift']) $('fault').querySelector('option[value="'+k+'"]').disabled=!paired;
     const keyed = s.rail === 'keyed', seated = s.rail === 'seated';
-    const drain=['drain','series','loop'].includes(s.rail), bleed=s.rail==='bleed', loop=s.rail==='loop', pcb=loop?'/Loop':drain?'/Drain':bleed?'/Bleed':'/Window';
+    const drain=['drain','series','loop','edge'].includes(s.rail), bleed=s.rail==='bleed', loop=['loop','edge'].includes(s.rail), edge=s.rail==='edge', pcb=edge?'/Edge':loop?'/Loop':drain?'/Drain':bleed?'/Bleed':'/Window';
     $('returnPdf').hidden=$('returnStep').hidden=!loop;
-    $('gatePdf').textContent=loop?'Z01 PDF ↗':'Schematic ↗';
-    $('gateStep').textContent=loop?'Z01 STEP ↓':'STEP ↓';
-    $('gateKit').href=loop?'/z-kit.csv':drain?'/x-kit.csv':bleed ? '/w-kit.csv' : '/v-kit.csv';
+    $('gatePdf').textContent=edge?'AA01 PDF ↗':loop?'Z01 PDF ↗':'Schematic ↗';
+    $('gateStep').textContent=edge?'AA01 STEP ↓':loop?'Z01 STEP ↓':'STEP ↓';
+    $('gateKit').href=edge?'/aa-kit.csv':loop?'/z-kit.csv':drain?'/x-kit.csv':bleed ? '/w-kit.csv' : '/v-kit.csv';
     $('gatePcb').href=pcb+'.kicad_pcb';
     $('gateStep').href=pcb+'.step';
     $('gatePdf').href=pcb+'.pdf';
-    $('gateLoad').href=loop?'/z-loads.csv':s.rail==='series'?'/y-loads.csv':drain?'/x-loads.csv':bleed?'/w-loads.csv':'/u-screen.csv';
-    $('gateGaps').href=loop?'/z-jackets.csv':drain?'/x-jackets.csv':bleed?'/w-jackets.csv':'/u-jackets.csv';
+    $('gateLoad').href=edge?'/aa-loads.csv':loop?'/z-loads.csv':s.rail==='series'?'/y-loads.csv':drain?'/x-loads.csv':bleed?'/w-loads.csv':'/u-screen.csv';
+    $('gateGaps').href=edge?'/aa-jackets.csv':loop?'/z-jackets.csv':drain?'/x-jackets.csv':bleed?'/w-jackets.csv':'/u-jackets.csv';
     const folder = isBearing(s) ? '/integrated/' : keyed ? '/registered/' : seated ? '/preload/' : '/';
     $('purchases').href = folder + 'buy.csv';
     $('customs').href = folder + 'make.csv';
@@ -187,19 +187,20 @@ function update(s) {
     ][j]+z;
   }
   const gate=s.gate;
-  $('fault').querySelector('option[value="contact"]').disabled=!['drain','series','loop'].includes(s.rail);
-  $('fault').querySelector('option[value="wire"]').disabled=s.rail!=='loop';
+  $('fault').querySelector('option[value="contact"]').disabled=!['drain','series','loop','edge'].includes(s.rail);
+  $('fault').querySelector('option[value="wire"]').disabled=!['loop','edge'].includes(s.rail);
   $('gateStats').hidden=!gate;
   for(const k of ['pwm_stop','pwm_flip'])
     $('fault').querySelector('option[value="'+k+'"]').disabled=!gate || !s.owner || j===4 || j===5;
   if(gate) {
     const pulses=gate.counts ? gate.counts.map(n=>fixed(n*20000/4096,1)).join(' / ')+' µs' : 'off';
     const state=gate.drain_trip?'Contact trip latched':gate.latched?'Bus fault latched':gate.run?'Passing frames':gate.power?'Power on':gate.voltage>.5?'Discharging':'Power off';
-    $('gateState').textContent=(s.rail==='loop'?'Z · ':s.rail==='series'?'Y · X01 · ':s.rail==='drain'?'X · ':s.rail==='bleed'?'W · ':'V · ')+state;
+    $('gateState').textContent=(s.rail==='edge'?'AA · ':s.rail==='loop'?'Z · ':s.rail==='series'?'Y · X01 · ':s.rail==='drain'?'X · ':s.rail==='bleed'?'W · ':'V · ')+state;
     $('gateReading').textContent='Gate '+Number(gate.run)+'  ·  RC '+fixed(gate.rc,2)+' V  ·  '+gate.delivered+' pairs'+
-      '\nLeft / right   '+pulses+'\nVOUT '+fixed(gate.voltage,2)+' V · '+(['series','drain','loop'].includes(s.rail)?(gate.dark?'Closed ':'Open ')+fixed(gate.bleed_mA,1)+' mA\nOptical drive '+fixed(gate.led_mA,1)+' mA':s.rail==='bleed'?'Bleed '+fixed(gate.bleed_mA,1)+' mA':'Bus '+fixed(gate.read_us/1000,2)+' ms');
-    if(s.rail==='loop'){
+      '\nLeft / right   '+pulses+'\nVOUT '+fixed(gate.voltage,2)+' V · '+(['series','drain','loop','edge'].includes(s.rail)?(gate.dark?'Closed ':'Open ')+fixed(gate.bleed_mA,1)+' mA\nOptical drive '+fixed(gate.led_mA,1)+' mA':s.rail==='bleed'?'Bleed '+fixed(gate.bleed_mA,1)+' mA':'Bus '+fixed(gate.read_us/1000,2)+' ms');
+    if(['loop','edge'].includes(s.rail)){
       $('gateReading').textContent+='\nGPIO39 '+(gate.gpio39?'high':'low')+(gate.locked?' · Drive locked':'');
+      if(gate.edge)$('gateReading').textContent+='\nJaw transfers '+gate.handoffs+' · Mixed '+gate.split;
       if(gate.locked || !gate.gpio39){
         $('test').disabled=$('arm').disabled=$('payload').disabled=true;
         $('jawAction').hidden=true;
@@ -344,7 +345,7 @@ const pages = {
     'scope.csv',
     ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage', 'Fan tach', 'Tach rise', 'Encoder', 'Stray light', 'O · Loaded rails'],
   ],
-  logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators', 'S · Recovery', 'S · Jaw signals', 'S · Last pulse', 'T · Early cutoff', 'U · Frame gate', 'U · Power off', 'V · Interrupted write', 'V · Payload timing', 'W · Inrush', 'W · Decay', 'W · Load', 'W · Heat', 'X · Cutoff', 'X · Decay', 'X · Load', 'X · Hot start', 'X · Heat','Y · Pack','Y · Trip time','Z · Drive cutoff','Z · Return voltage']],
+  logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators', 'S · Recovery', 'S · Jaw signals', 'S · Last pulse', 'T · Early cutoff', 'U · Frame gate', 'U · Power off', 'V · Interrupted write', 'V · Payload timing', 'W · Inrush', 'W · Decay', 'W · Load', 'W · Heat', 'X · Cutoff', 'X · Decay', 'X · Load', 'X · Hot start', 'X · Heat','Y · Pack','Y · Trip time','Z · Drive cutoff','Z · Return voltage','AA · Jaw pulses','AA · Power loss']],
   power: [
     'Power & cooling',
     'Pack discharge and rail limits',
@@ -715,6 +716,43 @@ function servoHeat(xBoard=false){
     ['70 °C pad screen',fixed(70-d.pad_K,1)+' °C ambient'],
   ],xBoard?'Steady model with the optical inputs powered. Move across the top layer to sample the field. X · Hot start shows a contact failure.':'Move the probe across the board. The four discharge resistors sit between the wide supply and ground traces. The field shows steady temperature rise at the top surface.',
   'Cooling is assumed. Measure pad, resistor and local air temperatures under the bridge. Film temperature needs a separate measurement.');
+}
+
+function jawScope(cut) {
+  const a=data['aa-study'];
+  if(cut){
+    $('title').textContent='AA · What if drive permission drops mid-pulse?';
+    $('export').href='/aa-loss.csv';
+    const {Z_residual:z, AA_residual:aa}=data['aa-payload'];
+    sidebar('AA · Abrupt cutoff',[
+      ['Cut times per offset','3,200'],['Jaw offsets','219'],
+      ['Z · one complete',a.cuts.Z.single.toLocaleString()],
+      ['AA · one complete',a.cuts.AA.single.toLocaleString()],
+      ['Z · worst error',fixed(a.cuts.Z.worst,1)+' µs'],
+      ['AA · worst error',fixed(a.cuts.AA.worst,1)+' µs'],
+      ['Z · 50 g drops',z.fine_loss+' / '+z.n],
+      ['AA · 50 g drops',aa.fine_loss+' / '+aa.n],
+    ],'Move the cursor to cut the signal at a different time after the left pulse begins. The assumed receiver ignores pulses shorter than 1 ms and holds its last command.',
+    'AA leaves more time with just one pulse complete. The separate drop test assumes '+fixed(aa.max_tail_ms,2)+' ms of residual torque. Counts apply only to the simulated cases. ');
+    const payload=document.createElement('a');
+    payload.href='/aa-payload.csv';
+    payload.textContent='50 g trials ↓';
+    $('limits').append(payload);
+    return traces(a.loss,[[1,'Z left',950,1650,'µs',1],[2,'Z right',950,1650,'µs',1],
+      [3,'Z sum error',-1020,45,'µs',1],[4,'AA left',950,1650,'µs',1],
+      [5,'AA right',950,1650,'µs',1],[6,'AA sum error',-1020,45,'µs',1]],'µs');
+  }
+  $('title').textContent='AA · Interrupted jaw command after byte 7';
+  $('export').href='/aa-scope.csv';
+  sidebar('AA · Paired jaws',[
+    ['Clock cases',a.phases.toLocaleString()],
+    ['Z · mixed',a.mixed_old.toLocaleString()],['AA · mixed',a.mixed_new.toLocaleString()],
+    ['Left pulse',fixed(a.spice.us[0],2)+' µs'],['Right pulse',fixed(a.spice.us[1],2)+' µs'],
+    ['Modeled gap',fixed(a.spice.gap_ns,1)+' ns'],['Release faults',a.release_mixed+' mixed / 32'],
+  ],'The command moves from +96 to +100 µs. Z keeps the old right width. On AA the left falling edge starts the right pulse. Both circuits then drop permission.',
+  'SPICE shows one admitted frame with assumed line loads. Compare AA · Power loss for the cost of staggered pulses.');
+  return traces(a.scope,[[4,'Left · both',0,3.6,'V'],[6,'Z right',0,3.6,'V'],
+    [2,'AA window',0,3.6,'V'],[3,'AA U18',0,3.6,'V'],[5,'AA right',0,3.6,'V']],'µs');
 }
 
 function loopScope(voltage) {
@@ -1467,6 +1505,7 @@ function draw() {
     );
   }
   if (tab === 'logic') {
+    if(option===23 || option===24) return jawScope(option===24);
     if(option===21 || option===22) return loopScope(option===22);
     if(option===19 || option===20) return seriesScope(option===20);
     if(option===13 || option===18) return servoHeat(option===18);
@@ -2064,7 +2103,7 @@ const names = [
   'holdout',
   'evidence',
   'clearance',
-  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired','r-matched','r-challenge','r-pulse','r-validation','s-recovery','s-shutdown','u-window','u-spice','v-control','w-study','w-field','w-art','x-study','x-field','x-art','y-study','z-loop',
+  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired','r-matched','r-challenge','r-pulse','r-validation','s-recovery','s-shutdown','u-window','u-spice','v-control','w-study','w-field','w-art','x-study','x-field','x-art','y-study','z-loop','aa-study','aa-payload',
 ];
 
 function updateChecks() {
@@ -2072,6 +2111,10 @@ function updateChecks() {
   const keyed = sim?.rail === 'keyed', seated = keyed || sim?.rail === 'seated';
   const c = isBearing(sim) ? data['o-clearance'] : keyed ? data['keyed-clearance'] : seated ? data['spring-clearance'] : data.clearance;
   const results = isBearing(sim) ? data[sim.rail==='thick'?'o-drag-check':'o-trial-check'] : keyed ? data['keyed-check'] : seated ? data['prospective-check'] : data.retention;
+  if(sim?.rail==='edge'){
+    $('checks').textContent='AA · Single timing edge · 3S · Simulated pulse decoding · Unbuilt';
+    return;
+  }
   if(sim?.rail==='loop'){
     $('checks').textContent='Z · 3S · GPIO39 monitors drive permission · Simulated contacts · Unbuilt';
     return;
