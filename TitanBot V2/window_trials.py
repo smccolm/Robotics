@@ -11,13 +11,20 @@ from recovery_study import HEADER, SCOPE, run_one
 from validation import setup
 
 
+# Screen the fixed B21 under load. This is a selection criterion, not an
+# adjustment on the module or a guarantee that a purchased unit qualifies.
+SETPOINTS = (5.04, 5.06, 5.08)
+SERVO_FLOOR = 4.8
+
+
 class Window(NamedTuple):
     admit_ms: int = 40
     phase: int = 0
     memory_ms: int = 200
     cut_us: int | None = None
-    resistance: float = 0.011
     logic: float = 0.040
+    servo: float = SETPOINTS[1]
+    floor: float = SERVO_FLOOR
 
 
 # Bracket first valid edge (10..70 ms) on the 10 ms controller grid.

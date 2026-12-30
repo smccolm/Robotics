@@ -225,6 +225,7 @@ def sheet():
                 f'(symbol "{sym}"(pin_names(offset 0.8))(in_bom yes)(on_board yes)',
                 prop("Reference", ref, 10, 7.62),
                 prop("Value", value, 10, 5.08),
+                f'(property "Footprint" "TB:{ref}" (at 0 0 0)(effects(font(size 1 1))(hide yes)))',
                 f'(symbol "{ref}_0_1"(rectangle(start 2.54 1.27)(end {wide - 2.54} {1.27 - height})(stroke(width 0.254)(type default))(fill(type background))))',
                 f'(symbol "{ref}_1_1"',
             ]
@@ -234,6 +235,7 @@ def sheet():
                 f'(symbol(lib_id "{sym}")(at {x} {y} 0)(unit 1)(in_bom yes)(on_board yes)(uuid "{uid("win" + ref)}")',
                 prop("Reference", ref, x + 10, y - 7.62),
                 prop("Value", value, x + 10, y - 5.08),
+                f'(property "Footprint" "TB:{ref}" (at {x} {y} 0)(effects(font(size 1 1))(hide yes)))',
             ]
         )
         labels = []
@@ -362,10 +364,6 @@ def sheet():
 
 def generate():
     circuit()
-    (DIR / "Window.kicad_pro").write_text(
-        json.dumps({"meta": {"filename": "Window.kicad_pro", "version": 1}}, indent=2)
-        + "\n"
-    )
     sheet()
     table(DIR / "parts.csv", "ref part supplier source specification".split(), ITEMS)
     points = json.loads((OUT / "harness.json").read_text())["terminals"]
@@ -405,3 +403,5 @@ def check(path=OUT / "Window.xml"):
 
 if __name__ == "__main__":
     generate()
+    import window_layout
+    window_layout.generate()

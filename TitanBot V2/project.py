@@ -187,6 +187,7 @@ def electronics():
         "toolchain/check.sh",
     )
     call(PY, "permit_sim.py")
+    call(PY, "window_copper.py")
     call(PY, "window_study.py", "--spice")
     call(
         "docker",
@@ -275,6 +276,11 @@ def verify():
     call(PY, "recovery_report.py")
     call(PY, "signal_loss.py")
     call(PY, "window_study.py")
+    regression()
+
+
+def regression():
+    """Replay the regression suite against the current simulation outputs."""
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -285,7 +291,7 @@ def verify():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene"):
+    for js in ("lab", "scene", "servo"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -337,6 +343,8 @@ def pack():
                     ".csv",
                     ".gbl",
                     ".gtl",
+                    ".g1",
+                    ".g2",
                     ".gtp",
                     ".gts",
                     ".gbs",
@@ -466,6 +474,18 @@ def pack():
             "electronics/recovery/README.md",
             "electronics/window/README.md",
             "electronics/window/Window.kicad_sch",
+            "electronics/window/Window.kicad_pcb",
+            "fabrication/window/Window.step",
+            "fabrication/window/window.bin",
+            "results/u-art.json",
+            "web/servo.js",
+            "results/u-exits.csv",
+            "results/u-screen.csv",
+            "results/u-fit.json",
+            "results/u-impedance.json",
+            "results/window-drc.txt",
+            "exports/cam/window/Window-In1_Cu.g1",
+            "exports/cam/window/Window-In2_Cu.g2",
             "electronics/window/parts.csv",
             "electronics/window/ports.csv",
             "exports/Window.pdf",
@@ -792,6 +812,8 @@ def main():
         call(PY,"recovery_study.py")
         call(PY,"recovery_study.py","--memory")
         call(PY,"recovery_study.py","--quiet")
+        call(PY,"window_install.py")
+        call(PY,"window_fit.py")
         call(PY,"window_trials.py")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):

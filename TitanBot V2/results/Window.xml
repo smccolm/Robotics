@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>/work/electronics/window/Window.kicad_sch</source>
-    <date>2026-12-30T17:10:54+0000</date>
+    <date>2026-12-30T17:33:59+0000</date>
     <tool>Eeschema 9.0.2+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -26,8 +26,9 @@
   <components>
     <comp ref="C1">
       <value>1uF</value>
+      <footprint>TB:C1</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C1</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -39,8 +40,9 @@
     </comp>
     <comp ref="C2">
       <value>1uF</value>
+      <footprint>TB:C2</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C2</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -52,8 +54,9 @@
     </comp>
     <comp ref="C3">
       <value>1uF</value>
+      <footprint>TB:C3</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C3</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -65,8 +68,9 @@
     </comp>
     <comp ref="C4">
       <value>10nF</value>
+      <footprint>TB:C4</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C4</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -78,8 +82,9 @@
     </comp>
     <comp ref="C5">
       <value>100nF</value>
+      <footprint>TB:C5</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C5</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -91,8 +96,9 @@
     </comp>
     <comp ref="C6">
       <value>100nF</value>
+      <footprint>TB:C6</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C6</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -104,8 +110,9 @@
     </comp>
     <comp ref="C7">
       <value>100nF</value>
+      <footprint>TB:C7</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C7</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -117,8 +124,9 @@
     </comp>
     <comp ref="C8">
       <value>100nF</value>
+      <footprint>TB:C8</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C8</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -130,8 +138,9 @@
     </comp>
     <comp ref="C9">
       <value>100nF</value>
+      <footprint>TB:C9</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C9</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -143,8 +152,9 @@
     </comp>
     <comp ref="C10">
       <value>100nF</value>
+      <footprint>TB:C10</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C10</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -156,8 +166,9 @@
     </comp>
     <comp ref="C11">
       <value>100nF</value>
+      <footprint>TB:C11</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C11</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -169,8 +180,9 @@
     </comp>
     <comp ref="C12">
       <value>100nF</value>
+      <footprint>TB:C12</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C12</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -182,8 +194,9 @@
     </comp>
     <comp ref="J1">
       <value>Host lands</value>
+      <footprint>TB:J1</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:J1</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -195,8 +208,9 @@
     </comp>
     <comp ref="J2">
       <value>Bias land</value>
+      <footprint>TB:J2</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:J2</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -208,8 +222,9 @@
     </comp>
     <comp ref="J3">
       <value>5442248</value>
+      <footprint>TB:J3</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:J3</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -221,8 +236,9 @@
     </comp>
     <comp ref="J4">
       <value>TSW-103-07-G-S</value>
+      <footprint>TB:J4</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:J4</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -234,8 +250,9 @@
     </comp>
     <comp ref="J5">
       <value>TSW-103-07-G-S</value>
+      <footprint>TB:J5</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:J5</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -247,8 +264,9 @@
     </comp>
     <comp ref="J6">
       <value>TSW-103-07-G-S</value>
+      <footprint>TB:J6</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:J6</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -260,8 +278,9 @@
     </comp>
     <comp ref="R1">
       <value>24.9k</value>
+      <footprint>TB:R1</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:R1</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -273,8 +292,9 @@
     </comp>
     <comp ref="R2">
       <value>10k</value>
+      <footprint>TB:R2</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:R2</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -286,8 +306,9 @@
     </comp>
     <comp ref="U1">
       <value>PCA9685PW,118</value>
+      <footprint>TB:U1</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:U1</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -299,8 +320,9 @@
     </comp>
     <comp ref="U2">
       <value>SN74LVC1G14DBVR</value>
+      <footprint>TB:U2</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:U2</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -312,8 +334,9 @@
     </comp>
     <comp ref="U3">
       <value>SN74LVC1G17DBVR</value>
+      <footprint>TB:U3</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:U3</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -325,8 +348,9 @@
     </comp>
     <comp ref="U4">
       <value>SN74LVC1G74DCTR</value>
+      <footprint>TB:U4</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:U4</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -338,8 +362,9 @@
     </comp>
     <comp ref="U5">
       <value>SN74LVC08APWR</value>
+      <footprint>TB:U5</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:U5</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -351,8 +376,9 @@
     </comp>
     <comp ref="U6">
       <value>SN74LVC1G32DBVR</value>
+      <footprint>TB:U6</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:U6</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -364,8 +390,9 @@
     </comp>
     <comp ref="U7">
       <value>TPS22990DMLR</value>
+      <footprint>TB:U7</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:U7</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -377,8 +404,9 @@
     </comp>
     <comp ref="Y1">
       <value>ASFL1-24.576MHZ-EC-T</value>
+      <footprint>TB:Y1</footprint>
       <fields>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:Y1</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -394,7 +422,7 @@
       <fields>
         <field name="Reference">C1</field>
         <field name="Value">1uF</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C1</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -407,7 +435,7 @@
       <fields>
         <field name="Reference">C10</field>
         <field name="Value">100nF</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C10</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -420,7 +448,7 @@
       <fields>
         <field name="Reference">C11</field>
         <field name="Value">100nF</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C11</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -433,7 +461,7 @@
       <fields>
         <field name="Reference">C12</field>
         <field name="Value">100nF</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C12</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -446,7 +474,7 @@
       <fields>
         <field name="Reference">C2</field>
         <field name="Value">1uF</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C2</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -459,7 +487,7 @@
       <fields>
         <field name="Reference">C3</field>
         <field name="Value">1uF</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C3</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -472,7 +500,7 @@
       <fields>
         <field name="Reference">C4</field>
         <field name="Value">10nF</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C4</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -485,7 +513,7 @@
       <fields>
         <field name="Reference">C5</field>
         <field name="Value">100nF</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C5</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -498,7 +526,7 @@
       <fields>
         <field name="Reference">C6</field>
         <field name="Value">100nF</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C6</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -511,7 +539,7 @@
       <fields>
         <field name="Reference">C7</field>
         <field name="Value">100nF</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C7</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -524,7 +552,7 @@
       <fields>
         <field name="Reference">C8</field>
         <field name="Value">100nF</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C8</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -537,7 +565,7 @@
       <fields>
         <field name="Reference">C9</field>
         <field name="Value">100nF</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:C9</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -550,7 +578,7 @@
       <fields>
         <field name="Reference">J1</field>
         <field name="Value">Host lands</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:J1</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -566,7 +594,7 @@
       <fields>
         <field name="Reference">J2</field>
         <field name="Value">Bias land</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:J2</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -578,7 +606,7 @@
       <fields>
         <field name="Reference">J3</field>
         <field name="Value">5442248</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:J3</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -591,7 +619,7 @@
       <fields>
         <field name="Reference">J4</field>
         <field name="Value">TSW-103-07-G-S</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:J4</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -605,7 +633,7 @@
       <fields>
         <field name="Reference">J5</field>
         <field name="Value">TSW-103-07-G-S</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:J5</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -619,7 +647,7 @@
       <fields>
         <field name="Reference">J6</field>
         <field name="Value">TSW-103-07-G-S</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:J6</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -633,7 +661,7 @@
       <fields>
         <field name="Reference">R1</field>
         <field name="Value">24.9k</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:R1</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -646,7 +674,7 @@
       <fields>
         <field name="Reference">R2</field>
         <field name="Value">10k</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:R2</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -659,7 +687,7 @@
       <fields>
         <field name="Reference">U1</field>
         <field name="Value">PCA9685PW,118</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:U1</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -698,7 +726,7 @@
       <fields>
         <field name="Reference">U2</field>
         <field name="Value">SN74LVC1G14DBVR</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:U2</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -714,7 +742,7 @@
       <fields>
         <field name="Reference">U3</field>
         <field name="Value">SN74LVC1G17DBVR</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:U3</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -730,7 +758,7 @@
       <fields>
         <field name="Reference">U4</field>
         <field name="Value">SN74LVC1G74DCTR</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:U4</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -749,7 +777,7 @@
       <fields>
         <field name="Reference">U5</field>
         <field name="Value">SN74LVC08APWR</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:U5</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -774,7 +802,7 @@
       <fields>
         <field name="Reference">U6</field>
         <field name="Value">SN74LVC1G32DBVR</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:U6</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -790,7 +818,7 @@
       <fields>
         <field name="Reference">U7</field>
         <field name="Value">TPS22990DMLR</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:U7</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
@@ -812,7 +840,7 @@
       <fields>
         <field name="Reference">Y1</field>
         <field name="Value">ASFL1-24.576MHZ-EC-T</field>
-        <field name="Footprint"/>
+        <field name="Footprint">TB:Y1</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>

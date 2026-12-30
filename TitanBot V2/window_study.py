@@ -9,7 +9,7 @@ from design import OUT, ROOT, save, table
 from meter import sample
 from recovery_report import read
 from recovery_study import SEED, RELEASE_MS
-from window_trials import PLAN
+from window_trials import PLAN, SETPOINTS, SERVO_FLOOR
 
 # Read the actual register schedule. test_window also executes the header.
 FW = {
@@ -39,7 +39,7 @@ def delay_limits():
     longest = hi * log((vmax - floor) / (fall - floor))
     fastest = lo * log((vmax - floor) / (vmax - 1.45))
     slowest = hi * log(charge / (charge - rise))
-    decay = 253 * CL * 0.001 * log(5.02 / 0.5)
+    decay = 253 * CL * 0.001 * log(max(SETPOINTS) / 0.5)
     return dict(
         t_min_ms=shortest,
         t_max_ms=longest,
@@ -47,7 +47,7 @@ def delay_limits():
         start_max_ms=slowest,
         off_ms=longest + decay,
         decay_ms=decay,
-        inrush_A=CL * 5.02 * 0.8 / 598.5,
+        inrush_A=CL * max(SETPOINTS) * 0.8 / 598.5,
     )
 
 
@@ -122,16 +122,46 @@ def electrical(write=True):
             [
                 ms,
                 int(not elapsed),
-                *(round(5.02 * exp(-elapsed / (0.253 * u)), 5) for u in (47, CL, 470)),
+                *(
+                    round(max(SETPOINTS) * exp(-elapsed / (0.253 * u)), 5)
+                    for u in (47, CL, 470)
+                ),
             ]
         )
     export(OUT / "u-decay.csv", "ms switch V47 V220 V470".split(), supply)
     rows = []
+    # The original L bin and catalogue limits are controls. The U screen
+    # is tighter than the vendor's +/-4% range and must be measured.
+    selected = []
     for v, eff, setpoint, j in product(
         (7.4, 7.6, 8.4), (0.85, 0.90, 0.95), (4.98, 5.0, 5.02), range(4)
     ):
         b = (1.0,) * 3 if j == 3 else tuple(1.5 if i == j else 0.75 for i in range(3))
         vs, i, terminal, logic, *_, vin = sample(v, 1.54, 2.3, b, eff, setpoint)
+        routed = sample(v, 1.54, 2.3, b, eff, setpoint, window=True)
+        selected_v = SETPOINTS[(4.98, 5.0, 5.02).index(setpoint)]
+        accepted = sample(v, 1.54, 2.3, b, eff, selected_v, window=True)
+        catalog_v = (4.8, 5.0, 5.2)[SETPOINTS.index(selected_v)]
+        raw = sample(v, 1.54, 2.3, b, eff, catalog_v, window=True)
+        # Retain the L load-dependent dropout estimate and raise the required
+        # input by the same amount as the screened output increase.
+        selected.append(
+            [
+                v,
+                eff,
+                selected_v,
+                *b,
+                accepted[2],
+                accepted[2] - 0.036,
+                accepted[2] - 0.045,
+                accepted[1],
+                accepted[3],
+                accepted[-1],
+                accepted[-1] - (6.23 + selected_v - 5),
+                raw[2],
+                catalog_v,
+            ]
+        )
         rows.append(
             [
                 v,
@@ -144,22 +174,50 @@ def electrical(write=True):
                 vin,
                 terminal,
                 terminal - 3 * 0.025,
-                terminal - 3 * PLAN["broad"][0].resistance,
+                terminal - 3 * 0.011,
+                routed[2],
+                routed[0],
+                routed[1],
+                routed[3],
             ]
         )
     export(
         OUT / "u-corners.csv",
-        "ocv eff setpoint pan right left bus_V pack_A logic_V source_V base_V switch75_V switch90_V".split(),
+        "ocv eff setpoint pan right left bus_V pack_A logic_V source_V base_V switch75_V switch90_V routed_V routed_bus_V routed_pack_A routed_logic_V".split(),
         rows,
+    )
+    export(
+        OUT / "u-screen.csv",
+        "ocv eff selected_V pan right left terminal_V extra12_V extra15_V pack_A logic_V input_V input_margin_V catalog_terminal_V catalog_V".split(),
+        selected,
     )
     d.update(
         corners=len(rows),
-        low75=min(r[-2] for r in rows),
-        low90=min(r[-1] for r in rows),
+        servo_floor=SERVO_FLOOR,
+        low_bin=min(SETPOINTS),
+        high_bin=max(SETPOINTS),
+        legacy_misses=sum(r[13] < SERVO_FLOOR for r in rows),
+        screened=min(r[6] for r in selected),
+        screened_low=sum(r[6] < SERVO_FLOOR for r in selected),
+        screened_n12=sum(r[7] < SERVO_FLOOR for r in selected),
+        screened_n15=sum(r[8] < SERVO_FLOOR for r in selected),
+        screened_peak=max(r[9] for r in selected),
+        screened_margin=min(r[12] for r in selected),
+        screened_extra=(min(r[6] for r in selected) - SERVO_FLOOR) * 1000 / 3,
+        catalog_low=sum(r[13] < SERVO_FLOOR for r in selected),
+        low75=min(r[11] for r in rows),
+        low90=min(r[12] for r in rows),
+        routed=min(r[13] for r in rows),
+        # With fixed 3 A branches, a common series increment subtracts
+        # exactly 3*dR at all three terminals. The converter senses upstream.
+        extra_mohm=(min(r[13] for r in rows) - 4.75) * 1000 / 3,
+        fails_extra12=sum(r[13] - 0.036 < 4.75 for r in rows),
+        routed_peak=max(r[15] for r in rows),
+        routed_low=sum(r[13] < 4.75 for r in rows),
         peak_A=max(r[7] for r in rows),
         min_logic=min(r[8] for r in rows),
-        fails75=sum(r[-2] < 4.75 for r in rows),
-        fails90=sum(r[-1] < 4.75 for r in rows),
+        fails75=sum(r[11] < 4.75 for r in rows),
+        fails90=sum(r[12] < 4.75 for r in rows),
     )
     return {k: round(v, 6) for k, v in d.items()}, pulses, supply
 

@@ -2,6 +2,15 @@
 
 **No physical trial has been claimed.** Keep the [unit ledger](units.csv) separate from generated results. The estimand is the chance that an independently fabricated unit of one frozen revision can be assembled without unplanned rework, powered, controlled and stopped on one predeclared mission. A different environment, duty cycle or process requires a new qualification. Do not treat repeat drives on one robot as independent builds.
 
+## U board screen
+
+Use [U01 and U02](../fabrication/window/README.md) only with the matching U firmware and an independent energy disconnect. No measurements have been entered. Keep the actuators disconnected for these checks.
+
+1. Record serials, PCB revision, loaded B21 identity, ambient and hot conditions, meter uncertainty and scope settings. Inspect all 17 contacts, socket bodies, lead retention, wire clearances, OE bias and spacer seating. Check the J3 polarities and the U7 VIN paddle before power.
+2. On an isolated current-limited fixture with dummy loads, verify the servo B21 output **at the converter** across the intended input, load and thermal envelope. Require 5.04–5.08 V including uncertainty. This is a selection criterion on the fixed [Pololu 2851](https://www.pololu.com/product/2851). A 5 V label cannot establish it. Record rejected units.
+3. Use the [test matrix](../results/u-screen.csv) for load splits. Measure the input voltage, clamp voltage, switched output and the three far ends against their respective returns. Check the [MG90D range of 4.8–6 V](https://www.adafruit.com/product/1143) during delivery, including transients and uncertainty. Check the independent pack current and temperature limits separately. A 3 A servo peak plus traction and logic exceeds the continuous pack budget in the stress model. Do not reproduce this loading on the traction battery.
+4. Check first-frame admission, partial-pulse behavior, output energy after inhibit, backfeed and repeated resets against [the U timing plan](../electronics/window/README.md#what-must-be-measured). Log both a controller stop and the independent cutoff. Do not infer torque removal from VOUT alone.
+
 ## S and T jaw recovery
 
 Keep actuator energy disconnected. [S and T](../electronics/recovery/README.md) reuse the Q and R electronics. Start with a logic-only fixture with no servos, using dummy loads and an independent stop. A disabled PWM command does not prove removal of torque. Check the actual PWM polarity, connector routing, slider travel, shoe clearance and mechanical retention separately.

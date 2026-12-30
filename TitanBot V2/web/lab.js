@@ -1240,9 +1240,10 @@ function draw() {
         ['SPICE · switch off',fixed(s.power_ms,1)+' ms'],
         ['SPICE · below 0.5 V',fixed(s.half_volt_ms,1)+' ms'],
         ['Slow case · below 0.5 V',fixed(m.off_ms,1)+' ms'],
-        ['First switch · low voltage',m.fails75+' / '+m.corners],
-        ['U7 · low voltage',m.fails90+' / '+m.corners],
-        ['Lowest terminal at 3 A',fixed(m.low90,3)+' V'],
+        ['L bin · below 4.80 V',m.legacy_misses+' / '+m.corners],
+        ['U bin · below 4.80 V',m.screened_low+' / '+m.corners],
+        ['Screened board at 3 A',fixed(m.screened,3)+' V'],
+        ['Extra shared R to limit',fixed(m.screened_extra,2)+' mΩ'],
       ]:[
         ['SPICE · direct',fixed(s.direct_us,1)+' µs'],
         ['SPICE · gated',fixed(s.sampled_us,1)+' µs'],
@@ -1250,7 +1251,7 @@ function draw() {
         ['U · clipped cases',m.clipped+' / '+m.phases],
         ['Paired build passes',d.both+' / '+d.groups.broad.count],
         ['Forced cut · early drops',d.groups.forced.early+' / '+d.groups.forced.count],
-      ],rail?'Worst modeled cutoff and discharge resistance. A 470 µF load can remain above 0.5 V beyond the 250 ms restart guard. Verify stored charge and backfeed on the actual harness.':
+      ],rail?'U requires a B21 measuring 5.04–5.08 V under load. A 470 µF load can remain above 0.5 V beyond the 250 ms restart guard. Verify stored charge and backfeed on the actual harness.':
         'At the falling permit edge, direct gating shortens the left jaw pulse. U samples permission before the first channel and lets the whole group finish.',
         'Proposed U board only. The upstream disconnect remains independent. Hardware timing and mechanical response are unverified.');
       return rail?traces(d.decay,[[1,'Power switch',0,1,'',0],[2,'47 µF',0,5.1,'V'],

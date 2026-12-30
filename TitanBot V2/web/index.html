@@ -128,7 +128,17 @@
             <button data-view="photo" class="active">Studio</button><button data-view="assembly">Assembly</button><button data-view="board">Electronics</button
             ><button data-view="exploded">Exploded</button><button data-view="arena">Arena</button
             ><button data-view="camera">Camera</button><button data-view="gripper">Gripper</button
-            ><button data-view="wheel">Wheel</button><button data-view="meter">Monitor</button><button data-view="sensor" hidden>Sensor PCB</button><button data-view="screw">M3 thread</button>
+            ><button data-view="wheel">Wheel</button><button data-view="meter">Monitor</button><button data-view="gate">Servo PCB</button><button data-view="sensor" hidden>Sensor PCB</button><button data-view="screw">M3 thread</button>
+          </div>
+          <div id="gateLinks" hidden>
+            <button id="gateFlip">Underside</button>
+            <button id="gateMount" aria-pressed="false">Deck fit</button>
+            <select id="gateWire" aria-label="Inspect a servo board connection" hidden></select>
+            <a href="/Window.pdf" target="_blank" rel="noopener">Schematic ↗</a>
+            <a href="/Window.step" download>STEP ↓</a>
+            <a href="/Window.kicad_pcb" download>KiCad ↓</a>
+            <a href="/u-jackets.csv" download>Clearances ↓</a>
+            <a href="/u-screen.csv" download>Load tests ↓</a>
           </div>
           <div id="trace" hidden>
             <select id="branch" aria-label="Circuit"></select>

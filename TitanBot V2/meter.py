@@ -21,10 +21,21 @@ def ocv(soc):
     )
 
 
-@lru_cache(maxsize=1)
-def responses():
+@lru_cache(maxsize=2)
+def responses(window=False):
     data = json.loads(h.SOURCE.read_text())
     edges = h.passive(data, h.matrix(data), 1.0, 0.050, 0.004, False, h.N_PATH)
+    if window:
+        from window_copper import branches
+
+        # Replace B08's seven internal bonds. Preserve all external leads,
+        # including the parallel logic return through the permit board.
+        keep = [e for e in edges if not (
+            (e[0] == "PCA.GND" and e[1] == "PCA.RET") or
+            (e[0] in ("PCA.VS", "PCA.RET") and e[1].startswith("CH"))
+        )]
+        assert len(edges)-len(keep)==7
+        edges = keep + list(branches())
     for k in "LMS":
         edges.extend([(k + ".3", k + ".4", 0.002, 0), (k + ".5", k + ".4", 0.014, 0)])
     idx, A, rhs = h.stamp(edges)
@@ -61,8 +72,8 @@ def responses():
     )
 
 
-def sample(v, logic, vm, branches, eff=0.90, servo=5.0, drive=3.3, eta_vm=0.86):
-    a = responses()
+def sample(v, logic, vm, branches, eff=0.90, servo=5.0, drive=3.3, eta_vm=0.86, *, window=False):
+    a = responses(window)
     w = np.array([logic * 5 / eff, vm * drive / eta_vm, sum(branches) * servo / eff])
     u = np.array([v, 0.0, 0.0, 0.0, logic, vm, *branches])
     # Vout sources each shift an isolated positive rail. Returns and the
@@ -110,10 +121,9 @@ def update(r, vm):
         b,
         drive=supply.setpoint,
         eta_vm=supply.eff,
+        servo=getattr(supply, "servo_setting", 5.0),
+        window=getattr(supply, "window_board", False),
     )
-    # Extra common series path on the optional U board. The converter
-    # regulates upstream of the switch, so input power is already included.
-    vs -= getattr(supply, "common_ohm", 0.0)*sum(b)
     r.volts, r.amps = quantize(v), quantize(i)
     if r.tool:
         r.tool.rail = vs
@@ -121,7 +131,7 @@ def update(r, vm):
     r.low = min(r.low, v)
     r.max_a = max(r.max_a, i)
     r.soc = max(0.0, r.soc - i * 0.010 / (2.9 * 3600))
-    servo_margin = servo_in - max(6.0, 5.75 + 0.16 * sum(b))
+    servo_margin = servo_in - max(6.0, 5.75 + 0.16 * sum(b) + max(0, getattr(supply, "servo_setting", 5.0)-5.0))
     margin = min(vl - 6.0, supply.vin - 4.5, servo_margin)
     r.power_sample = dict(servo_V=vs, logic_V=logic, servo_input_V=servo_in,
                           servo_margin_V=servo_margin, servo_A=sum(b), margin_V=margin,

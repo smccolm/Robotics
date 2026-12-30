@@ -97,8 +97,7 @@ test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and
 test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
 test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
-test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... Executing <Task pending name='Task-34' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1462> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.204 seconds
-ok
+test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
 test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
@@ -194,8 +193,13 @@ test_continuous_trials (test_window.WindowChecks.test_continuous_trials) ... ok
 test_firmware_frame (test_window.WindowChecks.test_firmware_frame) ... ok
 test_kicad_routes_and_ports (test_window.WindowChecks.test_kicad_routes_and_ports) ... ok
 test_phase_power_and_spice (test_window.WindowChecks.test_phase_power_and_spice) ... ok
+test_board_and_schematic (test_window_layout.ServoBoard.test_board_and_schematic) ... ok
+test_cam_matches_drill_centres (test_window_layout.ServoBoard.test_cam_matches_drill_centres) ... ok
+test_installation_and_failed_exit (test_window_layout.ServoBoard.test_installation_and_failed_exit) ... ok
+test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay) ... ok
+test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 184 tests in 159.696s
+Ran 189 tests in 116.965s
 
 OK

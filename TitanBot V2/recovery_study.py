@@ -91,7 +91,8 @@ def run_one(args, *, window=None):
             r.tool.startup_ms = window.admit_ms
             r.tool.memory_ms = window.memory_ms
             r.tool.cut_us = window.cut_us
-            r.drive_supply.common_ohm = window.resistance
+            r.drive_supply.window_board = True
+            r.drive_supply.servo_setting = window.servo
             r.drive_supply.extra_logic_A = window.logic
         if group in QUIET:
             r.tool.memory_ms, r.tool.cut_us, r.tool.quiet_delay = QUIET[group]
@@ -217,7 +218,8 @@ def run_one(args, *, window=None):
             (
                 "rails",
                 bus < 6.70
-                or min(vs, logic) < 4.75
+                or logic < 4.75
+                or vs < (window.floor if window is not None else 4.75)
                 or margin < 0
                 or r.max_a > 4.5
                 or peak_servo > 3,

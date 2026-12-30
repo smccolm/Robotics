@@ -1,0 +1,11 @@
+{
+  "parts": 264,
+  "solids": 264,
+  "overlaps": [],
+  "hashes": {
+    "fabrication/window/Window.step": "6a2a31d96cb27874a5e1389d2ec663e21ea9f3e669b787d2a6efcd62a9ae8038",
+    "fabrication/window/window.bin": "094296cc1edc5568095a526a340a9647bbb14ea8a1184310fb2dbf8b3f1c10c8",
+    "fabrication/window/U02.step": "3c537640c305072d6eb3fe9cc1cb3d6a2ca1eef58ce145c7389b0548b031e099",
+    "fabrication/window/U02.stl": "b72f5f04a97abb0e177b7a3275ca8bbd3378983c072d88f132061e370180597a"
+  }
+}

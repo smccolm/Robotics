@@ -609,14 +609,15 @@ def inspect(a, seated=False, *, keyed=False):
     return result
 
 
-def export(a, step=False, target=None):
+def export(a, step=False, target=None, *, palette=None):
+    colors = C if palette is None else palette
     assembly = cq.Assembly(name="T2")
     shapes = {}
     objects = []
     data = bytearray()
     for i, (name, shape, loc, finish, layer, check) in enumerate(a.items):
         if step:
-            assembly.add(shape, name=name.replace(" ", "_"), loc=loc, color=cq.Color(C[finish]))
+            assembly.add(shape, name=name.replace(" ", "_"), loc=loc, color=cq.Color(colors[finish]))
         key = name.rsplit(" ", 1)[0]
         if layer in ("FL","FR","RL","RR") and key.endswith(" "+layer):
             key=mecanum_cad.mesh_key(key, layer) if not getattr(a,"keyed",False) else key
@@ -661,7 +662,7 @@ def export(a, step=False, target=None):
                 )
         xyz, euler = loc.toTuple()
         objects.append(
-            dict(name=name, layer=layer, color=C[finish], pos=xyz, rot=euler, span=shapes[key])
+            dict(name=name, layer=layer, color=colors[finish], pos=xyz, rot=euler, span=shapes[key])
         )
     info = json.dumps(objects).encode()
     info += b" " * (-len(info) % 4)

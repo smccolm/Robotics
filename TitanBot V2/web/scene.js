@@ -1,3 +1,4 @@
+import { servoView } from '/servo.js';
 import * as T from 'three';
 import { OrbitControls } from '/OrbitControls.js';
 import { RoomEnvironment } from '/RoomEnvironment.js';
@@ -15,6 +16,7 @@ const looks = {
   camera: ['Pan camera', 'Synthetic view · 75° vertical field'],
   gripper: ['Gripper detail', 'Mirrored jaws · 2 mm support ledges'],
   wheel: ['Front right wheel', 'Orbit the wheel to inspect roller seats and the hubcap'],
+  gate: ['TB-U01 · Servo control', '25.4 × 62.23 mm · Four layers · Proposed B08 replacement · Unbuilt'],
   sensor: ['Temperature board', 'Orbit to inspect the populated face and ground plane'],
   meter: ['Power monitor', 'Selected supply · board and direct connections'],
   screw: ['M3 × 0.5', '8 mm shank · 60° flank profile · 2.5 mm socket'],
@@ -80,6 +82,25 @@ export async function setup() {
     const part = mesh(p, new T.CylinderGeometry(r, r, h, 32), m, x, y, z);
     part.rotation.x = Math.PI / 2;
     return part;
+  };
+  const servoBoard = await servoView(scene, mesh, material, finish);
+  const originalServo = [];
+  const mount = document.querySelector('#gateMount');
+  const gateWire = document.querySelector('#gateWire');
+  let underside = false;
+  function onDeck() {
+    return mode==='gate' && mount.getAttribute('aria-pressed')==='true';
+  }
+  mount.onclick = () => {
+    mount.setAttribute('aria-pressed',String(!onDeck()));
+    home();
+  };
+  gateWire.onchange = inspectWire;
+  const flip = document.querySelector('#gateFlip');
+  flip.onclick = () => {
+    underside = !underside;
+    flip.textContent = underside ? 'Components' : 'Underside';
+    home();
   };
   const swap = [];
   const originalPads=[];
@@ -191,6 +212,7 @@ export async function setup() {
     }
     const part = mesh(layers[layer], geo.get(address), finishMaterial);
     // Original (1), M (2), N (4), O (8). The base barrel is absent only on O.
+    if (name.startsWith('PCA')) originalServo.push(part);
     if (name.startsWith('TMP102 ')) remoteSensor=part;
     if (name.startsWith('Driver bond ')) originalPads.push(part);
     if (version === 3) swap.push([part, 8]);
@@ -358,6 +380,19 @@ export async function setup() {
     const path = new T.CatmullRomCurve3(points.map((v) => vec(...v)));
     return mesh(parent,new T.TubeGeometry(path,Math.max(2,points.length*2),r,9,false),finish);
   };
+  // R_OE.2 is a formed B31 lead. The harness has no separate wire number.
+  const biasLead = group(servoBoard);
+  tube(biasLead, [[55.9,29.55,62],[55.9,30.2,62],[56.3,30.42,61.86],
+    [56.96,29.87,61.42],[57.065,29.21,60.43],harness.terminals['R_OE.2'].point], .225,tin);
+  tube(biasLead, [[55.9,25.45,62],[55.87,24.92,62],[55.37,24.9,62.2],
+    [55,25.33,62.65],harness.terminals['R_OE.1'].point], .225,tin);
+  gateWire.add(new Option('All deck leads',''));
+  for(const wire of harness.wires) {
+    const key = [wire.start,wire.end].find(key => /^(PCA\.|CH[012]\.|R_OE\.)/.test(key));
+    if(!key)continue;
+    const net = /^CH[012]\.1$/.test(key) ? 'VOUT' : wire.net;
+    gateWire.add(new Option(wire.name+' · '+net+' · '+key,wire.name));
+  }
   const [kit,pairedKit,art,pairedArt]=await Promise.all(
     ['/p-kit.json','/q-kit.json','/p-art.json','/q-art.json'].map(url=>fetch(url).then(r=>r.json())));
   // Place the board in the same mm frame as the installed STEP. Use physical
@@ -528,19 +563,21 @@ export async function setup() {
   listWires();
   function inspectWire() {
     invalidate = true;
+    biasLead.visible=onDeck() && !gateWire.value;
     const filter = mode === 'board' && (conductor.value || branch.value);
     let caption = '';
-    const board = mode === 'board' || mode === 'meter';
+    const board = mode === 'board' || mode === 'meter' || onDeck();
     const requested = routes.filter(({w}) => conductor.value ? w.name === conductor.value : w.group === branch.value);
     const probes = requested.some(({w}) => enabled(w) && ['local','backup'].includes(w.group));
     const paired=['paired','response','recovery'].includes(sample?.rail);
     trace.querySelector('#wire-list').href = probes ? (paired?'/paired-leads.csv':'/thermal-leads.csv') : '/circuit.csv';
     trace.querySelector('#wire-step').href = probes ? (paired?'/Q01-sensors.step':'/P01-sensors.step') : '/Harness-K.step';
     trace.querySelector('#wire-bom').href = probes ? (paired?'/paired-bom.csv':'/thermal-bom.csv') : '/harness-changes.csv';
-    const rear = !board || mode !== 'meter' && requested.some(({w}) => ['cooling','radio'].includes(w.group) || w.start.startsWith('BLE.'));
-    const tool = !board || mode !== 'meter' && requested.some(({w}) => ['camera','tools'].includes(w.group));
+    const rear = !board || mode === 'board' && requested.some(({w}) => ['cooling','radio'].includes(w.group) || w.start.startsWith('BLE.'));
+    const tool = !board || mode === 'board' && requested.some(({w}) => ['camera','tools'].includes(w.group));
     for (const layer of [layers.cooling,layers.fan]) layer.visible = rear;
     for (const layer of [layers.tools,layers.camera,layers.left,layers.right,toolLeads]) layer.visible = tool;
+    if (onDeck()) toolLeads.visible=true;
     for (const [bolt] of fasteners) {
       const {x,y}=bolt.position;
       if (x === -116 || x === -55) bolt.visible=rear;
@@ -549,6 +586,11 @@ export async function setup() {
     for (const {w,parent,overlay,mm} of routes) {
       if(!enabled(w)){
         parent.visible=overlay.visible=false;
+        continue;
+      }
+      if(onDeck()) {
+        overlay.visible = gateWire.value === w.name;
+        parent.visible = !gateWire.value || overlay.visible;
         continue;
       }
       const on = conductor.value ? w.name === conductor.value : w.group === branch.value;
@@ -625,6 +667,16 @@ export async function setup() {
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     const sensor=mode==='sensor', paired=['paired','response','recovery'].includes(sample?.rail);
+    const gate=mode==='gate';
+    servoBoard.visible=gate;
+    const seated=onDeck();
+    for(const part of originalServo) part.visible=!seated;
+    (seated ? layers.control : scene).add(servoBoard);
+    biasLead.visible=seated && !gateWire.value;
+    gateWire.hidden=!seated;
+    flip.hidden=seated;
+    mount.textContent=seated ? 'Isolate' : 'Deck fit';
+    document.querySelector('#gateLinks').hidden=!gate;
     detailPCB.visible=sensor;
     const photo = mode === 'photo';
     document.querySelector('#photographs').hidden = !photo;
@@ -635,7 +687,7 @@ export async function setup() {
     }
     const meter = mode === 'meter', wheel = mode === 'wheel';
     const board = mode === 'board' || meter;
-    loom.visible = board || mode === 'assembly';
+    loom.visible = board || mode === 'assembly' || seated;
 
     // The mesh origin is at the thread tip. Hide both bolts on each removed post.
     for (const [bolt] of fasteners) {
@@ -657,23 +709,25 @@ export async function setup() {
     });
     light.shadow.camera.updateProjectionMatrix();
     camera.aspect = w / h;
-    camera.near=sensor?2:.25;
+    camera.near=sensor||gate?2:.25;
     camera.fov = mode === 'camera' ? 75 : 28;
     camera.updateProjectionMatrix();
     controls.enabled = mode !== 'camera';
     const grasp = mode === 'gripper';
     controls.minDistance = detail ? 5 : meter || wheel ? 20 : grasp || board ? 42 : 120;
     controls.maxDistance = big ? 9000 : detail ? 80 : 2600;
-    controls.maxPolarAngle = detail || sensor ? Math.PI : Math.PI * 0.49;
-    if(sensor)controls.minDistance=18;
+    controls.maxPolarAngle = detail || sensor || gate ? Math.PI : Math.PI * 0.49;
+    if(sensor||gate)controls.minDistance=18;
+    controls.enablePan=gate;
     controls.target.set(0, 0, big || detail ? 0 : apart ? 130 : board ? 79 : 53);
     if (board) controls.target.set(-13,0,54);
     if (meter) controls.target.set(-65, 22, 68.8);
     if (sensor) controls.target.set(paired?100:92,0,48.8);
+    if (gate) controls.target.set(61,0,seated?75:underside?56:61);
     if (wheel) controls.target.set(60.4, -67, 30);
     if (grasp) controls.target.set(156, 0, 91);
     const scale = Math.max(1, (1.58 * h) / w);
-    const distance = sensor ? (paired?62:53)*scale : wheel ? 156 * scale : meter ? 65 * scale : grasp
+    const distance = seated ? Math.max(145,185*h/w) : gate ? Math.max(103,154*h/w) : sensor ? (paired?62:53)*scale : wheel ? 156 * scale : meter ? 65 * scale : grasp
       ? 170 * scale
       : big
         ? Math.max(5000, (6300 * h) / w)
@@ -686,7 +740,7 @@ export async function setup() {
               : 701 * scale;
     camera.position.copy(controls.target).add(
       vec(
-        ...(sensor?[.11,-.46,1]:wheel ? [0.49,-1,0.34] : meter ? [0.22,-0.55,1] : grasp
+        ...(seated ? [-.7,-.24,1.8] : gate ? [1,-.15,underside?-2.4:2.4] : sensor?[.11,-.46,1]:wheel ? [0.49,-1,0.34] : meter ? [0.22,-0.55,1] : grasp
           ? [1, -0.88, 0.42]
           : big
             ? [0, -0.48, 1]
@@ -699,14 +753,15 @@ export async function setup() {
     );
     controls.update();
     macro.visible = detail;
-    bot.visible = !detail && !sensor;
+    bot.visible = seated || (!detail && !sensor && !gate);
     arena.visible = big;
-    floor.visible = !big && !detail && !sensor;
+    floor.visible = !big && !detail && !sensor && !gate;
     scene.background = mode === 'camera' ? new T.Color(0x4e6072) : null;
     const [name, desc] = looks[mode];
     document.querySelector('#name').textContent = sensor?(paired?'TB-Q01 · Paired probes':'TB-P01 · Local probes'):name;
     document.querySelector('#description').textContent = mode === 'meter' && ['keyed','rolling','thick','thermal','paired','response','recovery'].includes(sample?.rail)
       ? 'TB-N01 · Six connected leads · Other cables and solder mask hidden' : desc;
+    if(seated)document.querySelector('#description').textContent='Deck fit only · Tool bridge hidden · Live controls use the original drive';
     if(sensor)document.querySelector('#description').textContent=(paired?'32 × 16 mm · U1 0x48 · U2 0x4A':'16 × 16 mm · U1 0x48')+' · Leads hidden · Orbit for underside';
     document.querySelector('#label').textContent = 'V2   /   0' + (Object.keys(looks).indexOf(mode) + 1);
     document.querySelector('#hint').hidden = mode === 'camera';
@@ -791,7 +846,7 @@ export async function setup() {
     panLeads((s.pan_position ?? s.out[4]) * 36);
     layers.left.rotation.z = -(s.payload?.joints[0] ?? s.jaw_us * 0.09 * rad);
     layers.right.rotation.z = s.payload?.joints[1] ?? s.jaw_us * 0.09 * rad;
-    payload.visible = !!s.payload && mode !== 'sensor' && mode !== 'exploded' && mode !== 'board' && mode !== 'meter' && mode !== 'screw';
+    payload.visible = !!s.payload && mode !== 'gate' && mode !== 'sensor' && mode !== 'exploded' && mode !== 'board' && mode !== 'meter' && mode !== 'screw';
     if (payload.visible) {
       const p = s.payload;
       token.scale.y = p.width;

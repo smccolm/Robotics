@@ -1,6 +1,6 @@
 TB-U01 behavioral stop test. Seconds, volts, ohms. No vendor silicon models.
 V33 logic 0 3.3
-V5 vs 0 5.02
+V5 vs 0 5.08
 * LED3 clocks at intervals of 20ms. Use a 20ns sampling aperture.
 Vclock sample 0 PULSE(0 3.3 20m 1n 1n 20n 20m)
 Vpermit allow 0 PWL(0 0 1m 0 1.00001m 3.3 102.037m 3.3 102.03701m 0)
