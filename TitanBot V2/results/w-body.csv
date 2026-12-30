@@ -1,0 +1,27 @@
+feature,object,gap_mm
+W01 U02 0 1,Bridge 1,0.132
+W01 U02 1 1,Bridge 1,0.132
+W01 land J2.1 1,fixture OE 10k,1.38
+W01 laminate 1,Controller carrier 1,1.38066
+W01 laminate 1,fixture OE 10k,1.415
+W01 J4 1,Permit PCB 1,1.44
+W01 J5 1,Permit PCB 1,1.44
+W01 J6 1,Permit PCB 1,1.44
+W01 J3 1,Controller carrier 1,1.52
+W01 C5 1,Controller carrier 1,1.875
+W01 C5 end 0 1,Controller carrier 1,1.875
+W01 C5 end 1 1,Controller carrier 1,1.875
+W01 land C5.1 1,Controller carrier 1,1.92367
+W01 land C5.2 1,Controller carrier 1,1.92367
+W01 laminate 1,Permit PCB 1,1.95863
+W01 land J4.3 1,Permit PCB 1,2.3264
+W01 land J5.3 1,Permit PCB 1,2.3264
+W01 land J6.3 1,Permit PCB 1,2.3264
+W01 contact J4.3 1,Permit PCB 1,2.39
+W01 contact J5.3 1,Permit PCB 1,2.39
+W01 contact J6.3 1,Permit PCB 1,2.39
+W01 laminate 1,Tool column 3,2.46505
+W01 laminate 1,Tool column 4,2.46505
+W01 land Y1.1 1,Controller carrier 1,2.91192
+W01 land Y1.4 1,Controller carrier 1,2.91192
+W01 film 1 1 1,fixture OE 10k,2.95

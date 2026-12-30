@@ -656,5 +656,8 @@ article .row a {
 #gateMount[aria-pressed=true] {color:#73e5cd}
 #gateMount,#gateFlip {font-size:12px; padding:4px 10px; min-height:24px}
 #studio:has(#gateLinks:not([hidden])) #hint {display:none}
+#studio:has(#gateLinks:not([hidden])):has(#gateMount[aria-pressed=true]) .legend {
+  background:#0b1825eb; padding:10px 14px; border-radius:8px; max-width:calc(100% - 46px);
+}
 #gateLinks a, #trace a {color:#7fdccb;font-size:12px;margin:0 7px}
 @container (max-width: 660px) { #trace:not([hidden]) { top:88px } #studio:has(#trace:not([hidden])) #hint {display:none} }

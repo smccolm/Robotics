@@ -1,0 +1,43 @@
+TB-W01 load capacitance test. Ideal ramp and delayed disconnect, no vendor macro.
+* Enable at 1 ms. Inhibit at 20 ms. Worst case RC hold 50.5983 ms
+* plus 0.5 ms switch delay. Impose 1 mA after opening on challenged banks.
+* A 10 milliohm common path includes switch and local copper, no motor loads.
+Voff cmd 0 PWL(0 0 1m 0 1.00001m 3.3 20m 3.3 20.00001m 0)
+Vgate gate 0 PWL(0 0 1m 0 1.00001m 3.3 71.0983m 3.3 71.09831m 0)
+.model isolator sw(Ron=.010 Roff=1e12 Vt=1.65 Vh=.1)
+.model quick sw(Ron=253 Roff=1e12 Vt=1.65 Vh=.1)
+* U reference. Ideal 598.5 us for 10 to 90%, QOD present and no backfeed.
+Vu src_u 0 PWL(0 0 1.5m 0 2.248125m 5.08)
+Su src_u old gate 0 isolator
+Cu old 0 470u
+Bq inverse 0 V=3.3-v(gate)
+Sq old 0 inverse 0 quick
+* Candidate W, fastest accepted 1500 us, low resistance, no QOD credit.
+Vw src_w 0 PWL(0 0 1m 0 2.875m 5.08)
+Sw src_w fast gate 0 isolator
+Cw fast 0 564u
+R3 fast 0 235
+R4 fast 0 235
+R5 fast 0 235
+R6 fast 0 235
+* Compare one open on the original 270 ohm proposal and on the revision.
+* Start with the slowest admitted slew and delay. All resistances hot.
+Vs src_s 0 PWL(0 0 1.5m 0 4.5m 5.08)
+.subckt bank vin ctl out params: r=245 count=3
+S1 vin out ctl 0 isolator
+C1 out 0 564u
+R1 out 0 {r/count}
+Bleak 0 out I=(time>0.07109831)?1m:0
+.ends bank
+X270 src_s gate first bank r=276 count=3
+X240 src_s gate open1 bank r=245 count=3
+Xfail src_s gate open2 bank r=245 count=2
+.control
+set wr_singlescale
+set wr_vecnames
+set numdgt=12
+tran 2u 400m 0 5u
+wrdata exports/w.dat v(cmd) v(gate) v(old) v(fast) v(first) v(open1) v(open2) i(Vu) i(Vw)
+quit
+.endc
+.end

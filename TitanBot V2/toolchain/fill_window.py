@@ -3,9 +3,10 @@
 from pathlib import Path
 import re
 import tempfile
+import sys
 import pcbnew
 
-file = Path("electronics/window/Window.kicad_pcb")
+file = Path(sys.argv[1] if len(sys.argv) > 1 else "electronics/window/Window.kicad_pcb")
 pcb = pcbnew.LoadBoard(str(file))
 pcbnew.ZONE_FILLER(pcb).Fill(pcb.Zones())
 

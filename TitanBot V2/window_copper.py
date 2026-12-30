@@ -22,8 +22,8 @@ def fields(item, name):
     return [x for x in item if isinstance(x, list) and str(x[0]) == name]
 
 
-def artwork():
-    data = loads(PCB.read_text(encoding="utf8"))
+def artwork(pcb=PCB, *, narrow=False):
+    data = loads(pcb.read_text(encoding="utf8"))
     nets = {p[1]: p[2].lstrip("/") for p in fields(data, "net")}
     copper = defaultdict(list)
     pins = {}
@@ -33,13 +33,23 @@ def artwork():
         a, b = field(obj, key)[:2]
         return round(a - 120, 5), round(b - 90, 5)
 
+    removed = []
     for p in fields(data, "segment"):
         key = (nets[field(p, "net")[0]], field(p, "layer")[0])
-        copper[key].append(
-            sh.LineString([at(p, "start"), at(p, "end")]).buffer(
-                field(p, "width")[0] / 2
-            )
-        )
+        start, end = at(p, "start"), at(p, "end")
+        width = field(p, "width")[0]
+        if narrow and width == 2.6 and key[1] == "F.Cu":
+            removed.append((key[0], start, end))
+            continue
+        copper[key].append(sh.LineString([start, end]).buffer(width / 2))
+    if narrow:
+        # Reconstruct the first thermal trial without a second CAM release.
+        assert removed == [("VOUT", (19.55,25.5), (19.55,42.97)),
+                           ("GND", (23.18,25.5), (23.18,36.45))]
+        top = copper["VOUT","F.Cu"]
+        top.append(sh.LineString([(18.7,25.5),(18.7,42.12)]).buffer(.325))
+        for y in (25.5,29.15,32.8,36.45):
+            top.append(sh.LineString([(18.7,y),(20.15,y)]).buffer(.2))
     for p in fields(data, "via"):
         point = sh.Point(at(p))
         n = nets[field(p, "net")[0]]
@@ -109,8 +119,8 @@ def sheet(art, net, side, step, contacts):
             assert n == net
             if (u, v) in holes:
                 nodes = np.hypot(x - u, y - v) < holes[u, v] + step
-            elif name == "J1.1":
-                # Plated via into In1.Cu from the J1.1 solder land.
+            elif name == "J1.1" or (name.startswith("R") and net == "GND"):
+                # Plated via into In1.Cu from J1.1 or a local bleed return.
                 sites = [p for p, r in holes.items() if abs(r - 0.15) < 1e-7]
                 cx, cy = min(sites, key=lambda p: np.hypot(p[0] - u, p[1] - v))
                 assert np.hypot(cx - u, cy - v) < 2 and copper["GND", "F.Cu"].buffer(
@@ -152,19 +162,20 @@ def network(art, step):
     rho = 1.724e-8 * (1 + 0.00393 * 65)
     results = {}
     cells = 0
+    resistors = [f"R{i}" for i in range(3, 7)] if "R3.1" in art[0] else []
     for net, side, pitch, contacts in [
         ("VS", "F.Cu", step, [["J3.1"], ["U7.3", "U7.11"]]),
         (
             "VOUT",
             "F.Cu",
             step,
-            [["U7.8", "U7.9", "U7.10"], ["J4.2"], ["J6.2"], ["J5.2"]],
+            [["U7.8", "U7.9", "U7.10"], ["J4.2"], ["J6.2"], ["J5.2"]] + [[r + ".1"] for r in resistors],
         ),
         (
             "GND",
             "In1.Cu",
             step * 2.5,
-            [["J3.2"], ["J4.3"], ["J6.3"], ["J5.3"], ["J1.1"]],
+            [["J3.2"], ["J4.3"], ["J6.3"], ["J5.3"], ["J1.1"]] + [[r + ".2"] for r in resistors],
         ),
     ]:
         Z, n = sheet(art, net, side, pitch, contacts)
@@ -172,8 +183,8 @@ def network(art, step):
         results[net] = Z * rho / (30e-6 if side == "F.Cu" else 15e-6)
     # 6 mOhm switch and additional 0.5 mOhm per PTH. Include J1 lead
     # and via resistance in its own return path. Header order pan/R/L.
-    output = results["VOUT"] + results["VS"][0, 0] + 0.006 + 0.0005 + np.eye(3) * 0.0005
-    gnd = results["GND"] + 0.0005 + np.diag([0.0005, 0.0005, 0.0005, 0.004])
+    output = results["VOUT"] + results["VS"][0, 0] + 0.006 + 0.0005 + np.eye(3 + len(resistors)) * 0.0005
+    gnd = results["GND"] + 0.0005 + np.diag([0.0005] * 3 + [0.004] * (1 + len(resistors)))
     return output, gnd, cells, results
 
 
@@ -191,13 +202,15 @@ def equivalent(z, labels):
     return pairs
 
 
-def generate():
-    art = artwork()
+def generate(bleed=False):
+    pcb = DIR.parent / "bleed/Bleed.kicad_pcb" if bleed else PCB
+    tag = "w" if bleed else "u"
+    art = artwork(pcb)
     rows = []
     last = None
     for pitch in [0.1, 0.06, 0.04]:
         out, gnd, n, base = network(art, pitch)
-        test = out + gnd[:3, :3]
+        test = out[:3, :3] + gnd[:3, :3]
         diff = 0 if last is None else float(np.max(abs(test - last))) * 1000
         last = test
         rows.append(
@@ -212,13 +225,16 @@ def generate():
         )
         print(rows[-1][:5], flush=True)
     table(
-        OUT / "u-refinement.csv",
+        OUT / (tag + "-refinement.csv"),
         "positive_mm return_mm cells input_mOhm delta_mOhm".split()
         + [f"{p}_{q}_mOhm" for p in "PRL" for q in "PRL"],
         rows,
     )
     pos = ["PCA.VS", "CH0.1", "CH2.1", "CH1.1"]
     ret = ["PCA.RET", "CH0.2", "CH2.2", "CH1.2", "PCA.GND"]
+    if bleed:
+        pos.extend(f"R{k}.1" for k in range(3, 7))
+        ret.extend(f"R{k}.2" for k in range(3, 7))
     edges = equivalent(out, pos) + equivalent(gnd, ret)
     info = dict(
         positive=pos,
@@ -226,20 +242,21 @@ def generate():
         positive_ohm=out.tolist(),
         negative_ohm=gnd.tolist(),
         edges=edges,
-        board_hash=hashlib.sha256(PCB.read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
+        board_hash=hashlib.sha256(pcb.read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
         delta_mohm=diff,
     )
-    save("u-impedance.json", info)
+    save(tag + "-impedance.json", info)
     print(test * 1000)
 
 
 @lru_cache(None)
-def branches():
+def branches(bleed=False):
     return tuple(
         tuple(edge)
-        for edge in json.loads((OUT / "u-impedance.json").read_text())["edges"]
+        for edge in json.loads((OUT / ("w-impedance.json" if bleed else "u-impedance.json")).read_text())["edges"]
     )
 
 
 if __name__ == "__main__":
-    generate()
+    import sys
+    generate("--bleed" in sys.argv)

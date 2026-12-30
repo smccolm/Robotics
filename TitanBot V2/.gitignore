@@ -23,6 +23,8 @@ exports/*
 !exports/Thermal.pdf
 !exports/Paired.pdf
 !exports/Window.pdf
+!exports/Bleed.pdf
+!fabrication/bleed/bleed.bin
 !fabrication/registered/integration.bin
 !exports/cam/
 !exports/fasteners.csv

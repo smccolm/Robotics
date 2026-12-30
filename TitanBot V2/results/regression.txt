@@ -1,3 +1,14 @@
+test_analog_capture (test_bleed.WBoard.test_analog_capture) ... ok
+test_connected_parts (test_bleed.WBoard.test_connected_parts) ... ok
+test_dashboard (test_bleed.WBoard.test_dashboard) ... ok
+test_discharge_and_inrush (test_bleed.WBoard.test_discharge_and_inrush) ... ok
+test_electrical_ports (test_bleed.WBoard.test_electrical_ports) ... ok
+test_formed_pullup (test_bleed.WBoard.test_formed_pullup) ... ok
+test_heat_spreading (test_bleed.WBoard.test_heat_spreading) ... ok
+test_missions (test_bleed.WBoard.test_missions) ... ok
+test_sustained_load_and_trip (test_bleed.WBoard.test_sustained_load_and_trip) ... ok
+test_toggle_during_ramp (test_bleed.WBoard.test_toggle_during_ramp) ... ok
+test_wiring_and_cad (test_bleed.WBoard.test_wiring_and_cad) ... ok
 test_assembly (test_buffered.BufferedTests.test_assembly) ... ok
 test_corner_sweep (test_buffered.BufferedTests.test_corner_sweep) ... ok
 test_recovery (test_buffered.BufferedTests.test_recovery) ... ok
@@ -208,6 +219,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 197 tests in 134.478s
+Ran 208 tests in 167.917s
 
 OK

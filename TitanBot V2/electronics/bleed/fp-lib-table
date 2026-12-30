@@ -1,0 +1,1 @@
+(fp_lib_table (version 7) (lib (name "TB")(type "KiCad")(uri "${KIPRJMOD}/TB.pretty")(options "")(descr "Titan V2")))

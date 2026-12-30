@@ -6,6 +6,8 @@ Engineering review · 30 December 2026 · **Unbuilt. Hold for supplier review an
 
 The proposed U kit replaces B08 and both D022 spacers in the [O assembly](../integrated/README.md). In the [lab](http://127.0.0.1:8790/), choose **Digital twin → Servo PCB**. The isolated view shows the populated face, back, supports and bond films. **Deck fit** substitutes the board in the display, hides the tool bridge and lets you trace individual conductors. Select a Q, R or S rail to see the extra probe leads. The U tab changes geometry only. The default live drive and complete O STEP retain B08. Select **3.3 V · V verified PWM** under **Motor rail** to run the [V controller](../../electronics/window/verified.md) with the mounted TB-U01 model. The [U replays](../../results/u-window.json) preserve the first timing study.
 
+The [W01 variant](../../electronics/bleed/README.md) uses the same U02 supports and U03 film with a revised board. Order its [separate kit](../bleed/kit.csv) only after the W review. Keep the two sets of production files separate.
+
 ## Fabrication proposal
 
 | Item | Nominal specification | Incoming check |

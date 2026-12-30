@@ -2,6 +2,8 @@
 
 Reviewed 30 December 2026. **Unbuilt PCB and simulation. Keep the actuators disconnected.** TB-U01 is a proposed replacement for B08. The installed O CAD, procurement list and S/T builds still use B08. The [routed four-layer proposal](Window.kicad_pcb) has [fabrication files and an installation study](../../fabrication/window/README.md). No physical boards or firmware uploads.
 
+**[W01 discharge board](../bleed/README.md)** addresses the 470 µF failure using four switched-rail resistors and a new C4. It retains the V controller and the same harness endpoints.
+
 **[V controller study](verified.md)** uses this same board with a different PWM schedule, readback and timer supervision. The interactive V drive uses completed pulses from the simulated gate. U below is the original comparison.
 
 [KiCad schematic](Window.kicad_sch) · [Printable sheet](../../exports/Window.pdf) · [Components and suppliers](parts.csv) · [Harness endpoints](ports.csv) · [Exported netlist](../../results/Window.xml) · [Electrical rules](../../results/window-erc.txt)

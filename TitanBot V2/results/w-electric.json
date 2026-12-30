@@ -1,0 +1,42 @@
+{
+  "steady": {
+    "n": 108,
+    "max_pack_A": 4.230074102762369,
+    "min_terminal_V": 4.916688785498348,
+    "extra12_V": 4.8940593386898374,
+    "reserve_V": 0.7455319124839281,
+    "max_output_A": 1.886468085106383,
+    "monitor_states": {
+      "armed": 432
+    }
+  },
+  "startup": {
+    "n": 108,
+    "max_pack_A": 4.162537815368843,
+    "min_terminal_V": 4.92211625788322,
+    "extra12_V": 4.900494427074709,
+    "reserve_V": 0.7660121587388264,
+    "max_output_A": 1.8145320851063833,
+    "monitor_states": {
+      "armed": 432
+    }
+  },
+  "stress": {
+    "n": 108,
+    "max_pack_A": 5.386033854319094,
+    "min_terminal_V": 4.839064862824897,
+    "extra12_V": 4.802035416016387,
+    "reserve_V": 0.3999910871880532,
+    "max_output_A": 3.086468085106383,
+    "monitor_states": {
+      "supply": 120,
+      "overcurrent": 240,
+      "armed": 72
+    }
+  },
+  "watt_each": 0.10981446808510638,
+  "power_W": 0.4392578723404255,
+  "latest_low_ms": 165.35386398378813,
+  "stall_ms": 187.35286398378813,
+  "startup_clear_ms": 5.864798475626804
+}

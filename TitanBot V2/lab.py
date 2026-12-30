@@ -81,6 +81,7 @@ for name in [
     "cooling-faults.csv","cooling-events.csv","cooling-obstruction.csv","cooling-watch.json",
     "o-bond.json","o-bond.csv","o-bond-trace.csv",
     "r-validation.csv", "r-validation.json",
+    "w-bias.json","w-field.json","w-heat.csv","w-heat-first.csv","w-study.json","w-impedance.json","w-spice.json","w-art.json","w-missions.csv","w-jackets.csv","w-decay.csv","w-rise.csv","w-protection.csv","w-loads.csv",
     "v-control.json","v-events.csv","v-missions.csv","v-prefix.csv","v-edge.csv",
     "u-window.json","u-spice.json","u-spice.csv","u-edge.csv","u-corners.csv","u-screen.csv","u-phase.csv","u-decay.csv","u-missions.csv",
     "s-missions.csv", "s-recovery.json", "s-broad.csv", "s-previous.csv",
@@ -348,14 +349,20 @@ for part in CATALOG["rolling"]["make"]:
 for name in ("integrated","wheelO","driveO","boardO","powerO","monitorO"):
     ASSETS["/"+name+".png"]=ROOT/"renders"/(name+".png")
 
-JAW_RAILS = ("recovery","verified")
-O_RAILS = ("rolling","thick","thermal","paired","response","recovery","verified")
+JAW_RAILS = ("recovery","verified","bleed")
+O_RAILS = ("rolling","thick","thermal","paired","response","recovery","verified","bleed")
 ASSETS["/Q02.step"]=ROOT/"fabrication/paired/Q02.step"
 ASSETS["/Q02.dxf"]=ROOT/"fabrication/paired/Q02.dxf"
 ASSETS["/Q01-sensors.step"]=ROOT/"fabrication/paired/Q01-sensors.step"
 ASSETS["/paired-leads.csv"]=ROOT/"fabrication/paired/leads.csv"
 ASSETS["/paired-bom.csv"]=ROOT/"fabrication/paired/bom.csv"
 ASSETS["/Paired.pdf"]=ROOT/"exports/Paired.pdf"
+ASSETS["/w-kit.csv"]=ROOT/"fabrication/bleed/kit.csv"
+ASSETS["/Bleed.pdf"]=ROOT/"exports/Bleed.pdf"
+ASSETS["/Bleed.kicad_pcb"]=ROOT/"electronics/bleed/Bleed.kicad_pcb"
+ASSETS["/B31.step"]=ROOT/"fabrication/bleed/B31.step"
+ASSETS["/Bleed.step"]=ROOT/"fabrication/bleed/Bleed.step"
+ASSETS["/bleed.bin"]=ROOT/"fabrication/bleed/bleed.bin"
 ASSETS["/v-kit.csv"]=ROOT/"fabrication/window/kit.csv"
 ASSETS["/Window.pdf"]=ROOT/"exports/Window.pdf"
 ASSETS["/Window.kicad_pcb"]=ROOT/"electronics/window/Window.kicad_pcb"
@@ -397,7 +404,7 @@ class Bench:
 
     def fit_supply(self, seed):
         self.last_pan, self.last_jaw = 0.0, -32
-        if self.rail in ("thermal","paired","response","recovery","verified"):
+        if self.rail in ("thermal","paired","response","recovery","verified","bleed"):
             from local_plant import LocalPlant
             self.r.local=self.r.sensors=LocalPlant(self.r.ctrl,self.r.ambient,paired=self.rail!="thermal")
             if self.rail in JAW_RAILS:
@@ -411,9 +418,13 @@ class Bench:
         if self.rail != "pack":
             self.r.drive_supply = Supply(seed, "installed" if self.rail in ("seated","keyed",*O_RAILS) else self.rail)
 
-        if self.rail=="verified":
-            from verified_pwm import install
-            install(self.r)
+        if self.rail in ("verified","bleed"):
+            from verified_pwm import install, Timing
+            timing = Timing()
+            if self.rail == "bleed":
+                from bleed_study import profile
+                timing = profile()
+            install(self.r, timing)
 
     def command(self, socket, m):
         if not isinstance(m, dict):
@@ -537,7 +548,7 @@ class Bench:
                 if not self.r.gate or not self.r.armed or self.r.ctrl.jaw_phase in (WAIT,READY):
                     return
                 self.r.gate.inject=(7,None) if fault=="pwm_stop" else (12,95)
-            if fault in ("pair_split","pair_alias","both_lift") and self.rail not in ("paired","response","recovery","verified"):
+            if fault in ("pair_split","pair_alias","both_lift") and self.rail not in ("paired","response","recovery","verified","bleed"):
                 return
             if fault in ("open_ntc","hot_ntc") and not self.r.local:
                 return

@@ -53,11 +53,24 @@ class Timing:
     decoder_ms: float = 200
     cutoff: float = 4.8
     extra_us: int = 0
+    # Empty for U01. W01 uses four VOUT resistors, each with a separate
+    # return via. An open branch is represented by infinite resistance.
+    bleeders: tuple = ()
+    backfeed_mA: float = 0
+    ramp_us: float = 750
+    delay_us: float = 0
+    tail_us: float = 0
 
 
 class Gate:
     def __init__(self, timing=Timing(), record=False):
         self.p = timing
+        self.bleed_A = ()
+        self.discharge = 1 / (
+            1 / timing.resistance + sum(1 / r for r in timing.bleeders)
+        )
+        self.residual = timing.backfeed_mA * self.discharge / 1000
+        self.start_v = self.end_v = 0.0
         self.tick = TICK / (1 + timing.ppm / 1e6)
         self.buf = bank(1500, 0)[1]
         self.events = []
@@ -108,21 +121,28 @@ class Gate:
             )
 
     def rail(self, t):
+        if self.on < 0:
+            return 0.0
         if self.power:
-            return self.p.output * min(1.0, max(t - self.on, 0.0) / 750.0)
-        return self.p.output * exp(
-            -max(t - self.off, 0) / (self.p.resistance * self.p.capacitance)
+            ramp = min(1.0, max(t - self.on - self.p.delay_us, 0.0) / self.p.ramp_us)
+            return self.start_v + (self.p.output - self.start_v) * ramp
+        return self.residual + (self.end_v - self.residual) * exp(
+            -max(t - self.off - self.p.tail_us, 0)
+            / (self.discharge * self.p.capacitance)
         )
 
     def supply(self):
         on = self.delay or self.permit
         if on != self.power:
+            level = self.rail(self.time)
             self.power = on
             if on:
+                self.start_v = level if self.p.bleeders else 0.0
                 self.on = self.time
                 self.charge = self.p.output * self.p.capacitance / 10000
                 self.latest = None
             else:
+                self.end_v = level if self.p.bleeders else self.p.output
                 self.off = self.time
 
     def advance(self, t):
@@ -247,7 +267,16 @@ class Gate:
             self.advance(at)
             self.event(what, data)
         self.advance(end)
+        previous = self.voltage
         self.voltage = self.rail(end)
+        if self.p.bleeders:
+            # Charge over this control interval. Sub-ms peaks are assessed
+            # separately at the fastest accepted slew in bleed_study.py.
+            self.charge = max(0, self.voltage - previous) * self.p.capacitance / 10000
+            on = self.power or self.off + self.p.tail_us >= t
+            self.bleed_A = tuple(
+                self.p.output / r if on else 0.0 for r in self.p.bleeders
+            )
         self.pulses = self.q and self.latest is not None
         live = (
             self.latest is not None
@@ -289,6 +318,9 @@ class Gate:
             latched=self.latched,
             split=self.mixed,
             error_us=round(self.max_error_us, 3),
+            # The scope can still see capacitor current through R3-R6
+            # after the upstream source has stopped supplying the bank.
+            bleed_mA=round(sum(self.voltage / r for r in self.p.bleeders) * 1000, 2),
         )
 
 

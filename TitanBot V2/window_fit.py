@@ -40,7 +40,7 @@ def compare(bounds, old):
             sep = np.maximum(part[0] - other[1], other[0] - part[1])
             if sep.max() > 3:
                 continue
-            if name.startswith("U01 film ") and label == "Bridge 1":
+            if name.startswith(("U01 film ", "W01 film ")) and label == "Bridge 1":
                 assert abs(sep.max()) < 1e-5
                 seat.append(name)
                 continue
@@ -51,8 +51,9 @@ def compare(bounds, old):
     return sorted(clear, key=lambda a: a[2])
 
 
-def endpoint_map():
-    with (DIR / "ports.csv").open() as f:
+def endpoint_map(bleed=False):
+    directory = DIR.parent / "bleed" if bleed else DIR
+    with (directory / "ports.csv").open() as f:
         return {
             r["endpoint"]: (
                 r["ref"] + "." + r["pin"],
@@ -62,7 +63,7 @@ def endpoint_map():
         }
 
 
-def exits(data, bounds, ports, fixtures):
+def exits(data, bounds, ports, fixtures, prefix="U01 ", bias=None):
     # The swept jacket begins at the face, not one radius behind it.
     # Check the straight mating lengths with enclosing boxes, independently
     # of the tessellation used for the free cable. Only exempt the actual seat.
@@ -91,13 +92,13 @@ def exits(data, bounds, ports, fixtures):
                 pts[:2], [p, p + 2 * np.array(normal)], atol=1e-5
             )
             if ref.startswith("J3."):
-                seat = {"U01 J3 1"}
+                seat = {prefix + "J3 1"}
                 assert wire["width"] + 0.4 <= 1.21
             elif ref.startswith("J1."):
-                seat = {"U01 land " + ref + " 1", "U01 laminate 1"}
+                seat = {prefix + "land " + ref + " 1", prefix + "laminate 1"}
                 assert wire["width"] + 0.4 <= 0.85
             else:
-                seat = {"U01 contact " + ref + " 1"}
+                seat = {prefix + "contact " + ref + " 1"}
             sweep(wire["name"], endpoint, pts[:2], wire["width"], seat)
     # Enclose all of the proposed J2 bend from the +Y end of the axial
     # pull-up through its bend allowance to the land. No wire number in K.
@@ -108,9 +109,9 @@ def exits(data, bounds, ports, fixtures):
     sweep(
         "B31",
         "R_OE.2",
-        [start, [start[0], 30.5, start[2]], land],
-        0.25,
-        {"U01 laminate 1", "U01 land J2.1 1"},
+        bias["paths"][1] if bias else [start, [start[0], 30.5, start[2]], land],
+        0.251 if bias else 0.25,
+        {prefix + "laminate 1", prefix + "land J2.1 1"},
     )
     assert sorted(p[1] for p in rows) == sorted(ports)
     return sorted(rows, key=lambda p: p[3])
@@ -162,9 +163,13 @@ def clearance(data, parts, ports):
     return sorted(rows, key=lambda r: r[2])
 
 
-def check():
-    harness, kit = [json.loads(f.read_bytes()) for f in INPUTS[3:5]]
-    current = list(meshes(INPUTS[-1]))
+def check(bleed=False):
+    inputs = list(INPUTS)
+    prefix, tag = ("W01 ", "w") if bleed else ("U01 ", "u")
+    if bleed:
+        inputs[-1] = ROOT / "fabrication/bleed/bleed.bin"
+    harness, kit = [json.loads(f.read_bytes()) for f in inputs[3:5]]
+    current = list(meshes(inputs[-1]))
     bounds = {name: limits(p) for name, p, _ in current}
     rigid = {
         n: limits(p)
@@ -175,45 +180,50 @@ def check():
     }
     for obj in harness["parts"] + kit["parts"]:
         rigid["fixture " + obj["name"]] = box(obj["at"], obj["size"])
+    cables = harness["wires"] + kit["wires"]
+    bias = None
+    if bleed:
+        from bleed_bias import verify, STEP
+        bias = verify(harness, cables, rigid, bounds)
+        inputs.extend([STEP, OUT / "w-bias.json"])
     gaps = compare(bounds, rigid)
-    ports = endpoint_map()
+    ports = endpoint_map(bleed)
     # A mating contact must land at the surface of the matching component.
     for key, (pin, p) in ports.items():
         if pin.startswith("J3."):
-            name = "U01 J3 1"
+            name = prefix + "J3 1"
         elif pin[:2] in ("J1", "J2"):
-            name = "U01 land " + pin + " 1"
+            name = prefix + "land " + pin + " 1"
         else:
-            name = "U01 contact " + pin + " 1"
+            name = prefix + "contact " + pin + " 1"
         low, high = bounds[name]
         if pin.startswith("J3."):
             assert abs(low[0] - p[0]) < 1e-4
             assert (
-                abs(bounds["U01 J3 post " + pin[-1] + " 1"][:, 1].mean() - p[1]) < 1e-4
+                abs(bounds[prefix + "J3 post " + pin[-1] + " 1"][:, 1].mean() - p[1]) < 1e-4
             )
         else:
             np.testing.assert_allclose(
                 [*(low + high)[:2] * 0.5, high[2]], p, atol=0.0001, rtol=0
             )
-    cables = harness["wires"] + kit["wires"]
-    starts = exits(cables, bounds, ports, rigid)
+    starts = exits(cables, bounds, ports, rigid, prefix, bias)
     print("Exits", starts[:2], flush=True)
     table(
-        OUT / "u-exits.csv", "wire endpoint obstacle gap_mm radius_mm".split(), starts
+        OUT / (tag + "-exits.csv"), "wire endpoint obstacle gap_mm radius_mm".split(), starts
     )
     assert starts[0][3] >= 0.40
     rows = clearance(cables, current, ports)
     print("bodies", gaps[:4], "cables", rows[:3], flush=True)
-    table(OUT / "u-jackets.csv", "wire obstacle gap_mm x_mm y_mm z_mm".split(), rows)
-    table(OUT / "u-body.csv", "feature object gap_mm".split(), gaps)
+    table(OUT / (tag + "-jackets.csv"), "wire obstacle gap_mm x_mm y_mm z_mm".split(), rows)
+    table(OUT / (tag + "-body.csv"), "feature object gap_mm".split(), gaps)
     save(
-        "u-fit.json",
+        tag + "-fit.json",
         dict(
             assets={
                 str(f.relative_to(ROOT).as_posix()): hashlib.sha256(
                     f.read_bytes()
                 ).hexdigest()
-                for f in INPUTS
+                for f in inputs
             },
             parts=len(bounds),
             obstacles=len(rigid),
@@ -230,4 +240,5 @@ def check():
 
 
 if __name__ == "__main__":
-    check()
+    import sys
+    check("--bleed" in sys.argv)

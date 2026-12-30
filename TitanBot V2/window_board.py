@@ -51,7 +51,7 @@ def dk(ref, part, page, at, signals, note, pins=""):
     )
 
 
-def circuit():
+def circuit(bleed=False):
     PARTS.clear()
     ITEMS.clear()
     TAPS.clear()
@@ -174,14 +174,33 @@ def circuit():
             net + " GND",
             "1uF 50V X7R, screen C1 effective 0.90..1.10uF",
         )
-    dk(
-        "C4",
-        "C0805C103J5GACTU",
-        "kemet/C0805C103J5GACTU/2211711",
-        (96, 48),
-        "SLEW GND",
-        "10nF 50V C0G",
-    )
+    if bleed:
+        dk(
+            "C4",
+            "C0805C333J5RACTU",
+            "kemet/C0805C333J5RACTU/2212599",
+            (96, 48),
+            "SLEW GND",
+            "33nF 50V X7R 5%, screen U7 rise under load",
+        )
+        for i in range(4):
+            dk(
+                f"R{i+3}",
+                "RC1206FR-07240RL",
+                "yageo/RC1206FR-07240RL/731660",
+                (12 + i*22, 91),
+                "VOUT GND",
+                "240R 1% 1206 250mW, check mounted temperature",
+            )
+    else:
+        dk(
+            "C4",
+            "C0805C103J5GACTU",
+            "kemet/C0805C103J5GACTU/2211711",
+            (96, 48),
+            "SLEW GND",
+            "10nF 50V C0G",
+        )
     for i, target in enumerate(("U1", "U2", "U3", "U4", "U5", "U6", "Y1", "U7")):
         dk(
             "C" + str(i + 5),
@@ -193,12 +212,15 @@ def circuit():
         )
 
 
-def sheet():
+def sheet(bleed=False):
+    dest = DIR.parent / "bleed" if bleed else DIR
+    name = "Bleed" if bleed else "Window"
+    revision = "W01" if bleed else "U01"
     # 1.27 mm grid. A3 plot at actual component pin numbers. Local labels
     # terminate at pin ends. Exported connectivity is checked independently.
-    doc = uid("Window")
+    doc = uid(name)
     a = [
-        f'(kicad_sch (version 20231120)(generator "eeschema")(uuid "{doc}")(paper "A3")(title_block(title "Frame permit and switched servo supply")(rev "U01")(company "TitanBot V2   |   Schematic review"))(lib_symbols'
+        f'(kicad_sch (version 20231120)(generator "eeschema")(uuid "{doc}")(paper "A3")(title_block(title "Frame permit and switched servo supply")(rev "{revision}")(company "TitanBot V2   |   Schematic review"))(lib_symbols'
     ]
     instances = []
 
@@ -285,14 +307,14 @@ def sheet():
                 )
         a.append("))")
         instances.append(
-            f'(instances(project "Window"(path "/{doc}"(reference "{ref}")(unit 1)))))'
+            f'(instances(project "{name}"(path "/{doc}"(reference "{ref}")(unit 1)))))'
         )
         instances.extend(labels)
     a.extend([")", *instances])
     for y, msg in [
         (
             15,
-            "TITANBOT V2   /   TB-U01    Servo frame gate and power disconnect     |     Schematic review only",
+            f"TITANBOT V2   /   TB-{revision}    Servo frame gate and power disconnect     |     Schematic review only",
         ),
         (
             22,
@@ -304,7 +326,7 @@ def sheet():
         ),
         (
             210,
-            "Fit U in place of B08 only. SAMPLE on LED3 is reserved. Retain the independent upstream actuator disconnect.",
+            f"Fit {revision} in place of B08 only. SAMPLE on LED3 is reserved. Retain the independent upstream actuator disconnect.",
         ),
     ]:
         a.append(
@@ -320,7 +342,7 @@ def sheet():
             "02     FRAME PERMIT",
             "U4     Sample ALLOW at count 32.",
             "U5     Pass complete pulses when RUN is high.",
-            "         Pan, left, right start at 96, 160, 224.",
+            "         V starts pan at 96 and both jaws at 160." if bleed else "         Pan, left, right start at 96, 160, 224.",
             "U3     Independent RC clear if SAMPLE stalls.",
             "",
             "03     POWER      /      5 V",
@@ -332,7 +354,7 @@ def sheet():
             "04     VERIFY ON ISOLATED DUMMY LOADS",
             "Scope SAMPLE, ALLOW, RUN, PWM1 and VOUT.",
             "Check startup and falling thresholds at temperature.",
-            "Measure output decay with actual load capacitance.",
+            "R3 to R6 bleed VOUT. Test decay with one open." if bleed else "Measure output decay with actual load capacitance.",
             "No PCB release. Never bridge the emergency cut.",
         ]
     ):
@@ -342,11 +364,11 @@ def sheet():
             )
     a.append('(sheet_instances(path "/"(page "1"))))')
     sch = "\n".join(a) + "\n"
-    (DIR / "Window.kicad_sch").write_text(sch, encoding="utf8")
+    (dest / f"{name}.kicad_sch").write_text(sch, encoding="utf8")
     syms = next(row for row in loads(sch)[1:] if row[0] == Symbol("lib_symbols"))[1:]
     for sym in syms:
         sym[1] = sym[1].split(":")[1]
-    (DIR / "TB.kicad_sym").write_text(
+    (dest / "TB.kicad_sym").write_text(
         dumps(
             [
                 Symbol("kicad_symbol_lib"),
@@ -357,15 +379,17 @@ def sheet():
         )
         + "\n"
     )
-    (DIR / "sym-lib-table").write_text(
-        '(sym_lib_table (version 7)(lib(name "TB")(type "KiCad")(uri "${KIPRJMOD}/TB.kicad_sym")(options "")(descr "TB-U01")))\n'
+    (dest / "sym-lib-table").write_text(
+        '(sym_lib_table (version 7)(lib(name "TB")(type "KiCad")(uri "${KIPRJMOD}/TB.kicad_sym")(options "")(descr "TB-U01")))\n'.replace("U01", revision)
     )
 
 
-def generate():
-    circuit()
-    sheet()
-    table(DIR / "parts.csv", "ref part supplier source specification".split(), ITEMS)
+def generate(bleed=False):
+    dest = DIR.parent / "bleed" if bleed else DIR
+    dest.mkdir(exist_ok=True)
+    circuit(bleed)
+    sheet(bleed)
+    table(dest / "parts.csv", "ref part supplier source specification".split(), ITEMS)
     points = json.loads((OUT / "harness.json").read_text())["terminals"]
     mapping = []
     for ref, keys in TAPS.items():
@@ -377,14 +401,14 @@ def generate():
             )
             mapping.append([ref, i, key, t["net"], net, *t["point"]])
     table(
-        DIR / "ports.csv",
+        dest / "ports.csv",
         "ref pin endpoint old_net new_net X_mm Y_mm Z_mm".split(),
         mapping,
     )
 
 
-def check(path=OUT / "Window.xml"):
-    circuit()
+def check(path=OUT / "Window.xml", bleed=False):
+    circuit(bleed)
     tree = ET.parse(path)
     xml = {
         (p.get("ref"), int(p.get("pin"))): net.get("name").lstrip("/")
@@ -402,6 +426,9 @@ def check(path=OUT / "Window.xml"):
 
 
 if __name__ == "__main__":
-    generate()
+    import sys
     import window_layout
-    window_layout.generate()
+
+    w = "--bleed" in sys.argv
+    generate(w)
+    window_layout.generate(w)

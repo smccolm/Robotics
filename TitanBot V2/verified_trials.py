@@ -53,9 +53,12 @@ def settings(group, i):
     return t
 
 
-def evaluate(job):
+def evaluate(job, bleed=False):
     group, i, unit, pickup = job
     timing = settings(group, i)
+    if bleed:
+        from bleed_study import profile
+        timing = profile(group, i, timing)
     beam = "narrow" if group == "narrow" else "broad"
     # Terminate after left OFF_L during cruise or release. Must trip BUS,
     # even when a redundant command would have read back correctly.
@@ -73,7 +76,9 @@ def evaluate(job):
     return row, trace
 
 
-def study(quick=False):
+def study(quick=False, bleed=False):
+    from functools import partial
+    tag = "w" if bleed else "v"
     inputs = {k: setup("o-trial", k) for k in ("narrow", "broad")}
     jobs = []
     for group, n in PLAN.items():
@@ -81,7 +86,7 @@ def study(quick=False):
         jobs.extend((group, i, units[i], probes[i]) for i in range(1 if quick else n))
     rows = []
     with ProcessPoolExecutor(max_workers=min(12, os.cpu_count() or 1)) as pool:
-        for row, trace in pool.map(evaluate, jobs):
+        for row, trace in pool.map(partial(evaluate, bleed=bleed), jobs):
             rows.append(row)
             if trace or len(rows) % 80 == 0:
                 print(
@@ -92,10 +97,10 @@ def study(quick=False):
                     flush=True,
                 )
             if trace and not quick:
-                table(OUT / ("v-" + row[0] + ".csv"), SCOPE, trace)
+                table(OUT / (tag + "-" + row[0] + ".csv"), SCOPE, trace)
     if not quick:
-        table(OUT / "v-missions.csv", COLUMNS, rows)
+        table(OUT / (tag + "-missions.csv"), COLUMNS, rows)
 
 
 if __name__ == "__main__":
-    study("--quick" in sys.argv)
+    study("--quick" in sys.argv, "--bleed" in sys.argv)

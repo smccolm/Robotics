@@ -134,11 +134,12 @@
             <button id="gateFlip">Underside</button>
             <button id="gateMount" aria-pressed="false">Deck fit</button>
             <select id="gateWire" aria-label="Inspect a servo board connection" hidden></select>
-            <a href="/Window.pdf" target="_blank" rel="noopener">Schematic ↗</a>
-            <a href="/Window.step" download>STEP ↓</a>
-            <a href="/Window.kicad_pcb" download>KiCad ↓</a>
-            <a href="/u-jackets.csv" download>Clearances ↓</a>
-            <a href="/u-screen.csv" download>Load tests ↓</a>
+            <a id="gatePdf" href="/Window.pdf" target="_blank" rel="noopener">Schematic ↗</a>
+            <a id="gateStep" href="/Window.step" download>STEP ↓</a>
+            <a id="biasStep" href="/B31.step" download hidden>B31 STEP ↓</a>
+            <a id="gatePcb" href="/Window.kicad_pcb" download>KiCad ↓</a>
+            <a id="gateGaps" href="/u-jackets.csv" download>Clearances ↓</a>
+            <a id="gateLoad" href="/u-screen.csv" download>Load tests ↓</a>
           </div>
           <div id="trace" hidden>
             <select id="branch" aria-label="Circuit"></select>
@@ -171,6 +172,7 @@
               <option value="response">3.3 V · R power watch</option>
               <option value="recovery">3.3 V · S jaw recovery</option>
               <option value="verified">3.3 V · V verified PWM</option>
+              <option value="bleed">3.3 V · W discharge</option>
               <option value="thick">3.3 V · O higher drag</option>
               <option value="keyed">3.3 V · N registered</option>
               <option value="seated">3.3 V · M drive</option>
@@ -186,7 +188,7 @@
             <output id="jawHint" aria-live="polite"></output>
           </div>
           <section id="gateStats" hidden>
-            <div class="row"><b id="gateState">V · Servo gate</b><a href="/v-kit.csv" download>Kit changes ↓</a></div>
+            <div class="row"><b id="gateState">V · Servo gate</b><a id="gateKit" href="/v-kit.csv" download>Kit changes ↓</a></div>
             <output id="gateReading"></output>
           </section>
           <output id="powerSample" hidden></output>
@@ -230,14 +232,14 @@
               <option value="near">Obstacle at 10 cm</option>
               <option value="fan">Blower off</option>
               <option value="tach">O · Tach lead open</option>
-              <option value="probe">O/P/Q/R/S/V · Temperature ADC stuck</option>
-              <option value="open_ntc">P/Q/R/S/V · Open left probe</option>
-              <option value="hot_ntc">P/Q/R/S/V · Motor probe at 64 °C</option>
-              <option value="pwm_stop" disabled>V · Cut PWM write after byte 7</option>
-              <option value="pwm_flip" disabled>V · Corrupt PWM readback</option>
-              <option value="pair_split">Q/R/S/V · Loose probe on 56 °C fixture</option>
-              <option value="pair_alias">Q/R/S/V · Duplicate ADC address</option>
-              <option value="both_lift">Q/R/S/V · Both probes lift after 4 s</option>
+              <option value="probe">O/P/Q/R/S/V/W · Temperature ADC stuck</option>
+              <option value="open_ntc">P/Q/R/S/V/W · Open left probe</option>
+              <option value="hot_ntc">P/Q/R/S/V/W · Motor probe at 64 °C</option>
+              <option value="pwm_stop" disabled>V/W · Cut PWM write after byte 7</option>
+              <option value="pwm_flip" disabled>V/W · Corrupt PWM readback</option>
+              <option value="pair_split">Q/R/S/V/W · Loose probe on 56 °C fixture</option>
+              <option value="pair_alias">Q/R/S/V/W · Duplicate ADC address</option>
+              <option value="both_lift">Q/R/S/V/W · Both probes lift after 4 s</option>
               <option value="inlet">Inlet 88% blocked</option>
             </select></label
           >

@@ -21,8 +21,8 @@ def ocv(soc):
     )
 
 
-@lru_cache(maxsize=2)
-def responses(window=False):
+@lru_cache(maxsize=3)
+def responses(window=False, bleed=False):
     data = json.loads(h.SOURCE.read_text())
     edges = h.passive(data, h.matrix(data), 1.0, 0.050, 0.004, False, h.N_PATH)
     if window:
@@ -35,12 +35,12 @@ def responses(window=False):
             (e[0] in ("PCA.VS", "PCA.RET") and e[1].startswith("CH"))
         )]
         assert len(edges)-len(keep)==7
-        edges = keep + list(branches())
+        edges = keep + list(branches(bleed))
     for k in "LMS":
         edges.extend([(k + ".3", k + ".4", 0.002, 0), (k + ".5", k + ".4", 0.014, 0)])
     idx, A, rhs = h.stamp(edges)
     # Columns: unit battery, 3 input currents, logic, traction, pan, right, left.
-    b = np.zeros((len(A), 9))
+    b = np.zeros((len(A), 13 if bleed else 9))
     b[:, 0] = rhs
 
     def sink(i, p, n, f=1.0):
@@ -55,6 +55,9 @@ def responses(window=False):
         sink(5, k + ".VIN", k + ".PG", 0.5)
     for i, k in enumerate(("PAN", "JAW_R", "JAW_L"), 6):
         sink(i, k + ".VS", k + ".GND")
+    if bleed:
+        for i in range(4):
+            sink(9+i, f"R{i+3}.1", f"R{i+3}.2")
     x = np.linalg.solve(A, b)
     assert np.max(abs(A @ x - b)) < 1.0e-8
 
@@ -72,10 +75,12 @@ def responses(window=False):
     )
 
 
-def sample(v, logic, vm, branches, eff=0.90, servo=5.0, drive=3.3, eta_vm=0.86, *, window=False):
-    a = responses(window)
-    w = np.array([logic * 5 / eff, vm * drive / eta_vm, sum(branches) * servo / eff])
-    u = np.array([v, 0.0, 0.0, 0.0, logic, vm, *branches])
+def sample(v, logic, vm, branches, eff=0.90, servo=5.0, drive=3.3, eta_vm=0.86, *, window=False, bleed=()):
+    if bleed and (not window or len(bleed) != 4):
+        raise ValueError("W01 needs all four bleed port currents")
+    a = responses(window, bool(bleed))
+    w = np.array([logic * 5 / eff, vm * drive / eta_vm, (sum(branches) + sum(bleed)) * servo / eff])
+    u = np.array([v, 0.0, 0.0, 0.0, logic, vm, *branches, *bleed])
     # Vout sources each shift an isolated positive rail. Returns and the
     # measured bus voltage are solved directly, including parallel paths.
     fixed = a[:, 0] * v + a[:, 4:] @ u[4:]
@@ -121,6 +126,10 @@ def update(r, vm):
     # Equal thirds approximate a distributed load on the three headers.
     if getattr(r,"gate",None) is not None and r.gate.charge:
         b = tuple(x+r.gate.charge/3 for x in b)
+    # Upper bound the added draw at the source setpoint on each W01 tap.
+    # Include a full step on either transition. The passive decay itself
+    # consumes energy stored downstream, with the source disconnected.
+    bleed = r.gate.bleed_A if getattr(r,"gate",None) is not None else ()
     v, i, vs, logic, vl, supply.vin, servo_in = sample(
         ocv(r.soc),
         (0.90 if r.fan else 0.69) + getattr(supply, "extra_logic_A", 0.0),
@@ -130,6 +139,7 @@ def update(r, vm):
         eta_vm=supply.eff,
         servo=getattr(supply, "servo_setting", 5.0),
         window=getattr(supply, "window_board", False),
+        bleed=bleed,
     )
     r.volts, r.amps = quantize(v), quantize(i)
     if r.tool:
@@ -138,10 +148,10 @@ def update(r, vm):
     r.low = min(r.low, v)
     r.max_a = max(r.max_a, i)
     r.soc = max(0.0, r.soc - i * 0.010 / (2.9 * 3600))
-    servo_margin = servo_in - max(6.0, 5.75 + 0.16 * sum(b) + max(0, getattr(supply, "servo_setting", 5.0)-5.0))
+    servo_margin = servo_in - max(6.0, 5.75 + 0.16 * (sum(b)+sum(bleed)) + max(0, getattr(supply, "servo_setting", 5.0)-5.0))
     margin = min(vl - 6.0, supply.vin - 4.5, servo_margin)
     r.power_sample = dict(servo_V=vs, logic_V=logic, servo_input_V=servo_in,
-                          servo_margin_V=servo_margin, servo_A=sum(b), margin_V=margin,
+                          servo_margin_V=servo_margin, servo_A=sum(b)+sum(bleed), margin_V=margin,
                           contact_solver=bool(r.tool))
     supply.minima = [
         min(x, y) for x, y in zip(supply.minima, (v, vs, logic, margin), strict=True)

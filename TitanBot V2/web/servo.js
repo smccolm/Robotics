@@ -2,10 +2,10 @@ import * as T from 'three';
 
 // CAD components use the O deck datum. Artwork uses the upper left corner,
 // viewed through the component side. Each canvas unit is one millimetre.
-export async function servoView(scene, mesh, material, finish) {
+export async function servoView(scene, mesh, material, finish, bleed = false) {
   const [file, art] = await Promise.all([
-    fetch('/window.bin').then(r => r.arrayBuffer()),
-    fetch('/u-art.json').then(r => r.json()),
+    fetch(bleed ? '/bleed.bin' : '/window.bin').then(r => r.arrayBuffer()),
+    fetch(bleed ? '/w-art.json' : '/u-art.json').then(r => r.json()),
   ]);
   const board = new T.Group();
   scene.add(board);
@@ -87,6 +87,15 @@ export async function servoView(scene, mesh, material, finish) {
   // Reference designators aid inspection. These are not factory lot codes.
   const names = {U1:'PCA9685', U5:'LVC08A', U7:'22990', Y1:'24.576'};
   for (const [ref,u,v,w,d,h,angle] of art.packages) {
+    if (bleed && /^R[3-6]$/.test(ref)) {
+      // Component ID overlay for inspection, independent of vendor marks.
+      overlay(w,d,48.30+u,31.115-v,59.58+h,false,ctx => {
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillStyle='#efeadb'; ctx.font='bold .82px monospace';
+        ctx.fillText(ref,w/2,d/2);
+      },true);
+      continue;
+    }
     if (!/^[UY]/.test(ref)) continue;
     overlay(w,d,48.30+u,31.115-v,59.58+h,false,ctx => {
       ctx.translate(w/2,d/2);

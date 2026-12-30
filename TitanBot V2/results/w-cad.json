@@ -1,0 +1,11 @@
+{
+  "parts": 284,
+  "solids": 284,
+  "overlaps": [],
+  "hashes": {
+    "fabrication/bleed/Bleed.step": "34342aae6568a5b3ebe6bdc429ecb7dfcac6449012c1a4c928852525f39b01a3",
+    "fabrication/bleed/bleed.bin": "6fe4a327274f809540c7d67e4efc5c9f5c21f223e8d4618070f0da7e1fcf3570",
+    "fabrication/window/U02.step": "3c537640c305072d6eb3fe9cc1cb3d6a2ca1eef58ce145c7389b0548b031e099",
+    "fabrication/window/U02.stl": "b72f5f04a97abb0e177b7a3275ca8bbd3378983c072d88f132061e370180597a"
+  }
+}

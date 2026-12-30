@@ -36,8 +36,11 @@ class Pad:
 
 
 class Layout:
-    def __init__(self):
-        circuit()
+    def __init__(self, bleed=False):
+        self.bleed = bleed
+        self.dest = DIR.parent / "bleed" if bleed else DIR
+        self.name = "Bleed" if bleed else "Window"
+        circuit(bleed)
         self.pads = {}
         self.parts = {}
         self.tracks = []
@@ -153,13 +156,19 @@ class Layout:
                 body = (3.4, 1.8, 1.8)
                 dims = (1.45, 1.15, 1.8)
             elif ref == "C4":
-                body = (2.2, 1.45, 1.45)
+                body = (2.2, 1.45, 0.89 if self.bleed else 1.45)
                 dims = (1.0, 1.0, 1.45)
             else:
                 body = (1.7, 0.95, 0.6 if ref[0] == "R" else 0.95)
                 dims = (0.8, 0.90, 0.95)
             gap, w, h = dims
             self.part(ref, x, y, angle, body, [(-gap, 0, w, h), (gap, 0, w, h)])
+        if self.bleed:
+            for i in range(4):
+                self.part(
+                    f"R{i+3}", 21.6, 25.5 + 3.65*i, 0, (3.2, 1.7, 0.65),
+                    [(-1.45, 0, 1.15, 1.8), (1.45, 0, 1.15, 1.8)],
+                )
         assert set(self.parts) == set(PARTS)
 
     def line(self, net, width, *points, side=0):
@@ -191,6 +200,13 @@ class Layout:
         self.line("VOUT", 3.4, (13.08, 36.5), (14.55, 37.97))
         self.line("VOUT", 5.0, (14.55, 37.97), (21.45, 44.87), (21.45, 46.55))
         self.line("VOUT", 2.15, (21.45, 46.55), "J6.2", "J5.2", "J4.2")
+        if self.bleed:
+            # Independent ground vias. Land the bus on switched copper,
+            # downstream of U7, clear of the C3 bypass return.
+            # Balance the thermal mass on both ends of the 1206 lands.
+            # Spread top copper to the switch output and the four GND vias.
+            self.line("VOUT", 2.6, (19.55, 25.5), (19.55, 42.97))
+            self.line("GND", 2.6, (23.18, 25.5), (23.18, 36.45))
         self.line("SLEW", 0.20, "U7.1", "C4.1")
         self.line("GND", 0.21, "U7.6", "U7.7")
         self.line("GND", 0.23, "U7.6", self.via("GND", 10.8, 34.65))
@@ -246,7 +262,7 @@ class Layout:
 
     def write(self):
         table(
-            DIR / "pads.csv",
+            self.dest / "pads.csv",
             "part pin net X_mm Y_down_mm width_mm height_mm drill_mm".split(),
             [
                 (p.ref, p.index, p.net, p.x, p.y, p.w, p.h, p.drill)
@@ -254,7 +270,7 @@ class Layout:
             ],
         )
         table(
-            DIR / "placement.csv",
+            self.dest / "placement.csv",
             "part value x_mm y_down_mm clockwise_deg width_mm length_mm height_mm".split(),
             [(ref, PARTS[ref][0], *values) for ref, values in self.parts.items()],
         )
@@ -278,7 +294,7 @@ def board(pcb):
         return f'(net {names[n]} "{full}")'
 
     pro = json.loads((DIR.parent / "Titan.kicad_pro").read_text())
-    pro["meta"]["filename"] = "Window.kicad_pro"
+    pro["meta"]["filename"] = f"{pcb.name}.kicad_pro"
     pro["board"]["design_settings"]["rules"].update(
         min_clearance=0.15,
         min_track_width=0.16,
@@ -290,7 +306,7 @@ def board(pcb):
     pro["net_settings"]["classes"][0].update(
         clearance=0.15, track_width=0.18, via_diameter=0.6, via_drill=0.3
     )
-    (DIR / "Window.kicad_pro").write_text(json.dumps(pro, indent=2) + "\n")
+    (pcb.dest / f"{pcb.name}.kicad_pro").write_text(json.dumps(pro, indent=2) + "\n")
     a = [
         f'(kicad_pcb (version 20240108) (generator "pcbnew") (general (thickness {THICK}))',
         '(paper "A4")(layers (0 "F.Cu" signal)(1 "In1.Cu" power)(2 "In2.Cu" power)(31 "B.Cu" signal)(35 "F.Paste" user)(38 "B.Mask" user)(39 "F.Mask" user)(36 "B.SilkS" user "b.silkscreen")(37 "F.SilkS" user "f.silkscreen")(44 "Edge.Cuts" user)(49 "F.Fab" user))',
@@ -351,7 +367,7 @@ def board(pcb):
             f'(zone(net {names[n]})(net_name "/{n}")(layer "{layer}")(hatch edge .5)(connect_pads yes (clearance .25))(min_thickness .20)(filled_areas_thickness no)(fill yes(thermal_gap .3)(thermal_bridge_width .3))(polygon(pts(xy 120.48 90.48)(xy 144.92 90.48)(xy 144.92 151.75)(xy 120.48 151.75))))'
         )
     for text, x, y in [
-        ("TB-U01", 15, 5),
+        ("TB-W01" if pcb.bleed else "TB-U01", 15, 5),
         ("SERVO", 15, 7),
         ("S", 18.91, 57.8),
         ("+", 21.45, 57.8),
@@ -393,14 +409,14 @@ def board(pcb):
             f'(gr_text "{txt}"(at {pt((x, y))})(layer "F.SilkS")(effects(font(size .8 .8)(thickness .13))))'
         )
     a.append(")")
-    (DIR / "Window.kicad_pcb").write_text("\n".join(a) + "\n")
-    libraries(DIR, "Window")
+    (pcb.dest / f"{pcb.name}.kicad_pcb").write_text("\n".join(a) + "\n")
+    libraries(pcb.dest, pcb.name)
 
 
-def generate():
+def generate(bleed=False):
     from window_route import route
 
-    pcb = Layout()
+    pcb = Layout(bleed)
     pcb.fixed()
     route(pcb)
     pcb.write()

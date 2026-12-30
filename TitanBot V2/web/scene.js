@@ -83,7 +83,10 @@ export async function setup() {
     part.rotation.x = Math.PI / 2;
     return part;
   };
-  const servoBoard = await servoView(scene, mesh, material, finish);
+  const servoBoard = group(scene);
+  const [uBoard,wBoard] = await Promise.all([false,true].map(bleed =>
+    servoView(servoBoard, mesh, material, finish, bleed)));
+  wBoard.visible=false;
   const originalServo = [];
   const mount = document.querySelector('#gateMount');
   const gateWire = document.querySelector('#gateWire');
@@ -95,7 +98,7 @@ export async function setup() {
     mount.setAttribute('aria-pressed',String(!onDeck()));
     home();
   };
-  gateWire.onchange = inspectWire;
+  gateWire.onchange = home;
   const flip = document.querySelector('#gateFlip');
   flip.onclick = () => {
     underside = !underside;
@@ -368,8 +371,11 @@ export async function setup() {
   const trace = document.querySelector('#trace');
   const branch = document.querySelector('#branch');
   const conductor = document.querySelector('#conductor');
-  for (const block of harness.parts)
-    box(loom, ...block.size, material(block.color, .28, .42), ...block.at);
+  let oldPullup;
+  for (const block of harness.parts) {
+    const piece=box(loom, ...block.size, material(block.color, .28, .42), ...block.at);
+    if (block.name==='OE 10k') oldPullup=piece;
+  }
   for (const pin of Object.values(harness.terminals)) {
     if (pin.origin === 'bus') post(loom, 1.17, .14, copper, ...pin.point);
   }
@@ -382,11 +388,39 @@ export async function setup() {
   };
   // R_OE.2 is a formed B31 lead. The harness has no separate wire number.
   const biasLead = group(servoBoard);
-  tube(biasLead, [[55.9,29.55,62],[55.9,30.2,62],[56.3,30.42,61.86],
+  const legacyLead = group(biasLead);
+  const formed = group(biasLead);
+  const bias = await fetch('/w-bias.json').then(r=>r.json());
+  const [cx,cy,cz] = bias.center;
+  const half=bias.length/2, radius=bias.diameter/2;
+  // Axial MFR-12 body, 0.18 mm rounded ends as in B31.step.
+  const profile=[new T.Vector2(0,-half)];
+  for (const side of [-1,1]) {
+    for (let i=0;i<=8;i++) {
+      const a=Math.PI/2*(side<0 ? 1-i/8 : i/8);
+      profile.push(new T.Vector2(radius-.18+.18*Math.cos(a),side*(half-.18+.18*Math.sin(a))));
+    }
+  }
+  profile.push(new T.Vector2(0,half));
+  mesh(formed,new T.LatheGeometry(profile,48),material(0x347ba4,.05,.42),cx,cy,cz);
+  // 1, 0, 0, ×100, 1%. Band spacing and lacquer color are illustrative.
+  for (const [dy,color] of [[-1.21,0x663621],[-.68,0x121313],[-.15,0x121313],[.38,0xb62022],[1.21,0x663621]])
+    mesh(formed,new T.CylinderGeometry(radius+.002,radius+.002,.215,48,1,true),
+      material(color,.04,.45),cx,cy+dy,cz);
+  for (const path of bias.paths) {
+    const curve=new T.CurvePath();
+    for (let i=1;i<path.length;i++)
+      curve.add(new T.LineCurve3(vec(...path[i-1]),vec(...path[i])));
+    mesh(formed,new T.TubeGeometry(curve,192,bias.lead_mm/2,16,false),tin);
+    const cap=mesh(formed,new T.CircleGeometry(bias.lead_mm/2,16),tin,...path.at(-1));
+    cap.quaternion.setFromUnitVectors(vec(0,0,1),curve.getTangentAt(1));
+  }
+  tube(legacyLead, [[55.9,29.55,62],[55.9,30.2,62],[56.3,30.42,61.86],
     [56.96,29.87,61.42],[57.065,29.21,60.43],harness.terminals['R_OE.2'].point], .225,tin);
-  tube(biasLead, [[55.9,25.45,62],[55.87,24.92,62],[55.37,24.9,62.2],
+  tube(legacyLead, [[55.9,25.45,62],[55.87,24.92,62],[55.37,24.9,62.2],
     [55,25.33,62.65],harness.terminals['R_OE.1'].point], .225,tin);
   gateWire.add(new Option('All deck leads',''));
+  gateWire.add(new Option('B31 · PWM_OE · J2.1','B31'));
   for(const wire of harness.wires) {
     const key = [wire.start,wire.end].find(key => /^(PCA\.|CH[012]\.|R_OE\.)/.test(key));
     if(!key)continue;
@@ -507,10 +541,11 @@ export async function setup() {
   const localGroup=new Option('P · Temperature leads','local');
   const backupGroup=new Option('Q · Backup probes','backup');
   function enabled(w) {
-    if(w.group==='backup')return ['paired','response','recovery','verified'].includes(sample?.rail);
-    if(w.group==='local')return ['thermal','paired','response','recovery','verified'].includes(sample?.rail);
+    if(w.group==='backup')return ['paired','response','recovery','verified','bleed'].includes(sample?.rail);
+    if(w.group==='local')return ['thermal','paired','response','recovery','verified','bleed'].includes(sample?.rail);
     return true;
   }
+  let oldFeed, newFeed;
   for (const w of [...harness.wires,...kit.wires,...pairedKit.wires.filter(w=>w.group==='backup')]) {
     const parent = group(['camera','tools'].includes(w.group) ? toolLeads : loom);
     const p = w.points;
@@ -519,6 +554,22 @@ export async function setup() {
       tube(parent,p.slice(-2),w.core,tin);
     }
     tube(parent,w.individual?p.slice(1,-1):p,w.width,material(w.color,.02,.44));
+    if(w.name==='W069') {
+      oldFeed=group(parent);
+      oldFeed.add(...parent.children.filter(item=>item!==oldFeed));
+      newFeed=group(parent);
+      const j=bias.strip_index;
+      const exposed=new T.CurvePath();
+      bias.strip_path.slice(1).forEach((pt,i)=>
+        exposed.add(new T.LineCurve3(vec(...bias.strip_path[i]),vec(...pt))));
+      mesh(newFeed,new T.TubeGeometry(exposed,96,w.core,12,false),tin);
+      tube(newFeed,p.slice(-2),w.core,tin);
+      const insulation=material(w.color,.02,.44);
+      tube(newFeed,p.slice(j,-1),w.width,insulation);
+      const end=mesh(newFeed,new T.RingGeometry(w.core,w.width,16),insulation,...p[j]);
+      end.quaternion.setFromUnitVectors(vec(0,0,1),vec(...p[j]).sub(vec(...p[j+1])).normalize());
+      newFeed.visible=false;
+    }
     const overlay = group(loom);
     tube(overlay,p,Math.max(.73,w.width),traceMaterial).renderOrder = 11;
     for (const pt of [p[0],p.at(-1)]) mesh(overlay,ends,traceMaterial,...pt).renderOrder = 12;
@@ -563,18 +614,19 @@ export async function setup() {
   listWires();
   function inspectWire() {
     invalidate = true;
-    biasLead.visible=onDeck() ? !gateWire.value : sample?.rail==='verified' && mode!=='gate' && loom.visible;
+    const selected = onDeck() && routes.find(r=>r.w.name===gateWire.value);
+    biasLead.visible=onDeck() ? ['', 'B31', 'W069'].includes(gateWire.value) : ['verified','bleed'].includes(sample?.rail) && mode!=='gate' && loom.visible;
     const filter = mode === 'board' && (conductor.value || branch.value);
     let caption = '';
     const board = mode === 'board' || mode === 'meter' || onDeck();
     const requested = routes.filter(({w}) => conductor.value ? w.name === conductor.value : w.group === branch.value);
     const probes = requested.some(({w}) => enabled(w) && ['local','backup'].includes(w.group));
-    const paired=['paired','response','recovery','verified'].includes(sample?.rail);
+    const paired=['paired','response','recovery','verified','bleed'].includes(sample?.rail);
     trace.querySelector('#wire-list').href = probes ? (paired?'/paired-leads.csv':'/thermal-leads.csv') : '/circuit.csv';
     trace.querySelector('#wire-step').href = probes ? (paired?'/Q01-sensors.step':'/P01-sensors.step') : '/Harness-K.step';
     trace.querySelector('#wire-bom').href = probes ? (paired?'/paired-bom.csv':'/thermal-bom.csv') : '/harness-changes.csv';
     const rear = !board || mode === 'board' && requested.some(({w}) => ['cooling','radio'].includes(w.group) || w.start.startsWith('BLE.'));
-    const tool = !board || mode === 'board' && requested.some(({w}) => ['camera','tools'].includes(w.group));
+    const tool = !board || selected?.w?.group==='tools' || mode === 'board' && requested.some(({w}) => ['camera','tools'].includes(w.group));
     for (const layer of [layers.cooling,layers.fan]) layer.visible = rear;
     for (const layer of [layers.tools,layers.camera,layers.left,layers.right,toolLeads]) layer.visible = tool;
     if (onDeck()) toolLeads.visible=true;
@@ -590,7 +642,7 @@ export async function setup() {
       }
       if(onDeck()) {
         overlay.visible = gateWire.value === w.name;
-        parent.visible = !gateWire.value || overlay.visible;
+        parent.visible = !gateWire.value || overlay.visible || (gateWire.value==='B31' && w.name==='W069');
         continue;
       }
       const on = conductor.value ? w.name === conductor.value : w.group === branch.value;
@@ -598,8 +650,17 @@ export async function setup() {
       parent.visible = mode === 'meter' ? [w.start,w.end].some(k => k.startsWith('INA.')) :
         (!filter || on) && (!covered || rear);
       overlay.visible = Boolean(filter && on);
-      const net = sample?.rail==='verified' && [w.start,w.end].some(key=>/^CH[012]\.1$/.test(key)) ? 'VOUT' : w.net;
+      const net = ['verified','bleed'].includes(sample?.rail) && [w.start,w.end].some(key=>/^CH[012]\.1$/.test(key)) ? 'VOUT' : w.net;
       if (conductor.value && on) caption = net+'  ·  '+(w.awg ? w.awg+' AWG' : 'factory coax')+'  ·  '+mm.toFixed(1)+' mm  ·  '+w.start+' → '+w.end;
+    }
+    if (selected) {
+      const {w,mm}=selected;
+      document.querySelector('#description').textContent =
+        w.name+'   ·   '+w.start+' → '+w.end+'   ·   '+mm.toFixed(1)+' mm routed   ·   X-ray';
+    } else if(onDeck() && gateWire.value==='B31') {
+      document.querySelector('#description').textContent=sample.rail==='bleed'
+        ? 'B31   ·   10 kΩ pull-up   ·   W069 lap 1.30 mm → J2.1 foot 0.93 mm'
+        : 'B31   ·   10 kΩ OE pull-up   ·   Formed lead to J2.1';
     }
     if (mode === 'board') {
       document.querySelector('#description').textContent = caption || (filter ? 'Selected circuit shown through the chassis' : 'Select a circuit to trace its terminals');
@@ -667,10 +728,16 @@ export async function setup() {
       h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    const sensor=mode==='sensor', paired=['paired','response','recovery','verified'].includes(sample?.rail);
+    const sensor=mode==='sensor', paired=['paired','response','recovery','verified','bleed'].includes(sample?.rail);
     const gate=mode==='gate';
     const seated=onDeck();
-    const mounted=seated || (!gate && sample?.rail==='verified');
+    const mounted=seated || (!gate && ['verified','bleed'].includes(sample?.rail));
+    const bleed=sample?.rail==='bleed';
+    wBoard.visible=bleed;
+    oldPullup.visible=legacyLead.visible=oldFeed.visible=!bleed;
+    newFeed.visible=formed.visible=bleed;
+    document.querySelector('#biasStep').hidden=!(bleed && seated && gateWire.value==='B31');
+    uBoard.visible=!bleed;
     servoBoard.visible=gate || mounted;
     for(const part of originalServo) part.visible=!mounted;
     (mounted ? layers.control : scene).add(servoBoard);
@@ -753,6 +820,31 @@ export async function setup() {
         .normalize()
         .multiplyScalar(distance),
     );
+    if (seated && gateWire.value) {
+      // Fit every waypoint in the usable area between the toolbar and the
+      // caption. The deck datum in this view is 30 - 15.15 mm above zero.
+      const route=routes.find(r=>r.w.name===gateWire.value);
+      const points=route ? route.w.points.slice() : [];
+      if (['W069','B31'].includes(gateWire.value))
+        points.push(harness.terminals['R_OE.1'].point,harness.terminals['R_OE.2'].point);
+      const joint=bleed && gateWire.value==='B31';
+      if (joint) points.push(...bias.paths.flat(),...bias.strip_path);
+      const world=points.map(([x,y,z])=>vec(x,y,z+14.85));
+      if (world.length) {
+        new T.Box3().setFromPoints(world).getCenter(controls.target);
+        const dir=(joint ? vec(1.4,.42,1.08) : vec(-.24,-.54,1.35)).normalize();
+        const right=vec().crossVectors(camera.up,dir).normalize();
+        const up=vec().crossVectors(dir,right);
+        const slope=Math.tan(camera.fov*rad/2);
+        const margin=joint?1:4;
+        const distance=Math.max(joint?22:58,...world.map(p=>{
+          const q=p.clone().sub(controls.target);
+          return q.dot(dir)+Math.max((Math.abs(q.dot(right))+margin)/(.86*camera.aspect),
+            (Math.abs(q.dot(up))+margin)/.49)/slope;
+        }));
+        camera.position.copy(controls.target).addScaledVector(dir,distance);
+      }
+    }
     controls.update();
     macro.visible = detail;
     bot.visible = seated || (!detail && !sensor && !gate);
@@ -761,16 +853,22 @@ export async function setup() {
     scene.background = mode === 'camera' ? new T.Color(0x4e6072) : null;
     const [name, desc] = looks[mode];
     document.querySelector('#name').textContent = sensor?(paired?'TB-Q01 · Paired probes':'TB-P01 · Local probes'):name;
-    document.querySelector('#description').textContent = mode === 'meter' && ['keyed','rolling','thick','thermal','paired','response','recovery','verified'].includes(sample?.rail)
+    document.querySelector('#description').textContent = mode === 'meter' && ['keyed','rolling','thick','thermal','paired','response','recovery','verified','bleed'].includes(sample?.rail)
       ? 'TB-N01 · Six connected leads · Other cables and solder mask hidden' : desc;
     if(seated)document.querySelector('#description').textContent='Deck fit only · Tool bridge hidden · Live controls use the original drive';
     if(seated && sample?.rail==='verified') document.querySelector('#description').textContent='V · Live U01 · Tool bridge hidden · Wiring at the assembled datum';
+    if(gate && bleed) {
+      document.querySelector('#name').textContent='TB-W01 · Servo discharge';
+      document.querySelector('#description').textContent=seated?
+        'W · Tool bridge hidden · Wiring at the assembled datum':
+        'R3–R6 · Four 240 Ω discharge paths · C4 controls turn-on · Unbuilt';
+    }
     if(sensor)document.querySelector('#description').textContent=(paired?'32 × 16 mm · U1 0x48 · U2 0x4A':'16 × 16 mm · U1 0x48')+' · Leads hidden · Orbit for underside';
     document.querySelector('#label').textContent = 'V2   /   0' + (Object.keys(looks).indexOf(mode) + 1);
     document.querySelector('#hint').hidden = mode === 'camera';
     inspectWire();
   }
-  const isO = s => !s || ['rolling','thick','thermal','paired','response','recovery','verified'].includes(s.rail);
+  const isO = s => !s || ['rolling','thick','thermal','paired','response','recovery','verified','bleed'].includes(s.rail);
   const bearings = {hero:'integrated',hub:'wheelO',board:'boardO',power:'powerO',drive:'driveO',monitor:'monitorO'};
   const updated = {registerN:'registerN',journalN:'journalN',hero:'registered',hub:'wheelN',board:'boardN',power:'powerN',drive:'driveN',monitor:'monitor'};
   const titles = { integrated:'TitanBot V2 · O',wheelO:'Bearing wheel',boardO:'Control deck',powerO:'Converter carrier',driveO:'Bearing drive',monitorO:'INA260 · TB-N01', bearingO:'O · Bearing roller', registerN:'N · Rim joint',journalN:'N · Roller section',registered:'TitanBot V2 · N', wheelN:'Registered rim', boardN:'Control deck', powerN:'Converter carrier', driveN:'Registered drive', monitor:'INA260 · TB-N01', hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
@@ -894,7 +992,7 @@ export async function setup() {
     const changed = sample?.rail !== s.rail;
     sample = s;
     if (changed) {
-      const local=s.rail==='thermal',paired=['paired','response','recovery','verified'].includes(s.rail);
+      const local=s.rail==='thermal',paired=['paired','response','recovery','verified','bleed'].includes(s.rail);
       if(remoteSensor)remoteSensor.visible=!local&&!paired;
       for(const pad of originalPads)pad.visible=!paired;
       localBoard.mounted.visible=localBoard.isolated.visible=local;
@@ -911,7 +1009,7 @@ export async function setup() {
       listWires();
       inspectWire();
       invalidate = true;
-      if (mode==='photo' && s.rail==='verified') choose(document.querySelector('[data-view="assembly"]'));
+      if (mode==='photo' && ['verified','bleed'].includes(s.rail)) choose(document.querySelector('[data-view="assembly"]'));
       else if (mode === 'photo') document.querySelector('[data-shot].active')?.click();
       else home();
     }

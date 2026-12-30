@@ -166,6 +166,7 @@ def electronics():
     call(PY, "encoder_board.py")
     call(PY, "monitor_board.py")
     call(PY, "window_board.py")
+    call(PY, "window_board.py", "--bleed")
     call(PY, "thermal_board.py")
     call(PY, "thermal_board.py","--paired")
     call(PY, "optical_study.py")
@@ -188,6 +189,8 @@ def electronics():
     )
     call(PY, "permit_sim.py")
     call(PY, "window_copper.py")
+    call(PY, "window_copper.py", "--bleed")
+    call(PY, "bleed_study.py", "--spice")
     call(PY, "window_study.py", "--spice")
     call(
         "docker",
@@ -278,6 +281,8 @@ def verify():
     call(PY, "window_study.py")
     call(PY, "verified_study.py")
     call(PY, "permit_trial.py")
+    call(PY, "bleed_heat.py")
+    call(PY, "bleed_study.py")
     regression()
 
 
@@ -381,6 +386,7 @@ def pack():
                 "pairs-template.csv",
                 "jaw-template.csv",
                 "verified-template.csv",
+                "bleed-template.csv",
             ):
                 continue
             items.append(p)
@@ -504,6 +510,31 @@ def pack():
             "results/v-prefix.csv",
             "results/v-stall.json",
             "results/v-stall.csv",
+            "bleed_study.py",
+            "bleed_capture.py",
+            "bench/bleed-template.csv",
+            "bleed_heat.py",
+            "bleed_bias.py",
+            "results/w-bias.json",
+            "fabrication/bleed/B31.step",
+            "results/w-heat.csv",
+            "results/w-field.json",
+            "test_bleed.py",
+            "electronics/bleed/README.md",
+            "electronics/bleed/Bleed.kicad_sch",
+            "electronics/bleed/Bleed.kicad_pcb",
+            "electronics/bleed/bleed.cir",
+            "electronics/bleed/parts.csv",
+            "exports/Bleed.pdf",
+            "exports/cam/bleed/Bleed-job.gbrjob",
+            "fabrication/bleed/Bleed.step",
+            "fabrication/bleed/bleed.bin",
+            "fabrication/bleed/kit.csv",
+            "results/w-missions.csv",
+            "results/w-fit.json",
+            "results/w-impedance.json",
+            "results/w-study.json",
+            "results/w-spice.json",
             "permit_trial.py",
             "verified_capture.py",
             "verified_pwm.py",
@@ -836,6 +867,9 @@ def main():
         call(PY,"window_fit.py")
         call(PY,"window_trials.py")
         call(PY,"verified_trials.py")
+        call(PY,"window_install.py","--bleed")
+        call(PY,"window_fit.py","--bleed")
+        call(PY,"verified_trials.py","--bleed")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

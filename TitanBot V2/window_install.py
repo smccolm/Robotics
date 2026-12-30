@@ -10,7 +10,7 @@ import mechanics as m
 from design import ROOT, save
 from monitor_copper import field
 from window_layout import Layout, SIZE, WORLD
-from window_copper import PCB, fields
+from window_copper import fields
 
 DEST = ROOT / "fabrication/window"
 TOP = 59.57
@@ -35,14 +35,15 @@ def block(x, y, z, w, d, h):
     return cq.Solid.makeBox(w, d, h, (x - w / 2, y - d / 2, z))
 
 
-def assembly():
-    pcb = Layout()
-    circuit = loads(PCB.read_text())
+def assembly(bleed=False):
+    pcb = Layout(bleed)
+    circuit = loads((pcb.dest / f"{pcb.name}.kicad_pcb").read_text())
+    prefix = "W01 " if bleed else "U01 "
     a = m.Assembly()
 
     def put(name, obj, finish):
         assert obj.isValid() and obj.Volume() > 0, name
-        a.add("U01 " + name, cq.Workplane("XY").add(obj), (0, 0, 0), finish, "control")
+        a.add(prefix + name, cq.Workplane("XY").add(obj), (0, 0, 0), finish, "control")
 
     def xyz(x, y):
         return WORLD[0] + x, WORLD[1] - y
@@ -214,35 +215,40 @@ def inspect(a):
     return violations
 
 
-def export():
-    DEST.mkdir(exist_ok=True)
-    a, art = assembly()
+def export(bleed=False):
+    dest = DEST.parent / "bleed" if bleed else DEST
+    dest.mkdir(exist_ok=True)
+    stem, tag = ("Bleed", "w") if bleed else ("Window", "u")
+    a, art = assembly(bleed)
     issues = inspect(a)
     print("Intersections", len(issues), issues[:8], flush=True)
     assert not issues
-    product = cq.Assembly(name="TB_U01")
+    product = cq.Assembly(name="TB_W01" if bleed else "TB_U01")
     for name, shape, loc, finish, *_ in a.items:
         product.add(
             shape, name=name.replace(" ", "_"), loc=loc, color=cq.Color(COLORS[finish])
         )
-    target = DEST / "Window.step"
+    target = dest / f"{stem}.step"
     product.export(str(target))
-    block(0, 0, 0, 9, 4, BLOCK).exportStep(str(DEST / "U02.step"))
-    cq.Workplane("XY").rect(9, 4).extrude(BLOCK).val().exportStl(str(DEST / "U02.stl"))
+    steps = [target]
+    if not bleed:
+        block(0, 0, 0, 9, 4, BLOCK).exportStep(str(DEST / "U02.step"))
+        cq.Workplane("XY").rect(9, 4).extrude(BLOCK).val().exportStl(str(DEST / "U02.stl"))
+        steps.append(DEST / "U02.step")
     # Keep the indexed STEP byte-for-byte identical to the local review file.
-    for path in (target, DEST / "U02.step"):
+    for path in steps:
         lines = path.read_bytes().splitlines()
         path.write_bytes(b"".join(line.rstrip() + b"\n" for line in lines))
-    mesh = DEST / "window.bin"
+    mesh = dest / (stem.lower() + ".bin")
     m.export(a, target=mesh, palette=COLORS)
-    save("u-art.json", art)
+    save(tag + "-art.json", art)
     shape = cq.importers.importStep(str(target)).val()
     assert shape.isValid()
     count = sum(len(obj.Solids()) for _, obj, *_ in a.items)
     assert len(shape.Solids()) == count
     print(len(a.items), "parts", count, "solids", flush=True)
     save(
-        "u-cad.json",
+        tag + "-cad.json",
         dict(
             parts=len(a.items),
             solids=count,
@@ -258,4 +264,5 @@ def export():
 
 
 if __name__ == "__main__":
-    export()
+    import sys
+    export("--bleed" in sys.argv)

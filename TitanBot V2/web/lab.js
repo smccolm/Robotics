@@ -114,13 +114,13 @@ $('meters').innerHTML = metrics
   )
   .join('');
 const values = all('.metric span');
-const isBearing = s => ['rolling','thick','thermal','paired','response','recovery','verified'].includes(s?.rail);
+const isBearing = s => ['rolling','thick','thermal','paired','response','recovery','verified','bleed'].includes(s?.rail);
 function update(s) {
   if (sim?.owner && !s.owner) clear();
   const swapped = sim?.rail !== s.rail;
   sim = s;
   if (swapped) {
-    const paired=['paired','response','recovery','verified'].includes(s.rail);
+    const paired=['paired','response','recovery','verified','bleed'].includes(s.rail);
     $('kitSheet').href=paired?'/Paired.pdf':'/Thermal.pdf';
     $('kitSheet').textContent=paired?'Q01 schematic ↗':'P01 schematic ↗';
     $('kitStep').href=paired?'/Q01-sensors.step':'/P01-sensors.step';
@@ -129,6 +129,13 @@ function update(s) {
     $('kitTile').hidden=!paired;
     for(const k of ['pair_split','pair_alias','both_lift']) $('fault').querySelector('option[value="'+k+'"]').disabled=!paired;
     const keyed = s.rail === 'keyed', seated = s.rail === 'seated';
+    const bleed = s.rail==='bleed', pcb = bleed ? '/Bleed' : '/Window';
+    $('gateKit').href=bleed ? '/w-kit.csv' : '/v-kit.csv';
+    $('gatePcb').href=pcb+'.kicad_pcb';
+    $('gateStep').href=pcb+'.step';
+    $('gatePdf').href=pcb+'.pdf';
+    $('gateLoad').href=bleed?'/w-loads.csv':'/u-screen.csv';
+    $('gateGaps').href=bleed?'/w-jackets.csv':'/u-jackets.csv';
     const folder = isBearing(s) ? '/integrated/' : keyed ? '/registered/' : seated ? '/preload/' : '/';
     $('purchases').href = folder + 'buy.csv';
     $('customs').href = folder + 'make.csv';
@@ -182,10 +189,10 @@ function update(s) {
     $('fault').querySelector('option[value="'+k+'"]').disabled=!gate || !s.owner || j===4 || j===5;
   if(gate) {
     const pulses=gate.counts ? gate.counts.map(n=>fixed(n*20000/4096,1)).join(' / ')+' µs' : 'off';
-    const state=gate.latched?'Bus fault latched':gate.run?'Passing frames':gate.power?'Power on':'Power off';
-    $('gateState').textContent='V · '+state;
+    const state=gate.latched?'Bus fault latched':gate.run?'Passing frames':gate.power?'Power on':gate.voltage>.5?'Discharging':'Power off';
+    $('gateState').textContent=(s.rail==='bleed'?'W · ':'V · ')+state;
     $('gateReading').textContent='Gate '+Number(gate.run)+'  ·  RC '+fixed(gate.rc,2)+' V  ·  '+gate.delivered+' pairs'+
-      '\nLeft / right   '+pulses+'\nVOUT '+fixed(gate.voltage,2)+' V · Bus '+fixed(gate.read_us/1000,2)+' ms';
+      '\nLeft / right   '+pulses+'\nVOUT '+fixed(gate.voltage,2)+' V · '+(s.rail==='bleed'?'Bleed '+fixed(gate.bleed_mA,1)+' mA':'Bus '+fixed(gate.read_us/1000,2)+' ms');
     if(gate.latched){
       $('test').disabled=$('arm').disabled=$('payload').disabled=true;
       $('jawAction').hidden=true;
@@ -322,7 +329,7 @@ const pages = {
     'scope.csv',
     ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage', 'Fan tach', 'Tach rise', 'Encoder', 'Stray light', 'O · Loaded rails'],
   ],
-  logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators', 'S · Recovery', 'S · Jaw signals', 'S · Last pulse', 'T · Early cutoff', 'U · Frame gate', 'U · Power off', 'V · Interrupted write', 'V · Payload timing']],
+  logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators', 'S · Recovery', 'S · Jaw signals', 'S · Last pulse', 'T · Early cutoff', 'U · Frame gate', 'U · Power off', 'V · Interrupted write', 'V · Payload timing', 'W · Inrush', 'W · Decay', 'W · Load', 'W · Heat']],
   power: [
     'Power & cooling',
     'Pack discharge and rail limits',
@@ -622,6 +629,74 @@ function structure() {
     ' mm   ·   ' +
     (grid[j][i] === 0 ? 'Opening / zero' : fixed(Math.abs(grid[j][i]) * m, 3) + ' ' + unit);
 }
+// Rotate the component face counterclockwise, preserving the board aspect.
+// The pointer reads a solved surface cell even when the canvas is scaled.
+let heatCanvas;
+function servoHeat(){
+  const d=data['w-field'], a=data['w-art'];
+  const scale=Math.min((w-40)/62.23,(h-94)/25.4);
+  if(scale<=0) return;
+  const left=(w-62.23*scale)/2, top=(h-25.4*scale)/2;
+  const bx=(u)=>left+u*scale, by=(v)=>top+(25.4-v)*scale;
+  const map=['#253a70','#196d99','#169695','#7db774','#ebc445','#ef783c','#c63837'];
+  const col=t=>{
+    const z=clamp((t-10)/22)*(map.length-1);
+    const i=Math.min(map.length-2,Math.floor(z));
+    return [1,3,5].map(j=>{
+      const rgb=k=>parseInt(map[k].slice(j,j+2),16);
+      return Math.round(rgb(i)+(rgb(i+1)-rgb(i))*(z-i));
+    });
+  };
+  if(!heatCanvas){
+    heatCanvas=document.createElement('canvas');
+    heatCanvas.width=d.ny; heatCanvas.height=d.nx;
+    const c=heatCanvas.getContext('2d'), pixels=c.createImageData(d.ny,d.nx);
+    d.rise_K.forEach((row,y)=>row.forEach((t,x)=>{
+      pixels.data.set([...col(t),255],4*((d.nx-1-x)*d.ny+y));
+    }));
+    c.putImageData(pixels,0,0);
+  }
+  ctx.drawImage(heatCanvas,left,top,62.23*scale,25.4*scale);
+  ctx.lineWidth=1.1;
+  ctx.strokeStyle='#c8f9ffb0';
+  ctx.strokeRect(left,top,62.23*scale,25.4*scale);
+  for(const [ref,x,y,sx,sy] of a.packages){
+    const key=['R3','R4','R5','R6','U7','U1','Y1'].includes(ref);
+    ctx.strokeStyle=key?'#13262d':'#1223286e';
+    ctx.strokeRect(bx(y-sy/2),by(x+sx/2),sy*scale,sx*scale);
+    if(key && scale>8){
+      ctx.font='bold '+Math.min(13,scale*1.18)+'px Consolas,monospace';
+      label(ref,bx(y),by(x)+4,'#101f26','center');
+    }
+  }
+  ctx.font='12px Consolas,monospace';
+  label('W01  /  COMPONENT SIDE',left,top-18,'#e3eef7');
+  label('+ΔT  ·  K',w-left,top-18,'#b8cad5','right');
+  const bar=ctx.createLinearGradient(left,0,w-left,0);
+  map.forEach((c,i)=>bar.addColorStop(i/(map.length-1),c));
+  ctx.fillStyle=bar; ctx.fillRect(left,by(0)+14,w-2*left,7);
+  for(const t of [10,15,20,25,30,32]) {
+    if(scale<8 && t===30) continue;
+    label(t+'',left+(w-2*left)*(t-10)/22,by(0)+37,'#bdd1e0','center');
+  }
+  const x=clamp((by(0)-cursor[1]*h)/(scale*25.4));
+  const y=clamp((cursor[0]*w-left)/(scale*62.23));
+  const ix=Math.min(d.nx-1,Math.floor(x*d.nx)),iy=Math.min(d.ny-1,Math.floor(y*d.ny));
+  const value=d.rise_K[iy][ix], px=bx((iy+.5)/d.ny*62.23),py=by((ix+.5)/d.nx*25.4);
+  ctx.beginPath(); ctx.arc(px,py,5,0,Math.PI*2);
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.lineWidth=1;
+  $('title').textContent='W · Servo board temperature rise';
+  $('export').href='/w-heat.csv';
+  $('probe').textContent='Probe  ·  x '+fixed((ix+.5)*25.4/d.nx,2)+' mm   y↓ '+fixed((iy+.5)*62.23/d.ny,2)+' mm   ·   +'+fixed(value,2)+' K   ·   '+fixed(31+value,2)+' °C at 31 °C ambient';
+  sidebar('Continuous power · model',[
+    ['Board power',fixed(d.W,3)+' W'],['Both faces',d.h+' W/m²K'],
+    ['Thermal cells',(4*d.nx*d.ny).toLocaleString()],['First layout',fixed(d.original_K,1)+' K rise'],
+    ['Wider copper',fixed(d.pad_K,1)+' K rise'],['Hottest pad at 31 °C',fixed(31+d.pad_K,1)+' °C'],
+    ['70 °C pad screen',fixed(70-d.pad_K,1)+' °C ambient'],
+  ],'Move the probe across the board. The four discharge resistors sit between the wide supply and ground traces. The field shows steady temperature rise at the top surface.',
+  'Cooling is assumed. Measure pad, resistor and local air temperatures under the bridge. Film temperature needs a separate measurement.');
+}
+
 function draw() {
   if (tab === 'twin' || tab === 'catalog' || tab === 'wheel' || !data.holdout) return;
   const {
@@ -1247,6 +1322,50 @@ function draw() {
     );
   }
   if (tab === 'logic') {
+    if(option===13) return servoHeat();
+    if(option>=10 && option<=12) {
+      const w=data['w-study'], m=w.missions, e=w.electric, s=w.spice;
+      const rise=option===10, decay=option===11;
+      $('title').textContent=rise?'W · Startup current':decay?'W · Time to discharge':'W · Loaded release';
+      $('export').href=rise?'/w-rise.csv':decay?'/w-decay.csv':'/w-missions.csv';
+      if(!rise && !decay){
+        sidebar('W01 · 50 g token',[
+          ['Completed trials',m.passes+' / '+m.intended],
+          ['Distinct modeled units',m.unique],
+          ['Latched on injected fault',m.tripped+' / '+m.injected],
+          ['Peak pack draw',fixed(m.peak,3)+' A'],
+          ['Lowest active terminal',fixed(m.min_servo,3)+' V'],
+          ['Drop after release',m.release_ms.join('–')+' ms'],
+          ['Median added energy',fixed(m.median_extra_j,2)+' J'],
+          ['Full-load resistor bank',fixed(e.power_W,3)+' W'],
+        ],'Same modeled builds as V. The paired trials include radio loss, neutral rearm and explicit release. Power use includes all four discharge paths.',
+          'The 3 A servo stress case exceeds continuous pack control limits at some settings. No physical trials.');
+        return traces(w.carry,[[1,'Token height change',-100,5,'mm'],[2,'Servo demand',0,1.8,'A'],
+          [3,'Pack current',0,3,'A'],[4,'Bus voltage',6,8.6,'V']],'ms',true);
+      }
+      sidebar(rise?'Startup · ngspice':'After inhibit · ngspice',rise?[
+        ['Original · 470 µF',fixed(s.peak_A[0],2)+' A'],
+        ['W · 564 µF',fixed(s.peak_A[1],2)+' A'],
+        ['C4 · timing capacitor','33 nF'],
+        ['10–90% rise screen','1.5–2.4 ms'],
+        ['Earliest clear margin',fixed(e.startup_clear_ms,2)+' ms'],
+        ['Startup pack screen',fixed(e.startup.max_pack_A,2)+' A'],
+      ]:[
+        ['Target','0.5 V in 180 ms'],
+        ['U · 470 µF',fixed(s.u.half_ms,2)+' ms'],
+        ['270 Ω · one open',fixed(s.first.half_ms,2)+' ms'],
+        ['240 Ω · one open',fixed(s.open1.half_ms,2)+' ms'],
+        ['240 Ω · two open',fixed(s.open2.half_ms,2)+' ms'],
+        ['One open at 180 ms',fixed(s.open1.at180_V,3)+' V'],
+        ['From stalled update',fixed(e.stall_ms,2)+' ms'],
+      ],rise?'The switch turns on at 1 ms. The model uses linear slopes and excludes servo motion. Measure the actual slope under load.':
+          'Zero marks the falling permit. Open-path tests assume 564 µF, 1 mA backfeed and no internal pull-down. Two open resistors miss the target.',
+          'Unbuilt board. The 0.5 V threshold is a test reference. Measure torque removal separately.');
+      return rise?traces(w.rise,[[3,'U · rail',0,5.2,'V'],[4,'W · rail',0,5.2,'V'],
+             [8,'U · current',0,3.4,'A'],[9,'W · current',0,3.4,'A']],'ms',true):
+          traces(w.decay,[[3,'U · 470 µF',0,5.2,'V'],[5,'270 Ω · one open',0,5.2,'V'],
+             [6,'240 Ω · one open',0,5.2,'V'],[7,'240 Ω · two open',0,5.2,'V']],'ms',true);
+    }
     if (option===8 || option===9) {
       const v=data['v-control'], c=v.groups, edges=option===8;
       $('title').textContent=edges?'V · Interrupted right jaw command':'V · From I²C write to jaw motion';
@@ -1797,7 +1916,7 @@ const names = [
   'holdout',
   'evidence',
   'clearance',
-  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired','r-matched','r-challenge','r-pulse','r-validation','s-recovery','s-shutdown','u-window','u-spice','v-control',
+  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired','r-matched','r-challenge','r-pulse','r-validation','s-recovery','s-shutdown','u-window','u-spice','v-control','w-study','w-field','w-art',
 ];
 
 function updateChecks() {
@@ -1805,6 +1924,10 @@ function updateChecks() {
   const keyed = sim?.rail === 'keyed', seated = keyed || sim?.rail === 'seated';
   const c = isBearing(sim) ? data['o-clearance'] : keyed ? data['keyed-clearance'] : seated ? data['spring-clearance'] : data.clearance;
   const results = isBearing(sim) ? data[sim.rail==='thick'?'o-drag-check':'o-trial-check'] : keyed ? data['keyed-check'] : seated ? data['prospective-check'] : data.retention;
+  if(sim?.rail==='bleed'){
+    $('checks').textContent='W · 470 µF · Four 240 Ω paths · Simulated readings · Studio shows the original O build';
+    return;
+  }
   if(sim?.rail==='verified'){
     $('checks').textContent='V · U01 and Q probes · Simulated pulse timing · Studio shows the original O build';
     return;
