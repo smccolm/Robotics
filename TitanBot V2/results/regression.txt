@@ -13,6 +13,12 @@ test_pulse_budget (test_harness.InstallationTests.test_pulse_budget) ... ok
 test_stressed_supply_limits (test_harness.InstallationTests.test_stressed_supply_limits) ... ok
 test_web_has_no_open_pockets (test_harness.InstallationTests.test_web_has_no_open_pockets) ... ok
 test_wheel_exports (test_harness.InstallationTests.test_wheel_exports) ... ok
+test_axle_movie (test_integration.IntegratedTests.test_axle_movie) ... ok
+test_catalog (test_integration.IntegratedTests.test_catalog) ... ok
+test_collision_report_and_meshes (test_integration.IntegratedTests.test_collision_report_and_meshes) ... ok
+test_keyed_placements (test_integration.IntegratedTests.test_keyed_placements) ... ok
+test_sheet_convergence (test_integration.IntegratedTests.test_sheet_convergence) ... ok
+test_supply_switch (test_integration.IntegratedTests.test_supply_switch) ... ok
 test_bench_capture_and_replay (test_lab.CaptureTests.test_bench_capture_and_replay) ... ok
 test_incomplete_acquisition (test_lab.CaptureTests.test_incomplete_acquisition) ... ok
 test_tach_wrap_gap_and_stop (test_lab.CaptureTests.test_tach_wrap_gap_and_stop) ... ok
@@ -77,8 +83,7 @@ test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequenc
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
-test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... Executing <Task pending name='Task-70' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1462> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.156 seconds
-ok
+test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
 test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
 test_adapter_first_contact (test_lab.WheelTests.test_adapter_first_contact) ... ok
@@ -127,6 +132,6 @@ Rim 6050.044693793256 1
 ok
 
 ----------------------------------------------------------------------
-Ran 116 tests in 86.389s
+Ran 122 tests in 77.696s
 
 OK

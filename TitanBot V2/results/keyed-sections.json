@@ -1,0 +1,13 @@
+{
+  "inputs": {
+    "N01-FL-RR.step": "284ed372b90968ede19942a6cfe47861471a574c2ed466591b30913f1f989fa8",
+    "N02-FL-RR.step": "f78b9ab67b69acd1fda3d4ed2446e04df45466dc4982d68db9de3f5933f9267e",
+    "L08-screw.step": "540a0022f3c7da737647051bea12d70f5bad6188514b7c9c1290815de36c4fb2",
+    "N03-axle.step": "2fe99efecf339081ec9d76c61f9a1707a2779669a89cedb57cd13954ca57a10e",
+    "L07-roller.step": "53befe85dee3bc2e10e43a25091de442bdb1de2c0e5e75411172224b87b5bb80"
+  },
+  "sections": {
+    "registerN": "52d1d103de9e5080777ae47768017ffbfdd5f2563799d9a0585c46bf10f1b45a",
+    "journalN": "97e9f033549cd23a795940523a1584c97c0cc1adf87b6a5c03bd26de0c6901c8"
+  }
+}

@@ -69,6 +69,10 @@ def prepare():
     call(PY, "cable_motion.py")
     call(PY, "harness_step.py")
     call(PY, "monitor_mount.py")
+    call(PY, "monitor_copper.py")
+    call(PY, "registered_build.py")
+    call(PY, "registered_bom.py")
+    call(PY, "registered_fit.py")
     call(PY, "power_print.py")
     call(PY, "acm_print.py")
     call(PY, "power.py")
@@ -96,6 +100,7 @@ def freecad():
 
 def render():
     call(PY, "axle_section.py")
+    call(PY, "registered_sections.py")
     call(PY, "spring_cad.py","--mesh")
     exe = shutil.which("blender")
     if not exe and os.name == "nt":
@@ -130,8 +135,11 @@ def render():
     )
     for option in ("spring","seated"):
         call(exe,"--background","--factory-startup","--python-exit-code","1","--python","studio/render.py","--",option)
+    call(exe,"--background","--factory-startup","--python-exit-code","1","--python","studio/render.py","--",
+         "registered","monitor","wheelN","driveN","boardN","powerN","registerN","journalN")
     call(PY,"wheel_film.py")
     call(PY,"wheel_video_check.py")
+    call(PY,"wheel_axle_video.py")
 
 
 def electronics():
@@ -210,6 +218,7 @@ def verify():
     call(PY,"validation.py","matched","screened","prospective")
     call(PY,"lot_study.py","--summary")
     call(PY,"meter.py")
+    call(PY,"monitor_copper.py")
     call(PY,"validation.py","rerun","independent","registered","reserve","keyed")
     call(PY,"wheel_joint.py")
     tests = subprocess.run(
@@ -340,6 +349,22 @@ def pack():
             "bench/retainer-template.csv",
             "bench/spring-template.csv",
             "spring_inspect.py",
+            "fabrication/registered/integration.bin",
+            "fabrication/registered/Titan-V2-N.step",
+            "fabrication/registered/coverage.csv",
+            "fabrication/registered/buy.csv",
+            "fabrication/registered/make.csv",
+            "results/monitor-sheet.csv",
+            "results/keyed-clearance.json",
+            "results/keyed-installed.csv",
+            "renders/registered.png",
+            "renders/wheelN.png",
+            "renders/registerN.png",
+            "renders/journalN.png",
+            "results/keyed-sections.json",
+            "results/wheel-axle-video.csv",
+            "results/keyed-wire-fit.json",
+            "renders/monitor.png",
             "fabrication/preload/spring.bin",
             "fabrication/preload/spring.svg",
             "fabrication/preload/Titan-V2-I.step",

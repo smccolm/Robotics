@@ -2,7 +2,7 @@
 
 30 December 2026 · No powered qualification · [Wheel assembly](../fabrication/hub/registered.md) · [Lab](http://127.0.0.1:8790/)
 
-**The physical build remains on hold.** TitanBot has no demonstrated field reliability. The N wheel and power monitor are prototype substitutions. The main chassis STEP, general-purpose live twin, L/M BOM and older studio plates remain the earlier reference configuration. Use the separate N drawings and result tabs for the changes below. Do not fit two power monitors in series.
+**The physical build remains on hold.** TitanBot has no demonstrated field reliability. The [N build](../fabrication/registered/README.md) combines the registered wheels, TB-N01 and a metered drive in the default live twin. The [N schedule](../fabrication/registered/buy.csv) already includes these substitutions. Select M to reproduce the earlier comparison. Fit only one monitor.
 
 ## Why the old peak prediction changed
 
@@ -21,7 +21,15 @@ N uses a TI INA260 at address 0x44. The [INA260 data sheet](https://www.ti.com/l
 | Fastener | 2 extra | [MISUMI CB2-5](https://uk.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB2-5) | M2 × 0.4 × 5. Confirm head and thread fit. |
 | Wheels | 4 | [N registered wheel schedule](../fabrication/hub/registered.md) | Replace both halves and all pins. No plugs. Verify both hands. |
 
-The [monitor STEP](../fabrication/monitor/N01-monitor.step) uses robot coordinates, simplified component envelopes and nominal mounting threads. Copper manufacturing data live in the PCB files. The [six landing positions](../fabrication/monitor/tails.csv) coincide with the harness at Z = 56. J1 accepts the routed 20 AWG cuts in Ø1.35 holes. J2 accepts 30 AWG in Ø0.60. Check solder fill, conductor preparation, insulation setback, strain relief and tool access before bonding. [KiCad DRC](../results/monitor-drc.txt), [ERC](../results/monitor-erc.txt) and [exported connectivity](../results/Monitor.xml) passed. They do not establish resistance, thermal performance or production yield. The proposed custom parts have no supplier approval.
+The [monitor STEP](../fabrication/monitor/N01-monitor.step) uses robot coordinates, simplified component bodies, formed U1 leads, 70 µm copper and nominal mounting threads. Copper manufacturing data live in the PCB files. The [six landing positions](../fabrication/monitor/tails.csv) coincide with the harness at Z = 56. J1 accepts the routed 20 AWG cuts in Ø1.35 holes. J2 accepts 30 AWG in Ø0.60. Check solder fill, conductor preparation, insulation setback, strain relief and tool access before bonding. [KiCad DRC](../results/monitor-drc.txt), [ERC](../results/monitor-erc.txt) and [exported connectivity](../results/Monitor.xml) passed. They do not establish resistance, thermal performance or production yield. The proposed custom parts have no supplier approval.
+
+### Budget for board losses
+
+30 December 2026. [TI's package estimate](https://www.ti.com/lit/ds/symlink/ina260.pdf) leaves **2.0 mΩ** of the proposed 6.5 mΩ path for everything outside the package. [Copper Wire Tables](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular31e2.pdf#page=18) gives the annealed copper conductivity of 58 MS/m and temperature coefficient of 0.00393/K at 20 °C. The calculation uses 60 °C and 70 µm finished copper. It assumes a uniform temperature.
+
+[The sheet solver](../monitor_copper.py) merges the KiCad tracks and pads on each net. Each cell connects to its four edge neighbours by the sheet conductance. J1 supplies the barrel boundary and three U1 feet per side share an equipotential. The back-layer voltage sense path carries negligible current. [Grid refinement](../results/monitor-sheet.csv) from 25 to 12.5 µm changed the pair by 0.29%. The final SW and RAW estimates are 0.253 and 0.273 mΩ. The nearest terminal carries up to 49% of its group's modeled current. Equal sharing would miss this concentration.
+
+The remaining **1.473 mΩ** must cover contact and plating losses and variation from the assumed package resistance. No temperature rise, paste thickness, terminal constriction, joint ageing or foil tolerance was solved. Retain the full 6.5 mΩ in the system model. Measure total drop at the hot assembled wire ends before accepting a board and check temperature at all six current pins.
 
 ## Power and control checks
 

@@ -111,11 +111,11 @@ function update(s) {
   const swapped = sim?.rail !== s.rail;
   sim = s;
   if (swapped) {
-    const seated = s.rail === 'seated';
-    const folder = seated ? '/preload/' : '/';
+    const keyed = s.rail === 'keyed', seated = s.rail === 'seated';
+    const folder = keyed ? '/registered/' : seated ? '/preload/' : '/';
     $('purchases').href = folder + 'buy.csv';
     $('customs').href = folder + 'make.csv';
-    $('stepModel').href = seated ? '/preload/Titan-V2-I.step' : '/Titan-V2.step';
+    $('stepModel').href = keyed ? '/registered/Titan-V2-N.step' : seated ? '/preload/Titan-V2-I.step' : '/Titan-V2.step';
     updateChecks();
     if (tab === 'catalog') showCatalog();
   }
@@ -134,6 +134,14 @@ function update(s) {
     (s.play_deg || []).map((v,i) => ['FL','FR','RL','RR'][i]+' '+fixed(v,2)+'°').join(' · ') +
     '\nPeak pull · ' + (s.pull_N || []).map(v => fixed(v,2)+' N').join(' · ');
   $('vm').textContent = fixed(s.VM) + ' V';
+  $('powerSample').hidden = !s.power;
+  if (s.power) {
+    const p = s.power;
+    $('powerSample').textContent = 'Servo ' + fixed(p.servo_V, 3) + ' V · ' + fixed(p.servo_A) +
+      ' A\nInput margin ' + fixed(p.servo_margin_V,3) + ' V · Logic ' + fixed(p.logic_V,3) + ' V';
+    $('powerSample').title = 'Simulated INA260 · ' + (p.contact_solver ? 'Payload contact model' : 'Manual motion current estimate');
+    $('powerSample').classList.toggle('low',p.margin_V < 0);
+  }
   for (const el of [...inputs, $('grip'), $('pan')]) el.disabled = !manual();
   $('guide').textContent =
     s.busy && !s.owner
@@ -1341,20 +1349,20 @@ const names = [
   'holdout',
   'evidence',
   'clearance',
-  'spring-clearance',
+  'spring-clearance','keyed-clearance',
 ];
 
 function updateChecks() {
   if (!data.preload) return;
-  const seated = sim?.rail === 'seated';
-  const c = seated ? data['spring-clearance'] : data.clearance;
-  const results = seated ? data['prospective-check'] : data.retention;
+  const keyed = sim?.rail === 'keyed', seated = keyed || sim?.rail === 'seated';
+  const c = keyed ? data['keyed-clearance'] : seated ? data['spring-clearance'] : data.clearance;
+  const results = keyed ? data['keyed-check'] : seated ? data['prospective-check'] : data.retention;
   const study = !sim || (sim.rail !== 'installed' && !seated)
     ? 'Comparison mode'
-    : (seated ? 'M' : 'H') + ' · ' + results.passed + ' / ' + results.n + ' simulated · both beams';
-  $('checks').textContent = 'Base twin · ' + study + ' · ' + c.parts + ' parts · ' +
+    : (keyed ? 'N' : seated ? 'M' : 'H') + ' · ' + results.passed + ' / ' + results.n + ' simulated · both beams';
+  $('checks').textContent = 'Live twin · ' + study + ' · ' + c.parts + ' parts · ' +
     (c.screws + c.duct_screws) + ' M3 + ' + c.blower_screws + ' M4 + ' +
-    (c.slide_screws + c.encoder_screws) + ' M2 + ' + c.wheel_screws + ' wheel screws + ' +
+    (c.slide_screws + c.encoder_screws + (keyed ? 2 : 0)) + ' M2 + ' + c.wheel_screws + ' wheel screws + ' + (keyed ? '36 screw axles + ' : '') +
     c.provisional_horn_screws + ' provisional M2 + ' + (c.converter_screws + c.axle_drawbars) +
     ' M1.6 · ' + c.clashes.length + ' static clashes';
 }
@@ -1437,24 +1445,31 @@ function supplierEvidence(r) {
 function designLinks(r) {
   const links = [r.solid, ...r.additional.split(' ').filter(Boolean)].map(f =>
     itemLink(f.split('.').pop().replace('kicad_', '').toUpperCase() + ' ↓', '/parts/' + f, f));
-  if (['D059','D061','D062','D063'].includes(r.id)) {
+  const keyed = sim?.rail === 'keyed', seated = keyed || sim?.rail === 'seated';
+  if (r.id === 'TB-N01') {
+    links.push(itemLink('Assembly ↓','/parts/N01-monitor.step','N01-monitor.step'));
+    links.push(itemLink('Copper ↓','/monitor-sheet.csv','monitor-sheet.csv'));
+  }
+  if (keyed && r.id === 'J03') links.push(itemLink('Cable gaps ↓','/keyed-jackets.csv','keyed-jackets.csv'));
+  if (r.id === 'N03-axle') links.push(itemLink('Mounts ↓','/keyed-installed.csv','keyed-installed.csv'));
+  if (['D059','D061','D062','D063'].includes(r.id) && !keyed) {
     links.push(itemLink('Assembly ↓','/preload/Seated-wheel.step','Seated-wheel.step'));
     links.push(itemLink('Fit record ↓','/spring-template.csv','spring-template.csv'));
     links.push(itemLink('Load cases ↓','/prospective-impacts.csv','prospective-impacts.csv'));
     links.push(itemLink('Cup selection ↓','/prospective-cups.csv','prospective-cups.csv'));
   }
   if (r.id === 'D060') links.push(itemLink('Dimensions ↓','/pulse-dimensions.csv','pulse-dimensions.csv'));
-  if (r.id === 'D055' && sim?.rail !== 'seated') links.push(itemLink('Retainer fit ↓','/retainer-template.csv','retainer-template.csv'));
+  if (r.id === 'D055' && !seated) links.push(itemLink('Retainer fit ↓','/retainer-template.csv','retainer-template.csv'));
   if (r.id === 'D056') links.push(itemLink('Impact estimates ↓','/axle-impact.csv','axle-impact.csv'));
   if (r.id === 'D057') {
-    const stop=sim?.rail==='seated'?'spring-stops.csv':'axle-stops.csv';
+    const stop=seated?'spring-stops.csv':'axle-stops.csv';
     links.push(itemLink('Stop checks ↓','/'+stop,stop));
   }
-  if (r.id === 'D058' && sim?.rail !== 'seated') links.push(itemLink('Axle dimensions ↓','/retained-dimensions.csv','retained-dimensions.csv'));
+  if (r.id === 'D058' && !seated) links.push(itemLink('Axle dimensions ↓','/retained-dimensions.csv','retained-dimensions.csv'));
   if (r.id === 'D054') {
     links.push(itemLink('Fork depths ↓', '/fork-template.csv', 'fork-template.csv'));
     links.push(itemLink('Fit sheet ↓', '/axle-template.csv', 'axle-template.csv'));
-    const gaps=sim?.rail==='seated'?'prospective-gaps.csv':'retained-gaps.csv';
+    const gaps=keyed?'keyed-gaps.csv':seated?'prospective-gaps.csv':'retained-gaps.csv';
     links.push(itemLink('Simulated gaps ↓', '/'+gaps, gaps));
   }
   return links;
@@ -1465,17 +1480,18 @@ async function showCatalog() {
     catch { $('caution').textContent='Parts list unavailable. Reload the local lab.'; return; }
   }
   const buy=list==='buy', term=$('filter').value.toLowerCase().trim();
-  const seated=sim?.rail==='seated';
-  const catalog=seated?parts.seated:parts;
+  const keyed=sim?.rail==='keyed', seated=sim?.rail==='seated';
+  const catalog=keyed?parts.keyed:seated?parts.seated:parts;
   const rows=catalog[list].filter(r=>Object.values(r).join(' ').toLowerCase().includes(term));
   for (const b of all('[data-list]')) b.classList.toggle('active', b.dataset.list===list);
   $('retainerPrint').hidden = $('gaugePrint').hidden = $('axlePrint').hidden = $('acmPrint').hidden = $('fcstd').hidden = $('deckprint').hidden = $('powerprint').hidden = buy;
   $('springPrint').hidden = buy || !seated;
   $('inspection').hidden = !buy;
-  $('sheet').href=(seated?'/preload/':'/')+list+'.csv';
-  $('matches').textContent=(seated?'M · ':'H · ')+rows.length+' of '+catalog[list].length;
+  $('sheet').href=(keyed?'/registered/':seated?'/preload/':'/')+list+'.csv';
+  $('matches').textContent=(keyed?'N · ':seated?'M · ':'H · ')+rows.length+' of '+catalog[list].length;
   $('caution').textContent=buy
     ? 'Supplier references · 29–30 Dec 2026 · Fit, stock and substitutions need confirmation.'
+    : keyed ? 'Revision N · mm · Prototype only. Use the K loom, both rim hands and one TB-N01. Inspect all fits before ordering.'
     : 'Millimetres · Review files for quoting. D030–31 are included in D027. DW1–7 are alternatives. Make a second D033 pair for screening. The CSV covers mechanical parts.';
   $('columns').replaceChildren(makeRow('th',buy
     ? ['ID','Part','Qty','Part number','Supplier ↗','Evidence','Verify before ordering']

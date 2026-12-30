@@ -610,6 +610,8 @@ article .row a {
 }
 #counter output {font: 12px Consolas,monospace; color:#8ae5cd; letter-spacing:.1px}
 #counter small {color:#a8bcc5}
+#powerSample {white-space:pre-line;color:#8ae5cd;font:12px/1.5 Consolas,monospace}
+#powerSample.low {color:#ffb790}
 #shots {max-width:calc(100% - 24px);overflow-x:auto}
 #shots button {flex-shrink:0;padding-inline:clamp(4px,.65vw,11px)}
 @container (max-width: 1240px) { #studio:has(#photographs:not([hidden])) .legend span {display:none} }

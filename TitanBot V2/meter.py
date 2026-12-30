@@ -92,7 +92,16 @@ def update(r, vm):
     supply = r.drive_supply
     # Fitted motor module controls its own cap and terminal loop. Use the
     # solved M input on the next tick, without adding the motor loop twice.
-    b = r.tool.branches
+    if r.tool:
+        b = r.tool.branches
+    elif r.armed:
+        # Manual drive has no payload contact solver. Bound motion current
+        # with the upper jaw loads used by the grasp model.
+        pan = 0.28 if abs(r.axes[3]-r.out[4]) > 0.02 else 0.08
+        jaw = 0.585 if abs(r.axes[4]-r.out[5]) > 0.01 else 0.055
+        b = pan, jaw, jaw
+    else:
+        b = (0.,0.,0.)
     v, i, vs, logic, vl, supply.vin, servo_in = sample(
         ocv(r.soc),
         0.90 if r.fan else 0.69,
@@ -102,12 +111,17 @@ def update(r, vm):
         eta_vm=supply.eff,
     )
     r.volts, r.amps = quantize(v), quantize(i)
-    r.tool.rail = vs
-    r.tool.min_rail = min(r.tool.min_rail, vs)
+    if r.tool:
+        r.tool.rail = vs
+        r.tool.min_rail = min(r.tool.min_rail, vs)
     r.low = min(r.low, v)
     r.max_a = max(r.max_a, i)
     r.soc = max(0.0, r.soc - i * 0.010 / (2.9 * 3600))
-    margin = min(vl - 6.0, supply.vin - 4.5, servo_in - max(6.0, 5.75 + 0.16 * sum(b)))
+    servo_margin = servo_in - max(6.0, 5.75 + 0.16 * sum(b))
+    margin = min(vl - 6.0, supply.vin - 4.5, servo_margin)
+    r.power_sample = dict(servo_V=vs, logic_V=logic, servo_input_V=servo_in,
+                          servo_margin_V=servo_margin, servo_A=sum(b), margin_V=margin,
+                          contact_solver=bool(r.tool))
     supply.minima = [
         min(x, y) for x, y in zip(supply.minima, (v, vs, logic, margin), strict=True)
     ]

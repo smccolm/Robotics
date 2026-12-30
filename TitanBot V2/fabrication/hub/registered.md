@@ -6,6 +6,16 @@
 
 Each exchange wheel contains **26 solids**. An annular register centres the two rims. A single key prevents a 72° assembly error even though the five screws would line up. Every roller has one removable screw axle with a smooth journal and an internal hex at its accessible end. No adhesive cap is fitted. This is a proposed replacement for the L wheel. Do not mix halves or mirror a threaded solid.
 
+## Read the sections
+
+![Tangential section of the key above a separate section through one cross screw](../../renders/registerN.png)
+
+**Top** · A tangential cut 16.90 mm from the wheel axis crosses the single key. The teal N01 tongue enters the blue N02 pocket. Clearance at the key end and flanks is intentional. **Bottom** · A separate radial cut passes through a cross screw. The narrow step above the screw is the register. The bosses meet at the split. The two cuts are spaced apart on the page and share the same axial datum.
+
+![Longitudinal section of a screw axle through the roller](../../renders/journalN.png)
+
+**Roller** · The blind seat is on the left. The smooth journal passes through the barrel. The right-hand thread ends at the shoulder, with the recessed hex accessible from outside. Both figures use inspection colours. [Section inputs](../../results/keyed-sections.json) identify the component STEP files.
+
 ## Parts for one robot
 
 | Quantity | Part | Proposed process |
@@ -38,8 +48,10 @@ For two nuts, the [Accu HNN-M1.6-A2](https://www.accu.co.uk/hexagon-nylon-lockin
 - [668 CAD comparisons](../../results/wheel-paths.csv) cover both hands. Continuous geometric envelopes cover barrel feed, journal insertion and tools. The moving threads use matched leads and selected solid intersections. Other stations repeat by symmetry. Ten deliberate faults include key misindexing, eccentricity, half-pitch error and incorrect bit orientation. [Existing rim screw, drawbar and socket checks](../../results/wheel-access.csv) complement these sweeps.
 - [Driver timing](../../results/wheel-drivers.csv) uses the same poses as the film. Driver and fastener share the same unwrapped phase and axis while engaged. Check frame by frame or at quarter speed. The counter reads turns from first engagement. The model does not simulate tooth contact, elastic thread deformation, cam-out or tool retention.
 - [Playback verification](../../wheel_video_check.py) decodes the finished MP4 and tracks the dark radial mark on the cross driver. The projected camera and handle centre define a search area. The angle comes from the pixels. [All five observed rotations](../../results/wheel-video.csv) are within 0.001 turn of 13, including a stationary frame on either side of the drive. This check is specific to the current camera and paint scheme.
+- [Axle playback](../../results/wheel-axle-video.csv) tracks the witness on the first screw head in 80 of 94 frames. The hex bit hides it for up to three consecutive frames. For stations 2–9 the [decoder](../../wheel_axle_video.py) tracks the exposed end of the hex handle in all 52 frames per installation. The measured magnitudes range from 4.9982 to 5.00212 turns. The local sign is negative because the hex tool enters from the opposite side to the rim screws. These checks cannot establish bit engagement or delivered torque in hardware.
+- [All 36 installed screw axles](../../results/keyed-installed.csv) match their corresponding wheel STEP datums. The right-hand mounts require a 180° journal reversal so the socket stays outside. [The integrated assembly](../registered/README.md) checks both the STEP geometry and the installed display mesh.
 - [Joint probes](../../results/keyed-joint-probes.csv) check the integral posts and deliberately opened split. These verify local nominal continuity. The [opening calculation](../../results/wheel-opening.csv) still requires measured retained preload. The 0.02 radial journal clearance requires finishing and paired inspection after conditioning. Check both hands with a gauge and verify the actual tolerance stack, including angular error and eccentricity.
 - [320 simulated builds](../../results/keyed-system.csv) use the new CAD inertia and the N controller. Five needed a replacement frame set. The [damping sweep](../../results/keyed-damping.csv) found one lifting axle shoulder at 5% damping with 50 and 55 N/mm cushions. Screen D062 for an effective 45 ± 1 N/mm under the actual preload, frequency and temperature. All three sampled stiffnesses in that band passed at 5%, 10% and 15% damping. Qualify stiffness and damping experimentally. This is a proposed selection range.
 - Before powered use, test sacrificial tapped ears for cracking, strip torque, pull-out, loosening in both rotation directions, creep, repeated service and moisture effects. Test tool reaction, plug-free axle retention and joint preload after cycling. Inspect runout, dynamic balance, free rotation, actual floor clearance and the guard. No safe working torque, lifetime or field reliability has been established.
 
-Reproduce with `wheel_register.py`, `wheel_paths.py`, `wheel_joint.py`, `wheel_film.py` and `wheel_video_check.py` from the V2 environment. [Power and joint simulation protocol](../../electronics/revision-n.md).
+Reproduce with `wheel_register.py`, `wheel_paths.py`, `wheel_joint.py`, `wheel_film.py`, `wheel_video_check.py` and `wheel_axle_video.py` from the V2 environment. [Power and joint simulation protocol](../../electronics/revision-n.md).

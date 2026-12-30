@@ -11,7 +11,7 @@ import webbrowser
 from aiohttp import web
 
 from design import OUT, ROOT
-from wheel_drive import Drive,seated_drive
+from wheel_drive import Drive,seated_drive,registered_drive
 from rig import Rig, base
 from regulated import Supply
 from grasp import plant, command as payload_command
@@ -66,8 +66,8 @@ ASSETS = {
     "/RoomEnvironment.js": THREE / "examples/jsm/environments/RoomEnvironment.js",
 }
 for name in [
-    "wheel-drivers.csv","wheel-paths.csv","keyed-joint-probes.csv","roller-options.csv",
-    "keyed-check.json","keyed-system.csv","keyed-damping.csv","keyed-registration.json",
+    "wheel-video.csv","wheel-axle-video.csv","keyed-jackets.csv","keyed-wire-fit.json","wheel-drivers.csv","wheel-paths.csv","keyed-joint-probes.csv","roller-options.csv",
+    "keyed-gaps.csv","keyed-clearance.json","keyed-installed.csv","keyed-check.json","keyed-system.csv","keyed-damping.csv","keyed-registration.json",
     "meter-corners.csv","meter-refined.csv","meter-report.json",
     "preload.json",
     "buffered-check.json","buffered-system.csv","validation-check.json","validation-system.csv",
@@ -295,9 +295,26 @@ for part in read_list("fabrication/hub/make.csv"):
         catalog["make"].append(part)
 
 
+REGISTERED = ROOT / "fabrication/registered"
+CATALOG["keyed"] = {kind:read_list(f"fabrication/registered/{kind}.csv") for kind in ("buy","make")}
+for name in ("Titan-V2-N.step","integration.bin","buy.csv","make.csv","coverage.csv"):
+    ASSETS["/registered/"+name] = REGISTERED / name
+for name in ("registered","monitor","wheelN","powerN","boardN","driveN","registerN","journalN"):
+    ASSETS[f"/{name}.png"] = ROOT / "renders" / (name+".png")
+for name in ("N03-axle","N01-FL-RR","N01-FR-RL","N02-FL-RR","N02-FR-RL"):
+    ASSETS[f"/parts/{name}.step"] = ROOT / "fabrication/hub" / (name+".step")
+for name in ("N01-support.step","N01-monitor.step"):
+    ASSETS["/parts/"+name] = ROOT / "fabrication/monitor" / name
+for name in ("Drive","Logic","Sonar","Power"):
+    ASSETS[f"/parts/{name}.kicad_pcb"] = ROOT / "electronics/distribution" / (name+".kicad_pcb")
+for ext in ("pcb","sch"):
+    ASSETS[f"/parts/Monitor.kicad_{ext}"] = ROOT / f"electronics/monitor/Monitor.kicad_{ext}"
+ASSETS["/monitor-sheet.csv"] = OUT / "monitor-sheet.csv"
+
+
 class Bench:
     def __init__(self):
-        self.rail = "seated"
+        self.rail = "keyed"
         self.r = Rig(drive=self.wheelset())
         self.opening = None
         self.fit_supply(5)
@@ -309,13 +326,15 @@ class Bench:
         self.demo = False
 
     def wheelset(self):
+        if self.rail == "keyed":
+            return registered_drive()
         return seated_drive() if self.rail=="seated" else Drive()
 
     def fit_supply(self, seed):
         if self.rail == "seated":
             self.r.ctrl.use_rl809()
         if self.rail != "pack":
-            self.r.drive_supply = Supply(seed, "installed" if self.rail=="seated" else self.rail)
+            self.r.drive_supply = Supply(seed, "installed" if self.rail in ("seated","keyed") else self.rail)
 
     def command(self, socket, m):
         if not isinstance(m, dict):
@@ -331,7 +350,7 @@ class Bench:
         if action == "supply":
             if self.r.armed or self.r.ctrl.brake or self.r.tool or self.fault != "clear":
                 return
-            if m.get("mode") not in ("pack", "fast", "slow", "low", "installed", "seated"):
+            if m.get("mode") not in ("pack", "fast", "slow", "low", "installed", "seated", "keyed"):
                 return
             self.rail = m["mode"]
             action = "reset"
@@ -465,7 +484,7 @@ class Bench:
                 if not continue_after_step:
                     state = self.r.state()
                     state["rail"] = self.rail
-                    state["jaw_us"] = self.r.ctrl.jaw_width(self.rail in ("installed","seated"))
+                    state["jaw_us"] = self.r.ctrl.jaw_width(self.rail in ("installed","seated","keyed"))
                     source = self.r.drive_supply
                     state["VM"] = float(source.vm if source else self.r.volts)
                     state["fault"] = self.fault

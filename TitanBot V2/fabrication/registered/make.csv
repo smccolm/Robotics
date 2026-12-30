@@ -1,0 +1,85 @@
+id,item,quantity,material,route,x_mm,y_mm,z_mm,volume_mm3,flat_area_mm2,solid,additional
+D001,Keel,1,6061-T6,"CNC plate, deburr",264.0,86.0,3.0,63629.8833,21209.9611,D001_Keel.step,D001_Keel.dxf
+D002,Bridge,1,6061-T6,"CNC plate, deburr",264.0,86.0,3.0,65382.7142,21794.2381,D002_Bridge.step,D002_Bridge.dxf
+D003,Pillar40,8,6061-T6,Turn and tap M3x0.5-6H both ends,6.0,6.0,40.0,1043.5756,,D003_Pillar40.step,
+D004,Saddle pillar24,16,6061-T6,Turn and tap M3x0.5-6H both ends,5.5,5.5,24.0,482.8013,,D004_Saddle_pillar24.step,
+D005,TT tie,8,6061-T6,"CNC plate, deburr",7.0,36.0,3.0,682.1589,227.3863,D005_TT_tie.step,D005_TT_tie.dxf
+D006,Clamp pad 73,4,silicone rubber,"Die cut or cast to thickness, measure hardness",7.0,17.0,0.65,77.35,119.0,D006_Clamp_pad_73.step,D006_Clamp_pad_73.dxf
+D007,Clamp pad 96,4,silicone rubber,"Die cut or cast to thickness, measure hardness",7.0,17.0,0.7,83.3,119.0,D007_Clamp_pad_96.step,D007_Clamp_pad_96.dxf
+D008,Shim,4,silicone rubber,"Die cut or cast to thickness, measure hardness",49.0,17.0,0.95,791.35,833.0,D008_Shim.step,D008_Shim.dxf
+D009,Fork support,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after machining datums",10.2,27.6,8.5,2314.596,,D009_Fork_support.step,
+D010,Encoder,4,IR opaque black acetal,"Turn shoulder and micro mill slots, broach trial AF per matched shaft, verify NIR contrast",18.461,18.461,5.4,352.7095,,D010_Encoder.step,D010_Encoder.dxf
+D011,Sled,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,75.0,2.5,9366.4159,,D011_Sled.step,D011_Sled.stl
+D012,Slide guide 1,1,6061-T6,"Mill profile, finish bearing surface",9.0,82.0,29.5,8487.0,,D012_Slide_guide_1.step,
+D013,Foam,2,closed cell silicone,"Knife cut to installed dimensions, qualify compression",5.25,68.0,20.0,7140.0,1360.0,D013_Foam.step,D013_Foam.dxf
+D014,End cushion,2,closed cell silicone,"Knife cut to installed dimensions, qualify compression",38.5,3.5,20.0,2695.0,770.0,D014_End_cushion.step,D014_End_cushion.dxf
+D015,Slide guide 2,1,6061-T6,"Mill profile, finish bearing surface",9.0,82.0,29.5,8487.0,,D015_Slide_guide_2.step,
+D016,End stop,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,2.0,24.0,2400.0,,D016_End_stop.step,D016_End_stop.stl
+D017,Quick keeper,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,5.0,21.0,4810.9551,,D017_Quick_keeper.step,D017_Quick_keeper.stl
+D019,Detent pin,2,303 stainless,Swiss turn with retaining groove,8.0,8.0,30.0,339.6847,,D019_Detent_pin.step,
+D020,Logic pillar14,4,6061-T6,Turn and tap M3x0.5-6H both ends,6.0,6.0,14.0,314.6855,,D020_Logic_pillar14.step,
+D021,Driver bond,2,insulating adhesive laminate,"Kiss cut, confirm cured thickness",14.0,7.0,1.0,98.0,98.0,D021_Driver_bond.step,D021_Driver_bond.dxf
+D022,PCA spacer,2,PA12,"SLS or MJF, dye, finish bores after cooling",9.0,4.0,12.0,432.0,,D022_PCA_spacer.step,D022_PCA_spacer.stl
+D023,Permit pillar15,2,6061-T6,Turn and tap M3x0.5-6H both ends,6.0,6.0,15.0,342.9599,,D023_Permit_pillar15.step,
+D024,Compass riser,1,PA12,"SLS or MJF, dye, finish bores after cooling",5.0,5.0,18.4,460.0,,D024_Compass_riser.step,D024_Compass_riser.stl
+D025,Sonar base,1,PA12,"SLS or MJF, dye, finish bores after cooling",4.0,38.0,12.0,1824.0,,D025_Sonar_base.step,D025_Sonar_base.stl
+D026,Fuse cradle,1,PA12,"SLS or MJF, dye, finish bores after cooling",21.0,10.0,4.0,746.76,,D026_Fuse_cradle.step,D026_Fuse_cradle.stl
+D027,ACM plate,1,PA12,SLS/MJF including D030 and D031. Finish bores and guides to +/-0.08 per acm.svg,77.0,100.25,7.0,18192.4233,,D027_ACM_plate.step,D027_ACM_plate.stl
+D028,ACM column,2,6061-T6,Turn and tap M3x0.5-6H both ends,6.0,6.0,23.0,562.912,,D028_ACM_column.step,
+D029,Outlet loft,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg,43.0,16.0,17.85,2644.0369,,D029_Outlet_loft.step,D029_Outlet_loft.stl
+D030,BLE rail 1,0,PA12,Reference only. Integral to D027. Do not buy or print separately,33.0,3.3,4.0,328.35,,D030_BLE_rail_1.step,D030_BLE_rail_1.stl
+D031,BLE rail 2,0,PA12,Reference only. Integral to D027. Do not buy or print separately,33.0,3.3,4.0,328.35,,D031_BLE_rail_2.step,D031_BLE_rail_2.stl
+D032,HM10 cassette,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg,32.0,25.0,3.6,1617.229,,D032_HM10_cassette.step,D032_HM10_cassette.stl
+D033,Friction washer,2 fitted + 4 spare,silicone rubber,"Die cut or cast to thickness, measure hardness. Gauge up to three matched pairs before motion",11.6,11.6,1.0,62.6748,62.6748,D033_Friction_washer.step,D033_Friction_washer.dxf
+D034,Tool bridge,1,6061-T6,"CNC plate, deburr",54.0,80.0,3.0,12416.3491,,D034_Tool_bridge.step,
+D035,Tool column,4,6061-T6,Turn and tap M3x0.5-6H both ends,6.0,6.0,27.0,676.0093,,D035_Tool_column.step,
+D036,Servo bond,2,insulating adhesive laminate,"Kiss cut, confirm cured thickness",20.0,11.0,0.1,22.0,220.0,D036_Servo_bond.step,D036_Servo_bond.dxf
+D037,Horn right,1,7075-T6,"Turn then sinker EDM socket, inspect spline coupon",12.0,12.0,5.62,348.8092,,D037_Horn_right.step,
+D038,Finger right,1,PA12,"SLS or MJF, dye, finish bores after cooling",61.0,7.0,6.0,2432.8248,,D038_Finger_right.step,D038_Finger_right.stl
+D039,Jaw grip right,1,silicone rubber,"Die cut or cast to thickness, measure hardness",14.0,3.0,6.0,252.0,84.0,D039_Jaw_grip_right.step,D039_Jaw_grip_right.dxf
+D040,Support shoe right,1,PA12,"SLS or MJF, dye, finish bores after cooling",14.0,11.0,14.75,665.0,,D040_Support_shoe_right.step,D040_Support_shoe_right.stl
+D041,Horn left,1,7075-T6,"Turn then sinker EDM socket, inspect spline coupon",12.0,12.0,5.62,348.8092,,D041_Horn_left.step,
+D042,Finger left,1,PA12,"SLS or MJF, dye, finish bores after cooling",61.0,7.0,6.0,2432.8248,,D042_Finger_left.step,D042_Finger_left.stl
+D043,Jaw grip left,1,silicone rubber,"Die cut or cast to thickness, measure hardness",14.0,3.0,6.0,252.0,84.0,D043_Jaw_grip_left.step,D043_Jaw_grip_left.dxf
+D044,Support shoe left,1,PA12,"SLS or MJF, dye, finish bores after cooling",14.0,11.0,14.75,665.0,,D044_Support_shoe_left.step,D044_Support_shoe_left.stl
+D045,Pan bond,1,insulating adhesive laminate,"Kiss cut, confirm cured thickness",20.0,11.0,0.1,22.0,220.0,D045_Pan_bond.step,D045_Pan_bond.dxf
+D046,Pan hub,1,7075-T6,"Turn then sinker EDM socket, inspect spline coupon",12.0,12.0,4.42,434.5072,,D046_Pan_hub.step,
+D047,Camera mount,1,PA12,"SLS or MJF, dye, finish bores after cooling",17.0,31.0,3.0,1523.005,,D047_Camera_mount.step,D047_Camera_mount.stl
+D048,Converter carrier,1,Unfilled PEEK,CNC mill integral bosses and thread mill M1.6 x 0.35 per power drawing,36.0,81.0,7.0,8878.5297,,D048_Converter_carrier.step,
+D049,ACM column20,2,6061-T6,Turn and tap M3x0.5-6H both ends,6.0,6.0,20.0,478.089,,D049_ACM_column20.step,
+D050,BLE keeper,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg,6.0,22.0,4.2,302.0266,,D050_BLE_keeper.step,D050_BLE_keeper.stl
+D051,Fork spacer,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after machining datums",3.75,26.8,6.0,571.8393,,D051_Fork_spacer.step,
+D052,Aperture foil,8,301 stainless 0.10,Etch 5.92 stock. Inside R0.12 outside R0.08. Trim floor end to depth + 0.32. Blacken. Verify NIR opacity,5.92,0.1,5.5,3.0047,30.0469,D052_Aperture_foil.step,D052_Aperture_foil.dxf
+D053,Foil bond,16,3M 467MP 0.05 B69,Kiss cut in pairs on release liner per axle drawing,3.8,0.05,1.55,0.2945,5.89,D053_Foil_bond.step,D053_Foil_bond.dxf
+D054,Axle gauge,1,Ground 303 stainless,Shared assembly tool. Grind 2.45 and form two 0.32 recesses per gauge sheet. Remove before installing rotors.,2.45,26.4,9.0,545.3672,,D054_Axle_gauge.step,
+D057,Axle cap,4,6061-T6,Turn and inspect concentricity per retainer drawing,6.0,6.0,11.2,74.3106,,D057_Axle_cap.step,
+D058,TT shaft,4,B01 output rotor as supplied,Modify removed B01 only after internal inspection. Jig drill and ream through per retainer drawing,5.4,36.6,5.4,651.167,,D058_TT_shaft.step,
+DW1,Washer backing 1,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.025,1.5669,62.6748,DW1_Washer_backing_1.step,DW1_Washer_backing_1.dxf
+DW2,Washer backing 2,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.05,3.1337,62.6748,DW2_Washer_backing_2.step,DW2_Washer_backing_2.dxf
+DW3,Washer backing 3,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.075,4.7006,62.6748,DW3_Washer_backing_3.step,DW3_Washer_backing_3.dxf
+DW4,Washer backing 4,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.1,6.2675,62.6748,DW4_Washer_backing_4.step,DW4_Washer_backing_4.dxf
+DW5,Washer backing 5,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.125,7.8343,62.6748,DW5_Washer_backing_5.step,DW5_Washer_backing_5.dxf
+DW6,Washer backing 6,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.15,9.4012,62.6748,DW6_Washer_backing_6.step,DW6_Washer_backing_6.dxf
+DW7,Washer backing 7,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.175,10.9681,62.6748,DW7_Washer_backing_7.step,DW7_Washer_backing_7.dxf
+D063,Short guide cup,as fitted,6061-T6,Use instead of D059 below 4.78 mm installed spring length. Finish depth 4.39 mm.,5.6,5.6,5.39,60.1417,,D063_Short_cup.step,
+D061,Axle sleeve,4,6061-T6,Turn and EDM per D055 with shoulder set back 1.80. Check loaded datum after gauging D062,10.2,10.2,27.28,1387.655,,D061_Sleeve.step,
+D062,Axle cushion,4,Solid silicone,Custom cut ring. Free 2.00. Screen 44 to 46 N/mm at service temperature and rate. Verify damping.,9.9,9.9,2.0,47.0414,,D062_Cushion.step,
+D059,Axle cup,4,6061-T6,CNC turn and finish pocket to 4.51 depth. Verify running clearance and seat squareness per DR-02,5.6,5.6,5.51,61.1888,,D059_Cup.step,
+D060,Axle long drawbar,4,17-4 PH H1150,Swiss turn. Under-head 78.00 and M1.6 x 0.35-6g. Supersedes D056 only with D059 and B71,6.3509,5.5,79.6,180.773,,D060_Drawbar.step,
+K01-cap,White turbine hubcap,4,PA12,Prototype only. Gauge fits and machine bearing features.,29.6,29.6,4.22,1688.869,,K01-cap.step,K01-cap.stl
+L07-roller,Barrel roller,36,TPU,"Mould and finish bore. Verify durometer, friction, bearing wear.",10.4,10.4,27.8,1790.971969,,L07-roller.step,L07-roller.stl
+L08-screw,Cross drive M2 screw,20,Stainless steel,Swiss turn and roll or chase M2 x 0.4. Inspect drive recess.,3.72,3.72,17.42,56.478559,,L08-screw.step,L08-screw.stl
+N03-axle,Screw axle,36,Stainless steel,Turn and grind journal. Cut M2.5 and form 1.36 AF recess.,3.2,3.2,34.11,91.7976,,N03-axle.step,
+N01-FL-RR,Inner rim FL-RR,2,PA12,"Finish register, seats and screw fits. Gauge hand and clocking.",58.2545,58.2189,17.71,9000.0215,,N01-FL-RR.step,
+N02-FL-RR,Outer rim FL-RR,2,PA12,"Finish register, seats and screw fits. Gauge hand and clocking.",58.6304,58.7373,15.31,8223.3858,,N02-FL-RR.step,
+N01-FR-RL,Inner rim FR-RL,2,PA12,"Finish register, seats and screw fits. Gauge hand and clocking.",58.2545,58.2189,17.71,9000.0194,,N01-FR-RL.step,
+N02-FR-RL,Outer rim FR-RL,2,PA12,"Finish register, seats and screw fits. Gauge hand and clocking.",58.6304,58.7373,15.31,8223.3827,,N02-FR-RL.step,
+N01-support,Monitor mount,1,PEEK,Machine pocket and tap M2. Bond trials B49.,20.0,20.0,6.1,1568.7571,,N01-support.step,
+Titan,Controller carrier,1,FR4,Check controller header pitches,94,72,1.6,,,Titan.kicad_pcb,Titan.kicad_sch
+Permit,Actuator permit,1,FR4,Verify interlock before connection,23,58,1.6,,,Permit.kicad_pcb,Permit.kicad_sch
+Encoder,Axle encoder,2,FR4,Fit D051 and D052,27.8,30,1.6,,,Encoder.kicad_pcb,Encoder.kicad_sch
+TB-N01,Current monitor,1,FR4,Two layers. 70 um finished copper. Qualify hot resistance,20,20,1.6,,,Monitor.kicad_pcb,Monitor.kicad_sch
+J03,Power star,1,FR4,Custom Power.kicad_pcb 32 x 21 mm 1.6 FR4 evaluate 70 um copper,32,21,1.6,,,Power.kicad_pcb,
+J04,Logic star,1,FR4,Custom Logic.kicad_pcb 24 x 49 mm 1.6 FR4 evaluate 70 um copper,24,49,1.6,,,Logic.kicad_pcb,
+J05,Driver star,1,FR4,Custom Drive.kicad_pcb 22 x 49 mm 1.6 FR4 evaluate 70 um copper,22,49,1.6,,,Drive.kicad_pcb,
+J06,Sonar interface,1,FR4,Custom Sonar.kicad_pcb 25 x 15 mm 1.6 FR4 replaces B42 with separate external wire pads,25,15,1.6,,,Sonar.kicad_pcb,

@@ -17,9 +17,9 @@
       </svg>
       <h1>TitanBot <em>V2</em></h1>
       <b class="subtitle">Engineering lab</b><span id="status">Starting</span>
-      <a id="purchases" class="parts" href="/preload/buy.csv" download>Supplier BOM ↓</a>
-      <a id="customs" class="parts" href="/preload/make.csv" download>Custom parts ↓</a>
-      <a id="stepModel" href="/preload/Titan-V2-I.step" download>Assembly STEP ↓</a>
+      <a id="purchases" class="parts" href="/registered/buy.csv" download>Supplier BOM ↓</a>
+      <a id="customs" class="parts" href="/registered/make.csv" download>Custom parts ↓</a>
+      <a id="stepModel" href="/registered/Titan-V2-N.step" download>Assembly STEP ↓</a>
     </header>
     <nav aria-label="Engineering views">
       <button data-tab="twin">Digital twin</button>
@@ -36,7 +36,7 @@
     <main>
       <section id="wheel" hidden>
         <div>
-          <video id="assemblyFilm" preload="none" controls muted playsinline poster="/hub.png" aria-label="Assembly of the front left Mecanum wheel">
+          <video id="assemblyFilm" preload="none" controls muted playsinline poster="/wheelN.png" aria-label="Assembly of the front left Mecanum wheel">
             <source src="/wheel-assembly.mp4" type="video/mp4" />
           </video>
           <div class="film-controls">
@@ -49,8 +49,13 @@
           <p id="stepNote"></p>
           <p>N · The keyed lip locates both halves. Drive the five cross screws in star order. Each roller runs on a removable screw axle with a recessed 1.30 mm hex drive. Verify thread retention and free rotation on the bench.</p>
           <div class="film-controls">
+            <a href="/registerN.png" target="_blank" rel="noopener">Key and screw ↗</a>
+            <a href="/journalN.png" target="_blank" rel="noopener">Roller section ↗</a>
             <a href="/wheel-paths.csv" download>Both wheel paths ↓</a>
             <a href="/wheel-drivers.csv" download>Driver motion ↓</a>
+            <a href="/wheel-video.csv" download>Rim turns on film ↓</a>
+            <a href="/wheel-axle-video.csv" download>Axle turns on film ↓</a>
+            <a href="/keyed-installed.csv" download>All 36 mounts ↓</a>
             <a href="/roller-options.csv" download>Axle comparison ↓</a>
             <a href="/wheel-access.csv" download>Tool checks ↓</a>
             <a href="/keyed-joint-probes.csv" download>Joint continuity ↓</a>
@@ -72,16 +77,19 @@
             aria-label="TitanBot V2 physical assembly. Drag to rotate, scroll to zoom."
           ></canvas>
           <div id="photographs">
-            <a id="full" href="/seated.png" target="_blank" rel="noopener" title="Open full resolution CAD render">
-              <img id="still" src="/seated.png" alt="TitanBot V2 three-quarter CAD render" />
+            <a id="full" href="/registered.png" target="_blank" rel="noopener" title="Open full resolution CAD render">
+              <img id="still" src="/registered.png" alt="TitanBot V2 three-quarter CAD render" />
             </a>
             <div class="switch" id="shots" aria-label="Studio renders">
               <button class="active" data-shot="hero">Full build</button>
               <button data-shot="board">Control deck</button>
+              <button data-shot="monitor">N board</button>
               <button data-shot="power">Power</button>
               <button data-shot="cooling">Cooling</button>
               <button data-shot="drive">Drive</button>
               <button data-shot="hub">Hub</button>
+              <button data-shot="registerN">Rim joint</button>
+              <button data-shot="journalN">Roller</button>
               <button data-shot="encoder">Encoder</button>
               <button data-shot="gauge">Gauge</button>
               <button data-shot="interface">Socket</button>
@@ -93,7 +101,7 @@
             <button data-view="photo" class="active">Studio</button><button data-view="assembly">Assembly</button><button data-view="board">Electronics</button
             ><button data-view="exploded">Exploded</button><button data-view="arena">Arena</button
             ><button data-view="camera">Camera</button><button data-view="gripper">Gripper</button
-            ><button data-view="screw">M3 thread</button>
+            ><button data-view="wheel">Wheel</button><button data-view="meter">Monitor</button><button data-view="screw">M3 thread</button>
           </div>
           <div id="trace" hidden>
             <select id="branch" aria-label="Circuit"></select>
@@ -120,7 +128,8 @@
           </div>
           <label><span>Motor rail <output id="vm"></output></span>
             <select id="rail" title="Change the simulated motor supply and reset the arena">
-              <option value="seated" selected>3.3 V · M drive</option>
+              <option value="keyed" selected>3.3 V · N registered</option>
+              <option value="seated">3.3 V · M drive</option>
               <option value="installed">3.3 V · H gap</option>
               <option value="pack">2S · original</option>
               <option value="fast">5 V · fast decay</option>
@@ -128,6 +137,7 @@
               <option value="low">3.3 V · slow decay</option>
             </select>
           </label>
+          <output id="powerSample" hidden></output>
           <button id="payload">Run 50 g payload trial</button>
           <div id="opening" aria-label="Earlier drive · compare release on specimen 127034">
             <button id="narrow" title="Original release on a 50 g token">Original release</button>

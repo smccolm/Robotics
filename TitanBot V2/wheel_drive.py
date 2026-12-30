@@ -1,6 +1,6 @@
 """Revisions G and H. Four relative shaft joints, axisymmetric rollers and measured-input hooks."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 import json
 import math
@@ -57,6 +57,10 @@ def cushion_mass(name="cushion"):
 def seated_drive():
     # 9.8 N and a 0.145 friction coefficient at 2 mm effective radius.
     return Drive((Wheel(travel=0.,friction=.002842),)*4,seated=True,buffered=True,transitions=5)
+
+
+def registered_drive():
+    return replace(seated_drive(), keyed=True, metered=True, transitions=9)
 
 
 def sample(seed, retained=False):

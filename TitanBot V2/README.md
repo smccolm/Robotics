@@ -4,6 +4,12 @@
 
 [Open the lab](http://127.0.0.1:8790/) · [Watch the wheel assembly](renders/wheel-assembly.mp4) · [Assembly steps and collision evidence](fabrication/hub/registered.md) · [Power, controls and test report](electronics/revision-n.md)
 
+The live twin opens in **N registered**. Use **Wheel** to orbit the front right assembly and **Monitor** to isolate the six current-monitor leads. **Studio → Rim joint** and **Roller** show the [cutaways](fabrication/hub/registered.md#read-the-sections). **Electronics** shows the complete loom. Earlier supply settings load their own geometry and purchase lists.
+
+[Integrated build and limits](fabrication/registered/README.md) · [N assembly STEP](fabrication/registered/Titan-V2-N.step) · [K harness STEP](fabrication/harness/Harness-K.step) · [Purchases](fabrication/registered/buy.csv) · [Custom parts](fabrication/registered/make.csv) · [Model references](fabrication/registered/coverage.csv)
+
+![Registered front right wheel and recessed screw axles](renders/wheelN.png)
+
 The [N wheel](fabrication/hub/registered.md) has a keyed annular register, five cross screws and nine removable screw axles. The film shows every tool turn. [Both wheel hands](results/wheel-paths.csv) cleared the nominal assembly paths. [320 of 320 simulated builds](results/keyed-system.csv) passed with frame inspection. [One low-damping case](results/keyed-damping.csv) lifted with stiffer cushions. All passed at the sampled 44, 45 and 46 N/mm. **Zero physical builds have been qualified.**
 
 [The corrected ground reference](electronics/revision-n.md) invalidates the previous 7.4 V peak admission. N reaches the 200 ms cutoff in all 144 peak simulations at 7.6 V open circuit. The battery, monitor and actuator assembly remain on hold for bench tests.
@@ -25,7 +31,7 @@ The redesigned wheel, gripper fitting process and cooling controls recovered [al
 | Test results → M | New builds, both historical replays and the [comparison register](results/lot-comparison.csv). The longest cooling pause total reached 27 min 33 s in the new group. |
 | Test results → L | Compare matched and validation runs. Each includes 20 minutes of work. Cooling can add up to 19 min 15 s. [Low-damping replays](results/buffered-refined.csv) include both guide cups. |
 
-[Assembly STEP](fabrication/preload/Titan-V2-I.step) · [Purchase list](fabrication/preload/buy.csv) · [Mechanical list](fabrication/preload/make.csv) · [Wheel parts](fabrication/hub/make.csv) · [Terminal schedule](electronics/circuit.csv) · [KiCad](electronics/Titan.kicad_pro) · [Physical qualification](bench/README.md)
+[Earlier assembly STEP](fabrication/preload/Titan-V2-I.step) · [Purchase list](fabrication/preload/buy.csv) · [Mechanical list](fabrication/preload/make.csv) · [Wheel parts](fabrication/hub/make.csv) · [Terminal schedule](electronics/circuit.csv) · [KiCad](electronics/Titan.kicad_pro) · [Physical qualification](bench/README.md)
 
 The [nominal assembly](fabrication/preload/coverage.csv) contains 751 CAD instances in 217 groups. The filename keeps the original spring-platform identifier for compatibility. For N, substitute the [registered wheel parts](fabrication/hub/registered.md) and [new monitor](electronics/revision-n.md) for the earlier parts in the reference chassis. D063 replaces D059 on short springs. Confirm the custom B22 pack, screw retention, roller rotation, measured stiffness, hot cable clearances and regulator transients before any powered trial.
 
@@ -193,7 +199,7 @@ The included lab assets support a fast launch. The installer creates a project-l
 | `python project.py prepare` | Regenerate CAD, individual STEP/STL parts, FEA, wiring, power studies and native library |
 | `python project.py electronics` | Rebuild KiCad, ngspice and isolation outputs with the Docker toolchain |
 | `python project.py freecad` | Generate the native [ACM assembly](fabrication/ACM-01.FCStd) in Docker after prepare. Compare all six shapes to shop STEP and test a parametric edit. |
-| `python project.py render` | Rebuild all eleven studio shots after changing geometry or wiring. Requires Blender 5.x on PATH or the default Windows install. |
+| `python project.py render` | Rebuild the studio plates and wheel film after changing geometry or wiring. Requires Blender 5.x on PATH or the default Windows install. |
 | `python project.py firmware` | Compile all five targets including buffered_3v3 with PlatformIO. No upload. |
 | `python project.py test` | Recompute parity, logic, RF, tolerance and ledger summaries. Run the regression tests and JS syntax checks. |
 | `python project.py rebuild` | Run all engineering stages, tuning, holdouts, integrated validation and tests |

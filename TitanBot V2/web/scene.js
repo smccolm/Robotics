@@ -14,15 +14,18 @@ const looks = {
   arena: ['Motion test', '2.5 × 2.0 m · Position in the simulated arena'],
   camera: ['Pan camera', 'Synthetic view · 75° vertical field'],
   gripper: ['Gripper detail', 'Mirrored jaws · 2 mm support ledges'],
+  wheel: ['Front right wheel', 'Orbit the wheel to inspect roller seats and the hubcap'],
+  meter: ['Power monitor', 'Selected supply · board and direct connections'],
   screw: ['M3 × 0.5', '8 mm shank · 60° flank profile · 2.5 mm socket'],
 };
 export async function setup() {
   const canvas = document.querySelector('#scene'),
     scene = new T.Scene();
-  const [cfg, baseMesh, springMesh] = await Promise.all([
+  const [cfg, baseMesh, springMesh, registeredMesh] = await Promise.all([
     fetch('/world').then((r) => r.json()),
     fetch('/assembly.bin').then((r) => r.arrayBuffer()),
     fetch('/preload/spring.bin').then((r) => r.arrayBuffer()),
+    fetch('/registered/integration.bin').then((r) => r.arrayBuffer()),
   ]);
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
@@ -77,7 +80,7 @@ export async function setup() {
     return part;
   };
   const swap = [];
-  const parts = [baseMesh, springMesh].flatMap((file, version) => {
+  const parts = [baseMesh, springMesh, registeredMesh].flatMap((file, version) => {
     const length = new DataView(file).getUint32(0, true);
     return JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, length)))
       .map(row => ({...row, version, file, length}));
@@ -131,7 +134,7 @@ export async function setup() {
   } of parts) {
     const pivot = vec(...(pivots[layer] || [0, 0, 0]));
     if (!layers[layer]) layers[layer] = group(bot, pivot);
-    const address = version ? baseMesh.byteLength + offset : offset;
+    const address = version + '/' + offset;
     if (!geo.has(address)) {
       const g = new T.BufferGeometry();
       g.setAttribute(
@@ -142,7 +145,7 @@ export async function setup() {
       geo.set(address, g);
     }
     if (!mats.has(color)) {
-      const metal = ['#bac2cb', '#748493', '#d6a34a', '#475568'].includes(color);
+      const metal = ['#bac2cb', '#748493', '#d6a34a', '#475568', '#b2b8be', '#c18a33'].includes(color);
       mats.set(
         color,
         finish(
@@ -183,7 +186,11 @@ export async function setup() {
       }
     }
     const part = mesh(layers[layer], geo.get(address), finishMaterial);
-    if (version || /^(Axle drawbar |Axle lock|Axle sleeve )/.test(name)) swap.push([part, !!version]);
+    // Bit flags for original (1), spring (2) and registered (4) configurations.
+    if (version === 2) swap.push([part, 4]);
+    else if (version === 1) swap.push([part, 6]);
+    else if (/^(Axle drawbar |Axle lock|Axle sleeve )/.test(name)) swap.push([part, 1]);
+    else if (/^(Hub |Rim |Wheel pin |Wheel screw |Inboard web |Outboard web |Wheel boss |INA226 )/.test(name)) swap.push([part, 3]);
     part.position.fromArray(pos).sub(pivot);
     part.rotation.set(...rot.map((t) => t * rad), 'ZYX');
     if (name.startsWith('M3x8') && !macro.children.length) {
@@ -395,10 +402,10 @@ export async function setup() {
     invalidate = true;
     const filter = mode === 'board' && (conductor.value || branch.value);
     let caption = '';
-    const board = mode === 'board';
+    const board = mode === 'board' || mode === 'meter';
     const requested = routes.filter(({w}) => conductor.value ? w.name === conductor.value : w.group === branch.value);
-    const rear = !board || requested.some(({w}) => ['cooling','radio'].includes(w.group) || w.start.startsWith('BLE.'));
-    const tool = !board || requested.some(({w}) => ['camera','tools'].includes(w.group));
+    const rear = !board || mode !== 'meter' && requested.some(({w}) => ['cooling','radio'].includes(w.group) || w.start.startsWith('BLE.'));
+    const tool = !board || mode !== 'meter' && requested.some(({w}) => ['camera','tools'].includes(w.group));
     for (const layer of [layers.cooling,layers.fan]) layer.visible = rear;
     for (const layer of [layers.tools,layers.camera,layers.left,layers.right,toolLeads]) layer.visible = tool;
     for (const [bolt] of fasteners) {
@@ -409,7 +416,8 @@ export async function setup() {
     for (const {w,parent,overlay,mm} of routes) {
       const on = conductor.value ? w.name === conductor.value : w.group === branch.value;
       const covered = ['cooling','radio'].includes(w.group) || w.start.startsWith('BLE.');
-      parent.visible = (!filter || on) && (!covered || rear);
+      parent.visible = mode === 'meter' ? [w.start,w.end].some(k => k.startsWith('INA.')) :
+        (!filter || on) && (!covered || rear);
       overlay.visible = Boolean(filter && on);
       if (conductor.value && on) caption = w.net+'  ·  '+(w.awg ? w.awg+' AWG' : 'factory coax')+'  ·  '+mm.toFixed(1)+' mm  ·  '+w.start+' → '+w.end;
     }
@@ -487,7 +495,8 @@ export async function setup() {
       document.querySelector('[data-shot].active').click();
       return;
     }
-    const board = mode === 'board';
+    const meter = mode === 'meter', wheel = mode === 'wheel';
+    const board = mode === 'board' || meter;
     loom.visible = board || mode === 'assembly';
 
     // The mesh origin is at the thread tip. Hide both bolts on each removed post.
@@ -514,14 +523,16 @@ export async function setup() {
     camera.updateProjectionMatrix();
     controls.enabled = mode !== 'camera';
     const grasp = mode === 'gripper';
-    controls.minDistance = detail ? 5 : grasp || board ? 42 : 120;
+    controls.minDistance = detail ? 5 : meter || wheel ? 20 : grasp || board ? 42 : 120;
     controls.maxDistance = big ? 9000 : detail ? 80 : 2600;
     controls.maxPolarAngle = detail ? Math.PI : Math.PI * 0.49;
     controls.target.set(0, 0, big || detail ? 0 : apart ? 130 : board ? 79 : 53);
     if (board) controls.target.set(-13,0,54);
+    if (meter) controls.target.set(-65, 22, 68.8);
+    if (wheel) controls.target.set(60.4, -67, 30);
     if (grasp) controls.target.set(156, 0, 91);
     const scale = Math.max(1, (1.58 * h) / w);
-    const distance = grasp
+    const distance = wheel ? 156 * scale : meter ? 65 * scale : grasp
       ? 170 * scale
       : big
         ? Math.max(5000, (6300 * h) / w)
@@ -534,7 +545,7 @@ export async function setup() {
               : 701 * scale;
     camera.position.copy(controls.target).add(
       vec(
-        ...(grasp
+        ...(wheel ? [0.49,-1,0.34] : meter ? [0.22,-0.55,1] : grasp
           ? [1, -0.88, 0.42]
           : big
             ? [0, -0.48, 1]
@@ -553,24 +564,30 @@ export async function setup() {
     scene.background = mode === 'camera' ? new T.Color(0x4e6072) : null;
     const [name, desc] = looks[mode];
     document.querySelector('#name').textContent = name;
-    document.querySelector('#description').textContent = desc;
+    document.querySelector('#description').textContent = mode === 'meter' && sample?.rail === 'keyed'
+      ? 'TB-N01 · Six connected leads · Other cables and solder mask hidden' : desc;
     document.querySelector('#label').textContent = 'V2   /   0' + (Object.keys(looks).indexOf(mode) + 1);
     document.querySelector('#hint').hidden = mode === 'camera';
     inspectWire();
   }
-  const titles = { hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
+  const updated = {registerN:'registerN',journalN:'journalN',hero:'registered',hub:'wheelN',board:'boardN',power:'powerN',drive:'driveN',monitor:'monitor'};
+  const titles = { registerN:'N · Rim joint',journalN:'N · Roller section',registered:'TitanBot V2 · N', wheelN:'Registered rim', boardN:'Control deck', powerN:'Converter carrier', driveN:'Registered drive', monitor:'INA260 · TB-N01', hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
   for (const btn of document.querySelectorAll('[data-shot]')) {
     btn.onclick = () => {
-      const key = btn.dataset.shot === 'hero' && (!sample || sample.rail === 'seated')
-        ? 'seated' : btn.dataset.shot;
+      const shot = btn.dataset.shot;
+      const key = (!sample || sample.rail === 'keyed') && updated[shot] ? updated[shot]
+        : shot === 'hero' && sample?.rail === 'seated' ? 'seated' : shot;
       for (const b of document.querySelectorAll('[data-shot]')) b.classList.toggle('active', btn === b);
       const image = document.querySelector('#still');
       if (!image.src.endsWith('/' + key + '.png')) image.src = '/' + key + '.png';
       image.alt = titles[key] + ' CAD render';
       document.querySelector('#full').href = image.src;
       document.querySelector('#name').textContent = titles[key];
-      document.querySelector('#label').textContent = 'V2   /   M';
-      document.querySelector('#description').textContent = key === 'hub' ? 'Ø29.60 mm · White PA12 · Ten graphite pockets' : key === 'spring' ? 'D062 compliant seat · 1.80 mm installed · D-111 spring · 0.29 mm stop gap' : key === 'retainer' ? 'M1.6 drawbar · Cut through the shaft and hub · Housing omitted' : key === 'interface' ? '60 mm wheel · Sleeve withdrawn 36 mm · Reconstructed hub' : key === 'gauge' ? 'Gauge against both shafts · Remove before fitting rotors' : key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Wired cassette · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
+      document.querySelector('#label').textContent = 'V2   /   ' + (Object.values(updated).includes(key) ? 'N' : key === 'seated' ? 'M' : 'Reference');
+      document.querySelector('#description').textContent = key === 'registerN' ? 'Top · Key and rebate. Bottom · M2 screw and integral post. Inner rim in teal.' :
+        key === 'journalN' ? 'Ø1.80 journal · 0.20 mm end gaps · M2.5 thread and hex recess on right' :
+        key === 'wheelN' ? 'One keyed joint · Five cross screws · Nine removable screw axles' :
+        key === 'monitor' ? '20 × 20 mm · U1 and C1 · Copper shown without solder mask' : key === 'hub' ? 'Ø29.60 mm · White PA12 · Ten graphite pockets' : key === 'spring' ? 'D062 compliant seat · 1.80 mm installed · D-111 spring · 0.29 mm stop gap' : key === 'retainer' ? 'M1.6 drawbar · Cut through the shaft and hub · Housing omitted' : key === 'interface' ? '60 mm wheel · Sleeve withdrawn 36 mm · Reconstructed hub' : key === 'gauge' ? 'Gauge against both shafts · Remove before fitting rotors' : key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Wired cassette · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
     };
   }
   function choose(btn) {
@@ -591,7 +608,8 @@ export async function setup() {
     invalidate = false;
     const world = arena.visible,
       s = sample;
-    for (const [part, seated] of swap) part.visible = seated === (s.rail === 'seated');
+    const active = s.rail === 'keyed' ? 4 : s.rail === 'seated' ? 2 : 1;
+    for (const [part, mask] of swap) part.visible = !!(active & mask);
     spread += ((mode === 'exploded' ? 1 : 0) - spread) * 0.12;
     if (world) {
       bot.position.fromArray(s.pose).multiplyScalar(1000);
@@ -627,7 +645,7 @@ export async function setup() {
     panLeads(s.out[4] * 36);
     layers.left.rotation.z = -(s.payload?.joints[0] ?? s.jaw_us * 0.09 * rad);
     layers.right.rotation.z = s.payload?.joints[1] ?? s.jaw_us * 0.09 * rad;
-    payload.visible = !!s.payload && mode !== 'exploded' && mode !== 'board' && mode !== 'screw';
+    payload.visible = !!s.payload && mode !== 'exploded' && mode !== 'board' && mode !== 'meter' && mode !== 'screw';
     if (payload.visible) {
       const p = s.payload;
       token.scale.y = p.width;
@@ -673,7 +691,8 @@ export async function setup() {
     sample = s;
     if (changed) {
       invalidate = true;
-      if (mode === 'photo') document.querySelector('[data-shot="hero"].active')?.click();
+      if (mode === 'photo') document.querySelector('[data-shot].active')?.click();
+      else if (mode === 'meter') home();
     }
   };
 }

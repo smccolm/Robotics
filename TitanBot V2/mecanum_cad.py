@@ -180,6 +180,17 @@ def mesh_key(name, label):
     return base
 
 
+@lru_cache(None)
+def registered_rim(tag,hand):
+    from wheel_register import FOLDER, HANDS
+    return cq.importers.importStep(str(FOLDER / f"{tag}-{HANDS[hand]}.step"))
+
+
+@lru_cache(None)
+def orient_journal(part, tilt):
+    return part.rotate(O, Y, tilt).rotate(O, X, -90)
+
+
 def install(a, u, v, label, retained=True):
     centre = (u * MOTOR_X, v * MOTOR_Y, 15.15)
     turn = (X, -90) if v > 0 else ((0, 1, -1), 180)
@@ -198,9 +209,9 @@ def install(a, u, v, label, retained=True):
         add("TT coupling", adapter(), "ivory", (u * MOTOR_X, v * g.FACE, 15.15))
     keyed=retained=="keyed"
     if keyed:
-        from wheel_register import FOLDER,HANDS,axle
+        from wheel_register import axle
         for tag,name in [("N01","Hub"),("N02","Rim")]:
-            add(name,cq.importers.importStep(str(FOLDER/f"{tag}-{HANDS[hand]}.step")),"nylon")
+            add(name,registered_rim(tag,hand),"nylon")
     else:
         add("Hub", socket(), "nylon")
         add("Rim", body(), "nylon")
@@ -209,7 +220,7 @@ def install(a, u, v, label, retained=True):
     add("Spider", insert(), "ivory")
     for x, y in g.positions():
         pos = (centre[0] + v * x, centre[1], centre[2] - y)
-        add("Wheel screw", screw(), "nylon", pos)
+        add("Wheel screw", screw(), "alloy" if keyed else "nylon", pos)
         if not keyed: add("Wheel boss", receiver(), "nylon", pos)
     for i in range(ROLLERS):
         angle = math.tau * i / ROLLERS
@@ -219,6 +230,8 @@ def install(a, u, v, label, retained=True):
             centre[2] - WHEEL_RHO * math.cos(angle),
         )
         for name, part, m in [("Roller", barrel(), "tire"), ("Wheel pin", axle() if keyed else pin(), "alloy")]:
-            add(
-                name, part.rotate(O, Y, hand * 45).rotate(O, X, -90), m, p, (Y, math.degrees(angle))
-            )
+            # On the starboard wheels the journal points to negative world Y.
+            # Rotate the local component, including the helical datum, as a unit.
+            # The old pin was symmetric so reversing it made no visible difference.
+            tilt = hand * 45 + (180 if keyed and v < 0 else 0)
+            add(name, orient_journal(part, tilt), m, p, (Y, math.degrees(angle)))

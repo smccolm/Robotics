@@ -185,8 +185,10 @@ binary = (ROOT / "exports/assembly.bin").read_bytes()
 parts = json.loads(binary[4 : 4 + n])
 base_digest = hashlib.sha256(binary).hexdigest()
 addon_meta = {}
-if "seated" in args:
-    assert set(args) <= {"draft", "seated"}, "Render revision I in a separate process"
+n_shots = {"registered","monitor","wheelN","boardN","powerN","driveN","registerN","journalN"}
+registered = bool(n_shots.intersection(args))
+if "seated" in args or registered:
+    assert set(args) <= (n_shots if registered else {"seated"}) | {"draft"}, "Render one revision per process"
     addon = (ROOT/"fabrication/preload/spring.bin").read_bytes()
     m = struct.unpack("<I",addon[:4])[0]
     extra = json.loads(addon[4:4+m])
@@ -197,6 +199,17 @@ if "seated" in args:
     binary += addon[4+m:]
     addon_meta["supplement_sha256"] = hashlib.sha256(addon).hexdigest()
     assert len(parts) == json.loads((ROOT/"results/spring-clearance.json").read_text())["parts"]
+if registered:
+    addon = (ROOT/"fabrication/registered/integration.bin").read_bytes()
+    m = struct.unpack("<I",addon[:4])[0]
+    extra = json.loads(addon[4:4+m])
+    parts = [p for p in parts if not p["name"].startswith(("Hub ", "Rim ", "Wheel pin ", "Wheel screw ", "Inboard web ", "Outboard web ", "Wheel boss ", "INA226 "))]
+    for p in extra:
+        p["span"][0] += len(binary)-4-n
+    parts += extra
+    binary += addon[4+m:]
+    addon_meta["registered_sha256"] = hashlib.sha256(addon).hexdigest()
+    assert len(parts) == json.loads((ROOT/"results/keyed-clearance.json").read_text())["parts"]
 cache = {}
 axle_objects = set()
 dry_motors = set()
@@ -387,7 +400,7 @@ for cy in (-22.5, 0, 22.5):
     for k in range(4):
         y = cy - 0.635 + k * 2.54
         box((x, y, 57.156), (0.88, 0.88, 0.07), steel)
-for x in (-65,):
+for x in (() if registered else (-65,)):
     box((x, 22, 56.58), (5, 4, 1.16), black)
     box((x - 6, 22, 56.5), (3.3, 5, 1), steel)
     label("R010", (x - 6, 22, 57.06), 0.89, black, (0, 0, 90))
@@ -463,13 +476,17 @@ for sign in [-1,1]:
         box((x,14*sign+5.08,53),(.35,1.52,1.52),steel)
     label("182",(66.27,14*sign+5.08,53.84),.82,black)
 for a,b,z in [(-66,22,56),(-6,1,50),(91,1,49)]:
+    if registered and a==-66: continue
     box((a,b,z+.35),(4.4,4.4,.7),black)
     for side in (-1,1):
         for i in range(5):
             box((a+side*2.42,b+(i-2)*.78,z+.19),(.8,.39,.38),steel)
-box((-60,21,56.7),(4.4,2.6,1.4),graphite)
-label("R010",(-60,21,57.42),.96,ink)
-label("INA226",(-65,15.6,56.06),1.2)
+if registered:
+    label("INA260",(-68,20,55.183),.74)
+else:
+    box((-60,21,56.7),(4.4,2.6,1.4),graphite)
+    label("R010",(-60,21,57.42),.96,ink)
+    label("INA226",(-65,15.6,56.06),1.2)
 label("74AHCT125",(2,19,53.23),1.6)
 for x,y,t in [(-105,-20,'5V   LOG'),(-105,2,'3V3   VM'),(-105,24,'5V   AUX')]:
     box((-113,y,53.1),(5.6,14,.14),graphite)
@@ -498,6 +515,7 @@ for w in harness["wires"]:
             for i,k in [(0,'start'),(-1,'end')]:
                 x,y,z=p[i]
                 if w[k].startswith(('MASTER.','CUT.')): continue
+                if registered and w[k].startswith("INA."): continue
                 # Solder meniscus around the stripped tail, ferrule colour at the exit.
                 circle((x,y,z+.1),.64,.28,steel)
                 if w[k][:2] in ('S.','M.','L.'):
@@ -673,6 +691,12 @@ shots = {
     "retainer": ((92, -202, 66), (46, 0, 0), 87),
     "spring": ((91, -42, 14), (78, 0, 0), 94),
 }
+if registered:
+    shots = {"registered":shots["hero"],"monitor":((-50,-25,121),(-65,22,54),82),
+             "wheelN":((146,-194,59),(60.4,-64,15.15),79),
+             "boardN":shots["board"],"powerN":shots["power"],"driveN":shots["drive"],
+             "registerN":((2,-73,8),(0,1,-.6),76),
+             "journalN":((9,-87,6),(0,1,0),75)}
 axle_light = False
 extra_box = None
 for key, (position, target, lens) in shots.items():
@@ -680,7 +704,7 @@ for key, (position, target, lens) in shots.items():
     if args and key not in args:
         continue
     for obj in board_omit:
-        obj.hide_render = key in ("board", "power") and not obj.name.startswith("ACM column")
+        obj.hide_render = key in ("board", "power","monitor","boardN","powerN") and not obj.name.startswith("ACM column")
     for obj in scene.objects:
         if obj.type == "CURVE" and obj not in board_omit:
             obj.hide_render = False
@@ -758,6 +782,25 @@ for key, (position, target, lens) in shots.items():
               "Rim":mat("#28282d",.035,.29,"mould"),
               "Hub":mat("#303238",.03,.27,"mould"),
             }[part]
+            setup(part,mesh,finish,(0,0,0))
+    if key in ("registerN","journalN"):
+        for obj in scene.objects:
+            if obj.type in ("MESH","FONT","CURVE"):
+                obj.hide_render = abs(obj.location.z+19.85*S)>.001
+        if extra_box: extra_box.hide_render=True
+        extra_box = softbox((4,-42,18),(0,0,0),24,7,215,(.87,.95,1))
+        section=(ROOT/".cache"/(key+".json")).read_bytes()
+        meta["section_sha256"]=hashlib.sha256(section).hexdigest()
+        assert meta["section_sha256"]==json.loads((ROOT/"results/keyed-sections.json").read_text())["sections"][key]
+        for part,solid in json.loads(section).items():
+            mesh=bpy.data.meshes.new(part)
+            mesh.from_pydata([mm(v) for v in solid["v"]],[],solid["f"])
+            mesh.update()
+            mesh.shade_smooth()
+            mesh.set_sharp_from_angle(angle=math.radians(29))
+            finish={"N01":mat("#1f8a94",.05,.33,"mould"),
+                    "N02":mat("#38455a",.05,.33,"mould"),
+                    "L08":steel,"N03":steel,"L07":tire}[part[:3]]
             setup(part,mesh,finish,(0,0,0))
     scene.camera.location = mm(position)
     cam.lens = lens

@@ -10,11 +10,11 @@ from vtkmodules.vtkCommonDataModel import vtkPolyData,vtkCellArray,vtkStaticCell
 from vtkmodules.util.numpy_support import numpy_to_vtk,numpy_to_vtkIdTypeArray
 
 
-def index_mesh(select=lambda a: True):
+def index_mesh(select=lambda a: True, source=meshes):
     # One locator on the combined triangle set. Caps, leads, overlays and
     # contact regions are reviewed separately. This is a sampled screen.
     polys=[]; names=[]; counts=[]
-    for name,p,a in meshes():
+    for name,p,a in source():
         if not select(a): continue
         names.append(name)
         counts.append(len(p)//3)

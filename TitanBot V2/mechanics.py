@@ -168,7 +168,7 @@ class Assembly:
         )
 
 
-def chassis(a, seated=False):
+def chassis(a, seated=False, *, keyed=False):
     holes = POSTS + CLAMPS + [(x, -40.25) for x in [-19, 19]]
     floor = slab(*FRAME, holes[:-2], r=3).faces(">Z").workplane().pushPoints(holes[-2:]).hole(3.6)
     floor = floor.faces(">Z").workplane().pushPoints(axle.KEEL).hole(2.6)
@@ -217,7 +217,7 @@ def chassis(a, seated=False):
                     ((0, 1, 0), -90 * u),
                 )
             a.add("Shim", slab(49, 17, 0.95), (u * 75, 25.5 * v, 3), "tire")
-            mecanum_cad.install(a, u, v, label, 'cushion' if seated else True)
+            mecanum_cad.install(a, u, v, label, 'keyed' if keyed else 'cushion' if seated else True)
             if v == -1:
                 axle_cad.install(a, u)
             a.add(
@@ -303,7 +303,7 @@ def permit_board(a):
     )
 
 
-def logic(a):
+def logic(a, *, keyed=False):
     import csv
 
     with (ROOT / "electronics/population.csv").open() as f:
@@ -385,7 +385,11 @@ def logic(a):
         )
     for end in (-1, 1):
         a.add("PCA spacer", slab(9, 4, 12), (60, 28.65 * end, 46), "tire", "control")
-    a.add("INA226", slab(20, 20, 10, r=0.6), (-65, 22, 46), "pcb", "power")
+    if keyed:
+        from monitor_mount import mount
+        mount(install=a)
+    else:
+        a.add("INA226", slab(20, 20, 10, r=0.6), (-65, 22, 46), "pcb", "power")
     a.add("TMP102", slab(16, 16, 3), (92, 0, 46), "glass", "power")
     permit_board(a)
     a.add("MPU6500", slab(25, 15, 4), (0, 0, 46), "pcb", "control")
@@ -471,7 +475,7 @@ def payload(a):
     a.add("Lens", ring(5.5, 10.75), (108.25, 0, 136.7), "glass", "camera", ((0, 1, 0), 90))
 
 
-def inspect(a, seated=False):
+def inspect(a, seated=False, *, keyed=False):
     # Narrow phase examines solids, not just their bounding boxes.
     solids = []
     clashes = []
@@ -532,7 +536,7 @@ def inspect(a, seated=False):
         min_bottom_margin_mm=min(j[-2] - j[-1] for j in a.fasteners),
     )
     if seated:
-        save("spring-clearance.json",result)
+        save("keyed-clearance.json" if keyed else "spring-clearance.json",result)
         return result
     table(
         OUT / "fasteners.csv",
@@ -615,7 +619,7 @@ def export(a, step=False, target=None):
             assembly.add(shape, name=name.replace(" ", "_"), loc=loc, color=cq.Color(C[finish]))
         key = name.rsplit(" ", 1)[0]
         if layer in ("FL","FR","RL","RR") and key.endswith(" "+layer):
-            key=mecanum_cad.mesh_key(key, layer)
+            key=mecanum_cad.mesh_key(key, layer) if not getattr(a,"keyed",False) else key
         # Only cache instances known to be identical in local coordinates.
         if key in (
             "Impeller",
@@ -668,10 +672,13 @@ def export(a, step=False, target=None):
     print("Mesh bytes", len(data), flush=True)
 
 
-def build(seated=False):
+def build(seated=False, *, keyed=False):
+    if keyed and not seated:
+        raise ValueError("The registered wheel requires the seated stack")
     a = Assembly()
-    chassis(a, seated)
-    logic(a)
+    a.keyed = keyed
+    chassis(a, seated, keyed=keyed)
+    logic(a, keyed=keyed)
     payload(a)
     return a
 

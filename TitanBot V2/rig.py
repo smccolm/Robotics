@@ -130,6 +130,7 @@ class Rig:
         self.drive_supply = None  # Optional external VM study, independent of the pack monitor.
         self.rng = random.Random(seed)
         self.drive = drive
+        self.power_sample = None
         self.metered = bool(drive and drive.metered)
         if self.metered:
             import meter
@@ -314,8 +315,8 @@ class Rig:
         cooling = 1 / 54 + (1 / 21 - 1 / 54) * self.flow / NORMAL_FLOW
         blower_credit = 0 if self.fan else 1.05 / (0.89 * max(4, self.volts))
         total_vm = 0.
-        if self.metered and (not self.tool or not getattr(self.drive_supply, "installed", False)):
-            raise ValueError("N requires the gripper and fitted 3.3 V supply")
+        if self.metered and not getattr(self.drive_supply, "installed", False):
+            raise ValueError("N requires the fitted 3.3 V supply")
         for _ in range(self.substeps):
             load = 0.48 + accessory - blower_credit
             heat = 0.0
@@ -417,6 +418,7 @@ class Rig:
         for i, q, _ in self.play_indices:
             lash[i] = self.d.qpos[q]
         return dict(
+            power=self.power_sample,
             t=self.now / 1000,
             stray_uA=self.stray_uA,
             pose=self.d.qpos[:7].tolist(),
