@@ -131,6 +131,7 @@ def render():
     for option in ("spring","seated"):
         call(exe,"--background","--factory-startup","--python-exit-code","1","--python","studio/render.py","--",option)
     call(PY,"wheel_film.py")
+    call(PY,"wheel_video_check.py")
 
 
 def electronics():
@@ -389,6 +390,7 @@ def pack():
             "fabrication/hub/registered-parts.csv",
             "fabrication/hub/registered.md",
             "results/wheel-drivers.csv",
+            "results/wheel-video.csv",
             "results/wheel-paths.csv",
             "results/keyed-check.json",
             "results/keyed-joint-probes.csv",
