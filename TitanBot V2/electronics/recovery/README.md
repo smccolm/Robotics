@@ -2,6 +2,8 @@
 
 Engineering review on 30 December 2026. **Simulation only. Keep the actuators disconnected.** The new [S firmware](../../results/firmware-recovery.json) uses the [R power watch](../response/README.md), the Q sensors and the O wheel assembly. A separate [T experiment](../../results/firmware-quiet.json) requests an earlier PWM shutdown on the same electronics. Neither target was uploaded. The unresolved release risk is a shortened last pulse or continued servo torque after the command signal disappears.
 
+[Revision U](../window/README.md) investigates both failure modes with an external frame gate and a switched output rail. S and T remain the B08 comparisons.
+
 ## Reproduce the problem
 
 The earlier travel run ended at 6.25 s. Its positive opening control used a newly initialized specimen. That pair of tests never exercised the transition between losing a radio link and releasing the original token. A simulation error also left the jaw actuator gains permanently zero after disable. The [corrected fixture](../../grasp.py) restores the actual specimen's original simulated stiffness on a permitted frame. On R, a neutral ARM clears the mechanical grip command. In **64 of 64** simulated attempts, the original 50 g token fell at least 25 mm within 80–90 ms of neutral rearm, before a release was requested.

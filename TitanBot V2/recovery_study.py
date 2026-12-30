@@ -56,7 +56,7 @@ QUIET = {
 }
 
 
-def run_one(args):
+def run_one(args, *, window=None):
     group, beam, dt, unit, pickups = args
     seed, fit, pair, torque, *_ = unit
     assert pair is not None
@@ -70,11 +70,15 @@ def run_one(args):
         "late",
         "async",
     )
+    if window is not None:
+        record = seed == SEED
     trace, rigs = [], []
     last, lost, brake_off = None, None, None
     max_temp = peak_servo = peak_pwm = peak_wait = peak_open = 0.0
     drop = None
     frame = 10 if group == "phase" else 0
+    if window is not None:
+        frame = window.phase
 
     def prepare(r):
         rigs.append(r)
@@ -83,6 +87,12 @@ def run_one(args):
         r.tool.wide_open = True
         r.tool.frame_phase = frame
         r.tool.memory_ms, r.tool.cut_us = MEMORY.get(group, (0, None))
+        if window is not None:
+            r.tool.startup_ms = window.admit_ms
+            r.tool.memory_ms = window.memory_ms
+            r.tool.cut_us = window.cut_us
+            r.drive_supply.common_ohm = window.resistance
+            r.drive_supply.extra_logic_A = window.logic
         if group in QUIET:
             r.tool.memory_ms, r.tool.cut_us, r.tool.quiet_delay = QUIET[group]
         if mode_s:
@@ -137,7 +147,7 @@ def run_one(args):
                     jaw.final_z,
                     force,
                     jaw.amps,
-                    jaw.rail,
+                    jaw.rail if window is None or jaw.pulses else np.nan,
                     r.volts,
                     r.amps,
                     math.hypot(*r.d.qvel[:2]),
@@ -164,7 +174,8 @@ def run_one(args):
     loss_z = r.tool.final_z
     held = not mode_s or r.ctrl.jaw_phase == HELD
     r.signal = True
-    while r.now < RELEASE_MS + 1100:
+    # U can coast through output capacitance after the commanded stop.
+    while r.now < RELEASE_MS + (1300 if window is not None else 1100):
         if r.now == ARM_MS:
             arm_z = r.tool.final_z
             armed = r.arm()

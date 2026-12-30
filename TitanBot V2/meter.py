@@ -105,12 +105,15 @@ def update(r, vm):
         b = (0.,0.,0.)
     v, i, vs, logic, vl, supply.vin, servo_in = sample(
         ocv(r.soc),
-        0.90 if r.fan else 0.69,
+        (0.90 if r.fan else 0.69) + getattr(supply, "extra_logic_A", 0.0),
         vm,
         b,
         drive=supply.setpoint,
         eta_vm=supply.eff,
     )
+    # Extra common series path on the optional U board. The converter
+    # regulates upstream of the switch, so input power is already included.
+    vs -= getattr(supply, "common_ohm", 0.0)*sum(b)
     r.volts, r.amps = quantize(v), quantize(i)
     if r.tool:
         r.tool.rail = vs

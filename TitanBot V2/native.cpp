@@ -7,6 +7,12 @@
 #endif
 #include "src/axial.h"
 #include "src/monitor.h"
+#include "src/window.h"
+API int frame_window(uint8_t* buf,int pan,int offset,int opening){
+    if(!titan::window::frame(buf,pan,offset,opening!=0))return -1;
+    titan::window::channel(buf+12,titan::window::clockOn,titan::window::clockOff);
+    return titan::window::prescale;
+}
 using namespace titan;
 API Controller* make_controller() { return new Controller; }
 // Host adapter for the same transaction sequence as the ESP32. The fixture

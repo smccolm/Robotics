@@ -43,6 +43,7 @@ ASSETS = {
     "/power.svg": ROOT / "fabrication/power.svg",
     "/decks.svg": ROOT / "fabrication/decks.svg",
     "/make.csv": ROOT / "fabrication/make.csv",
+    "/D062-section.png": ROOT / "renders/D062-section.png",
     "/hub.png": ROOT / "renders/hub.png",
     "/harness-changes.csv": ROOT / "fabrication/harness/changes.csv",
     "/Harness-K.step": ROOT / "fabrication/harness/Harness-K.step",
@@ -80,6 +81,7 @@ for name in [
     "cooling-faults.csv","cooling-events.csv","cooling-obstruction.csv","cooling-watch.json",
     "o-bond.json","o-bond.csv","o-bond-trace.csv",
     "r-validation.csv", "r-validation.json",
+    "u-window.json","u-spice.json","u-spice.csv","u-edge.csv","u-corners.csv","u-phase.csv","u-decay.csv","u-missions.csv",
     "s-missions.csv", "s-recovery.json", "s-broad.csv", "s-previous.csv",
     "s-decoder.csv", "s-phase.csv", "s-quiet.csv", "s-shutdown.json", "s-hold.csv", "s-cut100.csv",
     "r-pulse.json", "r-pulse.csv", "r-challenge.json", "r-challenge.csv", "r-matched.json", "r-schedules.csv", "r-inlet.csv",
@@ -352,6 +354,7 @@ ASSETS["/Q01-sensors.step"]=ROOT/"fabrication/paired/Q01-sensors.step"
 ASSETS["/paired-leads.csv"]=ROOT/"fabrication/paired/leads.csv"
 ASSETS["/paired-bom.csv"]=ROOT/"fabrication/paired/bom.csv"
 ASSETS["/Paired.pdf"]=ROOT/"exports/Paired.pdf"
+ASSETS["/Window.pdf"]=ROOT/"exports/Window.pdf"
 ASSETS["/P01-sensors.step"]=ROOT/"fabrication/thermal/P01-sensors.step"
 ASSETS["/thermal-leads.csv"]=ROOT/"fabrication/thermal/leads.csv"
 ASSETS["/thermal-bom.csv"]=ROOT/"fabrication/thermal/bom.csv"

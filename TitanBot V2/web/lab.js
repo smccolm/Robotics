@@ -306,7 +306,7 @@ const pages = {
     'scope.csv',
     ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage', 'Fan tach', 'Tach rise', 'Encoder', 'Stray light', 'O · Loaded rails'],
   ],
-  logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators', 'S · Recovery', 'S · Jaw signals', 'S · Last pulse', 'T · Early cutoff']],
+  logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators', 'S · Recovery', 'S · Jaw signals', 'S · Last pulse', 'T · Early cutoff', 'U · Frame gate', 'U · Power off']],
   power: [
     'Power & cooling',
     'Pack discharge and rail limits',
@@ -1231,6 +1231,33 @@ function draw() {
     );
   }
   if (tab === 'logic') {
+    if (option===6 || option===7) {
+      const d=data['u-window'], m=d.limits, s=data['u-spice'], rail=option===7;
+      $('title').textContent=rail?'U · Stored charge after inhibit':'U · One stop, two pulse widths';
+      $('export').href=rail?'/u-decay.csv':'/u-edge.csv';
+      sidebar(rail?'Switched rail · model only':'Frame gate · model only',rail?[
+        ['Assumed output load','220 µF'],
+        ['SPICE · switch off',fixed(s.power_ms,1)+' ms'],
+        ['SPICE · below 0.5 V',fixed(s.half_volt_ms,1)+' ms'],
+        ['Slow case · below 0.5 V',fixed(m.off_ms,1)+' ms'],
+        ['First switch · low voltage',m.fails75+' / '+m.corners],
+        ['U7 · low voltage',m.fails90+' / '+m.corners],
+        ['Lowest terminal at 3 A',fixed(m.low90,3)+' V'],
+      ]:[
+        ['SPICE · direct',fixed(s.direct_us,1)+' µs'],
+        ['SPICE · gated',fixed(s.sampled_us,1)+' µs'],
+        ['Direct · clipped cases',m.direct+' / '+m.phases],
+        ['U · clipped cases',m.clipped+' / '+m.phases],
+        ['Paired build passes',d.both+' / '+d.groups.broad.count],
+        ['Forced cut · early drops',d.groups.forced.early+' / '+d.groups.forced.count],
+      ],rail?'Worst modeled cutoff and discharge resistance. A 470 µF load can remain above 0.5 V beyond the 250 ms restart guard. Verify stored charge and backfeed on the actual harness.':
+        'At the falling permit edge, direct gating shortens the left jaw pulse. U samples permission before the first channel and lets the whole group finish.',
+        'Proposed U board only. The upstream disconnect remains independent. Hardware timing and mechanical response are unverified.');
+      return rail?traces(d.decay,[[1,'Power switch',0,1,'',0],[2,'47 µF',0,5.1,'V'],
+        [3,'220 µF',0,5.1,'V'],[4,'470 µF',0,5.1,'V']],'ms',true):
+        traces(d.edge,[[1,'Permit',0,1,'',0],[2,'Direct · clipped',0,1,'',0],
+          [3,'U · complete',0,1,'',0]],'µs',true);
+    }
     if (option===4 || option===5) {
       const d=data['s-shutdown'], c=d.cases, early=option===5;
       $('title').textContent=early?'T · Requesting a clean final pulse':'S · When the last pulse is cut short';
@@ -1722,7 +1749,7 @@ const names = [
   'holdout',
   'evidence',
   'clearance',
-  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired','r-matched','r-challenge','r-pulse','r-validation','s-recovery','s-shutdown',
+  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired','r-matched','r-challenge','r-pulse','r-validation','s-recovery','s-shutdown','u-window','u-spice',
 ];
 
 function updateChecks() {

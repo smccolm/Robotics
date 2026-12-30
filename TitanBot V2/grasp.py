@@ -255,6 +255,8 @@ class Fixture:
         self.memory_ms = 0
         self.cut_us = None
         self.missing_since = None
+        self.startup_ms = 0
+        self.request_since = None
         self.quiet_delay = None
         self.off_request = None
         self.pulses = False
@@ -269,6 +271,16 @@ class Fixture:
         # Disabling the previous model irreversibly zeroed the two gains.
         phase = r.ctrl.jaw_phase
         permitted = r.armed and phase not in (WAIT, READY)
+        if self.startup_ms:
+            # TB-U01: while inhibited, no stale decoder command can regain
+            # torque on a new request before the first admitted full frame.
+            if not permitted:
+                self.request_since = None
+            elif self.request_since is None:
+                self.request_since = r.now
+                self.offset = None
+            permitted = (permitted and r.now-self.request_since >= self.startup_ms
+                         and (self.offset is not None or r.now % 20 == self.frame_phase))
         if self.quiet_delay is not None:
             if r.ctrl.quiet_request(r.now):
                 if self.off_request is None:

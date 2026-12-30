@@ -113,6 +113,7 @@ def freecad():
 
 def render():
     call(PY, "axle_section.py")
+    call(PY, "cushion_section.py")
     call(PY, "registered_sections.py")
     call(PY, "registered_sections.py","--rolling")
     call(PY, "spring_cad.py","--mesh")
@@ -164,6 +165,7 @@ def electronics():
     call(PY, "permit.py")
     call(PY, "encoder_board.py")
     call(PY, "monitor_board.py")
+    call(PY, "window_board.py")
     call(PY, "thermal_board.py")
     call(PY, "thermal_board.py","--paired")
     call(PY, "optical_study.py")
@@ -185,6 +187,7 @@ def electronics():
         "toolchain/check.sh",
     )
     call(PY, "permit_sim.py")
+    call(PY, "window_study.py", "--spice")
     call(
         "docker",
         "run",
@@ -218,7 +221,7 @@ def electronics():
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -271,6 +274,7 @@ def verify():
     call(PY, "response_validation.py")
     call(PY, "recovery_report.py")
     call(PY, "signal_loss.py")
+    call(PY, "window_study.py")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -460,6 +464,24 @@ def pack():
             "results/s-shutdown.json",
             "results/firmware-quiet.json",
             "electronics/recovery/README.md",
+            "electronics/window/README.md",
+            "electronics/window/Window.kicad_sch",
+            "electronics/window/parts.csv",
+            "electronics/window/ports.csv",
+            "exports/Window.pdf",
+            "renders/D062-section.png",
+            "src/window.h",
+            "results/firmware-window.json",
+            "results/Window.xml",
+            "results/window-erc.txt",
+            "results/u-window.json",
+            "results/u-missions.csv",
+            "results/u-phase.csv",
+            "results/u-spice.json",
+            "results/u-spice.csv",
+            "results/u-edge.csv",
+            "results/u-decay.csv",
+            "results/u-corners.csv",
             "electronics/paired/README.md",
             "electronics/paired/Paired.kicad_pcb",
             "electronics/paired/Paired.kicad_sch",
@@ -770,6 +792,7 @@ def main():
         call(PY,"recovery_study.py")
         call(PY,"recovery_study.py","--memory")
         call(PY,"recovery_study.py","--quiet")
+        call(PY,"window_trials.py")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

@@ -92,6 +92,11 @@ class InstalledBearingTests(unittest.TestCase):
         import spring_cad as spring
         from design import MOTOR_Y
 
+        from PIL import Image
+
+        with Image.open(ASSETS["/D062-section.png"]) as section:
+            self.assertGreaterEqual(section.width, 1500)
+            section.verify()
         free = cq.importers.importStep(str(ASSETS["/parts/D062_Cushion.step"])).val()
         loaded = spring.cushion().val()
         shoulder = axle.STOP - spring.RECESS

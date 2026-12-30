@@ -1,0 +1,41 @@
+TB-U01 behavioral stop test. Seconds, volts, ohms. No vendor silicon models.
+V33 logic 0 3.3
+V5 vs 0 5.02
+* LED3 clocks at intervals of 20ms. Use a 20ns sampling aperture.
+Vclock sample 0 PULSE(0 3.3 20m 1n 1n 20n 20m)
+Vpermit allow 0 PWL(0 0 1m 0 1.00001m 3.3 102.037m 3.3 102.03701m 0)
+* LED1 starts 128 ticks after LED3. Active for 332 ticks.
+Vleft raw 0 PULSE(0 3.3 20.625m 1n 1n 1.62109375m 20m)
+R1 allow rc 24.9k
+C1 rc 0 1u
+.model schmitt sw(Ron=1 Roff=1e12 Vt=1.4 Vh=.35)
+Sdelay logic delay rc 0 schmitt off
+Rweak delay 0 100k
+.model sampling sw(Ron=10 Roff=1e12 Vt=1.65 Vh=.1)
+Ssample allow stored sample 0 sampling off
+Chold stored 0 10p
+Rleak stored 0 100G
+Breset reset 0 V=3.3-v(delay)
+Sreset stored 0 reset 0 sampling on
+Brun run 0 V=(v(stored)>1.65)?3.3:0
+Bpwm pwm 0 V=(v(run)>1.65)?v(raw):0
+Bdirect direct 0 V=(v(allow)>1.65)?v(raw):0
+Bpower power 0 V=max(v(allow),v(delay))
+R2 power 0 10k
+* OFF-state test only. Ignore switching slew and reverse current.
+* U7 input remains live. Worst RPD and no external load once disabled.
+.model gate sw(Ron=.011 Roff=1e12 Vt=1.65 Vh=.1)
+Sgate vs vout power 0 gate
+Boff off 0 V=3.3-v(power)
+.model discharge sw(Ron=253 Roff=1e12 Vt=1.65 Vh=.1)
+Sdown vout 0 off 0 discharge
+Cload vout 0 220u
+.control
+set wr_singlescale
+set wr_vecnames
+set numdgt=12
+tran 1u 310m 90m 1u
+wrdata exports/u.dat v(allow) v(rc) v(delay) v(run) v(raw) v(direct) v(pwm) v(power) v(vout)
+quit
+.endc
+.end

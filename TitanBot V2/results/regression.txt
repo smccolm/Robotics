@@ -97,9 +97,9 @@ test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and
 test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
 test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
-test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
-test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... Executing <Task pending name='Task-56' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1462> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.140 seconds
+test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... Executing <Task pending name='Task-34' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1462> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.204 seconds
 ok
+test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
 test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
 test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
@@ -190,8 +190,12 @@ test_mux_calibration_and_expiry (test_thermal.ProbeTests.test_mux_calibration_an
 test_netlist_and_installed_pads (test_thermal.ProbeTests.test_netlist_and_installed_pads) ... ok
 test_paired_carrier (test_thermal.ProbeTests.test_paired_carrier) ... ok
 test_paired_netlist (test_thermal.ProbeTests.test_paired_netlist) ... ok
+test_continuous_trials (test_window.WindowChecks.test_continuous_trials) ... ok
+test_firmware_frame (test_window.WindowChecks.test_firmware_frame) ... ok
+test_kicad_routes_and_ports (test_window.WindowChecks.test_kicad_routes_and_ports) ... ok
+test_phase_power_and_spice (test_window.WindowChecks.test_phase_power_and_spice) ... ok
 
 ----------------------------------------------------------------------
-Ran 180 tests in 94.174s
+Ran 184 tests in 159.696s
 
 OK

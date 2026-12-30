@@ -22,6 +22,7 @@ exports/*
 !exports/Monitor.pdf
 !exports/Thermal.pdf
 !exports/Paired.pdf
+!exports/Window.pdf
 !fabrication/registered/integration.bin
 !exports/cam/
 !exports/fasteners.csv

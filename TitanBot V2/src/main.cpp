@@ -1,6 +1,12 @@
 // Titan V2 bench firmware for ESP32-S3-DevKitC-1U-N16R8. Boots inhibited.
 // No movement unless the lid interlock, monitor, fresh neutral arm and drive frames agree.
 #include "control.h"
+#ifdef FRAME_WINDOW
+#include "window.h"
+#ifdef EARLY_PWM_OFF
+#error "ALL_LED_OFF would also remove the U frame clock"
+#endif
+#endif
 #include "monitor.h"
 #include "bridge.h"
 #ifdef EXTERNAL_MOTOR_3V3
@@ -45,6 +51,22 @@ bool read16(uint8_t addr,uint8_t reg,int16_t &out,bool le=false){
     uint8_t a=Wire.read(),b=Wire.read();out=le?(b<<8)|a:(a<<8)|b;
     return true;
 }
+#ifdef FRAME_WINDOW
+bool writeFrame(int pan,int offset,bool opening,bool setup=false){
+    uint8_t buf[16];
+    if(!window::frame(buf,pan,offset,opening))return false;
+    if(setup)window::channel(buf+12,window::clockOn,window::clockOff);
+    const size_t n=setup?16:12;
+    Wire.beginTransmission(PCA);
+    Wire.write(uint8_t(6));
+    if(Wire.write(buf,n)!=n || Wire.endTransmission()!=0)return false;
+    if(!setup)return true;
+    Wire.beginTransmission(PCA);Wire.write(uint8_t(6));
+    if(Wire.endTransmission(false)!=0 || Wire.requestFrom(PCA,uint8_t(n))!=n)return false;
+    for(size_t i=0;i<n;i++)if(Wire.read()!=buf[i])return false;
+    return true;
+}
+#else
 bool servo(uint8_t ch,int us){
     // Keep command pulse edges separated within each 20 ms frame.
     // This does not cap servo stall current.
@@ -54,6 +76,7 @@ bool servo(uint8_t ch,int us){
     for(int v:{int(on&255),int(on>>8),int(off&255),int(off>>8)})Wire.write(uint8_t(v));
     return Wire.endTransmission()==0;
 }
+#endif
 struct TemperaturePort {
     bool write(uint16_t word) {
         Wire.beginTransmission(TEMP);
@@ -78,13 +101,40 @@ bool setupMonitor(){
            read16(INA,0,config) && monitor.matches(maker,die,config);
 }
 bool setupPca(){
+#ifdef FRAME_WINDOW
+    // NXP PCA9685 MODE1. Select the external 24.576 MHz reference while
+    // asleep. EXTCLK is sticky. A controller-only reset may leave it set.
+    if(!write8(PCA,0,0x30)||!write8(PCA,0,0x70)||
+       !write8(PCA,254,window::prescale)||!write8(PCA,1,4)||
+       !write8(PCA,0,0x60))return false;
+    delay(1);
+    int16_t mode;
+    if(!read16(PCA,0,mode)|| (uint16_t(mode)&0x7fff)!=0x6004)return false;
+    // If previously in restart state, resume before rewriting channel data.
+    if((uint16_t(mode)&0x8000) && !write8(PCA,0,0xe0))return false;
+    return writeFrame(1500,0,false,true);
+#else
     // Internal 25 MHz oscillator. Prescale 121 gives approximately 50 Hz.
     if(!write8(PCA,0,0x30)||!write8(PCA,254,121)||!write8(PCA,1,4)||!write8(PCA,0,0x20))return false;
-    delay(1);return servo(0,1500)&&servo(1,1500)&&servo(2,1500);
+    delay(1);
+    return servo(0,1500)&&servo(1,1500)&&servo(2,1500);
+#endif
+}
+#ifdef FRAME_WINDOW
+// Require a full off dwell after deassertion. A short restart can leave
+// the Schmitt input just above its falling threshold, defeating the guard.
+bool requested=false;
+uint32_t disabledAt=0;
+#endif
+void stopServos(){
+    digitalWrite(PIN_SERVO_OE,HIGH);
+#ifdef FRAME_WINDOW
+    if(requested){requested=false;disabledAt=millis();}
+#endif
 }
 void inhibit(){
     digitalWrite(PIN_ENABLE,LOW);
-    digitalWrite(PIN_SERVO_OE,HIGH);
+    stopServos();
     for(int i=0;i<8;i++)ledcWrite(i,0);
 }
 void apply(){
@@ -94,11 +144,15 @@ void apply(){
         inhibit();return;
     }
     if(ctl.brake && !ctl.active()){
-        digitalWrite(PIN_SERVO_OE,HIGH);
+        stopServos();
         for(int i=0;i<8;i++)ledcWrite(i,1023);
         digitalWrite(PIN_ENABLE,HIGH);return;
     }
     if(!ctl.active() || ctl.waiting()){inhibit();return;}
+#ifdef FRAME_WINDOW
+    // Reject an early rearm rather than silently starting later.
+    if(!requested && millis()-disabledAt<250u){ctl.stop(INTERLOCK);inhibit();return;}
+#endif
 #ifdef EXTERNAL_MOTOR_3V3
     const int width=ctl.jawWidth(true);
 #else
@@ -114,8 +168,13 @@ void apply(){
     {
     // Permit needs ENABLE to pass jaw pulses. During recovery explicitly
     // coast both bridge inputs and force LED0 (pan) fully off on the PCA.
+#ifdef FRAME_WINDOW
+    // Consecutive channels in one STOP. Never rewrite LED3 during operation.
+    if(!writeFrame(1500+int(400*ctl.pan),width,ctl.opening())){
+#else
     const bool panOK=ctl.opening() ? write8(PCA,0x09,0x10) : servo(0,1500+int(400*ctl.pan));
     if(!panOK||!servo(1,1500+width)||!servo(2,1500-width)){
+#endif
         ctl.stop(BUS);inhibit();return;
     }
     }
@@ -139,6 +198,9 @@ void apply(){
         ctl.stop((contactOpened || !digitalRead(PIN_RUN_OK))?INTERLOCK:!digitalRead(PIN_FAULT_N)?BRIDGE:LOST,millis());
         inhibit();return;
     }
+#ifdef FRAME_WINDOW
+    requested=true;
+#endif
     digitalWrite(PIN_SERVO_OE,LOW);digitalWrite(PIN_ENABLE,HIGH);
 }
 bool ready=false;
@@ -174,6 +236,10 @@ void setup(){
         ledcAttachPin(motor[i],i);
     }
     inhibit();Wire.begin(PIN_SDA,PIN_SCL,100000);Wire.setTimeOut(2);
+#ifdef FRAME_WINDOW
+    // During a warm reboot, let the RC clear before touching PCA registers.
+    delay(250);
+#endif
     ready=pwmOK && setupMonitor() && setupPca();
 #ifdef LOCAL_PROBES
     ctl.distributed=true;

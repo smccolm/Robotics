@@ -14,6 +14,7 @@ sh toolchain/distribution.sh
 sh toolchain/permit.sh
 sh toolchain/encoder.sh
 sh toolchain/monitor.sh
+sh toolchain/window.sh
 sh toolchain/thermal.sh
 sh toolchain/thermal.sh paired
 ngspice -b electronics/response/pulse.cir
