@@ -218,7 +218,7 @@ def electronics():
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -269,6 +269,8 @@ def verify():
     call(PY, "response_trials.py")
     call(PY, "response_finish.py")
     call(PY, "response_validation.py")
+    call(PY, "recovery_report.py")
+    call(PY, "signal_loss.py")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -441,6 +443,22 @@ def pack():
             "results/r-pulse.csv",
             "results/r-pulse.json",
             "results/firmware-response.json",
+            "results/firmware-recovery.json",
+            "results/s-missions.csv",
+            "results/s-broad.csv",
+            "results/s-previous.csv",
+            "results/s-recovery.json",
+            "results/s-decoder.csv",
+            "results/s-quiet.csv",
+            "results/s-phase.csv",
+            "results/s-hold.csv",
+            "results/s-cut100.csv",
+            "results/s-cut_hold.csv",
+            "results/s-late.csv",
+            "results/s-async.csv",
+            "results/s-shutdown.json",
+            "results/firmware-quiet.json",
+            "electronics/recovery/README.md",
             "electronics/paired/README.md",
             "electronics/paired/Paired.kicad_pcb",
             "electronics/paired/Paired.kicad_sch",
@@ -468,6 +486,7 @@ def pack():
             "fabrication/paired/Q02.dxf",
             "fabrication/paired/Q02.step",
             "bench/pairs-template.csv",
+            "bench/jaw-template.csv",
             "results/p-local.json",
             "results/p-analog.json",
             "results/p-analog.csv",
@@ -747,6 +766,9 @@ def main():
         for script in ("buffered.py","seat_response.py","rolling_heat.py"):
             call(PY,script,*variants)
         call(PY,"validation.py",*variants,"--o-refine")
+        call(PY,"recovery_study.py")
+        call(PY,"recovery_study.py","--memory")
+        call(PY,"recovery_study.py","--quiet")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

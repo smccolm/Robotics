@@ -15,7 +15,10 @@ struct Frame {
     uint8_t mode, version;
 };
 static_assert(sizeof(Frame) == 20, "wire layout");
-enum Mode : uint8_t { STOP=0, ARM=1, DRIVE=2 };
+enum Mode : uint8_t { STOP=0, ARM=1, DRIVE=2, INSPECTED=4, OPEN_JAWS=5 };
+// S only. CHECK requires an operator to inspect/support the jaws at boot
+// and after opening. HELD means unknown load, not proof of retention.
+enum class Recovery : uint8_t { LEGACY, CHECK, NORMAL, HELD, WAIT, READY, OPENING };
 enum Trip : uint8_t { IDLE=0, OK, LOST, SUPPLY, CURRENT, INTERLOCK, BRIDGE, BUS, STALL, HOT, RANGE, TACH_FAULT, PROBE_FAULT, HEAT_RISE, ENERGY_LIMIT, RESPONSE_FAULT };
 struct Inputs {
     float volts, amps, temp, cm;
@@ -92,9 +95,23 @@ struct Controller {
         return MAX_DUTY+(clamp(strafeReserve,0,.16f)+bonus)*lateral;
     }
     // One outward sweep per deliberate full opening from a held grip at rest.
+    Recovery recovery=Recovery::LEGACY;
+    uint32_t recoveryAt=0;
+    int heldWidth=-32;
+    bool waiting() const {
+        return recovery==Recovery::WAIT || recovery==Recovery::READY;
+    }
+    bool opening() const { return recovery==Recovery::OPENING; }
+    // Optional T bench trial. Request PCA9685 ALL_LED_OFF_H before a
+    // predictable cutoff. Never defer the independent hard inhibit.
+    bool quietRequest(uint32_t now) const {
+        return active() && !waiting() && (now-last>=100u ||
+                (opening() && now-recoveryAt>=920u));
+    }
     bool gripped=false;
     uint8_t sweep=0;
     int jawWidth(bool wide) const {
+        if(opening())return heldWidth;
         const int base=int(162*grip)-32;
         if(!wide || !active() || brake || !sweep)return base;
         const int ramp=sweep<8?sweep:(sweep<=16?8:24-sweep);
@@ -126,8 +143,15 @@ struct Controller {
         return OK;
     }
     void stop(Trip reason,uint32_t now=0) {
+        // A second STOP must preserve the pending recovery and the last
+        // command. Avoid waking a stopped bridge just to brake a waiting jaw.
+        const bool parked=waiting() || opening();
+        if(active() && recovery==Recovery::NORMAL && (grip>0 || sweep)) {
+            heldWidth=jawWidth(true);
+            recovery=Recovery::HELD;
+        }else if(parked)recovery=Recovery::HELD;
         coastSlot=yawChange=false;
-        brake=active() && (reason==LOST || reason==RANGE);
+        brake=active() && !parked && (reason==LOST || reason==RANGE);
         brakeStart=now;
         if(active()) { if(++session==0) session=1; sequence=0; }
         state=reason;
@@ -135,17 +159,41 @@ struct Controller {
         cmd={}; pan=grip=0; gripped=false; sweep=0;
     }
     bool receive(const Frame &f,uint32_t now) {
-        if(f.version!=2 || f.mode>DRIVE) return false;
+        const bool special=f.mode==INSPECTED || f.mode==OPEN_JAWS;
+        if(f.version!=2 || (f.mode>DRIVE && !special)) return false;
         if(f.mode==STOP) {stop(IDLE); return true;}
         if(f.session!=session || int32_t(f.seq-sequence)<=0) return false;
         if(active() && now-last>=TIMEOUT_MS) {stop(LOST,now);return false;}
         for(auto n:{f.x,f.y,f.yaw,f.pan,f.grip}) if(n>1000||n< -1000)return false;
         if(f.grip<0)return false;
+        const bool neutral=!(f.x || f.y || f.yaw || f.pan || f.grip);
+        if(f.mode==INSPECTED) {
+            if(!neutral || active() || brake || recovery!=Recovery::CHECK ||
+               coolingCheck(now)!=OK)return false;
+            recovery=Recovery::NORMAL;
+            // Invalidate any ARM buffered before this confirmation.
+            if(++session==0)session=1;
+            sequence=0;
+            return true;
+        }
+        if(recovery==Recovery::CHECK)return false;
+        if(f.mode==OPEN_JAWS) {
+            if(!neutral || !active() || recovery!=Recovery::READY)return false;
+            recovery=Recovery::OPENING;
+            recoveryAt=now;
+        }else if(waiting() || opening()) {
+            if(f.mode!=DRIVE || !neutral)return false;
+            if(waiting() && now-recoveryAt>=300)recovery=Recovery::READY;
+        }
         if(f.mode==ARM) {
             if(brake || active() || f.x || f.y || f.yaw || f.pan || f.grip) return false;
             const Trip gate=coolingCheck(now);
             if(gate!=OK){state=gate;return false;}
             if(needsCooling() && estimate()>entryLimit()){state=HEAT_RISE;return false;}
+            if(recovery==Recovery::HELD) {
+                recovery=Recovery::WAIT;
+                recoveryAt=now;
+            }
             state=OK; admission=true;
             for(auto &t:lastTick)t=now;
         }else if(!active())return false;
@@ -191,6 +239,20 @@ struct Controller {
         if(overCurrent(amps,now))return stop(CURRENT);
         if(temperature>72)return stop(HOT);
         if(active() && now-last>=TIMEOUT_MS)return stop(LOST,now);
+        if(waiting())return;
+        if(opening()) {
+            // Stationary wide opening from the last pulse offset. Limit the
+            // change per accepted control tick even if the loop runs late.
+            const uint32_t elapsed=now-recoveryAt;
+            if(elapsed>=1000) {
+                stop(IDLE);
+                recovery=Recovery::CHECK;
+                return;
+            }
+            const int target=elapsed<720 ? -88 : -32;
+            heldWidth+=int(clamp(float(target-heldWidth),-4.f,4.f));
+            return;
+        }
         if(brake){
             // Never modulate link loss, range trips, release or a neutral command.
             const auto elapsed=now-brakeStart;

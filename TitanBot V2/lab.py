@@ -15,6 +15,7 @@ from wheel_drive import Drive,seated_drive,registered_drive,rolling_drive
 from rig import Rig, base
 from regulated import Supply
 from grasp import plant, command as payload_command
+from protocol import CHECK, NORMAL, HELD, WAIT, OPENING, INSPECTED, OPEN_JAWS
 
 THREE = ROOT.parent / "Simulation/node_modules/three"
 ASSETS = {
@@ -79,6 +80,8 @@ for name in [
     "cooling-faults.csv","cooling-events.csv","cooling-obstruction.csv","cooling-watch.json",
     "o-bond.json","o-bond.csv","o-bond-trace.csv",
     "r-validation.csv", "r-validation.json",
+    "s-missions.csv", "s-recovery.json", "s-broad.csv", "s-previous.csv",
+    "s-decoder.csv", "s-phase.csv", "s-quiet.csv", "s-shutdown.json", "s-hold.csv", "s-cut100.csv",
     "r-pulse.json", "r-pulse.csv", "r-challenge.json", "r-challenge.csv", "r-matched.json", "r-schedules.csv", "r-inlet.csv",
     "p-art.json","q-art.json","q-interface.csv","q-paired.json","q-schedules.csv","q-kit.json","q-faults.csv","q-inlet.csv","q-gaps.csv",
     "p-local.json","p-analog.json","p-analog.csv","p-schedules.csv","p-inlet.csv","p-gaps.csv","p-kit.json","p-faults.csv",
@@ -342,7 +345,7 @@ for part in CATALOG["rolling"]["make"]:
 for name in ("integrated","wheelO","driveO","boardO","powerO","monitorO"):
     ASSETS["/"+name+".png"]=ROOT/"renders"/(name+".png")
 
-O_RAILS = ("rolling","thick","thermal","paired","response")
+O_RAILS = ("rolling","thick","thermal","paired","response","recovery")
 ASSETS["/Q02.step"]=ROOT/"fabrication/paired/Q02.step"
 ASSETS["/Q02.dxf"]=ROOT/"fabrication/paired/Q02.dxf"
 ASSETS["/Q01-sensors.step"]=ROOT/"fabrication/paired/Q01-sensors.step"
@@ -381,9 +384,13 @@ class Bench:
         return seated_drive() if self.rail=="seated" else Drive()
 
     def fit_supply(self, seed):
-        if self.rail in ("thermal","paired","response"):
+        self.last_pan, self.last_jaw = 0.0, -32
+        if self.rail in ("thermal","paired","response","recovery"):
             from local_plant import LocalPlant
             self.r.local=self.r.sensors=LocalPlant(self.r.ctrl,self.r.ambient,paired=self.rail!="thermal")
+            if self.rail=="recovery":
+                self.r.ctrl.use_recovery()
+                self.r.local.watch=True
             if self.rail=="response":
                 self.r.ctrl.use_response()
                 self.r.local.watch=True
@@ -418,13 +425,30 @@ class Bench:
             self.demo = False
             self.owner = None
             self.fault = "clear"
+        if action in ("inspect", "release"):
+            if (self.rail!="recovery" or not self.r.signal or self.fault!="clear"
+                    or type(m.get("session")) is not int or m["session"]!=self.r.ctrl.session):
+                return
+            if action=="inspect" and self.r.ctrl.jaw_phase==CHECK and not self.r.tool:
+                self.r.ctrl.send(self.r.now, INSPECTED)
+            if action=="release" and socket==self.owner and not self.demo:
+                self.r.ctrl.send(self.r.now, OPEN_JAWS)
+            return
         if action in ("payload", "narrow", "wide"):
+            if self.rail=="recovery" and self.r.ctrl.jaw_phase!=NORMAL:
+                return
             if self.r.armed or self.r.ctrl.brake or self.fault != "clear" or self.r.tool:
                 return
             if action == "payload":
                 self.opening = None
                 self.r = plant(42004, "washer", drive=self.wheelset())
                 self.fit_supply(42004)
+                if self.rail=="recovery":
+                    # The support tray is in place and inspection was confirmed
+                    # before loading this specimen. Repeat on its fresh controller.
+                    self.r.tool.wide_open=True
+                    if not self.r.ctrl.send(0,INSPECTED):
+                        return
             else:
                 if self.rail != "installed":
                     return
@@ -441,7 +465,14 @@ class Bench:
             self.last = time.monotonic()
             self.teststart = self.r.now
             return
-        if action in ("arm", "test") and not self.r.tool and not self.r.armed and self.r.arm():
+        if action in ("arm", "test") and not self.r.armed:
+            pending=self.r.ctrl.jaw_phase==HELD
+            if self.r.tool and not pending:
+                return
+            if pending and (action!="arm" or self.fault!="clear"):
+                return
+            if not self.r.arm():
+                return
             self.owner = socket
             self.demo = action == "test"
             self.teststart = self.r.now
@@ -455,7 +486,7 @@ class Bench:
                 or ax[-1] < 0
             ):
                 return
-            if not self.demo:
+            if not self.demo and self.r.ctrl.jaw_phase<WAIT:
                 self.r.axes = ax
             self.last = time.monotonic()
         if action == "fault":
@@ -482,7 +513,7 @@ class Bench:
                 "near",
             ]:
                 return
-            if fault in ("pair_split","pair_alias","both_lift") and self.rail not in ("paired","response"):
+            if fault in ("pair_split","pair_alias","both_lift") and self.rail not in ("paired","response","recovery"):
                 return
             if fault in ("open_ntc","hot_ntc") and not self.r.local:
                 return
@@ -547,6 +578,11 @@ class Bench:
                     else:
                         self.coast = max(0, self.coast - 1)
                     self.r.step()
+                    if self.rail=="recovery" and self.r.armed:
+                        if self.r.ctrl.jaw_phase==NORMAL:
+                            self.last_pan=self.r.out[4]
+                        if self.r.ctrl.jaw_phase in (NORMAL,OPENING):
+                            self.last_jaw=self.r.ctrl.jaw_width(True)
                     if self.r.tool:
                         self.r.tool.observe(self.r, False)
                     if not self.r.armed:
@@ -565,7 +601,10 @@ class Bench:
                 if not continue_after_step:
                     state = self.r.state()
                     state["rail"] = self.rail
+                    state["session"] = self.r.ctrl.session
                     state["jaw_us"] = self.r.ctrl.jaw_width(self.rail in ("installed","seated","keyed",*O_RAILS))
+                    if self.rail=="recovery":
+                        state.update(pan_position=self.last_pan,jaw_us=self.last_jaw)
                     if self.rail in O_RAILS:
                         p=self.r.wrench_probe
                         state["bearing"]=dict(peak_N=float(p.side_peak),drag_Nmm=float(p.max_torque),case=self.r.drive.drag_case)

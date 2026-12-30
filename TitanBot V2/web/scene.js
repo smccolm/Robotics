@@ -472,8 +472,8 @@ export async function setup() {
   const localGroup=new Option('P · Temperature leads','local');
   const backupGroup=new Option('Q · Backup probes','backup');
   function enabled(w) {
-    if(w.group==='backup')return ['paired','response'].includes(sample?.rail);
-    if(w.group==='local')return ['thermal','paired','response'].includes(sample?.rail);
+    if(w.group==='backup')return ['paired','response','recovery'].includes(sample?.rail);
+    if(w.group==='local')return ['thermal','paired','response','recovery'].includes(sample?.rail);
     return true;
   }
   for (const w of [...harness.wires,...kit.wires,...pairedKit.wires.filter(w=>w.group==='backup')]) {
@@ -533,7 +533,7 @@ export async function setup() {
     const board = mode === 'board' || mode === 'meter';
     const requested = routes.filter(({w}) => conductor.value ? w.name === conductor.value : w.group === branch.value);
     const probes = requested.some(({w}) => enabled(w) && ['local','backup'].includes(w.group));
-    const paired=['paired','response'].includes(sample?.rail);
+    const paired=['paired','response','recovery'].includes(sample?.rail);
     trace.querySelector('#wire-list').href = probes ? (paired?'/paired-leads.csv':'/thermal-leads.csv') : '/circuit.csv';
     trace.querySelector('#wire-step').href = probes ? (paired?'/Q01-sensors.step':'/P01-sensors.step') : '/Harness-K.step';
     trace.querySelector('#wire-bom').href = probes ? (paired?'/paired-bom.csv':'/thermal-bom.csv') : '/harness-changes.csv';
@@ -624,7 +624,7 @@ export async function setup() {
       h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    const sensor=mode==='sensor', paired=['paired','response'].includes(sample?.rail);
+    const sensor=mode==='sensor', paired=['paired','response','recovery'].includes(sample?.rail);
     detailPCB.visible=sensor;
     const photo = mode === 'photo';
     document.querySelector('#photographs').hidden = !photo;
@@ -705,14 +705,14 @@ export async function setup() {
     scene.background = mode === 'camera' ? new T.Color(0x4e6072) : null;
     const [name, desc] = looks[mode];
     document.querySelector('#name').textContent = sensor?(paired?'TB-Q01 · Paired probes':'TB-P01 · Local probes'):name;
-    document.querySelector('#description').textContent = mode === 'meter' && ['keyed','rolling','thick','thermal','paired','response'].includes(sample?.rail)
+    document.querySelector('#description').textContent = mode === 'meter' && ['keyed','rolling','thick','thermal','paired','response','recovery'].includes(sample?.rail)
       ? 'TB-N01 · Six connected leads · Other cables and solder mask hidden' : desc;
     if(sensor)document.querySelector('#description').textContent=(paired?'32 × 16 mm · U1 0x48 · U2 0x4A':'16 × 16 mm · U1 0x48')+' · Leads hidden · Orbit for underside';
     document.querySelector('#label').textContent = 'V2   /   0' + (Object.keys(looks).indexOf(mode) + 1);
     document.querySelector('#hint').hidden = mode === 'camera';
     inspectWire();
   }
-  const isO = s => !s || ['rolling','thick','thermal','paired','response'].includes(s.rail);
+  const isO = s => !s || ['rolling','thick','thermal','paired','response','recovery'].includes(s.rail);
   const bearings = {hero:'integrated',hub:'wheelO',board:'boardO',power:'powerO',drive:'driveO',monitor:'monitorO'};
   const updated = {registerN:'registerN',journalN:'journalN',hero:'registered',hub:'wheelN',board:'boardN',power:'powerN',drive:'driveN',monitor:'monitor'};
   const titles = { integrated:'TitanBot V2 · O',wheelO:'Bearing wheel',boardO:'Control deck',powerO:'Converter carrier',driveO:'Bearing drive',monitorO:'INA260 · TB-N01', bearingO:'O · Bearing roller', registerN:'N · Rim joint',journalN:'N · Roller section',registered:'TitanBot V2 · N', wheelN:'Registered rim', boardN:'Control deck', powerN:'Converter carrier', driveN:'Registered drive', monitor:'INA260 · TB-N01', hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
@@ -787,8 +787,8 @@ export async function setup() {
     }
     for (const [p, z] of fasteners)
       p.position.z = z + spread * (z > 45 ? 148 : z > 30 ? 39 : z < 10 ? -24 : 15);
-    layers.camera.rotation.z = s.out[4] * 36 * rad;
-    panLeads(s.out[4] * 36);
+    layers.camera.rotation.z = (s.pan_position ?? s.out[4]) * 36 * rad;
+    panLeads((s.pan_position ?? s.out[4]) * 36);
     layers.left.rotation.z = -(s.payload?.joints[0] ?? s.jaw_us * 0.09 * rad);
     layers.right.rotation.z = s.payload?.joints[1] ?? s.jaw_us * 0.09 * rad;
     payload.visible = !!s.payload && mode !== 'sensor' && mode !== 'exploded' && mode !== 'board' && mode !== 'meter' && mode !== 'screw';
@@ -836,7 +836,7 @@ export async function setup() {
     const changed = sample?.rail !== s.rail;
     sample = s;
     if (changed) {
-      const local=s.rail==='thermal',paired=['paired','response'].includes(s.rail);
+      const local=s.rail==='thermal',paired=['paired','response','recovery'].includes(s.rail);
       if(remoteSensor)remoteSensor.visible=!local&&!paired;
       for(const pad of originalPads)pad.visible=!paired;
       localBoard.mounted.visible=localBoard.isolated.visible=local;

@@ -29,7 +29,7 @@ function clear() {
   for (const k of [...keys]) hold(k, false);
   $('pan').value = $('grip').value = 0;
 }
-const manual = () => sim?.owner && !sim.demo && tab === 'twin';
+const manual = () => sim?.owner && !sim.demo && !(sim.jaw_phase>=4) && tab === 'twin';
 function neutral(op) {
   if ((op === 'test' || op === 'arm') && !$('photographs').hidden)
     document.querySelector('[data-view="arena"]').click();
@@ -86,6 +86,14 @@ for (const op of ['payload', 'narrow', 'wide']) $(op).onclick = () => {
   document.querySelector('[data-view="gripper"]').click();
   neutral(op);
 };
+$('jawAction').onclick = () => {
+  if (sim?.jaw_phase===3) {
+    neutral('arm');
+  } else if (sim?.jaw_phase===1 || sim?.jaw_phase===5) {
+    clear();
+    send(sim.jaw_phase===1?'inspect':'release',{session:sim.session});
+  }
+};
 $('rail').onchange = (e) => send('supply', { mode: e.target.value });
 $('fault').onchange = (e) => send('fault', { name: e.target.value });
 setInterval(refresh, 60);
@@ -106,13 +114,13 @@ $('meters').innerHTML = metrics
   )
   .join('');
 const values = all('.metric span');
-const isBearing = s => ['rolling','thick','thermal','paired','response'].includes(s?.rail);
+const isBearing = s => ['rolling','thick','thermal','paired','response','recovery'].includes(s?.rail);
 function update(s) {
   if (sim?.owner && !s.owner) clear();
   const swapped = sim?.rail !== s.rail;
   sim = s;
   if (swapped) {
-    const paired=s.rail==='paired'||s.rail==='response';
+    const paired=['paired','response','recovery'].includes(s.rail);
     $('kitSheet').href=paired?'/Paired.pdf':'/Thermal.pdf';
     $('kitSheet').textContent=paired?'Q01 schematic ↗':'P01 schematic ↗';
     $('kitStep').href=paired?'/Q01-sensors.step':'/P01-sensors.step';
@@ -142,6 +150,32 @@ function update(s) {
   $('fault').value = s.fault;
   $('rail').disabled = $('payload').disabled;
   $('opening').hidden = s.rail !== 'installed';
+  const j=s.jaw_phase || 0, held=j>=3;
+  $('recovery').hidden=!j;
+  $('pan').disabled=$('grip').disabled=held;
+  for(const k of inputs)k.disabled=held;
+  if(j) {
+    const action=$('jawAction');
+    const loaded=!!s.payload;
+    $('test').disabled ||= j!==2;
+    $('payload').disabled ||= j!==2;
+    $('arm').disabled ||= j!==2;
+    $('jawStage').textContent=['','Inspect jaws','Jaws checked','Grip pending','Neutral check','Release ready','Opening jaws'][j];
+    action.hidden=j===2 || j===4 || j===6 || (j===1 && loaded);
+    action.textContent=j===1?'Jaws checked':j===3?'Arm at neutral':'Release token';
+    action.disabled=!!inhibited || s.fault!=='clear' || s.brake || (j===5?!s.owner:s.busy);
+    const z=loaded?' · ΔZ '+fixed(s.payload.z,1)+' mm':'';
+    $('jawHint').textContent=[
+      '',
+      loaded?(s.payload.z < -25?'Token clear. Reset for a new run.':'Inspect the jaws. Token clearance unconfirmed.'):
+        'Check the catch tray and support the load before enabling motion.',
+      'Run the 50 g trial to test holding the token after radio loss.',
+      s.fault!=='clear'?'Clear the fault below. The jaw signal is off.':'Verify the load is supported. Neutral arm keeps the outputs off.',
+      'Checking 300 ms of neutral commands. Outputs are off.',
+      'Release only over the catch surface. Drive commands are locked.',
+      'Wheel commands zero. Pan signal off.'
+    ][j]+z;
+  }
   $('wide').disabled = $('narrow').disabled = $('payload').disabled;
   if (document.activeElement !== $('rail') || $('rail').disabled) $('rail').value = s.rail;
   $('ticks').textContent = s.ticks.map((n,i) => ['FL','FR','RL','RR'][i]+' '+n).join('  ·  ');
@@ -216,6 +250,7 @@ function update(s) {
       ' mm' +
       (s.demo ? '' : ' · Reset for new trial.');
   }
+  if(j && (held || j===1)) $('guide').textContent=$('jawHint').textContent;
   if(s.guard?.cause){
     const reasons=['','60 s energy limit','Insufficient driver heating','Both probes cooled abruptly','Sampling interrupted','Insufficient logic heating','Cooler driver reached 49 °C','Insufficient low-power time','Driver temperature sum fell under load'];
     $('guide').textContent=reasons[s.guard.cause]+'. Stop latched. Reset the simulator to repeat.';
@@ -271,7 +306,7 @@ const pages = {
     'scope.csv',
     ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage', 'Fan tach', 'Tach rise', 'Encoder', 'Stray light', 'O · Loaded rails'],
   ],
-  logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators']],
+  logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators', 'S · Recovery', 'S · Jaw signals', 'S · Last pulse', 'T · Early cutoff']],
   power: [
     'Power & cooling',
     'Pack discharge and rail limits',
@@ -1196,6 +1231,59 @@ function draw() {
     );
   }
   if (tab === 'logic') {
+    if (option===4 || option===5) {
+      const d=data['s-shutdown'], c=d.cases, early=option===5;
+      $('title').textContent=early?'T · Requesting a clean final pulse':'S · When the last pulse is cut short';
+      $('export').href=early?'/s-quiet.csv':'/s-decoder.csv';
+      const drops=k=>c[k].early+' / '+c[k].count;
+      sidebar(early?'Proposed timing · bench only':'One jaw · 1.412 ms last pulse',early?[
+        ['Request after silence','100 ms'],['Radio cutoff','160 ms'],
+        ['Frame boundary · early drops',drops('late')],
+        ['Asynchronous · early drops',drops('async')],
+        ['Asynchronous · retained',c.async.retained+' / '+c.async.count],
+        ['Clean off · clipped phases',d.counts.frame[0]+' / 4096'],
+        ['Immediate off · clipped phases',d.counts.async[0]+' / 4096'],
+      ]:[
+        ['20 ms response · early drops',drops('cut20')],
+        ['100 ms response · early drops',drops('cut100')],
+        ['500 ms response · early drops',drops('cut500')],
+        ['100 ms · within travel limits',c.cut100.retained+' / '+c.cut100.count],
+        ['Last command held · torque',fixed(c.hold.torque_Nmm,1)+' mN·m'],
+        ['OE · clipped phases',d.counts.oe[0]+' / 4096'],
+      ],early?'On this specimen the cut pulse shifts the token outside its 5 mm vertical limit. Other specimens fall. The controller always keeps the 160 ms deadline.':
+        'The first two traces show token height with a clean stop and with a shortened last command. A digital servo can also hold its last command after pulses stop.',
+        'Sensitivity study only. Phase counts use a 25 MHz clock and 1 ms write delay. Measure the real outputs and the servo response before powered trials.');
+      return traces(d.chart,early?[[8,'S · Pulses permitted',0,1,'',0],[9,'T · Pulses after 30 ms delay',0,1,'',0],
+        [3,'T · Clean stop',-7,1,'mm'],[4,'T · Cut pulse',-7,1,'mm']]:
+        [[1,'Clean stop',-95,5,'mm'],[2,'Cut pulse · 100 ms response',-95,5,'mm'],
+         [8,'S · Pulses permitted',0,1,'',0],[7,'Last command held · torque',0,110,'mN·m']],'ms',true);
+    }
+    if (option===2 || option===3) {
+      const d=data['s-recovery'], c=d.cases, detail=option===3;
+      $('title').textContent=detail?'S · Release over the catch tray':'S · Holding the token through rearm';
+      $('export').href=detail?'/s-broad.csv':'/s-missions.csv';
+      sidebar(detail?'Jaw commands · '+d.seed:'50 g payload · continuous trial',detail?[
+        ['Neutral arm',d.arm_ms+' ms'],['Release requested',d.release_ms+' ms'],
+        ['Token fell 25 mm',d.chart.find(r=>r[2]< -25)[0]+' ms'],
+        ['Lowest servo rail',fixed(d.limits.min_servo_V,3)+' V'],
+        ['Peak servo load',fixed(d.limits.peak_servo_A,2)+' A'],
+        ['Peak opening torque',fixed(d.limits.peak_open_Nmm,1)+' mN·m'],
+        ['Drive during recovery',fixed(d.limits.peak_pwm*100,0)+'%'],
+      ]:[
+        ['R · early drops',c.previous.early+' / '+c.previous.count],
+        ['S · both beam tests',d.combined+' / '+c.broad.count],
+        ['S · PWM shifted 10 ms',c.phase.passed+' / '+c.phase.count],
+        ['S · 0.5 ms timestep',c.fine.passed+' / '+c.fine.count],
+        ['S · early drops',c.broad.early+' / '+c.broad.count],
+        ['S · time to fall 25 mm',c.broad.first_ms.join('–')+' ms'],
+      ],detail?'The first trace shows when jaw pulses are enabled. Zero offset before enable means there is no pulse. The controller turns the outputs off again after one second.':
+         'Radio loss at 3.6 s. Both controllers rearm at 6.4 s. R opens immediately. S waits for the release command at 7.1 s. Drag across the traces to compare token height and torque.',
+         'These runs assume torque stops when pulses end. Open Last pulse to see early drops with other servo responses.');
+      return traces(d.chart,detail?[[5,'Pulses enabled',0,1,'',0],[8,'Jaw offset',-100,150,'µs',0],
+          [6,'Servo current',0,1.5,'A'],[7,'Servo rail',4.9,5.01,'V',3]]:
+          [[1,'R · Token height change',-95,5,'mm'],[2,'S · Token height change',-95,5,'mm'],
+           [3,'R · Jaw torque',0,100,'mN·m'],[4,'S · Jaw torque',0,100,'mN·m']],'ms',true);
+    }
     sidebar(
       'Native controller replay',
       [
@@ -1634,7 +1722,7 @@ const names = [
   'holdout',
   'evidence',
   'clearance',
-  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired','r-matched','r-challenge','r-pulse','r-validation',
+  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired','r-matched','r-challenge','r-pulse','r-validation','s-recovery','s-shutdown',
 ];
 
 function updateChecks() {
@@ -1642,6 +1730,10 @@ function updateChecks() {
   const keyed = sim?.rail === 'keyed', seated = keyed || sim?.rail === 'seated';
   const c = isBearing(sim) ? data['o-clearance'] : keyed ? data['keyed-clearance'] : seated ? data['spring-clearance'] : data.clearance;
   const results = isBearing(sim) ? data[sim.rail==='thick'?'o-drag-check':'o-trial-check'] : keyed ? data['keyed-check'] : seated ? data['prospective-check'] : data.retention;
+  if(sim?.rail==='recovery'){
+    $('checks').textContent='S · Simulated release after radio loss · See Logic → Last pulse for unexpected drops';
+    return;
+  }
   if(sim?.rail==='response'){
     $('checks').textContent='R · Q probe board and INA260 · Monitor energy, heating response and rest time · Unverified hardware';
     return;

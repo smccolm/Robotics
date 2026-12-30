@@ -28,6 +28,9 @@ API int cooling_poll(Controller* q,uint32_t ms,uint32_t edges,int config,int raw
 API void use_local(Controller* q){q->distributed=true;}
 API void use_paired(Controller* q){q->distributed=q->local.paired=true;}
 API void use_response(Controller* q){use_paired(q);q->response.enabled=true;}
+API void use_recovery(Controller* q){use_response(q);q->recovery=Recovery::CHECK;}
+API int quiet_request(Controller* q,uint32_t ms){return q->quietRequest(ms);}
+API int jaw_phase(Controller* q){return int(q->recovery);}
 static void metrics(const ResponseWatch& w,float* out){
     out[0]=float(w.cause);out[1]=w.total/1e6f;out[2]=w.demand/1e6f;
     out[3]=w.rise;out[4]=w.fall;

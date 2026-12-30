@@ -107,6 +107,9 @@ def load():
         ("coast_comparison", None, [c_void_p]),
         ("jaw_width", c_int, [c_void_p, c_int]),
         ("set_transitions", None, [c_void_p,c_int]),
+        ("use_recovery", None, [c_void_p]),
+        ("jaw_phase", c_int, [c_void_p]),
+        ("quiet_request", c_int, [c_void_p,c_uint32]),
         ("motor_short", c_int, [c_void_p]),
         ("braking", c_int, [c_void_p]),
         ("make_controller", c_void_p, []),
@@ -165,6 +168,17 @@ class Controller:
     def use_response(self):
         API.use_response(self.obj)
         self.paired=True
+
+    def use_recovery(self):
+        API.use_recovery(self.obj)
+        self.paired=True
+
+    @property
+    def jaw_phase(self):
+        return API.jaw_phase(self.obj)
+
+    def quiet_request(self,now):
+        return bool(API.quiet_request(self.obj,now))
 
     def response(self):
         out=(c_float*8)()

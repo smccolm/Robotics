@@ -470,6 +470,7 @@ class Rig:
             A=self.amps,
             degC=self.temp,
             local_C=self.ctrl.local_readings() if self.local else None,
+            jaw_phase=self.ctrl.jaw_phase,
             guard=self.ctrl.response() if self.local and self.local.watch else None,
             cooling=self.ctrl.cooling_status(self.now) if self.sensors else None,
             cm=self.range * 100,

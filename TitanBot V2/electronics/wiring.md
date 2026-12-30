@@ -1,5 +1,7 @@
 # Control carrier and harness
 
+The [S recovery and T early shutdown options](recovery/README.md) use the Q board, INA260 and existing PCA9685 channels. The permit board shares ENABLE with traction. Inhibit both functions during the recovery wait. During a release the bridges can be awake with zero wheel commands. Verify both signal and power removal independently.
+
 The [R power and response monitor](response/README.md) reads the Q board and existing pack monitor on the same bus. Select `response_3v3` for the simulated trial. R adds no wires, heater switch or second shunt.
 
 The [Q paired temperature option](paired/README.md) replaces B18 with Q01 on the existing four-wire TEMP branch. It also replaces the two D021 bonds with ceramic and adhesive stacks. Use its [separate wiring table](../fabrication/paired/leads.csv) for all 20 new conductors. Fit only one temperature board. The O, P and Q firmware targets use different sensor checks.

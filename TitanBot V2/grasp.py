@@ -27,6 +27,7 @@ from design import (
     table,
 )
 from mission import Grip
+from protocol import WAIT, READY, OPENING
 from qualify import tolerances
 from rig import Rig, base
 
@@ -245,6 +246,18 @@ class Fixture:
         self.tray_id = r.m.geom("tray").id
         self.pads = [r.m.geom(f"pad{i}").id for i in range(2)]
         self.joints = [r.m.jnt_qposadr[r.m.joint(f"jaw{i}").id] for i in range(2)]
+        self.gain = r.m.actuator_gainprm[4:, 0].copy()
+        self.bias = r.m.actuator_biasprm[4:, 1].copy()
+        self.enabled = True
+        self.offset = None
+        self.frame_phase = 0
+        # Sensitivity cases only. The actual B05 decoder needs measurement.
+        self.memory_ms = 0
+        self.cut_us = None
+        self.missing_since = None
+        self.quiet_delay = None
+        self.off_request = None
+        self.pulses = False
         r.tool = self
 
     def __call__(self, r):
@@ -252,12 +265,45 @@ class Fixture:
             r.d.mocap_pos[0, 2] = -0.1
         target = r.out[5] if r.armed else 0.0
 
-        if not r.armed:
+        # Restore the bound servo stiffness only on a permitted PWM frame.
+        # Disabling the previous model irreversibly zeroed the two gains.
+        phase = r.ctrl.jaw_phase
+        permitted = r.armed and phase not in (WAIT, READY)
+        if self.quiet_delay is not None:
+            if r.ctrl.quiet_request(r.now):
+                if self.off_request is None:
+                    self.off_request = r.now
+                permitted = permitted and r.now-self.off_request < self.quiet_delay
+            else:
+                self.off_request = None
+        self.pulses = permitted
+        if permitted:
+            self.missing_since = None
+        elif self.missing_since is None:
+            self.missing_since = r.now
+            if self.memory_ms and self.cut_us is not None and self.offset is not None:
+                # Asynchronous OE can shorten the positive-going channel.
+                # One accepted partial command on channel 1, other jaw unchanged.
+                ticks = (self.cut_us*4096+10000)//20000
+                if self.cut_us < 1500+self.offset:
+                    r.d.ctrl[4] = (radians(self.g.travel + self.skew)
+                                    * (ticks-307)*20000/(130*4096))
+        retained = (not permitted and self.offset is not None
+                    and r.now-self.missing_since < self.memory_ms)
+        if not (permitted or retained) or self.offset is None and r.now % 20 != self.frame_phase:
             r.m.actuator_gainprm[4:, 0] = 0
             r.m.actuator_biasprm[4:, 1] = 0
-        if r.now % 20 == 0:
+            self.enabled = False
+        previous_offset = self.offset
+        if permitted and r.now % 20 == self.frame_phase:
+            if not self.enabled:
+                r.m.actuator_gainprm[4:, 0] = self.gain
+                r.m.actuator_biasprm[4:, 1] = self.bias
+                self.enabled = True
             # Mirror the MCU rounding to the nearest nominal 50 Hz PCA9685 tick.
             width = r.ctrl.jaw_width(True) if self.wide_open else int(162 * target) - 32
+
+            self.offset = width
 
             def ticks(us):
                 return (us * 4096 + 10000) // 20000
@@ -273,12 +319,19 @@ class Fixture:
         # Use previous solved servo torques to load the supply next tick.
         self.amps = 0.0
         self.branches=(0.,0.,0.)
-        if r.armed:
+        if permitted or retained:
+            changing = self.offset != previous_offset if phase == OPENING else self.prev != target
+            if retained:
+                changing = self.cut_us is not None and self.missing_since == r.now
             jaws = tuple(
-                0.055 + 0.40 * min(1.0, abs(t) / cap) + 0.13 * (self.prev != target)
+                0.055 + 0.40 * min(1.0, abs(t) / cap) + 0.13 * changing
                 for t, cap in zip(r.d.actuator_force[4:], self.limit)
             )
             pan = 0.28 if abs(r.axes[3] - r.out[4]) > 0.02 else 0.08
+            if phase == OPENING:
+                pan = 0.0
+            elif retained:
+                pan = 0.08
             self.amps = sum(jaws) + pan
             self.branches = (pan, jaws[1], jaws[0])  # SIDES = left, right
         self.prev = target
@@ -385,6 +438,8 @@ def trial(
     seat_trace=None,
     wrench_probe=None,
     control_trace=None,
+    prepare=None,
+    observe_tick=None,
 ):
     r = plant(seed, profile, impratio, dt, drag, drive)
     if wrench_probe is not None:
@@ -401,6 +456,8 @@ def trial(
         r.encoders = deepcopy(pickups)
     fixture = r.tool
     g = fixture.g
+    if prepare is not None:
+        prepare(r)
     r.arm()
     marks = []
     for i, count in enumerate([60, 100, 100, 100, 65]):
@@ -412,6 +469,8 @@ def trial(
             if control_trace is not None:
                 control_trace.append((*before, r.ctrl.state))
             fixture.observe(r, record)
+            if observe_tick:
+                observe_tick(r)
         marks.append(r.pose())
     f = marks[1][0]
     s = marks[2][1] - marks[1][1]
@@ -422,6 +481,8 @@ def trial(
         for _ in range(200):
             r.step()
             fixture.observe(r, record)
+            if observe_tick:
+                observe_tick(r)
     reasons = []
     for fail, label in [
         (not fit, "fit"),

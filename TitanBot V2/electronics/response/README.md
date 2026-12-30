@@ -6,7 +6,7 @@ Reviewed 30 December 2026. **Simulation only. Keep traction disconnected.** This
 
 Two nearby thermistors can both come loose and agree on the wrong temperature. Q compares them with each other. R retains that check and also compares heating and cooling with recent measured input power. In the matched poor-deck simulation with both right probes loose, Q allowed 108 of 640 cases to cross 67 °C. R stopped all 640 at 20 s. This intervention has a cost in normal use.
 
-Open **Digital twin → Motor rail → 3.3 V · R power watch** in the [local lab](http://127.0.0.1:8790/). Arm the simulation and select **Q/R · Both probes lift after 4 s** under **Fault injection**. Repeat on **3.3 V · Q paired probes** after resetting the fixture. Compare the stop, probe readings and rearm state. The live fixture imposes a hot site and a contact change on sensor inputs. Use **Power & cooling → R · Dual loss** for an independent replay of a thermal trajectory. In that example contact falls from 95% to 25% over 239–240 s and R trips at 240.20 s.
+Open **Digital twin → Motor rail → 3.3 V · R power watch** in the [local lab](http://127.0.0.1:8790/). Arm the simulation and select **Q/R/S · Both probes lift after 4 s** under **Fault injection**. Repeat on **3.3 V · Q paired probes** after resetting the fixture. Compare the stop, probe readings and rearm state. The live fixture imposes a hot site and a contact change on sensor inputs. Use **Power & cooling → R · Dual loss** for an independent replay of a thermal trajectory. In that example contact falls from 95% to 25% over 239–240 s and R trips at 240.20 s.
 
 ## Completion and temperature
 

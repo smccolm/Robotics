@@ -5,7 +5,7 @@ import time
 from contextlib import nullcontext
 
 from capture import Recorder, validate
-from protocol import TRIPS, frame
+from protocol import TRIPS, frame, CHECK, HELD, WAIT, READY, INSPECTED, OPEN_JAWS, JAW_LABELS
 
 # R serializes up to 679 bytes. Retain the complete UDP datagram.
 REPORT_BYTES = 1024
@@ -21,6 +21,7 @@ class Pilot:
         self.axes = [0.0] * 5
         self.driving = False
         self.stop_left = 0
+        self.special = None
 
     def report(self, now, t):
         if not isinstance(t, dict) or not all(
@@ -44,6 +45,7 @@ class Pilot:
         if t["session"] != self.session:
             if self.driving or self.requested is not None:
                 self.stop()
+            self.special = None
             self.session = t["session"]
             self.seq = t["seq"]
         self.last = now
@@ -61,6 +63,8 @@ class Pilot:
             and now - self.last < 0.14
             and not self.stop_left
             and self.telemetry["trip"] != 1
+            and self.telemetry.get("jaw_phase",0) in (0,2,HELD)
+            and self.special is None
             and not self.telemetry.get("guard", [0])[0]
             and self.requested is None
             and not any(self.axes)
@@ -68,7 +72,21 @@ class Pilot:
             self.requested = now
             self.seq = (self.seq + 1) & 0xFFFFFFFF
 
+    def jaw_action(self, now):
+        # One deliberate request per click. A stale status, lost packet,
+        # change of session or stop requires another operator action.
+        if (not self.session or now - self.last >= 0.14 or self.stop_left
+                or self.requested is not None or self.special is not None
+                or any(self.axes) or self.telemetry.get("guard",[0])[0]):
+            return
+        phase = self.telemetry.get("jaw_phase")
+        if phase == CHECK and not self.driving:
+            self.special = INSPECTED
+        elif phase == READY and self.driving:
+            self.special = OPEN_JAWS
+
     def stop(self):
+        self.special = None
         self.driving = False
         self.requested = None
         self.stop_left = 3
@@ -85,11 +103,20 @@ class Pilot:
         if self.stop_left:
             self.stop_left -= 1
             return frame(0, 0, 0)
+        if self.special is not None:
+            mode, self.special = self.special, None
+            phase = self.telemetry.get("jaw_phase")
+            if (now-self.last < 0.14 and not any(self.axes) and
+                    (mode==INSPECTED and phase==CHECK and not self.driving or
+                     mode==OPEN_JAWS and phase==READY and self.driving)):
+                self.seq = (self.seq+1) & 0xFFFFFFFF
+                return frame(self.session, self.seq, mode)
         if self.requested is not None:
             return frame(self.session, self.seq, 1)
         if self.driving:
             self.seq = (self.seq + 1) & 0xFFFFFFFF
-            return frame(self.session, self.seq, 2, self.axes)
+            axes = [0.0]*5 if self.telemetry.get("jaw_phase",0) >= WAIT else self.axes
+            return frame(self.session, self.seq, 2, axes)
         return frame(0, 0, 3)
 
 
@@ -112,11 +139,14 @@ def run(recorder=None):
     buttons.pack()
     tk.Button(buttons, text="ARM at neutral", command=lambda: p.arm(time.monotonic())).pack(side="left")
     tk.Button(buttons, text="STOP  ·  Esc", command=p.stop, bg="#ed7774").pack(side="left")
+    jaw_button = tk.Button(buttons, text="Jaws checked", state="disabled",
+                           command=lambda: p.jaw_action(time.monotonic()))
+    jaw_button.pack(side="left")
     pad = tk.Frame(root)
     pad.pack(pady=10)
 
     def move(axis, value):
-        if p.driving:
+        if p.driving and p.telemetry.get("jaw_phase",0)<WAIT:
             p.axes[axis] = value
 
     for i, (name, axis, value) in enumerate(
@@ -173,6 +203,10 @@ def run(recorder=None):
             if p.driving:
                 if root.focus_displayof() is None:
                     p.stop()
+                elif p.telemetry.get("jaw_phase",0)>=WAIT:
+                    p.axes = [0.0]*5
+                    for b in sliders:
+                        b.set(0)
                 else:
                     p.axes[3:] = [b.get() / 100 for b in sliders]
             else:
@@ -182,11 +216,15 @@ def run(recorder=None):
         except OSError:
             p.stop()
         t = p.telemetry
+        phase = t.get("jaw_phase",0)
+        jaw_button.configure(text="Release over tray" if phase==READY else "Jaws checked",
+                             state="normal" if phase in (CHECK,READY) and now-p.last<0.14 else "disabled")
         if now - p.last > 0.15:
             status.set("No fresh return link · Disarmed")
         else:
             status.set(
-                ("DRIVE" if p.driving else "INHIBITED")
+                ("RECOVERY" if phase>=WAIT else "DRIVE" if p.driving else "INHIBITED")
+                + (" · "+JAW_LABELS[phase] if phase else "")
                 + " / "
                 + TRIPS[t["trip"]]
                 + "\n"

@@ -98,17 +98,31 @@ void apply(){
         for(int i=0;i<8;i++)ledcWrite(i,1023);
         digitalWrite(PIN_ENABLE,HIGH);return;
     }
-    if(!ctl.active()){inhibit();return;}
+    if(!ctl.active() || ctl.waiting()){inhibit();return;}
 #ifdef EXTERNAL_MOTOR_3V3
     const int width=ctl.jawWidth(true);
 #else
     const int width=ctl.jawWidth(false);
 #endif
-    if(!servo(0,1500+int(400*ctl.pan))||!servo(1,1500+width)||!servo(2,1500-width)){
+#ifdef EARLY_PWM_OFF
+    // NXP PCA9685 section 7.3.1.1. The same off register also
+    // covers the pan output. Any bus error drops OE immediately.
+    if(ctl.quietRequest(millis())){
+        if(!write8(PCA,0xfd,0x10)){ctl.stop(BUS);inhibit();return;}
+    }else
+#endif
+    {
+    // Permit needs ENABLE to pass jaw pulses. During recovery explicitly
+    // coast both bridge inputs and force LED0 (pan) fully off on the PCA.
+    const bool panOK=ctl.opening() ? write8(PCA,0x09,0x10) : servo(0,1500+int(400*ctl.pan));
+    if(!panOK||!servo(1,1500+width)||!servo(2,1500-width)){
         ctl.stop(BUS);inhibit();return;
     }
+    }
     // Keep a commanded grip through direction changes, but release OE on faults.
-    if(ctl.brake){
+    if(ctl.opening()){
+        for(int i=0;i<8;i++)ledcWrite(i,0);
+    }else if(ctl.brake){
         for(int i=0;i<8;i++)ledcWrite(i,ctl.shorted()?1023:0);
     } else for(int i=0;i<4;i++){
         const int p=lroundf(ctl.pwm[i]*1023);
@@ -167,6 +181,9 @@ void setup(){
     ctl.local.paired=true;
 #ifdef RESPONSE_WATCH
     ctl.response.enabled=true;
+#ifdef JAW_RECOVERY
+    ctl.recovery=Recovery::CHECK;
+#endif
 #endif
 #endif
 #endif
@@ -262,6 +279,12 @@ void loop(){
             int more=snprintf(msg+n-1,sizeof(msg)-n+1,
                 ",\"guard\":[%u,%.2f,%.2f,%.2f,%.2f,%.2f,%u,%.3f]}",
                 unsigned(r.cause),r.total/1e6,r.demand/1e6,r.rise,r.fall,r.logicRise,unsigned(r.side),r.busyMs*.001);
+            if(more<=0)return;
+            n+=more-1;
+        }
+        if(ctl.recovery!=Recovery::LEGACY && n>0 && n<int(sizeof(msg))){
+            int more=snprintf(msg+n-1,sizeof(msg)-n+1,
+                ",\"jaw_phase\":%u}",unsigned(ctl.recovery));
             if(more<=0)return;
             n+=more-1;
         }

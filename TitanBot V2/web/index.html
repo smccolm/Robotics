@@ -158,6 +158,7 @@
               <option value="thermal">3.3 V · P local probes</option>
               <option value="paired">3.3 V · Q paired probes</option>
               <option value="response">3.3 V · R power watch</option>
+              <option value="recovery">3.3 V · S jaw recovery</option>
               <option value="thick">3.3 V · O higher drag</option>
               <option value="keyed">3.3 V · N registered</option>
               <option value="seated">3.3 V · M drive</option>
@@ -168,6 +169,10 @@
               <option value="low">3.3 V · slow decay</option>
             </select>
           </label>
+          <div id="recovery" hidden>
+            <div class="row"><b id="jawStage">Inspect jaws</b><button id="jawAction">Jaws checked</button></div>
+            <output id="jawHint" aria-live="polite"></output>
+          </div>
           <output id="powerSample" hidden></output>
           <div id="localKit" hidden>
             <div class="film-controls">
@@ -209,12 +214,12 @@
               <option value="near">Obstacle at 10 cm</option>
               <option value="fan">Blower off</option>
               <option value="tach">O · Tach lead open</option>
-              <option value="probe">O/P/Q/R · Temperature ADC stuck</option>
-              <option value="open_ntc">P/Q/R · Open left probe</option>
-              <option value="hot_ntc">P/Q/R · Motor probe at 64 °C</option>
-              <option value="pair_split">Q/R · Loose probe on 56 °C fixture</option>
-              <option value="pair_alias">Q/R · Duplicate ADC address</option>
-              <option value="both_lift">Q/R · Both probes lift after 4 s</option>
+              <option value="probe">O/P/Q/R/S · Temperature ADC stuck</option>
+              <option value="open_ntc">P/Q/R/S · Open left probe</option>
+              <option value="hot_ntc">P/Q/R/S · Motor probe at 64 °C</option>
+              <option value="pair_split">Q/R/S · Loose probe on 56 °C fixture</option>
+              <option value="pair_alias">Q/R/S · Duplicate ADC address</option>
+              <option value="both_lift">Q/R/S · Both probes lift after 4 s</option>
               <option value="inlet">Inlet 88% blocked</option>
             </select></label
           >

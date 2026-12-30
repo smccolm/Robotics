@@ -6,6 +6,7 @@ import json
 import numpy as np
 import harness_check as h
 from design import OUT, table
+from protocol import WAIT, READY, OPENING
 
 LSB = 0.00125
 # The screening allowance includes quantization. Endpoints here use 49 mV/mA
@@ -94,12 +95,12 @@ def update(r, vm):
     # solved M input on the next tick, without adding the motor loop twice.
     if r.tool:
         b = r.tool.branches
-    elif r.armed:
+    elif r.armed and r.ctrl.jaw_phase not in (WAIT, READY):
         # Manual drive has no payload contact solver. Bound motion current
         # with the upper jaw loads used by the grasp model.
         pan = 0.28 if abs(r.axes[3]-r.out[4]) > 0.02 else 0.08
         jaw = 0.585 if abs(r.axes[4]-r.out[5]) > 0.01 else 0.055
-        b = pan, jaw, jaw
+        b = (0.0, 0.585, 0.585) if r.ctrl.jaw_phase == OPENING else (pan, jaw, jaw)
     else:
         b = (0.,0.,0.)
     v, i, vs, logic, vl, supply.vin, servo_in = sample(

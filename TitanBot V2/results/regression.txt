@@ -98,7 +98,7 @@ test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on
 test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
-test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... Executing <Task pending name='Task-56' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1462> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.141 seconds
+test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... Executing <Task pending name='Task-56' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1462> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.140 seconds
 ok
 test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
@@ -131,6 +131,14 @@ test_replay (test_preload.SpringTests.test_replay) ... ok
 test_resolution (test_preload.SpringTests.test_resolution) ... ok
 test_shift_and_phase (test_preload.SpringTests.test_shift_and_phase) ... ok
 test_transitions (test_preload.SpringTests.test_transitions) ... ok
+test_bench_client_and_capture (test_recovery.RecoveryChecks.test_bench_client_and_capture) ... ok
+test_early_off_keeps_the_hard_deadline (test_recovery.RecoveryChecks.test_early_off_keeps_the_hard_deadline) ... ok
+test_interlock_and_latched_heat_watch (test_recovery.RecoveryChecks.test_interlock_and_latched_heat_watch) ... ok
+test_interruption_after_partial_open (test_recovery.RecoveryChecks.test_interruption_after_partial_open) ... ok
+test_offline_scope_finds_short_last_pulse (test_recovery.RecoveryChecks.test_offline_scope_finds_short_last_pulse) ... ok
+test_replay_one_realized_grip_from_each_version (test_recovery.RecoveryChecks.test_replay_one_realized_grip_from_each_version) ... ok
+test_same_build_accounting (test_recovery.RecoveryChecks.test_same_build_accounting) ... ok
+test_truncated_pulse_counterexample (test_recovery.RecoveryChecks.test_truncated_pulse_counterexample) ... ok
 test_assembly_paths (test_registered.RegisteredTests.test_assembly_paths) ... ok
 test_frame_selection (test_registered.RegisteredTests.test_frame_selection) ... ok
 test_local_voltage (test_registered.RegisteredTests.test_local_voltage) ... ok
@@ -184,6 +192,6 @@ test_paired_carrier (test_thermal.ProbeTests.test_paired_carrier) ... ok
 test_paired_netlist (test_thermal.ProbeTests.test_paired_netlist) ... ok
 
 ----------------------------------------------------------------------
-Ran 172 tests in 104.526s
+Ran 180 tests in 94.174s
 
 OK
