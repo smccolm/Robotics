@@ -53,7 +53,7 @@ def settings(group, i):
     return t
 
 
-def evaluate(job, bleed=False, *, foot=None, probe=None, stand_probe=None, dt=1., rear=False):
+def evaluate(job, bleed=False, *, foot=None, probe=None, stand_probe=None, dt=1., rear=False, level=None):
     group, i, unit, pickup = job
     timing = settings(group, i)
     if bleed:
@@ -71,7 +71,7 @@ def evaluate(job, bleed=False, *, foot=None, probe=None, stand_probe=None, dt=1.
         "read_error": (2000, 12, (i * 7) % 128),
     }.get(group)
     row, trace = run_one(
-        (group, beam, dt, unit, pickup), foot=foot, probe=probe, stand_probe=stand_probe, rear=rear,
+        (group, beam, dt, unit, pickup), foot=foot, probe=probe, stand_probe=stand_probe, rear=rear, level=level,
         window=Window(phase=timing.phase_us / 1000, servo=timing.output),
         timing=timing,
         interrupt=cut, three_series=bleed if bleed in ("initial","loop","edge") else bleed == "series",

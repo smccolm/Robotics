@@ -117,7 +117,7 @@ const values = all('.metric span');
 const isBearing = s => ['rolling','thick','thermal','paired','response','recovery','verified','bleed','drain','series','loop','edge'].includes(s?.rail);
 function update(s) {
   if (sim?.owner && !s.owner) clear();
-  const swapped = sim?.rail !== s.rail || sim?.mobile !== s.mobile;
+  const swapped = sim?.rail !== s.rail || sim?.mobile !== s.mobile || !!sim?.level !== !!s.level;
   sim = s;
   if (swapped) {
     const paired=['paired','response','recovery','verified','bleed','drain','series','loop','edge'].includes(s.rail);
@@ -133,7 +133,7 @@ function update(s) {
     $('returnPdf').hidden=$('returnStep').hidden=!loop;
     $('gatePdf').textContent=edge?'AA01 PDF ↗':loop?'Z01 PDF ↗':'Schematic ↗';
     $('gateStep').textContent=edge?'AA01 STEP ↓':loop?'Z01 STEP ↓':'STEP ↓';
-    $('gateKit').href=s.mobile?'/ac-kit.csv':edge?'/aa-kit.csv':loop?'/z-kit.csv':drain?'/x-kit.csv':bleed ? '/w-kit.csv' : '/v-kit.csv';
+    $('gateKit').href=s.level?'/ad/kit.csv':s.mobile?'/ac-kit.csv':edge?'/aa-kit.csv':loop?'/z-kit.csv':drain?'/x-kit.csv':bleed ? '/w-kit.csv' : '/v-kit.csv';
     $('gatePcb').href=pcb+'.kicad_pcb';
     $('gateStep').href=pcb+'.step';
     $('gatePdf').href=pcb+'.pdf';
@@ -195,7 +195,7 @@ function update(s) {
   if(gate) {
     const pulses=gate.counts ? gate.counts.map(n=>fixed(n*20000/4096,1)).join(' / ')+' µs' : 'off';
     const state=gate.drain_trip?'Contact trip latched':gate.latched?'Bus fault latched':gate.run?'Passing frames':gate.power?'Power on':gate.voltage>.5?'Discharging':'Power off';
-    $('gateState').textContent=(s.mobile?'AC · ':s.rail==='edge'?'AA · ':s.rail==='loop'?'Z · ':s.rail==='series'?'Y · X01 · ':s.rail==='drain'?'X · ':s.rail==='bleed'?'W · ':'V · ')+state;
+    $('gateState').textContent=(s.level?'AD · ':s.mobile?'AC · ':s.rail==='edge'?'AA · ':s.rail==='loop'?'Z · ':s.rail==='series'?'Y · X01 · ':s.rail==='drain'?'X · ':s.rail==='bleed'?'W · ':'V · ')+state;
     $('gateReading').textContent='Gate '+Number(gate.run)+'  ·  RC '+fixed(gate.rc,2)+' V  ·  '+gate.delivered+' pairs'+
       '\nLeft / right   '+pulses+'\nVOUT '+fixed(gate.voltage,2)+' V · '+(['series','drain','loop','edge'].includes(s.rail)?(gate.dark?'Closed ':'Open ')+fixed(gate.bleed_mA,1)+' mA\nOptical drive '+fixed(gate.led_mA,1)+' mA':s.rail==='bleed'?'Bleed '+fixed(gate.bleed_mA,1)+' mA':'Bus '+fixed(gate.read_us/1000,2)+' ms');
     if(['loop','edge'].includes(s.rail)){
@@ -216,7 +216,24 @@ function update(s) {
     }
   }
   $('wide').disabled = $('narrow').disabled = $('payload').disabled;
-  if (document.activeElement !== $('rail') || $('rail').disabled) $('rail').value = s.mobile?'mobile':s.rail;
+  if (document.activeElement !== $('rail') || $('rail').disabled) $('rail').value = s.level?'levelled':s.mobile?'mobile':s.rail;
+  $('adStats').hidden=!s.level;
+  if(s.level){
+    const parent=$('adForces');
+    if(!parent.children.length)for(const name of ['FL','FR','RL','RR']){
+      const row=document.createElement('div');
+      const gauge=document.createElement('meter');
+      gauge.max=12;
+      gauge.setAttribute('aria-label',name+' wheel load, N');
+      row.append(name,gauge,document.createElement('span'));
+      parent.append(row);
+    }
+    s.level.loads.forEach((n,i)=>{
+      const row=parent.children[i];
+      row.firstElementChild.value=n;
+      row.lastElementChild.textContent=n.toFixed(2);
+    });
+  }
   $('ticks').textContent = s.ticks.map((n,i) => ['FL','FR','RL','RR'][i]+' '+n).join('  ·  ');
   $('counter').title = 'Relative wheel to shaft angle · ' +
     (s.play_deg || []).map((v,i) => ['FL','FR','RL','RR'][i]+' '+fixed(v,2)+'°').join(' · ') +
@@ -345,7 +362,7 @@ const pages = {
     'scope.csv',
     ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage', 'Fan tach', 'Tach rise', 'Encoder', 'Stray light', 'O · Loaded rails'],
   ],
-  logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators', 'S · Recovery', 'S · Jaw signals', 'S · Last pulse', 'T · Early cutoff', 'U · Frame gate', 'U · Power off', 'V · Interrupted write', 'V · Payload timing', 'W · Inrush', 'W · Decay', 'W · Load', 'W · Heat', 'X · Cutoff', 'X · Decay', 'X · Load', 'X · Hot start', 'X · Heat','Y · Pack','Y · Trip time','Z · Drive cutoff','Z · Return voltage','AA · Jaw pulses','AA · Power loss','AB · Grip test']],
+  logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators', 'S · Recovery', 'S · Jaw signals', 'S · Last pulse', 'T · Early cutoff', 'U · Frame gate', 'U · Power off', 'V · Interrupted write', 'V · Payload timing', 'W · Inrush', 'W · Decay', 'W · Load', 'W · Heat', 'X · Cutoff', 'X · Decay', 'X · Load', 'X · Hot start', 'X · Heat','Y · Pack','Y · Trip time','Z · Drive cutoff','Z · Return voltage','AA · Jaw pulses','AA · Power loss','AB · Grip test','AD · Wheel loads']],
   power: [
     'Power & cooling',
     'Pack discharge and rail limits',
@@ -1505,6 +1522,20 @@ function draw() {
     );
   }
   if (tab === 'logic') {
+    if(option===26){
+      const d=data['ad-view'];
+      $('title').textContent='AD · Sideways travel and wheel loading';
+      $('export').href='/ad-view.csv';
+      sidebar('One second strafe',[
+        ['AC travel',fixed(d.before,1)+' mm'],['AD travel',fixed(d.after,1)+' mm'],
+        ['All four loaded · AC',fixed(d.ac,1)+' ms'],['All four loaded · AD',fixed(d.ad,1)+' ms'],
+        ['FL / RR',d.left],['FR / RL',d.right],
+      ],'Build 1250165 at 0.25 ms. Each trace shows the travel or average force over successive 10 ms windows. All four loaded counts substeps with more than 0.25 N on every wheel.',
+        'Only the motor mount and modeled mass change. Roller stiffness, floor errors and settling need physical checks.');
+      return traces(d.trace,[[1,'AC travel',-5,175,'mm',1],[2,'AD travel',-5,175,'mm',1],
+        [3,'AC · FL',0,15,'N',2],[4,'AD · FL',0,15,'N',2],[5,'AC · FR',0,15,'N',2],[6,'AD · FR',0,15,'N',2],
+        [7,'AC · RL',0,15,'N',2],[8,'AD · RL',0,15,'N',2],[9,'AC · RR',0,15,'N',2],[10,'AD · RR',0,15,'N',2]],'ms');
+    }
     if(option===25){
       const d=data['ab-grip'];
       $('title').textContent='AB · Support after an interrupted pulse';
@@ -2129,7 +2160,7 @@ const names = [
   'holdout',
   'evidence',
   'clearance',
-  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired','r-matched','r-challenge','r-pulse','r-validation','s-recovery','s-shutdown','u-window','u-spice','v-control','w-study','w-field','w-art','x-study','x-field','x-art','y-study','z-loop','aa-study','aa-payload','ab-grip',
+  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired','r-matched','r-challenge','r-pulse','r-validation','s-recovery','s-shutdown','u-window','u-spice','v-control','w-study','w-field','w-art','x-study','x-field','x-art','y-study','z-loop','aa-study','aa-payload','ab-grip','ad-view',
 ];
 
 function updateChecks() {
@@ -2137,6 +2168,10 @@ function updateChecks() {
   const keyed = sim?.rail === 'keyed', seated = keyed || sim?.rail === 'seated';
   const c = isBearing(sim) ? data['o-clearance'] : keyed ? data['keyed-clearance'] : seated ? data['spring-clearance'] : data.clearance;
   const results = isBearing(sim) ? data[sim.rail==='thick'?'o-drag-check':'o-trial-check'] : keyed ? data['keyed-check'] : seated ? data['prospective-check'] : data.retention;
+  if(sim?.level){
+    $('checks').textContent='AD · Example 1250165 · Live contact forces · Grade selection under Motor mounts · Unbuilt';
+    return;
+  }
   if(sim?.mobile){
     $('checks').textContent='AC · 704/704 planned runs · 317/320 with tolerances · Three short strafes · Unbuilt';
     return;

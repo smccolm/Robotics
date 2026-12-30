@@ -1,3 +1,4 @@
+import { saddleView } from '/saddle.js';
 import { servoView } from '/servo.js';
 import * as T from 'three';
 import { OrbitControls } from '/OrbitControls.js';
@@ -14,6 +15,7 @@ const looks = {
   exploded: ['Stack and service access', 'Control carrier, cooling cassette and tool bridge'],
   arena: ['Motion test', '2.5 × 2.0 m · Position in the simulated arena'],
   camera: ['Pan camera', 'Synthetic view · 75° vertical field'],
+  saddle: ['Motor mount · AD', 'Grade preview only · Use the AD rail for the simulated example · Drag to orbit'],
   rear: ['Rear switch carrier', 'Two M3×10 bolts · 72 mm centres · Drag to inspect the blades and deck mounts'],
   gripper: ['Gripper detail', 'Mirrored jaws · 2 mm support ledges'],
   wheel: ['Front right wheel', 'Orbit the wheel to inspect roller seats and the hubcap'],
@@ -26,7 +28,7 @@ const looks = {
 export async function setup() {
   const canvas = document.querySelector('#scene'),
     scene = new T.Scene();
-  const [cfg, baseMesh, springMesh, registeredMesh, rollingMesh, seriesMesh, gaugesMesh, plugMesh, returnMesh, rearMesh, jawMesh] = await Promise.all([
+  const [cfg, baseMesh, springMesh, registeredMesh, rollingMesh, seriesMesh, gaugesMesh, plugMesh, returnMesh, rearMesh, jawMesh, saddleMesh] = await Promise.all([
     fetch('/world').then((r) => r.json()),
     fetch('/assembly.bin').then((r) => r.arrayBuffer()),
     fetch('/preload/spring.bin').then((r) => r.arrayBuffer()),
@@ -38,6 +40,7 @@ export async function setup() {
     fetch('/return.bin').then(r=>r.arrayBuffer()),
     fetch('/rear.bin').then(r=>r.arrayBuffer()),
     fetch('/jaw.bin').then(r=>r.arrayBuffer()),
+    fetch('/ad/saddle.bin').then(r=>r.arrayBuffer()),
   ]);
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
@@ -134,10 +137,11 @@ export async function setup() {
   };
   const swap = [];
   const originalPads=[],jawParts=[],rearLoose=[];
+  const saddle=saddleView(scene,bot,()=>{invalidate=true;});
   const panelGroup=group(bot);
   const gravityTest=await fetch('/ac-gravity.json').then(r=>r.json());
   let remoteSensor, sample;
-  const parts = [baseMesh, springMesh, registeredMesh, rollingMesh, seriesMesh, gaugesMesh, plugMesh, returnMesh, rearMesh, jawMesh].flatMap((file, version) => {
+  const parts = [baseMesh, springMesh, registeredMesh, rollingMesh, seriesMesh, gaugesMesh, plugMesh, returnMesh, rearMesh, jawMesh, saddleMesh].flatMap((file, version) => {
     const length = new DataView(file).getUint32(0, true);
     return JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, length)))
       .map(row => ({...row, version, file, length}));
@@ -276,6 +280,7 @@ export async function setup() {
     else if (/^(Hub |Rim |Wheel pin |Wheel screw |Inboard web |Outboard web |Wheel boss |INA226 )/.test(name)) swap.push([part, 3]);
     part.position.fromArray(pos).sub(pivot);
     part.rotation.set(...rot.map((t) => t * rad), 'ZYX');
+    saddle.collect(part,name,version,layer,pos);
     if (name.startsWith('M3x8') && !macro.children.length) {
       const bolt = mesh(macro, part.geometry, part.material, 0, 0, -5.5);
       bolt.rotation.z = 0.3;
@@ -640,6 +645,7 @@ export async function setup() {
       tube(parent,p.slice(-2),w.core,tin);
     }
     tube(parent,w.individual?p.slice(1,-1):p,w.width,material(w.color,.02,.44));
+    saddle.wire(parent,w);
     if(w.name==='W069') {
       oldFeed=group(parent);
       oldFeed.add(...parent.children.filter(item=>item!==oldFeed));
@@ -878,6 +884,7 @@ export async function setup() {
     mount.textContent=seated ? 'Isolate' : 'Deck fit';
     document.querySelector('#gateLinks').hidden=!gate;
     detailPCB.visible=sensor;
+    saddle.show(mode==='saddle');
     byId('rearLinks').hidden=mode!=='rear';
     benchTop.visible=mode==='rear';
     const photo = mode === 'photo';
@@ -954,7 +961,13 @@ export async function setup() {
         .normalize()
         .multiplyScalar(distance),
     );
-    if(mode==='rear'){
+    if(mode==='saddle'){
+      controls.target.set(0,0,24);
+      camera.position.copy(controls.target).addScaledVector(vec(1.16,-2.15,1.01).normalize(),Math.max(248,372*h/w));
+      controls.minDistance=14;
+      controls.maxPolarAngle=Math.PI;
+      controls.enablePan=true;
+    } else if(mode==='rear'){
       controls.target.set(-184,0,57);
       camera.position.copy(controls.target).addScaledVector(vec(-1.17,-1,.63).normalize(),Math.max(314,343*h/w));
       controls.minDistance=30;
@@ -1001,9 +1014,9 @@ export async function setup() {
     }
     controls.update();
     macro.visible = detail;
-    bot.visible = seated || !bayMode && (!detail && !sensor && !gate);
+    bot.visible = mode!=='saddle' && (seated || !bayMode && !detail && !sensor && !gate);
     arena.visible = big;
-    floor.visible = !bayMode && !big && !detail && !sensor && !gate;
+    floor.visible = mode!=='saddle' && !bayMode && !big && !detail && !sensor && !gate;
     scene.background = mode === 'camera' ? new T.Color(0x4e6072) : null;
     const [name, desc] = looks[mode];
     document.querySelector('#name').textContent = sensor?(paired?'TB-Q01 · Paired probes':'TB-P01 · Local probes'):name;
@@ -1128,7 +1141,7 @@ export async function setup() {
     panLeads((s.pan_position ?? s.out[4]) * 36);
     layers.left.rotation.z = -(s.payload?.joints[0] ?? s.jaw_us * 0.09 * rad);
     layers.right.rotation.z = s.payload?.joints[1] ?? s.jaw_us * 0.09 * rad;
-    payload.visible = mode!=='bay' && !!s.payload && mode !== 'gate' && mode !== 'sensor' && mode !== 'exploded' && mode !== 'board' && mode !== 'meter' && mode !== 'screw';
+    payload.visible = mode!=='saddle' && mode!=='bay' && !!s.payload && mode !== 'gate' && mode !== 'sensor' && mode !== 'exploded' && mode !== 'board' && mode !== 'meter' && mode !== 'screw';
     if (payload.visible) {
       const p = s.payload;
       token.scale.y = p.width;
@@ -1146,7 +1159,9 @@ export async function setup() {
     }
     // Slow motion at 1/40 speed, two falling edges per revolution.
     layers.fan.rotation.z = -(s.fan_turns || 0) * 2 * Math.PI / 40;
+    saddle.draw(s.level,spread);
     wheels.forEach((w, i) => {
+      layers[w].position.z=15.15+(s.level?.offsets[i]||0);
       layers[w].rotation.y = s.hubs[i];
       layers[w].position.y = pivots[w][1] + (i % 2 ? -1 : 1) * (spread * 47 + (s.axial_mm?.[i] || 0));
     });
@@ -1170,7 +1185,7 @@ export async function setup() {
   }
   draw();
   return (s) => {
-    const changed = sample?.rail !== s.rail || sample?.mobile !== s.mobile;
+    const changed = sample?.rail !== s.rail || sample?.mobile !== s.mobile || !!sample?.level !== !!s.level;
     sample = s;
     if (changed) {
       bayButton.hidden=!['series','loop','edge'].includes(s.rail);

@@ -375,6 +375,12 @@ ASSETS["/aa-kit.csv"]=ROOT/"fabrication/edge/kit.csv"
 ASSETS["/ac-kit.csv"]=ROOT/"fabrication/rear/kit.csv"
 ASSETS["/ab-kit.csv"]=ROOT/"fabrication/jaw/kit.csv"
 ASSETS["/ac-study.csv"]=ROOT/"results/ac-study.csv"
+ASSETS["/saddle.js"]=ROOT/"web/saddle.js"
+for file in ("saddle.bin","grades.csv","Mount.step","AD.step","AD03.step","AD03.dxf","kit.csv",
+             *(f"AD0{k}-G{i}.step" for i in range(9) for k in (1,2))):
+    ASSETS["/ad/"+file]=ROOT/"fabrication/saddle"/file
+for file in ("ad-view.csv","ad-view.json","ad-ac-trace.csv","ad-fit-trace.csv","ad-refine.csv","ad-fea.csv","ad-paired.csv"):
+    ASSETS["/"+file]=ROOT/"results"/file
 ASSETS["/Edge.kicad_pcb"]=ROOT/"electronics/edge/Edge.kicad_pcb"
 ASSETS["/Edge.pdf"]=ROOT/"exports/Edge.pdf"
 for file in ("z-art.json","z-loop-motion.csv","z-series-motion.csv","z-leads.json","z-loads.csv","z-jackets.csv","z-loop.json","z-scope.csv","z-trip.csv","z-route.json"):
@@ -412,6 +418,7 @@ ASSETS["/Thermal.pdf"]=ROOT/"exports/Thermal.pdf"
 class Bench:
     def __init__(self):
         self.mobile=False
+        self.levelled=False
         self.rail = "rolling"
         self.r = self.unloaded()
         self.opening = None
@@ -430,6 +437,14 @@ class Bench:
 
     def wheelset(self):
         if self.rail in O_RAILS:
+            if self.levelled:
+                from dataclasses import replace
+                from buffered import drive
+                from saddle import fit
+                wheels=drive(1250165,"o-trial")
+                lev,_,ok=fit(wheels.wheels,1250165)
+                assert ok
+                return replace(wheels,level=lev,three_series=True)
             if self.rail in ("series","loop","edge"):
                 from dataclasses import replace
                 return replace(rolling_drive(),three_series=True)
@@ -484,9 +499,10 @@ class Bench:
         if action == "supply":
             if self.r.armed or self.r.ctrl.brake or self.r.tool or self.fault != "clear":
                 return
-            if m.get("mode") not in ("pack", "fast", "slow", "low", "installed", "seated", "keyed", "mobile", *O_RAILS):
+            if m.get("mode") not in ("pack", "fast", "slow", "low", "installed", "seated", "keyed", "mobile", "levelled", *O_RAILS):
                 return
-            self.mobile=m["mode"]=="mobile"
+            self.levelled=m["mode"]=="levelled"
+            self.mobile=m["mode"]=="mobile" or self.levelled
             self.rail = "edge" if self.mobile else m["mode"]
             action = "reset"
         if action == "reset":
@@ -698,6 +714,11 @@ class Bench:
                     state = self.r.state()
                     state["rail"] = self.rail
                     state["mobile"] = self.mobile
+                    state["level"] = None
+                    if self.levelled:
+                        fit=self.r.drive.level
+                        state["level"]=dict(code=fit.code,offsets=fit.offsets,
+                                             loads=self.r.plate_forces[:max(1,round(self.r.d.time/self.r.dt))].mean(axis=0).tolist())
                     state["session"] = self.r.ctrl.session
                     state["jaw_us"] = self.r.ctrl.jaw_width(self.rail in ("installed","seated","keyed",*O_RAILS))
                     if self.rail in JAW_RAILS:

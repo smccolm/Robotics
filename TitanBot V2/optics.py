@@ -48,11 +48,13 @@ def limits(
 class Encoder:
     def __init__(self, radius=g.READ_RADIUS, disk=g.DISK, **params):
         self.limits = limits(radius, disk, **params)
+        self.zero = 0.0
         self.angle = 0.0
         self.high = False
         self.count = 0
 
     def advance(self, angle, connected=True):
+        angle += self.zero
         old = self.angle
         self.angle = angle
         if not connected or self.limits is None:

@@ -33,6 +33,7 @@ exports/*
 !fabrication/edge/edge.bin
 !fabrication/rear/rear.bin
 !fabrication/jaw/jaw.bin
+!fabrication/saddle/saddle.bin
 !fabrication/bleed/bleed.bin
 !fabrication/drain/drain.bin
 !fabrication/series/*.bin

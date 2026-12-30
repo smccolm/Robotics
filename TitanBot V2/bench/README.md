@@ -2,6 +2,14 @@
 
 **No physical trial has been claimed.** Keep the [unit ledger](units.csv) separate from generated results. The estimand is the chance that an independently fabricated unit of one frozen revision can be assembled without unplanned rework, powered, controlled and stopped on one predeclared mission. A different environment, duty cycle or process requires a new qualification. Do not treat repeat drives on one robot as independent builds.
 
+## AD wheel loads
+
+Use the [AD assembly procedure](../fabrication/saddle/README.md) and the AC checks below. The simulations identify a candidate fix for the three AC misses. Keep the first fixtures and trials in the development record.
+
+1. With power isolated, map case height, flatness, post lengths, bolt engagement, pad load and shoe runout. Confirm the thin pads stay in their pockets. Test each land and measure case flex, clamping force, rolling resistance and stress marks at the gearbox after bedding and temperature cycling. Check that cable jackets and encoder tabs remain clear throughout service and assembly.
+2. Record repeated independent wheel projections and their uncertainty. Swap fixture positions and repeat after disassembly. A 25 µm change in diagonal residual shifts the selection by one grade. Flag installed residuals beyond 20 µm for [additional inspection](../fabrication/saddle/README.md#rechecking-after-tightening). Remeasure after any adjustment, as even a successful correction can worsen load sharing elsewhere. Verify seated heights under load, all four contact forces over multiple roller rotations, slippage, wear and creep. Capture the time each corner unloads and the interval all four exceed 0.25 N. Compare neutral and selected parts on the same unit.
+3. Sweep the optical slot at the extreme measured heights and loads. Record the smallest light margin, pulse width, miscounts and phase at operating speed. After independent power and stop checks, repeat lateral moves in both directions, stopping tests, stand clearance and supported grip interruptions with the real rear mass. Investigate any unloading, even when travel passes the 75 mm motion threshold. Keep raw traces with the unit record.
+
 ## AC carrier and AB fingers
 
 Use the [AC dimensions and pin map](../fabrication/rear/README.md) and [AB drawings](../fabrication/jaw/README.md) with the AA, Z and Y checks below. Hold this version for unpowered fit trials. Record component lots, temperatures, fixture photos, instrument calibration and raw traces against the same physical unit.

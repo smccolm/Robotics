@@ -1430,10 +1430,11 @@ class EngineeringTests(unittest.TestCase):
             ("/RoomEnvironment.js", "examples/jsm/environments/RoomEnvironment.js"),
         ]:
             source = source.replace("'" + key + "'", "'" + (THREE / path).as_uri() + "'")
-        servo = ASSETS["/servo.js"].read_text(encoding="utf-8")
-        servo = servo.replace("'three'", repr((THREE / "build/three.module.min.js").as_uri()))
-        module = "data:text/javascript;base64," + base64.b64encode(servo.encode()).decode()
-        source = source.replace("'/servo.js'", repr(module))
+        for name in ("/servo.js", "/saddle.js"):
+            child = ASSETS[name].read_text(encoding="utf-8")
+            child = child.replace("'three'", repr((THREE / "build/three.module.min.js").as_uri()))
+            module = "data:text/javascript;base64," + base64.b64encode(child.encode()).decode()
+            source = source.replace(repr(name), repr(module))
         encoded = base64.b64encode(source.encode()).decode()
         result = subprocess.run(
             ["node", "--input-type=module"],

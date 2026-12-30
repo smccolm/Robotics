@@ -307,6 +307,9 @@ def verify():
     call(PY, "edge_study.py")
     call(PY, "rear_study.py")
     call(PY, "mounted_report.py")
+    call(PY, "saddle_fit.py")
+    call(PY, "saddle_report.py")
+    call(PY, "-c", "import saddle_recheck as study; study.summarize()")
     regression()
 
 
@@ -322,7 +325,7 @@ def regression():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene", "servo"):
+    for js in ("lab", "scene", "servo", "saddle"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -538,6 +541,14 @@ def pack():
             "edge_study.py",
             "rear_mount.py", "rear_cad.py", "rear_study.py", "balance_study.py",
             "foot_trials.py", "support_foot.py", "foot_cad.py", "mounted_fea.py", "mounted_report.py",
+            "saddle.py", "saddle_cad.py", "saddle_fea.py", "saddle_fit.py", "saddle_station.py",
+            "saddle_trials.py", "saddle_report.py", "saddle_load.py", "test_saddle.py", "web/saddle.js",
+            "saddle_recheck.py", "results/ad-recheck.csv", "results/ad-gauge.csv", "results/ad-driver.csv",
+            "fabrication/saddle/Mount.step", "fabrication/saddle/AD.step", "fabrication/saddle/AD03.dxf",
+            "fabrication/saddle/kit.csv", "fabrication/saddle/grades.csv", "fabrication/saddle/saddle.bin",
+            "fabrication/saddle/README.md", "results/ad-study.csv", "results/ad-station.json",
+            "results/ad-reaction.csv", "results/ad-cuts.csv", "results/ad-paired.csv", "results/ad-new.csv",
+            "results/ad-plan.csv", "results/ad-view.json", "results/ad-fea.csv", "results/ad-jackets.csv",
             "test_mount.py", "results/ac-study.csv", "results/ac-joints.csv", "results/ac-jackets.csv",
             "results/ac-fea.csv", "results/ac-gravity.json", "results/ac-solid.json", "results/ac-tails.csv",
             "results/ab-fit.csv", "results/ab-solid.json", "results/ab-grip.json", "results/ab-balanced.csv",
@@ -1020,6 +1031,12 @@ def main():
         call(PY,"balance_study.py")
         for case in ("stock","all","replay","mobile","tuned","final","balanced","check"):
             call(PY,"foot_trials.py",case)
+        call(PY,"saddle_cad.py")
+        call(PY,"saddle_station.py")
+        call(PY,"saddle_fea.py")
+        call(PY,"saddle_trials.py")
+        call(PY,"saddle_load.py")
+        call(PY,"saddle_recheck.py")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

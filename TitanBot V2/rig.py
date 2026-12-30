@@ -32,6 +32,8 @@ def model(mass, mu, fixture=None, drive=None, rear=False):
     for wi, wn in enumerate(base.WHEELS):
         hub = chassis.find(f'body[@name="{wn}"]')
         x, y, z = map(float, hub.get("pos").split())
+        if drive and drive.level:
+            z+=drive.level.offsets[wi]*.001
         hub.set("pos", base.vec(x, math.copysign(MOTOR_Y * 0.001, y), z))
         if drive is not None:
             mass -= wheel_drive.configure(hub, wi, drive)
@@ -74,6 +76,8 @@ def model(mass, mu, fixture=None, drive=None, rear=False):
     ET.SubElement(
         chassis, "geom", type="box", name="camera", pos=".106 0 .111", size=".014 .016 .022"
     )
+    if drive and drive.level:
+        drive.level.attach(chassis,base.vec)
     if rear:
         from rear_mount import attach
         attach(chassis,base.vec)
@@ -168,6 +172,10 @@ class Rig:
                 for n in base.WHEELS
             ]
         )
+        if drive and drive.level:
+            self.plate_forces=np.zeros((round(.10/self.dt),4))
+            self.force_index=0
+            self.roll_ids=np.array([[self.m.body(f"{w}_{i}").id for i in range(ROLLERS)] for w in base.WHEELS])
         self.play_indices = (
             []
             if drive is None
@@ -232,6 +240,10 @@ class Rig:
         self.axes = [0.0] * 5
         self.out = [0.0] * 6
         self.encoders = [Encoder() for _ in self.q]
+        if drive and drive.level:
+            from axle import READ_RADIUS
+            for ch,h in zip(self.encoders,drive.level.offsets):
+                ch.angle=ch.zero=math.atan2(h,READ_RADIUS)
         self.encoder_mask = 0xF
         self.stray_uA = 0
         self.range = 4.0
@@ -431,6 +443,9 @@ class Rig:
         # the linear force to get external demand on a seated joint.
         m, d = self.m, self.d
         mj.mj_rnePostConstraint(m, d)
+        if self.drive.level:
+            self.plate_forces[self.force_index]=d.cfrc_ext[self.roll_ids,5].sum(axis=1)
+            self.force_index=(self.force_index+1)%len(self.plate_forces)
         if self.wrench_probe is not None:
             self.wrench_probe(self)
         force = d.cfrc_int[self.rims, 3:]

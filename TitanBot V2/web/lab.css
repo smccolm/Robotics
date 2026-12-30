@@ -649,7 +649,7 @@ article .row a {
 #bayLinks button {font-size:12px;min-height:24px;padding:4px 10px}
 #bayLinks button[aria-pressed=true] {color:#73e5cd}
 #studio:has(#bayLinks:not([hidden])) #hint {display:none}
-#rearLinks:not([hidden]), #bayLinks:not([hidden]), #gateLinks:not([hidden]), #trace:not([hidden]) {
+#saddleLinks:not([hidden]), #rearLinks:not([hidden]), #bayLinks:not([hidden]), #gateLinks:not([hidden]), #trace:not([hidden]) {
   display:flex; gap:6px; position:absolute; top:64px; left:18px; max-width:calc(100% - 36px);
   align-items:center; flex-wrap:wrap; padding:6px; border-radius:8px;
   background:#0e1c29eb; border:1px solid #445765;
@@ -667,6 +667,19 @@ article .row a {
 #studio:has(#gateLinks:not([hidden])):has(#gateMount[aria-pressed=true]) .legend {
   background:#0b1825eb; padding:10px 14px; border-radius:8px; max-width:calc(100% - 46px);
 }
+#saddleLinks {flex-direction:column;align-items:flex-start!important;font-size:12px;padding:9px!important}
+.saddleRow {display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.saddleRow label {white-space:nowrap;color:#aac1d1}
+.saddleRow input {vertical-align:middle;color:#ebfafb;background:#233444;font:12px monospace;border:1px solid #48596b;border-radius:4px;width:66px;padding:3px;appearance:textfield;accent-color:var(--green)}
+#saddleLinks output {font:12px monospace; color:#8bebcf}
+#saddleLinks a,#adStats a {color:#8bebcf;font-size:12px;padding:4px;min-height:0}
+#saddleLinks button {font-size:12px;padding:4px 8px;min-height:24px}
+#studio:has(#saddleLinks:not([hidden])) #hint {display:none}
+#adStats:not([hidden]) {background:#102837;padding:10px;border-left:3px solid var(--green);border-radius:4px}
+#adStats small {color:#aac1d1}
+#adForces {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0}
+#adForces div {font:12px monospace;color:#d1e5ed;display:flex;align-items:center;justify-content:space-between;gap:3px}
+#adForces meter {width:48%;accent-color:var(--green)}
 #rearLinks button {font-size:12px;min-height:24px;padding:4px 10px}
 #rearLinks output {font:12px monospace;color:#c4d8ec;min-width:55px}
 #rearLinks input {width:98px;vertical-align:middle;accent-color:var(--green)}

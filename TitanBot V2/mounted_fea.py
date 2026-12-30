@@ -11,8 +11,8 @@ from skfem.models.elasticity import lame_parameters, linear_elasticity
 from design import OUT, ROOT, table
 
 
-def read(name,size):
-    path=ROOT/"fabrication"/("jaw" if name=="AB01" else "rear")/(name+".step")
+def read(name,size,folder=None):
+    path=ROOT/"fabrication"/(folder or ("jaw" if name=="AB01" else "rear"))/(name+".step")
     gmsh.initialize()
     try:
         gmsh.option.setNumber("General.Terminal",0)

@@ -1,0 +1,1033 @@
+lower_mm,part,region,xsign,ysign
+1.8484797515869125,Encoder 1,shoe,-1,-1
+1.8484797515869125,Encoder 2,shoe,-1,1
+1.8484797515869125,Encoder 3,shoe,1,-1
+1.8484797515869125,Encoder 4,shoe,1,1
+2.618479751586912,Encoder 1,bridge,-1,-1
+2.618479751586912,Encoder 2,bridge,-1,1
+2.618479751586912,Encoder 3,bridge,1,-1
+2.618479751586912,Encoder 4,bridge,1,1
+3.1889995803832933,Hub FR 1,bridge,1,-1
+3.188999580383294,Hub RR 1,bridge,-1,-1
+3.188999580383301,Hub FL 1,bridge,1,1
+3.188999580383301,Hub RL 1,bridge,-1,1
+3.2515196075439383,Inboard web FR 1,bridge,1,-1
+3.2515196075439383,Inboard web RR 1,bridge,-1,-1
+3.251519607543945,Inboard web FL 1,bridge,1,1
+3.251519607543945,Inboard web RL 1,bridge,-1,1
+4.135493037079959,Encoder 1,lands,-1,-1
+4.135493037079959,Encoder 2,lands,-1,1
+4.135493037079959,Encoder 3,lands,1,-1
+4.135493037079959,Encoder 4,lands,1,1
+6.1796201676998965,Axle sleeve 2,lands,-1,1
+6.1796201676998965,Axle sleeve 4,lands,1,1
+6.1796201676999,Axle sleeve 1,lands,-1,-1
+6.1796201676999,Axle sleeve 3,lands,1,-1
+6.307531210895956,Axle sleeve 1,shoe,-1,-1
+6.307531210895956,Axle sleeve 3,shoe,1,-1
+6.307531210895958,Axle sleeve 2,shoe,-1,1
+6.307531210895958,Axle sleeve 4,shoe,1,1
+6.688999580383293,Hub FR 1,shoe,1,-1
+6.688999580383294,Hub RR 1,shoe,-1,-1
+6.6889995803833,Hub FL 1,shoe,1,1
+6.6889995803833,Hub RL 1,shoe,-1,1
+6.727190839503313,Encoder 1,rib,-1,-1
+6.727190839503313,Encoder 2,rib,-1,1
+6.727190839503313,Encoder 3,rib,1,-1
+6.727190839503313,Encoder 4,rib,1,1
+6.751519607543938,Inboard web FR 1,shoe,1,-1
+6.751519607543938,Inboard web RR 1,shoe,-1,-1
+6.751519607543945,Inboard web FL 1,shoe,1,1
+6.751519607543945,Inboard web RL 1,shoe,-1,1
+6.927704782218427,Axle sleeve 2,bridge,-1,1
+6.927704782218427,Axle sleeve 4,bridge,1,1
+6.927704782218431,Axle sleeve 1,bridge,-1,-1
+6.927704782218431,Axle sleeve 3,bridge,1,-1
+8.328999999999999,Axle drawbar 1,lands,-1,-1
+8.328999999999999,Axle drawbar 2,lands,-1,1
+8.328999999999999,Axle drawbar 3,lands,1,-1
+8.328999999999999,Axle drawbar 4,lands,1,1
+8.329,Axle drawbar 1,shoe,-1,-1
+8.329,Axle drawbar 2,shoe,-1,1
+8.329,Axle drawbar 3,shoe,1,-1
+8.329,Axle drawbar 4,shoe,1,1
+8.550397546600207,Optical fork 1,lands,-1,1
+8.550397546600207,Optical fork 2,lands,-1,-1
+8.550397546600207,Optical fork 3,lands,1,-1
+8.550397546600207,Optical fork 4,lands,1,1
+8.765207846041527,Optical fork 1,shoe,-1,1
+8.765207846041527,Optical fork 2,shoe,-1,-1
+8.765207846041527,Optical fork 3,shoe,1,-1
+8.765207846041527,Optical fork 4,shoe,1,1
+8.899,M3x8 56,rib,-1,-1
+8.899,M3x8 59,rib,-1,1
+8.899,M3x8 67,rib,1,-1
+8.899,M3x8 69,rib,1,1
+9.098999999999998,Axle drawbar 1,bridge,-1,-1
+9.098999999999998,Axle drawbar 2,bridge,-1,1
+9.098999999999998,Axle drawbar 3,bridge,1,-1
+9.098999999999998,Axle drawbar 4,bridge,1,1
+9.281375773475238,Optical fork 1,bridge,-1,1
+9.281375773475238,Optical fork 2,bridge,-1,-1
+9.281375773475238,Optical fork 3,bridge,1,-1
+9.281375773475238,Optical fork 4,bridge,1,1
+9.656768893486735,M3x8 53,rib,1,-1
+9.656768893486735,M3x8 54,rib,1,1
+9.874504548925856,Axle sleeve 2,rib,-1,1
+9.874504548925856,Axle sleeve 4,rib,1,1
+9.874504548925858,Axle sleeve 1,rib,-1,-1
+9.874504548925858,Axle sleeve 3,rib,1,-1
+9.999,M3x8 56,bridge,-1,-1
+9.999,M3x8 59,bridge,-1,1
+9.999,M3x8 67,bridge,1,-1
+9.999,M3x8 69,bridge,1,1
+10.002124511871278,M3x8 53,bridge,1,-1
+10.002124511871278,M3x8 54,bridge,1,1
+10.783776306896344,Aperture foil 1,lands,-1,1
+10.783776306896344,Aperture foil 4,lands,-1,-1
+10.783776306896344,Aperture foil 5,lands,1,-1
+10.783776306896344,Aperture foil 8,lands,1,1
+10.88821603266432,Foil bond 10,lands,1,-1
+10.88821603266432,Foil bond 16,lands,1,1
+10.88821603266432,Foil bond 2,lands,-1,1
+10.88821603266432,Foil bond 8,lands,-1,-1
+11.174482092012793,Aperture foil 1,shoe,-1,1
+11.174482092012793,Aperture foil 4,shoe,-1,-1
+11.174482092012793,Aperture foil 5,shoe,1,-1
+11.174482092012793,Aperture foil 8,shoe,1,1
+11.272642933607868,Foil bond 1,shoe,-1,1
+11.272642933607868,Foil bond 15,shoe,1,1
+11.272642933607868,Foil bond 7,shoe,-1,-1
+11.272642933607868,Foil bond 9,shoe,1,-1
+11.389017558800898,Aperture foil 1,bridge,-1,1
+11.389017558800898,Aperture foil 4,bridge,-1,-1
+11.389017558800898,Aperture foil 5,bridge,1,-1
+11.389017558800898,Aperture foil 8,bridge,1,1
+11.499679365996885,Foil bond 10,bridge,1,-1
+11.499679365996885,Foil bond 16,bridge,1,1
+11.499679365996885,Foil bond 2,bridge,-1,1
+11.499679365996885,Foil bond 8,bridge,-1,-1
+11.899,Bridge 1,rib,-1,-1
+11.899,Bridge 1,rib,-1,1
+11.899,Bridge 1,rib,1,-1
+11.899,Bridge 1,rib,1,1
+12.098999999999998,Axle drawbar 1,rib,-1,-1
+12.098999999999998,Axle drawbar 2,rib,-1,1
+12.098999999999998,Axle drawbar 3,rib,1,-1
+12.098999999999998,Axle drawbar 4,rib,1,1
+12.175308964542582,Optical fork 1,rib,-1,1
+12.175308964542582,Optical fork 2,rib,-1,-1
+12.175308964542582,Optical fork 3,rib,1,-1
+12.175308964542582,Optical fork 4,rib,1,1
+12.188999580383292,Hub FR 1,lands,1,-1
+12.188999580383292,Hub RR 1,lands,-1,-1
+12.188999580383294,Hub FR 1,rib,1,-1
+12.188999580383296,Hub RR 1,rib,-1,-1
+12.1889995803833,Hub FL 1,lands,1,1
+12.1889995803833,Hub FL 1,rib,1,1
+12.1889995803833,Hub RL 1,lands,-1,1
+12.1889995803833,Hub RL 1,rib,-1,1
+12.251519607543939,Inboard web FR 1,lands,1,-1
+12.251519607543939,Inboard web FR 1,rib,1,-1
+12.251519607543939,Inboard web RR 1,lands,-1,-1
+12.251519607543939,Inboard web RR 1,rib,-1,-1
+12.251519607543946,Inboard web FL 1,lands,1,1
+12.251519607543946,Inboard web FL 1,rib,1,1
+12.251519607543946,Inboard web RL 1,lands,-1,1
+12.251519607543946,Inboard web RL 1,rib,-1,1
+12.999,Bridge 1,bridge,-1,-1
+12.999,Bridge 1,bridge,-1,1
+12.999,Bridge 1,bridge,1,-1
+12.999,Bridge 1,bridge,1,1
+12.999,M3x8 56,lands,-1,-1
+12.999,M3x8 59,lands,-1,1
+12.999,M3x8 67,lands,1,-1
+12.999,M3x8 69,lands,1,1
+13.020616643105418,M3x8 53,lands,1,-1
+13.020616643105418,M3x8 54,lands,1,1
+13.883200594537534,Foil bond 1,lands,-1,1
+13.883200594537534,Foil bond 15,lands,1,1
+13.883200594537534,Foil bond 7,lands,-1,-1
+13.883200594537534,Foil bond 9,lands,1,-1
+13.903405776220454,Aperture foil 1,rib,-1,1
+13.903405776220454,Aperture foil 4,rib,-1,-1
+13.903405776220454,Aperture foil 5,rib,1,-1
+13.903405776220454,Aperture foil 8,rib,1,1
+14.031662832319775,Foil bond 10,rib,1,-1
+14.031662832319775,Foil bond 16,rib,1,1
+14.031662832319775,Foil bond 2,rib,-1,1
+14.031662832319775,Foil bond 8,rib,-1,-1
+14.18670682649196,Foil bond 10,shoe,1,-1
+14.18670682649196,Foil bond 16,shoe,1,1
+14.18670682649196,Foil bond 2,shoe,-1,1
+14.18670682649196,Foil bond 8,shoe,-1,-1
+14.320710791055664,Aperture foil 2,lands,-1,1
+14.320710791055664,Aperture foil 3,lands,-1,-1
+14.320710791055664,Aperture foil 6,lands,1,-1
+14.320710791055664,Aperture foil 7,lands,1,1
+14.504086204581673,Foil bond 12,lands,1,-1
+14.504086204581673,Foil bond 14,lands,1,1
+14.504086204581673,Foil bond 4,lands,-1,1
+14.504086204581673,Foil bond 6,lands,-1,-1
+14.559412982563005,Foil bond 1,bridge,-1,1
+14.559412982563005,Foil bond 15,bridge,1,1
+14.559412982563005,Foil bond 7,bridge,-1,-1
+14.559412982563005,Foil bond 9,bridge,1,-1
+14.781844786530103,Aperture foil 2,bridge,-1,1
+14.781844786530103,Aperture foil 3,bridge,-1,-1
+14.781844786530103,Aperture foil 6,bridge,1,-1
+14.781844786530103,Aperture foil 7,bridge,1,1
+14.812892128058248,Aperture foil 2,shoe,-1,1
+14.812892128058248,Aperture foil 3,shoe,-1,-1
+14.812892128058248,Aperture foil 6,shoe,1,-1
+14.812892128058248,Aperture foil 7,shoe,1,1
+14.899,ACM column 1,rib,-1,-1
+14.899,ACM column 2,rib,-1,1
+14.899,Driver bond 1,rib,1,-1
+14.899,Driver bond 2,rib,1,1
+14.899,Fuse cradle 1,rib,-1,-1
+14.899,INA226 1,rib,-1,1
+14.899,Local reservoir 1,rib,1,-1
+14.899,Local reservoir 2,rib,1,1
+14.899,PCA spacer 1,rib,1,-1
+14.899,PCA spacer 2,rib,1,1
+14.899,Tool column 3,rib,1,-1
+14.899,Tool column 4,rib,1,1
+14.968573336464152,Foil bond 12,bridge,1,-1
+14.968573336464152,Foil bond 14,bridge,1,1
+14.968573336464152,Foil bond 4,bridge,-1,1
+14.968573336464152,Foil bond 6,bridge,-1,-1
+14.994250080968921,Foil bond 11,shoe,1,-1
+14.994250080968921,Foil bond 13,shoe,1,1
+14.994250080968921,Foil bond 3,shoe,-1,1
+14.994250080968921,Foil bond 5,shoe,-1,-1
+15.304554547287726,Permit pillar15 1,rib,1,-1
+15.304554547287726,Permit pillar15 2,rib,1,1
+15.426572718998928,Converter carrier 1,rib,-1,-1
+15.426572718998928,Converter carrier 1,rib,-1,1
+15.899,DRV8833 1,rib,1,-1
+15.899,DRV8833 2,rib,1,1
+15.999,ACM column 1,bridge,-1,-1
+15.999,ACM column 2,bridge,-1,1
+15.999,Bridge 1,lands,-1,-1
+15.999,Bridge 1,lands,-1,1
+15.999,Bridge 1,lands,1,-1
+15.999,Bridge 1,lands,1,1
+15.999,Converter carrier 1,bridge,-1,-1
+15.999,Converter carrier 1,bridge,-1,1
+15.999,Driver bond 1,bridge,1,-1
+15.999,Driver bond 2,bridge,1,1
+15.999,Fuse cradle 1,bridge,-1,-1
+15.999,INA226 1,bridge,-1,1
+15.999,Local reservoir 1,bridge,1,-1
+15.999,Local reservoir 2,bridge,1,1
+15.999,PCA spacer 1,bridge,1,-1
+15.999,PCA spacer 2,bridge,1,1
+15.999,Permit pillar15 1,bridge,1,-1
+15.999,Permit pillar15 2,bridge,1,1
+15.999,TMP102 1,bridge,1,-1
+15.999,TMP102 1,bridge,1,1
+15.999,Tool column 3,bridge,1,-1
+15.999,Tool column 4,bridge,1,1
+16.069158679988195,Servo bond 1,bridge,1,-1
+16.069158679988195,Servo bond 2,bridge,1,1
+16.099000762939458,MG90D shell 1,bridge,1,-1
+16.099000762939458,MG90D shell 2,bridge,1,1
+16.795800290014768,Aperture foil 2,rib,-1,1
+16.795800290014768,Aperture foil 3,rib,-1,-1
+16.795800290014768,Aperture foil 6,rib,1,-1
+16.795800290014768,Aperture foil 7,rib,1,1
+16.868900004021015,Foil bond 11,lands,1,-1
+16.868900004021015,Foil bond 13,lands,1,1
+16.868900004021015,Foil bond 3,lands,-1,1
+16.868900004021015,Foil bond 5,lands,-1,-1
+16.99129608269232,Foil bond 12,rib,1,-1
+16.99129608269232,Foil bond 14,rib,1,1
+16.99129608269232,Foil bond 4,rib,-1,1
+16.99129608269232,Foil bond 6,rib,-1,-1
+16.999,DRV8833 1,bridge,1,-1
+16.999,DRV8833 2,bridge,1,1
+17.269078937540836,Foil bond 1,rib,-1,1
+17.269078937540836,Foil bond 15,rib,1,1
+17.269078937540836,Foil bond 7,rib,-1,-1
+17.269078937540836,Foil bond 9,rib,1,-1
+17.29216411160197,Foil bond 12,shoe,1,-1
+17.29216411160197,Foil bond 14,shoe,1,1
+17.29216411160197,Foil bond 4,shoe,-1,1
+17.29216411160197,Foil bond 6,shoe,-1,-1
+17.429666258611608,Foil bond 11,bridge,1,-1
+17.429666258611608,Foil bond 13,bridge,1,1
+17.429666258611608,Foil bond 3,bridge,-1,1
+17.429666258611608,Foil bond 5,bridge,-1,-1
+17.474,Bridge QFN 1,rib,1,-1
+17.474,Bridge input 1,rib,1,-1
+17.47401580115402,Bridge bypass 2,rib,1,1
+17.474263688963603,Bridge ceramic 1,rib,1,-1
+17.499000023841855,Fused input 1,rib,-1,-1
+17.503047789011546,Bridge QFN 2,rib,1,1
+17.613198817999073,TMP102 1,rib,1,-1
+17.613198817999073,TMP102 1,rib,1,1
+17.712667850663372,Bridge input 2,rib,1,1
+17.778328596187702,Bridge bypass 1,rib,1,-1
+17.859752754411765,Bridge ceramic 2,rib,1,1
+18.574,Bridge QFN 1,bridge,1,-1
+18.574,Bridge bypass 1,bridge,1,-1
+18.574,Bridge bypass 2,bridge,1,1
+18.574,Bridge ceramic 1,bridge,1,-1
+18.574,Bridge ceramic 2,bridge,1,1
+18.574,Bridge input 1,bridge,1,-1
+18.574,Bridge input 2,bridge,1,1
+18.599000023841857,Fused input 1,bridge,-1,-1
+18.6013302034987,Bridge QFN 2,bridge,1,1
+18.999,ACM column 1,lands,-1,-1
+18.999,ACM column 2,lands,-1,1
+18.999,Driver bond 1,lands,1,-1
+18.999,Driver bond 2,lands,1,1
+18.999,Fuse cradle 1,lands,-1,-1
+18.999,INA226 1,lands,-1,1
+18.999,Local reservoir 1,lands,1,-1
+18.999,Local reservoir 2,lands,1,1
+18.999,PCA spacer 1,lands,1,-1
+18.999,PCA spacer 2,lands,1,1
+18.999,Tool column 3,lands,1,-1
+18.999,Tool column 4,lands,1,1
+19.00557780874821,Permit pillar15 1,lands,1,-1
+19.00557780874821,Permit pillar15 2,lands,1,1
+19.025297590440445,Converter carrier 1,lands,-1,-1
+19.025297590440445,Converter carrier 1,lands,-1,1
+19.587800000000005,M1.6x5 3,bridge,-1,-1
+19.60292441848866,M1.6x5 5,bridge,-1,1
+19.61335919014435,M1.6x5 1,bridge,-1,-1
+19.749395603764587,Foil bond 11,rib,1,-1
+19.749395603764587,Foil bond 13,rib,1,1
+19.749395603764587,Foil bond 3,rib,-1,1
+19.749395603764587,Foil bond 5,rib,-1,-1
+19.939948985441994,M1.6x5 4,bridge,-1,1
+19.999,DRV8833 1,lands,1,-1
+19.999,DRV8833 2,lands,1,1
+20.347678739416967,M1.6x5 1,rib,-1,-1
+20.347678739416967,M1.6x5 5,rib,-1,1
+20.837665984174706,TMP102 1,lands,1,-1
+20.837665984174706,TMP102 1,lands,1,1
+21.354094148271606,MG90D shell 1,rib,1,-1
+21.354094148271606,MG90D shell 2,rib,1,1
+21.53868273790188,Power tails 2,bridge,-1,1
+21.574,Bridge QFN 1,lands,1,-1
+21.574,Bridge input 1,lands,1,-1
+21.57401279838746,Bridge bypass 2,lands,1,1
+21.57421357944829,Bridge ceramic 1,lands,1,-1
+21.59753441787197,Bridge QFN 2,lands,1,1
+21.599000023841857,Fused input 1,lands,-1,-1
+21.604391274081234,Power tails 1,bridge,-1,-1
+21.75548886052198,Power tails 3,bridge,-1,1
+21.76776268242238,Bridge input 2,lands,1,1
+21.798999952316283,R2849 silicon 1,bridge,-1,1
+21.80362333792997,R2849 silicon 1,bridge,-1,-1
+21.821225489881133,Bridge bypass 1,lands,1,-1
+21.887615510219636,Bridge ceramic 2,lands,1,1
+21.89899997615814,R2849 MLCC 1,bridge,-1,-1
+21.89899997615814,R2849 MLCC 1,bridge,-1,1
+21.89899997615814,R2849 contacts 1,bridge,-1,-1
+21.89899997615814,R2849 contacts 1,bridge,-1,1
+21.89899997615814,R2851 MLCC 1,bridge,-1,-1
+21.89899997615814,R2851 MLCC 2,bridge,-1,1
+21.89899997615814,R2851 contacts 1,bridge,-1,-1
+21.89899997615814,R2851 contacts 2,bridge,-1,1
+22.099000023841857,R2851 silicon 1,bridge,-1,-1
+22.099000023841857,R2851 silicon 2,bridge,-1,1
+22.247789798884295,Power tails 1,rib,-1,-1
+22.2477897988843,Power tails 3,rib,-1,1
+22.3535359851597,R2851 contacts 1,rib,-1,-1
+22.3535359851597,R2851 contacts 2,rib,-1,1
+22.485897511526172,M1.6x5 3,rib,-1,-1
+22.662848917604688,MG90D shell 1,lands,1,-1
+22.662848917604688,MG90D shell 2,lands,1,1
+22.999,R2849 PCB 1,bridge,-1,-1
+22.999,R2849 PCB 1,bridge,-1,1
+22.999,R2851 PCB 1,bridge,-1,-1
+22.999,R2851 PCB 2,bridge,-1,1
+23.247502885992468,M1.6x5 1,lands,-1,-1
+23.247502885992468,M1.6x5 5,lands,-1,1
+23.26003179138879,R2851 PCB 1,rib,-1,-1
+23.26003179138879,R2851 PCB 2,rib,-1,1
+23.38574020749833,R2851 MLCC 1,rib,-1,-1
+23.38574020749833,R2851 MLCC 2,rib,-1,1
+23.545630423848067,R2851 silicon 1,rib,-1,-1
+23.545630423848067,R2851 silicon 2,rib,-1,1
+24.302651879494018,R2849 contacts 1,rib,-1,1
+24.309812486829156,R2849 contacts 1,rib,-1,-1
+24.565159049158193,Power tails 2,rib,-1,1
+24.587800000000005,Power collar 2,bridge,-1,1
+24.599083547697113,Power collar 1,bridge,-1,-1
+24.632529884796615,R2851 choke 1,bridge,-1,-1
+24.632529884796615,R2851 choke 2,bridge,-1,1
+24.679021991904136,Power collar 3,bridge,-1,1
+24.736171533640835,R2849 choke 1,bridge,-1,-1
+24.76165990839983,Power collar 1,rib,-1,-1
+24.76165990839983,Power collar 3,rib,-1,1
+24.90912223071689,R2849 PCB 1,rib,-1,1
+24.909122440485913,R2849 PCB 1,rib,-1,-1
+24.98829210069549,M1.6x5 3,lands,-1,-1
+25.211631910671866,Power tails 1,lands,-1,-1
+25.211631910671866,Power tails 3,lands,-1,1
+25.288457294865946,R2849 silicon 1,rib,-1,1
+25.325874654288825,R2851 winding 1,bridge,-1,-1
+25.325874654288825,R2851 winding 2,bridge,-1,1
+25.35379998588562,R2849 cans 1,bridge,-1,1
+25.35379998588562,R2851 cans 1,bridge,-1,-1
+25.35379998588562,R2851 cans 2,bridge,-1,1
+25.35726183588008,R2849 cans 1,bridge,-1,-1
+25.38074941834414,R2849 MLCC 1,rib,-1,1
+25.43424948483943,R2851 contacts 1,lands,-1,-1
+25.43424948483943,R2851 contacts 2,lands,-1,1
+25.44304493650536,R2849 winding 1,bridge,-1,-1
+25.449679362534933,R2849 MLCC 1,rib,-1,-1
+25.499000023841855,PCA contacts 1,rib,1,-1
+25.499000023841855,PCA contacts 1,rib,1,1
+25.499000023841855,PCA parts 1,rib,1,-1
+25.687204342959706,R2849 silicon 1,rib,-1,-1
+25.747980562344598,Servo bond 1,rib,1,-1
+25.747980562344598,Servo bond 2,rib,1,1
+25.773260416159374,M3x6 5,rib,1,-1
+25.773260416159374,M3x6 6,rib,1,1
+26.059756273173974,R2851 MLCC 1,lands,-1,-1
+26.059756273173974,R2851 MLCC 2,lands,-1,1
+26.1715046566048,Servo bond 1,lands,1,-1
+26.1715046566048,Servo bond 2,lands,1,1
+26.239194432596673,R2851 silicon 1,lands,-1,-1
+26.239194432596673,R2851 silicon 2,lands,-1,1
+26.445655743212598,R2851 PCB 1,lands,-1,-1
+26.445655743212598,R2851 PCB 2,lands,-1,1
+26.507410967947628,Power collar 2,rib,-1,1
+26.599000023841857,PCA contacts 1,bridge,1,-1
+26.599000023841857,PCA contacts 1,bridge,1,1
+26.599000023841857,PCA parts 1,bridge,1,-1
+26.600174786087926,M3x6 5,bridge,1,-1
+26.600174786087926,M3x6 6,bridge,1,1
+26.606989499466508,PCA parts 1,bridge,1,1
+26.86518479344347,R2851 cans 1,rib,-1,-1
+26.86518479344347,R2851 cans 2,rib,-1,1
+26.898999999999997,PCA9685 1,rib,1,-1
+26.898999999999997,PCA9685 1,rib,1,1
+27.02258473489144,R2849 contacts 1,lands,-1,1
+27.029024806018825,R2849 contacts 1,lands,-1,-1
+27.138350227605454,Power tails 2,lands,-1,1
+27.264566274307025,PCA parts 1,rib,1,1
+27.631963091668773,R2849 silicon 1,lands,-1,1
+27.726902977549,R2849 MLCC 1,lands,-1,1
+27.770283541623634,R2849 PCB 1,lands,-1,1
+27.770283729781017,R2849 PCB 1,lands,-1,-1
+27.790014375357355,R2849 MLCC 1,lands,-1,-1
+27.99735426096209,R2849 silicon 1,lands,-1,-1
+27.999,PCA9685 1,bridge,1,-1
+27.999,PCA9685 1,bridge,1,1
+28.00913183875848,Power collar 1,lands,-1,-1
+28.00913183875848,Power collar 3,lands,-1,1
+28.059554918484267,PCA terminal 1,rib,1,-1
+28.099725766934164,PCA terminal 1,rib,1,1
+28.499000023841855,PCA insulator 1,rib,1,-1
+28.499000023841855,PCA insulator 1,rib,1,1
+28.548999999999996,Permit lead 1,rib,1,1
+28.548999999999996,Permit lead 26,rib,1,1
+28.56722007529896,Permit lead 2,rib,1,1
+28.655783058615278,R2849 cans 1,rib,-1,1
+28.77011643593365,Permit lead 24,rib,1,-1
+28.77011643593365,Permit lead 3,rib,1,1
+28.99974651322361,Permit lead 30,rib,1,1
+29.00709693306956,R2849 cans 1,rib,-1,-1
+29.03971504800974,PCA terminal 1,bridge,1,-1
+29.078531921866716,PCA terminal 1,bridge,1,1
+29.193422132821684,Permit lead 23,rib,1,-1
+29.193422132821684,Permit lead 4,rib,1,1
+29.43459090507893,Power collar 2,lands,-1,1
+29.599000023841857,PCA contacts 1,lands,1,-1
+29.599000023841857,PCA contacts 1,lands,1,1
+29.599000023841857,PCA insulator 1,bridge,1,-1
+29.599000023841857,PCA insulator 1,bridge,1,1
+29.599000023841857,PCA parts 1,lands,1,-1
+29.608500164643104,M3x6 5,lands,1,-1
+29.608500164643104,M3x6 6,lands,1,1
+29.616002170997877,R2851 cans 1,lands,-1,-1
+29.616002170997877,R2851 cans 2,lands,-1,1
+29.616805180717314,Permit lead 29,rib,1,1
+29.648999999999997,Permit lead 1,bridge,1,1
+29.648999999999997,Permit lead 13,bridge,1,-1
+29.648999999999997,Permit lead 14,bridge,1,-1
+29.648999999999997,Permit lead 20,bridge,1,1
+29.648999999999997,Permit lead 22,bridge,1,-1
+29.648999999999997,Permit lead 23,bridge,1,-1
+29.648999999999997,Permit lead 24,bridge,1,-1
+29.648999999999997,Permit lead 25,bridge,1,1
+29.648999999999997,Permit lead 26,bridge,1,1
+29.648999999999997,Permit lead 28,bridge,1,-1
+29.648999999999997,Permit lead 29,bridge,1,1
+29.648999999999997,Permit lead 3,bridge,1,1
+29.648999999999997,Permit lead 31,bridge,1,1
+29.648999999999997,Permit lead 32,bridge,1,1
+29.648999999999997,Permit lead 4,bridge,1,1
+29.648999999999997,Permit lead 5,bridge,1,1
+29.648999999999997,Permit lead 7,bridge,1,1
+29.661761166306384,Permit lead 2,bridge,1,1
+29.686925805339538,Permit lead 30,bridge,1,1
+29.72904435678222,Permit lead 12,bridge,1,-1
+29.72904435678222,Permit lead 15,bridge,1,-1
+29.72904435678222,Permit lead 19,bridge,1,1
+29.72904435678222,Permit lead 21,bridge,1,-1
+29.72904435678222,Permit lead 27,bridge,1,1
+29.72904435678222,Permit lead 6,bridge,1,1
+29.72904435678222,Permit lead 8,bridge,1,1
+29.827755025456987,Permit lead 22,rib,1,-1
+29.827755025456987,Permit lead 25,rib,1,1
+29.827755025456987,Permit lead 28,rib,1,-1
+29.827755025456987,Permit lead 5,rib,1,1
+29.898999999999997,Permit PCB 1,rib,1,-1
+29.898999999999997,Permit PCB 1,rib,1,1
+29.92820190040174,Permit lead 13,rib,1,-1
+29.92820190040174,Permit lead 7,rib,1,1
+30.022362239355797,Permit lead 11,bridge,1,-1
+30.022362239355797,Permit lead 16,bridge,1,-1
+30.022362239355797,Permit lead 18,bridge,1,1
+30.022362239355797,Permit lead 9,bridge,1,1
+30.655772700787658,Permit lead 31,rib,1,1
+30.66002035268987,Permit lead 21,rib,1,-1
+30.66002035268987,Permit lead 27,rib,1,1
+30.66002035268987,Permit lead 6,rib,1,1
+30.75774947221275,Permit lead 12,rib,1,-1
+30.75774947221275,Permit lead 8,rib,1,1
+30.819554175645216,M1.6x5 4,rib,-1,1
+30.898999999999997,M4x25 PH2 2,rib,-1,1
+30.999,PCA9685 1,lands,1,-1
+30.999,PCA9685 1,lands,1,1
+30.999,Permit PCB 1,bridge,1,-1
+30.999,Permit PCB 1,bridge,1,1
+31.127221078467997,R2849 cans 1,lands,-1,1
+31.132922085952035,PCA parts 1,lands,1,1
+31.430492482761327,M1.6x5 4,lands,-1,1
+31.45094143323746,R2849 cans 1,lands,-1,-1
+31.48168613820563,Permit lead 14,rib,1,-1
+31.48168613820563,Permit lead 20,rib,1,1
+31.58135128129333,Permit lead 32,rib,1,1
+31.62977964836924,R2851 choke 1,rib,-1,-1
+31.62977964836924,R2851 choke 2,rib,-1,1
+31.75280590000844,PCA terminal 1,lands,1,-1
+31.769228387496447,Permit lead 11,rib,1,-1
+31.769228387496447,Permit lead 9,rib,1,1
+31.78831008107249,PCA terminal 1,lands,1,1
+31.999,M4x25 PH2 2,bridge,-1,1
+32.200863300125974,M4x25 PH2 1,bridge,-1,-1
+32.271326677450794,Permit lead 15,rib,1,-1
+32.271326677450794,Permit lead 19,rib,1,1
+32.36777175335987,Permit R1 1,rib,1,1
+32.449,Permit loom J1 1,rib,1,1
+32.495266338917745,R2851 winding 1,rib,-1,-1
+32.495266338917745,R2851 winding 2,rib,-1,1
+32.547477696906924,Permit loom J2 1,rib,1,-1
+32.59900002384186,PCA insulator 1,lands,1,-1
+32.59900002384186,PCA insulator 1,lands,1,1
+32.649,Permit lead 1,lands,1,1
+32.649,Permit lead 26,lands,1,1
+32.649509719193524,Permit R3 1,rib,1,1
+32.66493329863261,Permit lead 2,lands,1,1
+32.72549230045996,Permit lead 30,lands,1,1
+32.78272317982372,AHCT00 1,rib,1,-1
+32.78272317982372,AHCT00 1,rib,1,1
+32.84252509963039,Permit lead 24,lands,1,-1
+32.84252509963039,Permit lead 3,lands,1,1
+32.899,M3x8 57,rib,-1,-1
+32.899,M3x8 60,rib,-1,1
+32.999,AHCT00 1,bridge,1,-1
+32.999,AHCT00 1,bridge,1,1
+33.03851548286525,R2851 choke 1,lands,-1,-1
+33.03851548286525,R2851 choke 2,lands,-1,1
+33.21397077628383,Permit lead 23,lands,1,-1
+33.21397077628383,Permit lead 4,lands,1,1
+33.23677687925953,Permit lead 16,rib,1,-1
+33.23677687925953,Permit lead 18,rib,1,1
+33.273530555527586,Permit lead 29,lands,1,1
+33.39514555129119,R2849 choke 1,rib,-1,-1
+33.39957871341705,Permit R1 1,bridge,1,1
+33.39957871341705,Permit R3 1,bridge,1,1
+33.549,Permit C1 1,bridge,1,1
+33.549,Permit loom J1 1,bridge,1,1
+33.549,Permit loom J2 1,bridge,1,-1
+33.705372667363186,Permit R2 1,bridge,1,-1
+33.753076974427444,Permit lead 31,lands,1,1
+33.7728749089992,Permit lead 13,lands,1,-1
+33.7728749089992,Permit lead 22,lands,1,-1
+33.7728749089992,Permit lead 25,lands,1,1
+33.7728749089992,Permit lead 28,lands,1,-1
+33.7728749089992,Permit lead 5,lands,1,1
+33.7728749089992,Permit lead 7,lands,1,1
+33.863945008923054,Permit C1 1,rib,1,1
+33.89606853266314,R2851 winding 1,lands,-1,-1
+33.89606853266314,R2851 winding 2,lands,-1,1
+33.999,M3x8 57,bridge,-1,-1
+33.999,M3x8 60,bridge,-1,1
+33.999,Permit PCB 1,lands,1,-1
+33.999,Permit PCB 1,lands,1,1
+34.19622457654869,R2849 winding 1,rib,-1,-1
+34.374935077068436,Permit lead 32,lands,1,1
+34.504934655426716,Permit lead 14,lands,1,-1
+34.504934655426716,Permit lead 20,lands,1,1
+34.51013108937554,Permit lead 12,lands,1,-1
+34.51013108937554,Permit lead 21,lands,1,-1
+34.51013108937554,Permit lead 27,lands,1,1
+34.51013108937554,Permit lead 6,lands,1,1
+34.51013108937554,Permit lead 8,lands,1,1
+34.699,M4 nut 2,rib,-1,1
+34.74634371288094,R2849 choke 1,lands,-1,-1
+34.999,M4x25 PH2 2,lands,-1,1
+35.01882703015037,Permit R2 1,rib,1,-1
+35.099000000000004,M2x12 1,rib,-1,-1
+35.099000000000004,M2x12 2,rib,-1,-1
+35.226873468943815,Permit lead 15,lands,1,-1
+35.226873468943815,Permit lead 19,lands,1,1
+35.41460265994918,Permit lead 11,lands,1,-1
+35.41460265994918,Permit lead 9,lands,1,1
+35.561698350504955,R2849 winding 1,lands,-1,-1
+35.77080074735704,M3x8 62,bridge,-1,1
+35.799,M4 nut 2,bridge,-1,1
+35.929,M3x8 53,shoe,1,-1
+35.929,M3x8 54,shoe,1,1
+35.929,M3x8 67,shoe,1,-1
+35.929,M3x8 69,shoe,1,1
+35.93072101912616,M3x8 56,shoe,-1,-1
+35.93072101912616,M3x8 59,shoe,-1,1
+35.97542650902651,M4 nut 1,bridge,-1,-1
+36.113398954478704,Permit lead 16,lands,1,-1
+36.113398954478704,Permit lead 18,lands,1,1
+36.199000000000005,M2x12 1,bridge,-1,-1
+36.199000000000005,M2x12 2,bridge,-1,-1
+36.29900000000001,M2 nut 1,rib,-1,-1
+36.29900000000001,M2 nut 2,rib,-1,-1
+36.460104347936685,Permit R1 1,lands,1,1
+36.482565208209095,Permit R3 1,lands,1,1
+36.549,Permit loom J1 1,lands,1,1
+36.63645897829225,Permit loom J2 1,lands,1,-1
+36.64545283305342,AHCT00 1,lands,1,-1
+36.64545283305342,AHCT00 1,lands,1,1
+36.72697817780712,M3x8 62,rib,-1,1
+36.76596887152923,M3 nut 2,bridge,-1,1
+36.899,M3x8 68,rib,1,-1
+36.899,M3x8 70,rib,1,1
+36.999,M3x8 57,lands,-1,-1
+36.999,M3x8 60,lands,-1,1
+37.20779600616634,Permit C1 1,lands,1,1
+37.39900000000001,M2 nut 1,bridge,-1,-1
+37.39900000000001,M2 nut 2,bridge,-1,-1
+37.652215873213144,M3 nut 2,rib,-1,1
+37.899,ACM plate 1,rib,-1,-1
+37.899,ACM plate 1,rib,-1,1
+37.999,M3x8 68,bridge,1,-1
+37.999,M3x8 70,bridge,1,1
+38.799,M4 nut 2,lands,-1,1
+38.832787230602044,Permit R2 1,lands,1,-1
+38.929,Bridge 1,shoe,-1,-1
+38.929,Bridge 1,shoe,-1,1
+38.929,Bridge 1,shoe,1,-1
+38.929,Bridge 1,shoe,1,1
+38.999,ACM plate 1,bridge,-1,-1
+38.999,ACM plate 1,bridge,-1,1
+39.199000000000005,M2x12 1,lands,-1,-1
+39.199000000000005,M2x12 2,lands,-1,-1
+39.31133011625192,M4x25 PH2 1,rib,-1,-1
+40.39900000000001,M2 nut 1,lands,-1,-1
+40.39900000000001,M2 nut 2,lands,-1,-1
+40.55605857184419,Outlet loft 1,rib,-1,1
+40.573029637558506,M3x8 62,lands,-1,1
+40.899,Blower5015 1,rib,-1,1
+40.899,HM10 cassette 1,rib,-1,-1
+40.91122311358022,BLE rail 2,rib,-1,-1
+40.999,M3x8 68,lands,1,-1
+40.999,M3x8 70,lands,1,1
+40.999,Outlet loft 1,bridge,-1,1
+41.060530648152515,M4x25 PH2 1,lands,-1,-1
+41.09413353648422,BLE rail 1,rib,-1,-1
+41.3737809661876,Blower5015 1,rib,-1,-1
+41.52501594181652,M3 nut 2,lands,-1,1
+41.899,Tool bridge 1,rib,1,-1
+41.899,Tool bridge 1,rib,1,1
+41.929,Converter carrier 1,shoe,-1,-1
+41.929,Converter carrier 1,shoe,-1,1
+41.929,Driver bond 1,shoe,1,-1
+41.929,Driver bond 2,shoe,1,1
+41.929,Fuse cradle 1,shoe,-1,-1
+41.929,INA226 1,shoe,-1,1
+41.929,Local reservoir 1,shoe,1,-1
+41.929,Local reservoir 2,shoe,1,1
+41.929,PCA spacer 1,shoe,1,-1
+41.929,PCA spacer 2,shoe,1,1
+41.929,Permit pillar15 1,shoe,1,-1
+41.929,Permit pillar15 2,shoe,1,1
+41.929,Tool column 3,shoe,1,-1
+41.929,Tool column 4,shoe,1,1
+41.92912364440819,ACM column 1,shoe,-1,-1
+41.92912364440819,ACM column 2,shoe,-1,1
+41.999,ACM plate 1,lands,-1,-1
+41.999,ACM plate 1,lands,-1,1
+41.999,BLE rail 1,bridge,-1,-1
+41.999,BLE rail 2,bridge,-1,-1
+41.999,Blower5015 1,bridge,-1,-1
+41.999,Blower5015 1,bridge,-1,1
+41.999,HM10 cassette 1,bridge,-1,-1
+42.42167652842073,TMP102 1,shoe,1,-1
+42.42167652842073,TMP102 1,shoe,1,1
+42.43234937346325,M4 nut 1,rib,-1,-1
+42.498999999999995,Blower rotor 1,rib,-1,1
+42.619,Impeller 1,rib,-1,1
+42.619,Impeller 10,rib,-1,1
+42.619,Impeller 2,rib,-1,1
+42.619,Impeller 3,rib,-1,1
+42.619,Impeller 4,rib,-1,1
+42.619,Impeller 5,rib,-1,1
+42.619,Impeller 6,rib,-1,1
+42.619,Impeller 7,rib,-1,1
+42.619,Impeller 8,rib,-1,1
+42.619,Impeller 9,rib,-1,1
+42.660639320338916,Impeller 40,rib,-1,1
+42.707050490751,Impeller 11,rib,-1,1
+42.829768189310855,Impeller 39,rib,-1,1
+42.899,BLE keeper 1,rib,-1,-1
+42.899,BLE module 1,rib,-1,-1
+42.929,DRV8833 1,shoe,1,-1
+42.929,DRV8833 2,shoe,1,1
+42.999,Tool bridge 1,bridge,1,-1
+42.999,Tool bridge 1,bridge,1,1
+43.04419345689195,Impeller 12,rib,-1,1
+43.113500282006605,Impeller 38,rib,-1,1
+43.369623473263516,MG90D shell 1,shoe,1,-1
+43.369623473263516,MG90D shell 2,shoe,1,1
+43.48401234354018,Impeller 37,rib,-1,1
+43.599,Blower rotor 1,bridge,-1,1
+43.61616149306152,Impeller 13,rib,-1,1
+43.63264303590624,Blower rotor 1,bridge,-1,-1
+43.719,Impeller 1,bridge,-1,1
+43.719,Impeller 10,bridge,-1,1
+43.719,Impeller 11,bridge,-1,1
+43.719,Impeller 14,bridge,-1,1
+43.719,Impeller 15,bridge,-1,1
+43.719,Impeller 16,bridge,-1,1
+43.719,Impeller 17,bridge,-1,1
+43.719,Impeller 18,bridge,-1,1
+43.719,Impeller 19,bridge,-1,1
+43.719,Impeller 2,bridge,-1,1
+43.719,Impeller 20,bridge,-1,1
+43.719,Impeller 21,bridge,-1,1
+43.719,Impeller 22,bridge,-1,1
+43.719,Impeller 23,bridge,-1,1
+43.719,Impeller 24,bridge,-1,1
+43.719,Impeller 3,bridge,-1,1
+43.719,Impeller 37,bridge,-1,1
+43.719,Impeller 38,bridge,-1,1
+43.719,Impeller 39,bridge,-1,1
+43.719,Impeller 4,bridge,-1,1
+43.719,Impeller 5,bridge,-1,1
+43.719,Impeller 6,bridge,-1,1
+43.719,Impeller 7,bridge,-1,1
+43.719,Impeller 8,bridge,-1,1
+43.719,Impeller 9,bridge,-1,1
+43.720632453127784,Impeller 40,bridge,-1,1
+43.723109963142974,Impeller 12,bridge,-1,1
+43.7335989245945,Impeller 25,bridge,-1,1
+43.73646437842329,Impeller 13,bridge,-1,1
+43.74644217704154,Impeller 36,bridge,-1,1
+43.763710131265256,Impeller 31,bridge,-1,-1
+43.769381213777315,Impeller 32,bridge,-1,-1
+43.78337952563662,Impeller 30,bridge,-1,-1
+43.80451813623624,Impeller 33,bridge,-1,-1
+43.811897697196535,Impeller 26,bridge,-1,1
+43.82845462856043,Blower rotor 1,rib,-1,-1
+43.8374865566079,Impeller 35,bridge,-1,1
+43.84165951322257,Impeller 29,bridge,-1,-1
+43.88813932500997,Impeller 34,bridge,-1,-1
+43.90517157851655,Impeller 36,rib,-1,1
+43.929349270008785,Impeller 27,bridge,-1,1
+43.960733603833,Impeller 34,bridge,-1,1
+43.967363608505636,Impeller 28,bridge,-1,-1
+43.999,BLE keeper 1,bridge,-1,-1
+43.999,BLE module 1,bridge,-1,-1
+44.04218079941825,Impeller 32,rib,-1,-1
+44.09535288329552,Impeller 31,rib,-1,-1
+44.12273548186987,Impeller 14,rib,-1,1
+44.20528001501342,Impeller 33,rib,-1,-1
+44.336523168785305,Impeller 35,rib,-1,1
+44.408269282833615,Impeller 30,rib,-1,-1
+44.41282499443606,M4 nut 1,lands,-1,-1
+44.504000000000005,Bridge bypass 1,shoe,1,-1
+44.504000000000005,Bridge bypass 2,shoe,1,1
+44.504000000000005,Bridge ceramic 1,shoe,1,-1
+44.504000000000005,Bridge ceramic 2,shoe,1,1
+44.504000000000005,Bridge input 1,shoe,1,-1
+44.50409198130657,Bridge input 2,shoe,1,1
+44.50793718119992,Bridge QFN 1,shoe,1,-1
+44.513855753178994,Impeller 34,rib,-1,-1
+44.5184704595641,Bridge QFN 2,shoe,1,1
+44.52900002384186,Fused input 1,shoe,-1,-1
+44.5923010664158,Outlet loft 1,lands,-1,1
+44.66987353167775,Impeller 15,rib,-1,1
+44.73745869380781,Impeller 34,rib,-1,1
+44.98069876247294,Impeller 29,rib,-1,-1
+44.999,Blower5015 1,lands,-1,1
+44.999,HM10 cassette 1,lands,-1,-1
+45.01010974076697,BLE rail 2,lands,-1,-1
+45.058681534604744,Servo bond 1,shoe,1,-1
+45.058681534604744,Servo bond 2,shoe,1,1
+45.17642799652798,BLE rail 1,lands,-1,-1
+45.21539777314448,Impeller 16,rib,-1,1
+45.43095461346562,Blower5015 1,lands,-1,-1
+45.69312603869343,M1.6x5 1,shoe,-1,-1
+45.69421257034945,M1.6x5 5,shoe,-1,1
+45.717306220945844,Impeller 17,rib,-1,1
+45.80866732213981,Impeller 28,rib,-1,-1
+45.999,Tool bridge 1,lands,1,-1
+45.999,Tool bridge 1,lands,1,1
+46.04245773288535,Pan bond 1,bridge,1,-1
+46.04245773288535,Pan bond 1,bridge,1,1
+46.12339777756474,MG90D shell 3,bridge,1,-1
+46.12339777756474,MG90D shell 3,bridge,1,1
+46.137220350303096,Impeller 18,rib,-1,1
+46.197833859359974,Impeller 27,rib,-1,1
+46.33845544047326,Impeller 26,rib,-1,1
+46.443266235755914,Impeller 19,rib,-1,1
+46.45790779654375,Impeller 25,rib,-1,1
+46.49943092917659,MG90D shell 3,rib,1,-1
+46.49943092917659,MG90D shell 3,rib,1,1
+46.5530853675327,Impeller 24,rib,-1,1
+46.58573470461562,Impeller 22,rib,-1,1
+46.599,Blower rotor 1,lands,-1,1
+46.61269228859927,Impeller 20,rib,-1,1
+46.62151846880325,Impeller 23,rib,-1,1
+46.63293340885282,Impeller 21,rib,-1,1
+46.71400738201587,M1.6x5 3,shoe,-1,-1
+46.719,Impeller 1,lands,-1,1
+46.719,Impeller 10,lands,-1,1
+46.719,Impeller 11,lands,-1,1
+46.719,Impeller 2,lands,-1,1
+46.719,Impeller 3,lands,-1,1
+46.719,Impeller 4,lands,-1,1
+46.719,Impeller 5,lands,-1,1
+46.719,Impeller 6,lands,-1,1
+46.719,Impeller 7,lands,-1,1
+46.719,Impeller 8,lands,-1,1
+46.719,Impeller 9,lands,-1,1
+46.75698829610495,Impeller 40,lands,-1,1
+46.81749165939091,Impeller 12,lands,-1,1
+46.911351291386815,Impeller 39,lands,-1,1
+46.999,BLE keeper 1,lands,-1,-1
+46.999,BLE module 1,lands,-1,-1
+47.13827801647377,Impeller 13,lands,-1,1
+47.17053945513277,Impeller 38,lands,-1,1
+47.4718546638916,Impeller 14,lands,-1,1
+47.509423051345706,Impeller 37,lands,-1,1
+47.51752270430974,Pan bond 1,rib,1,-1
+47.51752270430974,Pan bond 1,rib,1,1
+47.661260521594514,Power tails 1,shoe,-1,-1
+47.661260521594514,Power tails 3,shoe,-1,1
+47.81459466363497,Blower rotor 1,lands,-1,-1
+47.858182594957825,Impeller 15,lands,-1,1
+47.89519925090231,Impeller 36,lands,-1,1
+47.97117041142188,R2851 contacts 1,shoe,-1,-1
+47.97117041142188,R2851 contacts 2,shoe,-1,1
+47.99138648877119,Impeller 31,lands,-1,-1
+48.01938263885056,Impeller 32,lands,-1,-1
+48.130804757994675,Impeller 30,lands,-1,-1
+48.170456203500585,Impeller 33,lands,-1,-1
+48.2280225541895,R2851 MLCC 1,shoe,-1,-1
+48.2280225541895,R2851 MLCC 2,shoe,-1,1
+48.26085912755103,Impeller 16,lands,-1,1
+48.29092438433753,Impeller 35,lands,-1,1
+48.42126455493081,R2851 silicon 1,shoe,-1,-1
+48.42126455493081,R2851 silicon 2,shoe,-1,1
+48.45378699495369,Impeller 34,lands,-1,-1
+48.513782228418904,Impeller 29,lands,-1,-1
+48.64254424124962,Impeller 17,lands,-1,1
+48.65928859652959,Impeller 34,lands,-1,1
+48.82841282826626,Power tails 2,shoe,-1,1
+48.93649853269155,R2849 contacts 1,shoe,-1,1
+48.94033785207558,R2849 contacts 1,shoe,-1,-1
+48.96840099199623,Impeller 18,lands,-1,1
+49.04286302076948,R2851 PCB 1,shoe,-1,-1
+49.04286302076948,R2851 PCB 2,shoe,-1,1
+49.144217630608175,Impeller 28,lands,-1,-1
+49.16490207261138,R2849 silicon 1,shoe,-1,1
+49.20906877119012,Impeller 19,lands,-1,1
+49.26344095708364,R2849 MLCC 1,shoe,-1,1
+49.302014708784895,R2849 MLCC 1,shoe,-1,-1
+49.33453465078646,Impeller 22,lands,-1,1
+49.343335209325716,Impeller 20,lands,-1,1
+49.359422451586084,Impeller 21,lands,-1,1
+49.378596114046,Impeller 27,lands,-1,1
+49.38773375936778,R2849 silicon 1,shoe,-1,-1
+49.39377093077187,Impeller 26,lands,-1,1
+49.40444937478921,Impeller 25,lands,-1,1
+49.41006801915066,Impeller 24,lands,-1,1
+49.41021826893616,Impeller 23,lands,-1,1
+49.861618434119045,R2849 PCB 1,shoe,-1,1
+49.86161854798989,R2849 PCB 1,shoe,-1,-1
+50.08353477196775,M1.6x5 4,shoe,-1,1
+50.25733342121075,MG90D shell 3,lands,1,-1
+50.25733342121075,MG90D shell 3,lands,1,1
+50.62808999347521,Power collar 1,shoe,-1,-1
+50.62808999347521,Power collar 3,shoe,-1,1
+50.85172854036448,Pan bond 1,lands,1,-1
+50.85172854036448,Pan bond 1,lands,1,1
+51.527534701115584,Power collar 2,shoe,-1,1
+51.766660089366574,R2851 cans 1,shoe,-1,-1
+51.766660089366574,R2851 cans 2,shoe,-1,1
+52.529,M3x6 5,shoe,1,-1
+52.529,M3x6 6,shoe,1,1
+52.52900002384186,PCA contacts 1,shoe,1,-1
+52.52900002384186,PCA contacts 1,shoe,1,1
+52.52900002384186,PCA parts 1,shoe,1,-1
+52.69283271401902,PCA parts 1,shoe,1,1
+52.75550532280006,R2849 cans 1,shoe,-1,1
+52.96280911747829,R2849 cans 1,shoe,-1,-1
+53.19321785342125,R2851 choke 1,shoe,-1,-1
+53.19321785342125,R2851 choke 2,shoe,-1,1
+53.65984716098156,PCA terminal 1,shoe,1,-1
+53.68183421674951,PCA terminal 1,shoe,1,1
+53.929,PCA9685 1,shoe,1,-1
+53.929,PCA9685 1,shoe,1,1
+53.99085838869639,R2851 winding 1,shoe,-1,-1
+53.99085838869639,R2851 winding 2,shoe,-1,1
+54.47363475539055,R2849 choke 1,shoe,-1,-1
+55.263770880927865,R2849 winding 1,shoe,-1,-1
+55.52900002384186,PCA insulator 1,shoe,1,-1
+55.52900002384186,PCA insulator 1,shoe,1,1
+55.579,Permit lead 1,shoe,1,1
+55.579,Permit lead 2,shoe,1,1
+55.579,Permit lead 24,shoe,1,-1
+55.579,Permit lead 26,shoe,1,1
+55.579,Permit lead 3,shoe,1,1
+55.58224005905164,Permit lead 23,shoe,1,-1
+55.58224005905164,Permit lead 4,shoe,1,1
+55.60946425394807,Permit lead 30,shoe,1,1
+55.6676349586686,Permit lead 22,shoe,1,-1
+55.6676349586686,Permit lead 5,shoe,1,1
+55.69616756059581,Permit lead 25,shoe,1,1
+55.69616756059581,Permit lead 28,shoe,1,-1
+55.82632649505275,Permit lead 13,shoe,1,-1
+55.82632649505275,Permit lead 7,shoe,1,1
+55.86849490429314,Permit lead 21,shoe,1,-1
+55.86849490429314,Permit lead 6,shoe,1,1
+55.89855484766173,Permit lead 27,shoe,1,1
+55.96672735019695,Permit lead 29,shoe,1,1
+56.03267037597918,Permit lead 12,shoe,1,-1
+56.03267037597918,Permit lead 8,shoe,1,1
+56.149801857754284,Permit lead 31,shoe,1,1
+56.350057239102306,Permit lead 11,shoe,1,-1
+56.350057239102306,Permit lead 9,shoe,1,1
+56.4634274564138,Permit lead 32,shoe,1,1
+56.652603602706996,Permit lead 14,shoe,1,-1
+56.652603602706996,Permit lead 20,shoe,1,1
+56.929,Permit PCB 1,shoe,1,-1
+56.929,Permit PCB 1,shoe,1,1
+57.09284745113503,Permit lead 15,shoe,1,-1
+57.09284745113503,Permit lead 19,shoe,1,1
+57.411818760349256,Permit lead 16,shoe,1,-1
+57.411818760349256,Permit lead 18,shoe,1,1
+57.929,M4x25 PH2 2,shoe,-1,1
+59.14241952624818,AHCT00 1,shoe,1,-1
+59.14241952624818,AHCT00 1,shoe,1,1
+59.33370797506014,Permit R1 1,shoe,1,1
+59.39154106396187,Permit R3 1,shoe,1,1
+59.479,Permit loom J1 1,shoe,1,1
+59.479,Permit loom J2 1,shoe,1,-1
+59.81284278234728,Permit C1 1,shoe,1,1
+59.8819017684473,Permit R2 1,shoe,1,-1
+59.930031823224205,M3x8 57,shoe,-1,-1
+59.930031823224205,M3x8 60,shoe,-1,1
+61.43882679460148,M4x25 PH2 1,shoe,-1,-1
+61.729,M4 nut 2,shoe,-1,1
+62.02140455585569,M3x8 62,shoe,-1,1
+62.129000000000005,M2x12 2,shoe,-1,-1
+62.1297298830115,M2x12 1,shoe,-1,-1
+62.99216661869154,M3 nut 2,shoe,-1,1
+63.32900000000001,M2 nut 2,shoe,-1,-1
+63.32903723987963,M2 nut 1,shoe,-1,-1
+63.929,M3x8 68,shoe,1,-1
+63.929,M3x8 70,shoe,1,1
+64.929,ACM plate 1,shoe,-1,-1
+64.929,ACM plate 1,shoe,-1,1
+65.08872450046763,M4 nut 1,shoe,-1,-1
+66.99184542736303,Outlet loft 1,shoe,-1,1
+67.929,BLE rail 1,shoe,-1,-1
+67.929,BLE rail 2,shoe,-1,-1
+67.929,Blower5015 1,shoe,-1,1
+67.929,HM10 cassette 1,shoe,-1,-1
+67.9331401653101,Blower5015 1,shoe,-1,-1
+68.929,Tool bridge 1,shoe,1,-1
+68.929,Tool bridge 1,shoe,1,1
+69.529,Blower rotor 1,shoe,-1,1
+69.649,Impeller 1,shoe,-1,1
+69.649,Impeller 10,shoe,-1,1
+69.649,Impeller 11,shoe,-1,1
+69.649,Impeller 2,shoe,-1,1
+69.649,Impeller 3,shoe,-1,1
+69.649,Impeller 39,shoe,-1,1
+69.649,Impeller 4,shoe,-1,1
+69.649,Impeller 40,shoe,-1,1
+69.649,Impeller 5,shoe,-1,1
+69.649,Impeller 6,shoe,-1,1
+69.649,Impeller 7,shoe,-1,1
+69.649,Impeller 8,shoe,-1,1
+69.649,Impeller 9,shoe,-1,1
+69.65634007882774,Impeller 38,shoe,-1,1
+69.66591827560666,Impeller 12,shoe,-1,1
+69.7193070343022,Impeller 37,shoe,-1,1
+69.72415754402067,Blower rotor 1,shoe,-1,-1
+69.81236555070029,Impeller 13,shoe,-1,1
+69.83178728754892,Impeller 36,shoe,-1,1
+69.91081014652926,Impeller 32,shoe,-1,-1
+69.92765068241417,Impeller 33,shoe,-1,-1
+69.929,BLE keeper 1,shoe,-1,-1
+69.929,BLE module 1,shoe,-1,-1
+69.99202092688563,Impeller 14,shoe,-1,1
+69.996440947121,Impeller 35,shoe,-1,1
+70.01295996142741,Impeller 31,shoe,-1,-1
+70.03568107843196,Impeller 34,shoe,-1,-1
+70.11886318681628,Impeller 34,shoe,-1,1
+70.21278544804927,Impeller 15,shoe,-1,1
+70.23670884777951,Impeller 30,shoe,-1,-1
+70.45122747281847,Impeller 16,shoe,-1,1
+70.58588768950655,Impeller 29,shoe,-1,-1
+70.68263978085399,Impeller 17,shoe,-1,1
+70.88343243566123,Impeller 18,shoe,-1,1
+71.03334711186557,Impeller 19,shoe,-1,1
+71.06387814108498,Impeller 28,shoe,-1,-1
+71.11752129710898,Impeller 20,shoe,-1,1
+71.13008663549927,Impeller 21,shoe,-1,1
+71.16525749802288,Impeller 22,shoe,-1,1
+71.27372471891333,Impeller 23,shoe,-1,1
+71.3201605086951,Impeller 24,shoe,-1,1
+71.36435948926423,Impeller 25,shoe,-1,1
+71.38997938742214,Impeller 27,shoe,-1,1
+71.405681108724,Impeller 26,shoe,-1,1
+72.53592978048158,MG90D shell 3,shoe,1,-1
+72.53592978048158,MG90D shell 3,shoe,1,1
+73.18105979298207,Pan bond 1,shoe,1,-1
+73.18105979298207,Pan bond 1,shoe,1,1
+73.3013302122983,Pan hub 1,bridge,1,-1
+73.3013302122983,Pan hub 1,bridge,1,1
+75.63152717879973,Pan hub 1,rib,1,-1
+75.63152717879973,Pan hub 1,rib,1,1
+77.699,Camera mount 1,bridge,1,-1
+77.699,Camera mount 1,bridge,1,1
+78.5789592771592,Camera mount 1,rib,1,-1
+78.5789592771592,Camera mount 1,rib,1,1
+78.85307514803453,Pan hub 1,lands,1,-1
+78.85307514803453,Pan hub 1,lands,1,1
+80.81083391063464,Camera ESP32 1,bridge,1,-1
+80.81083391063464,Camera ESP32 1,bridge,1,1
+81.99741461882053,Camera mount 1,lands,1,-1
+81.99741461882053,Camera mount 1,lands,1,1
+83.12073301850725,Camera ESP32 1,rib,1,-1
+83.12073301850725,Camera ESP32 1,rib,1,1
+86.28487659634686,Camera ESP32 1,lands,1,-1
+86.28487659634686,Camera ESP32 1,lands,1,1
+101.06219186168522,Pan hub 1,shoe,1,-1
+101.06219186168522,Pan hub 1,shoe,1,1
+104.46160866471945,Camera mount 1,shoe,1,-1
+104.46160866471945,Camera mount 1,shoe,1,1
+108.42828119466516,Camera ESP32 1,shoe,1,-1
+108.42828119466516,Camera ESP32 1,shoe,1,1

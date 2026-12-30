@@ -56,7 +56,7 @@ QUIET = {
 }
 
 
-def run_one(args, *, window=None, timing=None, interrupt=None, three_series=False, probe=None, foot=None, stand_probe=None, rear=False):
+def run_one(args, *, window=None, timing=None, interrupt=None, three_series=False, probe=None, foot=None, stand_probe=None, rear=False, level=None):
     group, beam, dt, unit, pickups = args
     seed, fit, pair, torque, *_ = unit
     assert pair is not None
@@ -177,6 +177,8 @@ def run_one(args, *, window=None, timing=None, interrupt=None, three_series=Fals
     supply = Supply(seed, "installed")
     from dataclasses import replace
     wheels = drive(seed, "o-trial")
+    if level:
+        wheels = replace(wheels,level=level)
     if three_series:
         wheels = replace(wheels, three_series=True)
     motion = trial(

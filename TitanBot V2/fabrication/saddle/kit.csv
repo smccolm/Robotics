@@ -1,0 +1,6 @@
+id,qty,part,material,source,url,process
+AD01,4,TB-AD01-G0 through G8,6061-T6,PCBWay,https://www.pcbway.com/rapid-prototyping/CNC-Machining/,Select four matching bridge grades from grades.csv. Machine and inspect pocket depth and land height. Replaces eight D005
+AD02,4,TB-AD02-G0 through G8,6061-T6,PCBWay,https://www.pcbway.com/rapid-prototyping/CNC-Machining/,Lap to grade. Check parallelism and register clearance. Replaces D008
+AD03,8,TB-AD03,4701-50-30045-04,Stockwell Elastomerics,https://www.stockwell.com/poron-data-sheets/,Die cut to AD03.dxf. Grade by thickness and load. Replaces D006 and D007
+AD03-stock,as needed,2304466,Black 480 kg per cubic metre,Rogers,https://www.rogerscorp.com/elastomeric-material-solutions/poron-industrial-polyurethanes/poron-4701-50,Order 1.14 mm unbacked stock through converter
+B06,16,CB3-8,M3x8 socket screws,MISUMI,https://us.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB3-8,Reuse top screws with D004. Gauge 5 mm engagement

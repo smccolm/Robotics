@@ -128,7 +128,7 @@
           <div id="views" class="switch">
             <button data-view="photo" class="active">Studio</button><button data-view="assembly">Assembly</button><button data-view="board">Electronics</button
             ><button data-view="exploded">Exploded</button><button data-view="arena">Arena</button
-            ><button data-view="camera">Camera</button><button data-view="rear">Rear switches</button><button data-view="gripper">Gripper</button
+            ><button data-view="camera">Camera</button><button data-view="rear">Rear switches</button><button data-view="saddle">Motor mounts</button><button data-view="gripper">Gripper</button
             ><button data-view="wheel">Wheel</button><button data-view="meter">Monitor</button><button data-view="bay" hidden>3S bay</button><button data-view="gate">Servo PCB</button><button data-view="sensor" hidden>Sensor PCB</button><button data-view="screw">M3 thread</button>
           </div>
           <div id="bayLinks" hidden>
@@ -142,6 +142,26 @@
             <a href="/series/make.csv" download>Make ↓</a>
             <a href="/y-jackets.csv" download>Gaps ↓</a>
           </div>
+          <section id="saddleLinks" hidden aria-label="Motor mount selection">
+            <div class="saddleRow" id="readings">
+              <strong>Loaded height · mm</strong>
+              <label>FL <input type="number" min="13.5" max="16.5" step="0.001" value="14.755"></label>
+              <label>FR <input type="number" min="13.5" max="16.5" step="0.001" value="14.848"></label>
+              <label>RL <input type="number" min="13.5" max="16.5" step="0.001" value="14.916"></label>
+              <label>RR <input type="number" min="13.5" max="16.5" step="0.001" value="14.762"></label>
+              <button id="adReset">Example</button>
+            </div>
+            <div class="saddleRow">
+              <button id="adPair" aria-pressed="false">FL / RR</button>
+              <label>Separate <input type="range" id="adApart" min="0" max="100" step="0.1" value="0"></label>
+              <a id="adCap" download>Bridge ↓</a>
+              <a id="adBase" download>Shoe ↓</a>
+              <a href="/ad/AD03.dxf" download>Pad ↓</a>
+              <a href="/ad/Mount.step" download>G4 assembly ↓</a>
+              <a href="/ad/kit.csv" download>Kit ↓</a>
+            </div>
+            <output id="adGrade"></output>
+          </section>
           <div id="rearLinks" hidden>
             <button id="rearDrop">Release carrier</button>
             <button id="rearReset" disabled>Refit</button>
@@ -201,6 +221,7 @@
               <option value="series">3.3 V · Y 3S pack</option>
               <option value="loop">3.3 V · Z drive return</option>
               <option value="edge">3.3 V · AA paired jaws</option>
+              <option value="levelled">3.3 V · AD levelled wheels</option>
               <option value="mobile">3.3 V · AC mounted switches + AB jaws</option>
               <option value="thick">3.3 V · O higher drag</option>
               <option value="keyed">3.3 V · N registered</option>
@@ -216,6 +237,11 @@
             <div class="row"><b id="jawStage">Inspect jaws</b><button id="jawAction">Jaws checked</button></div>
             <output id="jawHint" aria-live="polite"></output>
           </div>
+          <section id="adStats" hidden>
+            <div class="row"><b>Wheel loads · N</b><a href="/ad-refine.csv" download>Replay data ↓</a></div>
+            <div id="adForces"></div>
+            <small>100 ms mean · FL / RR G2 · FR / RL G6</small>
+          </section>
           <section id="gateStats" hidden>
             <div class="row"><b id="gateState">V · Servo gate</b><a id="gateKit" href="/v-kit.csv" download>Kit changes ↓</a></div>
             <output id="gateReading"></output>

@@ -226,6 +226,14 @@ test_live_rollers (test_rolling.InstalledBearingTests.test_live_rollers) ... ok
 test_motion_and_thermal (test_rolling.InstalledBearingTests.test_motion_and_thermal) ... ok
 test_parts (test_rolling.InstalledBearingTests.test_parts) ... ok
 test_rim_joint (test_rolling.InstalledBearingTests.test_rim_joint) ... ok
+test_after_seating (test_saddle.Mounts.test_after_seating) ... ok
+test_fea (test_saddle.Mounts.test_fea) ... ok
+test_force_resolution (test_saddle.Mounts.test_force_resolution) ... ok
+test_grade (test_saddle.Mounts.test_grade) ... ok
+test_live (test_saddle.Mounts.test_live) ... ok
+test_missions (test_saddle.Mounts.test_missions) ... ok
+test_paired (test_saddle.Mounts.test_paired) ... ok
+test_parts_and_contacts (test_saddle.Mounts.test_parts_and_contacts) ... ok
 test_charge_and_contact_errors (test_series.Series.test_charge_and_contact_errors) ... ok
 test_coupling_and_wire_loss (test_series.Series.test_coupling_and_wire_loss) ... ok
 test_motion_evidence (test_series.Series.test_motion_evidence) ... ok
@@ -264,6 +272,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 253 tests in 228.531s
+Ran 261 tests in 212.259s
 
 OK
