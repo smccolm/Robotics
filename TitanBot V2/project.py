@@ -172,7 +172,7 @@ def electronics():
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -201,6 +201,9 @@ def verify():
     call(PY, "retention_study.py")
     call(PY,"preload.py")
     call(PY,"validation.py","buffered","validation")
+    call(PY,"validation.py","matched","screened","prospective")
+    call(PY,"lot_study.py","--summary")
+    call(PY,"wheel_joint.py")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -281,6 +284,7 @@ def pack():
                 "units.csv",
                 "axle-template.csv",
                 "fork-template.csv",
+                "lot-template.csv",
                 "retainer-template.csv",
                 "spring-template.csv",
             ):
@@ -352,6 +356,17 @@ def pack():
             "results/cable-motion.csv",
             "results/firmware-rl809.json",
             "results/firmware-buffered.json",
+            "results/firmware-sorted.json",
+            "results/lot-turns.csv",
+            "results/lot-turn-traces.csv",
+            "results/lot-comparison.csv",
+            "results/lot-refined.csv",
+            "results/prospective-check.json",
+            "results/prospective-system.csv",
+            "results/wheel-joint.csv",
+            "results/wheel-opening.csv",
+            "bench/lot-template.csv",
+            "electronics/revision-m.md",
             "results/recovery.csv",
             "results/servo-corners.csv",
             "results/validation-check.json",
@@ -499,6 +514,10 @@ def main():
         call(PY,"buffered.py","buffered","validation")
         call(PY,"seat_response.py","buffered","validation")
         call(PY,"validation.py","buffered","validation","--refine")
+        call(PY,"lot_study.py","--pilot")
+        call(PY,"buffered.py","matched","screened","prospective")
+        call(PY,"seat_response.py","matched","screened","prospective")
+        call(PY,"validation.py","matched","screened","prospective","--lot-refine")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

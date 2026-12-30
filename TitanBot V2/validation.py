@@ -1,4 +1,4 @@
-"""Recompute the L gate AND from saved raw measurements. No trial exclusions."""
+"""Recompute the L and M joint gates from raw measurements. No trial exclusions."""
 
 from collections import defaultdict, Counter
 from concurrent.futures import ProcessPoolExecutor
@@ -7,11 +7,11 @@ import sys
 import numpy as np
 from scipy.stats import beta
 import acm_fit
-from buffered import COHORTS, N, BEAMS, drive
+from buffered import COHORTS, L, M, N, BEAMS, drive, forks
 from regulated import specimens, Supply
 import spring_trials as st
 import pickup
-import fork_fit
+import fork_lot
 from seat_response import response, moving, PADS
 from design import OUT, save, table
 from thermal_guard import audit
@@ -24,7 +24,8 @@ def combine(prefix):
     for beam in BEAMS:
         stem = prefix + "-" + beam
         acm_fit.run(stem, stem + "-acm", scheduled=True)
-    pickup.study(start, stream, prefix, fork_fit.screen)
+    sensors = fork_lot.select(stream, prefix, start) if prefix in M else forks(prefix)
+    pickup.study(start, stream, prefix, lambda _: sensors)
     temperatures = defaultdict(list)
     for r in audit(prefix):
         temperatures[int(r[0])].append(r)
@@ -32,7 +33,7 @@ def combine(prefix):
     for r in read(prefix + "-impacts"):
         forces[int(r["seed"])].append(r)
     joint = read(prefix + "-joint")
-    old = read("pulse-system") if prefix == "buffered" else None
+    old = read("pulse-system") if prefix in ("buffered", "matched") else None
     summary = []
     failed = Counter()
     for i, (m, j) in enumerate(zip(read(prefix + "-broad"), joint, strict=True)):
@@ -42,6 +43,8 @@ def combine(prefix):
         heat = temperatures[seed]
         assert len(heat) == 3
         gates = j["failures"].split()
+        if prefix in M and sensors["shortage"][i]:
+            gates.append("fork_stock")
         if not all(a[-1] for a in heat):
             gates.append("thermal_bias")
         if not rows or not all(r["pass"] == "1" for r in rows):
@@ -85,7 +88,7 @@ def combine(prefix):
     assert len(summary) == N
     head = "seed K_failure pair broad_status unguarded_C peak_C wait_s seat_N cup_N bearing_N stroke_mm crush_mm min_stop_gap_mm prior combined failures".split()
     table(OUT / (prefix + "-system.csv"), head, summary)
-    if old:
+    if prefix == "buffered":
         table(OUT / "recovery.csv", head, [r for r in summary if r[1]])
     k = sum(x[-2] for x in summary)
     result = dict(
@@ -111,8 +114,8 @@ def combine(prefix):
 
 @lru_cache(None)
 def setup(prefix, beam):
-    start, stream = COHORTS[prefix]
-    data = fork_fit.screen(stream)
+    start, _ = COHORTS[prefix]
+    data = forks(prefix)
     return specimens(N, start, pairs=3), pickup.channels(
         data, pickup.measure(data, pickup.FINAL, BEAMS[beam])
     )
@@ -135,7 +138,7 @@ def replay(args):
         drag=tuple(t * 0.001 for t in torque),
         supply=Supply(seed, "installed"),
         pickups=sensors[i],
-        drive=drive(seed),
+        drive=drive(seed, prefix),
         seat_trace=trace,
     )
     f = np.asarray(trace)
@@ -166,11 +169,20 @@ def replay(args):
     return rows
 
 
-def refine():
+def refine(cohorts=L):
     jobs = []
-    for prefix in COHORTS:
+    for prefix in cohorts:
         rows = read(prefix + "-system")
         seeds = {int(r["seed"]) for r in rows if r["K_failure"] or not int(r["combined"])}
+        if prefix == "screened":
+            seeds.update(int(r["seed"]) for r in read("validation-system") if r["combined"] == "0")
+        if prefix in M:
+            motion = read(prefix + "-broad")
+            for key in ("forward_m", "strafe_m", "yaw_rad"):
+                seeds.add(
+                    int(min((r for r in motion if r[key]), key=lambda r: float(r[key]))["seed"])
+                )
+            seeds = {s for s in seeds if rows[s - COHORTS[prefix][0]]["broad_status"] != "insert"}
         for key in ("seat_N", "min_stop_gap_mm", "peak_C"):
             seeds.add(
                 int(
@@ -185,7 +197,7 @@ def refine():
     with ProcessPoolExecutor(8) as pool:
         results = [r for group in pool.map(replay, jobs) for r in group]
     table(
-        OUT / "buffered-refined.csv",
+        OUT / ("buffered-refined.csv" if cohorts == L else "lot-refined.csv"),
         "series seed beam step_ms zeta forward_m strafe_m yaw_rad motion peak_N lift_mm stop_gap_mm axle_pass".split(),
         results,
     )
@@ -198,3 +210,5 @@ if __name__ == "__main__":
             combine(name)
     if "--refine" in sys.argv:
         refine()
+    if "--lot-refine" in sys.argv:
+        refine(M)

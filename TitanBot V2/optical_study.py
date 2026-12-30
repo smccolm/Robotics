@@ -314,7 +314,7 @@ def tolerance(holdout=False):
     return results
 
 
-def optical_inputs(n, rng):
+def optical_inputs(n, rng, *, parts=None):
     def spread(a):
         return rng.uniform(-a, a, (n, 4))
 
@@ -328,10 +328,14 @@ def optical_inputs(n, rng):
     axial = 1.1 + spread(0.1) + spread(0.2) + spread(0.25) + spread(0.15)
     v = 3.3 + spread(0.15)
     vf = 1.275 + spread(0.225)
-    emitter = (v - vf) / (100 + spread(1))
+    resistance = 100 + spread(1)
+    emitter = (v - vf) / resistance
     pull_error = spread(0.01)
     # 0.5 mA at IF=20 mA and VCE=5 V. Include a high-gain and a weak channel.
     current = (0.00125 + spread(0.00075)) * (emitter / 0.02) * (0.9 + spread(0.1))
+    if parts is not None:
+        # A sorted fork carries its own LED and detector between stations.
+        parts.update(vf=vf, resistance=resistance, at20=current * (0.02 / emitter))
     stray = 2.55e-6 + spread(2.45e-6)
     placement = spread(0.08)
     transmission_loss = 0.825 + spread(0.125)

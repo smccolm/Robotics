@@ -379,6 +379,7 @@ def trial(
     reactions=None,
     seat_trace=None,
     wrench_probe=None,
+    control_trace=None,
 ):
     r = plant(seed, profile, impratio, dt, drag, drive)
     if wrench_probe is not None:
@@ -400,7 +401,11 @@ def trial(
     for i, count in enumerate([60, 100, 100, 100, 65]):
         for _ in range(count):
             command(r)
+            if control_trace is not None:
+                before = r.now, r.ticks.tolist(), r.out[:4], r.d.qvel[r.v].tolist()
             r.step()
+            if control_trace is not None:
+                control_trace.append((*before, r.ctrl.state))
             fixture.observe(r, record)
         marks.append(r.pose())
     f = marks[1][0]

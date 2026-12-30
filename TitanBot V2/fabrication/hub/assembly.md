@@ -16,6 +16,16 @@ The original design traps nine inclined pins in two sets of blind holes. Closing
 
 L04 opens only the outboard end of the seat. This leaves the inboard stop and the original pin length. The final whole-robot STEP represents the sealed hole as continuous material. Use the separate L04 drilling and L05 plug drawings for manufacture. Never use a K03 outer in this sequence. The preloaded assembly uses the measured cup choice below.
 
+## The joint through the screw line
+
+In the [shaft section](../../renders/retainer.png) the actual split crosses the screw at the start of its thread. The tapped post is integral to L04. Earlier illustrations tessellated each post independently, drawing a false U-shaped boundary on the cut face. The renderer now unites the bodies before cutting. This correction leaves the machined geometry unchanged.
+
+The [continuity check](../../wheel_joint.py) imports both STEP halves of each wheel design. It requires one valid solid per half, then intersects narrow rectangular probes with the outer wall, back plate and mating faces at each screw. [All 30 probes](../../results/wheel-joint.csv) fill to within 0.0000001 mm³. Shifting the outer face by 0.05 mm produces the expected missing volume of 0.05 mm³ in all ten controls. This tests the probed locations in the nominal shape.
+
+The joint can still open under load. A [separate calculation](../../results/wheel-opening.csv) balances axial load and both bending moments on five compression pads at the 13.6 mm screw radius, assuming rigid faces before first opening. With equal stiffness, the peak unloading demand is F/5 + 2Fe/(5 × 13.6) for force F in N and offset e in mm. A hypothetical 20 N separating force at the 30 mm tread radius gives **21.65 N** at the most affected pad. Doubling one pad's stiffness increases the worst demand to **27.06 N**. The 20 N example is a sensitivity case, independent of the axle shoulder screen. These figures are neither torque settings nor evidence of retained preload.
+
+Review dated 30 December 2026. The [NASA-STD-5020B discussion of joint separation, appendix A.11](https://standards.nasa.gov/system/files/tmp/2025%20-01-05%20NASA-STD-5020B%20Final%20-Revalidated.pdf#page=75) motivates checking minimum retained preload. This is a first-opening estimate only. It excludes torque scatter, pad flatness, screw bending, face flexure, local crushing, stripped threads, creep and redistribution after lift. On sacrificial PA12 pairs measure pull-out and retained compression after thermal cycling. Instrument the split during eccentric loading at each station and check for opening, slip and cracking. A fastening specification remains open until those measurements are available.
+
 | Part | Quantity for four wheels | Exchange models |
 |---|---:|---|
 | Inboard · FL / RR | 2 | [K03 inner](K03-FL-RR-in.step) |

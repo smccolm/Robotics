@@ -38,7 +38,7 @@ RESISTOR = Plan("pull_only", g.PULL, 1.15, False)
 FINAL = Plan("F", g.PULL, g.WINDOW, True)
 
 
-def draw(seed):
+def draw(seed, *, parts=None):
     rng = np.random.default_rng(seed)
     (
         location,
@@ -54,7 +54,7 @@ def draw(seed):
         stray,
         placement,
         loss,
-    ) = optical_inputs(N, rng)
+    ) = optical_inputs(N, rng, parts=parts)
 
     def delta(amp):
         return rng.uniform(-amp, amp, (N, 4))

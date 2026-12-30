@@ -51,6 +51,8 @@
             <a href="/process-FL-RR.csv" download>FL / RR path checks ↓</a>
             <a href="/process-FR-RL.csv" download>FR / RL path checks ↓</a>
             <a href="/wheel-access.csv" download>Tool checks ↓</a>
+            <a href="/wheel-joint.csv" download>Joint continuity ↓</a>
+            <a href="/wheel-opening.csv" download>Clamp loads ↓</a>
             <a href="/wheel-study.md" download>Build sequence ↓</a>
             <a href="/wheel-FL-RR.step" download>FL / RR STEP ↓</a>
             <a href="/wheel-FR-RL.step" download>FR / RL STEP ↓</a>
@@ -100,7 +102,7 @@
           </div>
           <div id="hint">Drag to orbit · Scroll to zoom</div>
           <div class="legend">
-            <small id="label">V2 / L</small>
+            <small id="label">V2 / M</small>
             <h2 id="name">TitanBot V2</h2>
             <span id="description">CAD render · Open image for full resolution</span>
           </div>
@@ -116,7 +118,7 @@
           </div>
           <label><span>Motor rail <output id="vm"></output></span>
             <select id="rail" title="Change the simulated motor supply and reset the arena">
-              <option value="seated" selected>3.3 V · L cushion</option>
+              <option value="seated" selected>3.3 V · M drive</option>
               <option value="installed">3.3 V · H gap</option>
               <option value="pack">2S · original</option>
               <option value="fast">5 V · fast decay</option>

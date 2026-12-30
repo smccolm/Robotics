@@ -1,0 +1,60 @@
+{
+  "matched": {
+    "n": 320,
+    "passed": 320,
+    "used": 1695,
+    "max_lot": 12,
+    "lot_sizes": {
+      "4": 105,
+      "5": 100,
+      "6": 60,
+      "7": 36,
+      "8": 12,
+      "9": 5,
+      "10": 1,
+      "12": 1
+    },
+    "short": 0,
+    "min_clearance_mm": 0.268422,
+    "max_open_V": 0.4,
+    "min_blocked_V": 2.444422
+  },
+  "screened": {
+    "n": 320,
+    "passed": 320,
+    "used": 1711,
+    "max_lot": 10,
+    "lot_sizes": {
+      "4": 105,
+      "5": 84,
+      "6": 78,
+      "7": 31,
+      "8": 15,
+      "9": 4,
+      "10": 3
+    },
+    "short": 0,
+    "min_clearance_mm": 0.302475,
+    "max_open_V": 0.4,
+    "min_blocked_V": 2.442739
+  },
+  "prospective": {
+    "n": 320,
+    "passed": 319,
+    "used": 1727,
+    "max_lot": 10,
+    "lot_sizes": {
+      "4": 98,
+      "5": 102,
+      "6": 65,
+      "7": 26,
+      "8": 16,
+      "9": 5,
+      "10": 8
+    },
+    "short": 0,
+    "min_clearance_mm": 0.242627,
+    "max_open_V": 0.4,
+    "min_blocked_V": 2.445568
+  }
+}

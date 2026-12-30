@@ -135,7 +135,7 @@ class Controller:
         return bool(API.motor_short(self.obj))
 
     def transitions(self, mode):
-        if mode not in (0,1,2,3):
+        if mode not in (0,1,2,3,4,5,6):
             raise ValueError("unknown transition controller")
         API.set_transitions(self.obj,mode)
 

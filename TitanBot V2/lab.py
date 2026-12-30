@@ -68,6 +68,10 @@ ASSETS = {
 for name in [
     "preload.json",
     "buffered-check.json","buffered-system.csv","validation-check.json","validation-system.csv",
+    "matched-check.json","matched-system.csv","screened-check.json","screened-system.csv",
+    "prospective-check.json","prospective-system.csv","lot-comparison.json","lot-comparison.csv",
+    "lot-turns.csv","lot-turn-traces.csv","prospective-lot.csv","prospective-impacts.csv",
+    "prospective-gaps.csv","prospective-cups.csv","wheel-joint.csv","wheel-opening.csv",
     "recovery.csv","wheel-access.csv","process-FL-RR.csv","process-FR-RL.csv","servo-corners.csv",
     "buffered-cups.csv","buffered-impacts.csv","buffered-thermal.csv","buffered-refined.csv",
     "buffered-gaps.csv","servo-output.csv",

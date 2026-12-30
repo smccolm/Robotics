@@ -53,7 +53,7 @@ def cushion_mass():
 
 def seated_drive():
     # 9.8 N and a 0.145 friction coefficient at 2 mm effective radius.
-    return Drive((Wheel(travel=0.,friction=.002842),)*4,seated=True,buffered=True,transitions=2)
+    return Drive((Wheel(travel=0.,friction=.002842),)*4,seated=True,buffered=True,transitions=5)
 
 
 def sample(seed, retained=False):

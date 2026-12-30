@@ -8,10 +8,14 @@ from design import ROOT, OUT, table
 from spring_cad import SP, modules, SEAT, NUT, DEPTH, LENGTH
 
 
-def schedules():
+def purchase():
     SP.mkdir(parents=True, exist_ok=True)
     with (ROOT / "sourcing/buy.csv").open(encoding="utf-8-sig") as f:
         head, *items = list(csv.reader(f))
+    for item in items:
+        if item[0]=="B04":
+            item[2]="12 max"
+            item[7]="Fit first four passing depth and collector current in serial order. Keep unused stock. Verify installed clearances and counts per revision M."
     items.append(
         [
             "B71",
@@ -26,6 +30,10 @@ def schedules():
         ]
     )
     table(SP / "buy.csv", head, items)
+
+
+def schedules():
+    purchase()
     with (ROOT / "fabrication/make.csv").open(encoding="utf-8-sig") as f:
         head, *base = list(csv.reader(f))
     items = [r for r in base if r[0] not in ("D055","D056")]

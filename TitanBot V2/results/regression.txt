@@ -74,9 +74,9 @@ test_stalled_motion (test_lab.EngineeringTests.test_stalled_motion) ... ok
 test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and_nut_bores) ... ok
 test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
 test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
-test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
-test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... Executing <Task pending name='Task-34' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1462> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.156 seconds
+test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... Executing <Task pending name='Task-23' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1462> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.141 seconds
 ok
+test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
 test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
@@ -89,6 +89,11 @@ test_fork_selection_before_assembly (test_lab.WheelTests.test_fork_selection_bef
 test_lateral_cap (test_lab.WheelTests.test_lateral_cap) ... ok
 test_rotary_sweep (test_lab.WheelTests.test_rotary_sweep) ... ok
 test_wrong_handed_rollers (test_lab.WheelTests.test_wrong_handed_rollers) ... ok
+test_brake_and_stall (test_lot.LotTests.test_brake_and_stall) ... ok
+test_guard_bands (test_lot.LotTests.test_guard_bands) ... ok
+test_joint_and_opening (test_lot.LotTests.test_joint_and_opening) ... ok
+test_lots (test_lot.LotTests.test_lots) ... ok
+test_mission_gates (test_lot.LotTests.test_mission_gates) ... ok
 test_equilibrium_and_limits (test_preload.SpringTests.test_equilibrium_and_limits) ... ok
 test_holdout (test_preload.SpringTests.test_holdout) ... ok
 test_inspection (test_preload.SpringTests.test_inspection) ... ok
@@ -116,6 +121,6 @@ Rim 6050.044693793256 1
 ok
 
 ----------------------------------------------------------------------
-Ran 105 tests in 87.302s
+Ran 110 tests in 88.255s
 
 OK

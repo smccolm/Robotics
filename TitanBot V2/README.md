@@ -1,8 +1,12 @@
 # TitanBot V2 engineering lab
 
-**Revision L · 30 December 2026 · unpowered prototype**
+**Revision M · 30 December 2026 · unpowered prototype**
 
 [Open the lab](http://127.0.0.1:8790/) · [Watch the wheel assembly](renders/wheel-assembly.mp4) · [Assembly steps and collision evidence](fabrication/hub/assembly.md) · [Power, controls and test report](electronics/revision-l.md)
+
+[Revision M](electronics/revision-m.md) adds measured fork sorting and a shorter turn transition. It passed [all 320 L replay cases](results/screened-system.csv) and [319 of 320 new builds](results/prospective-system.csv). One new build fell 1.84 mm short on strafe. This is simulation evidence only. The [sectioned wheel](renders/retainer.png) now shows integral threaded posts. Check [joint continuity and the opening-load study](fabrication/hub/assembly.md#the-joint-through-the-screw-line) before machining.
+
+### Revision L baseline
 
 The redesigned wheel, gripper fitting process and cooling controls recovered [all eleven previous failures](results/recovery.csv). The [same 320 simulated builds](results/buffered-system.csv) passed. A [separate 320 builds](results/validation-system.csv) passed 316 times (98.75%). Four independent cases missed encoder contrast, clearance or motion limits. **Zero physical builds have been qualified.** The real-world 90% target remains open.
 
@@ -11,6 +15,7 @@ The redesigned wheel, gripper fitting process and cooling controls recovered [al
 | Wheel assembly | Fourteen chapters, step and frame controls, left and right path checks, access tools and actual CAD models. [Manufacturing records](fabrication/hub/assembly-parts.csv) |
 | Digital twin → Electronics | Follow each of 123 leads and the coax. The [K harness](fabrication/harness/Harness-K.step) retains 0.409 mm wire separation and at least 0.444 mm sampled clearance after allowance on the L chassis. |
 | Power & cooling → Wired load sweep | [Peak servo headroom](results/load-flow.csv) at 7.4 V increased from 0.055 V to 0.526 V. Require the new protected pack, checked disconnects and screened regulator. Peak demand of 4.99 A remains pulse only. |
+| Test results → M | New builds, both historical replays and the [comparison register](results/lot-comparison.csv). The longest cooling pause total reached 27 min 33 s in the new group. |
 | Test results → L | Compare matched and validation runs. Each includes 20 minutes of work. Cooling can add up to 19 min 15 s. [Low-damping replays](results/buffered-refined.csv) include both guide cups. |
 
 [Assembly STEP](fabrication/preload/Titan-V2-I.step) · [Purchase list](fabrication/preload/buy.csv) · [Mechanical list](fabrication/preload/make.csv) · [Wheel parts](fabrication/hub/make.csv) · [Terminal schedule](electronics/circuit.csv) · [KiCad](electronics/Titan.kicad_pro) · [Physical qualification](bench/README.md)

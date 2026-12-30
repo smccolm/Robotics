@@ -5,22 +5,30 @@ from dataclasses import replace
 
 import spring_trials as st
 import fork_fit
+import fork_lot
 import pickup
 from regulated import holdout
 
 N = st.N
-COHORTS = {"buffered": (st.NEW, st.NEW_STREAM), "validation": (810000, 3777831)}
+L = {"buffered": (st.NEW, st.NEW_STREAM), "validation": (810000, 3777831)}
+M = {"matched": L["buffered"], "screened": L["validation"], "prospective": (920000, 4982753)}
+COHORTS = {**L, **M}
 BEAMS = {"broad": "bright", "narrow": "narrow_bright"}
 
 
-def drive(seed):
-    return replace(st.drive(seed), transitions=2, buffered=True)
+def drive(seed, prefix="buffered"):
+    return replace(st.drive(seed), transitions=5 if prefix in M else 2, buffered=True)
+
+
+def forks(prefix):
+    start, stream = COHORTS[prefix]
+    return fork_lot.select(stream) if prefix in M else fork_fit.screen(stream)
 
 
 def mission(prefix):
-    start, stream = COHORTS[prefix]
-    drives = [drive(i) for i in range(start, start + N)]
-    d = fork_fit.screen(stream)
+    start, _ = COHORTS[prefix]
+    drives = [drive(i, prefix) for i in range(start, start + N)]
+    d = forks(prefix)
     for beam, case in BEAMS.items():
         stem = prefix + "-" + beam
         sensors = pickup.channels(d, pickup.measure(d, pickup.FINAL, case))

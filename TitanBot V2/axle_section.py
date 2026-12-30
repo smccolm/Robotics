@@ -18,12 +18,19 @@ def geometry(parts, path='section.json'):
     # Section the actual fasteners as installed, including the split M2 pair.
     # Keep these off the separate axial-stop displacement fixtures.
     assembled = parts.copy()
-    for name, make in (("Wheel screws", screw), ("Receivers", receiver)):
-        assembled[name] = cq.Compound.makeCompound([
-            make().val().translate((x, y, MOTOR_Y)) for x, y in positions()
-        ])
+    def placed(make):
+        return [make().val().translate((x, y, MOTOR_Y)) for x, y in positions()]
+
+    assembled["Wheel screws"] = cq.Compound.makeCompound(placed(screw))
+    # The manufacture STEP contains integral posts. Fuse before the section
+    # and remove coplanar edges so the renderer cannot bevel a fictitious join.
+    rim = assembled["Rim"].fuse(*placed(receiver))
+    assert rim.isValid() and len(rim.Solids()) == 1
+    assembled["Rim"] = rim
     for name, obj in assembled.items():
         cut = obj if name in ("Axle drawbar","Axle long drawbar","Axle spring") else obj.intersect(clip)
+        if name == "Rim":
+            cut = cut.clean()
         assert cut.isValid() and cut.Volume() > 0, name
         points, tri = cut.tessellate(0.008, 0.085)
         cells[name] = {

@@ -71,6 +71,7 @@ struct Controller {
     // Qualification options for the preloaded drive on the external 3.3 V rail.
     // 1 = shorten entry to strafe. 2 = also modulate brake on entry to yaw.
     // 3 = same as 2 with four more lateral duty points.
+    // 4, 5 and 6 vary the brake interval during pure yaw entry.
     uint8_t transitions=0, changeMs=140;
     bool yawChange=false, coastSlot=false;
     bool shorted() const { return brake && !coastSlot; }
@@ -159,6 +160,7 @@ struct Controller {
             const bool fitted=transitions && strafeReserve>0;
             changeMs=(fitted && !cmd.x && !cmd.yaw && std::abs(int(cmd.y))>=750)?80:140;
             yawChange=fitted && transitions>=2 && !cmd.x && !cmd.y && cmd.yaw;
+            if(yawChange && guarded && transitions>=4) changeMs=transitions==4 ? 120 : (transitions==5 ? 100 : 160);
             brake=true; brakeStart=now; sweep=0;
             for(float &u:pwm)u=0;
             return;
