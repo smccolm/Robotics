@@ -156,7 +156,7 @@ HEAD = [
 ]
 
 
-def holdout(mode="low", axle=False, optical=None, drives=None):
+def holdout(mode="low", axle=False, optical=None, drives=None, *, pairs=2):
     # Lock the 3.3 V candidate and both fitting policies before new specimens.
     key = "motor-hot" if mode == "hot" else "motor-holdout"
     n, start = 320, 93000
@@ -171,7 +171,7 @@ def holdout(mode="low", axle=False, optical=None, drives=None):
         assert mode == "wide" and not axle
         key, start, channels = optical
         assert len(channels) == n
-    todo = specimens(n, start)
+    todo = specimens(n, start, pairs=pairs)
     with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
         args = (
             (mode, case, channels[i] if optical else None, drives[i] if drives else None, key)

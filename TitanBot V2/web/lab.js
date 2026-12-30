@@ -237,7 +237,7 @@ const pages = {
     'Build and payload screening',
     'mission.csv',
     [
-      'Spring fit',
+      'L · matched','L · validation','K · spring fit',
       'Impact',
       'Resolution',
       'H axial fit',
@@ -482,7 +482,7 @@ function structure() {
     (grid[j][i] === 0 ? 'Opening / zero' : fixed(Math.abs(grid[j][i]) * m, 3) + ' ' + unit);
 }
 function draw() {
-  if (tab === 'twin' || tab === 'catalog' || !data.holdout) return;
+  if (tab === 'twin' || tab === 'catalog' || tab === 'wheel' || !data.holdout) return;
   const {
     spice: { buffered: b, unbuffered: a },
     evidence,
@@ -589,6 +589,22 @@ function draw() {
       mc = data.build_mc,
       p = data.evidence.physical;
     const config = data.grasp;
+    if (option === -12 || option === -11) {
+      const fresh = option === -11;
+      const name = fresh ? 'validation' : 'buffered';
+      const d = data[name+'-check'];
+      $('title').textContent = fresh ? 'L · independent builds' : 'L · same builds as K';
+      $('export').href = '/'+name+'-system.csv';
+      sidebar('Integrated simulation',[
+        ['Passes',d.passed+' / '+d.n],['95% lower bound',pct(d.lower)],
+        ['Peak shoulder',fixed(d.max_seat_N,2)+' N'],['Smallest stop gap',fixed(d.min_stop_mm,3)+' mm'],
+        ['Peak temperature',fixed(d.peak_C,1)+' °C'],['Mean cooling delay',fixed(d.mean_pause_s,1)+' s'],
+        ['Longest delay',d.max_pause_s+' s'],['Physical trials',p.n]
+      ],fresh ? 'Four misses in a separate cohort. Two contrast, one clearance and one motion failure.' :
+        'All 11 K failures recovered. Gauge the cup, check the cushion and fit up to three gripper pairs before motion.',
+        'Each build includes both optical profiles and 20 complete minutes of workload. Cooling pauses add elapsed time. Electrical and assembly checks are separate.');
+      return traces(d.rows,[[1,'Shoulder',0,20,'N'],[2,'Cup',0,20,'N'],[3,'Bearing',0,20,'N'],[4,'Combined pass',0,1,'',0]],'seed');
+    }
     if (option === -10) {
       const {initial, final: r} = data.preload;
       const total = n => n+' / '+r.n;
@@ -1066,21 +1082,23 @@ function draw() {
     if (option === 0) return airflow();
     if (option === 9) {
       const d = data['harness-check'];
-      $('title').textContent = 'RL809 · 7.4 V load sweep';
+      $('title').textContent = 'L · protected 2S · 7.4 V load sweep';
       $('export').href = '/load-flow.csv';
       sidebar('Simulated DC demand', [
         ['Conductors', d.pin_pairs+' + coax'],
         ['Path length', fixed(d.conductor_m,2)+' m'],
         ['Working load',fixed(d.working.pack_A,2)+' A'],
         ['Heavy load',fixed(d.heavy.pack_A,2)+' A'],
-        ['Pack rating',d.pack_rating_A+' A'],
+        ['Servo headroom',fixed(d.heavy.servo_margin,3)+' V'],
+        ['K headroom',fixed(d.revision_k.servo_margin,3)+' V'],
+        ['Pack design limit',d.pack_rating_A+' A'],
         ['Wire clearance',fixed(d.min_segment_gap_mm,3)+' mm'],
         ['Continuous trip',fixed(d.continuous_trip_A,2)+' A'],
         ['Pulse trip',fixed(d.peak_trip_A,2)+' A'],
         ['Pulse budget',d.heavy.disable_ms+' ms'],
         ['First pulse-only step',(d.sweep.find(row=>!row[5] && row[6])?.[0] ?? '—')+'%'],
-      ], 'The K profile permits the heavy load briefly. Sustained demand disables the actuators. Probe the curves or download all four source voltages.',
-      'Demand past cutoff is hypothetical. Factory XT30 variant and pack impedance need verification. The legacy 5 A pack is excluded.');
+      ], 'The L build permits the peak for 200 ms at 7.4 V. Validate the 50 mΩ pack and 4 mΩ switch limits under load.',
+      'The custom protected P30B pack needs supplier confirmation. Demand past cutoff is hypothetical.');
       traces(d.sweep,[[1,'Pack current',0,6,'A'],[2,'After shunt',6.2,7.5,'V'],[3,'Motor buck input',6.2,7.5,'V'],[4,'Servo buck input',6.2,7.5,'V']],'%');
       return;
     }
@@ -1145,15 +1163,51 @@ function draw() {
     );
   }
 }
+const video = $('assemblyFilm');
+let chapters, currentStep=0;
+function scrub(time) {
+  video.pause();
+  video.currentTime = Math.max(0, Math.min(time,video.duration || 52));
+}
+async function assemblyStudy() {
+  if (chapters) return;
+  video.preload='metadata';
+  video.load();
+  chapters = await (await fetch('/wheel-chapters.json')).json();
+  const buttons=chapters.map(([time,name],i)=>{
+    const b=document.createElement('button');
+    b.textContent=String(i+1).padStart(2,'0')+'   '+name;
+    b.onclick=()=>scrub(time+.04);
+    return b;
+  });
+  $('chapters').replaceChildren(...buttons);
+  function update(){
+    currentStep=Math.max(0,chapters.findLastIndex(([time])=>time<=video.currentTime));
+    buttons.forEach((b,i)=>b.setAttribute('aria-current',String(i===currentStep)));
+    $('stepNote').textContent=chapters[currentStep].slice(2).join('   ·   ');
+    $('backStep').disabled=currentStep===0;
+    $('nextStep').disabled=currentStep===chapters.length-1;
+  }
+  $('backStep').onclick=()=>scrub(chapters[currentStep-1][0]+.04);
+  $('nextStep').onclick=()=>scrub(chapters[currentStep+1][0]+.04);
+  $('backFrame').onclick=()=>scrub(video.currentTime-1/30);
+  $('nextFrame').onclick=()=>scrub(video.currentTime+1/30);
+  video.ontimeupdate=update;
+  video.onseeked=update;
+  update();
+}
 function select(id) {
   if (id !== 'twin' && sim?.owner) neutral('stop');
   tab = id;
-  option = id === 'validation' ? -10 : 0;
+  option = id === 'validation' ? -12 : 0;
   $('twin').hidden = id !== 'twin';
-  $('study').hidden = id === 'twin' || id === 'catalog';
+  $('study').hidden = id === 'twin' || id === 'catalog' || id === 'wheel';
+  $('wheel').hidden = id !== 'wheel';
+  if (id !== 'wheel') video.pause();
   $('catalog').hidden = id !== 'catalog';
   all('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === id));
   if (id === 'twin') return;
+  if (id === 'wheel') return assemblyStudy();
   if (id === 'catalog') return showCatalog();
   const [domain, title, file, options] = pages[id];
   $('domain').textContent = domain;
@@ -1166,7 +1220,7 @@ function select(id) {
       b.textContent = name;
       b.classList.toggle('active', i === 0);
       b.onclick = () => {
-        option = id === 'validation' ? i - 10 : i;
+        option = id === 'validation' ? i - 12 : i;
         all('#options button').forEach((a) => a.classList.toggle('active', a === b));
         draw();
       };
@@ -1198,7 +1252,7 @@ const names = [
   'pickup',
   'drive',
   'sorted',
-  'preload',
+  'buffered-check','validation-check','preload',
   'pulse',
   'retention',
   'retained',
@@ -1329,10 +1383,11 @@ function supplierEvidence(r) {
 function designLinks(r) {
   const links = [r.solid, ...r.additional.split(' ').filter(Boolean)].map(f =>
     itemLink(f.split('.').pop().replace('kicad_', '').toUpperCase() + ' ↓', '/parts/' + f, f));
-  if (r.id === 'D059') {
+  if (['D059','D061','D062','D063'].includes(r.id)) {
     links.push(itemLink('Assembly ↓','/preload/Seated-wheel.step','Seated-wheel.step'));
     links.push(itemLink('Fit record ↓','/spring-template.csv','spring-template.csv'));
-    links.push(itemLink('Load cases ↓','/pulse-impacts.csv','pulse-impacts.csv'));
+    links.push(itemLink('Load cases ↓','/buffered-impacts.csv','buffered-impacts.csv'));
+    links.push(itemLink('Cup selection ↓','/buffered-cups.csv','buffered-cups.csv'));
   }
   if (r.id === 'D060') links.push(itemLink('Dimensions ↓','/pulse-dimensions.csv','pulse-dimensions.csv'));
   if (r.id === 'D055' && sim?.rail !== 'seated') links.push(itemLink('Retainer fit ↓','/retainer-template.csv','retainer-template.csv'));
@@ -1345,7 +1400,7 @@ function designLinks(r) {
   if (r.id === 'D054') {
     links.push(itemLink('Fork depths ↓', '/fork-template.csv', 'fork-template.csv'));
     links.push(itemLink('Fit sheet ↓', '/axle-template.csv', 'axle-template.csv'));
-    const gaps=sim?.rail==='seated'?'pulse-gaps.csv':'retained-gaps.csv';
+    const gaps=sim?.rail==='seated'?'buffered-gaps.csv':'retained-gaps.csv';
     links.push(itemLink('Simulated gaps ↓', '/'+gaps, gaps));
   }
   return links;
@@ -1364,7 +1419,7 @@ async function showCatalog() {
   $('springPrint').hidden = buy || !seated;
   $('inspection').hidden = !buy;
   $('sheet').href=(seated?'/preload/':'/')+list+'.csv';
-  $('matches').textContent=(seated?'K · ':'H · ')+rows.length+' of '+catalog[list].length;
+  $('matches').textContent=(seated?'L · ':'H · ')+rows.length+' of '+catalog[list].length;
   $('caution').textContent=buy
     ? 'Supplier references · 29–30 Dec 2026 · Fit, stock and substitutions need confirmation.'
     : 'Millimetres · Review files for quoting. D030–31 are included in D027. DW1–7 are alternatives. Make a second D033 pair for screening. The CSV covers mechanical parts.';

@@ -37,6 +37,15 @@ struct Controller {
     // Only the RL809 + B23 K fixture may draw short pulses above 4.5 A.
     // Keep the budget through STOP/re-arm. Refill at 1/4 rate below 4 A.
     bool highDrain=false;
+    // L is a separately qualified source and wheel stack. A one-minute
+    // operating block can start only below the thermal admission limit.
+    bool guarded=false, admission=true;
+    uint32_t blockStart=0;
+    static constexpr float ENTRY_C=58.5f, RUN_C=65.0f;
+    void useBufferedDrive() {
+        guarded=true;
+        highDrain=true;
+    }
     uint16_t pulseDebt=0;  // milliseconds at the recovery rate
     uint32_t pulseAt=0;
     bool wasHigh=false;
@@ -101,7 +110,7 @@ struct Controller {
         if(f.grip<0)return false;
         if(f.mode==ARM) {
             if(brake || active() || f.x || f.y || f.yaw || f.pan || f.grip) return false;
-            state=OK;
+            state=OK; admission=true;
             for(auto &t:lastTick)t=now;
         }else if(!active())return false;
         last=now; sequence=f.seq; cmd=f;
@@ -116,6 +125,15 @@ struct Controller {
         if(!in.driver)return stop(BRIDGE);
         if(!in.bus || !std::isfinite(in.volts) || !std::isfinite(in.amps) || !std::isfinite(in.temp))return stop(BUS);
         if(in.volts<6.40f || in.volts>8.55f)return stop(SUPPLY);
+        if(guarded) {
+            if(in.volts < (in.amps>4.5f ? 6.85f : 6.70f))return stop(SUPPLY);
+            if(in.temp>=RUN_C)return stop(HOT);
+            if(active() && (admission || now-blockStart>=60000u)) {
+                if(in.temp>ENTRY_C)return stop(HOT);
+                blockStart=now;
+                admission=false;
+            }
+        }
         if(overCurrent(in.amps,now))return stop(CURRENT);
         if(in.temp>72)return stop(HOT);
         if(active() && now-last>=TIMEOUT_MS)return stop(LOST,now);

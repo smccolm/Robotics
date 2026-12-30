@@ -108,6 +108,9 @@ void apply(){
 }
 bool ready=false;
 void setup(){
+#ifdef L_BUFFERED
+    ctl.useBufferedDrive();
+#endif
 #ifdef K_HIGH_DRAIN
     ctl.highDrain=true;
 #endif

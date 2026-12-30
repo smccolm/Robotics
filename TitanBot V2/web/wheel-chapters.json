@@ -1,0 +1,86 @@
+[
+  [
+    0,
+    "Wheel assembly",
+    "Front left   /   Rear right",
+    "60 mm     •     Nine rollers     •     Left-hand example"
+  ],
+  [
+    3,
+    "Join the rim halves",
+    "Seat the two faces on the split plane.",
+    "K03 inner     +     L04 drilled outer"
+  ],
+  [
+    6,
+    "Engage the five screws",
+    "Start by hand. Tighten in a star pattern.",
+    "M2 × 0.4     •     13 turns     •     Cross driver"
+  ],
+  [
+    13,
+    "Load the first roller",
+    "Feed radially between the two ears.",
+    "27.8 mm barrel     •     0.20 mm end gap per side"
+  ],
+  [
+    16,
+    "Insert the axle pin",
+    "Push along the 45° bore. Centre the pin.",
+    "Ø1.80 mm pin     •     Ø1.84 mm finished seat"
+  ],
+  [
+    19,
+    "Close the access hole",
+    "Bond the plug flush. Keep the bearing dry.",
+    "Ø1.78 × 0.80 mm     •     Retention needs testing"
+  ],
+  [
+    22,
+    "Index the wheel",
+    "Repeat the same three moves at each station.",
+    "Eight more rollers     •     40° per station"
+  ],
+  [
+    31,
+    "Fit the turbine insert",
+    "Locate on the central land. Hold until captured.",
+    "K01     •     White PA12     •     Ø29.60 mm"
+  ],
+  [
+    34,
+    "Start on the bench",
+    "Fit the shutter, then pass the drawbar through.",
+    "Removed rotor     •     Ø2.00 mm through bore"
+  ],
+  [
+    38,
+    "Key the drive sleeve",
+    "Slide onto the flats. Fit the cushion over the key.",
+    "D061     +     D062     •     Free thickness 2.00 mm"
+  ],
+  [
+    41,
+    "Mount the wheel",
+    "Align the hex and slide up to the cushion.",
+    "6.71 mm male     •     6.90 mm socket"
+  ],
+  [
+    44,
+    "Capture the face",
+    "Fit the cap, spring and measured guide cup.",
+    "D057     •     D-111     •     D059 or short D063"
+  ],
+  [
+    47,
+    "Set the spring load",
+    "Hold the drawbar. Advance a fresh locknut.",
+    "M1.6 × 0.35     •     Gauge load and remaining travel"
+  ],
+  [
+    50,
+    "Verify free rotation",
+    "Check all nine rollers and measure runout.",
+    "Prototype study     •     Bench validation required"
+  ]
+]

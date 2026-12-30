@@ -15,7 +15,8 @@ def estimate(retained=True):
     density = {"Wheel pin": 7.85, "Wheel screw": 7.85, "Roller": 1.13, "TT coupling": 1.41}
     if retained:
         density.update({"Axle drawbar":7.8,"Axle locknut":7.9,"Axle lock ring":1.15,"Axle sleeve":2.70,"Axle cap":2.70})
-    if retained == "spring":
+    if retained in ("spring","cushion"):
+        density["Axle cushion"] = 1.15
         density["Axle cup"] = 2.70
         density["Axle long drawbar"] = 7.8
     a = Assembly()
@@ -48,7 +49,7 @@ def estimate(retained=True):
     assert np.max(np.abs(centre[[0, 2]])) < 0.00001
     assert np.max(abs(tensor - np.diag(np.diag(tensor)))) < 2e-9
     table(
-        OUT / ("spring-mass.csv" if retained == "spring" else "axle-mass.csv" if retained else "wheel-mass.csv"),
+        OUT / ("cushion-mass.csv" if retained=="cushion" else "spring-mass.csv" if retained == "spring" else "axle-mass.csv" if retained else "wheel-mass.csv"),
         ["component", "mm3", "assumed_g_cc", "grams", "cg_x_mm", "cg_y_mm", "cg_z_mm"],
         rows,
     )
@@ -235,6 +236,23 @@ def hub_schedule(folder):
             entries.append([code,item,'optional' if code.startswith('K02') else row['per_robot'],
                             'PA12','Prototype only. Gauge fits and machine bearing features.',
                             *[round(float(v),3) for v in dims],row['volume_mm3'],code+'.step',file])
+    extra=folder/'assembly-parts.csv'
+    if extra.is_file():
+        with extra.open() as stream:
+            for row in csv.DictReader(stream):
+                file=row['file']
+                if not file.endswith('.stl'): continue
+                a=np.fromfile(folder/file,offset=84,dtype=[('n','<f4',3),('v','<f4',(3,3)),('tag','<u2')])
+                dims=np.ptp(a['v'].reshape(-1,3),axis=0)
+                code=file[:-4]
+                item,mat,route={
+                    'L04':('Drilled outer '+code[4:9],'PA12','Machine 45 degree outer passages in an indexing fixture'),
+                    'L05':('Pin closure plug','PA12','Machine from rod. Qualify bonding and positive retention.'),
+                    'L06':('Ground roller pin','Stainless steel','Centreless grind and polish. Gauge both seats and chamfer.'),
+                    'L07':('Barrel roller','TPU','Mould and finish bore. Verify durometer, friction, bearing wear.'),
+                    'L08':('Cross drive M2 screw','Stainless steel','Swiss turn and roll or chase M2 x 0.4. Inspect drive recess.'),
+                }[code[:3]]
+                entries.append([code,item,row['qty'],mat,route,*[round(float(v),3) for v in dims],row['mm3'],code+'.step',file])
     table(folder/'make.csv','id item quantity material route x_mm y_mm z_mm volume_mm3 solid additional'.split(),entries)
 
 

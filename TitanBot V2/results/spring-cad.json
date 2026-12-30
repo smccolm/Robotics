@@ -1,6 +1,6 @@
 {
-  "pairs": 66,
-  "section_sha256": "2f58d8930cf17a97a36f5ef01aef5f921109ef0b8d56f415d0a4071e0b8031b7",
+  "pairs": 78,
+  "section_sha256": "d1873f6680543d1f8e8ffd3e524cf2213842c8481dfc891151915733e5a8ce45",
   "spring_mass_g": 0.1362,
   "spring_solid_mm3": 16.83465870546044,
   "installed_length_mm": 4.8,
@@ -15,6 +15,14 @@
   "D060_Drawbar.step": {
     "volume_mm3": 180.77299344135346,
     "length_mm": 79.60000010000017
+  },
+  "D061_Sleeve.step": {
+    "volume_mm3": 1387.654993336141,
+    "length_mm": 27.280000000000317
+  },
+  "D062_Cushion.step": {
+    "volume_mm3": 47.04142299669118,
+    "length_mm": 2.0
   },
   "stops": 14
 }

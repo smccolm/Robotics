@@ -28,9 +28,21 @@ def schedules():
     table(SP / "buy.csv", head, items)
     with (ROOT / "fabrication/make.csv").open(encoding="utf-8-sig") as f:
         head, *base = list(csv.reader(f))
-    items = [r for r in base if r[0] != "D056"]
+    items = [r for r in base if r[0] not in ("D055","D056")]
+    for row in items:
+        if row[0]=="D033":
+            row[2]="2 fitted + 4 spare"
+            row[4]+=". Gauge up to three matched pairs before motion"
+    from spring_cad import cup
+    short = cup(4.39).val()
+    cq.exporters.export(short,str(SP/"D063_Short_cup.step"))
+    items.append(["D063","Short guide cup","as fitted","6061-T6",
+        "Use instead of D059 below 4.78 mm installed spring length. Finish depth 4.39 mm.",
+        5.6,5.6,5.39,round(short.Volume(),4),"","D063_Short_cup.step",""])
     sizes = json.loads((OUT / "spring-cad.json").read_text())
     for code, name, mat, route, x, y, file in [
+        ("D061","Axle sleeve","6061-T6","Turn and EDM per D055 with shoulder set back 1.80. Check loaded datum after gauging D062",10.2,10.2,"D061_Sleeve.step"),
+        ("D062","Axle cushion","Solid silicone","Custom cut ring. Free 2.00. Lot screen 45 to 55 N/mm at service temperature and rate. See L report",9.9,9.9,"D062_Cushion.step"),
         (
             "D059",
             "Axle cup",
@@ -97,7 +109,7 @@ def drawing():
 
     line(10, 9, 410, 9, accent, 1.1)
     text(12, 20, "TITANBOT V2    /    PRELOADED WHEEL", 6.5, ink, 700)
-    text(407, 20, "I    /    DR-02    /    A3    /    29 DEC 2026", 4.3, accent, 700, "end")
+    text(407, 20, "L    /    DR-02    /    A3    /    30 DEC 2026", 4.3, accent, 700, "end")
     text(
         12,
         28,
@@ -194,7 +206,7 @@ def drawing():
             312,
             "INSTALLATION   /   4 SETS",
             [
-                "Retain D055, D057, D058 and fresh B70.",
+                "Use D061 + D062, D057, D058 and B70.",
                 "Set by measured length and load curve.",
                 "Target 9.8 N, gauge stop gap individually.",
                 "Verify ≥0.35 projection and ≥0.70 full",

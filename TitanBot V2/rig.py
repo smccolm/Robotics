@@ -130,6 +130,8 @@ class Rig:
         self.drive_supply = None  # Optional external VM study, independent of the pack monitor.
         self.rng = random.Random(seed)
         self.drive = drive
+        if drive and drive.buffered:
+            self.ctrl.use_buffered()
         if drive and drive.transitions:
             self.ctrl.transitions(drive.transitions)
         self.m = model(mass, mu, fixture, drive)

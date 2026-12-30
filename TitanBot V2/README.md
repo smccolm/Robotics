@@ -1,28 +1,29 @@
 # TitanBot V2 engineering lab
 
-**Revision K · 30 December 2026 · unpowered prototype**
+**Revision L · 30 December 2026 · unpowered prototype**
 
-[Wheel detail](renders/hub.png) · [Wiring and evidence](electronics/revision-k.md) · [Terminal schedule](electronics/circuit.csv) · [Harness STEP](fabrication/harness/Harness-K.step) · [Purchase and board changes](fabrication/harness/changes.csv) · [DC load study](results/load-flow.csv)
+[Open the lab](http://127.0.0.1:8790/) · [Watch the wheel assembly](renders/wheel-assembly.mp4) · [Assembly steps and collision evidence](fabrication/hub/assembly.md) · [Power, controls and test report](electronics/revision-l.md)
 
-Open **Digital twin → Electronics** to trace individual conductors. **Studio → Hub** shows the white turbine face. **H section** shows the new screw supports. **Power & cooling → Wired load sweep** compares continuous and transient demand. Load the harness STEP and spring-loaded chassis at the same origin.
+The redesigned wheel, gripper fitting process and cooling controls recovered [all eleven previous failures](results/recovery.csv). The [same 320 simulated builds](results/buffered-system.csv) passed. A [separate 320 builds](results/validation-system.csv) passed 316 times (98.75%). Four independent cases missed encoder contrast, clearance or motion limits. **Zero physical builds have been qualified.** The real-world 90% target remains open.
 
-* [Wheel parts for fabrication](fabrication/hub/README.md) include the white cap, inner and outer halves for both hands, and a fit coupon. The [section](renders/retainer.png) shows the M2 fastener through the former slot.
-* [Harness K](electronics/revision-k.md) has 0.409 mm minimum wire separation and 0.457 mm minimum sampled jacket clearance. Both camera feeds flex through [49 evaluated positions](results/cable-motion.csv).
-* The [protected RL809 variant](electronics/revision-k.md#power-path) needs a factory lead change. At 7.4 V the stress demand is 5.36 A for a 10 A rated pack. The K controller allows 200 ms above 4.50 A and trips above 5.65 A. Keep the 5 A pack out of this configuration.
+| In the lab | What to inspect |
+|---|---|
+| Wheel assembly | Fourteen chapters, step and frame controls, left and right path checks, access tools and actual CAD models. [Manufacturing records](fabrication/hub/assembly-parts.csv) |
+| Digital twin → Electronics | Follow each of 123 leads and the coax. The [K harness](fabrication/harness/Harness-K.step) retains 0.409 mm wire separation and at least 0.444 mm sampled clearance after allowance on the L chassis. |
+| Power & cooling → Wired load sweep | [Peak servo headroom](results/load-flow.csv) at 7.4 V increased from 0.055 V to 0.526 V. Require the new protected pack, checked disconnects and screened regulator. Peak demand of 4.99 A remains pulse only. |
+| Test results → L | Compare matched and validation runs. Each includes 20 minutes of work. Cooling can add up to 19 min 15 s. [Low-damping replays](results/buffered-refined.csv) include both guide cups. |
 
-[Open the local lab](http://127.0.0.1:8790/) · [Assembly STEP](fabrication/preload/Titan-V2-I.step) · [KiCad](electronics/Titan.kicad_pro) · [Actuator permit](electronics/permit/README.md) · [Carrier wiring](electronics/wiring.md) · [Build notes](assembly.md) · [Physical qualification](bench/README.md) · [Cooling and radio CAD](fabrication/ACM-01.md)
+[Assembly STEP](fabrication/preload/Titan-V2-I.step) · [Purchase list](fabrication/preload/buy.csv) · [Mechanical list](fabrication/preload/make.csv) · [Wheel parts](fabrication/hub/make.csv) · [Terminal schedule](electronics/circuit.csv) · [KiCad](electronics/Titan.kicad_pro) · [Physical qualification](bench/README.md)
 
-**309 of 320 simulated builds passed (96.56%).** The one-sided 95% lower bound is 94.37% for that model population. The motion and preload study excludes physical harness integration. The separate electrical study passed 5 of 12 cases continuously and two more for short pulses. The five remaining cases fail the voltage screen. **Zero physical builds have been qualified.** The real-world 90% target remains open. Hold before ordering or machining the rotor. Inspect a spare gearbox and hub, measure stiffness and loads, and check the cooling margin under sustained duty.
+The [nominal assembly](fabrication/preload/coverage.csv) contains 751 CAD instances in 217 groups. The filename keeps the original spring-platform identifier for compatibility. Use the L04 outer and separate L05 plug drawings for production planning. D063 replaces D059 on short springs. Confirm the custom B22 pack, plug retention, roller rotation, measured stiffness, hot cable clearances and regulator transients before any powered trial.
 
-[Wheel cutaway](renders/spring.png) · [A3 section](fabrication/preload/spring.svg) · [Design and sources](fabrication/preload/README.md) · [Supplier BOM](fabrication/preload/buy.csv) · [Mechanical parts](fabrication/preload/make.csv) · [All trials](results/pulse-system.csv) · [Force trace](results/spring-impact-trace.csv) · [Bench procedure](bench/README.md#spring-loaded-axles)
+![TitanBot V2 with the compliant wheel assembly](renders/seated.png)
 
-A calibrated spring holds each wheel on its shoulder. A common length met the modeled preload limits at every wheel in 200/320 sets. Individual settings passed the dimensional screen in 320/320. On 36 selected difficult cases, a shorter brake before strafing and pulsed braking before yaw improved combined passes from 18 to 33. The headline result uses **320 different builds**. Eight failed earlier gates and three more exceeded the seat limit. Both optical profiles and all four modeled stiffness values are required. The 50 µA stray-light stress remains outside the accepted envelope.
+### Revision K archive
 
-**Load predictions remain sensitive to simulation step size.** Among [19 selected replays](results/spring-refined.csv), the motion passed at all three resolutions but the joint failed in 3, 0 and 1 cases at 1, 0.5 and 0.25 ms respectively, with nominal damping. The peak shoulder reaction exceeded the proposed 20 N limit. The one-way load model and [shaft FEA](results/rotor.json) need physical correlation. No catalog bearing capacity was inferred.
+[Baseline power and wire study](electronics/revision-k.md) · [Baseline mission results](results/pulse-system.csv) · [Shoulder loads](results/pulse-impacts.csv)
 
-![TitanBot V2 with spring-loaded axle hardware](renders/seated.png)
-
-The [reconciliation](fabrication/preload/coverage.csv) links 747 CAD instances in 216 groups to 71 purchase lines, 65 mechanical records and three PCB designs. See the K supplement for two wheel parts, four additional distribution boards and the 398-solid harness STEP. Shared parts include a temporary gauge, shims and reference geometry. The buying list includes external fixture and harness items. Source quality ranges from supplier STEP to provisional reconstruction. [Open inspections](sourcing/inspection.csv) identify unverified interfaces.
+The previous high-drain configuration passed 309 of 320 simulated builds. The earlier archived studies below retain their original assumptions. Shared drawings, models and worksheets are regenerated for the current design.
 
 ### Revision H archive
 
@@ -181,9 +182,9 @@ The included lab assets support a fast launch. The installer creates a project-l
 | `python project.py electronics` | Rebuild KiCad, ngspice and isolation outputs with the Docker toolchain |
 | `python project.py freecad` | Generate the native [ACM assembly](fabrication/ACM-01.FCStd) in Docker after prepare. Compare all six shapes to shop STEP and test a parametric edit. |
 | `python project.py render` | Rebuild all eleven studio shots after changing geometry or wiring. Requires Blender 5.x on PATH or the default Windows install. |
-| `python project.py firmware` | Compile the original, fitted 3.3 V and spring 3.3 V targets with PlatformIO. No upload. |
+| `python project.py firmware` | Compile all five targets including buffered_3v3 with PlatformIO. No upload. |
 | `python project.py test` | Recompute parity, logic, RF, tolerance and ledger summaries. Run the regression tests and JS syntax checks. |
 | `python project.py rebuild` | Run all engineering stages, tuning, holdouts, integrated validation and tests |
 | `python project.py pack` | Create a checksummed review ZIP in exports with sources, results and fabrication references |
 
-Use a writable local checkout. The full build needs Blender 5.x and Docker and downloads packages on first use. The verification and FreeCAD containers run without networking. The reviewed build used KiCad CLI 9.0.2, ngspice 44.2, CadQuery 2.7, MuJoCo 3.3.7, scikit-fem 13.1, PlatformIO 6.2 and Espressif32 6.12. Registry snapshots and floating OS packages can change. Restart the lab after a firmware or physics change. Do not regenerate outputs during a bench session.
+Use a writable local checkout. The full build needs Blender 5.x, Docker, FFmpeg with libx264, an OpenGL-capable VTK runtime, and Segoe UI or DejaVu Sans and downloads packages on first use. The verification and FreeCAD containers run without networking. The reviewed build used KiCad CLI 9.0.2, ngspice 44.2, CadQuery 2.7, MuJoCo 3.3.7, scikit-fem 13.1, PlatformIO 6.2 and Espressif32 6.12. Registry snapshots and floating OS packages can change. Restart the lab after a firmware or physics change. Do not regenerate outputs during a bench session.

@@ -11,8 +11,8 @@ D009,Fork support,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after 
 D010,Encoder,4,IR opaque black acetal,"Turn shoulder and micro mill slots, broach trial AF per matched shaft, verify NIR contrast",18.461,18.461,5.4,352.7095,,D010_Encoder.step,D010_Encoder.dxf
 D011,Sled,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,75.0,2.5,9366.4159,,D011_Sled.step,D011_Sled.stl
 D012,Slide guide 1,1,6061-T6,"Mill profile, finish bearing surface",9.0,82.0,29.5,8487.0,,D012_Slide_guide_1.step,
-D013,Foam,2,closed cell silicone,"Knife cut to installed dimensions, qualify compression",6.0,67.0,20.0,8040.0,1340.0,D013_Foam.step,D013_Foam.dxf
-D014,End cushion,2,closed cell silicone,"Knife cut to installed dimensions, qualify compression",37.0,4.0,20.0,2960.0,740.0,D014_End_cushion.step,D014_End_cushion.dxf
+D013,Foam,2,closed cell silicone,"Knife cut to installed dimensions, qualify compression",5.25,68.0,20.0,7140.0,1360.0,D013_Foam.step,D013_Foam.dxf
+D014,End cushion,2,closed cell silicone,"Knife cut to installed dimensions, qualify compression",38.5,3.5,20.0,2695.0,770.0,D014_End_cushion.step,D014_End_cushion.dxf
 D015,Slide guide 2,1,6061-T6,"Mill profile, finish bearing surface",9.0,82.0,29.5,8487.0,,D015_Slide_guide_2.step,
 D016,End stop,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,2.0,24.0,2400.0,,D016_End_stop.step,D016_End_stop.stl
 D017,Quick keeper,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,5.0,21.0,4810.9551,,D017_Quick_keeper.step,D017_Quick_keeper.stl
@@ -30,7 +30,7 @@ D029,Outlet loft,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 p
 D030,BLE rail 1,0,PA12,Reference only. Integral to D027. Do not buy or print separately,33.0,3.3,4.0,328.35,,D030_BLE_rail_1.step,D030_BLE_rail_1.stl
 D031,BLE rail 2,0,PA12,Reference only. Integral to D027. Do not buy or print separately,33.0,3.3,4.0,328.35,,D031_BLE_rail_2.step,D031_BLE_rail_2.stl
 D032,HM10 cassette,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg,32.0,25.0,3.6,1617.229,,D032_HM10_cassette.step,D032_HM10_cassette.stl
-D033,Friction washer,2,silicone rubber,"Die cut or cast to thickness, measure hardness",11.6,11.6,1.0,62.6748,62.6748,D033_Friction_washer.step,D033_Friction_washer.dxf
+D033,Friction washer,2 fitted + 4 spare,silicone rubber,"Die cut or cast to thickness, measure hardness. Gauge up to three matched pairs before motion",11.6,11.6,1.0,62.6748,62.6748,D033_Friction_washer.step,D033_Friction_washer.dxf
 D034,Tool bridge,1,6061-T6,"CNC plate, deburr",54.0,80.0,3.0,12416.3491,,D034_Tool_bridge.step,
 D035,Tool column,4,6061-T6,Turn and tap M3x0.5-6H both ends,6.0,6.0,27.0,676.0093,,D035_Tool_column.step,
 D036,Servo bond,2,insulating adhesive laminate,"Kiss cut, confirm cured thickness",20.0,11.0,0.1,22.0,220.0,D036_Servo_bond.step,D036_Servo_bond.dxf
@@ -52,7 +52,6 @@ D051,Fork spacer,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after m
 D052,Aperture foil,8,301 stainless 0.10,Etch 5.92 stock. Inside R0.12 outside R0.08. Trim floor end to depth + 0.32. Blacken. Verify NIR opacity,5.92,0.1,5.5,3.0047,30.0469,D052_Aperture_foil.step,D052_Aperture_foil.dxf
 D053,Foil bond,16,3M 467MP 0.05 B69,Kiss cut in pairs on release liner per axle drawing,3.8,0.05,1.55,0.2945,5.89,D053_Foil_bond.step,D053_Foil_bond.dxf
 D054,Axle gauge,1,Ground 303 stainless,Shared assembly tool. Grind 2.45 and form two 0.32 recesses per gauge sheet. Remove before installing rotors.,2.45,26.4,9.0,545.3672,,D054_Axle_gauge.step,
-D055,Axle sleeve,4,6061-T6,"Turn, mill hex, sinker EDM socket to matched shaft per retainer drawing",10.2,10.2,27.28,1480.3948,,D055_Axle_sleeve.step,
 D057,Axle cap,4,6061-T6,Turn and inspect concentricity per retainer drawing,6.0,6.0,11.2,74.3106,,D057_Axle_cap.step,
 D058,TT shaft,4,B01 output rotor as supplied,Modify removed B01 only after internal inspection. Jig drill and ream through per retainer drawing,5.4,36.6,5.4,651.167,,D058_TT_shaft.step,
 DW1,Washer backing 1,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.025,1.5669,62.6748,DW1_Washer_backing_1.step,DW1_Washer_backing_1.dxf
@@ -62,5 +61,8 @@ DW4,Washer backing 4,2,stainless shim stock,"Alternative gauge, photochemical et
 DW5,Washer backing 5,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.125,7.8343,62.6748,DW5_Washer_backing_5.step,DW5_Washer_backing_5.dxf
 DW6,Washer backing 6,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.15,9.4012,62.6748,DW6_Washer_backing_6.step,DW6_Washer_backing_6.dxf
 DW7,Washer backing 7,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.175,10.9681,62.6748,DW7_Washer_backing_7.step,DW7_Washer_backing_7.dxf
+D063,Short guide cup,as fitted,6061-T6,Use instead of D059 below 4.78 mm installed spring length. Finish depth 4.39 mm.,5.6,5.6,5.39,60.1417,,D063_Short_cup.step,
+D061,Axle sleeve,4,6061-T6,Turn and EDM per D055 with shoulder set back 1.80. Check loaded datum after gauging D062,10.2,10.2,27.28,1387.655,,D061_Sleeve.step,
+D062,Axle cushion,4,Solid silicone,Custom cut ring. Free 2.00. Lot screen 45 to 55 N/mm at service temperature and rate. See L report,9.9,9.9,2.0,47.0414,,D062_Cushion.step,
 D059,Axle cup,4,6061-T6,CNC turn and finish pocket to 4.51 depth. Verify running clearance and seat squareness per DR-02,5.6,5.6,5.51,61.1888,,D059_Cup.step,
 D060,Axle long drawbar,4,17-4 PH H1150,Swiss turn. Under-head 78.00 and M1.6 x 0.35-6g. Supersedes D056 only with D059 and B71,6.3509,5.5,79.6,180.773,,D060_Drawbar.step,

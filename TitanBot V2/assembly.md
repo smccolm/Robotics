@@ -1,6 +1,6 @@
 # Mechanical review and shop sequence
 
-**Revision I.** Start with the [747-part assembly](fabrication/preload/Titan-V2-I.step), [shop list](fabrication/preload/make.csv), [purchase list](fabrication/preload/buy.csv) and [DR-02 procedure](fabrication/preload/README.md). Use a measured D-111, D059 cup and D060 bar at each wheel. Omit D056 and the free-play adjustment. Inspect the common rotor and hub features first. The sequence below describes the shared frame and the archived H drive.
+**Revision L.** Start with the [751-part assembly](fabrication/preload/Titan-V2-I.step), [shop list](fabrication/preload/make.csv), [purchase list](fabrication/preload/buy.csv) and [wheel procedure](fabrication/hub/assembly.md). Use D061, D062 and D060 with a measured D-111 and either D059 or D063. The sequence below covers the common frame and the archived H drive.
 
 All dimensions are mm. +X faces the gripper, +Y is robot left, +Z is up. Z = 0 is the keel underside. The [assembly](exports/Titan-V2.step) includes purchased envelopes and machined and printed parts. Use [design.py](design.py) for shared drilling grids, [mechanics.py](mechanics.py) for part features and [service.py](service.py) for clearance fixtures. Run `python project.py prepare` to create separate STEP and STL files. Use STEP for machining. Exported meshes include reference parts and are not a print queue.
 
@@ -19,7 +19,7 @@ Use the [supplier list](sourcing/buy.csv), [purchase evidence](sourcing/README.m
 | 4 | TT 1:48 dual-shaft drives | Adafruit 3777 STEP bodies on 0.95 mm insulating pads with 0.65 and 0.70 upper lands. Confirm shaft position and drive polarity. Four shoulder-mounted 20-slot disks and two [dual-fork boards](electronics/encoder/README.md). Review [D009, D010 and D051–53](fabrication/axle.svg) and the [eight M2 × 8 screws](exports/axle-fasteners.csv). |
 | 1 set | Mecanum wheels | 60 nominal OD, 30.62 width, nine rollers, left and right handed pairs. Axle centers (±60.4, ±62, 15.15). Buy two FIT0765 and two FIT0766 assemblies. Store both pairs of stock adapters. See [wheel fit](fabrication/wheel.md). |
 | 4 sets | [Wheel restraints](fabrication/retainer.md) | D055 sleeve, D056 M1.6 × 0.35 drawbar, D057 cap and new B70 locknut. D058 is an operation on B01. Inspect one gearbox and wheel internally before committing to this approach. |
-| 1 | Pack sled | 50 × 75 × 2.5, two slide guides, side foam, positive stop, removable keeper, two grooved 3 mm pins and stock NETW2 clips. [K RL809](electronics/revision-k.md) is 37 × 67 × 21.2 before leads. Require a verified factory XT30U-F exit. |
+| 1 | Pack sled | 50 × 75 × 2.5, two slide guides, side foam, positive stop, removable keeper, two grooved 3 mm pins and stock NETW2 clips. [L protected pack](electronics/revision-l.md) is 38.5 × 68 × 21.2 before leads. Require a verified factory XT30U-F exit. |
 | 1 + 6 | D048 and module screws | [PEEK carrier](fabrication/power.svg), six [B59 M1.6 × 0.35 × 5](exports/M1.6x5.step). |
 | 1 | [Cooling cassette](fabrication/ACM-01.md) | 77 × 100.25 tray with integral guides, 51.6 × 51.2 × 15 blower, port outlet, HM-10 slide, keeper and external antenna. |
 | 2 + 2 + 2 | Cooling module through-bolts and nuts | M4 × 0.7 × 25 on fan, M3 × 0.5 × 8 additional on diffuser and M2 × 0.4 × 12 on slide. [Seat, grip, projection and nut schedule](exports/acm-fasteners.csv). |

@@ -81,6 +81,7 @@ def load():
     api = CDLL(str(DLL))
     for fn, result, params in [
         ("use_rl809", None, [c_void_p]),
+        ("use_buffered", None, [c_void_p]),
         ("fitted_strafe", None, [c_void_p, c_float]),
         ("coast_comparison", None, [c_void_p]),
         ("jaw_width", c_int, [c_void_p, c_int]),
@@ -137,6 +138,9 @@ class Controller:
         if mode not in (0,1,2,3):
             raise ValueError("unknown transition controller")
         API.set_transitions(self.obj,mode)
+
+    def use_buffered(self):
+        API.use_buffered(self.obj)
 
     def use_rl809(self):
         API.use_rl809(self.obj)

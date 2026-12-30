@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297"><rect width="420" height="297" fill="white"/><g font-family="Arial,sans-serif">
 <path d="M10,9 L410,9" stroke="#007365" stroke-width="1.1"/>
 <text x="12" y="20" text-anchor="start" fill="#163147" font-size="6.5" font-weight="700">TITANBOT V2    /    PRELOADED WHEEL</text>
-<text x="407" y="20" text-anchor="end" fill="#007365" font-size="4.3" font-weight="700">I    /    DR-02    /    A3    /    29 DEC 2026</text>
+<text x="407" y="20" text-anchor="end" fill="#007365" font-size="4.3" font-weight="700">L    /    DR-02    /    A3    /    30 DEC 2026</text>
 <text x="12" y="28" text-anchor="start" fill="#163147" font-size="3.4" font-weight="400">4 PLACES    •    NOMINAL mm    •    AXIAL SECTION    •    20 : 1    •    INBOARD AT LEFT    •    DO NOT SCALE    •    USE WITH DR-01    •    ENGINEERING HOLD</text>
 <path d="M10,32 L410,32" stroke="#163147" stroke-width="0.24"/>
 <clipPath id="detail"><rect x="26" y="40" width="365" height="147"/></clipPath><g clip-path="url(#detail)">
@@ -91,7 +91,7 @@
 <text x="213" y="251.5" text-anchor="start" fill="#163147" font-size="3.1" font-weight="400">Dynamic stroke limit 0.58.</text>
 <rect x="311" y="200" width="97" height="10" fill="#e3f2f1"/>
 <text x="313" y="206.5" text-anchor="start" fill="#007365" font-size="3.65" font-weight="700">INSTALLATION   /   4 SETS</text>
-<text x="313" y="217.0" text-anchor="start" fill="#163147" font-size="3.1" font-weight="400">Retain D055, D057, D058 and fresh B70.</text>
+<text x="313" y="217.0" text-anchor="start" fill="#163147" font-size="3.1" font-weight="400">Use D061 + D062, D057, D058 and B70.</text>
 <text x="313" y="222.75" text-anchor="start" fill="#163147" font-size="3.1" font-weight="400">Set by measured length and load curve.</text>
 <text x="313" y="228.5" text-anchor="start" fill="#163147" font-size="3.1" font-weight="400">Target 9.8 N, gauge stop gap individually.</text>
 <text x="313" y="234.25" text-anchor="start" fill="#163147" font-size="3.1" font-weight="400">Verify ≥0.35 projection and ≥0.70 full</text>

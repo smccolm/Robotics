@@ -49,6 +49,8 @@ def prepare():
     call(PY, "permit.py")
     call(PY, "encoder_board.py")
     call(PY, "wheel_study.py")
+    call(PY, "wheel_access.py","--parts","--assembled","--check")
+    call(PY, "wheel_process.py")
     call(PY, "rotor_fea.py")
     call(PY, "retainer_print.py")
     call(PY, "optical_study.py")
@@ -124,6 +126,7 @@ def render():
     )
     for option in ("spring","seated"):
         call(exe,"--background","--factory-startup","--python-exit-code","1","--python","studio/render.py","--",option)
+    call(PY,"wheel_film.py")
 
 
 def electronics():
@@ -169,7 +172,7 @@ def electronics():
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -197,6 +200,7 @@ def verify():
     call(PY, "fork_fit.py")
     call(PY, "retention_study.py")
     call(PY,"preload.py")
+    call(PY,"validation.py","buffered","validation")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -347,6 +351,21 @@ def pack():
             "results/pan-paths.json",
             "results/cable-motion.csv",
             "results/firmware-rl809.json",
+            "results/firmware-buffered.json",
+            "results/recovery.csv",
+            "results/servo-corners.csv",
+            "results/validation-check.json",
+            "results/buffered-check.json",
+            "results/wheel-access.csv",
+            "renders/wheel-assembly.mp4",
+            "web/wheel-chapters.json",
+            "fabrication/hub/assembly.md",
+            "fabrication/hub/assembly-parts.csv",
+            "fabrication/hub/Wheel-L-FL-RR.step",
+            "fabrication/hub/Wheel-L-FR-RL.step",
+            "electronics/revision-l.md",
+            "results/servo-output.csv",
+            "fabrication/preload/D063_Short_cup.step",
             "renders/spring.png",
             "renders/seated.png",
             "results/preload.json",
@@ -477,6 +496,9 @@ def main():
         call(PY,"transition_study.py")
         call(PY,"spring_trials.py","--final")
         call(PY,"preload.py","--trace","--refine")
+        call(PY,"buffered.py","buffered","validation")
+        call(PY,"seat_response.py","buffered","validation")
+        call(PY,"validation.py","buffered","validation","--refine")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

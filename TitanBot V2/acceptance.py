@@ -39,9 +39,9 @@ def test_unit(args):
     ]
 
 
-def specimens(n=240, start=85000):
+def specimens(n=240, start=85000, *, pairs=2):
     fit = tolerances(seed=start + 553, n=n, return_mask=True)
-    banks = [sample(n, seed) for seed in (start + 1122, start + 2125)]
+    banks = [sample(n, start + 1122 + 1003*j) for j in range(pairs)]
     todo = []
     for i in range(n):
         choice = next((j for j, b in enumerate(banks) if b["medium"][i]), None)

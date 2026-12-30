@@ -1,5 +1,7 @@
 # Wheel set K · prototype drawings
 
+**For revision L use the [assembly sequence](assembly.md).** Keep the K03 inner and K01 insert. Substitute the matching L04 drilled outer for the blind K03 outer.
+
 30 December 2026 · millimetres · four wheels · **Hold for measurement and fit trials**
 
 [White face](../../renders/hub.png) · [H section](../../renders/retainer.png) · [Spring section](../../renders/spring.png) · [STEP and STL hashes](parts.csv) · [Mesh measurements](mesh-checks.csv)

@@ -1,0 +1,270 @@
+hand,motion,obstacle,method,gap_mm,intersection_mm3
+FR-RL,barrel,inside rim,bounds,0.9,0.0
+FR-RL,start,inside rim,bounds,40.9,0.0
+FR-RL,radial,inside rim,bounds,6.1,0.0
+FR-RL,pin,inside rim,bounds,5.2,0.0
+FR-RL,pusher,inside rim,bounds,8.744003,0.0
+FR-RL,plug,inside rim,bounds,8.92078,0.0
+FR-RL,barrel,outside rim,bounds,0.9,0.0
+FR-RL,start,outside rim,bounds,40.9,0.0
+FR-RL,radial,outside rim,bounds,6.1,0.0
+FR-RL,pin,outside rim,bounds,5.2,0.0
+FR-RL,pusher,outside rim,bounds,5.31,0.0
+FR-RL,plug,outside rim,bounds,5.21,0.0
+FR-RL,barrel,in seat 0,BRep,0.2,0.0
+FR-RL,start,in seat 0,bounds,32.52,0.0
+FR-RL,radial,in seat 0,BRep,0.2,0.0
+FR-RL,pin,in seat 0,BRep,0.02,0.0
+FR-RL,pusher,in seat 0,bounds,19.502005,0.0
+FR-RL,plug,in seat 0,bounds,19.678782,0.0
+FR-RL,barrel,out seat 0,BRep,0.2,0.0
+FR-RL,start,out seat 0,bounds,32.52,0.0
+FR-RL,radial,out seat 0,BRep,0.2,0.0
+FR-RL,pin,out seat 0,BRep,0.02,0.0
+FR-RL,pusher,out seat 0,BRep,0.13,0.0
+FR-RL,plug,out seat 0,BRep,0.03,0.0
+FR-RL,barrel,in seat 1,bounds,4.979942,0.0
+FR-RL,start,in seat 1,bounds,44.979942,0.0
+FR-RL,radial,in seat 1,bounds,10.179942,0.0
+FR-RL,pin,in seat 1,bounds,9.279942,0.0
+FR-RL,pusher,in seat 1,bounds,26.044484,0.0
+FR-RL,plug,in seat 1,bounds,26.221261,0.0
+FR-RL,barrel,out seat 1,BRep,5.42389,0.0
+FR-RL,start,out seat 1,bounds,30.930173,0.0
+FR-RL,radial,out seat 1,BRep,5.473617,0.0
+FR-RL,pin,out seat 1,BRep,9.514283,0.0
+FR-RL,pusher,out seat 1,bounds,12.518182,0.0
+FR-RL,plug,out seat 1,bounds,12.694959,0.0
+FR-RL,barrel,roller 1,BRep,2.597105,0.0
+FR-RL,start,roller 1,bounds,31.224284,0.0
+FR-RL,radial,roller 1,BRep,2.853132,0.0
+FR-RL,pin,roller 1,BRep,6.431499,0.0
+FR-RL,pusher,roller 1,bounds,16.668136,0.0
+FR-RL,plug,roller 1,bounds,16.844912,0.0
+FR-RL,barrel,pin 1,BRep,6.431499,0.0
+FR-RL,start,pin 1,bounds,32.323589,0.0
+FR-RL,radial,pin 1,BRep,6.497273,0.0
+FR-RL,pin,pin 1,BRep,10.562481,0.0
+FR-RL,pusher,pin 1,bounds,17.418049,0.0
+FR-RL,plug,pin 1,bounds,17.594826,0.0
+FR-RL,barrel,plug 1,BRep,7.421822,0.0
+FR-RL,start,plug 1,bounds,31.764347,0.0
+FR-RL,radial,plug 1,BRep,7.277672,0.0
+FR-RL,pin,plug 1,bounds,0.186526,0.0
+FR-RL,pusher,plug 1,bounds,16.749361,0.0
+FR-RL,plug,plug 1,bounds,16.926138,0.0
+FR-RL,barrel,in seat 2,bounds,20.522368,0.0
+FR-RL,start,in seat 2,bounds,60.522368,0.0
+FR-RL,radial,in seat 2,bounds,25.722368,0.0
+FR-RL,pin,in seat 2,bounds,24.822368,0.0
+FR-RL,pusher,in seat 2,bounds,28.369531,0.0
+FR-RL,plug,in seat 2,bounds,28.546308,0.0
+FR-RL,barrel,out seat 2,bounds,1.81599,0.0
+FR-RL,start,out seat 2,bounds,41.81599,0.0
+FR-RL,radial,out seat 2,bounds,7.01599,0.0
+FR-RL,pin,out seat 2,bounds,6.11599,0.0
+FR-RL,pusher,out seat 2,bounds,24.629368,0.0
+FR-RL,plug,out seat 2,bounds,24.806145,0.0
+FR-RL,barrel,roller 2,bounds,6.58852,0.0
+FR-RL,start,roller 2,bounds,43.14855,0.0
+FR-RL,radial,roller 2,bounds,8.34855,0.0
+FR-RL,pin,roller 2,bounds,7.44855,0.0
+FR-RL,pusher,roller 2,bounds,29.990467,0.0
+FR-RL,plug,roller 2,bounds,30.167244,0.0
+FR-RL,barrel,pin 2,bounds,9.252239,0.0
+FR-RL,start,pin 2,bounds,43.192414,0.0
+FR-RL,radial,pin 2,bounds,9.252239,0.0
+FR-RL,pin,pin 2,bounds,9.17117,0.0
+FR-RL,pusher,pin 2,bounds,32.654186,0.0
+FR-RL,plug,pin 2,bounds,32.830963,0.0
+FR-RL,barrel,plug 2,bounds,9.108679,0.0
+FR-RL,start,plug 2,bounds,42.329135,0.0
+FR-RL,radial,plug 2,bounds,9.108679,0.0
+FR-RL,pin,plug 2,bounds,9.027609,0.0
+FR-RL,pusher,plug 2,bounds,32.510626,0.0
+FR-RL,plug,plug 2,bounds,32.687402,0.0
+FR-RL,barrel,in seat 3,bounds,32.312072,0.0
+FR-RL,start,in seat 3,bounds,72.312072,0.0
+FR-RL,radial,in seat 3,bounds,37.512072,0.0
+FR-RL,pin,in seat 3,bounds,36.612072,0.0
+FR-RL,pusher,in seat 3,bounds,36.722072,0.0
+FR-RL,plug,in seat 3,bounds,36.622072,0.0
+FR-RL,barrel,out seat 3,bounds,17.594631,0.0
+FR-RL,start,out seat 3,bounds,57.594631,0.0
+FR-RL,radial,out seat 3,bounds,22.794631,0.0
+FR-RL,pin,out seat 3,bounds,21.894631,0.0
+FR-RL,pusher,out seat 3,bounds,29.010334,0.0
+FR-RL,plug,out seat 3,bounds,29.187111,0.0
+FR-RL,barrel,roller 3,bounds,20.77214,0.0
+FR-RL,start,roller 3,bounds,60.77214,0.0
+FR-RL,radial,roller 3,bounds,25.97214,0.0
+FR-RL,pin,roller 3,bounds,25.07214,0.0
+FR-RL,pusher,roller 3,bounds,25.18214,0.0
+FR-RL,plug,roller 3,bounds,25.08214,0.0
+FR-RL,barrel,pin 3,bounds,21.214961,0.0
+FR-RL,start,pin 3,bounds,61.214961,0.0
+FR-RL,radial,pin 3,bounds,26.414961,0.0
+FR-RL,pin,pin 3,bounds,25.514961,0.0
+FR-RL,pusher,pin 3,bounds,25.963607,0.0
+FR-RL,plug,pin 3,bounds,26.140383,0.0
+FR-RL,barrel,plug 3,bounds,20.457401,0.0
+FR-RL,start,plug 3,bounds,60.457401,0.0
+FR-RL,radial,plug 3,bounds,25.657401,0.0
+FR-RL,pin,plug 3,bounds,24.757401,0.0
+FR-RL,pusher,plug 3,bounds,37.763966,0.0
+FR-RL,plug,plug 3,bounds,37.940743,0.0
+FR-RL,barrel,in seat 4,bounds,37.827668,0.0
+FR-RL,start,in seat 4,bounds,77.827668,0.0
+FR-RL,radial,in seat 4,bounds,43.027668,0.0
+FR-RL,pin,in seat 4,bounds,42.127668,0.0
+FR-RL,pusher,in seat 4,bounds,42.237668,0.0
+FR-RL,plug,in seat 4,bounds,42.137668,0.0
+FR-RL,barrel,out seat 4,bounds,30.460985,0.0
+FR-RL,start,out seat 4,bounds,70.460985,0.0
+FR-RL,radial,out seat 4,bounds,35.660985,0.0
+FR-RL,pin,out seat 4,bounds,34.760985,0.0
+FR-RL,pusher,out seat 4,bounds,34.870985,0.0
+FR-RL,plug,out seat 4,bounds,34.770985,0.0
+FR-RL,barrel,roller 4,bounds,36.208751,0.0
+FR-RL,start,roller 4,bounds,76.208751,0.0
+FR-RL,radial,roller 4,bounds,41.408751,0.0
+FR-RL,pin,roller 4,bounds,40.508751,0.0
+FR-RL,pusher,roller 4,bounds,40.618751,0.0
+FR-RL,plug,roller 4,bounds,40.518751,0.0
+FR-RL,barrel,pin 4,bounds,38.052747,0.0
+FR-RL,start,pin 4,bounds,78.052747,0.0
+FR-RL,radial,pin 4,bounds,43.252747,0.0
+FR-RL,pin,pin 4,bounds,42.352747,0.0
+FR-RL,pusher,pin 4,bounds,42.462747,0.0
+FR-RL,plug,pin 4,bounds,42.362747,0.0
+FR-RL,barrel,plug 4,bounds,37.760144,0.0
+FR-RL,start,plug 4,bounds,77.760144,0.0
+FR-RL,radial,plug 4,bounds,42.960144,0.0
+FR-RL,pin,plug 4,bounds,42.060144,0.0
+FR-RL,pusher,plug 4,bounds,42.170144,0.0
+FR-RL,plug,plug 4,bounds,42.070144,0.0
+FR-RL,barrel,in seat 5,bounds,30.460985,0.0
+FR-RL,start,in seat 5,bounds,70.460985,0.0
+FR-RL,radial,in seat 5,bounds,35.660985,0.0
+FR-RL,pin,in seat 5,bounds,34.760985,0.0
+FR-RL,pusher,in seat 5,bounds,34.870985,0.0
+FR-RL,plug,in seat 5,bounds,34.770985,0.0
+FR-RL,barrel,out seat 5,bounds,37.827668,0.0
+FR-RL,start,out seat 5,bounds,77.827668,0.0
+FR-RL,radial,out seat 5,bounds,43.027668,0.0
+FR-RL,pin,out seat 5,bounds,42.127668,0.0
+FR-RL,pusher,out seat 5,bounds,42.237668,0.0
+FR-RL,plug,out seat 5,bounds,42.137668,0.0
+FR-RL,barrel,roller 5,bounds,36.208751,0.0
+FR-RL,start,roller 5,bounds,76.208751,0.0
+FR-RL,radial,roller 5,bounds,41.408751,0.0
+FR-RL,pin,roller 5,bounds,40.508751,0.0
+FR-RL,pusher,roller 5,bounds,40.618751,0.0
+FR-RL,plug,roller 5,bounds,40.518751,0.0
+FR-RL,barrel,pin 5,bounds,38.052747,0.0
+FR-RL,start,pin 5,bounds,78.052747,0.0
+FR-RL,radial,pin 5,bounds,43.252747,0.0
+FR-RL,pin,pin 5,bounds,42.352747,0.0
+FR-RL,pusher,pin 5,bounds,42.462747,0.0
+FR-RL,plug,pin 5,bounds,42.362747,0.0
+FR-RL,barrel,plug 5,bounds,46.127973,0.0
+FR-RL,start,plug 5,bounds,86.127973,0.0
+FR-RL,radial,plug 5,bounds,51.327973,0.0
+FR-RL,pin,plug 5,bounds,50.427973,0.0
+FR-RL,pusher,plug 5,bounds,50.537973,0.0
+FR-RL,plug,plug 5,bounds,50.437973,0.0
+FR-RL,barrel,in seat 6,bounds,17.594631,0.0
+FR-RL,start,in seat 6,bounds,57.594631,0.0
+FR-RL,radial,in seat 6,bounds,22.794631,0.0
+FR-RL,pin,in seat 6,bounds,21.894631,0.0
+FR-RL,pusher,in seat 6,bounds,22.004631,0.0
+FR-RL,plug,in seat 6,bounds,21.904631,0.0
+FR-RL,barrel,out seat 6,bounds,32.312072,0.0
+FR-RL,start,out seat 6,bounds,72.312072,0.0
+FR-RL,radial,out seat 6,bounds,37.512072,0.0
+FR-RL,pin,out seat 6,bounds,36.612072,0.0
+FR-RL,pusher,out seat 6,bounds,36.722072,0.0
+FR-RL,plug,out seat 6,bounds,36.622072,0.0
+FR-RL,barrel,roller 6,bounds,20.77214,0.0
+FR-RL,start,roller 6,bounds,60.77214,0.0
+FR-RL,radial,roller 6,bounds,25.97214,0.0
+FR-RL,pin,roller 6,bounds,25.07214,0.0
+FR-RL,pusher,roller 6,bounds,25.18214,0.0
+FR-RL,plug,roller 6,bounds,25.08214,0.0
+FR-RL,barrel,pin 6,bounds,21.214961,0.0
+FR-RL,start,pin 6,bounds,61.214961,0.0
+FR-RL,radial,pin 6,bounds,26.414961,0.0
+FR-RL,pin,pin 6,bounds,25.514961,0.0
+FR-RL,pusher,pin 6,bounds,25.624961,0.0
+FR-RL,plug,pin 6,bounds,25.524961,0.0
+FR-RL,barrel,plug 6,bounds,41.645487,0.0
+FR-RL,start,plug 6,bounds,81.645487,0.0
+FR-RL,radial,plug 6,bounds,46.845487,0.0
+FR-RL,pin,plug 6,bounds,45.945487,0.0
+FR-RL,pusher,plug 6,bounds,46.055487,0.0
+FR-RL,plug,plug 6,bounds,45.955487,0.0
+FR-RL,barrel,in seat 7,bounds,1.81599,0.0
+FR-RL,start,in seat 7,bounds,41.81599,0.0
+FR-RL,radial,in seat 7,bounds,7.01599,0.0
+FR-RL,pin,in seat 7,bounds,6.11599,0.0
+FR-RL,pusher,in seat 7,bounds,19.502005,0.0
+FR-RL,plug,in seat 7,bounds,19.678782,0.0
+FR-RL,barrel,out seat 7,bounds,20.522368,0.0
+FR-RL,start,out seat 7,bounds,60.522368,0.0
+FR-RL,radial,out seat 7,bounds,25.722368,0.0
+FR-RL,pin,out seat 7,bounds,24.822368,0.0
+FR-RL,pusher,out seat 7,bounds,24.932368,0.0
+FR-RL,plug,out seat 7,bounds,24.832368,0.0
+FR-RL,barrel,roller 7,bounds,6.58852,0.0
+FR-RL,start,roller 7,bounds,43.14855,0.0
+FR-RL,radial,roller 7,bounds,8.34855,0.0
+FR-RL,pin,roller 7,bounds,7.44855,0.0
+FR-RL,pusher,roller 7,bounds,7.55855,0.0
+FR-RL,plug,roller 7,bounds,7.45855,0.0
+FR-RL,barrel,pin 7,bounds,9.252239,0.0
+FR-RL,start,pin 7,bounds,43.192414,0.0
+FR-RL,radial,pin 7,bounds,9.252239,0.0
+FR-RL,pin,pin 7,bounds,7.492414,0.0
+FR-RL,pusher,pin 7,bounds,7.602414,0.0
+FR-RL,plug,pin 7,bounds,7.502414,0.0
+FR-RL,barrel,plug 7,bounds,26.423338,0.0
+FR-RL,start,plug 7,bounds,66.423338,0.0
+FR-RL,radial,plug 7,bounds,31.623338,0.0
+FR-RL,pin,plug 7,bounds,30.723338,0.0
+FR-RL,pusher,plug 7,bounds,30.833338,0.0
+FR-RL,plug,plug 7,bounds,30.733338,0.0
+FR-RL,barrel,in seat 8,BRep,5.42389,0.0
+FR-RL,start,in seat 8,bounds,30.930173,0.0
+FR-RL,radial,in seat 8,BRep,5.473617,0.0
+FR-RL,pin,in seat 8,BRep,9.514283,0.0
+FR-RL,pusher,in seat 8,bounds,19.502005,0.0
+FR-RL,plug,in seat 8,bounds,19.678782,0.0
+FR-RL,barrel,out seat 8,bounds,4.979942,0.0
+FR-RL,start,out seat 8,bounds,44.979942,0.0
+FR-RL,radial,out seat 8,bounds,10.179942,0.0
+FR-RL,pin,out seat 8,bounds,9.279942,0.0
+FR-RL,pusher,out seat 8,bounds,9.389942,0.0
+FR-RL,plug,out seat 8,bounds,9.289942,0.0
+FR-RL,barrel,roller 8,BRep,2.597105,0.0
+FR-RL,start,roller 8,bounds,31.224284,0.0
+FR-RL,radial,roller 8,BRep,2.853132,0.0
+FR-RL,pin,roller 8,BRep,6.431499,0.0
+FR-RL,pusher,roller 8,BRep,7.43826,0.0
+FR-RL,plug,roller 8,BRep,7.421822,0.0
+FR-RL,barrel,pin 8,BRep,6.431499,0.0
+FR-RL,start,pin 8,bounds,32.323589,0.0
+FR-RL,radial,pin 8,BRep,6.497273,0.0
+FR-RL,pin,pin 8,BRep,10.562481,0.0
+FR-RL,pusher,pin 8,BRep,11.641902,0.0
+FR-RL,plug,pin 8,BRep,11.606293,0.0
+FR-RL,barrel,plug 8,bounds,12.089377,0.0
+FR-RL,start,plug 8,bounds,47.490721,0.0
+FR-RL,radial,plug 8,bounds,12.690721,0.0
+FR-RL,pin,plug 8,bounds,11.790721,0.0
+FR-RL,pusher,plug 8,bounds,11.900721,0.0
+FR-RL,plug,plug 8,bounds,11.800721,0.0
+FR-RL,pin,bearing,BRep,0.12,0.0
+FR-RL,plug,seated pin,BRep,0.35,0.0
+FR-RL,pusher,bearing,BRep,2.659962,0.0
+FR-RL,K axial closure,blind seat,BRep,0.0,2.42365575
+FR-RL,K external feed,blind seat,BRep,0.0,2.74255985

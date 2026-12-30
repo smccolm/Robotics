@@ -1,5 +1,7 @@
 # TitanBot V2 · power, cable clearance and wheels
 
+**Historical baseline.** For the new assembly, firmware, source and regenerated load studies see [revision L](revision-l.md).
+
 30 December 2026 · engineering review · **Unpowered prototype**
 
 [Wheel and tooling](../fabrication/hub/README.md) · [Cable drawing and model](../fabrication/harness/Harness-K.step) · [Chassis model](../fabrication/preload/Titan-V2-I.step) · [Cut list](circuit.csv) · [Source reconstruction](revision-j.md)

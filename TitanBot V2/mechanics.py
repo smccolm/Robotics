@@ -217,7 +217,7 @@ def chassis(a, seated=False):
                     ((0, 1, 0), -90 * u),
                 )
             a.add("Shim", slab(49, 17, 0.95), (u * 75, 25.5 * v, 3), "tire")
-            mecanum_cad.install(a, u, v, label, 'spring' if seated else True)
+            mecanum_cad.install(a, u, v, label, 'cushion' if seated else True)
             if v == -1:
                 axle_cad.install(a, u)
             a.add(
@@ -230,13 +230,13 @@ def chassis(a, seated=False):
             )
     # Protected purchased pack. A slide-out sled and two underside detent
     # pins avoid relying on battery wires for retention.
-    a.add("Pack 2S", slab(37, 67, 21.2, r=4), (0, 0, 5.5), "cell", "battery")
+    a.add("Pack 2S", slab(38.5, 68, 21.2, r=4), (0, 0, 5.5), "cell", "battery")
     a.add("Sled", slab(50, 75, 2.5, r=2), (0, 0, 3), "print", "battery")
     for side in [-1, 1]:
         rail = slab(3, 82, 27).union(slab(9, 82, 2.5).translate((-3 * side, 0, 27)))
         a.add("Slide guide", rail, (side * 27.2, 0, 3), "post", "battery")
-        a.add("Foam", slab(6, 67, 20), (side * 21.5, 0, 6), "tire", "battery")
-        a.add("End cushion", slab(37, 4, 20), (0, side * 35.5, 6), "tire", "battery")
+        a.add("Foam", slab(5.25, 68, 20), (side * 21.875, 0, 6), "tire", "battery")
+        a.add("End cushion", slab(38.5, 3.5, 20), (0, side * 35.75, 6), "tire", "battery")
     a.add("End stop", slab(50, 2, 24), (0, 39, 3), "print", "battery")
     keeper = slab(50, 5, 21, [(x, 0) for x in (-19, 19)], dia=3.6, r=0.8)
     a.add("Quick keeper", keeper, (0, -40.25, 3), "nylon", "latch")

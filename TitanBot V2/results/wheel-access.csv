@@ -1,0 +1,121 @@
+check,turns_or_mm,intersection_mm3,negative_control,pass
+M2 screw,0,0.0,0,1
+M2 screw,0.125,0.0,0,1
+M2 screw,0.25,0.0,0,1
+M2 screw,0.5,0.0,0,1
+M2 screw,0.75,0.0,0,1
+M2 screw,1,0.0,0,1
+M2 screw,4.25,0.0,0,1
+M2 screw,8.5,0.0,0,1
+M2 screw,12.75,0.0,0,1
+M2 screw,13,0.0,0,1
+M2 wrong phase,0.5,1.11944407,1,1
+cross bit,0,0.0,0,1
+driver / hub,0.0,0.0,0,1
+driver / web FL-RR,0.0,0.0,0,1
+driver / web FR-RL,0.0,0.0,0,1
+screw passage,0.0,0.0,0,1
+driver / hub,12.9344,0.0,0,1
+driver / web FL-RR,12.9344,0.0,0,1
+driver / web FR-RL,12.9344,0.0,0,1
+screw passage,12.9344,0.0,0,1
+driver / hub,7.9939,0.0,0,1
+driver / web FL-RR,7.9939,0.0,0,1
+driver / web FR-RL,7.9939,0.0,0,1
+screw passage,7.9939,0.0,0,1
+driver / hub,-7.9939,0.0,0,1
+driver / web FL-RR,-7.9939,0.0,0,1
+driver / web FR-RL,-7.9939,0.0,0,1
+screw passage,-7.9939,0.0,0,1
+driver / hub,-12.9344,0.0,0,1
+driver / web FL-RR,-12.9344,0.0,0,1
+driver / web FR-RL,-12.9344,0.0,0,1
+screw passage,-12.9344,0.0,0,1
+white face,0,0.0,0,1
+drawbar passage,0,0.0,0,1
+encoder passage,0,0.0,0,1
+sleeve passage,0,0.0,0,1
+5.5 AF counterhold,0,0.0,0,1
+shutter insertion,0,0.0,0,1
+D061 insertion,0,0.0,0,1
+shutter insertion,0.25,0.0,0,1
+D061 insertion,0.25,0.0,0,1
+shutter insertion,1.0,0.0,0,1
+D061 insertion,1.0,0.0,0,1
+shutter insertion,3.0,0.0,0,1
+D061 insertion,3.0,0.0,0,1
+shutter insertion,5.0,0.0,0,1
+D061 insertion,5.0,0.0,0,1
+shutter insertion,7.5,0.0,0,1
+D061 insertion,7.5,0.0,0,1
+shutter insertion,8.0,0.0,0,1
+D061 insertion,8.0,0.0,0,1
+hex slide,0,0.0,0,1
+hex slide,0.2,0.0,0,1
+hex slide,0.5,0.0,0,1
+hex slide,1.0,0.0,0,1
+hex slide,3.0,0.0,0,1
+hex slide,6.0,0.0,0,1
+hex slide,10.0,0.0,0,1
+hex slide,12.0,0.0,0,1
+hex slide,13.0,0.0,0,1
+key out of phase,10,8.24871975,1,1
+D062 key passage,0,0.0,0,1
+short cup,0.41,0.0,0,1
+short cup,0.42,0.0802711,1,1
+cap pilot,0,0.0,0,1
+cap face,0,0.0,0,1
+M1.6 nut,0,0.0,0,1
+M1.6 insert,0,0.0,0,1
+M1.6 nut,0.125,0.0,0,1
+M1.6 insert,0.125,0.0,0,1
+M1.6 nut,0.25,0.0,0,1
+M1.6 insert,0.25,0.0,0,1
+M1.6 nut,0.5,0.0,0,1
+M1.6 insert,0.5,0.0,0,1
+M1.6 nut,0.75,0.0,0,1
+M1.6 insert,0.75,0.0,0,1
+M1.6 nut,1,0.0,0,1
+M1.6 insert,1,0.0,0,1
+M1.6 nut,3.5,0.0,0,1
+M1.6 insert,3.5,0.0,0,1
+M1.6 nut,5,0.0,0,1
+M1.6 insert,5,0.0,0,1
+M1.6 nut,7.5,0.0,0,1
+M1.6 insert,7.5,0.0,0,1
+M1.6 nut,8.0,0.0,0,1
+M1.6 insert,8.0,0.0,0,1
+coil compression,0,0.0,0,1
+coil / bar,0,0.0,0,1
+cup stroke,0,0.0,0,1
+coil compression,1,0.0,0,1
+coil / bar,1,0.0,0,1
+cup stroke,1,0.0,0,1
+coil compression,2,0.0,0,1
+coil / bar,2,0.0,0,1
+cup stroke,2,0.0,0,1
+coil compression,3,0.0,0,1
+coil / bar,3,0.0,0,1
+cup stroke,3,0.0,0,1
+coil compression,4,0.0,0,1
+coil / bar,4,0.0,0,1
+cup stroke,4,0.0,0,1
+coil compression,5,0.0,0,1
+coil / bar,5,0.0,0,1
+cup stroke,5,0.0,0,1
+coil compression,6,0.0,0,1
+coil / bar,6,0.0,0,1
+cup stroke,6,0.0,0,1
+coil compression,7,0.0,0,1
+coil / bar,7,0.0,0,1
+cup stroke,7,0.0,0,1
+coil compression,8,0.0,0,1
+coil / bar,8,0.0,0,1
+cup stroke,8,0.0,0,1
+coil compression,9,0.0,0,1
+coil / bar,9,0.0,0,1
+cup stroke,9,0.0,0,1
+coil compression,10,0.0,0,1
+coil / bar,10,0.0,0,1
+cup stroke,10,0.0,0,1
+2.7 AF socket,0,0.0,0,1

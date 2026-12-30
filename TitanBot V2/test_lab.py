@@ -1329,7 +1329,7 @@ class EngineeringTests(unittest.TestCase):
         ):
             self.assertEqual(sum(p["name"].startswith(key + " ") for p in components), target)
         for key, expected in (
-            ("Pack 2S", [37, 67, 21.2]),
+            ("Pack 2S", [38.5, 68, 21.2]),
             ("Blower5015", [51.6, 51.2, 15]),
             ("Sonar board", [1.6, 45.5, 20]),
             ("Keel", [264, 86, 3]),
@@ -1555,7 +1555,9 @@ class LocalLabTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue({"B56", "B57"}.issubset(r["id"] for r in bom["buy"]))
                 for catalog in (bom,bom["seated"]):
                     self.assertIn('K01-cap',[r['id'] for r in catalog['make']])
-                    self.assertEqual(sum(r['id'].startswith('K03-') for r in catalog['make']),4)
+                    halves=[r['id'] for r in catalog['make'] if r['id'].startswith(('K03-','L04-'))]
+                    self.assertEqual(len(halves),4)
+                    self.assertEqual(sum(s.startswith('L04-') for s in halves),2 if catalog is bom["seated"] else 0)
         finally:
             await s.close()
 

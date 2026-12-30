@@ -5,3 +5,9 @@ K03-FL-RR-in,Wheel FL-RR inner,2,PA12,Prototype only. Gauge fits and machine bea
 K03-FL-RR-out,Wheel FL-RR outer,2,PA12,Prototype only. Gauge fits and machine bearing features.,58.254,58.218,15.31,8504.3165,K03-FL-RR-out.step,K03-FL-RR-out.stl
 K03-FR-RL-in,Wheel FR-RL inner,2,PA12,Prototype only. Gauge fits and machine bearing features.,58.254,58.218,17.71,8859.5214,K03-FR-RL-in.step,K03-FR-RL-in.stl
 K03-FR-RL-out,Wheel FR-RL outer,2,PA12,Prototype only. Gauge fits and machine bearing features.,58.254,58.218,15.31,8504.3143,K03-FR-RL-out.step,K03-FR-RL-out.stl
+L05-plug,Pin closure plug,36,PA12,Machine from rod. Qualify bonding and positive retention.,1.78,1.78,0.8,1.990764,L05-plug.step,L05-plug.stl
+L06-pin,Ground roller pin,36,Stainless steel,Centreless grind and polish. Gauge both seats and chamfer.,1.8,1.8,33.1,84.174786,L06-pin.step,L06-pin.stl
+L07-roller,Barrel roller,36,TPU,"Mould and finish bore. Verify durometer, friction, bearing wear.",10.4,10.4,27.8,1790.971969,L07-roller.step,L07-roller.stl
+L08-screw,Cross drive M2 screw,20,Stainless steel,Swiss turn and roll or chase M2 x 0.4. Inspect drive recess.,3.72,3.72,17.42,56.478559,L08-screw.step,L08-screw.stl
+L04-FL-RR-out,Drilled outer FL-RR,2,PA12,Machine 45 degree outer passages in an indexing fixture,58.254,58.218,15.31,8478.555588,L04-FL-RR-out.step,L04-FL-RR-out.stl
+L04-FR-RL-out,Drilled outer FR-RL,2,PA12,Machine 45 degree outer passages in an indexing fixture,58.254,58.218,15.31,8478.553392,L04-FR-RL-out.step,L04-FR-RL-out.stl

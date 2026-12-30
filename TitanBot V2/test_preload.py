@@ -29,8 +29,8 @@ def read(name):
 class SpringTests(unittest.TestCase):
     def test_parts(self):
         make, buy, groups = read("make"), read("buy"), read("coverage")
-        self.assertEqual((len(make), len(buy), len(groups)), (65, 71, 216))
-        self.assertEqual(sum(int(r["instances"]) for r in groups), 747)
+        self.assertEqual((len(make), len(buy), len(groups)), (67, 71, 217))
+        self.assertEqual(sum(int(r["instances"]) for r in groups), 751)
         self.assertEqual((buy[-1]["part_no"], buy[-1]["supplier"]), ("D-111", "Gutekunst Federn"))
         self.assertTrue(
             all(r["part_no"] and r["supplier"] and r["url"].startswith("https://") for r in buy)
@@ -42,10 +42,10 @@ class SpringTests(unittest.TestCase):
                 name and ((P / name).is_file() or (P.parent / "parts" / name).is_file()), name
             )
         clear = report("spring-clearance")
-        self.assertEqual((clear["checked_solids"], clear["clashes"]), (747, []))
+        self.assertEqual((clear["checked_solids"], clear["clashes"]), (751, []))
         self.assertAlmostEqual(report("spring-inertia")["assembly_g"], 53.868)
         a = json.loads((ROOT / "renders/seated.json").read_text())
-        self.assertEqual(a["parts"], 747)
+        self.assertEqual(a["parts"], 751)
         sha = hashlib.sha256((P / "spring.bin").read_bytes()).hexdigest()
         self.assertEqual(a["supplement_sha256"], sha)
         self.assertEqual(sha, report("spring-build")["mesh_sha256"])
@@ -56,7 +56,7 @@ class SpringTests(unittest.TestCase):
 
     def test_shift_and_phase(self):
         d = report("spring-cad")
-        self.assertEqual(d["pairs"], 66)
+        self.assertEqual(d["pairs"], 78)
         self.assertAlmostEqual(d["installed_length_mm"] - d["depth_mm"], 0.29)
         self.assertAlmostEqual(d["tip_mm"] * 2, 170.4)
         stops = st.h.read("spring-stops")

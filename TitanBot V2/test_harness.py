@@ -91,7 +91,8 @@ class InstallationTests(unittest.TestCase):
         self.assertLess(old['pack_margin'],0)
         self.assertFalse(old['pulse'])
         self.assertGreater(heavy['pack_margin'],4.5)
-        self.assertGreater(heavy['input_margin'],.05)
+        self.assertGreater(heavy['servo_margin'],.50)
+        self.assertAlmostEqual(h.dc(self.data,w,7.4,2.3,3.,1.5,revision="K")['servo_margin'],.05518)
         self.assertTrue(heavy['pulse'])
         self.assertEqual(h.pulse_test(heavy),(200,4))
         self.assertEqual(h.pulse_test(nominal),(None,1))
@@ -106,7 +107,7 @@ class InstallationTests(unittest.TestCase):
     def test_stressed_supply_limits(self):
         with (h.OUT/'pack-sensitivity.csv').open() as f:
             cases=list(csv.DictReader(f))
-        self.assertEqual(len(cases),48)
+        self.assertEqual(len(cases),105)
         for r in cases:
             self.assertGreater(float(r['pack_margin']),0)
             if float(r['shunt_V'])<6.4:

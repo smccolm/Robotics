@@ -11,8 +11,8 @@ D009,Fork support,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after 
 D010,Encoder,4,IR opaque black acetal,"Turn shoulder and micro mill slots, broach trial AF per matched shaft, verify NIR contrast",18.461,18.461,5.4,352.7095,,D010_Encoder.step,D010_Encoder.dxf
 D011,Sled,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,75.0,2.5,9366.4159,,D011_Sled.step,D011_Sled.stl
 D012,Slide guide 1,1,6061-T6,"Mill profile, finish bearing surface",9.0,82.0,29.5,8487.0,,D012_Slide_guide_1.step,
-D013,Foam,2,closed cell silicone,"Knife cut to installed dimensions, qualify compression",6.0,67.0,20.0,8040.0,1340.0,D013_Foam.step,D013_Foam.dxf
-D014,End cushion,2,closed cell silicone,"Knife cut to installed dimensions, qualify compression",37.0,4.0,20.0,2960.0,740.0,D014_End_cushion.step,D014_End_cushion.dxf
+D013,Foam,2,closed cell silicone,"Knife cut to installed dimensions, qualify compression",5.25,68.0,20.0,7140.0,1360.0,D013_Foam.step,D013_Foam.dxf
+D014,End cushion,2,closed cell silicone,"Knife cut to installed dimensions, qualify compression",38.5,3.5,20.0,2695.0,770.0,D014_End_cushion.step,D014_End_cushion.dxf
 D015,Slide guide 2,1,6061-T6,"Mill profile, finish bearing surface",9.0,82.0,29.5,8487.0,,D015_Slide_guide_2.step,
 D016,End stop,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,2.0,24.0,2400.0,,D016_End_stop.step,D016_End_stop.stl
 D017,Quick keeper,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,5.0,21.0,4810.9551,,D017_Quick_keeper.step,D017_Quick_keeper.stl

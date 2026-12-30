@@ -116,7 +116,7 @@ def peak_temp(flow, eps, ambient, eff, seconds=1200):
     return peak
 
 
-def run(source="motor-wide", destination="acm-fit"):
+def run(source="motor-wide", destination="acm-fit", *, scheduled=False):
     with (OUT / (source + ".csv")).open() as f:
         trial = list(csv.DictReader(f))
     n = len(trial)
@@ -131,10 +131,16 @@ def run(source="motor-wide", destination="acm-fit"):
     ]:
         rows = [fit(int(r["seed"]), hole, finish) for r in trial]
         dims = np.array([v for _, v in rows])
-        peaks = peak_temp(*dims[:, 3:].T)
+        if scheduled:
+            from thermal_guard import scheduled as replay
+            peaks = replay(*dims[:, 3:].T)[0]
+        else:
+            peaks = peak_temp(*dims[:, 3:].T)
         fail = Counter()
         for i, ((gates, vals), r, hot) in enumerate(zip(rows, trial, peaks)):
             gates["heat"] = bool(hot <= 67)  # require 5 K reserve to the 72 C cutoff
+            if scheduled:
+                gates["run"] = bool(hot < 65.)
             gates["motion"] = r["status"] == "ok"
             issues = [k for k, ok in gates.items() if not ok]
             fail.update(issues)

@@ -46,13 +46,13 @@ def through_shaft():
 
 
 @lru_cache(None)
-def sleeve():
+def sleeve(recess=0.0):
     # Two axial datums: bottom of sinker-EDM socket seats on the shaft tip,
     # shoulder seats on the wheel hub. Relieve the male hex at the root.
-    collar = tube(5.10, 0, SHOULDER).edges("%Circle").chamfer(0.15)
+    collar = tube(5.10, 0, SHOULDER - recess).edges("%Circle").chamfer(0.15)
     key = hexagon(g.AF, SHOULDER + 0.35, SHOULDER + KEY).edges("|Z").fillet(0.13)
     key = key.faces(">Z").edges().chamfer(0.09)
-    neck = tube(3.10, SHOULDER - 0.3, SHOULDER + 0.50)
+    neck = tube(3.10, SHOULDER - recess - 0.3, SHOULDER + 0.50)
     cut = tube(2.73, -0.1, D_DEPTH).intersect(cq.Workplane("XY").box(6, 3.76, 20))
     cut = cut.edges("|Z").fillet(0.03)
     return collar.union(neck).union(key).cut(cut).cut(tube(1.15, D_DEPTH - 0.1, 30))

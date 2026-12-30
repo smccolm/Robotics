@@ -19,6 +19,11 @@ from grasp import plant, command as payload_command
 THREE = ROOT.parent / "Simulation/node_modules/three"
 ASSETS = {
     "/": ROOT / "web/index.html",
+    "/wheel-assembly.mp4": ROOT / "renders/wheel-assembly.mp4",
+    "/wheel-chapters.json": ROOT / "web/wheel-chapters.json",
+    "/wheel-study.md": ROOT / "fabrication/hub/assembly.md",
+    "/wheel-FL-RR.step": ROOT / "fabrication/hub/Wheel-L-FL-RR.step",
+    "/wheel-FR-RL.step": ROOT / "fabrication/hub/Wheel-L-FR-RL.step",
     "/inspection.csv": ROOT / "sourcing/inspection.csv",
     "/fork-template.csv": ROOT / "bench/fork-template.csv",
     "/axle-template.csv": ROOT / "bench/axle-template.csv",
@@ -62,6 +67,10 @@ ASSETS = {
 }
 for name in [
     "preload.json",
+    "buffered-check.json","buffered-system.csv","validation-check.json","validation-system.csv",
+    "recovery.csv","wheel-access.csv","process-FL-RR.csv","process-FR-RL.csv","servo-corners.csv",
+    "buffered-cups.csv","buffered-impacts.csv","buffered-thermal.csv","buffered-refined.csv",
+    "buffered-gaps.csv","servo-output.csv",
     "pulse.json",
     "pulse-joint.csv",
     "pulse-system.csv",
@@ -261,17 +270,21 @@ for title, project, location in (
 PRELOAD=ROOT/"fabrication/preload"
 for name in ["spring.svg","spring.bin","Titan-V2-I.step","Seated-wheel.step","buy.csv","make.csv","coverage.csv"]:
     ASSETS["/preload/"+name]=PRELOAD/name
-for name in ("D059_Cup.step","D060_Drawbar.step"):
+for name in ("D059_Cup.step","D060_Drawbar.step","D061_Sleeve.step","D062_Cushion.step","D063_Short_cup.step"):
     ASSETS["/parts/"+name]=PRELOAD/name
 CATALOG["seated"]={"buy":read_list("fabrication/preload/buy.csv"),
     "make":read_list("fabrication/preload/make.csv")+[r for r in CATALOG["make"] if r["solid"].endswith(".kicad_pcb")]}
 
 for part in read_list("fabrication/hub/make.csv"):
     for name in (part["solid"],part["additional"]):
-        assert name.startswith("K") and name.endswith((".step",".stl"))
+        assert name.startswith(("K","L")) and name.endswith((".step",".stl"))
         assert name.isascii() and name.replace("-","").replace(".","").isalnum()
         ASSETS["/parts/"+name]=ROOT/"fabrication/hub"/name
     for catalog in (CATALOG, CATALOG["seated"]):
+        if catalog is CATALOG["seated"] and part["id"].startswith("K03-") and part["id"].endswith("-out"):
+            continue
+        if catalog is CATALOG and part["id"].startswith("L"):
+            continue
         catalog["make"].append(part)
 
 

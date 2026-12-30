@@ -29,13 +29,14 @@ class Drive:
     reserve: float = 0.16
     retained: bool = True
     seated: bool = False
+    buffered: bool = False
     transitions: int = 0
 
     @property
     def inertia(self):
         if self.seated:
             assert self.retained and not any(w.travel for w in self.wheels)
-            return spring_mass()
+            return cushion_mass() if self.buffered else spring_mass()
         return mass(self.retained)
 
     @property
@@ -45,9 +46,14 @@ class Drive:
         return .004*(self.inertia['assembly_g']-mass(False)['assembly_g'])
 
 
+@lru_cache(None)
+def cushion_mass():
+    return json.loads((OUT / "cushion-inertia.json").read_text())
+
+
 def seated_drive():
     # 9.8 N and a 0.145 friction coefficient at 2 mm effective radius.
-    return Drive((Wheel(travel=0.,friction=.002842),)*4,seated=True,transitions=2)
+    return Drive((Wheel(travel=0.,friction=.002842),)*4,seated=True,buffered=True,transitions=2)
 
 
 def sample(seed, retained=False):

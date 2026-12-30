@@ -149,6 +149,15 @@ nav button.active {
   color: var(--green);
   border-color: var(--green);
 }
+#wheel {display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;padding-bottom:40px}
+#assemblyFilm {width:100%;aspect-ratio:16/9;background:#121b25;border-radius:12px;display:block}
+#chapters {display:grid;gap:3px}
+#chapters button {text-align:left;padding:8px 12px;border:0}
+#chapters [aria-current=true] {color:#ffcd89;background:#344252}
+#stepNote {color:#ffcd89}
+#wheel p {line-height:1.55}
+.film-controls {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+@media (max-width:950px) {#wheel {grid-template-columns:minmax(0,1fr)}}
 #twin,
 #study {
   display: grid;

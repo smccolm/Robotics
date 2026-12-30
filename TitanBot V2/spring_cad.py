@@ -17,9 +17,9 @@ SP = ROOT / "fabrication/preload"
 
 
 @lru_cache(None)
-def cup():
+def cup(depth=DEPTH):
     # Local datum on flat face against B70. Internal guide open toward D057.
-    s = tube(2.80, -(DEPTH + BASE), 0)
+    s = tube(2.80, -(depth + BASE), 0)
     s = s.faces(">Z").edges().chamfer(0.09).faces("<Z").edges().chamfer(0.045)
     pocket = tube(2.25, -6, -BASE).faces(">Z").edges().fillet(0.06)
     return s.cut(pocket).cut(tube(0.93, -1.5, 0.5))
@@ -57,10 +57,23 @@ def coil(length=LENGTH):
     return s
 
 
-def modules():
+# D061 is relieved behind the original datum. D062 is bored to pass
+# over the key. The nominal installed drawing conserves elastomer volume.
+RECESS = 1.80
+FREE = 2.00
+
+def cushion(installed=True):
+    hgt = RECESS if installed else FREE
+    mean = (4.95 + 4.125) / 2
+    half = (4.95 - 4.125) * FREE / (2*hgt)
+    return tube(mean + half, 0, hgt, mean - half)
+
+
+def modules(buffered=True):
     steel, ring = h.locknut()
     return [
-        ("Axle sleeve", h.sleeve(), "post", h.g.FACE),
+        ("Axle sleeve", h.sleeve(RECESS if buffered else 0), "post", h.g.FACE),
+        *([("Axle cushion", cushion(), "tire", h.STOP-RECESS)] if buffered else []),
         ("Axle long drawbar", h.tie(EXTEND), "screw", h.SHAFT_IN),
         ("Axle cap", h.cap(), "post", h.CAP_FACE),
         ("Axle spring", coil(), "screw", SEAT),
@@ -70,9 +83,9 @@ def modules():
     ]
 
 
-def install(a, u, v, label):
+def install(a, u, v, label, buffered=True):
     turn = (X, -90) if v > 0 else ((0, 1, -1), 180)
-    for name, p, finish, pos in modules():
+    for name, p, finish, pos in modules(buffered):
         a.add(name, p, (u * MOTOR_X, v * pos, 15.15), finish, label, turn)
 
 
@@ -82,6 +95,7 @@ def mass():
     data = estimate("spring")
     save("spring-inertia.json", data)
     print(data, flush=True)
+    save("cushion-inertia.json", estimate("cushion"))
 
 
 def audit():
@@ -100,13 +114,13 @@ def audit():
         "grip_mm": NUT - h.SHAFT_IN,
         "projection_mm": h.END + EXTEND - NUT - h.NUT,
     }
-    a = cq.Assembly(name="Wheel_retention_I")
+    a = cq.Assembly(name="Wheel_retention_L")
     for tag, solid in parts.items():
         a.add(solid, name=tag.replace(" ", "_"))
     a.export(str(SP / "Seated-wheel.step"))
     check = cq.importers.importStep(str(SP / "Seated-wheel.step")).val()
     assert check.isValid() and len(check.Solids()) == len(parts)
-    for filename, p in [("D059_Cup.step", cup()), ("D060_Drawbar.step", h.tie(EXTEND))]:
+    for filename, p in [("D059_Cup.step", cup()), ("D060_Drawbar.step", h.tie(EXTEND)), ("D061_Sleeve.step", h.sleeve(RECESS)), ("D062_Cushion.step", cushion(False))]:
         path = SP / filename
         cq.exporters.export(p, str(path))
         s = cq.importers.importStep(str(path)).val()
@@ -153,14 +167,14 @@ def assembly():
     result = mechanics.inspect(a, seated=True)
     assert not result["clashes"] and result["checked_solids"] == result["parts"]
     print(result, flush=True)
-    full = cq.Assembly(name="Titan_V2_I")
+    full = cq.Assembly(name="Titan_V2_L")
     addon = mechanics.Assembly()
     for item in a.items:
         name, p, loc, finish, *_ = item
         full.add(p, name=name.replace(" ", "_"), loc=loc, color=cq.Color(mechanics.C[finish]))
-        if name.startswith(("Axle long drawbar", "Axle cup", "Axle spring", "Axle lock")):
+        if name.startswith(("Axle long drawbar", "Axle cup", "Axle spring", "Axle lock", "Axle sleeve", "Axle cushion")):
             addon.items.append(item)
-    assert len(addon.items) == 20
+    assert len(addon.items) == 28
     full.export(str(SP / "Titan-V2-I.step"))
     mesh = SP / "spring.bin"
     mechanics.export(addon, target=mesh)
@@ -168,7 +182,7 @@ def assembly():
     with (ROOT / "sourcing/coverage.csv").open(encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
             mapping[r["model_item"]] = r["references"]
-    mapping.update({"Axle long drawbar": "D060", "Axle cup": "D059", "Axle spring": "B71"})
+    mapping.update({"Axle sleeve": "D061", "Axle cushion": "D062", "Axle long drawbar": "D060", "Axle cup": "D059", "Axle spring": "B71"})
     table(
         SP / "coverage.csv",
         ["item", "instances", "references"],

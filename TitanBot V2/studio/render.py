@@ -190,7 +190,7 @@ if "seated" in args:
     addon = (ROOT/"fabrication/preload/spring.bin").read_bytes()
     m = struct.unpack("<I",addon[:4])[0]
     extra = json.loads(addon[4:4+m])
-    parts = [p for p in parts if not p["name"].startswith(("Axle drawbar ", "Axle lock"))]
+    parts = [p for p in parts if not p["name"].startswith(("Axle drawbar ", "Axle lock", "Axle sleeve "))]
     for p in extra:
         p["span"][0] += len(binary)-4-n
     parts += extra
@@ -749,7 +749,7 @@ for key, (position, target, lens) in shots.items():
               "Axle cup":mat("#b2bccc",.8,.30,"metal"),
               "Axle long drawbar":mat("#c2ccda",.93,.23,"metal"),
               "Axle drawbar":mat("#c2ccda",.93,.23,"metal"),
-              "Axle cap":steel, "Axle sleeve":mat("#959fab",.73,.35,"metal"),
+              "Axle cushion":mat("#d68629",.04,.49,"polymer"), "Axle cap":steel, "Axle sleeve":mat("#959fab",.73,.35,"metal"),
               "Axle locknut":steel, "Axle lock ring":mat("#245b83",.13,.45,"polymer"),
               "Shaft":mat("#f4f0da",.02,.34,"polymer"),
               "Shutter":mat("#2b3035",.16,.39,"polymer"),

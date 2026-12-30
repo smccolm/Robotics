@@ -23,6 +23,7 @@
     </header>
     <nav aria-label="Engineering views">
       <button data-tab="twin">Digital twin</button>
+      <button data-tab="wheel">Wheel assembly</button>
       <button data-tab="catalog">Parts &amp; fabrication</button>
       <button data-tab="fea">Structure</button>
       <button data-tab="scope">Oscilloscope</button>
@@ -33,6 +34,33 @@
       <button data-tab="validation">Test results</button>
     </nav>
     <main>
+      <section id="wheel" hidden>
+        <div>
+          <video id="assemblyFilm" preload="none" controls muted playsinline poster="/hub.png" aria-label="Assembly of the front left Mecanum wheel">
+            <source src="/wheel-assembly.mp4" type="video/mp4" />
+          </video>
+          <div class="film-controls">
+            <button id="backStep">← Previous step</button>
+            <button id="nextStep">Next step →</button>
+            <button id="backFrame">−1 frame</button><button id="nextFrame">+1 frame</button>
+            <a href="/wheel-assembly.mp4" download>Video ↓</a>
+          </div>
+          <p id="stepNote"></p>
+          <p>The original blind seats blocked assembly. L04 opens the outer bore for pin insertion. The model leaves 0.02 mm radial clearance. Gauge both seats together and qualify plug retention before operation.</p>
+          <div class="film-controls">
+            <a href="/process-FL-RR.csv" download>FL / RR path checks ↓</a>
+            <a href="/process-FR-RL.csv" download>FR / RL path checks ↓</a>
+            <a href="/wheel-access.csv" download>Tool checks ↓</a>
+            <a href="/wheel-study.md" download>Build sequence ↓</a>
+            <a href="/wheel-FL-RR.step" download>FL / RR STEP ↓</a>
+            <a href="/wheel-FR-RL.step" download>FR / RL STEP ↓</a>
+          </div>
+        </div>
+        <aside>
+          <h2>Assembly sequence</h2>
+          <div id="chapters"></div>
+        </aside>
+      </section>
       <section id="twin">
         <div id="studio">
           <canvas
@@ -68,11 +96,11 @@
             <select id="conductor" aria-label="Wire"></select>
             <a href="/circuit.csv" download>Wire list ↓</a>
             <a href="/Harness-K.step" download>STEP ↓</a>
-            <a href="/harness-changes.csv" download>K parts ↓</a>
+            <a href="/harness-changes.csv" download>Wire BOM ↓</a>
           </div>
           <div id="hint">Drag to orbit · Scroll to zoom</div>
           <div class="legend">
-            <small id="label">V2 / K</small>
+            <small id="label">V2 / L</small>
             <h2 id="name">TitanBot V2</h2>
             <span id="description">CAD render · Open image for full resolution</span>
           </div>
@@ -88,7 +116,7 @@
           </div>
           <label><span>Motor rail <output id="vm"></output></span>
             <select id="rail" title="Change the simulated motor supply and reset the arena">
-              <option value="seated" selected>3.3 V · K spring</option>
+              <option value="seated" selected>3.3 V · L cushion</option>
               <option value="installed">3.3 V · H gap</option>
               <option value="pack">2S · original</option>
               <option value="fast">5 V · fast decay</option>

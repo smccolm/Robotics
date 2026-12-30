@@ -115,9 +115,14 @@ def continuity(data,wires):
     return rows
 
 
-def dc(data,wires,ocv,vm,vs,logic,resistance=.115,*,legacy=False):
-    # Same resistance prior for both packs. Do not credit the RL809 with
-    # lower impedance without measuring the supplied XT30 variant.
+def dc(data,wires,ocv,vm,vs,logic,resistance=None,*,legacy=False,revision="L",
+       contact=None,efficiency=.90,servo_v=5.,split=(1/3,1/3,1/3)):
+    # L specifies a new supplier-built source and screens both external
+    # disconnects by four-wire measurement. K and the old 5 A control keep
+    # the original source and contact assumptions for paired comparisons.
+    buffered=not legacy and revision=="L"
+    if resistance is None: resistance=.050 if buffered else .115
+    if contact is None: contact=.004 if buffered else .012
     # Modified nodal analysis with controlled current sinks at converter
     # inputs. Outputs share returns with their own input, never with VOUT.
     edges=[]
@@ -128,8 +133,8 @@ def dc(data,wires,ocv,vm,vs,logic,resistance=.115,*,legacy=False):
     for chain in data['bonds']:
         if data['terminals'][chain[0]]['net'] not in ('PACK','VM','GND','RAW','ACT','V5'):continue
         for a,b in zip(chain,chain[1:]): add(a,b,.001)
-    for a,b,r in [('F1.IN','F1.OUT',.018 if legacy else .014),('MASTER.FUSED','MASTER.SW',.012),
-                  ('INA.IN','INA.OUT',.010),('CUT.RAW','CUT.ACT',.012),
+    for a,b,r in [('F1.IN','F1.OUT',.018 if legacy else .014),('MASTER.FUSED','MASTER.SW',contact),
+                  ('INA.IN','INA.OUT',.010),('CUT.RAW','CUT.ACT',contact),
                   ('PCA.GND','PCA.RET',.004),('PER.J1.1','PER.J2.2',.004),
                   ('PER.J1.1','PER.J2.3',.004),('DRVL.SG','DRVL.PG',.003),
                   ('DRVR.SG','DRVR.PG',.003)]: add(a,b,r)
@@ -137,7 +142,8 @@ def dc(data,wires,ocv,vm,vs,logic,resistance=.115,*,legacy=False):
         add('PCA.VS',f'CH{i}.1',.012)
         add('PCA.RET',f'CH{i}.2',.005)
     add('BAT.PACK','BAT.GND',resistance,ocv)
-    loads=[('L',logic,5.,.90),('M',vm,3.3,.86),('S',vs,5.,.90)]
+    assert len(split)==3 and min(split)>=0 and abs(sum(split)-1)<1.e-9
+    loads=[('L',logic,5.,efficiency),('M',vm,3.3,.86),('S',vs,servo_v,efficiency)]
     for key,current,v,eff in loads:
         add(key+'.3',key+'.4',.002)
         add(key+'.5',key+'.4',.014,v)
@@ -163,7 +169,7 @@ def dc(data,wires,ocv,vm,vs,logic,resistance=.115,*,legacy=False):
                 ('FAN.V5','FAN.GND',.17),('PER.J1.3','PER.J1.1',.02),
                 ('PING.V5','PING.GND',.02),('U5.V5','U5.GND',.01)]:sink(a,b,logic*fraction)
         for side in ('L','R'):sink('DRV'+side+'.VIN','DRV'+side+'.PG',vm/2)
-        for k in ['PAN','JAW_R','JAW_L']:sink(k+'.VS',k+'.GND',vs/3)
+        for k,fraction in zip(['PAN','JAW_R','JAW_L'],split):sink(k+'.VS',k+'.GND',vs*fraction)
         sol=np.linalg.solve(A,rhs1)
         def diff(a,b): return sol[idx[a]]-sol[idx[b]]
         vin={k:diff(k+'.2',k+'.3') for k in 'LMS'}
@@ -179,10 +185,13 @@ def dc(data,wires,ocv,vm,vs,logic,resistance=.115,*,legacy=False):
     # Approximate D24V50F5 dropout rises from 0.7 V to 1.5 V at 5 A.
     # K adds a 50 mV modelling allowance above the dropout estimate.
     def minimum(amps): return 6 if legacy else max(6,5.75+.16*amps)
-    out['input_margin']=min(vin['S']-minimum(vs),vin['L']-minimum(logic),vin['M']-4.5)
+    out['servo_margin']=vin['S']-max(6.,minimum(vs)+servo_v-5.)
+    out['input_margin']=min(out['servo_margin'],vin['L']-minimum(logic),vin['M']-4.5)
     out['pack_margin']=(5 if legacy else 10)-out['pack_A']
     rails=(out['input_margin']>=0 and out['shunt_V']>=6.4 and vm<=2.5
            and max(logic,vs)<=5 and min(out['esp'],out['cam'],out['servo_min'])>=4.75)
+    if buffered:
+        rails=rails and out['shunt_V']>=(6.85 if out['pack_A']>4.5 else 6.70)
     out['screen']=int(rails and out['pack_A']<=4.5)
     out['pulse']=int(rails and out['pack_A']<=(4.5 if legacy else 5.65))
     return {k:round(float(v),5) for k,v in out.items()}
@@ -233,11 +242,12 @@ def table(file,header,rows):
         w.writerows(rows)
 
 
-def pulse_test(demand):
+def pulse_test(demand,buffered=True):
     # Exercise the same C++ controller as the target. Refresh the link
     # while maintaining demand to isolate the supply trip from timeouts.
     from control import Controller
     c=Controller(rl809=True)
+    if buffered: c.use_buffered()
     assert c.send(0,1)
     for ms in range(0,301,10):
         if ms%50==0: assert c.send(ms,2,(.3,0,0,0,.3))
@@ -264,12 +274,30 @@ def run():
     for t in tests:
         t['disable_ms'],t['controller_state']=pulse_test(t)
     corners=[]
-    for v,r,case in product((8.4,7.4,6.8,6.4),(.08,.115,.15,.20),range(3)):
+    for v,r,case in product((8.4,7.4,7.2,6.8,6.4),(.04,.05,.065,.08,.115,.15,.20),range(3)):
         t=dc(data,wires,v,*[(.45,.4,.95),(.95,1.5,1.25),(2.3,3.,1.5)][case],resistance=r)
         t['pack_ohms']=r
         t['disable_ms'],t['controller_state']=pulse_test(t)
         corners.append(t)
     table(OUT/'pack-sensitivity.csv',corners[0].keys(),[t.values() for t in corners])
+    stress=[]
+    for v,r,sw,eff in product((8.4,7.6,7.4,7.2,7.0,6.8),(.04,.05,.065,.115),(.004,.008,.012),(.85,.90,.95)):
+        t=dc(data,wires,v,2.3,3.,1.5,resistance=r,contact=sw,efficiency=eff)
+        t.update(pack_ohms=r,switch_ohms=sw,buck_efficiency=eff)
+        t['disable_ms'],t['controller_state']=pulse_test(t)
+        stress.append(t)
+    table(OUT/'servo-corners.csv',stress[0].keys(),[t.values() for t in stress])
+    # Account for unequal loads and the supplier's full 4% setpoint range.
+    # A selected module must also meet the terminal voltage requirement.
+    outputs=[]
+    for volts,eff,j in product((4.80,4.98,5.,5.02,5.20),(.85,.90,.95),range(4)):
+        currents=[1.,1.,1.]
+        if j<3: currents=[1.5 if i==j else .75 for i in range(3)]
+        t=dc(data,wires,7.4,2.3,3.,1.5,efficiency=eff,servo_v=volts,
+             split=[amps/3 for amps in currents])
+        t.update(setpoint_V=volts,buck_efficiency=eff,pan_A=currents[0],right_A=currents[1],left_A=currents[2])
+        outputs.append(t)
+    table(OUT/'servo-output.csv',outputs[0].keys(),[t.values() for t in outputs])
     table(OUT/'load-flow.csv',tests[0].keys(),[t.values() for t in tests])
     sweep=[]
     # At nominal open-circuit voltage, sweep actual requested currents on all
@@ -286,6 +314,8 @@ def run():
                 min_segment_gap_mm=clearance,nearest_pair=pair,
                 pack_rating_A=10,peak_trip_A=5.65,continuous_trip_A=4.5,
                 previous_pack=dc(data,wires,7.4,2.3,3.,1.5,legacy=True),
+                revision_k=dc(data,wires,7.4,2.3,3.,1.5,revision="K"),
+                revision="L",source_mOhm=50,switch_mOhm=4,servo_corners=len(stress),
                 corner_count=len(corners),min_pack_margin_A=min(t['pack_margin'] for t in corners),
                 pulse_passes=int(sum(t['pulse'] for t in tests)),
                 load_cases=len(tests),inside_screen=int(sum(t['screen'] for t in tests)),sweep=sweep,working=tests[4],heavy=tests[5])

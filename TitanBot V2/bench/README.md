@@ -2,6 +2,12 @@
 
 **No physical trial has been claimed.** Keep the [unit ledger](units.csv) separate from generated results. The estimand is the chance that an independently fabricated unit of one frozen revision can be assembled without unplanned rework, powered, controlled and stopped on one predeclared mission. A different environment, duty cycle or process requires a new qualification. Do not treat repeat drives on one robot as independent builds.
 
+## Revision L prerequisites
+
+Use the [new supply specification](../electronics/revision-l.md) and the [wheel assembly study](../fabrication/hub/assembly.md). Require evidence for the full warm source and contact resistance budgets, BMS/fuse coordination, selected B21 setpoint, minimum voltage at each servo, and temperature monitor bias and delay. Control test runs with the L firmware only after bench verification. Log actual active time and cooling pauses separately.
+
+For L, gauge D061 and D062 together and record the installed spring length. Use the D063 short guide below 4.78 mm. D059 applies at or above it. Inspect the 45° holes coaxially and test the plug closure. Log the number of gripper pairs consumed before motion, up to three. These L changes supersede the corresponding I settings below.
+
 ## Spring-loaded axles
 
 For revision I use [DR-02 and the joint review](../fabrication/preload/README.md). The H free-play instruction below applies only to H. These are proposed inspection criteria. **Engineering hold** pending gearmotor, spring and hub measurements, fixture review and allowable loads. Use separate copies of [spring-template.csv](spring-template.csv) in the private captures folder for cold and hot checks. Record FL, FR, RL and RR on one unit with unique spring IDs and evidence references. Keep raw load curves, metrology, instrument calibrations, witness photographs and time histories.
