@@ -1,0 +1,49 @@
+ref,part,supplier,source,specification
+J3,5442248,DigiKey,https://www.digikey.com/en/products/detail/phoenix-contact/5442248/4390268,3.5 mm horizontal
+J4,TSW-103-07-G-S,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/TSW-103-07-G-S/1101324,2.54 mm single row
+J5,TSW-103-07-G-S,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/TSW-103-07-G-S/1101324,2.54 mm single row
+J6,TSW-103-07-G-S,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/TSW-103-07-G-S/1101324,2.54 mm single row
+U1,"PCA9685PW,118",DigiKey,https://www.digikey.com/en/products/detail/nxp-usa-inc/PCA9685PW-118/2034325,"TSSOP28, OE and A0 to A5 low"
+Y1,ASFL1-24.576MHZ-EC-T,DigiKey,https://www.digikey.com/en/products/detail/abracon-llc/ASFL1-24-576MHZ-EC-T/687864,24.576 MHz 3.3 V
+U2,SN74LVC1G14DBVR,Texas Instruments,https://www.ti.com/product/SN74LVC1G14/part-details/SN74LVC1G14DBVR,DBVR
+U3,SN74LVC1G17DBVR,Texas Instruments,https://www.ti.com/product/SN74LVC1G17/part-details/SN74LVC1G17DBVR,DBVR
+U4,SN74LVC1G74DCTR,Texas Instruments,https://www.ti.com/product/SN74LVC1G74/part-details/SN74LVC1G74DCTR,DCTR
+U5,SN74LVC08APWR,Texas Instruments,https://www.ti.com/product/SN74LVC08A/part-details/SN74LVC08APWR,PWR
+U6,SN74LVC1G32DBVR,Texas Instruments,https://www.ti.com/product/SN74LVC1G32/part-details/SN74LVC1G32DBVR,DBVR
+U7,TPS22990DMLR,Texas Instruments,https://www.ti.com/product/TPS22990/part-details/TPS22990DMLR,DMLR
+R1,RC0603FR-0724K9L,DigiKey,https://www.digikey.com/en/products/detail/yageo/RC0603FR-0724K9L/727080,24.9k 1%
+R2,RC0603FR-0710KL,DigiKey,https://www.digikey.com/en/products/detail/yageo/RC0603FR-0710KL/729827,10k 1%
+C1,GRM31CR71H105KA61L,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM31CR71H105KA61L/965950,"1uF 50V X7R, screen C1 effective 0.90..1.10uF"
+C2,GRM31CR71H105KA61L,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM31CR71H105KA61L/965950,"1uF 50V X7R, screen C1 effective 0.90..1.10uF"
+C3,GRM31CR71H105KA61L,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM31CR71H105KA61L/965950,"1uF 50V X7R, screen C1 effective 0.90..1.10uF"
+C4,C0805C473J5RACTU,DigiKey,https://www.digikey.com/en/products/detail/kemet/C0805C473J5RACTU/2212856,"47nF 50V X7R 5%, screen U7 rise under load"
+U8,SN74LVC3G06DCUR,Texas Instruments,https://www.ti.com/product/SN74LVC3G06/part-details/SN74LVC3G06DCUR,DCUR
+C13,GRM188R71H104KA93D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71H104KA93D/587143,100nF at U8
+U12,SN74LVC3G17DCUR,Texas Instruments,https://www.ti.com/product/SN74LVC3G17/part-details/SN74LVC3G17DCUR,DCUR
+U13,SN74LVC1G10DBVR,Texas Instruments,https://www.ti.com/product/SN74LVC1G10/part-details/SN74LVC1G10DBVR,DBVR
+U14,SN74LVC2G08DCUR,Texas Instruments,https://www.ti.com/product/SN74LVC2G08/part-details/SN74LVC2G08DCUR,DCUR
+U15,SN74LVC1G74DCTR,Texas Instruments,https://www.ti.com/product/SN74LVC1G74/part-details/SN74LVC1G74DCTR,DCTR
+C14,GRM188R71H104KA93D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71H104KA93D/587143,100nF at U12
+C15,GRM188R71H104KA93D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71H104KA93D/587143,100nF at U13
+C16,GRM188R71H104KA93D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71H104KA93D/587143,100nF at U14
+C17,GRM188R71H104KA93D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71H104KA93D/587143,100nF at U15
+R9,RC0603FR-0710KL,DigiKey,https://www.digikey.com/en/products/detail/yageo/RC0603FR-0710KL/729827,10k 1% sense bias
+U9,AQY412S,DigiKey,https://www.digikey.com/en/products/detail/panasonic-industry/AQY412S/2125662,SOP4 Form B normally closed PhotoMOS
+R3,CRCW120647R0FKEAHP,DigiKey,https://www.digikey.com/en/products/detail/vishay-dale/CRCW120647R0FKEAHP/2227609,47R 1% 1206 high power. Verify pulse and mounted temperature
+R6,RC0603FR-07499RL,DigiKey,https://www.digikey.com/en/products/detail/yageo/RC0603FR-07499RL/727266,499R 1% 0603 LED feed
+R10,RC0603FR-0710KL,DigiKey,https://www.digikey.com/en/products/detail/yageo/RC0603FR-0710KL/729827,10k 1% sense bias
+U10,AQY412S,DigiKey,https://www.digikey.com/en/products/detail/panasonic-industry/AQY412S/2125662,SOP4 Form B normally closed PhotoMOS
+R4,CRCW120647R0FKEAHP,DigiKey,https://www.digikey.com/en/products/detail/vishay-dale/CRCW120647R0FKEAHP/2227609,47R 1% 1206 high power. Verify pulse and mounted temperature
+R7,RC0603FR-07499RL,DigiKey,https://www.digikey.com/en/products/detail/yageo/RC0603FR-07499RL/727266,499R 1% 0603 LED feed
+R11,RC0603FR-0710KL,DigiKey,https://www.digikey.com/en/products/detail/yageo/RC0603FR-0710KL/729827,10k 1% sense bias
+U11,AQY412S,DigiKey,https://www.digikey.com/en/products/detail/panasonic-industry/AQY412S/2125662,SOP4 Form B normally closed PhotoMOS
+R5,CRCW120647R0FKEAHP,DigiKey,https://www.digikey.com/en/products/detail/vishay-dale/CRCW120647R0FKEAHP/2227609,47R 1% 1206 high power. Verify pulse and mounted temperature
+R8,RC0603FR-07499RL,DigiKey,https://www.digikey.com/en/products/detail/yageo/RC0603FR-07499RL/727266,499R 1% 0603 LED feed
+C5,GRM188R71H104KA93D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71H104KA93D/587143,100nF at U1
+C6,GRM188R71H104KA93D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71H104KA93D/587143,100nF at U2
+C7,GRM188R71H104KA93D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71H104KA93D/587143,100nF at U3
+C8,GRM188R71H104KA93D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71H104KA93D/587143,100nF at U4
+C9,GRM188R71H104KA93D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71H104KA93D/587143,100nF at U5
+C10,GRM188R71H104KA93D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71H104KA93D/587143,100nF at U6
+C11,GRM188R71H104KA93D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71H104KA93D/587143,100nF at Y1
+C12,GRM188R71H104KA93D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM188R71H104KA93D/587143,100nF at U7

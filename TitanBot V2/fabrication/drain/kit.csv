@@ -1,0 +1,9 @@
+action,reference,qty,part,supplier,source,check
+omit,B08,1,815,Adafruit,https://www.adafruit.com/product/815,Do not connect B08 in parallel
+omit,D022,2,PCA spacer,custom,../integrated/make.csv,Existing spacers would intrude if bonded
+make,X01,1,TB-X01,PCBWay,https://www.pcbway.com/capabilities.html,Four layer engineering sample pending DFM
+populate,X01,48,see BOM,individual sources,../../electronics/drain/parts.csv,Count physical parts only
+make,U02,2,TB-U02,PCBWay,https://www.pcbway.com/rapid-prototyping/3d-printing/,PA12 finish both faces to installed height
+cut,U03,4,9472LE,3M,https://www.3m.com/3M/en_US/p/dc/v000233777/,9 by 4 mm transfer film per face nominal 0.132 mm
+select,B21 servo,1,D24V50F5,Pololu,https://www.pololu.com/product/2851,Existing unadjustable 2851 must measure 5.04 to 5.08 V under test
+retain,B31 OE,1,MFR-12FRF52-10K,DigiKey,https://www.digikey.com/en/products/detail/yageo/MFR-12FRF52-10K/9133128,Reuse ../bleed/B31.step with 3.09 mm W069 strip and 1.30 mm lap

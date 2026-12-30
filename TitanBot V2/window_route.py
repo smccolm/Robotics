@@ -119,18 +119,31 @@ def route(pcb):
     # These chains already share hand-routed copper. Only the listed lead
     # needs a via to the inner plane. PTH ground tails land on plane 1.
     shared = "U1.2 U1.3 U1.4 U1.5 U1.23 U5.12 U4.7 U4.8 U5.14 U1.28 U2.5 U3.5 U6.5 U7.6 U7.7 Y1.1 Y1.4".split()
+    extra = []
+    if pcb.bleed == "drain":
+        shared.extend("U8.8 U12.8 U13.5 U14.8 U15.7 U15.8".split())
+        extra = ["U8.1 U8.3", "U8.3 U8.6", "U14.3 U8.1",
+                 "R6.2 U9.1", "R7.2 U10.1", "R8.2 U11.1",
+                 "U8.2 U11.2", "U8.7 U9.2", "U8.5 U10.2",
+                 "R6.1 R7.1", "R7.1 R8.1", "R7.1 C12.1",
+                 "U12.7 U13.1", "U12.5 U13.3", "U12.2 U13.6",
+                 "U13.4 U14.1", "U14.7 U15.1", "U14.5 U15.3",
+                 "U14.6 U15.6", "U6.4 U14.6", "U6.2 U14.2",
+                 "U12.1 R9.1", "U12.3 R10.1", "U12.6 R11.1",
+                 "U9.4 U12.1", "U10.4 U12.3", "U11.4 U12.6",
+                 "U5.11 U4.6", "U5.12 U6.2", "U5.13 U14.5"]
     for p in pcb.pads.values():
         if p.name in shared or p.net not in ("GND", "V33") or p.drill:
             continue
         corners = path(obstacles(pcb, p.net), p)
         pcb.line(p.net, 0.22, p.pos, *[at(k) for k in corners[1:]])
         pcb.via(p.net, *at(corners[-1]))
-    for pair in [
+    for pair in extra + [
         "C1.1 R1.2",
         "C1.1 U3.2",
         "U2.4 R1.1",
         "U3.4 U6.2",
-        "U6.4 R2.1",
+        "U8.1 R2.1" if pcb.bleed == "drain" else "U6.4 R2.1",
         "U1.9 U4.1",
         "U1.6 U5.1",
         "U1.7 U5.4",
@@ -143,7 +156,7 @@ def route(pcb):
         "U2.2 J1.2",
         "U6.1 R1.1",
         "U6.1 U4.2",
-        "U6.2 U4.6",
+        *([] if pcb.bleed == "drain" else ["U6.2 U4.6"]),
     ]:
         p, q = [pcb.pads[k] for k in pair.split()]
         assert p.net == q.net, (p, q)

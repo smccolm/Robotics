@@ -22,6 +22,16 @@ test_two_windows_then_loss_and_recovery (test_cooling.BlowerTests.test_two_windo
 test_equilibrium_and_step_convergence (test_cooling.DeckTests.test_equilibrium_and_step_convergence) ... ok
 test_supplier_and_path_sensitivity (test_cooling.DeckTests.test_supplier_and_path_sensitivity) ... ok
 test_measured_trace_screen (test_cooling.FixtureTests.test_measured_trace_screen) ... ok
+test_actual_protection_states (test_drain.XBoard.test_actual_protection_states) ... ok
+test_copper_and_mount (test_drain.XBoard.test_copper_and_mount) ... ok
+test_cut_and_reset (test_drain.XBoard.test_cut_and_reset) ... ok
+test_fixture_capture (test_drain.XBoard.test_fixture_capture) ... ok
+test_logic_from_exported_pins (test_drain.XBoard.test_logic_from_exported_pins) ... ok
+test_physical_netlist (test_drain.XBoard.test_physical_netlist) ... ok
+test_replayed_units (test_drain.XBoard.test_replayed_units) ... ok
+test_startup_fault (test_drain.XBoard.test_startup_fault) ... ok
+test_thermal_challenge (test_drain.XBoard.test_thermal_challenge) ... ok
+test_voltage_and_timing (test_drain.XBoard.test_voltage_and_timing) ... ok
 test_bad_joints_rejected (test_harness.InstallationTests.test_bad_joints_rejected) ... ok
 test_boss_bridges_and_bores (test_harness.InstallationTests.test_boss_bridges_and_bores) ... ok
 test_bus_drills (test_harness.InstallationTests.test_bus_drills) ... ok
@@ -219,6 +229,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 208 tests in 167.917s
+Ran 218 tests in 158.673s
 
 OK

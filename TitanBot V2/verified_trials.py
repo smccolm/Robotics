@@ -57,7 +57,10 @@ def evaluate(job, bleed=False):
     group, i, unit, pickup = job
     timing = settings(group, i)
     if bleed:
-        from bleed_study import profile
+        if bleed == "drain":
+            from drain_study import profile
+        else:
+            from bleed_study import profile
         timing = profile(group, i, timing)
     beam = "narrow" if group == "narrow" else "broad"
     # Terminate after left OFF_L during cruise or release. Must trip BUS,
@@ -78,7 +81,7 @@ def evaluate(job, bleed=False):
 
 def study(quick=False, bleed=False):
     from functools import partial
-    tag = "w" if bleed else "v"
+    tag = "x" if bleed == "drain" else "w" if bleed else "v"
     inputs = {k: setup("o-trial", k) for k in ("narrow", "broad")}
     jobs = []
     for group, n in PLAN.items():
@@ -103,4 +106,5 @@ def study(quick=False, bleed=False):
 
 
 if __name__ == "__main__":
-    study("--quick" in sys.argv, "--bleed" in sys.argv)
+    from window_board import option
+    study("--quick" in sys.argv, option(sys.argv))

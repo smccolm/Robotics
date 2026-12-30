@@ -24,7 +24,9 @@ exports/*
 !exports/Paired.pdf
 !exports/Window.pdf
 !exports/Bleed.pdf
+!exports/Drain.pdf
 !fabrication/bleed/bleed.bin
+!fabrication/drain/drain.bin
 !fabrication/registered/integration.bin
 !exports/cam/
 !exports/fasteners.csv

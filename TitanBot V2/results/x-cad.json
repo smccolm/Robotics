@@ -1,0 +1,11 @@
+{
+  "parts": 442,
+  "solids": 442,
+  "overlaps": [],
+  "hashes": {
+    "fabrication/drain/Drain.step": "fd76950dfb7bbf97d72e317938240e1b9ae08d63aa14fcbdeca49ab2cd4874d6",
+    "fabrication/drain/drain.bin": "7407146216c18e6031d9b20bcfb447bfe552b1127db2576e514df174b0d3c2b4",
+    "fabrication/window/U02.step": "3c537640c305072d6eb3fe9cc1cb3d6a2ca1eef58ce145c7389b0548b031e099",
+    "fabrication/window/U02.stl": "b72f5f04a97abb0e177b7a3275ca8bbd3378983c072d88f132061e370180597a"
+  }
+}

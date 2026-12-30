@@ -6,7 +6,7 @@ import math
 
 from design import table
 from pcb import pt, libraries
-from window_board import PARTS, ITEMS, DIR, circuit
+from window_board import PARTS, ITEMS, DIR, circuit, variant
 
 SIZE = (25.4, 62.23)
 THICK = 1.57
@@ -38,8 +38,7 @@ class Pad:
 class Layout:
     def __init__(self, bleed=False):
         self.bleed = bleed
-        self.dest = DIR.parent / "bleed" if bleed else DIR
-        self.name = "Bleed" if bleed else "Window"
+        self.dest, self.name, self.revision = variant(bleed)
         circuit(bleed)
         self.pads = {}
         self.parts = {}
@@ -142,12 +141,12 @@ class Layout:
             ("C1", 12.9, 17.4, 180),
             ("C2", 9.05, 34.25, 90),
             ("C3", 16.25, 35.5, 270),
-            ("C4", 15.95, 31.925, 0),
+            ("C4", 15.67 if self.bleed == "drain" else 15.95, 31.925, 0),
             ("C5", 1.05, 50.2, 270),
             ("C6", 8.3, 10.55, 0),
             ("C7", 18.3, 16.6, 0),
             ("C8", 6.7, 35.85, 180),
-            ("C9", 16, 44.9, 0),
+            ("C9", 14.6, 44.9, 180) if self.bleed == "drain" else ("C9", 16, 44.9, 0),
             ("C10", 11.3, 21.55, 0),
             ("C11", 3.23, 57.55, 0),
             ("C12", 10.8, 30.25, 180),
@@ -163,7 +162,29 @@ class Layout:
                 dims = (0.8, 0.90, 0.95)
             gap, w, h = dims
             self.part(ref, x, y, angle, body, [(-gap, 0, w, h), (gap, 0, w, h)])
-        if self.bleed:
+        if self.bleed == "drain":
+            self.part("U12", 21.6, 12.1, 0, (2.1, 2.1, .9), pair(4, 1.55, .5, .85, .3))
+            self.part("U13", 14.55, 6.0, 0, (1.75, 3.05, 1.45), pair(3, 1.3, .95, 1.1, .6))
+            self.part("U14", 14.55, 11.4, 0, (2.1, 2.1, .9), pair(4, 1.55, .5, .85, .3))
+            self.part("U15", 3.4, 6.3, 0, (2.1, 3.1, 1.3), pair(4, 1.9, .65, 1.1, .4))
+            for j, (cx, cy) in enumerate([(22.35,9.95), (18.1,6.0), (15.3,9.25), (4.5,3.7)]):
+                self.part(f"C{j+14}", cx, cy, 0 if j == 1 else 180, (1.7,.95,.95),
+                          [(-.8,0,.9,.95),(.8,0,.9,.95)])
+            for i in range(3):
+                self.part(f"R{i+9}", 22.65, 2.05 + 2.65*i, 0, (1.7,.95,.6),
+                          [(-.8,0,.9,.95),(.8,0,.9,.95)])
+            self.part("U8", 14.55, 24.1, 0, (2.1, 2.1, 0.9), pair(4, 1.55, 0.5, 0.85, 0.3))
+            self.part("C13", 15.3, 21.95, 180, (1.7, .95, .95),
+                      [(-.8, 0, .9, .95), (.8, 0, .9, .95)])
+            for i in range(3):
+                y = 24.9 + 6.55*i
+                self.part(f"U{i+9}", 21.15, y, 0, (4.6, 4.5, 2.3),
+                          pair(2, 3, 2.54, 1.6, 0.90))
+                self.part(f"R{i+3}", 22.7, y-3.28, 0, (3.4,1.8,.7),
+                          [(-1.45,0,1.15,1.8),(1.45,0,1.15,1.8)])
+                self.part(f"R{i+6}", 18.90, y-3.28, 0, (1.7,.95,.6),
+                          [(-.8,0,.9,.95),(.8,0,.9,.95)])
+        elif self.bleed:
             for i in range(4):
                 self.part(
                     f"R{i+3}", 21.6, 25.5 + 3.65*i, 0, (3.2, 1.7, 0.65),
@@ -197,10 +218,20 @@ class Layout:
             self.line("VOUT", 0.36, p.pos, (p.x, 35.6))
         self.line("VOUT", 1.43, (13.08, 34.7), (13.08, 36.0))
         self.line("VOUT", 1.2, (13.08, 36), (14.03, 36.95), "C3.1")
-        self.line("VOUT", 3.4, (13.08, 36.5), (14.55, 37.97))
-        self.line("VOUT", 5.0, (14.55, 37.97), (21.45, 44.87), (21.45, 46.55))
+        if self.bleed == "drain":
+            self.line("VOUT", 3.6, (13.08,36.5), (13.08,38.63), (21.0,46.55), (21.45,46.55))
+        else:
+            self.line("VOUT", 3.4, (13.08, 36.5), (14.55, 37.97))
+            self.line("VOUT", 5.0, (14.55, 37.97), (21.45, 44.87), (21.45, 46.55))
         self.line("VOUT", 2.15, (21.45, 46.55), "J6.2", "J5.2", "J4.2")
-        if self.bleed:
+        if self.bleed == "drain":
+            self.line("VOUT", 1.70, (21.25,20.25), "R3.1", "R4.1", "R5.1", (21.25, 44.67))
+            for i in range(3):
+                y = self.pads[f"R{i+3}.2"].y
+                self.line(f"D{i+1}", 1.55, (24.15,y-.61), (24.15,y+2.56))
+                self.line(f"D{i+1}", 1.25, (23.66,y-.4), (23.66,y+2.40))
+            self.line("V33", .26, "U8.8", "C13.1")
+        elif self.bleed:
             # Independent ground vias. Land the bus on switched copper,
             # downstream of U7, clear of the C3 bypass return.
             # Balance the thermal mass on both ends of the 1206 lands.
@@ -216,7 +247,12 @@ class Layout:
         # Strap address and clock pins, then bypass adjacent logic parts.
         for start, end in [(1, 5), (23, 24)]:
             self.line("GND", 0.25, f"U1.{start}", f"U1.{end}")
-        self.line("GND", 0.25, "U5.12", "U5.13")
+        if self.bleed == "drain":
+            for j in range(4):
+                self.line("V33", .23, f"U{j+12}.{5 if j==1 else 8}", f"C{j+14}.1")
+            self.line("V33", .23, "U15.7", "U15.8")
+        else:
+            self.line("GND", 0.25, "U5.12", "U5.13")
         self.line("V33", 0.23, "U4.7", "U4.8", "C8.1")
         self.line("V33", 0.28, "U5.14", "C9.1")
         self.line("V33", 0.28, "U1.28", "C5.1")
@@ -366,9 +402,10 @@ def board(pcb):
         a.append(
             f'(zone(net {names[n]})(net_name "/{n}")(layer "{layer}")(hatch edge .5)(connect_pads yes (clearance .25))(min_thickness .20)(filled_areas_thickness no)(fill yes(thermal_gap .3)(thermal_bridge_width .3))(polygon(pts(xy 120.48 90.48)(xy 144.92 90.48)(xy 144.92 151.75)(xy 120.48 151.75))))'
         )
+    header = 1.6 if pcb.bleed == "drain" else 5
     for text, x, y in [
-        ("TB-W01" if pcb.bleed else "TB-U01", 15, 5),
-        ("SERVO", 15, 7),
+        ("TB-" + pcb.revision, 15, header),
+        ("SERVO", 15, header+1.6 if pcb.bleed == "drain" else 7),
         ("S", 18.91, 57.8),
         ("+", 21.45, 57.8),
         ("-", 23.99, 57.8),
@@ -385,8 +422,10 @@ def board(pcb):
             ty = p.y if ref != "Y1" else p.y + 1.18
             if ref == "U3":
                 tx, ty = p.x, p.y - 0.92
+            if ref in ("U9", "U10", "U11"):
+                tx, ty = p.x, p.y - .94
             if ref == "U7":
-                tx, ty = p.x + 0.55, p.y - 0.6
+                tx, ty = p.x + (0.29 if pcb.bleed == "drain" else 0.55), p.y - 0.6
             a.append(
                 f'(gr_circle(center {pt((tx, ty))})(end {pt((tx + 0.14, ty))})(stroke(width .12)(type default))(fill solid)(layer "F.SilkS"))'
             )

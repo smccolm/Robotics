@@ -16,6 +16,8 @@ sh toolchain/encoder.sh
 sh toolchain/monitor.sh
 sh toolchain/window.sh
 sh toolchain/bleed.sh
+sh toolchain/drain.sh
+ngspice -b electronics/drain/drain.cir
 ngspice -b electronics/bleed/bleed.cir
 sh toolchain/thermal.sh
 sh toolchain/thermal.sh paired

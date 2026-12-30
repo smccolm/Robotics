@@ -60,12 +60,18 @@ class Timing:
     ramp_us: float = 750
     delay_us: float = 0
     tail_us: float = 0
+    # X01 normally closed branches. Latencies from the U7 ON signal.
+    close_us: float = 0
+    open_us: float = 0
+    led_A: float = 0
 
 
 class Gate:
     def __init__(self, timing=Timing(), record=False):
         self.p = timing
         self.bleed_A = ()
+        self.led_A = 0.0 if timing.close_us else None
+        self.stuck = self.drain_trip = False
         self.discharge = 1 / (
             1 / timing.resistance + sum(1 / r for r in timing.bleeders)
         )
@@ -126,13 +132,38 @@ class Gate:
         if self.power:
             ramp = min(1.0, max(t - self.on - self.p.delay_us, 0.0) / self.p.ramp_us)
             return self.start_v + (self.p.output - self.start_v) * ramp
+        if self.p.close_us:
+            # Ignore internal discharge until the dark contact closes.
+            # A constant backfeed charges the isolated capacitor in the gap.
+            coast = max(0, min(t-self.off, self.p.close_us)-self.p.tail_us)
+            initial = self.end_v + coast*self.p.backfeed_mA/(1000*self.p.capacitance)
+            return self.residual + (initial-self.residual)*exp(
+                -max(t-self.off-max(self.p.close_us,self.p.tail_us),0)
+                / (self.discharge*self.p.capacitance))
         return self.residual + (self.end_v - self.residual) * exp(
             -max(t - self.off - self.p.tail_us, 0)
             / (self.discharge * self.p.capacitance)
         )
 
+    def contact_fault(self, stuck):
+        if not self.p.close_us:
+            raise ValueError("The contact monitor is fitted to X01 only")
+        self.stuck = stuck
+        self.supply()
+
     def supply(self):
-        on = self.delay or self.permit
+        request = self.delay or self.permit
+        # U15 /CLR = REQ. U12 sees low D nodes while the three
+        # normally closed contacts are closed. A high BAD coincident
+        # with DELAY clocks a sticky trip until REQ goes low.
+        if self.p.close_us:
+            if not request:
+                self.drain_trip = False
+            elif self.delay and (self.stuck or self.time < self.on+self.p.open_us
+                                 or self.rail(self.time) < 2.4):
+                self.drain_trip = True
+                self.q = False
+        on = request and not self.drain_trip
         if on != self.power:
             level = self.rail(self.time)
             self.power = on
@@ -165,7 +196,7 @@ class Gate:
 
     def event(self, what, data):
         if what == "clock":
-            self.q = self.delay and self.permit
+            self.q = self.delay and self.permit and not self.drain_trip
             # Read each channel at the end of its LOW interval. V gives
             # both jaws a common ON count. A STOP before then can change
             # the whole current pair while the sampled gate remains high.
@@ -274,9 +305,17 @@ class Gate:
             # separately at the fastest accepted slew in bleed_study.py.
             self.charge = max(0, self.voltage - previous) * self.p.capacitance / 10000
             on = self.power or self.off + self.p.tail_us >= t
+            if self.p.close_us:
+                # Bound input draw on any frame overlapping the leading
+                # edge. The load after shutoff is local capacitor current.
+                # Assume the fastest contact can reclose before U7 opens.
+                self.led_A = self.p.led_A if on else 0.0
+                on = on and (self.on+self.p.open_us >= t or self.off+self.p.tail_us >= t)
             self.bleed_A = tuple(
                 self.p.output / r if on else 0.0 for r in self.p.bleeders
             )
+            if self.p.close_us and self.led_A:
+                self.bleed_A = tuple(x+self.p.output/9800 for x in self.bleed_A)
         self.pulses = self.q and self.latest is not None
         live = (
             self.latest is not None
@@ -305,6 +344,7 @@ class Gate:
             r.out = [0.0] * 6
 
     def state(self):
+        closed = not self.p.close_us or (self.time < self.on+self.p.open_us if self.power else self.time >= self.off+self.p.close_us)
         return dict(
             permit=self.permit,
             run=self.q,
@@ -320,7 +360,11 @@ class Gate:
             error_us=round(self.max_error_us, 3),
             # The scope can still see capacitor current through R3-R6
             # after the upstream source has stopped supplying the bank.
-            bleed_mA=round(sum(self.voltage / r for r in self.p.bleeders) * 1000, 2),
+            bleed_mA=round(sum(self.voltage / r for r in self.p.bleeders) * 1000, 2) if closed else 0,
+            dark=closed if self.p.close_us else None,
+            drain_trip=self.drain_trip,
+            contact_stuck=self.stuck,
+            led_mA=round(1000*self.p.led_A, 2) if self.power else 0,
         )
 
 

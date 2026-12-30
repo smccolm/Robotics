@@ -1,4 +1,4 @@
-"""Screen a single U7 start/stop trace from the W01 dummy-load fixture."""
+"""Screen a single U7 start/stop trace from the W01 or X01 dummy-load fixture."""
 
 import argparse
 import csv
@@ -13,7 +13,7 @@ import numpy as np
 HEADER = "time_us permit power vs_V vout_V switch_A".split()
 
 
-def screen(path, time_us, voltage_mv, current_ma):
+def screen(path, time_us, voltage_mv, current_ma, *, drain=False):
     if not all(math.isfinite(v) and v > 0 for v in (time_us, voltage_mv, current_ma)):
         raise ValueError("Provide positive measurement uncertainties")
     payload = Path(path).read_bytes()
@@ -64,7 +64,8 @@ def screen(path, time_us, voltage_mv, current_ma):
         or max(vout[t < start]) + dv > 0.5
     ):
         problems.append("baseline or overshoot")
-    if max(current) + di > 1.815 or min(current) - di < -0.02:
+    limit_A, minimum, maximum = (1.625, 2100, 3500) if drain else (1.815, 1500, 2400)
+    if max(current) + di > limit_A or min(current) - di < -0.02:
         problems.append("switch current")
 
     # Envelope crossings bracket the true 10-90 rise using sampled points
@@ -84,9 +85,9 @@ def screen(path, time_us, voltage_mv, current_ma):
     a, b = edge(0.1)
     c, d = edge(0.9)
     rise = (c - b, d - a)
-    if rise[0] < 1500 or rise[1] > 2400 or b - on + time_us - rise[0] / 8 > 500:
+    if rise[0] < minimum or rise[1] > maximum or b - on + time_us - rise[0] / 8 > 500:
         problems.append("rise or extrapolated delay")
-    stable = (t >= on + 3500) & (t < off)
+    stable = (t >= on + 500 + 1.25 * maximum) & (t < off)
     if not stable.any() or np.any(vout[stable] - dv < 4.8):
         problems.append("rail plateau")
     # Require an actual below-threshold sample by the deadline and check
@@ -113,7 +114,8 @@ if __name__ == "__main__":
     parser.add_argument("csv", type=Path)
     for flag in ("time-us", "voltage-mv", "current-ma"):
         parser.add_argument("--" + flag, type=float, required=True)
+    parser.add_argument("--drain", action="store_true", help="Use X01 ramp and U7 peak limits")
     args = parser.parse_args()
-    out = screen(args.csv, args.time_us, args.voltage_mv, args.current_ma)
+    out = screen(args.csv, args.time_us, args.voltage_mv, args.current_ma, drain=args.drain)
     print(json.dumps(out, indent=2))
     raise SystemExit(bool(out["findings"]))

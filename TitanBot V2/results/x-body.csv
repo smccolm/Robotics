@@ -1,0 +1,76 @@
+feature,object,gap_mm
+X01 U02 0 1,Bridge 1,0.132
+X01 U02 1 1,Bridge 1,0.132
+X01 land J2.1 1,fixture OE 10k,1.38
+X01 laminate 1,Controller carrier 1,1.38066
+X01 laminate 1,fixture OE 10k,1.415
+X01 J4 1,Permit PCB 1,1.44
+X01 J5 1,Permit PCB 1,1.44
+X01 J6 1,Permit PCB 1,1.44
+X01 J3 1,Controller carrier 1,1.52
+X01 C5 1,Controller carrier 1,1.875
+X01 C5 end 0 1,Controller carrier 1,1.875
+X01 C5 end 1 1,Controller carrier 1,1.875
+X01 land C5.1 1,Controller carrier 1,1.92367
+X01 land C5.2 1,Controller carrier 1,1.92367
+X01 laminate 1,Permit PCB 1,1.95863
+X01 lead U9.3 1,Permit PCB 1,2.03059
+X01 lead U9.4 1,Permit PCB 1,2.03059
+X01 lead U10.3 1,Permit PCB 1,2.03059
+X01 lead U10.4 1,Permit PCB 1,2.03059
+X01 lead U11.3 1,Permit PCB 1,2.03059
+X01 lead U11.4 1,Permit PCB 1,2.03059
+X01 lead U15.7 1,fixture OE 10k,2.11469
+X01 lead U15.8 1,fixture OE 10k,2.11469
+X01 lead U15.6 1,fixture OE 10k,2.11483
+X01 lead U15.5 1,fixture OE 10k,2.21951
+X01 land U9.3 1,Permit PCB 1,2.25996
+X01 land U9.4 1,Permit PCB 1,2.25996
+X01 land U10.3 1,Permit PCB 1,2.25996
+X01 land U10.4 1,Permit PCB 1,2.25996
+X01 land U11.3 1,Permit PCB 1,2.25996
+X01 land U11.4 1,Permit PCB 1,2.25996
+X01 land U15.1 1,Controller carrier 1,2.29072
+X01 land U15.2 1,Controller carrier 1,2.29072
+X01 land U15.3 1,Controller carrier 1,2.29072
+X01 land U15.4 1,Controller carrier 1,2.29072
+X01 land U15.6 1,fixture OE 10k,2.32005
+X01 land U15.7 1,fixture OE 10k,2.32005
+X01 land U15.8 1,fixture OE 10k,2.32005
+X01 land J4.3 1,Permit PCB 1,2.3264
+X01 land J5.3 1,Permit PCB 1,2.3264
+X01 land J6.3 1,Permit PCB 1,2.3264
+X01 lead U15.1 1,Controller carrier 1,2.33
+X01 lead U15.2 1,Controller carrier 1,2.33
+X01 lead U15.3 1,Controller carrier 1,2.33
+X01 lead U15.4 1,Controller carrier 1,2.33
+X01 contact J4.3 1,Permit PCB 1,2.39
+X01 contact J5.3 1,Permit PCB 1,2.39
+X01 contact J6.3 1,Permit PCB 1,2.39
+X01 land U15.5 1,fixture OE 10k,2.3989
+X01 land C17.1 1,fixture OE 10k,2.40117
+X01 C17 end 1 1,fixture OE 10k,2.40377
+X01 R3 end 1 1,Permit PCB 1,2.41307
+X01 R4 end 1 1,Permit PCB 1,2.41307
+X01 R5 end 1 1,Permit PCB 1,2.41307
+X01 land R3.2 1,Permit PCB 1,2.43834
+X01 land R4.2 1,Permit PCB 1,2.43834
+X01 land R5.2 1,Permit PCB 1,2.43834
+X01 laminate 1,Tool column 3,2.46505
+X01 laminate 1,Tool column 4,2.46505
+X01 C17 1,fixture OE 10k,2.68385
+X01 R3 1,Permit PCB 1,2.82284
+X01 R4 1,Permit PCB 1,2.82284
+X01 R5 1,Permit PCB 1,2.82284
+X01 land Y1.1 1,Controller carrier 1,2.91192
+X01 land Y1.4 1,Controller carrier 1,2.91192
+X01 film 1 1 1,fixture OE 10k,2.95
+X01 lead U13.1 1,fixture OE 10k,3.07898
+X01 lead U13.2 1,fixture OE 10k,3.07898
+X01 lead U13.3 1,fixture OE 10k,3.0977
+X01 land R9.2 1,Permit PCB 1,3.14403
+X01 land R10.2 1,Permit PCB 1,3.14403
+X01 land R11.2 1,Permit PCB 1,3.14403
+X01 land U13.1 1,fixture OE 10k,3.19807
+X01 land U13.2 1,fixture OE 10k,3.19807
+X01 land U13.3 1,fixture OE 10k,3.20341

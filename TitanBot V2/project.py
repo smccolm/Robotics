@@ -167,6 +167,7 @@ def electronics():
     call(PY, "monitor_board.py")
     call(PY, "window_board.py")
     call(PY, "window_board.py", "--bleed")
+    call(PY, "window_board.py", "--drain")
     call(PY, "thermal_board.py")
     call(PY, "thermal_board.py","--paired")
     call(PY, "optical_study.py")
@@ -191,6 +192,8 @@ def electronics():
     call(PY, "window_copper.py")
     call(PY, "window_copper.py", "--bleed")
     call(PY, "bleed_study.py", "--spice")
+    call(PY, "window_copper.py", "--drain")
+    call(PY, "drain_study.py", "--spice")
     call(PY, "window_study.py", "--spice")
     call(
         "docker",
@@ -283,6 +286,9 @@ def verify():
     call(PY, "permit_trial.py")
     call(PY, "bleed_heat.py")
     call(PY, "bleed_study.py")
+    call(PY, "drain_heat.py")
+    call(PY, "drain_study.py")
+    call(PY, "drain_study.py", "--report")
     regression()
 
 
@@ -387,6 +393,7 @@ def pack():
                 "jaw-template.csv",
                 "verified-template.csv",
                 "bleed-template.csv",
+                "contact-template.csv",
             ):
                 continue
             items.append(p)
@@ -510,6 +517,29 @@ def pack():
             "results/v-prefix.csv",
             "results/v-stall.json",
             "results/v-stall.csv",
+            "drain_study.py",
+            "contact_capture.py",
+            "bench/contact-template.csv",
+            "drain_heat.py",
+            "test_drain.py",
+            "toolchain/drain.sh",
+            "electronics/drain/README.md",
+            "electronics/drain/Drain.kicad_pcb",
+            "electronics/drain/Drain.kicad_sch",
+            "electronics/drain/parts.csv",
+            "electronics/drain/drain.cir",
+            "fabrication/drain/Drain.step",
+            "fabrication/drain/drain.bin",
+            "fabrication/drain/kit.csv",
+            "exports/cam/drain/Drain-job.gbrjob",
+            "exports/Drain.pdf",
+            "results/x-fit.json",
+            "results/x-study.json",
+            "results/x-field.json",
+            "results/x-pulse-first.csv",
+            "results/x-missions.csv",
+            "results/x-scope.csv",
+            "results/x-impedance.json",
             "bleed_study.py",
             "bleed_capture.py",
             "bench/bleed-template.csv",
@@ -870,6 +900,9 @@ def main():
         call(PY,"window_install.py","--bleed")
         call(PY,"window_fit.py","--bleed")
         call(PY,"verified_trials.py","--bleed")
+        call(PY,"window_install.py","--drain")
+        call(PY,"window_fit.py","--drain")
+        call(PY,"verified_trials.py","--drain")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

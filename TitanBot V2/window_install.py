@@ -10,6 +10,7 @@ import mechanics as m
 from design import ROOT, save
 from monitor_copper import field
 from window_layout import Layout, SIZE, WORLD
+from window_board import variant, option
 from window_copper import fields
 
 DEST = ROOT / "fabrication/window"
@@ -38,7 +39,7 @@ def block(x, y, z, w, d, h):
 def assembly(bleed=False):
     pcb = Layout(bleed)
     circuit = loads((pcb.dest / f"{pcb.name}.kicad_pcb").read_text())
-    prefix = "W01 " if bleed else "U01 "
+    prefix = pcb.revision + " "
     a = m.Assembly()
 
     def put(name, obj, finish):
@@ -166,7 +167,7 @@ def assembly(bleed=False):
                 start = x + s * w / 2
                 toe = px + s * (pin.w / 2 - 0.08)
                 bend = toe - s * min(0.5, pin.w * 0.45)
-                t = min(0.29, pin.h * 0.68)
+                t = .4 if ref in ("U9", "U10", "U11") else min(0.29, pin.h * 0.68)
                 profile = [
                     (start, 0.55),
                     (bend - s * 0.28, 0.55),
@@ -216,14 +217,15 @@ def inspect(a):
 
 
 def export(bleed=False):
-    dest = DEST.parent / "bleed" if bleed else DEST
+    directory, stem, revision = variant(bleed)
+    dest = DEST.parent / directory.name
     dest.mkdir(exist_ok=True)
-    stem, tag = ("Bleed", "w") if bleed else ("Window", "u")
+    tag = revision[0].lower()
     a, art = assembly(bleed)
     issues = inspect(a)
     print("Intersections", len(issues), issues[:8], flush=True)
     assert not issues
-    product = cq.Assembly(name="TB_W01" if bleed else "TB_U01")
+    product = cq.Assembly(name="TB_" + revision)
     for name, shape, loc, finish, *_ in a.items:
         product.add(
             shape, name=name.replace(" ", "_"), loc=loc, color=cq.Color(COLORS[finish])
@@ -265,4 +267,4 @@ def export(bleed=False):
 
 if __name__ == "__main__":
     import sys
-    export("--bleed" in sys.argv)
+    export(option(sys.argv))

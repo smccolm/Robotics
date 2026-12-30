@@ -51,6 +51,20 @@ def dk(ref, part, page, at, signals, note, pins=""):
     )
 
 
+def variant(bleed):
+    if bleed == "drain":
+        return DIR.parent / "drain", "Drain", "X01"
+    if bleed is True:
+        return DIR.parent / "bleed", "Bleed", "W01"
+    if bleed is False:
+        return DIR, "Window", "U01"
+    raise ValueError(bleed)
+
+
+def option(argv):
+    return "drain" if "--drain" in argv else "--bleed" in argv
+
+
 def circuit(bleed=False):
     PARTS.clear()
     ITEMS.clear()
@@ -120,7 +134,8 @@ def circuit(bleed=False):
         "SN74LVC1G74",
         "DCTR",
         (52, 15),
-        "SAMPLE ALLOW NC GND RUN DELAY V33 V33",
+        ("SAMPLE ALLOW NC GND RUN CLR_OK V33 V33" if bleed == "drain" else
+         "SAMPLE ALLOW NC GND RUN DELAY V33 V33"),
         "CLK D ~{Q} GND Q ~{CLR} ~{PRE} VCC",
     )
     ti(
@@ -128,7 +143,8 @@ def circuit(bleed=False):
         "SN74LVC08A",
         "PWR",
         (75, 15),
-        "P0 RUN PWM0 P1 RUN PWM1 GND PWM2 RUN P2 NC GND GND V33",
+        ("P0 RUN PWM0 P1 RUN PWM1 GND PWM2 RUN P2 CLR_OK DELAY SAFE V33" if bleed == "drain" else
+         "P0 RUN PWM0 P1 RUN PWM1 GND PWM2 RUN P2 NC GND GND V33"),
         "1A 1B 1Y 2A 2B 2Y GND 3Y 3B 3A 4Y 4A 4B VCC",
     )
     ti(
@@ -136,7 +152,7 @@ def circuit(bleed=False):
         "SN74LVC1G32",
         "DBVR",
         (52, 29),
-        "ALLOW DELAY GND POWER V33",
+        "ALLOW DELAY GND REQ V33" if bleed == "drain" else "ALLOW DELAY GND POWER V33",
         "A B GND Y VCC",
     )
     ti(
@@ -177,21 +193,56 @@ def circuit(bleed=False):
     if bleed:
         dk(
             "C4",
-            "C0805C333J5RACTU",
-            "kemet/C0805C333J5RACTU/2212599",
+            "C0805C473J5RACTU" if bleed == "drain" else "C0805C333J5RACTU",
+            "kemet/C0805C473J5RACTU/2212856" if bleed == "drain" else "kemet/C0805C333J5RACTU/2212599",
             (96, 48),
             "SLEW GND",
-            "33nF 50V X7R 5%, screen U7 rise under load",
+            ("47nF" if bleed == "drain" else "33nF") + " 50V X7R 5%, screen U7 rise under load",
         )
-        for i in range(4):
-            dk(
-                f"R{i+3}",
-                "RC1206FR-07240RL",
-                "yageo/RC1206FR-07240RL/731660",
-                (12 + i*22, 91),
-                "VOUT GND",
-                "240R 1% 1206 250mW, check mounted temperature",
-            )
+        if bleed == "drain":
+            # Separate open-drain outputs. All three gates sense the U7 ON line.
+            ti("U8", "SN74LVC3G06", "DCUR", (12, 91),
+               "POWER K3 POWER GND K2 POWER K1 V33",
+               "1A 3Y 2A GND 2Y 3A 1Y VCC")
+            dk("C13", "GRM188R71H104KA93D",
+               "murata-electronics/GRM188R71H104KA93D/587143",
+               (12, 104), "V33 GND", "100nF at U8")
+            # A slow rising rail needs Schmitt inputs before the digital NAND.
+            ti("U12", "SN74LVC3G17", "DCUR", (12, 119),
+               "D1 OK3 D2 GND OK2 D3 OK1 V33", "1A 3Y 2A GND 2Y 3A 1Y VCC")
+            ti("U13", "SN74LVC1G10", "DBVR", (38, 119),
+               "OK1 GND OK2 BAD V33 OK3", "A GND B Y VCC C")
+            ti("U14", "SN74LVC2G08", "DCUR", (63, 119),
+               "BAD DELAY POWER GND SAFE REQ TRIP V33", "1A 1B 2Y GND 2A 2B 1Y VCC")
+            ti("U15", "SN74LVC1G74", "DCTR", (88, 119),
+               "TRIP V33 SAFE GND NC REQ V33 V33",
+               "CLK D ~{Q} GND Q ~{CLR} ~{PRE} VCC")
+            for j in range(4):
+                dk(f"C{j+14}", "GRM188R71H104KA93D",
+                   "murata-electronics/GRM188R71H104KA93D/587143",
+                   (12+j*25, 131), "V33 GND", f"100nF at U{j+12}")
+            for i in range(3):
+                dk(f"R{i+9}", "RC0603FR-0710KL", "yageo/RC0603FR-0710KL/729827",
+                   (116+i*14, 119), f"D{i+1} GND", "10k 1% sense bias")
+                x = 36 + i * 25
+                dk(f"U{i+9}", "AQY412S", "panasonic-industry/AQY412S/2125662",
+                   (x, 97), f"A{i+1} K{i+1} GND D{i+1}",
+                   "SOP4 Form B normally closed PhotoMOS", "A K B1 B2")
+                dk(f"R{i+3}", "CRCW120647R0FKEAHP",
+                   "vishay-dale/CRCW120647R0FKEAHP/2227609", (x, 89),
+                   f"VOUT D{i+1}", "47R 1% 1206 high power. Verify pulse and mounted temperature")
+                dk(f"R{i+6}", "RC0603FR-07499RL", "yageo/RC0603FR-07499RL/727266",
+                   (x, 105), f"VS A{i+1}", "499R 1% 0603 LED feed")
+        else:
+            for i in range(4):
+                dk(
+                    f"R{i+3}",
+                    "RC1206FR-07240RL",
+                    "yageo/RC1206FR-07240RL/731660",
+                    (12 + i*22, 91),
+                    "VOUT GND",
+                    "240R 1% 1206 250mW, check mounted temperature",
+                )
     else:
         dk(
             "C4",
@@ -213,9 +264,7 @@ def circuit(bleed=False):
 
 
 def sheet(bleed=False):
-    dest = DIR.parent / "bleed" if bleed else DIR
-    name = "Bleed" if bleed else "Window"
-    revision = "W01" if bleed else "U01"
+    dest, name, revision = variant(bleed)
     # 1.27 mm grid. A3 plot at actual component pin numbers. Local labels
     # terminate at pin ends. Exported connectivity is checked independently.
     doc = uid(name)
@@ -288,10 +337,12 @@ def sheet(bleed=False):
                         "ON",
                         "EN",
                     )
-                    or ref == "U5"
+                    or ref in ("U5", "U8")
                     and pin[-1] in "AB"
                 ):
                     typ = "input"
+            if ref == "U8" and pin.endswith("Y"):
+                typ = "open_collector"
             a.append(
                 f'(pin {typ} line(at {dx} {-dy:.3f} {angle})(length 2.54)(name "{pin}"(effects(font(size 1 1))))(number "{i}"(effects(font(size .9 .9)))))'
             )
@@ -347,23 +398,36 @@ def sheet(bleed=False):
             "",
             "03     POWER      /      5 V",
             "J3     Pin 1 from S.5. Pin 2 returns to S.4.",
-            "U6     Keep U7 on until DELAY falls.",
+            "U6     Hold REQ until DELAY falls." if bleed == "drain" else "U6     Keep U7 on until DELAY falls.",
             "U7     Do not fit the N variant without discharge.",
             "J4     Pan               J5     Left               J6     Right",
             "",
             "04     VERIFY ON ISOLATED DUMMY LOADS",
             "Scope SAMPLE, ALLOW, RUN, PWM1 and VOUT.",
             "Check startup and falling thresholds at temperature.",
-            "R3 to R6 bleed VOUT. Test decay with one open." if bleed else "Measure output decay with actual load capacitance.",
+            "U8 drives U9 to U11. Check two open paths." if bleed == "drain" else "R3 to R6 bleed VOUT. Test decay with one open." if bleed else "Measure output decay with actual load capacitance.",
             "No PCB release. Never bridge the emergency cut.",
+            *(["", "05     CONTACT SUPERVISION",
+               "U12   Sense D1, D2 and D3 with Schmitt inputs.",
+               "U13   Assert BAD for any low contact.",
+               "U14   DELAY and BAD clock U15.",
+               "U15   Hold SAFE low until REQ drops.",
+               "U14   Gate POWER with SAFE. U5 clears U4.",
+               "C14 to C17 bypass U12 to U15 respectively.",
+               "No fault readback on the existing harness."]
+              if bleed == "drain" else []),
         ]
     ):
         if msg:
             a.append(
                 f'(text "{msg}"(at 291 {38 + y * 7.62:.2f} 0)(effects(font(size 1.55 1.55))(justify left bottom)))'
             )
+    if bleed == "drain":
+        a.append('(text "POWER high opens U9 to U11. Each dark contact connects one 47 ohm branch to GND. C13 bypasses U8."(at 24 284 0)(effects(font(size 1.55 1.55))(justify left bottom)))')
     a.append('(sheet_instances(path "/"(page "1"))))')
     sch = "\n".join(a) + "\n"
+    if bleed == "drain":
+        sch = sch.replace('(paper "A3")', '(paper "User" 420 355)')
     (dest / f"{name}.kicad_sch").write_text(sch, encoding="utf8")
     syms = next(row for row in loads(sch)[1:] if row[0] == Symbol("lib_symbols"))[1:]
     for sym in syms:
@@ -385,7 +449,7 @@ def sheet(bleed=False):
 
 
 def generate(bleed=False):
-    dest = DIR.parent / "bleed" if bleed else DIR
+    dest, _, _ = variant(bleed)
     dest.mkdir(exist_ok=True)
     circuit(bleed)
     sheet(bleed)
@@ -429,6 +493,6 @@ if __name__ == "__main__":
     import sys
     import window_layout
 
-    w = "--bleed" in sys.argv
+    w = option(sys.argv)
     generate(w)
     window_layout.generate(w)

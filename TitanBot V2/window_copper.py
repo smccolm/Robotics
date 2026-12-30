@@ -13,7 +13,7 @@ from sexpdata import loads
 
 from design import OUT, table, save
 from monitor_copper import field
-from window_board import DIR
+from window_board import DIR, option, variant
 
 PCB = DIR / "Window.kicad_pcb"
 
@@ -119,7 +119,7 @@ def sheet(art, net, side, step, contacts):
             assert n == net
             if (u, v) in holes:
                 nodes = np.hypot(x - u, y - v) < holes[u, v] + step
-            elif name == "J1.1" or (name.startswith("R") and net == "GND"):
+            elif name == "J1.1" or (name.startswith(("R", "U")) and net == "GND"):
                 # Plated via into In1.Cu from J1.1 or a local bleed return.
                 sites = [p for p, r in holes.items() if abs(r - 0.15) < 1e-7]
                 cx, cy = min(sites, key=lambda p: np.hypot(p[0] - u, p[1] - v))
@@ -134,6 +134,13 @@ def sheet(art, net, side, step, contacts):
             hit |= nodes
         assert not ((indices >= 0) & hit).any()
         indices[mask & hit] = port
+    # A sub-cell sliver at a plane antipad can rasterize to a single
+    # isolated sample on the coarse mesh. Drop only zero-degree cells
+    # with no terminal. Other disconnected regions still fail the solve.
+    from scipy.ndimage import convolve
+    neighbours = convolve(mask.astype(np.uint8), [[0,1,0],[1,0,1],[0,1,0]],
+                          mode="constant", cval=0)
+    mask &= (neighbours > 0) | (indices >= 0)
     inner = mask & (indices < 0)
     n = int(inner.sum()) + len(contacts)
     indices[inner] = np.arange(len(contacts), n)
@@ -162,7 +169,9 @@ def network(art, step):
     rho = 1.724e-8 * (1 + 0.00393 * 65)
     results = {}
     cells = 0
-    resistors = [f"R{i}" for i in range(3, 7)] if "R3.1" in art[0] else []
+    drain = "U11.3" in art[0]
+    resistors = [f"R{i}" for i in range(3, 6 if drain else 7)] if "R3.1" in art[0] else []
+    returns = ["U9.3", "U10.3", "U11.3"] if drain else [r + ".2" for r in resistors]
     for net, side, pitch, contacts in [
         ("VS", "F.Cu", step, [["J3.1"], ["U7.3", "U7.11"]]),
         (
@@ -175,7 +184,7 @@ def network(art, step):
             "GND",
             "In1.Cu",
             step * 2.5,
-            [["J3.2"], ["J4.3"], ["J6.3"], ["J5.3"], ["J1.1"]] + [[r + ".2"] for r in resistors],
+            [["J3.2"], ["J4.3"], ["J6.3"], ["J5.3"], ["J1.1"]] + [[r] for r in returns],
         ),
     ]:
         Z, n = sheet(art, net, side, pitch, contacts)
@@ -203,8 +212,9 @@ def equivalent(z, labels):
 
 
 def generate(bleed=False):
-    pcb = DIR.parent / "bleed/Bleed.kicad_pcb" if bleed else PCB
-    tag = "w" if bleed else "u"
+    dest, stem, rev = variant(bleed)
+    pcb = dest / f"{stem}.kicad_pcb"
+    tag = rev[0].lower()
     art = artwork(pcb)
     rows = []
     last = None
@@ -232,7 +242,10 @@ def generate(bleed=False):
     )
     pos = ["PCA.VS", "CH0.1", "CH2.1", "CH1.1"]
     ret = ["PCA.RET", "CH0.2", "CH2.2", "CH1.2", "PCA.GND"]
-    if bleed:
+    if bleed == "drain":
+        pos.extend(["R3.1", "R4.1", "R5.1"])
+        ret.extend(["U9.3", "U10.3", "U11.3"])
+    elif bleed:
         pos.extend(f"R{k}.1" for k in range(3, 7))
         ret.extend(f"R{k}.2" for k in range(3, 7))
     edges = equivalent(out, pos) + equivalent(gnd, ret)
@@ -251,12 +264,13 @@ def generate(bleed=False):
 
 @lru_cache(None)
 def branches(bleed=False):
+    tag = variant(bleed)[2][0].lower()
     return tuple(
         tuple(edge)
-        for edge in json.loads((OUT / ("w-impedance.json" if bleed else "u-impedance.json")).read_text())["edges"]
+        for edge in json.loads((OUT / (tag + "-impedance.json")).read_text())["edges"]
     )
 
 
 if __name__ == "__main__":
     import sys
-    generate("--bleed" in sys.argv)
+    generate(option(sys.argv))

@@ -8,7 +8,7 @@ from vtkmodules.vtkCommonCore import reference
 
 from design import ROOT, OUT, table, save
 from registered_fit import FILES, surfaces
-from window_layout import DIR
+from window_board import variant, option
 from surface_check import index_mesh
 from wire_grid import meshes, sample
 
@@ -40,7 +40,7 @@ def compare(bounds, old):
             sep = np.maximum(part[0] - other[1], other[0] - part[1])
             if sep.max() > 3:
                 continue
-            if name.startswith(("U01 film ", "W01 film ")) and label == "Bridge 1":
+            if name.startswith(("U01 film ", "W01 film ", "X01 film ")) and label == "Bridge 1":
                 assert abs(sep.max()) < 1e-5
                 seat.append(name)
                 continue
@@ -52,7 +52,7 @@ def compare(bounds, old):
 
 
 def endpoint_map(bleed=False):
-    directory = DIR.parent / "bleed" if bleed else DIR
+    directory, _, _ = variant(bleed)
     with (directory / "ports.csv").open() as f:
         return {
             r["endpoint"]: (
@@ -165,9 +165,9 @@ def clearance(data, parts, ports):
 
 def check(bleed=False):
     inputs = list(INPUTS)
-    prefix, tag = ("W01 ", "w") if bleed else ("U01 ", "u")
-    if bleed:
-        inputs[-1] = ROOT / "fabrication/bleed/bleed.bin"
+    directory, _, rev = variant(bleed)
+    prefix, tag = rev + " ", rev[0].lower()
+    inputs[-1] = ROOT / "fabrication" / directory.name / (directory.name + ".bin")
     harness, kit = [json.loads(f.read_bytes()) for f in inputs[3:5]]
     current = list(meshes(inputs[-1]))
     bounds = {name: limits(p) for name, p, _ in current}
@@ -184,8 +184,8 @@ def check(bleed=False):
     bias = None
     if bleed:
         from bleed_bias import verify, STEP
-        bias = verify(harness, cables, rigid, bounds)
-        inputs.extend([STEP, OUT / "w-bias.json"])
+        bias = verify(harness, cables, rigid, bounds, tag)
+        inputs.extend([STEP, OUT / (tag + "-bias.json")])
     gaps = compare(bounds, rigid)
     ports = endpoint_map(bleed)
     # A mating contact must land at the surface of the matching component.
@@ -241,4 +241,4 @@ def check(bleed=False):
 
 if __name__ == "__main__":
     import sys
-    check("--bleed" in sys.argv)
+    check(option(sys.argv))

@@ -101,7 +101,7 @@ def form(harness):
     )
 
 
-def verify(harness, cables, rigid, board):
+def verify(harness, cables, rigid, board, tag="w"):
     shapes, art = form(harness)
     # Check body size extremes with a box and both lead centerlines with
     # maximum diameter. The OE toe is jigged against J2's top surface.
@@ -131,7 +131,7 @@ def verify(harness, cables, rigid, board):
         gap = float(np.linalg.norm(np.maximum(0, np.maximum(low - body[1], body[0] - high))))
         if gap > 7:
             continue
-        pts = v5 if name in ("W01 laminate 1", "W01 land J2.1 1") else lead
+        pts = v5 if name.endswith(("01 laminate 1", "01 land J2.1 1")) else lead
         d = np.maximum(0, np.maximum(low - pts, pts - high))
         gap = min(gap, np.linalg.norm(d, axis=1).min() - MAX_W / 2 - 0.011)
         obstacles.append([round(float(gap), 5), name])
@@ -145,11 +145,17 @@ def verify(harness, cables, rigid, board):
     product = cq.Assembly(name="TB_W01_B31")
     for name, shape in zip(("MFR12", "V5", "PWM_OE"), shapes):
         product.add(shape, name=name, color=cq.Color("#38779d" if name == "MFR12" else "#b6bdc4"))
-    product.export(str(STEP))
-    STEP.write_bytes(b"".join(line.rstrip() + b"\n" for line in STEP.read_bytes().splitlines()))
+    if tag == "w":
+        product.export(str(STEP))
+        STEP.write_bytes(b"".join(line.rstrip() + b"\n" for line in STEP.read_bytes().splitlines()))
+    else:
+        # Reuse W's formed pull-up unchanged, including the W069 strip.
+        source = json.loads((OUT / "w-bias.json").read_bytes())
+        for key in ("paths", "strip_path", "lead_mm", "center", "length", "diameter"):
+            assert source[key] == art[key]
     art["step_sha256"] = hashlib.sha256(STEP.read_bytes()).hexdigest()
     # The fit report hashes this file by bytes. Match Git's LF on all hosts.
-    (OUT / "w-bias.json").write_bytes(
+    (OUT / (tag + "-bias.json")).write_bytes(
         (json.dumps(art, indent=2, allow_nan=False) + "\n").encode("utf-8")
     )
     return art

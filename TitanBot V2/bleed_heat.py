@@ -20,7 +20,7 @@ PART_W = 5.08**2 / 235
 NAMES = ["R3", "R4", "R5", "R6", "U7", "U1", "Y1"]
 
 
-def model(art, pitch, h, k, barrels):
+def model(art, pitch, h, k, barrels, sources=NAMES, transient=False):
     pins, holes, copper = art
     nx, ny = (ceil(size / pitch) for size in SIZE)
     dx, dy = SIZE[0] / nx, SIZE[1] / ny
@@ -70,9 +70,9 @@ def model(art, pitch, h, k, barrels):
     ).tocsr() + diags(film)
     # Columns of the solution are unit heat inputs. Distribute heat equally
     # to both resistor pads. Concentrate conductor losses at the U7 paddle.
-    rhs = np.zeros((m, len(NAMES)))
+    rhs = np.zeros((m, len(sources)))
     view = []
-    for j, name in enumerate(NAMES):
+    for j, name in enumerate(sources):
         groups = [
             pad
             for ref, (_, _, _, pad) in pins.items()
@@ -88,8 +88,14 @@ def model(art, pitch, h, k, barrels):
             rhs[cells, j] += 1 / (len(groups) * len(cells))
             region.extend(cells)
         view.append(region)
+    if transient:
+        # Volumetric heat capacity assumptions in J/(m³ K). Ignore package
+        # heat capacity. Each layer retains its own laminate and copper.
+        cap = dx*dy*1e-6*(1.4e6*depth[:, None, None] +
+                         3.4e6*mask*thickness[:, None, None])
+        return mat, cap.ravel(), rhs, view
     temp = spsolve(mat, rhs)
-    np.testing.assert_allclose(film @ temp, np.ones(len(NAMES)), rtol=1e-7)
+    np.testing.assert_allclose(film @ temp, np.ones(len(sources)), rtol=1e-7)
     return temp, view, (ny, nx)
 
 

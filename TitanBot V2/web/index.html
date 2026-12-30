@@ -173,6 +173,7 @@
               <option value="recovery">3.3 V · S jaw recovery</option>
               <option value="verified">3.3 V · V verified PWM</option>
               <option value="bleed">3.3 V · W discharge</option>
+              <option value="drain">3.3 V · X contact trip</option>
               <option value="thick">3.3 V · O higher drag</option>
               <option value="keyed">3.3 V · N registered</option>
               <option value="seated">3.3 V · M drive</option>
@@ -232,14 +233,15 @@
               <option value="near">Obstacle at 10 cm</option>
               <option value="fan">Blower off</option>
               <option value="tach">O · Tach lead open</option>
-              <option value="probe">O/P/Q/R/S/V/W · Temperature ADC stuck</option>
-              <option value="open_ntc">P/Q/R/S/V/W · Open left probe</option>
-              <option value="hot_ntc">P/Q/R/S/V/W · Motor probe at 64 °C</option>
-              <option value="pwm_stop" disabled>V/W · Cut PWM write after byte 7</option>
-              <option value="pwm_flip" disabled>V/W · Corrupt PWM readback</option>
-              <option value="pair_split">Q/R/S/V/W · Loose probe on 56 °C fixture</option>
-              <option value="pair_alias">Q/R/S/V/W · Duplicate ADC address</option>
-              <option value="both_lift">Q/R/S/V/W · Both probes lift after 4 s</option>
+              <option value="probe">O/P/Q/R/S/V/W/X · Temperature ADC stuck</option>
+              <option value="open_ntc">P/Q/R/S/V/W/X · Open left probe</option>
+              <option value="hot_ntc">P/Q/R/S/V/W/X · Motor probe at 64 °C</option>
+              <option value="pwm_stop" disabled>V/W/X · Cut PWM write after byte 7</option>
+              <option value="contact" disabled>X · U9 stuck closed</option>
+              <option value="pwm_flip" disabled>V/W/X · Corrupt PWM readback</option>
+              <option value="pair_split">Q/R/S/V/W/X · Loose probe on 56 °C fixture</option>
+              <option value="pair_alias">Q/R/S/V/W/X · Duplicate ADC address</option>
+              <option value="both_lift">Q/R/S/V/W/X · Both probes lift after 4 s</option>
               <option value="inlet">Inlet 88% blocked</option>
             </select></label
           >

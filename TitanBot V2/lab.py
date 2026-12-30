@@ -81,6 +81,7 @@ for name in [
     "cooling-faults.csv","cooling-events.csv","cooling-obstruction.csv","cooling-watch.json",
     "o-bond.json","o-bond.csv","o-bond-trace.csv",
     "r-validation.csv", "r-validation.json",
+    "x-study.json","x-field.json","x-art.json","x-jackets.csv","x-loads.csv","x-heat.csv","x-pulse.csv","x-scope.csv","x-discharge.csv","x-missions.csv",
     "w-bias.json","w-field.json","w-heat.csv","w-heat-first.csv","w-study.json","w-impedance.json","w-spice.json","w-art.json","w-missions.csv","w-jackets.csv","w-decay.csv","w-rise.csv","w-protection.csv","w-loads.csv",
     "v-control.json","v-events.csv","v-missions.csv","v-prefix.csv","v-edge.csv",
     "u-window.json","u-spice.json","u-spice.csv","u-edge.csv","u-corners.csv","u-screen.csv","u-phase.csv","u-decay.csv","u-missions.csv",
@@ -349,14 +350,19 @@ for part in CATALOG["rolling"]["make"]:
 for name in ("integrated","wheelO","driveO","boardO","powerO","monitorO"):
     ASSETS["/"+name+".png"]=ROOT/"renders"/(name+".png")
 
-JAW_RAILS = ("recovery","verified","bleed")
-O_RAILS = ("rolling","thick","thermal","paired","response","recovery","verified","bleed")
+JAW_RAILS = ("recovery","verified","bleed","drain")
+O_RAILS = ("rolling","thick","thermal","paired","response","recovery","verified","bleed","drain")
 ASSETS["/Q02.step"]=ROOT/"fabrication/paired/Q02.step"
 ASSETS["/Q02.dxf"]=ROOT/"fabrication/paired/Q02.dxf"
 ASSETS["/Q01-sensors.step"]=ROOT/"fabrication/paired/Q01-sensors.step"
 ASSETS["/paired-leads.csv"]=ROOT/"fabrication/paired/leads.csv"
 ASSETS["/paired-bom.csv"]=ROOT/"fabrication/paired/bom.csv"
 ASSETS["/Paired.pdf"]=ROOT/"exports/Paired.pdf"
+ASSETS["/x-kit.csv"]=ROOT/"fabrication/drain/kit.csv"
+ASSETS["/Drain.pdf"]=ROOT/"exports/Drain.pdf"
+ASSETS["/Drain.kicad_pcb"]=ROOT/"electronics/drain/Drain.kicad_pcb"
+ASSETS["/Drain.step"]=ROOT/"fabrication/drain/Drain.step"
+ASSETS["/drain.bin"]=ROOT/"fabrication/drain/drain.bin"
 ASSETS["/w-kit.csv"]=ROOT/"fabrication/bleed/kit.csv"
 ASSETS["/Bleed.pdf"]=ROOT/"exports/Bleed.pdf"
 ASSETS["/Bleed.kicad_pcb"]=ROOT/"electronics/bleed/Bleed.kicad_pcb"
@@ -404,7 +410,7 @@ class Bench:
 
     def fit_supply(self, seed):
         self.last_pan, self.last_jaw = 0.0, -32
-        if self.rail in ("thermal","paired","response","recovery","verified","bleed"):
+        if self.rail in ("thermal","paired","response","recovery","verified","bleed","drain"):
             from local_plant import LocalPlant
             self.r.local=self.r.sensors=LocalPlant(self.r.ctrl,self.r.ambient,paired=self.rail!="thermal")
             if self.rail in JAW_RAILS:
@@ -418,11 +424,14 @@ class Bench:
         if self.rail != "pack":
             self.r.drive_supply = Supply(seed, "installed" if self.rail in ("seated","keyed",*O_RAILS) else self.rail)
 
-        if self.rail in ("verified","bleed"):
+        if self.rail in ("verified","bleed","drain"):
             from verified_pwm import install, Timing
             timing = Timing()
-            if self.rail == "bleed":
-                from bleed_study import profile
+            if self.rail in ("bleed","drain"):
+                if self.rail == "drain":
+                    from drain_study import profile
+                else:
+                    from bleed_study import profile
                 timing = profile()
             install(self.r, timing)
 
@@ -534,6 +543,7 @@ class Bench:
                 "pair_alias",
                 "pwm_stop",
                 "pwm_flip",
+                "contact",
                 "both_lift",
                 "inlet",
                 "stall",
@@ -544,11 +554,15 @@ class Bench:
                 "near",
             ]:
                 return
+            if fault == "contact" and self.rail != "drain":
+                return
+            if self.rail == "drain":
+                self.r.gate.contact_fault(fault == "contact")
             if fault in ("pwm_stop","pwm_flip"):
                 if not self.r.gate or not self.r.armed or self.r.ctrl.jaw_phase in (WAIT,READY):
                     return
                 self.r.gate.inject=(7,None) if fault=="pwm_stop" else (12,95)
-            if fault in ("pair_split","pair_alias","both_lift") and self.rail not in ("paired","response","recovery","verified","bleed"):
+            if fault in ("pair_split","pair_alias","both_lift") and self.rail not in ("paired","response","recovery","verified","bleed","drain"):
                 return
             if fault in ("open_ntc","hot_ntc") and not self.r.local:
                 return
