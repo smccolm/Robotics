@@ -1,0 +1,55 @@
+lead,start,end,obstacle,gap_mm,x_mm,y_mm,z_mm,bonded
+B0-tip,Right driver,J7,Bridge QFN 1,0.095,63.47,-13.16,49.85,1
+B0a,Right driver,J7,Bridge QFN 1,0.2432,65.27,-13.1211,49.9082,1
+B0b,Right driver,J7,Bridge QFN 1,0.1268,65.27,-13.1989,49.7918,1
+B1-tip,Left driver,J8,Bridge QFN 2,0.095,63.92,13.38,49.85,1
+B1a,Left driver,J8,Bridge QFN 2,0.1969,65.72,13.449,49.8619,1
+B1b,Left driver,J8,Bridge QFN 2,0.1731,65.72,13.311,49.8381,1
+B2-tip,Logic regulator,J9,R2851 silicon 1,0.1,-100.42,-20.315,51.85,1
+B2a,Logic regulator,J9,R2851 silicon 1,0.2208,-98.12,-20.2422,51.9029,1
+B2a,Logic regulator,J9,Power tails 1,0.8087,-89.4555,-19.8624,50.7521,0
+B2a,Logic regulator,J9,R2851 contacts 1,0.9969,-94.9536,-20.2432,50.9345,0
+B2b,Logic regulator,J9,R2851 silicon 1,0.3229,-98.12,-20.3878,51.7971,1
+B2b,Logic regulator,J9,Power tails 1,0.8517,-89.4555,-20.0084,50.6464,0
+B3-tip,Servo regulator,J10,R2851 silicon 2,0.1,-100.42,21.585,51.85,1
+B3a,Servo regulator,J10,R2851 silicon 2,0.2937,-98.12,21.6718,51.8263,1
+B3a,Servo regulator,J10,Permit PCB 1,0.487,98.4026,2.2899,62.9992,0
+B3a,Servo regulator,J10,Power tails 3,0.8743,-89.4367,21.1429,50.6734,0
+B3b,Servo regulator,J10,R2851 silicon 2,0.2519,-98.12,21.4982,51.8737,1
+B3b,Servo regulator,J10,Permit PCB 1,0.4807,98.3951,2.1101,62.9978,0
+B3b,Servo regulator,J10,Power tails 3,0.9171,-89.4363,20.9701,50.7241,0
+B4-tip,Motor regulator,J11,R2849 silicon 1,0.1,-100.42,-0.915,51.85,1
+B4a,Motor regulator,J11,R2849 silicon 1,0.2317,-98.12,-0.8335,51.8883,1
+B4a,Motor regulator,J11,Permit PCB 1,0.4834,98.3978,-0.31,62.999,0
+B4b,Motor regulator,J11,R2849 silicon 1,0.3122,-98.12,-0.9965,51.8117,1
+B4b,Motor regulator,J11,Permit PCB 1,0.4879,98.4036,-0.49,62.9996,0
+B4b,Motor regulator,J11,Converter carrier 1,0.954,-90.5946,-3.3207,50.034,0
+B0a,Right driver,J7,W079,0.7071,88.515,-6.2561,52.6698,0
+B0a,Right driver,J7,P0B,0.9154,68.6544,-13.2322,51.5316,0
+B0b,Right driver,J7,W079,0.7452,88.6422,-6.2691,52.6047,0
+B0b,Right driver,J7,P0B,0.9038,68.6323,-13.2992,51.4077,0
+B1-tip,Left driver,J8,W035,0.4555,64.1419,13.38,49.85,0
+B1a,Left driver,J8,W036,0.9372,74.2005,13.0021,53.3133,0
+B1a,Left driver,J8,P0A,0.8558,83.6957,4.1424,53.3135,0
+B1a,Left driver,J8,P0B,0.703,83.7805,4.0894,53.3134,0
+B1a,Left driver,J8,P1A,0.8593,83.7593,4.1027,53.3135,0
+B1a,Left driver,J8,P1B,0.8971,83.9543,3.9907,53.3134,0
+B1b,Left driver,J8,W035,0.9865,65.72,13.311,49.8381,0
+B1b,Left driver,J8,W036,0.8876,74.0608,12.9095,53.2859,0
+B1b,Left driver,J8,P0A,0.9382,83.628,4.0227,53.2865,0
+B1b,Left driver,J8,P0B,0.7855,83.6916,3.983,53.2865,0
+B1b,Left driver,J8,P1A,0.8327,83.6068,4.036,53.2865,0
+B1b,Left driver,J8,P1B,0.8546,83.7776,3.9319,53.2866,0
+B2a,Logic regulator,J9,P0A,0.793,68.7,-14.6139,53.3261,0
+B2a,Logic regulator,J9,P0B,0.8833,68.875,-14.6139,53.3261,0
+B2a,Logic regulator,J9,B1b,1.0,101.08,2.44,49.0,0
+B2b,Logic regulator,J9,W093,0.9848,11.8346,-25.1553,53.8829,0
+B2b,Logic regulator,J9,P0A,0.9074,68.6567,-14.7861,53.2739,0
+B2b,Logic regulator,J9,P0B,0.9953,68.8316,-14.7861,53.2739,0
+B3a,Servo regulator,J10,W017,0.903,69.9563,2.2899,69.5531,0
+B3a,Servo regulator,J10,P3B,0.9173,-92.2376,21.4587,50.6183,0
+B3a,Servo regulator,J10,B2b,0.98,101.08,0.2,49.0,0
+B3b,Servo regulator,J10,W017,0.9977,69.6719,2.1101,69.5469,0
+B4a,Motor regulator,J11,W060,0.8082,-49.3692,-4.8601,61.6099,0
+B4a,Motor regulator,J11,B3b,0.98,101.08,-2.04,49.0,0
+B4b,Motor regulator,J11,W060,0.6419,-49.3108,-5.0399,61.6746,0

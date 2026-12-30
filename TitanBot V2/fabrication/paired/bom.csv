@@ -1,0 +1,10 @@
+reference,quantity,part_no,source,url,process
+Q01,1,TB-Q01,PCBWay,https://www.pcbway.com/capabilities.html,"32 x 16 x 1.60 mm FR4 two layers 1 oz. See electronics/paired. No headers."
+U1-U2,2,ADS7828E/250,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/ADS7828E-250/417223,"TI PW TSSOP16. U1 A1:A0 low/low. U2 A1:A0 high/low. External VDD reference."
+R1-R10,10,RT0402BRD0722KL,DigiKey,https://www.digikey.com/en/products/detail/yageo/RT0402BRD0722KL/1069136,"Yageo 22k 0.1 percent 0402. Confirm drift over operating range."
+C1-C14,14,GRM155R71C104KA88D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM155R71C104KA88D/702802,"Murata 100 nF 16 V X7R 0402. Check effective capacitance."
+J2-J6 and J9-J11,8,223Fµ5183,SEMITEC,https://www.semitec-global.com/products/thermistor_f%CE%BC/,"Custom AWG38 insulated pair to leads.csv plus termination allowance. Qualify enamel removal and bend limits. Quote required."
+J7-J8,2,223Fµ3122,SEMITEC,https://www.semitec-global.com/products/thermistor_f%CE%BC/,"Custom nominal AWG42 pair. Confirm gauge and OD in writing. Length per leads.csv plus termination allowance. Quote required."
+Q02,2,TB-Q02,CERcuits,https://ceramic-pcb.com/product/laser-machined-alumina-al2o3-substrates/,"Optional D021 insert. Laser cut bare alumina 96 percent. 14 x 7 x 0.76 mm. Measure thickness and inspect edges."
+Feet and probes,1 shared kit,8349TFM-45ML,DigiKey,https://www.digikey.com/en/products/detail/mg-chemicals/8349TFM-45ML/25557549,"B75 coupon candidate. Validate adhesion and thermal coupling before any build. Six isolated 2.8 x 3.0 x 1.4 mm feet."
+J1,1 reused,TEMP harness,Existing O,../../electronics/circuit.csv,"Remove B18. Keep W091 W079 W104 W098 in order."

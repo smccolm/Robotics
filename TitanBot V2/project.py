@@ -83,6 +83,8 @@ def prepare():
     call(PY, "registered_fit.py", "--rolling")
     call(PY, "thermal_route.py")
     call(PY, "thermal_install.py")
+    call(PY, "paired_route.py")
+    call(PY, "thermal_install.py","--paired")
     call(PY, "registered_fit.py")
     call(PY, "power_print.py")
     call(PY, "acm_print.py")
@@ -163,6 +165,7 @@ def electronics():
     call(PY, "encoder_board.py")
     call(PY, "monitor_board.py")
     call(PY, "thermal_board.py")
+    call(PY, "thermal_board.py","--paired")
     call(PY, "optical_study.py")
     call(PY, "distribution.py")
     call(PY, "electrical.py")
@@ -198,13 +201,23 @@ def electronics():
     call(PY, "permit_sim.py", "--read")
     call(PY, "optical_study.py", "--read")
     call(PY, "thermal_analog.py")
+    call(PY, "thermal_board.py", "--art")
+    # The installed board's drill pattern comes from the filled KiCad layout.
+    # Refresh it if electronics changed after the mechanical preparation step.
+    artwork = BASE / "results/q-art.json"
+    fit = BASE / "results/q-fit.json"
+    if not fit.exists() or (
+        hashlib.sha256(artwork.read_bytes()).hexdigest()
+        != json.loads(fit.read_bytes())["sha256"].get("results/q-art.json")
+    ):
+        call(PY, "thermal_install.py", "--paired")
     call(PY, "electrical.py", "--read")
     call(PY, "vm_scope.py", "--read")
     call(PY, "isolation.py")
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -248,6 +261,7 @@ def verify():
     if (EXPORT / "thermal.dat").exists():
         call(PY, "thermal_analog.py")
     call(PY, "thermal_local.py")
+    call(PY, "paired_heat.py")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -259,7 +273,14 @@ def verify():
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
     for js in ("lab", "scene"):
-        call("node", "--check", f"web/{js}.js")
+        # The viewer runs as an ES module. Force module parsing even when
+        # Node would treat the .js path as a CommonJS script.
+        source = BASE / "web" / f"{js}.js"
+        print(f"+ checking browser module {source.name}", flush=True)
+        subprocess.run(
+            ["node", "--input-type=module", "--check"],
+            input=source.read_bytes(), check=True, cwd=BASE,
+        )
 
 
 def pack():
@@ -334,6 +355,7 @@ def pack():
                 "spring-template.csv",
                 "thermal-template.csv",
                 "probes-template.csv",
+                "pairs-template.csv",
             ):
                 continue
             items.append(p)
@@ -397,6 +419,33 @@ def pack():
             "electronics/thermal/Thermal.kicad_pcb",
             "electronics/thermal/Thermal.kicad_sch",
             "results/Thermal.xml",
+            "electronics/paired/README.md",
+            "electronics/paired/Paired.kicad_pcb",
+            "electronics/paired/Paired.kicad_sch",
+            "exports/Paired.pdf",
+            "exports/cam/paired/Paired.drl",
+            "results/Paired.xml",
+            "results/q-inlet.csv",
+            "results/q-faults.csv",
+            "results/q-interface.csv",
+            "results/q-paired.json",
+            "results/q-schedules.csv",
+            "results/q-kit.json",
+            "results/q-art.json",
+            "results/p-art.json",
+            "results/q-fit.json",
+            "results/q-gaps.csv",
+            "results/q-knots.json",
+            "results/firmware-paired.json",
+            "results/paired-copper.svg",
+            "results/paired-drc.txt",
+            "results/paired-erc.txt",
+            "fabrication/paired/Q01-sensors.step",
+            "fabrication/paired/bom.csv",
+            "fabrication/paired/leads.csv",
+            "fabrication/paired/Q02.dxf",
+            "fabrication/paired/Q02.step",
+            "bench/pairs-template.csv",
             "results/p-local.json",
             "results/p-analog.json",
             "results/p-analog.csv",

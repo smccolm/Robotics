@@ -142,7 +142,7 @@ def write_sheet(directory, project, parts, pin_names, coordinates, notes):
         return f'(property "{k}" "{v}" (at {x:.3f} {y:.3f} 0)(effects(font(size 1.27 1.27)){"(hide yes)" if hide else ""}))'
 
     def pin(ref, i):
-        if ref == "U1":
+        if ref.startswith("U"):
             return (30.48 if i > 8 else 0, 5.08 * (i - 1 if i <= 8 else 16 - i))
         if ref[0] in "JQ":
             return 0, 5.08 * (i - 1)
@@ -157,7 +157,7 @@ def write_sheet(directory, project, parts, pin_names, coordinates, notes):
                 prop("Footprint", "TB:" + ref, 0, 0, True),
             ]
         )
-        width = 27.94 if ref == "U1" else 21.59 if ref.startswith("J") else 12.7
+        width = 27.94 if ref.startswith("U") else 21.59 if ref.startswith("J") else 12.7
         a.append(
             f'(symbol "{ref}_0_1"(rectangle(start 2.54 1.27)(end {width} {-max(pin(ref, i)[1] for i in range(1, len(rows) + 1)) - 1.27:.3f})(stroke(width .254)(type default))(fill(type background))))'
         )
@@ -165,13 +165,13 @@ def write_sheet(directory, project, parts, pin_names, coordinates, notes):
         for i, (net, x, y) in enumerate(rows, 1):
             dx, dy = pin(ref, i)
             name = (
-                pin_names[i - 1] if ref == "U1" else net if ref.startswith("J") else "~"
+                pin_names[i - 1] if ref.startswith("U") else net if ref.startswith("J") else "~"
             )
             direction = (
                 {"ALERT": "open_collector", "SDA": "bidirectional", "SCL": "input"}.get(
                     name, "passive"
                 )
-                if ref == "U1"
+                if ref.startswith("U")
                 else "passive"
             )
             a.append(

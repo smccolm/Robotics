@@ -97,9 +97,9 @@ test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and
 test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
 test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
-test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... Executing <Task pending name='Task-34' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1462> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.141 seconds
+test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
+test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... Executing <Task pending name='Task-56' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1462> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.141 seconds
 ok
-test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
 test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
 test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
@@ -116,6 +116,12 @@ test_guard_bands (test_lot.LotTests.test_guard_bands) ... ok
 test_joint_and_opening (test_lot.LotTests.test_joint_and_opening) ... ok
 test_lots (test_lot.LotTests.test_lots) ... ok
 test_mission_gates (test_lot.LotTests.test_mission_gates) ... ok
+test_capture_both_banks (test_paired.PairedTests.test_capture_both_banks) ... ok
+test_carrier_and_tiles (test_paired.PairedTests.test_carrier_and_tiles) ... ok
+test_idle_and_faults (test_paired.PairedTests.test_idle_and_faults) ... ok
+test_paired_capture_transfer (test_paired.PairedTests.test_paired_capture_transfer) ... ok
+test_recovery_requires_full_scan_and_explicit_arm (test_paired.PairedTests.test_recovery_requires_full_scan_and_explicit_arm) ... ok
+test_simulation_evidence (test_paired.PairedTests.test_simulation_evidence) ... ok
 test_equilibrium_and_limits (test_preload.SpringTests.test_equilibrium_and_limits) ... ok
 test_holdout (test_preload.SpringTests.test_holdout) ... ok
 test_inspection (test_preload.SpringTests.test_inspection) ... ok
@@ -165,8 +171,10 @@ test_kit_integrity (test_thermal.ProbeTests.test_kit_integrity) ... ok
 test_lab_fault_injection (test_thermal.ProbeTests.test_lab_fault_injection) ... ok
 test_mux_calibration_and_expiry (test_thermal.ProbeTests.test_mux_calibration_and_expiry) ... ok
 test_netlist_and_installed_pads (test_thermal.ProbeTests.test_netlist_and_installed_pads) ... ok
+test_paired_carrier (test_thermal.ProbeTests.test_paired_carrier) ... ok
+test_paired_netlist (test_thermal.ProbeTests.test_paired_netlist) ... ok
 
 ----------------------------------------------------------------------
-Ran 155 tests in 83.803s
+Ran 163 tests in 101.085s
 
 OK

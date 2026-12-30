@@ -106,12 +106,20 @@ $('meters').innerHTML = metrics
   )
   .join('');
 const values = all('.metric span');
-const isBearing = s => ['rolling','thick','thermal'].includes(s?.rail);
+const isBearing = s => ['rolling','thick','thermal','paired'].includes(s?.rail);
 function update(s) {
   if (sim?.owner && !s.owner) clear();
   const swapped = sim?.rail !== s.rail;
   sim = s;
   if (swapped) {
+    const paired=s.rail==='paired';
+    $('kitSheet').href=paired?'/Paired.pdf':'/Thermal.pdf';
+    $('kitSheet').textContent=paired?'Q01 schematic ↗':'P01 schematic ↗';
+    $('kitStep').href=paired?'/Q01-sensors.step':'/P01-sensors.step';
+    $('kitBom').href=paired?'/paired-bom.csv':'/thermal-bom.csv';
+    $('kitLeads').href=paired?'/paired-leads.csv':'/thermal-leads.csv';
+    $('kitTile').hidden=!paired;
+    for(const k of ['pair_split','pair_alias']) $('fault').querySelector('option[value="'+k+'"]').disabled=!paired;
     const keyed = s.rail === 'keyed', seated = s.rail === 'seated';
     const folder = isBearing(s) ? '/integrated/' : keyed ? '/registered/' : seated ? '/preload/' : '/';
     $('purchases').href = folder + 'buy.csv';
@@ -148,10 +156,13 @@ function update(s) {
       ' A\nInput margin ' + fixed(p.servo_margin_V,3) + ' V · Logic ' + fixed(p.logic_V,3) + ' V';
     if (s.bearing) $('powerSample').textContent += '\nRoller peak ' + fixed(s.bearing.peak_N,1) + ' N · ' + fixed(s.bearing.drag_Nmm,3) + ' N mm';
     if(s.local_C){
-      const readings=s.local_C.map(v=>fixed(v,1)).join(' / ');
+      const row=values=>values.map(v=>fixed(v,1)).join(' / ');
+      const readings=s.local_C.length===10?'A  '+row(s.local_C.slice(0,5))+'\nB  '+row(s.local_C.slice(5)):row(s.local_C);
+      const delta=s.local_C.length===10?Math.max(...s.local_C.slice(0,5).map((v,i)=>Math.abs(v-s.local_C[i+5]))):0;
       $('powerSample').textContent+='\nTach '+(cool.tach_ok?cool.rpm+' rpm':'unverified')+
         ' · '+(cool.probe_ok?'Peak '+fixed(cool.reading_C,1)+' °C':'Invalid sample')+
-        (cool.probe_ok?'\nR / L / Logic / Servo / Motor · °C\n'+readings:'');
+        (cool.probe_ok?'\nR / L / Logic / Servo / Motor · °C\n'+readings:
+          delta>=8?'\nLast pair difference '+fixed(delta,1)+' °C':'');
     }
     else if(cool) $('powerSample').textContent+='\nTach '+(cool.tach_ok?cool.rpm+' rpm':'unverified')+
       ' · TMP102 '+(cool.probe_ok?fixed(cool.reading_C,1)+' °C · Guard '+fixed(cool.rise_C,1)+' °C':'stale');
@@ -201,6 +212,8 @@ function update(s) {
   }
   if(cool && !s.payload && !s.busy && inhibited)
     $('guide').textContent=!cool.tach_ok?'Check tach feedback. Clear the fault and wait for two good windows.':
+      s.fault==='pair_split'?'Right driver probes disagree on the 56 °C fixture. Reset to clear.':
+      s.fault==='pair_alias'?'CH5 address check failed. Reset to clear.':
       !cool.probe_ok?'No fresh temperature. Clear the fault before arming.':'Waiting for cooling below '+entry+' °C.';
   else if(cool && s.fault==='inlet')
     $('guide').textContent='Blower turning · Restricted flow. Tach alone cannot detect a blocked inlet.';
@@ -252,7 +265,7 @@ const pages = {
     'Power & cooling',
     'Pack discharge and rail limits',
     'power.csv',
-    ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', '2S overload test', 'L · Wired load sweep', 'N · Peak demand', 'O · Fan cutoff', 'O · Sensor lag', 'O · Driver heat', 'P · Local probes', 'P · ADC scope'],
+    ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', '2S overload test', 'L · Wired load sweep', 'N · Peak demand', 'O · Fan cutoff', 'O · Sensor lag', 'O · Driver heat', 'P · Local probes', 'P · ADC scope', 'Q · Paired probes'],
   ],
   rf: ['Radio', 'Indoor link budget', 'rf.csv', ['Timeout', 'Packet loss', 'RSSI']],
   pcb: [
@@ -1204,6 +1217,22 @@ function draw() {
   }
   if (tab === 'power') {
     if (option === 0) return airflow();
+    if (option === 16) {
+      const q=data['q-paired'], s=q.cases, total=' / '+q.n;
+      const lift=q.inlet.right.a_lifts;
+      $('title').textContent='Q · Right driver probe loses contact';
+      $('export').href='/q-schedules.csv';
+      sidebar('Paired probes · 20 min',[
+        ['Nominal · finished',s.tile_local.continuous+total],
+        ['Stress · epoxy only',s.stress.continuous+total],['Stress · ceramic',s.tile_stress.continuous+total],
+        ['A loose · stopped',s.tile_a.stopped+total],['B loose · stopped',s.tile_b.stopped+total],
+        ['Both loose · above 67 °C',s.tile_both.exceeded+total],
+        ['Poor cooling · both loose',s.tile_poor_both.exceeded+total],
+        ['ADC fault trials',q.faults.n]
+      ],'Separate blocked inlet test. Probe A lifts at 100 s. A difference of 8 °C stops the drive at '+fixed(lift.stop_s,2)+' s. The hot spot reaches '+fixed(lift.hot_C,1)+' °C.',
+      'With both probes loose, poor cooling pushed '+s.tile_poor_both.exceeded+' runs above 67 °C. In the separate blocked inlet test, both probes missed a hot spot of '+fixed(q.inlet.right.both_off.hot_C,1)+' °C.');
+      return traces(q.inlet.chart.filter(r=>r[0]>=98),[[1,'Hot spot',56,59,'°C'],[2,'Probe A',45,57,'°C'],[3,'Probe B',53,56,'°C'],[4,'Difference',0,10,'°C']],'s');
+    }
     if (option === 15) {
       const d=data['p-analog'];
       $('title').textContent='P · Sampling error and open lead';
@@ -1522,7 +1551,7 @@ const names = [
   'holdout',
   'evidence',
   'clearance',
-  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog',
+  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired',
 ];
 
 function updateChecks() {
@@ -1530,6 +1559,10 @@ function updateChecks() {
   const keyed = sim?.rail === 'keyed', seated = keyed || sim?.rail === 'seated';
   const c = isBearing(sim) ? data['o-clearance'] : keyed ? data['keyed-clearance'] : seated ? data['spring-clearance'] : data.clearance;
   const results = isBearing(sim) ? data[sim.rail==='thick'?'o-drag-check':'o-trial-check'] : keyed ? data['keyed-check'] : seated ? data['prospective-check'] : data.retention;
+  if(sim?.rail==='paired'){
+    $('checks').textContent='Q · O base with dual ADC board and ceramic inserts · 10 sensors · 20 leads · Verify both bonds and the deck heat path';
+    return;
+  }
   if(sim?.rail==='thermal'){
     $('checks').textContent='P · O bearing drive with five local probes · 10 added leads · Prototype only · Verify thermal contact before powered use';
     return;

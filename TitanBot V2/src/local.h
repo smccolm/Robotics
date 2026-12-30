@@ -3,13 +3,15 @@
 #include <cmath>
 
 namespace titan {
-// TB-P01. Each 10 ms control tick reads ONE channel. The mux also visits
-// two grounded inputs and a full scale input to challenge stuck data.
+// P01 reads U1. Q01 reads the same channel on U1 and U2 each 10 ms.
+// The shared mux order includes opposite CH5 straps and both rail levels.
 struct LocalScan {
     static constexpr float ENTRY=60.f, LIMIT=62.f;
-    static constexpr uint8_t ADDRESS=0x48;
+    static constexpr uint8_t ADDRESS=0x48, SECOND=0x4a;
+    static constexpr float MAX_DELTA=8.f;
+    bool paired=false;
     uint32_t last[8]={};
-    float sample[5]={};
+    float sample[10]={};
     uint8_t next=0, seen=0;
     uint8_t channel() const {
         static constexpr uint8_t order[]={0,5,1,6,2,7,3,4};
@@ -34,14 +36,25 @@ struct LocalScan {
         return 1.f/((1.f-f)/(273.15f+temp[i-1])+f/(273.15f+temp[i]))-273.15f;
     }
     void fail(){seen=next=0;}
-    void accept(uint32_t now,int code) {
+    void accept(uint32_t now,int code,int other=-1) {
         const uint8_t i=channel();
-        if(code<0 || code>4095)return fail();
+        if(code<0 || code>4095 || (paired && (other<0 || other>4095)))return fail();
         if(i<5) {
             float value=temperature(code);
             if(!std::isfinite(value))return fail();
+            if(paired){
+                float second=temperature(other);
+                if(!std::isfinite(second))return fail();
+                sample[i+5]=second;
+            }
             sample[i]=value;
-        } else if(i==6 ? code<4083 : code>12)return fail();
+            // Compare simultaneous readings before allowing another drive
+            // tick. A disagreement also invalidates the next arm attempt.
+            if(paired && fabsf(value-sample[i+5])>=MAX_DELTA)return fail();
+        } else {
+            if(i==6 ? code<4083 : code>12)return fail();
+            if(paired && (i==7 ? other>12 : other<4083))return fail();
+        }
         last[i]=now;
         seen|=uint8_t(1u<<i);
         next=(next+1)&7;
@@ -53,7 +66,7 @@ struct LocalScan {
     }
     float peak() const {
         float value=sample[0];
-        for(float t:sample)if(t>value)value=t;
+        for(int i=1;i<(paired?10:5);++i)if(sample[i]>value)value=sample[i];
         return value;
     }
 };

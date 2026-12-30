@@ -26,6 +26,12 @@ API int cooling_poll(Controller* q,uint32_t ms,uint32_t edges,int config,int raw
     return int(q->coolingCheck(ms));
 }
 API void use_local(Controller* q){q->distributed=true;}
+API void use_paired(Controller* q){q->distributed=q->local.paired=true;}
+API int paired_poll(Controller* q,uint32_t ms,uint32_t edges,int a,int b){
+    q->blower.poll(ms,edges);
+    q->local.accept(ms,a,b);
+    return int(q->coolingCheck(ms));
+}
 API int local_command(Controller* q){return q->local.command();}
 API float local_temp(Controller* q,int code){return LocalScan::temperature(code);}
 API float local_reading(Controller* q,int i){return q->local.sample[i];}
@@ -36,11 +42,13 @@ API int local_poll(Controller* q,uint32_t ms,uint32_t edges,int code){
 }
 // Fixture only. Interpolate five analog ADC levels between successive
 // one-second thermal states. The firmware still clocks one mux word per tick.
-API int replay_local(const float* levels,int seconds,float* result) {
+static int replay(const float* levels,int seconds,float* result,bool paired) {
     Controller c;
     c.useBufferedDrive(true);
     c.transitions=10;
     c.distributed=true;
+    c.local.paired=paired;
+    int stride=paired?10:5;
     uint32_t seq=0;
     int end=seconds*100;
     float peak=-100.f;
@@ -48,13 +56,15 @@ API int replay_local(const float* levels,int seconds,float* result) {
         uint32_t ms=uint32_t(j*10);
         c.blower.poll(ms,uint32_t((j+50)*3/2));
         unsigned i=c.local.channel();
-        int code=i==6 ? 4095 : 0;
+        int code=i==6 ? 4095 : 0, other=i==7 ? 0 : 4095;
         if(i<5) {
             int tick=j>0 ? j : 0;
-            const float *v=levels+5*(tick/100)+i;
-            code=int(v[0]+(v[5]-v[0])*(.01f*(tick%100)));
+            const float *v=levels+stride*(tick/100)+i;
+            const float fraction=.01f*(tick%100);
+            code=int(v[0]+(v[stride]-v[0])*fraction);
+            if(paired)other=int(v[5]+(v[stride+5]-v[5])*fraction);
         }
-        c.local.accept(ms,code);
+        c.local.accept(ms,code,other);
         if(j<0)continue;
         if(!j)c.receive({c.session,++seq,0,0,0,0,0,ARM,2},ms);
         if(j%5==0)c.receive({c.session,++seq,400,0,0,0,0,DRIVE,2},ms);
@@ -68,6 +78,12 @@ API int replay_local(const float* levels,int seconds,float* result) {
     }
     result[0]=peak; result[1]=c.estimate(); result[2]=float(c.state);
     return end;
+}
+API int replay_local(const float* levels,int seconds,float* result) {
+    return replay(levels,seconds,result,false);
+}
+API int replay_paired(const float* levels,int seconds,float* result) {
+    return replay(levels,seconds,result,true);
 }
 API int cooling_waiting(Controller* q){return int(q->probe.waiting);}
 API int cooling_rpm(Controller* q){return q->blower.rpm;}

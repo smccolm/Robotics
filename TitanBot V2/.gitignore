@@ -21,6 +21,7 @@ exports/*
 !exports/Carrier.pdf
 !exports/Monitor.pdf
 !exports/Thermal.pdf
+!exports/Paired.pdf
 !fabrication/registered/integration.bin
 !exports/cam/
 !exports/fasteners.csv

@@ -78,6 +78,7 @@ for name in [
     "rolling-paths.csv","o-register.csv","rolling-video.csv","rolling-axle-video.csv","rolling-drive.csv","rolling-stress.csv","rolling-refine.csv",
     "cooling-faults.csv","cooling-events.csv","cooling-obstruction.csv","cooling-watch.json",
     "o-bond.json","o-bond.csv","o-bond-trace.csv",
+    "p-art.json","q-art.json","q-interface.csv","q-paired.json","q-schedules.csv","q-kit.json","q-faults.csv","q-inlet.csv","q-gaps.csv",
     "p-local.json","p-analog.json","p-analog.csv","p-schedules.csv","p-inlet.csv","p-gaps.csv","p-kit.json","p-faults.csv",
     "o-clearance.json","o-installed.csv","o-cartridges.csv","o-jackets.csv","o-wire-fit.json","o-summary.json",
     "o-trial-check.json","o-drag-check.json","o-trial-system.csv","o-drag-system.csv","o-trial-gaps.csv","o-trial-cups.csv",
@@ -339,7 +340,13 @@ for part in CATALOG["rolling"]["make"]:
 for name in ("integrated","wheelO","driveO","boardO","powerO","monitorO"):
     ASSETS["/"+name+".png"]=ROOT/"renders"/(name+".png")
 
-O_RAILS = ("rolling","thick","thermal")
+O_RAILS = ("rolling","thick","thermal","paired")
+ASSETS["/Q02.step"]=ROOT/"fabrication/paired/Q02.step"
+ASSETS["/Q02.dxf"]=ROOT/"fabrication/paired/Q02.dxf"
+ASSETS["/Q01-sensors.step"]=ROOT/"fabrication/paired/Q01-sensors.step"
+ASSETS["/paired-leads.csv"]=ROOT/"fabrication/paired/leads.csv"
+ASSETS["/paired-bom.csv"]=ROOT/"fabrication/paired/bom.csv"
+ASSETS["/Paired.pdf"]=ROOT/"exports/Paired.pdf"
 ASSETS["/P01-sensors.step"]=ROOT/"fabrication/thermal/P01-sensors.step"
 ASSETS["/thermal-leads.csv"]=ROOT/"fabrication/thermal/leads.csv"
 ASSETS["/thermal-bom.csv"]=ROOT/"fabrication/thermal/bom.csv"
@@ -372,9 +379,9 @@ class Bench:
         return seated_drive() if self.rail=="seated" else Drive()
 
     def fit_supply(self, seed):
-        if self.rail=="thermal":
+        if self.rail in ("thermal","paired"):
             from local_plant import LocalPlant
-            self.r.local=self.r.sensors=LocalPlant(self.r.ctrl,self.r.ambient)
+            self.r.local=self.r.sensors=LocalPlant(self.r.ctrl,self.r.ambient,paired=self.rail=="paired")
         if self.rail == "seated":
             self.r.ctrl.use_rl809()
         if self.rail != "pack":
@@ -458,6 +465,8 @@ class Bench:
                 "probe",
                 "open_ntc",
                 "hot_ntc",
+                "pair_split",
+                "pair_alias",
                 "inlet",
                 "stall",
                 "encoder",
@@ -467,11 +476,15 @@ class Bench:
                 "near",
             ]:
                 return
+            if fault in ("pair_split","pair_alias") and self.rail!="paired":
+                return
             if fault in ("open_ntc","hot_ntc") and not self.r.local:
                 return
             if self.r.local:
                 self.r.local.unplugged=fault=="open_ntc"
                 self.r.local.hot=fault=="hot_ntc"
+                self.r.local.split=fault=="pair_split"
+                self.r.local.alias=fault=="pair_alias"
             if fault in ("tach","probe") and not self.r.sensors:
                 return
             if self.r.sensors:

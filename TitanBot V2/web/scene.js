@@ -15,6 +15,7 @@ const looks = {
   camera: ['Pan camera', 'Synthetic view · 75° vertical field'],
   gripper: ['Gripper detail', 'Mirrored jaws · 2 mm support ledges'],
   wheel: ['Front right wheel', 'Orbit the wheel to inspect roller seats and the hubcap'],
+  sensor: ['Temperature board', 'Orbit to inspect the populated face and ground plane'],
   meter: ['Power monitor', 'Selected supply · board and direct connections'],
   screw: ['M3 × 0.5', '8 mm shank · 60° flank profile · 2.5 mm socket'],
 };
@@ -81,6 +82,7 @@ export async function setup() {
     return part;
   };
   const swap = [];
+  const originalPads=[];
   let remoteSensor, sample;
   const parts = [baseMesh, springMesh, registeredMesh, rollingMesh].flatMap((file, version) => {
     const length = new DataView(file).getUint32(0, true);
@@ -190,6 +192,7 @@ export async function setup() {
     const part = mesh(layers[layer], geo.get(address), finishMaterial);
     // Original (1), M (2), N (4), O (8). The base barrel is absent only on O.
     if (name.startsWith('TMP102 ')) remoteSensor=part;
+    if (name.startsWith('Driver bond ')) originalPads.push(part);
     if (version === 3) swap.push([part, 8]);
     else if (version === 2) swap.push([part, 4]);
     else if (version === 1) swap.push([part, name.startsWith('Axle cup ') ? 6 : 14]);
@@ -355,19 +358,125 @@ export async function setup() {
     const path = new T.CatmullRomCurve3(points.map((v) => vec(...v)));
     return mesh(parent,new T.TubeGeometry(path,Math.max(2,points.length*2),r,9,false),finish);
   };
-  const kit=await fetch('/p-kit.json').then(r=>r.json());
-  const localBoard=group(layers.power);
-  for(const item of kit.parts){
-    const [w,d,h]=item.size;
-    const paint=material(item.color,item.kind==='pad'?.75:.12,.38);
-    if(item.kind==='bead'){
-      const bead=post(localBoard,d/2,w,paint,...item.at);
-      bead.rotation.set(0,0,Math.PI/2);
-    }else if(item.kind==='pad')post(localBoard,w/2,h,paint,...item.at);
-    else box(localBoard,w,d,h,paint,...item.at);
+  const [kit,pairedKit,art,pairedArt]=await Promise.all(
+    ['/p-kit.json','/q-kit.json','/p-art.json','/q-art.json'].map(url=>fetch(url).then(r=>r.json())));
+  // Place the board in the same mm frame as the installed STEP. Use physical
+  // holes through the core, with separate front and back KiCad layers.
+  const detailPCB=group(scene);
+  function pcbSurface(parent,layout,w,back) {
+    const face=document.createElement('canvas');
+    face.width=w*64;
+    face.height=16*64;
+    const ctx=face.getContext('2d');
+    ctx.scale(64,64);
+    ctx.fillStyle='#0c483d';
+    ctx.fillRect(0,0,w,16);
+    if(back){
+      ctx.fillStyle='#226957';
+      for(const path of layout.ground){
+        ctx.beginPath();
+        for(const [x,y] of path)ctx.lineTo(x,y);
+        ctx.closePath();
+        ctx.fill('evenodd');
+      }
+    }
+    ctx.lineCap='round';
+    ctx.strokeStyle='#37836a';
+    for(const [x,y,u,v,width,layer] of layout.tracks)if((layer==='B.Cu')===back){
+      ctx.lineWidth=width;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke();
+    }
+    if(!back){
+      ctx.font='bold 1.01px Arial';
+      ctx.textAlign='center';
+      ctx.textBaseline='middle';
+      ctx.fillStyle='#f7f4d8';
+      for(const [x,y,label] of layout.labels)ctx.fillText(label,x,y);
+    }
+    const outline=new T.Shape();
+    outline.moveTo(0,0);outline.lineTo(w,0);outline.lineTo(w,16);outline.lineTo(0,16);outline.closePath();
+    for(const [x,y,drill,od,eyelet] of layout.holes){
+      ctx.fillStyle=eyelet?'#d0a052':'#4f9a79';
+      ctx.beginPath();ctx.arc(x,y,od/2,0,Math.PI*2);ctx.fill();
+      ctx.globalCompositeOperation='destination-out';
+      ctx.beginPath();ctx.arc(x,y,drill/2,0,Math.PI*2);ctx.fill();
+      ctx.globalCompositeOperation='source-over';
+      const hole=new T.Path();
+      hole.absarc(x,16-y,drill/2,0,Math.PI*2,true);
+      outline.holes.push(hole);
+    }
+    const map=new T.CanvasTexture(face);
+    map.colorSpace=T.SRGBColorSpace;
+    map.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
+    const mask=new T.MeshStandardMaterial({map,roughness:.34,metalness:.22,alphaTest:.5,side:T.DoubleSide,
+      polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+    mesh(parent,new T.PlaneGeometry(w,16),mask,84+w/2,0,back?47.397:49.003);
+    if(!back)mesh(parent,new T.ExtrudeGeometry(outline,{depth:1.6,bevelEnabled:false,curveSegments:12}),
+      material('#13392d',.06,.65),84,-8,47.4);
   }
+  const marking=document.createElement('canvas');
+  marking.width=512; marking.height=384;
+  const markingContext=marking.getContext('2d');
+  markingContext.font='bold 114px monospace';
+  markingContext.textAlign='center';markingContext.fillStyle='#b7b7b1';
+  markingContext.fillText('ADS',256,154);markingContext.fillText('7828E',256,282);
+  const legend=new T.CanvasTexture(marking);
+  legend.colorSpace=T.SRGBColorSpace;
+  const packageLabel=new T.MeshStandardMaterial({map:legend,transparent:true,roughness:.7,depthWrite:false});
+  function sensorBoard(assembly,layout) {
+    const mounted=group(layers.power),board=group(mounted);
+    for(const item of assembly.parts){
+      const [w,d,h]=item.size;
+      const [x,y,z]=item.at;
+      const localBoard=/^(Bead-|Bond-|Q02-)/.test(item.name)?mounted:board;
+      const paint=material(item.color,item.kind==='pad' ? .75 : .12,.38);
+      if(item.name==='Q01'||item.name==='P01'){
+        pcbSurface(board,layout,w,false);
+        pcbSurface(board,layout,w,true);
+      }else if(item.kind==='lead'){
+        const section=new T.Shape(item.profile.map(p=>new T.Vector2(...p)));
+        const leg=mesh(board,new T.ExtrudeGeometry(section,{depth:d,bevelEnabled:false}),tin,x,y+d/2,z);
+        leg.rotation.x=Math.PI/2;
+        const side=item.profile[0][0]>0?-1:1;
+        box(board,1.5,.45,.024,tin,x+.175*side,y,49.012);
+      }else if(item.hole){
+        mesh(board,new T.RingGeometry(item.hole/2,w/2,48),paint,x,y,z+h/2);
+        const bore=mesh(board,new T.CylinderGeometry(item.hole/2,item.hole/2,1.634,32,1,true),paint,x,y,48.217);
+        bore.material.side=T.DoubleSide;
+        bore.rotation.x=Math.PI/2;
+      }else if(item.kind==='bead'){
+        const bead=post(mounted,d/2,w,paint,x,y,z);
+        bead.rotation.set(0,0,Math.PI/2);
+      }else if(item.kind==='pad')post(board,w/2,h,paint,x,y,z);
+      else {
+        box(localBoard,w,d,h,paint,x,y,z);
+        if(item.name==='U1'||item.name==='U2'){
+          const code=mesh(board,new T.PlaneGeometry(3.38,2.54),packageLabel,x,y,z+h/2+.014);
+          code.castShadow=false;
+        }
+        if(/^[CR]\d+$/.test(item.name)){
+          for(const side of [-1,1]){
+            const wide=w>d;
+            box(board,wide ? .19:w+.01,wide?d+.01:.19,h+.01,tin,
+              x+(wide?side*(w-.19)/2:0),y+(wide?0:side*(d-.19)/2),z);
+          }
+        }
+      }
+    }
+    const isolated=board.clone();
+    detailPCB.add(isolated);
+    mounted.visible=isolated.visible=false;
+    return {mounted,isolated};
+  }
+  const localBoard=sensorBoard(kit,art),pairedBoard=sensorBoard(pairedKit,pairedArt);
   const localGroup=new Option('P · Temperature leads','local');
-  for (const w of [...harness.wires,...kit.wires]) {
+  const backupGroup=new Option('Q · Backup probes','backup');
+  function enabled(w) {
+    if(w.group==='backup')return sample?.rail==='paired';
+    if(w.group==='local')return ['thermal','paired'].includes(sample?.rail);
+    return true;
+  }
+  for (const w of [...harness.wires,...kit.wires,...pairedKit.wires.filter(w=>w.group==='backup')]) {
     const parent = group(['camera','tools'].includes(w.group) ? toolLeads : loom);
     const p = w.points;
     if (w.individual) {
@@ -389,6 +498,7 @@ export async function setup() {
       motors:'Motor leads',tools:'Servo leads',encoder:'Encoders',logic:'Logic & sensors',range:'Sonar',
       cooling:'Blower',camera:'Camera',radio:'Radio'})) branch.add(new Option(label,key));
   branch.add(localGroup);
+  branch.add(backupGroup);
   // Interpolate the same constant-length paths checked by cable_motion.py.
   // Replace only the two moving leads when the pan command changes.
   function panLeads(angle) {
@@ -412,7 +522,7 @@ export async function setup() {
   }
   function listWires() {
     conductor.replaceChildren(new Option('All conductors',''));
-    for (const {w} of routes) if ((w.group!=='local' || sample?.rail==='thermal') && (!branch.value || w.group === branch.value))
+    for (const {w} of routes) if (enabled(w) && (!branch.value || w.group === branch.value))
       conductor.add(new Option(w.name+'   '+w.start+' → '+w.end,w.name));
   }
   listWires();
@@ -422,10 +532,11 @@ export async function setup() {
     let caption = '';
     const board = mode === 'board' || mode === 'meter';
     const requested = routes.filter(({w}) => conductor.value ? w.name === conductor.value : w.group === branch.value);
-    const probes = sample?.rail === 'thermal' && requested.some(({w}) => w.group === 'local');
-    trace.querySelector('#wire-list').href = probes ? '/thermal-leads.csv' : '/circuit.csv';
-    trace.querySelector('#wire-step').href = probes ? '/P01-sensors.step' : '/Harness-K.step';
-    trace.querySelector('#wire-bom').href = probes ? '/thermal-bom.csv' : '/harness-changes.csv';
+    const probes = requested.some(({w}) => enabled(w) && ['local','backup'].includes(w.group));
+    const paired=sample?.rail==='paired';
+    trace.querySelector('#wire-list').href = probes ? (paired?'/paired-leads.csv':'/thermal-leads.csv') : '/circuit.csv';
+    trace.querySelector('#wire-step').href = probes ? (paired?'/Q01-sensors.step':'/P01-sensors.step') : '/Harness-K.step';
+    trace.querySelector('#wire-bom').href = probes ? (paired?'/paired-bom.csv':'/thermal-bom.csv') : '/harness-changes.csv';
     const rear = !board || mode !== 'meter' && requested.some(({w}) => ['cooling','radio'].includes(w.group) || w.start.startsWith('BLE.'));
     const tool = !board || mode !== 'meter' && requested.some(({w}) => ['camera','tools'].includes(w.group));
     for (const layer of [layers.cooling,layers.fan]) layer.visible = rear;
@@ -436,7 +547,7 @@ export async function setup() {
       if ((x === 79 || x === 113) && Math.abs(y)===35) bolt.visible=tool;
     }
     for (const {w,parent,overlay,mm} of routes) {
-      if(w.group==='local' && sample?.rail!=='thermal'){
+      if(!enabled(w)){
         parent.visible=overlay.visible=false;
         continue;
       }
@@ -513,6 +624,8 @@ export async function setup() {
       h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
+    const sensor=mode==='sensor', paired=sample?.rail==='paired';
+    detailPCB.visible=sensor;
     const photo = mode === 'photo';
     document.querySelector('#photographs').hidden = !photo;
     trace.hidden = mode !== "board";
@@ -544,20 +657,23 @@ export async function setup() {
     });
     light.shadow.camera.updateProjectionMatrix();
     camera.aspect = w / h;
+    camera.near=sensor?2:.25;
     camera.fov = mode === 'camera' ? 75 : 28;
     camera.updateProjectionMatrix();
     controls.enabled = mode !== 'camera';
     const grasp = mode === 'gripper';
     controls.minDistance = detail ? 5 : meter || wheel ? 20 : grasp || board ? 42 : 120;
     controls.maxDistance = big ? 9000 : detail ? 80 : 2600;
-    controls.maxPolarAngle = detail ? Math.PI : Math.PI * 0.49;
+    controls.maxPolarAngle = detail || sensor ? Math.PI : Math.PI * 0.49;
+    if(sensor)controls.minDistance=18;
     controls.target.set(0, 0, big || detail ? 0 : apart ? 130 : board ? 79 : 53);
     if (board) controls.target.set(-13,0,54);
     if (meter) controls.target.set(-65, 22, 68.8);
+    if (sensor) controls.target.set(paired?100:92,0,48.8);
     if (wheel) controls.target.set(60.4, -67, 30);
     if (grasp) controls.target.set(156, 0, 91);
     const scale = Math.max(1, (1.58 * h) / w);
-    const distance = wheel ? 156 * scale : meter ? 65 * scale : grasp
+    const distance = sensor ? (paired?62:53)*scale : wheel ? 156 * scale : meter ? 65 * scale : grasp
       ? 170 * scale
       : big
         ? Math.max(5000, (6300 * h) / w)
@@ -570,7 +686,7 @@ export async function setup() {
               : 701 * scale;
     camera.position.copy(controls.target).add(
       vec(
-        ...(wheel ? [0.49,-1,0.34] : meter ? [0.22,-0.55,1] : grasp
+        ...(sensor?[.11,-.46,1]:wheel ? [0.49,-1,0.34] : meter ? [0.22,-0.55,1] : grasp
           ? [1, -0.88, 0.42]
           : big
             ? [0, -0.48, 1]
@@ -583,19 +699,20 @@ export async function setup() {
     );
     controls.update();
     macro.visible = detail;
-    bot.visible = !detail;
+    bot.visible = !detail && !sensor;
     arena.visible = big;
-    floor.visible = !big && !detail;
+    floor.visible = !big && !detail && !sensor;
     scene.background = mode === 'camera' ? new T.Color(0x4e6072) : null;
     const [name, desc] = looks[mode];
-    document.querySelector('#name').textContent = name;
-    document.querySelector('#description').textContent = mode === 'meter' && ['keyed','rolling','thick','thermal'].includes(sample?.rail)
+    document.querySelector('#name').textContent = sensor?(paired?'TB-Q01 · Paired probes':'TB-P01 · Local probes'):name;
+    document.querySelector('#description').textContent = mode === 'meter' && ['keyed','rolling','thick','thermal','paired'].includes(sample?.rail)
       ? 'TB-N01 · Six connected leads · Other cables and solder mask hidden' : desc;
+    if(sensor)document.querySelector('#description').textContent=(paired?'32 × 16 mm · U1 0x48 · U2 0x4A':'16 × 16 mm · U1 0x48')+' · Leads hidden · Orbit for underside';
     document.querySelector('#label').textContent = 'V2   /   0' + (Object.keys(looks).indexOf(mode) + 1);
     document.querySelector('#hint').hidden = mode === 'camera';
     inspectWire();
   }
-  const isO = s => !s || ['rolling','thick','thermal'].includes(s.rail);
+  const isO = s => !s || ['rolling','thick','thermal','paired'].includes(s.rail);
   const bearings = {hero:'integrated',hub:'wheelO',board:'boardO',power:'powerO',drive:'driveO',monitor:'monitorO'};
   const updated = {registerN:'registerN',journalN:'journalN',hero:'registered',hub:'wheelN',board:'boardN',power:'powerN',drive:'driveN',monitor:'monitor'};
   const titles = { integrated:'TitanBot V2 · O',wheelO:'Bearing wheel',boardO:'Control deck',powerO:'Converter carrier',driveO:'Bearing drive',monitorO:'INA260 · TB-N01', bearingO:'O · Bearing roller', registerN:'N · Rim joint',journalN:'N · Roller section',registered:'TitanBot V2 · N', wheelN:'Registered rim', boardN:'Control deck', powerN:'Converter carrier', driveN:'Registered drive', monitor:'INA260 · TB-N01', hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
@@ -674,7 +791,7 @@ export async function setup() {
     panLeads(s.out[4] * 36);
     layers.left.rotation.z = -(s.payload?.joints[0] ?? s.jaw_us * 0.09 * rad);
     layers.right.rotation.z = s.payload?.joints[1] ?? s.jaw_us * 0.09 * rad;
-    payload.visible = !!s.payload && mode !== 'exploded' && mode !== 'board' && mode !== 'meter' && mode !== 'screw';
+    payload.visible = !!s.payload && mode !== 'sensor' && mode !== 'exploded' && mode !== 'board' && mode !== 'meter' && mode !== 'screw';
     if (payload.visible) {
       const p = s.payload;
       token.scale.y = p.width;
@@ -719,11 +836,20 @@ export async function setup() {
     const changed = sample?.rail !== s.rail;
     sample = s;
     if (changed) {
-      const local=s.rail==='thermal';
-      if(remoteSensor)remoteSensor.visible=!local;
-      localBoard.visible=local;
-      localGroup.disabled=localGroup.hidden=!local;
-      if(!local && branch.value==='local')branch.value='';
+      const local=s.rail==='thermal',paired=s.rail==='paired';
+      if(remoteSensor)remoteSensor.visible=!local&&!paired;
+      for(const pad of originalPads)pad.visible=!paired;
+      localBoard.mounted.visible=localBoard.isolated.visible=local;
+      pairedBoard.mounted.visible=pairedBoard.isolated.visible=paired;
+      document.querySelector('[data-view="sensor"]').hidden=!local&&!paired;
+      if(mode==='sensor'){
+        if(local||paired)home();
+        else choose(document.querySelector('[data-view="board"]'));
+      }
+      localGroup.text=paired?'Q · Primary probes':'P · Temperature leads';
+      localGroup.disabled=localGroup.hidden=!local&&!paired;
+      backupGroup.disabled=backupGroup.hidden=!paired;
+      if((!local&&!paired && branch.value==='local') || (!paired&&branch.value==='backup'))branch.value='';
       listWires();
       inspectWire();
       invalidate = true;

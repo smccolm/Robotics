@@ -83,6 +83,9 @@ def load():
         ("use_rl809", None, [c_void_p]),
         ("cooling_poll", c_int, [c_void_p,c_uint32,c_uint32,c_int,c_int]),
         ("use_local",None,[c_void_p]),
+        ("use_paired",None,[c_void_p]),
+        ("paired_poll",c_int,[c_void_p,c_uint32,c_uint32,c_int,c_int]),
+        ("replay_paired",c_int,[POINTER(c_float),c_int,POINTER(c_float)]),
         ("replay_local",c_int,[POINTER(c_float),c_int,POINTER(c_float)]),
         ("local_command",c_int,[c_void_p]),
         ("local_temp",c_float,[c_void_p,c_int]),
@@ -152,6 +155,13 @@ class Controller:
     def use_local(self):
         API.use_local(self.obj)
 
+    def use_paired(self):
+        API.use_paired(self.obj)
+        self.paired=True
+
+    def paired_poll(self,now,edges,code,second):
+        return API.paired_poll(self.obj,now,edges,code,second)
+
     def local_poll(self,now,edges,code):
         return API.local_poll(self.obj,now,edges,code)
 
@@ -159,7 +169,7 @@ class Controller:
         return API.local_command(self.obj)
 
     def local_readings(self):
-        return [API.local_reading(self.obj,i) for i in range(5)]
+        return [API.local_reading(self.obj,i) for i in range(10 if getattr(self,'paired',False) else 5)]
 
     def cooling_poll(self,now,edges,config,raw):
         return API.cooling_poll(self.obj,now,edges,config,raw)

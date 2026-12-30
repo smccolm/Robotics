@@ -1,4 +1,4 @@
-"""Real-time five-probe model. Same front thermal network as the schedule replay."""
+"""Real-time local sensor model with one or two pickups per surface. Same front thermal network as the schedule replay."""
 
 import math
 import numpy as np
@@ -8,18 +8,29 @@ from thermal_local import COMMANDS, adc, resistance
 
 
 class LocalPlant:
-    def __init__(self, c, ambient):
+    def __init__(self, c, ambient, paired=False):
         self.c = c
         self.ambient = ambient
         self.front = np.zeros(3)
         self.gradient = np.zeros(3)
         self.body = np.full(5, float(ambient))
         self.temp = self.body.copy()
-        self.a, self.b, *_ = network(Case(), 0.01)
+        spec = Case()
+        if paired:
+            from paired_heat import tile
+
+            spec = tile(spec, 0.76, 1.0)
+        self.a, self.b, *_ = network(spec, 0.01)
         self.rear = 0.0
         self.edge_failure = self.stuck = self.unplugged = self.hot = False
         self.edges = 0
-        c.use_local()
+        self.paired = paired
+        self.split = self.alias = False
+        self.other = self.body.copy()
+        if paired:
+            c.use_paired()
+        else:
+            c.use_local()
         for ms in range(-500, 0, 10):
             self.step(ms, math.floor(ms * 0.15), ambient, ambient)
 
@@ -27,19 +38,43 @@ class LocalPlant:
         if not self.edge_failure:
             self.edges = edges
         ch = COMMANDS.index(self.c.local_command())
-        self.body += (self.temp - self.body) * (-math.expm1(-0.01 / 0.8))
-        if ch < 5:
-            t = self.body[ch]
-            r = resistance(t)
-            t += 1000 * 3.3**2 * r / (r + 22000) ** 2 / 0.35
-            value = int(adc(t)) if -10 < t < 70 else -1
-            if ch == 1 and self.unplugged:
-                value = 4095
+        # A fixture fault imposes a package surface at 56 C only on
+        # sensor inputs. Leave propulsion heating in the plant unchanged.
+        first = self.temp
+        second = self.temp
+        if self.split:
+            first, second = self.temp.copy(), self.temp.copy()
+            first[0] = self.ambient + 0.25 * (56 - self.ambient)
+            second[0] = 56
+        self.body += (first - self.body) * (-math.expm1(-0.01 / 0.8))
+        if self.paired:
+            self.other += (second - self.other) * (-math.expm1(-0.01 / 0.8))
+
+        def code(head, backup):
+            if ch >= 5:
+                return 4095 if ch == 6 or (backup and ch == 5) else 0
             if ch == 4 and self.hot:
-                value = int(adc(64.0))
+                return int(adc(64.0))
+            if ch == 1 and self.unplugged and not backup:
+                return 4095
+            t = head[ch]
+            r = resistance(t)
+            t += (
+                1000
+                * 3.3**2
+                * r
+                / (r + 22000) ** 2
+                / (0.22 if backup and ch < 2 else 0.35)
+            )
+            return int(adc(t)) if -10 < t < 70 else -1
+
+        value = 1810 if self.stuck else code(self.body, False)
+        if self.paired:
+            self.c.paired_poll(
+                ms, self.edges, value, value if self.alias else code(self.other, True)
+            )
         else:
-            value = 4095 if ch == 6 else 0
-        self.c.local_poll(ms, self.edges, 1810 if self.stuck else value)
+            self.c.local_poll(ms, self.edges, value)
 
     def advance(self, flow, fan, vm, supply, servo, bridge):
         g = conductance(flow, 0.065)

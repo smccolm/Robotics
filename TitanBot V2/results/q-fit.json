@@ -1,0 +1,30 @@
+{
+  "solids": 185,
+  "min_body_mm": 0.5,
+  "min_board_wire_mm": 0.58804,
+  "closest": {
+    "lead": "B1-tip",
+    "start": "Left driver",
+    "end": "J8",
+    "obstacle": "W035",
+    "gap_mm": "0.4555",
+    "x_mm": "64.1419",
+    "y_mm": "13.38",
+    "z_mm": "49.85",
+    "bonded": "0"
+  },
+  "sha256": {
+    "fabrication/paired/Q01-sensors.step": "dca4841b50feef42d6816474a3896cc31b9ebc9aa0e50829bded24cde50d8522",
+    "results/q-kit.json": "2e3c2f1537b5d2573c5b648ffc6761b7652fca36de29a2ebc60cd6f2bd09e7e5",
+    "results/p-gaps.csv": "a81f6cf2e737bcf35afa9502d9edf3053c85dd34157139fe603c50c80088bc2b",
+    "results/p-knots.json": "7c3317fbf4be311fb7d7149101a2a56de2307dbec27e504774e6f801485ae0aa",
+    "results/q-gaps.csv": "6a48b806d9e6d9a4638804c71f78063cb55d38270f8e96697e833222733ef5e2",
+    "results/q-knots.json": "0884220ae2d4b564a31e0a21b28a5bbbb48214930fd8dd2018ff6877808ad7eb",
+    "results/p-kit.json": "c1e2c789959279fc80cabb95768f5bd2514caf2af46703dd1eaf49d39f33cf71",
+    "fabrication/paired/Q02.step": "0e9d75edda73465c12fe7b10b8d14452d85fddba3cd8f5c546a8aa03fd51d39a",
+    "fabrication/paired/Q02.dxf": "156c54fb64ded8f9794f67591f6fc65a27da3cda97aa9d7dd0eab9b354d318e7",
+    "results/q-art.json": "c4df8d2fe6e1de122d6dbf6323dec1214caa4dd9b2f1ec3f095a9d1ac30c0a54",
+    "results/harness.json": "d98d643276eeb676261dfd3e909fe4cb47b6651782b102abbdbbe6731e43e1c3",
+    "fabrication/paired/leads.csv": "8d355708aa3dfcd30aa64a27d8349bd43079cb7e274c622313d239104a947ede"
+  }
+}

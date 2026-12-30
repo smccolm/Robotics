@@ -14,7 +14,7 @@ import capture
 from design import ROOT, OUT
 from lab import Bench
 from qualify import parity
-from thermal_board import parts
+from thermal_board import board_data, component_list
 from thermal_local import COMMANDS, adc, controller, convert
 
 
@@ -39,7 +39,22 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(
             parity(thermal=True), dict(connected_pads=54, nets=9, erc=0, drc=0)
         )
-        sch = ET.parse(OUT / "Thermal.xml")
+        self.netlist(False)
+
+    def test_paired_netlist(self):
+        self.assertEqual(
+            parity(paired=True), dict(connected_pads=104, nets=14, erc=0, drc=0)
+        )
+        self.netlist(True)
+
+    def netlist(self, paired):
+        title = "Paired" if paired else "Thermal"
+        self.assertEqual(
+            board_data(ROOT / "electronics" / title.lower(), title),
+            result("q-art" if paired else "p-art"),
+        )
+        parts = component_list(paired)
+        sch = ET.parse(OUT / (title + ".xml"))
         names = {
             (n.get("ref"), int(n.get("pin"))): net.get("name").lstrip("/")
             for net in sch.findall("nets/net")
@@ -50,12 +65,20 @@ class ProbeTests(unittest.TestCase):
             "T0 T1 T2 T3 T4 GND V33 GND GND V33 GND GND GND SCL SDA V33".split(),
         )
 
+        if paired:
+            self.assertEqual(
+                [names["U2", i] for i in range(1, 17)],
+                "T5 T6 T7 T8 T9 V33 V33 GND GND V33 GND GND V33 SCL SDA V33".split(),
+            )
+
         def field(node, kind):
             return [e for e in node if isinstance(e, list) and e[0] == Symbol(kind)]
 
         pads = {}
         board = loads(
-            (ROOT / "electronics/thermal/Thermal.kicad_pcb").read_text(encoding="utf-8")
+            (ROOT / f"electronics/{title.lower()}/{title}.kicad_pcb").read_text(
+                encoding="utf-8"
+            )
         )
         for fp in field(board, "footprint"):
             ref = fp[1].split(":")[-1]
@@ -74,11 +97,11 @@ class ProbeTests(unittest.TestCase):
             np.testing.assert_allclose(
                 harness["terminals"][w["start"]]["point"], pads["J1", k]
             )
-        kit = result("p-kit")
+        kit = result("q-kit" if paired else "p-kit")
         wires = {w["name"]: w for w in kit["wires"]}
-        self.assertEqual(len(wires), 10)
-        cuts = read_rows(ROOT / "fabrication/thermal/leads.csv")
-        self.assertEqual(len(cuts), 10)
+        self.assertEqual(len(wires), 20 if paired else 10)
+        cuts = read_rows(ROOT / f"fabrication/{title.lower()}/leads.csv")
+        self.assertEqual(len(cuts), len(wires))
         for i, d in enumerate(cuts):
             ref, k = f"J{i // 2 + 2}", 1 + i % 2
             w = wires[d["wire"]]
@@ -96,11 +119,21 @@ class ProbeTests(unittest.TestCase):
     def test_installed_carrier(self):
         from thermal_route import sources
 
+        self.installed(sources, False)
+
+    def test_paired_carrier(self):
+        from thermal_route import sources
+
+        self.installed(sources, True)
+
+    def installed(self, sources, paired):
+        xmax = 116 if paired else 100
+
         # Check even the empty space above the board and the underside
         # stand-offs. Only D002 may touch this expanded bounding box.
         def clearance(lo, hi):
             return np.linalg.norm(
-                np.maximum(0, np.maximum([84, -8, 46] - hi, lo - [100, 8, 50.22]))
+                np.maximum(0, np.maximum([84, -8, 46] - hi, lo - [xmax, 8, 50.22]))
             )
 
         found = False
@@ -114,12 +147,12 @@ class ProbeTests(unittest.TestCase):
         for obj in result("harness")["parts"]:
             c, r = np.array(obj["at"]), np.array(obj["size"]) / 2
             self.assertGreater(clearance(c - r, c + r), 0.45, obj["name"])
-        for obj in result("p-kit")["parts"]:
-            if not obj["name"].startswith(("Bond-", "Bead-")):
+        for obj in result("q-kit" if paired else "p-kit")["parts"]:
+            if not obj["name"].startswith(("Bond-", "Bead-", "Q02-")):
                 c, r = np.array(obj["at"]), np.array(obj["size"]) / 2
                 self.assertTrue(
                     np.all(c - r >= [84, -8, 46])
-                    and np.all(c + r <= [100, 8, 50.22001]),
+                    and np.all(c + r <= [xmax, 8, 50.22001]),
                     obj["name"],
                 )
 

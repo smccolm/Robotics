@@ -1,5 +1,7 @@
 # Control carrier and harness
 
+The [Q paired temperature option](paired/README.md) replaces B18 with Q01 on the existing four-wire TEMP branch. It also replaces the two D021 bonds with ceramic and adhesive stacks. Use its [separate wiring table](../fabrication/paired/leads.csv) for all 20 new conductors. Fit only one temperature board. The O, P and Q firmware targets use different sensor checks.
+
 For the [P sensor variant](thermal/README.md), remove B18 and terminate the existing TEMP harness at TB-P01. The [ten dedicated sensor leads](../fabrication/thermal/leads.csv) are additional to the K harness.
 
 **Revision K supersedes the old cable estimates.** Use the [terminal assignment and load study](revision-k.md), [wire schedule](circuit.csv) and [distribution boards](distribution). The earlier cut list and disconnected loom below are archival comparisons only.

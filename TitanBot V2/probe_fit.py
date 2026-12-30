@@ -27,20 +27,26 @@ def response(time, ref, gain, tau):
 def analyze(path):
     with open(path, encoding="utf-8-sig", newline="") as f:
         reader = csv.reader(f)
-        if next(reader, None) != HEADER:
-            raise ValueError("expected probes-template.csv headings")
+        header = next(reader, None)
+        paired = header == HEADER + [f"t{i}_C" for i in range(5, 10)]
+        if header != HEADER and not paired:
+            raise ValueError(
+                "expected probes-template.csv or pairs-template.csv headings"
+            )
         data = np.array(list(reader), float)
-    if data.ndim != 2 or data.shape[1] != len(HEADER) or not np.isfinite(data).all():
+    if data.ndim != 2 or data.shape[1] != len(header) or not np.isfinite(data).all():
         raise ValueError("need complete, finite records")
     if set(data[:, 0]) != set(range(5)):
         raise ValueError("need individual fixture sweeps 0 to 4")
     rows = []
-    for i, name in enumerate(LOCATIONS):
+    for index, name in enumerate(LOCATIONS * (2 if paired else 1)):
+        i = index % 5
         series = data[data[:, 0] == i]
         ms, ambient, ref = series[:, 1:4].T
         time = (ms - ms[0]) * 0.001
-        target = series[:, 4 + i]
-        others = np.delete(series[:, 4:], i, axis=1)
+        target = series[:, 4 + index]
+        others = np.delete(series[:, 4:], [i, i + 5] if paired else [i], axis=1)
+        mismatch = np.abs(series[:, 4 + i] - series[:, 9 + i]).max() if paired else 0.0
         if (
             time[-1] < 40
             or np.any(np.diff(ms) <= 0)
@@ -85,6 +91,7 @@ def analyze(path):
             fit.success
             and 0.95 <= gain <= 1.05
             and tau <= 1.5
+            and mismatch < 8
             and cross <= 3
             and rmse <= 0.5
             and miss <= 4
@@ -93,7 +100,8 @@ def analyze(path):
         )
         rows.append(
             dict(
-                channel=i,
+                channel=index,
+                pair_delta_C=float(mismatch),
                 location=name,
                 gain=float(gain),
                 lag_s=float(tau),

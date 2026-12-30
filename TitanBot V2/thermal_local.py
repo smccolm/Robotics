@@ -25,13 +25,13 @@ def resistance(t):
     return np.exp(np.interp(-1 / (273.15 + t), -1 / (273.15 + DEG), np.log(OHMS)))
 
 
-def adc(t, corner=0):
+def adc(t, corner=0, tolerance=0.005, lead=10):
     # Reference, supply and pull-up share the 3V3 net. +1 reads hot.
     # At the hot end, inflate R tolerances coherently, including drift
     # and up to 10 ohms series lead resistance for the cold-reading bound.
     v = 3.135
-    spread = 0.005 + np.abs(1 / (273.15 + t) - 1 / 310.15) * 34.54
-    r = resistance(t) * (1 - corner * spread) + (10 if corner < 0 else 0)
+    spread = tolerance + np.abs(1 / (273.15 + t) - 1 / 310.15) * 34.54
+    r = resistance(t) * (1 - corner * spread) + (lead if corner < 0 else 0)
     pull = 22000 * (1 + corner * 0.0025)
     shifted = 4096 * r / (r + pull)
     # 9 counts static plus up to 2 counts mux kick (thermal_analog.py).
@@ -54,12 +54,13 @@ def replay(analog):
     values = np.require(analog, dtype=np.float32, requirements=["C"])
     assert (
         values.ndim == 2
-        and values.shape[1] == 5
+        and values.shape[1] in (5, 10)
         and len(values) >= 2
         and np.isfinite(values).all()
     )
     out = (ct.c_float * 3)()
-    ticks = API.replay_local(values.ctypes.data_as(FP), len(values) - 1, out)
+    run = API.replay_paired if values.shape[1] == 10 else API.replay_local
+    ticks = run(values.ctypes.data_as(FP), len(values) - 1, out)
     return ticks * 0.01, float(out[0]), float(out[1]), int(out[2])
 
 
@@ -89,7 +90,7 @@ def hottest_until(t, temp):
 def profiles(name, eff, g, spread):
     # [time, builds, five packages]. The three buck stations share a
     # rear node. Add a first-order package-to-node gradient per station.
-    f, _ = front(CASES[name])
+    f, _ = front(CASES[name] if isinstance(name, str) else name)
     back = rear(g, eff)
     heat = np.zeros((1200, len(g), 3))
     for i in range(1200):

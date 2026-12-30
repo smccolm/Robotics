@@ -127,7 +127,7 @@
             <button data-view="photo" class="active">Studio</button><button data-view="assembly">Assembly</button><button data-view="board">Electronics</button
             ><button data-view="exploded">Exploded</button><button data-view="arena">Arena</button
             ><button data-view="camera">Camera</button><button data-view="gripper">Gripper</button
-            ><button data-view="wheel">Wheel</button><button data-view="meter">Monitor</button><button data-view="screw">M3 thread</button>
+            ><button data-view="wheel">Wheel</button><button data-view="meter">Monitor</button><button data-view="sensor" hidden>Sensor PCB</button><button data-view="screw">M3 thread</button>
           </div>
           <div id="trace" hidden>
             <select id="branch" aria-label="Circuit"></select>
@@ -156,6 +156,7 @@
             <select id="rail" title="Change the simulated motor supply and reset the arena">
               <option value="rolling" selected>3.3 V · O bearings</option>
               <option value="thermal">3.3 V · P local probes</option>
+              <option value="paired">3.3 V · Q paired probes</option>
               <option value="thick">3.3 V · O higher drag</option>
               <option value="keyed">3.3 V · N registered</option>
               <option value="seated">3.3 V · M drive</option>
@@ -169,10 +170,11 @@
           <output id="powerSample" hidden></output>
           <div id="localKit" hidden>
             <div class="film-controls">
-              <a href="/Thermal.pdf" target="_blank" rel="noopener">P01 schematic ↗</a>
-              <a href="/P01-sensors.step" download>Probe STEP ↓</a>
-              <a href="/thermal-bom.csv" download>Kit BOM ↓</a>
-              <a href="/thermal-leads.csv" download>Leads ↓</a>
+              <a id="kitSheet" href="/Thermal.pdf" target="_blank" rel="noopener">P01 schematic ↗</a>
+              <a id="kitStep" href="/P01-sensors.step" download>Probe STEP ↓</a>
+              <a id="kitBom" href="/thermal-bom.csv" download>Kit BOM ↓</a>
+              <a id="kitLeads" href="/thermal-leads.csv" download>Leads ↓</a>
+              <a id="kitTile" href="/Q02.dxf" download hidden>Tile DXF ↓</a>
             </div>
           </div>
           <button id="payload">Run 50 g payload trial</button>
@@ -206,9 +208,11 @@
               <option value="near">Obstacle at 10 cm</option>
               <option value="fan">Blower off</option>
               <option value="tach">O · Tach lead open</option>
-              <option value="probe">O/P · Temperature ADC stuck</option>
-              <option value="open_ntc">P · Open left probe</option>
-              <option value="hot_ntc">P · Motor probe at 64 °C</option>
+              <option value="probe">O/P/Q · Temperature ADC stuck</option>
+              <option value="open_ntc">P/Q · Open left probe</option>
+              <option value="hot_ntc">P/Q · Motor probe at 64 °C</option>
+              <option value="pair_split">Q · Loose probe on 56 °C fixture</option>
+              <option value="pair_alias">Q · Duplicate ADC address</option>
               <option value="inlet">Inlet 88% blocked</option>
             </select></label
           >

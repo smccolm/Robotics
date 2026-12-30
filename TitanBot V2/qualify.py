@@ -14,8 +14,8 @@ from design import ASSEMBLY_SCREWS, CLEARANCE, OUT, ROOT, save, table
 from rig import link
 
 
-def parity(permit=False, *, thermal=False):
-    name = "Thermal" if thermal else "Permit" if permit else "Titan"
+def parity(permit=False, *, thermal=False, paired=False):
+    name = "Paired" if paired else "Thermal" if thermal else "Permit" if permit else "Titan"
     prefix = "" if name == "Titan" else name.lower() + "-"
     stem = name if not prefix else name.lower() + "/" + name
     sch = {}
@@ -35,7 +35,7 @@ def parity(permit=False, *, thermal=False):
             net = fields(pad, "net")
             if net:
                 pcb[ref, pad[1]] = net[0][2]
-    assert sch == pcb and len(pcb) == (54 if thermal else 32 if permit else 82), sch.items() ^ pcb.items()
+    assert sch == pcb and len(pcb) == (104 if paired else 54 if thermal else 32 if permit else 82), sch.items() ^ pcb.items()
     drc = (OUT / (prefix + "drc.txt")).read_text()
     erc = (OUT / (prefix + "erc.txt")).read_text()
     assert "0 DRC violations" in drc and "0 unconnected pads" in drc and "Errors 0  Warnings 0" in erc

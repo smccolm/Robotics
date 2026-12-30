@@ -88,20 +88,23 @@ def route(i, mid):
     prev = last + [0.0, 0.0, 0.95]
     if i == 3:
         prev[1] += 0.32
-    raw = np.vstack((a, mid[:-n], ends[i], prev, b[-1]))
+    return smooth(np.vstack((a, mid[:-n], ends[i], prev, b[-1])))
+
+
+def smooth(raw):
     raw = sample(raw, 0.10)
     soft = gaussian_filter1d(raw, 11, axis=0, mode="nearest")
     blend = np.clip((np.arange(len(raw)) - len(raw) + 81) / 33, 0, 1)[:, None]
     aft = gaussian_filter1d(raw, 17, axis=0, mode="nearest")
     soft += blend * (aft - soft)
-    path = np.vstack((a[0], soft[16:-21:6], last))
+    path = np.vstack((raw[0], soft[16:-21:6], raw[-1]))
     d = np.r_[0, np.linalg.norm(np.diff(path, axis=0), axis=1).cumsum()]
     fit = CubicSpline(d, path, bc_type=((1, [1.0, 0.0, 0.0]), (1, [0.0, 0.0, -1.0])))
     path = fit(np.linspace(0, d[-1], int(d[-1] / 0.18) + 1))
     return path
 
 
-def leads(p):
+def leads(p, half_spacing=0.09):
     # Minimal twist of the bifilar axis. Work backwards from the two
     # plated holes, where the split must be parallel to the y axis.
     tangent = np.gradient(p, axis=0)
@@ -115,9 +118,14 @@ def leads(p):
         q = v - tangent[i] * v.dot(tangent[i])
         axis[i] = q / np.linalg.norm(q)
     for sign in (1, -1):
-        lead = p + sign * 0.09 * axis
+        lead = p + sign * half_spacing * axis
         t = np.linspace(0, 1, 30)[1:]
-        fork = np.c_[t * 0, sign * 0.46 * (3 * t**2 - 2 * t**3), -1.65 * t] + lead[-1]
+        fork = (
+            np.c_[
+                t * 0, sign * (0.55 - half_spacing) * (3 * t**2 - 2 * t**3), -1.65 * t
+            ]
+            + lead[-1]
+        )
         yield np.vstack([lead, fork])
 
 

@@ -1,11 +1,19 @@
 #!/bin/sh
 set -eu
-mkdir -p exports/cam/thermal
-ngspice -b electronics/thermal/input.cir
-P=electronics/thermal/Thermal
-python3 - <<'PY'
+base=thermal
+name=Thermal
+if [ "${1:-}" = paired ]; then
+    base=paired
+    name=Paired
+else
+    ngspice -b electronics/thermal/input.cir
+fi
+mkdir -p "exports/cam/$base"
+P=electronics/$base/$name
+python3 - "$P.kicad_pcb" <<'PY'
 import pcbnew
-file = "electronics/thermal/Thermal.kicad_pcb"
+import sys
+file = sys.argv[1]
 pcb = pcbnew.LoadBoard(file)
 pcbnew.ZONE_FILLER(pcb).Fill(pcb.Zones())
 # Retain the original deterministic footprints, only import the filled polygons.
@@ -35,11 +43,11 @@ with tempfile.TemporaryDirectory() as d:
     Path(file).write_text(original.replace(raw,replacement+"\n"+updated[start:]))
 
 PY
-kicad-cli pcb drc --exit-code-violations -o results/thermal-drc.txt "$P.kicad_pcb"
-kicad-cli sch erc --exit-code-violations -o results/thermal-erc.txt "$P.kicad_sch"
-kicad-cli sch export netlist --format kicadxml -o results/Thermal.xml "$P.kicad_sch"
-kicad-cli sch export pdf -o exports/Thermal.pdf "$P.kicad_sch"
-kicad-cli pcb export gerbers --layers F.Cu,B.Cu,F.Mask,B.Mask,F.Paste,Edge.Cuts,F.Silkscreen --no-x2 -o exports/cam/thermal/ "$P.kicad_pcb"
-kicad-cli pcb export drill --format excellon --drill-origin absolute -o exports/cam/thermal/ "$P.kicad_pcb"
-kicad-cli pcb export svg --layers F.Cu,B.Cu,Edge.Cuts --page-size-mode 2 --exclude-drawing-sheet -o results/thermal-copper.svg "$P.kicad_pcb"
-sed -i 's/[[:space:]]*$//' results/thermal-copper.svg
+kicad-cli pcb drc --exit-code-violations -o results/$base-drc.txt "$P.kicad_pcb"
+kicad-cli sch erc --exit-code-violations -o results/$base-erc.txt "$P.kicad_sch"
+kicad-cli sch export netlist --format kicadxml -o results/$name.xml "$P.kicad_sch"
+kicad-cli sch export pdf -o exports/$name.pdf "$P.kicad_sch"
+kicad-cli pcb export gerbers --layers F.Cu,B.Cu,F.Mask,B.Mask,F.Paste,Edge.Cuts,F.Silkscreen --no-x2 -o exports/cam/$base/ "$P.kicad_pcb"
+kicad-cli pcb export drill --format excellon --drill-origin absolute -o exports/cam/$base/ "$P.kicad_pcb"
+kicad-cli pcb export svg --layers F.Cu,B.Cu,Edge.Cuts --page-size-mode 2 --exclude-drawing-sheet -o results/$base-copper.svg "$P.kicad_pcb"
+sed -i 's/[[:space:]]*$//' results/$base-copper.svg

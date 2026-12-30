@@ -36,9 +36,12 @@ def validate(d):
             and all(integer(d.get(k), 1) for k in ("cool_req","cool_ok","temp_ok"))
         ))
         and ("local_C" not in d or (
-            d.get("cool_req")==1 and type(d["local_C"]) is list and len(d["local_C"])==5
+            d.get("cool_req")==1 and type(d["local_C"]) is list and len(d["local_C"]) in (5,10)
             and all(type(t) in (int,float) and -10<=t<=70 for t in d["local_C"])
             and abs(max(d["local_C"])-d["rise_C"])<0.02
+            and (not d["temp_ok"] or len(d["local_C"])==5 or all(
+                abs(d["local_C"][i]-d["local_C"][i+5])<=8.01 for i in range(5)
+            ))
         ))
         and all(
             integer(d[k], 1) for k in ["brake", "run_ok", "fault_n", "bus_ok", "gyro_ok", "mag_ok"]

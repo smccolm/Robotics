@@ -2,6 +2,16 @@
 
 **No physical trial has been claimed.** Keep the [unit ledger](units.csv) separate from generated results. The estimand is the chance that an independently fabricated unit of one frozen revision can be assembled without unplanned rework, powered, controlled and stopped on one predeclared mission. A different environment, duty cycle or process requires a new qualification. Do not treat repeat drives on one robot as independent builds.
 
+## Q paired-probe transfer check
+
+Keep traction power disconnected. Use the [Q01 and Q02 drawings](../electronics/paired/README.md) and the [ten-channel capture template](pairs-template.csv). Check the exact insulation, strain relief, board underside, adhesive thickness and ceramic condition before attaching anything. Verify the fixture's independent temperature limit and reference calibration first. Repeat after handling, thermal cycling and vibration.
+
+Use the P procedure below with **five location sweeps and ten simultaneous readings**. For sweep `channel=i` heat only location i, logging all ten channels, the independent surface reference and ambient. The local pair is `t[i]` and `t[i+5]`. All eight other probes measure cross-heating. The CSV header must match exactly. Capture raw ADC samples and conversion timestamps separately so a missing sample or repeated word cannot hide behind a plausible temperature. Use independent instrumentation if the controller invalidates a scan. Keep rejected trials with their reasons.
+
+Run `python probe_fit.py path/to/pairs.csv` from the V2 directory. Inspect all ten fits. The P thresholds apply individually. The largest disagreement within a pair must also stay below 8 °C. Include measurement uncertainty when judging marginal results. No script adds a build to the qualification ledger.
+
+On an isolated fixture check each disconnected lead, a loose bond on either side and loss of both bonds. Independently measure the hot spot and the deck, including the peak after power removal. Verify the stop signal with a separate logger and confirm that restoring a connection cannot restart motion. Agreement alone cannot qualify the mounting. Check both channels against the external reference even if they agree.
+
 ## P five-probe transfer check
 
 Keep traction power disconnected. Confirm insulation, lead continuity, pad assignments and the locations of the actual hot spots independently before evaluating the [P prototype](../electronics/thermal/README.md). A plausible ADC value cannot establish thermal contact. Check the sensor, fixture and independent reference on a known temperature standard first. Record reference uncertainty, logger latency, fixture calibration, adhesive lot, bond-line thickness, mounting photographs and device serials with the raw capture.
