@@ -466,6 +466,19 @@ article .row a {
     display: none;
   }
 }
+/* Keep the assembly in sight while inspecting the extended sensor readout. */
+@media (min-width: 881px) {
+  #studio {
+    position:sticky;
+    top:14px;
+    height:clamp(495px, calc(100svh - 160px), 920px);
+    align-self:start;
+  }
+  #twin > aside { justify-content:flex-start }
+}
+@container (max-width: 900px) {
+  #views.switch button { padding:0 8px }
+}
 @media (max-width: 880px) {
   #twin,
   #study {
@@ -636,6 +649,9 @@ article .row a {
 }
 #trace select { min-width:0; max-width:100%; background:#1f3441; border:0; color:#eaf6f9;
   padding:7px; border-radius:4px; font-size:12px }
+#gateStats:not([hidden]) {padding:10px 12px;border-left:3px solid var(--green);background:#112531;border-radius:4px}
+#gateStats a {font-size:12px;color:#89dec9}
+#gateReading {display:block;white-space:pre-line;line-height:1.6;font:12px/1.65 Consolas,monospace;color:#bce6e1;margin-top:5px}
 #gateWire {font-size:12px;max-width:220px;color:#eaf6f9;background:#1f3441;border:0;padding:6px}
 #gateMount[aria-pressed=true] {color:#73e5cd}
 #gateMount,#gateFlip {font-size:12px; padding:4px 10px; min-height:24px}

@@ -128,6 +128,7 @@ class Rig:
     ):
         self.ctrl = Controller(coast)
         self.tool = None
+        self.gate = None
         self.drive_supply = None  # Optional external VM study, independent of the pack monitor.
         self.rng = random.Random(seed)
         self.drive = drive
@@ -262,7 +263,7 @@ class Rig:
 
     def arm(self):
         self.axes = [0.0] * 5
-        if not self.signal:
+        if not self.signal or self.gate and self.gate.latched:
             return False
         self.armed = self.ctrl.send(self.now, 1)
         return self.armed
@@ -304,6 +305,8 @@ class Rig:
             self.ticks,
         )
         self.armed = c.state == 1
+        if self.gate:
+            self.gate.apply(self)
         brake = c.shorted
         # The optional payload model already includes pan current. An inhibited
         # PWM output cannot draw movement current from a stale drive request.

@@ -2,6 +2,14 @@
 
 **No physical trial has been claimed.** Keep the [unit ledger](units.csv) separate from generated results. The estimand is the chance that an independently fabricated unit of one frozen revision can be assembled without unplanned rework, powered, controlled and stopped on one predeclared mission. A different environment, duty cycle or process requires a new qualification. Do not treat repeat drives on one robot as independent builds.
 
+## V scope capture
+
+Use [the V study](../electronics/window/verified.md) with [TB-U01](../electronics/window/README.md) on an isolated dummy load. Keep the motors and servos disconnected. Confirm the independent disconnect and the U board screen below first. Save original scope data, instrument IDs, channel polarity, absolute timing uncertainty, fixture photos, firmware hash and the I²C decode together. Leave the [blank template](verified-template.csv) unchanged.
+
+For the interrupted right jaw test, establish an offset of +96 µs, request +100 µs and terminate the burst after 11 complete data bytes. Place STOP between the LED3 sample and common jaw rise. Repeat with an intact write for comparison. Record permit at the active-high U01 input, sample at LED3, RUN at U4 Q, both gated jaw outputs, POWER at the switch command and VOUT in volts. Convert to the template with one row per edge, simultaneous edges merged and all levels recorded after the edge. Include analog samples throughout decay. Use strictly increasing microseconds, 0 and 1 for logic. Start enabled between frames at least 80 ms before permit falls. End between frames with all six digital columns low at least 250 ms after it falls. Keep sampling LED3, including after shutdown. Include samples in the first 20 ms after the 180 ms decay limit.
+
+Run `python verified_capture.py path/to/capture.csv --tolerance-us 1` from TitanBot V2. Replace 1 with the measured timing uncertainty, strictly below 2.4414 µs. Save the output and SHA-256 next to the trace. Check raw edges for runt pulses and the I²C decode for actual byte count and phase. A clean result screens only the supplied channels. Do a separate stalled-loop capture from the last successful update to GPIO8 and GPIO47, RUN, POWER and VOUT across Wi-Fi and flash activity. Measure interrupt latency and the load capacitance. The checker does not infer these from permit timing or write the unit ledger.
+
 ## U board screen
 
 Use [U01 and U02](../fabrication/window/README.md) only with the matching U firmware and an independent energy disconnect. No measurements have been entered. Keep the actuators disconnected for these checks.

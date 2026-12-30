@@ -189,6 +189,14 @@ test_mux_calibration_and_expiry (test_thermal.ProbeTests.test_mux_calibration_an
 test_netlist_and_installed_pads (test_thermal.ProbeTests.test_netlist_and_installed_pads) ... ok
 test_paired_carrier (test_thermal.ProbeTests.test_paired_carrier) ... ok
 test_paired_netlist (test_thermal.ProbeTests.test_paired_netlist) ... ok
+test_admission_dwell_and_stored_charge (test_verified.VerifiedTests.test_admission_dwell_and_stored_charge) ... ok
+test_closed_loop_replay (test_verified.VerifiedTests.test_closed_loop_replay) ... ok
+test_native_bus_fault_and_reset (test_verified.VerifiedTests.test_native_bus_fault_and_reset) ... ok
+test_permit_expiration (test_verified.VerifiedTests.test_permit_expiration) ... ok
+test_prefix_search (test_verified.VerifiedTests.test_prefix_search) ... ok
+test_real_capture_format_with_synthetic_edges (test_verified.VerifiedTests.test_real_capture_format_with_synthetic_edges) ... ok
+test_register_bounds_and_readback (test_verified.VerifiedTests.test_register_bounds_and_readback) ... ok
+test_stalled_task (test_verified.VerifiedTests.test_stalled_task) ... ok
 test_continuous_trials (test_window.WindowChecks.test_continuous_trials) ... ok
 test_firmware_frame (test_window.WindowChecks.test_firmware_frame) ... ok
 test_kicad_routes_and_ports (test_window.WindowChecks.test_kicad_routes_and_ports) ... ok
@@ -200,6 +208,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 189 tests in 116.965s
+Ran 197 tests in 134.478s
 
 OK

@@ -106,6 +106,8 @@ def update(r, vm):
     # solved M input on the next tick, without adding the motor loop twice.
     if r.tool:
         b = r.tool.branches
+    elif getattr(r,"gate",None) is not None and r.gate.current is None:
+        b = (0.,0.,0.)
     elif r.armed and r.ctrl.jaw_phase not in (WAIT, READY):
         # Manual drive has no payload contact solver. Bound motion current
         # with the upper jaw loads used by the grasp model.
@@ -114,6 +116,11 @@ def update(r, vm):
         b = (0.0, 0.585, 0.585) if r.ctrl.jaw_phase == OPENING else (pan, jaw, jaw)
     else:
         b = (0.,0.,0.)
+    # Integrate the initial C*V charge over one host step. C is in uF
+    # and the open-loop 750 us startup finishes before any admitted pulse.
+    # Equal thirds approximate a distributed load on the three headers.
+    if getattr(r,"gate",None) is not None and r.gate.charge:
+        b = tuple(x+r.gate.charge/3 for x in b)
     v, i, vs, logic, vl, supply.vin, servo_in = sample(
         ocv(r.soc),
         (0.90 if r.fan else 0.69) + getattr(supply, "extra_logic_A", 0.0),

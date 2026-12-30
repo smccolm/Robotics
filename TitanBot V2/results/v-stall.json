@@ -1,0 +1,13 @@
+{
+  "phase_checks": 8000,
+  "expiry_us": 19000,
+  "poll_us": 1000,
+  "worst_assumed_lag_us": 2000,
+  "max_revoke_us": 21999,
+  "run_low_us": 41936.25,
+  "power_off_us": 72596.9134,
+  "half_volt_us": 201642.3102,
+  "full_charge_bound_ms": 201.642689,
+  "extra_pairs": 2,
+  "oversize_over_250ms": 320
+}

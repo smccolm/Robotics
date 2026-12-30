@@ -114,13 +114,13 @@ $('meters').innerHTML = metrics
   )
   .join('');
 const values = all('.metric span');
-const isBearing = s => ['rolling','thick','thermal','paired','response','recovery'].includes(s?.rail);
+const isBearing = s => ['rolling','thick','thermal','paired','response','recovery','verified'].includes(s?.rail);
 function update(s) {
   if (sim?.owner && !s.owner) clear();
   const swapped = sim?.rail !== s.rail;
   sim = s;
   if (swapped) {
-    const paired=['paired','response','recovery'].includes(s.rail);
+    const paired=['paired','response','recovery','verified'].includes(s.rail);
     $('kitSheet').href=paired?'/Paired.pdf':'/Thermal.pdf';
     $('kitSheet').textContent=paired?'Q01 schematic ↗':'P01 schematic ↗';
     $('kitStep').href=paired?'/Q01-sensors.step':'/P01-sensors.step';
@@ -176,6 +176,22 @@ function update(s) {
       'Wheel commands zero. Pan signal off.'
     ][j]+z;
   }
+  const gate=s.gate;
+  $('gateStats').hidden=!gate;
+  for(const k of ['pwm_stop','pwm_flip'])
+    $('fault').querySelector('option[value="'+k+'"]').disabled=!gate || !s.owner || j===4 || j===5;
+  if(gate) {
+    const pulses=gate.counts ? gate.counts.map(n=>fixed(n*20000/4096,1)).join(' / ')+' µs' : 'off';
+    const state=gate.latched?'Bus fault latched':gate.run?'Passing frames':gate.power?'Power on':'Power off';
+    $('gateState').textContent='V · '+state;
+    $('gateReading').textContent='Gate '+Number(gate.run)+'  ·  RC '+fixed(gate.rc,2)+' V  ·  '+gate.delivered+' pairs'+
+      '\nLeft / right   '+pulses+'\nVOUT '+fixed(gate.voltage,2)+' V · Bus '+fixed(gate.read_us/1000,2)+' ms';
+    if(gate.latched){
+      $('test').disabled=$('arm').disabled=$('payload').disabled=true;
+      $('jawAction').hidden=true;
+      $('jawHint').textContent='PWM transfer failed. Support the load, reset the simulation and check the jaws again.';
+    }
+  }
   $('wide').disabled = $('narrow').disabled = $('payload').disabled;
   if (document.activeElement !== $('rail') || $('rail').disabled) $('rail').value = s.rail;
   $('ticks').textContent = s.ticks.map((n,i) => ['FL','FR','RL','RR'][i]+' '+n).join('  ·  ');
@@ -186,7 +202,7 @@ function update(s) {
   $('powerSample').hidden = !s.power;
   if (s.power) {
     const p = s.power;
-    $('powerSample').textContent = 'Servo ' + fixed(p.servo_V, 3) + ' V · ' + fixed(p.servo_A) +
+    $('powerSample').textContent = (gate?'Terminal '+fixed(Math.min(p.servo_V,gate.voltage),3):'Servo '+fixed(p.servo_V,3)) + ' V · ' + fixed(p.servo_A) +
       ' A\nInput margin ' + fixed(p.servo_margin_V,3) + ' V · Logic ' + fixed(p.logic_V,3) + ' V';
     if (s.bearing) $('powerSample').textContent += '\nRoller peak ' + fixed(s.bearing.peak_N,1) + ' N · ' + fixed(s.bearing.drag_Nmm,3) + ' N mm';
     if(s.local_C){
@@ -306,7 +322,7 @@ const pages = {
     'scope.csv',
     ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage', 'Fan tach', 'Tach rise', 'Encoder', 'Stray light', 'O · Loaded rails'],
   ],
-  logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators', 'S · Recovery', 'S · Jaw signals', 'S · Last pulse', 'T · Early cutoff', 'U · Frame gate', 'U · Power off']],
+  logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators', 'S · Recovery', 'S · Jaw signals', 'S · Last pulse', 'T · Early cutoff', 'U · Frame gate', 'U · Power off', 'V · Interrupted write', 'V · Payload timing']],
   power: [
     'Power & cooling',
     'Pack discharge and rail limits',
@@ -1231,6 +1247,37 @@ function draw() {
     );
   }
   if (tab === 'logic') {
+    if (option===8 || option===9) {
+      const v=data['v-control'], c=v.groups, edges=option===8;
+      $('title').textContent=edges?'V · Interrupted right jaw command':'V · From I²C write to jaw motion';
+      $('export').href=edges?'/v-prefix.csv':'/v-missions.csv';
+      const faults=[c.fault,c.release_bus,c.read_error];
+      const total=key=>faults.reduce((sum,r)=>sum+r[key],0);
+      sidebar(edges?'STOP after byte 11':'V · Simulated chassis',edges?[
+        ['Requested right pulse',fixed(v.widths[0][1],1)+' µs'],
+        ['U · interrupted',fixed(v.widths[0][2],1)+' µs'],
+        ['V · interrupted',fixed(v.widths[1][2],1)+' µs'],
+        ['U · torn jaw commands',v.U.jaw.toLocaleString()],
+        ['V · torn jaw commands',v.V.jaw.toLocaleString()],
+        ['Mixed pairs · phase test',v.phases.split+' / 4,096'],
+        ['Worst pair sum error',fixed(v.V.max_sum_error_ticks*20000/4096,1)+' µs'],
+      ]:[
+        ['Broad and narrow',v.both+' / '+c.broad.n],
+        ['Slow / fast RC passed',c.slow.passed+' / '+c.fast.passed],
+        ['Minimum terminal',fixed(Math.min(c.broad.lowest,c.narrow.lowest),3)+' V'],
+        ['Write and readback¹',fixed(v.wire_us/1000,2)+' ms'],
+        ['Bus faults latched',total('latched')+' / '+total('n')],
+        ['Still powered at end',total('still_on')],
+        ['Mixed pairs at release',c.release_bus.mixed+' / '+c.release_bus.n],
+      ],edges?'Right jaw command from 96 to 100 µs of offset. A STOP just before the last register can combine bytes from two commands. Align rising edges to compare the widths.':
+        'The 50 g trial uses the previous completed servo pulses. Link loss at 3.6 s, neutral rearm at 6.4 s and deliberate release at 7.1 s. ¹Ideal bus time includes five sensor reads.',
+        edges?'Both jaw commands can still be one update apart. The V writer limits the step and requires a reset after a failed transfer.':
+        'Injected failures are interrupted missions. A latched stop cannot guarantee that a suspended load will stay in the jaws.');
+      return edges?traces(v.scope,[[1,'Previous right',0,1,'',0],[2,'Requested right',0,1,'',0],
+        [3,'U · Partial STOP',0,1,'',0],[4,'V · Partial STOP',0,1,'',0]],'µs',true):
+        traces(v.motion,[[1,'Sampled jaw gate',0,1,'',0],[2,'Left jaw',-12,16,'°'],[3,'Right jaw',-16,12,'°'],
+          [4,'Token height change',-100,5,'mm'],[5,'Servo demand',0,1.6,'A'],[6,'Pack current',0,3,'A']],'ms',true);
+    }
     if (option===6 || option===7) {
       const d=data['u-window'], m=d.limits, s=data['u-spice'], rail=option===7;
       $('title').textContent=rail?'U · Stored charge after inhibit':'U · One stop, two pulse widths';
@@ -1750,7 +1797,7 @@ const names = [
   'holdout',
   'evidence',
   'clearance',
-  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired','r-matched','r-challenge','r-pulse','r-validation','s-recovery','s-shutdown','u-window','u-spice',
+  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired','r-matched','r-challenge','r-pulse','r-validation','s-recovery','s-shutdown','u-window','u-spice','v-control',
 ];
 
 function updateChecks() {
@@ -1758,6 +1805,10 @@ function updateChecks() {
   const keyed = sim?.rail === 'keyed', seated = keyed || sim?.rail === 'seated';
   const c = isBearing(sim) ? data['o-clearance'] : keyed ? data['keyed-clearance'] : seated ? data['spring-clearance'] : data.clearance;
   const results = isBearing(sim) ? data[sim.rail==='thick'?'o-drag-check':'o-trial-check'] : keyed ? data['keyed-check'] : seated ? data['prospective-check'] : data.retention;
+  if(sim?.rail==='verified'){
+    $('checks').textContent='V · U01 and Q probes · Simulated pulse timing · Studio shows the original O build';
+    return;
+  }
   if(sim?.rail==='recovery'){
     $('checks').textContent='S · Simulated release after radio loss · See Logic → Last pulse for unexpected drops';
     return;

@@ -2,6 +2,8 @@
 
 Reviewed 30 December 2026. **Unbuilt PCB and simulation. Keep the actuators disconnected.** TB-U01 is a proposed replacement for B08. The installed O CAD, procurement list and S/T builds still use B08. The [routed four-layer proposal](Window.kicad_pcb) has [fabrication files and an installation study](../../fabrication/window/README.md). No physical boards or firmware uploads.
 
+**[V controller study](verified.md)** uses this same board with a different PWM schedule, readback and timer supervision. The interactive V drive uses completed pulses from the simulated gate. U below is the original comparison.
+
 [KiCad schematic](Window.kicad_sch) · [Printable sheet](../../exports/Window.pdf) · [Components and suppliers](parts.csv) · [Harness endpoints](ports.csv) · [Exported netlist](../../results/Window.xml) · [Electrical rules](../../results/window-erc.txt)
 
 In the [local lab](http://127.0.0.1:8790/), choose **Logic → U · Frame gate** for two ways of stopping a pulse or **U · Power off** for stored charge. In **Digital twin → Servo PCB**, inspect either face. Choose **Deck fit** and select a conductor to trace it in the chassis. The Logic plots are experiment replays. The interactive S drive still uses the original clean-pulse assumption.

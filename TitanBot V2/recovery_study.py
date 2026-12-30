@@ -56,7 +56,7 @@ QUIET = {
 }
 
 
-def run_one(args, *, window=None):
+def run_one(args, *, window=None, timing=None, interrupt=None):
     group, beam, dt, unit, pickups = args
     seed, fit, pair, torque, *_ = unit
     assert pair is not None
@@ -88,12 +88,15 @@ def run_one(args, *, window=None):
         r.tool.frame_phase = frame
         r.tool.memory_ms, r.tool.cut_us = MEMORY.get(group, (0, None))
         if window is not None:
-            r.tool.startup_ms = window.admit_ms
-            r.tool.memory_ms = window.memory_ms
+            r.tool.startup_ms = window.admit_ms if timing is None else 0
+            r.tool.memory_ms = window.memory_ms if timing is None else 0
             r.tool.cut_us = window.cut_us
             r.drive_supply.window_board = True
             r.drive_supply.servo_setting = window.servo
             r.drive_supply.extra_logic_A = window.logic
+            if timing is not None:
+                from verified_pwm import install
+                install(r,timing)
         if group in QUIET:
             r.tool.memory_ms, r.tool.cut_us, r.tool.quiet_delay = QUIET[group]
         if mode_s:
@@ -116,6 +119,8 @@ def run_one(args, *, window=None):
         # The packet and controller run at the start of the step, qpos and
         # rail readings are taken after integrating that same step.
         now = r.now - 10
+        if interrupt and r.now==interrupt[0]:
+            r.gate.inject=interrupt[1:]
         if now < 3600 and now % 20 == 0 and r.gap == 0 and r.armed:
             last = now
         if lost is None and r.ctrl.state == 2:
@@ -210,7 +215,7 @@ def run_one(args, *, window=None):
             ("unrequested", peak_wait > 1e-6 or peak_pwm > 0),
             ("open", mode_s and (not ready or not opened or peak_open == 0)),
             (
-                "inhibit",
+                "idle_check" if timing is not None else "inhibit",
                 mode_s
                 and (r.ctrl.state != 0 or r.ctrl.jaw_phase != CHECK or r.tool.enabled),
             ),
@@ -268,6 +273,11 @@ def run_one(args, *, window=None):
         "+".join(failures),
     ]
     assert len(row) == len(HEADER)
+    if timing is not None:
+        row.extend([timing.phase_us,timing.ppm,timing.extra_us,timing.output,
+                    r.gate.accepted,r.gate.failed_at if r.gate.failed_at is not None else -1,
+                    r.gate.mixed,round(r.gate.max_error_us,5),int(r.gate.latched),
+                    int(r.gate.power),int(r.tool.enabled)])
     return row, np.round(trace, 6).tolist()
 
 

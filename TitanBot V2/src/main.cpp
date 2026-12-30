@@ -3,6 +3,15 @@
 #include "control.h"
 #ifdef FRAME_WINDOW
 #include "window.h"
+#ifdef VERIFIED_PWM
+#include "verified.h"
+int previousOffset=titan::verified::idle;
+uint8_t lastPanLow=0;
+bool failedBank=false;
+#include "driver/timer.h"
+#include "soc/gpio_struct.h"
+#include "esp_timer.h"
+#endif
 #ifdef EARLY_PWM_OFF
 #error "ALL_LED_OFF would also remove the U frame clock"
 #endif
@@ -54,16 +63,35 @@ bool read16(uint8_t addr,uint8_t reg,int16_t &out,bool le=false){
 #ifdef FRAME_WINDOW
 bool writeFrame(int pan,int offset,bool opening,bool setup=false){
     uint8_t buf[16];
+#ifdef VERIFIED_PWM
+    const int candidate=verified::encode(buf,pan,offset,opening,previousOffset,lastPanLow);
+    if(candidate==verified::idle)return false;
+#else
     if(!window::frame(buf,pan,offset,opening))return false;
     if(setup)window::channel(buf+12,window::clockOn,window::clockOff);
+#endif
     const size_t n=setup?16:12;
     Wire.beginTransmission(PCA);
     Wire.write(uint8_t(6));
-    if(Wire.write(buf,n)!=n || Wire.endTransmission()!=0)return false;
+    const bool queued=Wire.write(buf,n)==n;
+    if(Wire.endTransmission()!=0 || !queued)return false;
+#ifdef VERIFIED_PWM
+    // Always compare LED0..LED3. A correct readback does not by itself
+    // establish which pulse reached the decoder during the transaction.
+    uint8_t actual[16];
+    Wire.beginTransmission(PCA);
+    Wire.write(uint8_t(6));
+    if(Wire.endTransmission(false)!=0 || Wire.requestFrom(PCA,uint8_t(16))!=16)return false;
+    for(unsigned i=0;i<16;i++)actual[i]=Wire.read();
+    if(!verified::matches(buf,actual,16))return false;
+    lastPanLow=buf[2];
+    if(!setup)previousOffset=candidate;
+#else
     if(!setup)return true;
     Wire.beginTransmission(PCA);Wire.write(uint8_t(6));
     if(Wire.endTransmission(false)!=0 || Wire.requestFrom(PCA,uint8_t(n))!=n)return false;
     for(size_t i=0;i<n;i++)if(Wire.read()!=buf[i])return false;
+#endif
     return true;
 }
 #else
@@ -112,6 +140,11 @@ bool setupPca(){
     if(!read16(PCA,0,mode)|| (uint16_t(mode)&0x7fff)!=0x6004)return false;
     // If previously in restart state, resume before rewriting channel data.
     if((uint16_t(mode)&0x8000) && !write8(PCA,0,0xe0))return false;
+#ifdef VERIFIED_PWM
+    Wire.beginTransmission(PCA); Wire.write(uint8_t(254));
+    if(Wire.endTransmission(false)!=0 || Wire.requestFrom(PCA,uint8_t(1))!=1 ||
+       Wire.read()!=window::prescale)return false;
+#endif
     return writeFrame(1500,0,false,true);
 #else
     // Internal 25 MHz oscillator. Prescale 121 gives approximately 50 Hz.
@@ -130,10 +163,67 @@ void stopServos(){
     digitalWrite(PIN_SERVO_OE,HIGH);
 #ifdef FRAME_WINDOW
     if(requested){requested=false;disabledAt=millis();}
+#ifdef VERIFIED_PWM
+    previousOffset=verified::idle;
+#endif
 #endif
 }
+#ifdef VERIFIED_PWM
+static_assert(PIN_ENABLE==8 && PIN_SERVO_OE==47,"Recheck ISR GPIO banks");
+static portMUX_TYPE permitMux=portMUX_INITIALIZER_UNLOCKED;
+static verified::PermitTimer permit;
+static inline __attribute__((always_inline)) void revoke(){
+    GPIO.out_w1tc=1u<<PIN_ENABLE;
+    GPIO.out1_w1ts.data=1u<<(PIN_SERVO_OE-32);
+}
+static bool IRAM_ATTR checkPermit(void*){
+    portENTER_CRITICAL_ISR(&permitMux);
+    if(permit.expire(uint32_t(esp_timer_get_time())))revoke();
+    portEXIT_CRITICAL_ISR(&permitMux);
+    return false;
+}
+static bool setupPermit(){
+    timer_config_t cfg{};
+    cfg.alarm_en=TIMER_ALARM_EN;
+    cfg.counter_en=TIMER_PAUSE;
+    cfg.intr_type=TIMER_INTR_LEVEL;
+    cfg.counter_dir=TIMER_COUNT_UP;
+    cfg.auto_reload=TIMER_AUTORELOAD_EN;
+    cfg.divider=80; // 80 MHz APB on the bench configuration
+    return timer_init(TIMER_GROUP_0,TIMER_0,&cfg)==ESP_OK &&
+        timer_set_counter_value(TIMER_GROUP_0,TIMER_0,0)==ESP_OK &&
+        timer_set_alarm_value(TIMER_GROUP_0,TIMER_0,verified::PermitTimer::poll)==ESP_OK &&
+        timer_enable_intr(TIMER_GROUP_0,TIMER_0)==ESP_OK &&
+        timer_isr_callback_add(TIMER_GROUP_0,TIMER_0,checkPermit,nullptr,ESP_INTR_FLAG_IRAM)==ESP_OK &&
+        timer_start(TIMER_GROUP_0,TIMER_0)==ESP_OK;
+}
+static bool publish(bool servos){
+    portENTER_CRITICAL(&permitMux);
+    const bool on=permit.renew(uint32_t(esp_timer_get_time()));
+    if(on){
+        if(servos)GPIO.out1_w1tc.data=1u<<(PIN_SERVO_OE-32);
+        else GPIO.out1_w1ts.data=1u<<(PIN_SERVO_OE-32);
+        GPIO.out_w1ts=1u<<PIN_ENABLE;
+    }else revoke();
+    portEXIT_CRITICAL(&permitMux);
+    return on;
+}
+static bool permitFailed(){
+    portENTER_CRITICAL(&permitMux);
+    const bool result=permit.tripped;
+    portEXIT_CRITICAL(&permitMux);
+    return result;
+}
+#endif
 void inhibit(){
+#ifdef VERIFIED_PWM
+    portENTER_CRITICAL(&permitMux);
+    revoke();
+    permit.disable();
+    portEXIT_CRITICAL(&permitMux);
+#else
     digitalWrite(PIN_ENABLE,LOW);
+#endif
     stopServos();
     for(int i=0;i<8;i++)ledcWrite(i,0);
 }
@@ -146,12 +236,21 @@ void apply(){
     if(ctl.brake && !ctl.active()){
         stopServos();
         for(int i=0;i<8;i++)ledcWrite(i,1023);
-        digitalWrite(PIN_ENABLE,HIGH);return;
+#ifdef VERIFIED_PWM
+        if(!publish(false)){ctl.stop(BUS);inhibit();}
+#else
+        digitalWrite(PIN_ENABLE,HIGH);
+#endif
+        return;
     }
     if(!ctl.active() || ctl.waiting()){inhibit();return;}
 #ifdef FRAME_WINDOW
     // Reject an early rearm rather than silently starting later.
+#ifdef VERIFIED_PWM
+    if(!verified::restart(millis(),disabledAt,requested)){ctl.stop(INTERLOCK);inhibit();return;}
+#else
     if(!requested && millis()-disabledAt<250u){ctl.stop(INTERLOCK);inhibit();return;}
+#endif
 #endif
 #ifdef EXTERNAL_MOTOR_3V3
     const int width=ctl.jawWidth(true);
@@ -171,6 +270,9 @@ void apply(){
 #ifdef FRAME_WINDOW
     // Consecutive channels in one STOP. Never rewrite LED3 during operation.
     if(!writeFrame(1500+int(400*ctl.pan),width,ctl.opening())){
+#ifdef VERIFIED_PWM
+        failedBank=true; // Unknown partial state. Require a fresh inhibited setup.
+#endif
 #else
     const bool panOK=ctl.opening() ? write8(PCA,0x09,0x10) : servo(0,1500+int(400*ctl.pan));
     if(!panOK||!servo(1,1500+width)||!servo(2,1500-width)){
@@ -201,7 +303,11 @@ void apply(){
 #ifdef FRAME_WINDOW
     requested=true;
 #endif
+#ifdef VERIFIED_PWM
+    if(!publish(true)){ctl.stop(BUS);inhibit();}
+#else
     digitalWrite(PIN_SERVO_OE,LOW);digitalWrite(PIN_ENABLE,HIGH);
+#endif
 }
 bool ready=false;
 void setup(){
@@ -241,6 +347,9 @@ void setup(){
     delay(250);
 #endif
     ready=pwmOK && setupMonitor() && setupPca();
+#ifdef VERIFIED_PWM
+    ready=ready && setupPermit();
+#endif
 #ifdef LOCAL_PROBES
     ctl.distributed=true;
 #ifdef PAIRED_PROBES
@@ -301,6 +410,9 @@ void loop(){
     int16_t status=0;
     bool ok=ready && (!monitor.integrated || (read16(INA,6,status) && monitor.fresh(status)))
         && read16(INA,2,bus) && read16(INA,1,shunt);
+#ifdef VERIFIED_PWM
+    if(failedBank || permitFailed())ok=false;
+#endif
     if(ctl.needsCooling()){
         ctl.blower.poll(now,fanEdges);
         if(ctl.distributed){

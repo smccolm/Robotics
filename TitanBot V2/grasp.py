@@ -288,7 +288,10 @@ class Fixture:
                 permitted = permitted and r.now-self.off_request < self.quiet_delay
             else:
                 self.off_request = None
-        self.pulses = permitted
+        gate = getattr(r,"gate",None)
+        if gate is not None:
+            permitted = gate.current is not None
+        self.pulses = permitted if gate is None else permitted and gate.current_pulses
         if permitted:
             self.missing_since = None
         elif self.missing_since is None:
@@ -302,12 +305,12 @@ class Fixture:
                                     * (ticks-307)*20000/(130*4096))
         retained = (not permitted and self.offset is not None
                     and r.now-self.missing_since < self.memory_ms)
-        if not (permitted or retained) or self.offset is None and r.now % 20 != self.frame_phase:
+        if not (permitted or retained) or (gate is None and self.offset is None and r.now % 20 != self.frame_phase):
             r.m.actuator_gainprm[4:, 0] = 0
             r.m.actuator_biasprm[4:, 1] = 0
             self.enabled = False
         previous_offset = self.offset
-        if permitted and r.now % 20 == self.frame_phase:
+        if permitted and (gate is not None or r.now % 20 == self.frame_phase):
             if not self.enabled:
                 r.m.actuator_gainprm[4:, 0] = self.gain
                 r.m.actuator_biasprm[4:, 1] = self.bias
@@ -315,7 +318,7 @@ class Fixture:
             # Mirror the MCU rounding to the nearest nominal 50 Hz PCA9685 tick.
             width = r.ctrl.jaw_width(True) if self.wide_open else int(162 * target) - 32
 
-            self.offset = width
+            self.offset = width if gate is None else round((gate.current[0]-gate.current[1])*10000/4096)
 
             def ticks(us):
                 return (us * 4096 + 10000) // 20000
@@ -323,10 +326,10 @@ class Fixture:
             r.d.ctrl[4:] = [
                 radians(self.g.travel + s * self.skew)
                 * s
-                * (ticks(1500 + s * width) - ticks(1500))
+                * ((ticks(1500 + s * width) if gate is None else gate.current[i]) - ticks(1500))
                 * 20000
                 / (130 * 4096)
-                for s in SIDES
+                for i,s in enumerate(SIDES)
             ]
         # Use previous solved servo torques to load the supply next tick.
         self.amps = 0.0

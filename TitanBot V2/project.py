@@ -222,7 +222,7 @@ def electronics():
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window"),("verified_3v3","firmware-verified")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -276,6 +276,8 @@ def verify():
     call(PY, "recovery_report.py")
     call(PY, "signal_loss.py")
     call(PY, "window_study.py")
+    call(PY, "verified_study.py")
+    call(PY, "permit_trial.py")
     regression()
 
 
@@ -378,6 +380,7 @@ def pack():
                 "probes-template.csv",
                 "pairs-template.csv",
                 "jaw-template.csv",
+                "verified-template.csv",
             ):
                 continue
             items.append(p)
@@ -491,6 +494,23 @@ def pack():
             "exports/Window.pdf",
             "renders/D062-section.png",
             "src/window.h",
+            "src/verified.h",
+            "results/firmware-verified.json",
+            "results/v-control.json",
+            "results/v-missions.csv",
+            "results/v-edge.csv",
+            "results/v-events.csv",
+            "bench/verified-template.csv",
+            "results/v-prefix.csv",
+            "results/v-stall.json",
+            "results/v-stall.csv",
+            "permit_trial.py",
+            "verified_capture.py",
+            "verified_pwm.py",
+            "verified_trials.py",
+            "verified_study.py",
+            "test_verified.py",
+            "electronics/window/verified.md",
             "results/firmware-window.json",
             "results/Window.xml",
             "results/window-erc.txt",
@@ -815,6 +835,7 @@ def main():
         call(PY,"window_install.py")
         call(PY,"window_fit.py")
         call(PY,"window_trials.py")
+        call(PY,"verified_trials.py")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

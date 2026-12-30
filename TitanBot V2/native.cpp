@@ -8,6 +8,52 @@
 #include "src/axial.h"
 #include "src/monitor.h"
 #include "src/window.h"
+#include "src/verified.h"
+API int frame_verified(uint8_t* buf,int pan,int offset,int opening,int previous,int lastPanLow){
+    return titan::verified::encode(buf,pan,offset,opening!=0,previous,uint8_t(lastPanLow));
+}
+// Exhaust all pan commands, including transitions to and from FULL_OFF.
+// STOP after the third acknowledged byte is the only split OFF field.
+// ON_L/H are constant across the entire range.
+API int pan_prefix_failures(int revised){
+    auto width=[](uint8_t lo,uint8_t hi)->int{
+        return hi&16 ? 0 : ((int(hi)*256+lo-titan::window::first)&4095);
+    };
+    uint8_t a[16]={},b[16]={};
+    auto encode=[&](uint8_t* dest,int i,int last){
+        const int pan=1100+i/2;
+        if(revised)titan::verified::encode(dest,pan,0,i&1,0,uint8_t(last));
+        else titan::window::frame(dest,pan,0,i&1);
+    };
+    int failures=0;
+    for(int i=0;i<1602;i++){
+        encode(a,i,147);
+        for(int j=0;j<1602;j++){
+            encode(b,j,a[2]);
+            if(a[0]!=b[0] || a[1]!=b[1])return -1;
+            const int mixed=width(b[2],a[3]);
+            if(mixed!=width(a[2],a[3]) && mixed!=width(b[2],b[3]))failures++;
+        }
+    }
+    return failures;
+}
+API int verify_bank(const uint8_t* wanted,const uint8_t* actual,unsigned n){
+    return titan::verified::matches(wanted,actual,n);
+}
+API int deadline_probe(uint32_t start,uint32_t last,uint32_t poll,uint32_t resume,int cancel){
+    titan::verified::PermitTimer p;
+    if(!p.renew(start)||!p.renew(last))return -1;
+    if(cancel)p.disable();
+    const bool expired=p.expire(poll);
+    const bool renewed=p.renew(resume);
+    return int(expired)+2*int(renewed)+4*int(p.tripped);
+}
+API int verify_dwell(uint32_t now,uint32_t off,int enabled){
+    return titan::verified::restart(now,off,enabled!=0);
+}
+API void servo_fault(titan::Controller* ctl,int bus,uint32_t now){
+    ctl->stop(bus?titan::BUS:titan::INTERLOCK,now);
+}
 API int frame_window(uint8_t* buf,int pan,int offset,int opening){
     if(!titan::window::frame(buf,pan,offset,opening!=0))return -1;
     titan::window::channel(buf+12,titan::window::clockOn,titan::window::clockOff);
