@@ -35,6 +35,15 @@ def validate(d):
             and type(d.get("rise_C")) in (int,float) and abs(d["rise_C"])<1e6
             and all(integer(d.get(k), 1) for k in ("cool_req","cool_ok","temp_ok"))
         ))
+        and ("guard" not in d or (
+            type(d.get("local_C")) is list and len(d["local_C"])==10
+            and type(d["guard"]) is list and len(d["guard"])==8
+            and integer(d["guard"][0],8) and integer(d["guard"][6],2)
+            and all(type(v) in (int,float) and abs(v)<=1300 for v in d["guard"][1:])
+            and 0<=d["guard"][1]<=662 and 0<=d["guard"][2]<=1200
+            and 0<=d["guard"][4]<=80 and 0<=d["guard"][7]<=55.04
+            and (d["trip"]!=1 or d["guard"][0]==0)
+        ))
         and ("local_C" not in d or (
             d.get("cool_req")==1 and type(d["local_C"]) is list and len(d["local_C"]) in (5,10)
             and all(type(t) in (int,float) and -10<=t<=70 for t in d["local_C"])
@@ -77,7 +86,7 @@ class Recorder:
             self.dropped += 1
         else:
             self.rows.append(
-                dict(host_s=now, accepted=accepted, telemetry={k: report[k] for k in [*FIELDS,*COOLING,'local_C'] if k in report})
+                dict(host_s=now, accepted=accepted, telemetry={k: report[k] for k in [*FIELDS,*COOLING,'local_C','guard'] if k in report})
             )
 
     def __exit__(self, kind, *_):

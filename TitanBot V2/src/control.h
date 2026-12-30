@@ -5,6 +5,7 @@
 #include "pins.h"
 #include "cooling.h"
 #include "local.h"
+#include "response.h"
 
 namespace titan {
 // Little-endian wire format. The radio session changes at each stop/fault.
@@ -15,7 +16,7 @@ struct Frame {
 };
 static_assert(sizeof(Frame) == 20, "wire layout");
 enum Mode : uint8_t { STOP=0, ARM=1, DRIVE=2 };
-enum Trip : uint8_t { IDLE=0, OK, LOST, SUPPLY, CURRENT, INTERLOCK, BRIDGE, BUS, STALL, HOT, RANGE, TACH_FAULT, PROBE_FAULT, HEAT_RISE };
+enum Trip : uint8_t { IDLE=0, OK, LOST, SUPPLY, CURRENT, INTERLOCK, BRIDGE, BUS, STALL, HOT, RANGE, TACH_FAULT, PROBE_FAULT, HEAT_RISE, ENERGY_LIMIT, RESPONSE_FAULT };
 struct Inputs {
     float volts, amps, temp, cm;
     bool run, driver, bus;
@@ -105,12 +106,18 @@ struct Controller {
     Thermometer probe;
     bool distributed=false;
     LocalScan local;
+    ResponseWatch response;
+    Trip responseTrip() const {
+        return response.cause==ResponseWatch::NONE ? OK :
+            (response.cause==ResponseWatch::ENERGY || response.cause==ResponseWatch::DUTY) ? ENERGY_LIMIT : RESPONSE_FAULT;
+    }
     bool probeOK(uint32_t now) const {return distributed?local.valid(now):probe.valid(now);}
     float estimate() const {return distributed?local.peak():probe.riseEstimate();}
     float entryLimit() const {return distributed?LocalScan::ENTRY:ENTRY_C;}
     bool needsCooling() const { return metered && transitions==10; }
     Trip coolingCheck(uint32_t now) const {
         if(!needsCooling()) return OK;
+        if(response.enabled && response.cause!=ResponseWatch::NONE)return responseTrip();
         if(!blower.valid(now)) return TACH_FAULT;
         if(!probeOK(now)) return PROBE_FAULT;
         if(distributed)return local.peak()>=LocalScan::LIMIT ? HOT : OK;
@@ -149,6 +156,16 @@ struct Controller {
     void tick(uint32_t now, const Inputs &in) {
         coastSlot=false;
         if(brake && now-brakeStart>=(active()?changeMs:250u))brake=false;
+        if(response.enabled && (active() || response.started)) {
+            const bool valid=in.bus && std::isfinite(in.volts) && in.volts>0 &&
+                std::isfinite(in.amps) && local.paired && local.valid(now);
+            response.observe(now,in.volts,in.amps,local,valid);
+            if(response.cause!=ResponseWatch::NONE) {
+                if(response.cause==ResponseWatch::GAP && !valid)
+                    return stop(!in.bus || !std::isfinite(in.volts) || !std::isfinite(in.amps) ? BUS : PROBE_FAULT);
+                return stop(responseTrip());
+            }
+        }
         if(!active()&&!brake) return;
         if(!in.run) return stop(INTERLOCK);
         if(!in.driver)return stop(BRIDGE);

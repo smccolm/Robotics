@@ -78,6 +78,8 @@ for name in [
     "rolling-paths.csv","o-register.csv","rolling-video.csv","rolling-axle-video.csv","rolling-drive.csv","rolling-stress.csv","rolling-refine.csv",
     "cooling-faults.csv","cooling-events.csv","cooling-obstruction.csv","cooling-watch.json",
     "o-bond.json","o-bond.csv","o-bond-trace.csv",
+    "r-validation.csv", "r-validation.json",
+    "r-pulse.json", "r-pulse.csv", "r-challenge.json", "r-challenge.csv", "r-matched.json", "r-schedules.csv", "r-inlet.csv",
     "p-art.json","q-art.json","q-interface.csv","q-paired.json","q-schedules.csv","q-kit.json","q-faults.csv","q-inlet.csv","q-gaps.csv",
     "p-local.json","p-analog.json","p-analog.csv","p-schedules.csv","p-inlet.csv","p-gaps.csv","p-kit.json","p-faults.csv",
     "o-clearance.json","o-installed.csv","o-cartridges.csv","o-jackets.csv","o-wire-fit.json","o-summary.json",
@@ -340,7 +342,7 @@ for part in CATALOG["rolling"]["make"]:
 for name in ("integrated","wheelO","driveO","boardO","powerO","monitorO"):
     ASSETS["/"+name+".png"]=ROOT/"renders"/(name+".png")
 
-O_RAILS = ("rolling","thick","thermal","paired")
+O_RAILS = ("rolling","thick","thermal","paired","response")
 ASSETS["/Q02.step"]=ROOT/"fabrication/paired/Q02.step"
 ASSETS["/Q02.dxf"]=ROOT/"fabrication/paired/Q02.dxf"
 ASSETS["/Q01-sensors.step"]=ROOT/"fabrication/paired/Q01-sensors.step"
@@ -379,9 +381,12 @@ class Bench:
         return seated_drive() if self.rail=="seated" else Drive()
 
     def fit_supply(self, seed):
-        if self.rail in ("thermal","paired"):
+        if self.rail in ("thermal","paired","response"):
             from local_plant import LocalPlant
-            self.r.local=self.r.sensors=LocalPlant(self.r.ctrl,self.r.ambient,paired=self.rail=="paired")
+            self.r.local=self.r.sensors=LocalPlant(self.r.ctrl,self.r.ambient,paired=self.rail!="thermal")
+            if self.rail=="response":
+                self.r.ctrl.use_response()
+                self.r.local.watch=True
         if self.rail == "seated":
             self.r.ctrl.use_rl809()
         if self.rail != "pack":
@@ -467,6 +472,7 @@ class Bench:
                 "hot_ntc",
                 "pair_split",
                 "pair_alias",
+                "both_lift",
                 "inlet",
                 "stall",
                 "encoder",
@@ -476,7 +482,7 @@ class Bench:
                 "near",
             ]:
                 return
-            if fault in ("pair_split","pair_alias") and self.rail!="paired":
+            if fault in ("pair_split","pair_alias","both_lift") and self.rail not in ("paired","response"):
                 return
             if fault in ("open_ntc","hot_ntc") and not self.r.local:
                 return
@@ -485,6 +491,7 @@ class Bench:
                 self.r.local.hot=fault=="hot_ntc"
                 self.r.local.split=fault=="pair_split"
                 self.r.local.alias=fault=="pair_alias"
+                self.r.local.lift_ms=self.r.now if fault=="both_lift" else None
             if fault in ("tach","probe") and not self.r.sensors:
                 return
             if self.r.sensors:

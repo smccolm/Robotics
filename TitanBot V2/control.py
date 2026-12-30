@@ -12,7 +12,7 @@ from design import ROOT
 from protocol import TRIPS as TRIPS
 from protocol import frame as frame
 
-SOURCES = (ROOT / "native.cpp", ROOT / "src/control.h", ROOT / "src/pins.h", ROOT / "src/axial.h", ROOT / "src/monitor.h", ROOT / "src/cooling.h", ROOT / "src/local.h")
+SOURCES = (ROOT / "native.cpp", ROOT / "src/control.h", ROOT / "src/pins.h", ROOT / "src/axial.h", ROOT / "src/monitor.h", ROOT / "src/cooling.h", ROOT / "src/local.h", ROOT / "src/response.h")
 revision = hashlib.sha256(b"".join(p.read_bytes() for p in SOURCES)).hexdigest()[:16]
 DLL = ROOT / "exports" / ("controller-" + revision + (".dll" if os.name == "nt" else ".so"))
 
@@ -84,6 +84,9 @@ def load():
         ("cooling_poll", c_int, [c_void_p,c_uint32,c_uint32,c_int,c_int]),
         ("use_local",None,[c_void_p]),
         ("use_paired",None,[c_void_p]),
+        ("use_response",None,[c_void_p]),
+        ("watch_values",None,[c_void_p,POINTER(c_float)]),
+        ("replay_response",c_int,[POINTER(c_float),c_int,POINTER(c_float),POINTER(c_float),POINTER(c_float),c_int]),
         ("paired_poll",c_int,[c_void_p,c_uint32,c_uint32,c_int,c_int]),
         ("replay_paired",c_int,[POINTER(c_float),c_int,POINTER(c_float)]),
         ("replay_local",c_int,[POINTER(c_float),c_int,POINTER(c_float)]),
@@ -158,6 +161,16 @@ class Controller:
     def use_paired(self):
         API.use_paired(self.obj)
         self.paired=True
+
+    def use_response(self):
+        API.use_response(self.obj)
+        self.paired=True
+
+    def response(self):
+        out=(c_float*8)()
+        API.watch_values(self.obj,out)
+        return dict(cause=int(out[0]),energy_J=out[1],load_J=out[2],rise_C=out[3],fall_C=out[4],
+                    logic_C=out[5],side=int(out[6]),busy_s=out[7])
 
     def paired_poll(self,now,edges,code,second):
         return API.paired_poll(self.obj,now,edges,code,second)

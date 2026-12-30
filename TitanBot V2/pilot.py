@@ -7,6 +7,9 @@ from contextlib import nullcontext
 from capture import Recorder, validate
 from protocol import TRIPS, frame
 
+# R serializes up to 679 bytes. Retain the complete UDP datagram.
+REPORT_BYTES = 1024
+
 
 class Pilot:
     def __init__(self):
@@ -58,6 +61,7 @@ class Pilot:
             and now - self.last < 0.14
             and not self.stop_left
             and self.telemetry["trip"] != 1
+            and not self.telemetry.get("guard", [0])[0]
             and self.requested is None
             and not any(self.axes)
         ):
@@ -156,7 +160,7 @@ def run(recorder=None):
         try:
             for _ in range(8):
                 try:
-                    report = json.loads(s.recv(512))
+                    report = json.loads(s.recv(REPORT_BYTES))
                     accepted = validate(report) and p.report(now, report)
                     if recorder:
                         recorder.add(now, report, accepted)
@@ -189,6 +193,8 @@ def run(recorder=None):
                 + "    ".join(str(t.get(k, "?")) + k for k in ["V", "A", "C", "cm"])
                 + "\nEncoder edges  "
                 + str(t.get("ticks"))
+                + (f"\nHeat guard {t['guard'][0]}   {t['guard'][1]:.1f} J   {t['guard'][7]:.1f} s above 7 W"
+                   if "guard" in t else "")
             )
         root.after(20, loop)
 

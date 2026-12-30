@@ -137,6 +137,15 @@ test_local_voltage (test_registered.RegisteredTests.test_local_voltage) ... ok
 test_monitor (test_registered.RegisteredTests.test_monitor) ... ok
 test_pinout (test_registered.RegisteredTests.test_pinout) ... ok
 test_turns (test_registered.RegisteredTests.test_turns) ... ok
+test_capture_and_rearm (test_response.ResponseChecks.test_capture_and_rearm) ... ok
+test_energy_power_and_early_response (test_response.ResponseChecks.test_energy_power_and_early_response) ... ok
+test_fresh_histories_separate_from_calibration (test_response.ResponseChecks.test_fresh_histories_separate_from_calibration) ... ok
+test_idle_debt_wrap_gaps_and_regeneration (test_response.ResponseChecks.test_idle_debt_wrap_gaps_and_regeneration) ... ok
+test_live_double_lift (test_response.ResponseChecks.test_live_double_lift) ... ok
+test_pulse_cannot_prove_mount (test_response.ResponseChecks.test_pulse_cannot_prove_mount) ... ok
+test_reference_failures_and_alternatives (test_response.ResponseChecks.test_reference_failures_and_alternatives) ... ok
+test_stress_summary_recomputed (test_response.ResponseChecks.test_stress_summary_recomputed) ... ok
+test_view_factors (test_response.ResponseChecks.test_view_factors) ... ok
 test_joint_cohort (test_retainer.AxleTests.test_joint_cohort) ... ok
 test_local_screen (test_retainer.AxleTests.test_local_screen) ... ok
 test_mission_replay_and_impacts (test_retainer.AxleTests.test_mission_replay_and_impacts) ... ok
@@ -175,6 +184,6 @@ test_paired_carrier (test_thermal.ProbeTests.test_paired_carrier) ... ok
 test_paired_netlist (test_thermal.ProbeTests.test_paired_netlist) ... ok
 
 ----------------------------------------------------------------------
-Ran 163 tests in 101.085s
+Ran 172 tests in 104.526s
 
 OK

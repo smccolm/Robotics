@@ -165,6 +165,9 @@ void setup(){
     ctl.distributed=true;
 #ifdef PAIRED_PROBES
     ctl.local.paired=true;
+#ifdef RESPONSE_WATCH
+    ctl.response.enabled=true;
+#endif
 #endif
 #endif
     if(ctl.needsCooling() && !ctl.distributed){
@@ -238,7 +241,7 @@ void loop(){
         int16_t gz=0,mx=0,my=0;
         bool gyro=read16(IMU,0x47,gz);
         bool compass=read16(MAG,0,mx,true)&&read16(MAG,2,my,true);
-        char msg[560];
+        char msg[680];
         int n=snprintf(msg,sizeof(msg),"{\"session\":%u,\"seq\":%u,\"trip\":%d,\"V\":%.3f,\"A\":%.3f,\"C\":%.2f,\"cm\":%.1f,\"ticks\":[%u,%u,%u,%u],\"fan\":%u,\"gyro_ok\":%d,\"gz_raw\":%d,\"mag_ok\":%d,\"mag_xy\":[%d,%d],\"ms\":%u,\"age\":%u,\"brake\":%d,\"run_ok\":%d,\"fault_n\":%d,\"bus_ok\":%d,\"cool_req\":%d,\"rpm\":%u,\"cool_ok\":%d,\"temp_ok\":%d,\"rise_C\":%.2f}",
           ctl.session,ctl.sequence,int(ctl.state),in.volts,in.amps,in.temp,cm,counts[0],counts[1],counts[2],counts[3],fanEdges,gyro,gz,compass,mx,my,
           now,now-ctl.last,int(ctl.brake),int(in.run),int(in.driver),int(in.bus),
@@ -253,6 +256,14 @@ void loop(){
                     ",\"local_C\":[%.2f,%.2f,%.2f,%.2f,%.2f]}",t[0],t[1],t[2],t[3],t[4]);
             if(extra<=0)return;
             n+=extra-1;
+        }
+        if(ctl.response.enabled && n>0 && n<int(sizeof(msg))){
+            const auto &r=ctl.response;
+            int more=snprintf(msg+n-1,sizeof(msg)-n+1,
+                ",\"guard\":[%u,%.2f,%.2f,%.2f,%.2f,%.2f,%u,%.3f]}",
+                unsigned(r.cause),r.total/1e6,r.demand/1e6,r.rise,r.fall,r.logicRise,unsigned(r.side),r.busyMs*.001);
+            if(more<=0)return;
+            n+=more-1;
         }
         if(n<=0 || n>=int(sizeof(msg)))return;
         // Discard a diagnostic line rather than blocking the control task.

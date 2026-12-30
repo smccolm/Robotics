@@ -112,7 +112,7 @@ def fault_tests():
     return dict(n=len(rows), max_ms=max(r[4] for r in rows))
 
 
-def lift(q, g, channel, delay, ga, gb, ac, bc, trace):
+def lift(q, g, channel, delay, ga, gb, ac, bc, trace, meter=None):
     """Exact step loss at delay. Sample each bank with the firmware mux."""
     # Analytical first-order response to the exponential package rise.
     # Continue from the old bead temperature at the instant contact changes.
@@ -135,7 +135,10 @@ def lift(q, g, channel, delay, ga, gb, ac, bc, trace):
 
     a, b = readings(ga, ac, False), readings(gb, bc, True)
     c = controller()
-    c.use_paired()
+    if meter is not None:
+        c.use_response()
+    else:
+        c.use_paired()
     peak = 0
     for j in range(-50, len(t)):
         ch = COMMANDS.index(c.local_command())
@@ -153,7 +156,10 @@ def lift(q, g, channel, delay, ga, gb, ac, bc, trace):
             assert c.send(ms, 1)
         if j % 5 == 0:
             assert c.send(ms, 2, (0.4, 0, 0, 0, 0))
-        c.tick(ms, ticks=[ms] * 4)
+        if meter is not None:
+            c.tick(ms, *meter, ticks=[ms] * 4)
+        else:
+            c.tick(ms, ticks=[ms] * 4)
         v = c.local_readings()
         peak = max(peak, max(v))
         if trace is not None and (j % 100 == 0 or (j >= start - 200 and ch == channel)):
@@ -173,11 +179,12 @@ def lift(q, g, channel, delay, ga, gb, ac, bc, trace):
                 round(peak, 3),
                 round(max(v), 3),
                 c.state,
+                *([*list(c.response().values())[:5]] if meter is not None else []),
             ]
     raise RuntimeError("contact loss went undetected during the fixture interval")
 
 
-def inlet():
+def inlet(watch=None):
     # Repeat the P obstruction trace on each individual location in turn.
     q = losses(1.38, 3.3, 0.85, 0.12, 0.39 * 1.38**2)
     g = conductance(point(free=0.12)["delivered"], 0.045)
@@ -207,14 +214,31 @@ def inlet():
                         if channel == 0 and mode == "a_lifts" and ac == bc == -1
                         else None
                     )
-                    row = lift(q, g, channel, delay, ga, gb, ac, bc, record)
+                    row = lift(
+                        q,
+                        g,
+                        channel,
+                        delay,
+                        ga,
+                        gb,
+                        ac,
+                        bc,
+                        record,
+                        None if watch is None else watch.meter,
+                    )
                 else:
                     a = signals(temp, 36, ga, 1.5, ac)
                     b = signals(temp, 36, gb, 1.5, bc, True)
-                    row = run_case(temp, 36, a, b)
+                    row = (
+                        run_case(temp, 36, a, b)
+                        if watch is None
+                        else watch.inlet_run(temp, a, b)
+                    )
                 data.append([channel, mode, ac, bc, *row])
                 if channel == 0 and ac == bc == -1:
-                    results[mode] = dict(stop_s=row[0], hot_C=row[1], trip=row[-1])
+                    results[mode] = dict(stop_s=row[0], hot_C=row[1], trip=row[4])
+    if watch is not None:
+        return data
     table(
         OUT / "q-inlet.csv",
         "location mode a_corner b_corner active_s guarded_C indicated_peak_C last_C trip".split(),
@@ -270,9 +294,10 @@ def sweep(ambient):
     )
 
 
-def matrix():
+def matrix(watch=None):
     seeds, ambient, g, eff = input_rows()
-    sweep(ambient)
+    if watch is None:
+        sweep(ambient)
     table_rows = []
     cases = {}
     for group, spread, names in [
@@ -345,7 +370,11 @@ def matrix():
                         int(seed),
                         round(float(air), 4),
                         peak,
-                        *run_case(temp, air, aa, bb),
+                        *(
+                            run_case(temp, air, aa, bb)
+                            if watch is None
+                            else watch.schedule(temp, aa, bb, eff[i], i)
+                        ),
                     ]
                 )
         for name, r in rows.items():
@@ -362,6 +391,8 @@ def matrix():
             cases[name] = counts
             print(name, counts, flush=True)
             table_rows.extend([[name, *row] for row in r])
+    if watch is not None:
+        return table_rows, cases
     table(
         OUT / "q-schedules.csv",
         "case seed ambient_C unguarded_C active_s guarded_C indicated_peak_C last_C trip".split(),

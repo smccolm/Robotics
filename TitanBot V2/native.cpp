@@ -27,6 +27,15 @@ API int cooling_poll(Controller* q,uint32_t ms,uint32_t edges,int config,int raw
 }
 API void use_local(Controller* q){q->distributed=true;}
 API void use_paired(Controller* q){q->distributed=q->local.paired=true;}
+API void use_response(Controller* q){use_paired(q);q->response.enabled=true;}
+static void metrics(const ResponseWatch& w,float* out){
+    out[0]=float(w.cause);out[1]=w.total/1e6f;out[2]=w.demand/1e6f;
+    out[3]=w.rise;out[4]=w.fall;
+}
+API void watch_values(Controller* q,float* out){
+    const auto &r=q->response;
+    metrics(r,out);out[5]=r.logicRise;out[6]=float(r.side);out[7]=r.busyMs*.001f;
+}
 API int paired_poll(Controller* q,uint32_t ms,uint32_t edges,int a,int b){
     q->blower.poll(ms,edges);
     q->local.accept(ms,a,b);
@@ -42,12 +51,14 @@ API int local_poll(Controller* q,uint32_t ms,uint32_t edges,int code){
 }
 // Fixture only. Interpolate five analog ADC levels between successive
 // one-second thermal states. The firmware still clocks one mux word per tick.
-static int replay(const float* levels,int seconds,float* result,bool paired) {
+static int replay(const float* levels,int seconds,float* result,bool paired,const float* meter=nullptr,float* history=nullptr,unsigned version=4) {
     Controller c;
     c.useBufferedDrive(true);
     c.transitions=10;
     c.distributed=true;
     c.local.paired=paired;
+    c.response.enabled=meter!=nullptr;
+    c.response.version=version;
     int stride=paired?10:5;
     uint32_t seq=0;
     int end=seconds*100;
@@ -69,7 +80,20 @@ static int replay(const float* levels,int seconds,float* result,bool paired) {
         if(!j)c.receive({c.session,++seq,0,0,0,0,0,ARM,2},ms);
         if(j%5==0)c.receive({c.session,++seq,400,0,0,0,0,DRIVE,2},ms);
         Inputs in{7.8f,1.5f,c.estimate(),100.f,true,true,true,{ms,ms,ms,ms}};
+        if(meter) {
+            // Piecewise-constant demand over (t, t+1]. The measurement at
+            // the right endpoint covers the preceding control interval.
+            int n=(j?j-1:0)/100;
+            in.volts=meter[2*n]; in.amps=meter[2*n+1];
+        }
         c.tick(ms,in);
+        if(meter && (!c.active() || j==end-1))metrics(c.response,result+3);
+        if(history && (j%10==0 || !c.active())) {
+            float *v=history+10*(j/10);
+            metrics(c.response,v);
+            v[5]=ms*.001f;v[6]=c.local.sample[0];v[7]=c.local.sample[5];
+            v[8]=c.estimate();v[9]=in.volts*in.amps;
+        }
         peak=fmaxf(peak,c.estimate());
         if(!c.active()) {
             result[0]=peak; result[1]=c.estimate(); result[2]=float(c.state);
@@ -78,6 +102,9 @@ static int replay(const float* levels,int seconds,float* result,bool paired) {
     }
     result[0]=peak; result[1]=c.estimate(); result[2]=float(c.state);
     return end;
+}
+API int replay_response(const float* levels,int seconds,float* result,const float* meter,float* history,int version){
+    return replay(levels,seconds,result,true,meter,history,version);
 }
 API int replay_local(const float* levels,int seconds,float* result) {
     return replay(levels,seconds,result,false);

@@ -2,6 +2,17 @@
 
 **No physical trial has been claimed.** Keep the [unit ledger](units.csv) separate from generated results. The estimand is the chance that an independently fabricated unit of one frozen revision can be assembled without unplanned rework, powered, controlled and stopped on one predeclared mission. A different environment, duty cycle or process requires a new qualification. Do not treat repeat drives on one robot as independent builds.
 
+## R power and contact checks
+
+Keep traction disconnected. [R](../electronics/response/README.md) uses the Q sensor kit and the existing shunt. Complete the Q checks below. Start with an instrumented fixture that has an independent current limit, temperature cutoff and stop. Freeze the mission, load and acceptance criteria before a trial. Save raw time series with fixture IDs, unit serial, calibration uncertainty, firmware hash and geometry revision.
+
+1. Compare pack voltage, current and integrated energy against a calibrated reference on a dummy load. Include idle, ramps, pulses, reversed current, short sampling gaps and the largest observed loop jitter. Bound shunt and ADC error including time alignment over both 20 and 60 seconds. Reassess the 50 mV and 50 mA budgets if any sample or integrated interval falls outside the model.
+2. On a separately controlled heater fixture check initial equilibrium, a warm restart, an extended idle, a side change, scheduled rests and loss of both bonds on one side. Include slow detachment and a misplaced probe contacting cold metal. Monitor the hottest package, plate, each sensor and room with independent references. Record false stops and missed faults, the hottest point through cutoff and at least five minutes of soak. Extend until temperature clearly falls. Establish a junction limit and margin independently.
+3. Compare matching bare and black Type II D002 samples under the same airflow with the harness and covers installed. Measure the change in steady heater power per kelvin of plate rise and its uncertainty at multiple loads. Check flatness, hardware fits, electrical bonding, masked areas and adhesive contact. Look for an installed gain near 0.043 W/K. Use the measured value for subsequent simulations.
+4. With the actuator outputs disconnected, verify PWM, brake, actual enable signals, operator stop, stale data and failed ARM. Check what survives controller reset and loss of power. A reset clears the R history. Verify an independent physical inhibit and inspection procedure before any release review.
+
+A successful simulated stop counts as an interrupted mission. Record physical outcomes only in the [unit ledger](units.csv).
+
 ## Q paired-probe transfer check
 
 Keep traction power disconnected. Use the [Q01 and Q02 drawings](../electronics/paired/README.md) and the [ten-channel capture template](pairs-template.csv). Check the exact insulation, strain relief, board underside, adhesive thickness and ceramic condition before attaching anything. Verify the fixture's independent temperature limit and reference calibration first. Repeat after handling, thermal cycling and vibration.

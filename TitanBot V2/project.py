@@ -201,6 +201,7 @@ def electronics():
     call(PY, "permit_sim.py", "--read")
     call(PY, "optical_study.py", "--read")
     call(PY, "thermal_analog.py")
+    call(PY, "response_pulse.py")
     call(PY, "thermal_board.py", "--art")
     # The installed board's drill pattern comes from the filled KiCad layout.
     # Refresh it if electronics changed after the mechanical preparation step.
@@ -217,7 +218,7 @@ def electronics():
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -262,6 +263,12 @@ def verify():
         call(PY, "thermal_analog.py")
     call(PY, "thermal_local.py")
     call(PY, "paired_heat.py")
+    if (EXPORT / "r-pulse.dat").exists():
+        call(PY, "response_pulse.py")
+    call(PY, "response_study.py")
+    call(PY, "response_trials.py")
+    call(PY, "response_finish.py")
+    call(PY, "response_validation.py")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -419,6 +426,21 @@ def pack():
             "electronics/thermal/Thermal.kicad_pcb",
             "electronics/thermal/Thermal.kicad_sch",
             "results/Thermal.xml",
+            "src/response.h",
+            "electronics/response/pulse.cir",
+            "electronics/response/README.md",
+            "results/r-matched.json",
+            "results/r-schedules.csv",
+            "results/r-inlet.csv",
+            "results/r-view.csv",
+            "results/r-view.json",
+            "results/r-validation.csv",
+            "results/r-validation.json",
+            "results/r-challenge.csv",
+            "results/r-challenge.json",
+            "results/r-pulse.csv",
+            "results/r-pulse.json",
+            "results/firmware-response.json",
             "electronics/paired/README.md",
             "electronics/paired/Paired.kicad_pcb",
             "electronics/paired/Paired.kicad_sch",

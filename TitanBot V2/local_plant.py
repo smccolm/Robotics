@@ -26,6 +26,8 @@ class LocalPlant:
         self.edges = 0
         self.paired = paired
         self.split = self.alias = False
+        self.lift_ms = None
+        self.watch = False
         self.other = self.body.copy()
         if paired:
             c.use_paired()
@@ -46,6 +48,12 @@ class LocalPlant:
             first, second = self.temp.copy(), self.temp.copy()
             first[0] = self.ambient + 0.25 * (56 - self.ambient)
             second[0] = 56
+        elif self.lift_ms is not None:
+            # Separate fixture. Both pickups see the same 56 C surface
+            # for four seconds, then both retain only 25% of its rise.
+            first = second = self.temp.copy()
+            gain = 1.0 if ms-self.lift_ms < 4000 else 0.25
+            first[0] = self.ambient + gain * (56 - self.ambient)
         self.body += (first - self.body) * (-math.expm1(-0.01 / 0.8))
         if self.paired:
             self.other += (second - self.other) * (-math.expm1(-0.01 / 0.8))

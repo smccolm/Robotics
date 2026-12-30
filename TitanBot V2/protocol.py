@@ -17,6 +17,8 @@ TRIPS = [
     "blower tach",
     "temperature probe",
     "temperature rise",
+    "energy limit",
+    "thermal response",
 ]
 
 

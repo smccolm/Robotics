@@ -106,20 +106,20 @@ $('meters').innerHTML = metrics
   )
   .join('');
 const values = all('.metric span');
-const isBearing = s => ['rolling','thick','thermal','paired'].includes(s?.rail);
+const isBearing = s => ['rolling','thick','thermal','paired','response'].includes(s?.rail);
 function update(s) {
   if (sim?.owner && !s.owner) clear();
   const swapped = sim?.rail !== s.rail;
   sim = s;
   if (swapped) {
-    const paired=s.rail==='paired';
+    const paired=s.rail==='paired'||s.rail==='response';
     $('kitSheet').href=paired?'/Paired.pdf':'/Thermal.pdf';
     $('kitSheet').textContent=paired?'Q01 schematic ↗':'P01 schematic ↗';
     $('kitStep').href=paired?'/Q01-sensors.step':'/P01-sensors.step';
     $('kitBom').href=paired?'/paired-bom.csv':'/thermal-bom.csv';
     $('kitLeads').href=paired?'/paired-leads.csv':'/thermal-leads.csv';
     $('kitTile').hidden=!paired;
-    for(const k of ['pair_split','pair_alias']) $('fault').querySelector('option[value="'+k+'"]').disabled=!paired;
+    for(const k of ['pair_split','pair_alias','both_lift']) $('fault').querySelector('option[value="'+k+'"]').disabled=!paired;
     const keyed = s.rail === 'keyed', seated = s.rail === 'seated';
     const folder = isBearing(s) ? '/integrated/' : keyed ? '/registered/' : seated ? '/preload/' : '/';
     $('purchases').href = folder + 'buy.csv';
@@ -134,7 +134,7 @@ function update(s) {
   const entry=s.local_C?60:58.5;
   $('localKit').hidden=!s.local_C;
   for(const k of ['open_ntc','hot_ntc']) $('fault').querySelector('option[value="'+k+'"]').disabled=!s.local_C;
-  const inhibited=cool && (!cool.tach_ok || !cool.probe_ok || cool.rise_C>entry);
+  const inhibited=s.guard?.cause || cool && (!cool.tach_ok || !cool.probe_ok || cool.rise_C>entry);
   $('test').disabled = $('arm').disabled = s.busy || s.brake || !s.signal || !!s.payload || !!inhibited;
   for(const k of ['tach','probe']) $('fault').querySelector('option[value="'+k+'"]').disabled=!cool;
   $('payload').disabled = s.busy || !!s.payload || s.brake || s.fault !== 'clear';
@@ -166,6 +166,12 @@ function update(s) {
     }
     else if(cool) $('powerSample').textContent+='\nTach '+(cool.tach_ok?cool.rpm+' rpm':'unverified')+
       ' · TMP102 '+(cool.probe_ok?fixed(cool.reading_C,1)+' °C · Guard '+fixed(cool.rise_C,1)+' °C':'stale');
+    if (s.guard) {
+      const g=s.guard;
+      $('powerSample').textContent+='\n60 s · '+fixed(g.energy_J,1)+' J / 660 J · '+fixed(g.busy_s,1)+' s / 55 s'+
+        '\n20 s · '+fixed(g.load_J,1)+' J · Driver rise '+fixed(g.rise_C,1)+' °C'+
+        '\nLogic rise '+fixed(g.logic_C,1)+' °C · Pair fall '+fixed(g.fall_C,1)+' °C';
+    }
     $('powerSample').title = 'Simulated INA260 · ' + (p.contact_solver ? 'Payload contact model' : 'Manual motion current estimate');
     $('powerSample').classList.toggle('low',p.margin_V < 0);
   }
@@ -210,7 +216,12 @@ function update(s) {
       ' mm' +
       (s.demo ? '' : ' · Reset for new trial.');
   }
-  if(cool && !s.payload && !s.busy && inhibited)
+  if(s.guard?.cause){
+    const reasons=['','60 s energy limit','Insufficient driver heating','Both probes cooled abruptly','Sampling interrupted','Insufficient logic heating','Cooler driver reached 49 °C','Insufficient low-power time','Driver temperature sum fell under load'];
+    $('guide').textContent=reasons[s.guard.cause]+'. Stop latched. Reset the simulator to repeat.';
+  }else if(s.fault==='both_lift' && s.trip==='armed'){
+    $('guide').textContent='56 °C fixture · Both right probes lose contact together after 4 seconds.';
+  }else if(cool && !s.payload && !s.busy && inhibited)
     $('guide').textContent=!cool.tach_ok?'Check tach feedback. Clear the fault and wait for two good windows.':
       s.fault==='pair_split'?'Right driver probes disagree on the 56 °C fixture. Reset to clear.':
       s.fault==='pair_alias'?'CH5 address check failed. Reset to clear.':
@@ -265,7 +276,7 @@ const pages = {
     'Power & cooling',
     'Pack discharge and rail limits',
     'power.csv',
-    ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', '2S overload test', 'L · Wired load sweep', 'N · Peak demand', 'O · Fan cutoff', 'O · Sensor lag', 'O · Driver heat', 'P · Local probes', 'P · ADC scope', 'Q · Paired probes'],
+    ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', '2S overload test', 'L · Wired load sweep', 'N · Peak demand', 'O · Fan cutoff', 'O · Sensor lag', 'O · Driver heat', 'P · Local probes', 'P · ADC scope', 'Q · Paired probes', 'R · Dual loss', 'R · Heat pulse', 'R · Load trials', 'R · Deck finish'],
   ],
   rf: ['Radio', 'Indoor link budget', 'rf.csv', ['Timeout', 'Packet loss', 'RSSI']],
   pcb: [
@@ -1217,6 +1228,78 @@ function draw() {
   }
   if (tab === 'power') {
     if (option === 0) return airflow();
+    if (option === 20) {
+      const d=data['r-validation'], base=d.fresh_normal, fitted=d.finish_installed;
+      const groups=[base,d.finish_box,fitted,d.finish_subset];
+      const rows=base.running.map((_,i)=>[10*i,...groups.map(g=>g.running[i])]);
+      const completed=g=>g.r_finish+' / '+g.count;
+      $('title').textContent='R · Uninterrupted runs by deck finish';
+      $('export').href='/r-validation.csv';
+      sidebar('D002 · Black anodizing',[
+        ['Current deck · finished',completed(base)],
+        ['Box model · finished',completed(d.finish_box)],
+        ['Installed geometry · finished',completed(fitted)],
+        ['Partial geometry · finished',completed(d.finish_subset)],
+        ['Installed · added cooling',fixed(fitted.finish_W_K,4)+' W/K'],
+        ['Adverse · finished',completed(d.finish_installed_adverse)],
+        ['Adverse · above 67 °C',d.finish_installed_adverse.r_over],
+      ],'Each trace counts the same 160 normal schedules every 10 seconds. The box model blocks more radiation. The partial model leaves out the harness and much of the chassis.',
+      'The installed model includes cable envelopes. The finish is a proposed change. Measure its cooling effect and verify the sensor bonds on a physical deck.');
+      return traces(rows,[[1,'Current deck',135,160,'runs',0],[2,'Box model',135,160,'runs',0],
+        [3,'Installed geometry',135,160,'runs',0],[4,'Partial geometry',135,160,'runs',0]],'s',true);
+    }
+    if (option === 19) {
+      const d=data['r-validation'], rows=data['r-challenge'].chart.poor_path_gradual;
+      const n=d.fresh_normal, a=d.fresh_adverse;
+      $('title').textContent='R · Gradual loss of thermal contact';
+      $('export').href='/r-validation.csv';
+      sidebar('Variable loads',[
+        ['Normal · Q finished',n.q_finish+' / '+n.count],
+        ['Normal · R finished',n.r_finish+' / '+n.count],
+        ['Better deck · sensitivity',d.deck.r_finish+' / '+n.count],
+        ['Better joint · sensitivity',d.joint.r_finish+' / '+n.count],
+        ['Adverse · Q above 67 °C',a.q_over+' / '+a.count],
+        ['Adverse · R above 67 °C',a.r_over+' / '+a.count],
+        ['Adverse · R finished',a.r_finish+' / '+a.count],
+        ['R after stop · above 67 °C',a.soak_over],
+      ],'The trace shows a separate driver fault. Both sensors gradually lose contact while the actual package heats up. The controller detects a falling sum across both drivers.',
+      'The two cooling comparisons change model parameters only. The adverse cases include warm air and reduced cooling. Five minutes of simulated idle follow each R stop.');
+      return traces(rows,[[1,'Hot spot',30,70,'°C'],[2,'Probe A',30,70,'°C'],[3,'Probe B',30,70,'°C'],[4,'Hottest reading',30,70,'°C']],'s');
+    }
+    if (option === 18) {
+      const p=data['r-pulse'];
+      $('title').textContent='R · Why a heat pulse can miss a loose probe';
+      $('export').href='/r-pulse.csv';
+      sidebar('SPICE · Bench concept',[
+        ['Pulse length','2.0 s'],['Peak excitation',fixed(p.peak_mW,3)+' mW'],
+        ['Bonded · pulse rise',fixed(p.pulse_C[0])+' °C'],
+        ['Wrong surface · rise',fixed(p.pulse_C[1])+' °C'],
+        ['Air · pulse rise',fixed(p.pulse_C[2])+' °C'],
+        ['Bonded at end',fixed(p.final_C[0])+' °C'],
+        ['Wrong surface at end',fixed(p.final_C[1])+' °C']
+      ],'The first two probes shed the same heat during the pulse. Once the target heats, the one touching adjacent metal reads low.',
+      'A constructed counterexample. The robot uses the Q board without this pulse circuit.');
+      return traces(p.chart,[[1,'Target',28,52,'°C'],[2,'Bonded',28,52,'°C'],[3,'Wrong surface',28,52,'°C'],[4,'In air',28,52,'°C']],'s');
+    }
+    if (option === 17) {
+      const d=data['r-challenge'], r=data['r-matched'].cases, q=data['q-paired'].cases;
+      const cases=Object.values(d.cases);
+      const sum=fn=>cases.reduce((a,v)=>a+fn(v),0);
+      const rows=d.chart.poor_path_abrupt.filter(row=>row[0]>=237);
+      $('title').textContent='R · Both right probes lose contact';
+      $('export').href='/r-challenge.csv';
+      sidebar('Controller comparison',[
+        ['Q · poor deck above 67 °C',q.tile_poor_both.exceeded+' / '+r.tile_poor_both.count],
+        ['R · poor deck above 67 °C',r.tile_poor_both.exceeded+' / '+r.tile_poor_both.count],
+        ['R · stress finished',r.tile_stress.continuous+' / '+r.tile_stress.count],
+        ['Development trials',sum(x=>x.count)],
+        ['Q above 67 °C',sum(x=>x.q_over)],
+        ['R above 67 °C',sum(x=>x.exceeded)],
+        ['R finished',sum(x=>x.continuous)]
+      ],'Coupling falls from 95% to 25% over 239–240 s. The drop stops motion at '+fixed(rows.at(-1)[0],2)+' s, even though the two temperatures still agree.',
+      'The first two rows use the same poor deck heat path and loose probes. Open Load trials for other duty cycles. Real heat transfer still needs measurement.');
+      return traces(rows,[[1,'Hot spot',54,58,'°C'],[2,'Probe A',47,56,'°C'],[3,'Probe B',47,56,'°C'],[8,'Common drop',0,7,'°C']],'s');
+    }
     if (option === 16) {
       const q=data['q-paired'], s=q.cases, total=' / '+q.n;
       const lift=q.inlet.right.a_lifts;
@@ -1551,7 +1634,7 @@ const names = [
   'holdout',
   'evidence',
   'clearance',
-  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired',
+  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired','r-matched','r-challenge','r-pulse','r-validation',
 ];
 
 function updateChecks() {
@@ -1559,6 +1642,10 @@ function updateChecks() {
   const keyed = sim?.rail === 'keyed', seated = keyed || sim?.rail === 'seated';
   const c = isBearing(sim) ? data['o-clearance'] : keyed ? data['keyed-clearance'] : seated ? data['spring-clearance'] : data.clearance;
   const results = isBearing(sim) ? data[sim.rail==='thick'?'o-drag-check':'o-trial-check'] : keyed ? data['keyed-check'] : seated ? data['prospective-check'] : data.retention;
+  if(sim?.rail==='response'){
+    $('checks').textContent='R · Q probe board and INA260 · Monitor energy, heating response and rest time · Unverified hardware';
+    return;
+  }
   if(sim?.rail==='paired'){
     $('checks').textContent='Q · O base with dual ADC board and ceramic inserts · 10 sensors · 20 leads · Verify both bonds and the deck heat path';
     return;
