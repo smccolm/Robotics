@@ -1,0 +1,14 @@
+action,reference,qty,part,supplier,source,check
+start,O,1,TitanBot O,project,../integrated/README.md,Use Q paired probes and Y firmware
+apply,X,1,TB-X01,project,../drain/kit.csv,Retain X01 board with its three independent contacts
+omit,B22,1,TB-L22,SIMPOWER,../integrated/buy.csv,2S pack incompatible
+omit,B50,1,TLP-4000,Tenergy,../integrated/buy.csv,Do not use 2S charging equipment
+omit,B38,2,W21D2AH01-AKZ00-000,Carling,../integrated/buy.csv,12 V rating below 3S maximum
+replace,D001 D011 D012 D013 D014 D015,1 set,Y01 Y11 Y12 Y13 Y14 Y16,PCBWay,make.csv,Custom drawings for review only
+add,B06,4,CB3-8,MISUMI,https://us.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB3-8,3 mm grip and 5 mm nominal thread engagement
+request,Y22,1,TB-Y22 protected 3S1P assembly,SIMPOWER,https://www.simpower.co.nz/custom-designed-built-battery-packs/,Factory only. 58 x 70 x 22.5 mm envelope including protection. 100 mOhm factory limit at BAT. No supplier acceptance
+included,Y22 cells,3,INR-18650-P30B,Molicel,https://www.molicel.com/wp-content/uploads/Product-Data-Sheet-of-INR-18650-P30B-80111-2.pdf,Inside supplier pack only. Manufacturer to qualify complete pack
+request,Y50,1,TB-Y50 matched isolated charger,SIMPOWER,https://www.simpower.co.nz/,Off board. Custom companion requirement pending supplier approval. Do not substitute B50
+candidate,Y38,2,VAB1SW0B-AZW00-0,DigiKey,https://www.digikey.com/en/products/detail/carling-technologies/VAB1SW0B-AZW00-0/5114763,Separate bench fixture. 24 V DC DPST. Verify minimum load on RUN_OK pole and maximum 10 mOhm through each installed path including adapters
+reshape,B39 B40,1 pair,XT30U-F and XT30U-M,AMASS,leads.csv,5 mm pitch. Replaces W001 W002 W003 W014. Confirm 1.2 mOhm max per contact and mechanical fit
+review,B23,1,0251007.MXL,DigiKey,https://www.digikey.com/en/products/detail/littelfuse-inc/0251007-MXL/700753,No energized use pending fault-current and interrupt tests

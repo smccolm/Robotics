@@ -21,10 +21,17 @@ def ocv(soc):
     )
 
 
-@lru_cache(maxsize=4)
-def responses(window=False, bleed=False):
+# Effective source resistance at BAT, plus each loaded external switch.
+# Y includes 100 mOhm for the pack plus 5 mOhm for the net W001/2/3/14 and
+# connector change before the first tap. See series_leads.qualify.
+PAIR = (.050, .004)
+TRIPLE = (.105, .010)
+
+
+@lru_cache(maxsize=12)
+def responses(window=False, bleed=False, source=PAIR):
     data = json.loads(h.SOURCE.read_text())
-    edges = h.passive(data, h.matrix(data), 1.0, 0.050, 0.004, False, h.N_PATH)
+    edges = h.passive(data, h.matrix(data), 1.0, *source, False, h.N_PATH)
     if window:
         from window_copper import branches
 
@@ -81,14 +88,14 @@ def responses(window=False, bleed=False):
     )
 
 
-def sample(v, logic, vm, branches, eff=0.90, servo=5.0, drive=3.3, eta_vm=0.86, *, window=False, bleed=(), opto=None):
+def sample(v, logic, vm, branches, eff=0.90, servo=5.0, drive=3.3, eta_vm=0.86, *, window=False, bleed=(), opto=None, source=PAIR):
     if opto is not None:
         if not window or len(bleed) != 3 or opto < 0:
             raise ValueError("X01 needs three discharge currents and an LED supply current")
         bleed = (*bleed, opto)
     if bleed and (not window or len(bleed) != 4):
         raise ValueError("W01 needs all four bleed port currents")
-    a = responses(window, "drain" if opto is not None else bool(bleed))
+    a = responses(window, "drain" if opto is not None else bool(bleed), source)
     w = np.array([logic * 5 / eff, vm * drive / eta_vm, (sum(branches) + sum(bleed)) * servo / eff])
     u = np.array([v, 0.0, 0.0, 0.0, logic, vm, *branches, *bleed])
     # Vout sources each shift an isolated positive rail. Returns and the
@@ -142,8 +149,9 @@ def update(r, vm):
     bleed = r.gate.bleed_A if getattr(r,"gate",None) is not None else ()
     opto = getattr(getattr(r, "gate", None), "led_A", None)
     load = sum(b) + sum(bleed) + (opto or 0.0)
+    triple = getattr(supply,"three_series",False)
     v, i, vs, logic, vl, supply.vin, servo_in = sample(
-        ocv(r.soc),
+        ocv(r.soc)*(1.5 if triple else 1),
         (0.90 if r.fan else 0.69) + getattr(supply, "extra_logic_A", 0.0),
         vm,
         b,
@@ -151,7 +159,7 @@ def update(r, vm):
         eta_vm=supply.eff,
         servo=getattr(supply, "servo_setting", 5.0),
         window=getattr(supply, "window_board", False),
-        bleed=bleed, opto=opto,
+        bleed=bleed, opto=opto, source=TRIPLE if triple else PAIR,
     )
     r.volts, r.amps = quantize(v), quantize(i)
     if r.tool:

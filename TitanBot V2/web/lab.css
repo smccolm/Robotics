@@ -642,7 +642,14 @@ article .row a {
 @container (max-width: 925px) { #studio:has(#photographs:not([hidden])) .legend h2 {font-size:21px} }
 @container (max-width: 870px) { #studio:has(#photographs:not([hidden])) .legend {display:none} }
 
-#gateLinks:not([hidden]), #trace:not([hidden]) {
+#studio #bayLinks a {margin:0 1px;padding:5px}
+#bayLinks input {accent-color:var(--green);width:102px;vertical-align:middle}
+#bayLinks label, #bayTravel {font-size:12px;color:#d6e3ef}
+#bayTravel {min-width:46px}
+#bayLinks button {font-size:12px;min-height:24px;padding:4px 10px}
+#bayLinks button[aria-pressed=true] {color:#73e5cd}
+#studio:has(#bayLinks:not([hidden])) #hint {display:none}
+#bayLinks:not([hidden]), #gateLinks:not([hidden]), #trace:not([hidden]) {
   display:flex; gap:6px; position:absolute; top:64px; left:18px; max-width:calc(100% - 36px);
   align-items:center; flex-wrap:wrap; padding:6px; border-radius:8px;
   background:#0e1c29eb; border:1px solid #445765;
@@ -659,5 +666,5 @@ article .row a {
 #studio:has(#gateLinks:not([hidden])):has(#gateMount[aria-pressed=true]) .legend {
   background:#0b1825eb; padding:10px 14px; border-radius:8px; max-width:calc(100% - 46px);
 }
-#gateLinks a, #trace a {color:#7fdccb;font-size:12px;margin:0 7px}
+#bayLinks a, #gateLinks a, #trace a {color:#7fdccb;font-size:12px;margin:0 7px}
 @container (max-width: 660px) { #trace:not([hidden]) { top:88px } #studio:has(#trace:not([hidden])) #hint {display:none} }

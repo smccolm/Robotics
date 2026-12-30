@@ -314,6 +314,12 @@ void setup(){
 #ifdef L_BUFFERED
     ctl.useBufferedDrive(monitor.integrated);
 #endif
+#ifdef THREE_SERIES
+#if !defined(N_MONITOR) || !defined(VERIFIED_PWM) || !defined(EXTERNAL_MOTOR_3V3) || defined(K_HIGH_DRAIN)
+#error Y requires the metered 3.3 V drive and verified PWM without pulse boost
+#endif
+    ctl.useThreeSeries();
+#endif
 #ifdef K_HIGH_DRAIN
     ctl.highDrain=true;
 #endif

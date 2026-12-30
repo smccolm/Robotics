@@ -1,0 +1,17 @@
+object,other,lower_mm
+socket,W003,0.9749999999999973
+socket,W014,0.9749999999999973
+tails sweep,Quick keeper 1,1.6300000000000026
+socket,P4B,2.883809202960266
+socket,P4A,3.0276056968121576
+plug sweep,Bridge 1,4.25
+socket,Bridge 1,4.25
+tails sweep,Retaining clip 2,4.527189492071219
+tails sweep,Detent pin 2,5.43
+tails sweep,Bridge 1,5.93
+plug sweep,W003,6.674999999999999
+plug sweep,W014,6.674999999999999
+plug sweep,MPU6500 1,7.25
+socket,MPU6500 1,7.25
+plug sweep,Detent pin 2,7.2886898685566255
+plug sweep,fixture J driver star,8.541955279676898

@@ -174,6 +174,7 @@ API int cooling_valid(Controller* q,uint32_t ms){
 }
 API float cooling_estimate(Controller* q){return q->estimate();}
 API float cooling_temp(Controller* q){return q->distributed?q->local.peak():q->probe.celsius();}
+API void use_three_series(Controller* q,int baseline){q->useThreeSeries();if(baseline)q->seriesYaw=0;}
 API void use_metered(Controller* q){q->useBufferedDrive(true);}
 API int monitor_ok(int n,int maker,int die,int config,int status){
     Monitor m{n!=0};

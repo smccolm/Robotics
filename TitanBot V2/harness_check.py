@@ -257,12 +257,13 @@ def table(file,header,rows):
         w.writerows(rows)
 
 
-def pulse_test(demand,buffered=True,*,metered=False):
+def pulse_test(demand,buffered=True,*,metered=False,three_series=False):
     # Exercise the same C++ controller as the target. Refresh the link
     # while maintaining demand to isolate the supply trip from timeouts.
     from control import Controller
     c=Controller(rl809=True)
-    if metered: c.use_metered()
+    if three_series: c.use_three_series()
+    elif metered: c.use_metered()
     elif buffered: c.use_buffered()
     assert c.send(0,1)
     for ms in range(0,301,10):

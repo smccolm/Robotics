@@ -27,6 +27,7 @@ exports/*
 !exports/Drain.pdf
 !fabrication/bleed/bleed.bin
 !fabrication/drain/drain.bin
+!fabrication/series/*.bin
 !fabrication/registered/integration.bin
 !exports/cam/
 !exports/fasteners.csv

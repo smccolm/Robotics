@@ -86,6 +86,7 @@ def load():
         ("verify_dwell", c_int, [c_uint32, c_uint32, c_int]),
         ("servo_fault", None, [c_void_p,c_int,c_uint32]),
         ("use_rl809", None, [c_void_p]),
+        ("use_three_series", None, [c_void_p,c_int]),
         ("cooling_poll", c_int, [c_void_p,c_uint32,c_uint32,c_int,c_int]),
         ("use_local",None,[c_void_p]),
         ("use_paired",None,[c_void_p]),
@@ -225,6 +226,9 @@ class Controller:
 
     def use_buffered(self):
         API.use_buffered(self.obj)
+
+    def use_three_series(self, baseline=False):
+        API.use_three_series(self.obj,int(baseline))
 
     def use_rl809(self):
         API.use_rl809(self.obj)

@@ -48,6 +48,19 @@ Use these limits only within the proposed spring and stack ranges in the [bench 
 
 [View the loaded section and free ring](../../renders/D062-section.png). The gold ring in step 10 is [D062](../preload/D062_Cushion.step), one per wheel. Slide it over the D061 hex to the shoulder before fitting the hub. Axial loading from the opposite spring compresses the solid silicone from 2.00 to a nominal 1.80 mm. The hex transmits torque. The cushion reduces axial stiffness at the shoulder. The [CAD contact test](../../test_rolling.py) imports both O01 wheel hands and the D061 and D062 drawings. At first touch both flats cover the free ring face. In the volume-preserving installed model the hub contacts 26.13 mm² and the sleeve contacts 24.70 mm². The sleeve edge chamfer leaves the outermost 0.046 mm of the expanded ring unsupported. Both faces seat without solid overlap. The test also verifies a deliberate 0.05 mm opening. Actual rubber deformation, edge stress, damping, creep and preload require measurement.
 
+**Does the cushion help?** On 30 December 2026 the [paired replay](../../cushion_compare.py) compared the 45 N/mm silicone target with a rigid spacer at the same installed position. Both models use identical spring preload, moving mass, damping ratio, cup travel and input history. Removing the ring and leaving a gap would change the stack and invalidate the comparison.
+
+| Across [15,360 paired replays](../../results/o-cushion.csv) | Rigid spacer | D062 |
+| --- | ---: | ---: |
+| Median peak force on sleeve shoulder | 15.26 N | 13.13 N |
+| Largest peak shoulder force | 23.36 N | 18.29 N |
+| Median axial stroke | 0.009 mm | 0.164 mm |
+| Cases touching the travel stop | 0 | 0 |
+
+The cushion reduced peak force in 15,134 cases. It increased peak force in 226 cases by up to 2.61 N, including 157 increases at the lowest damping. The tradeoff is more axial motion. Check damping and available travel on the prototype before choosing the compound.
+
+These are 1,280 wheel histories from 320 O broad-beam trials, each replayed at 100, 500, 1,500 and 4,762 N/mm support stiffness and damping ratios of 0.05, 0.10 and 0.15. The [axial model](../../src/axial.h) interpolates 1 ms input over 0.01 ms steps. Motion of the shoulder does not feed back into the robot trajectory. These counts characterize this input grid only. From the V2 folder run `python buffered.py o-trial` to cache force histories, then `python cushion_compare.py`. Use `python cushion_compare.py --check` to verify the archived D062 peaks, strokes and stop forces against [the existing O results](../../results/o-trial-impacts.csv) without the cache.
+
 | Cohort | Combined | Minimum lateral travel | Minimum stop reserve at 1 ms | Hottest scheduled | Longest cumulative pause | Hottest load replay | Longest replay pause |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | [Original seeds, O](../../results/o-match-system.csv) | 320/320 | 81.734 mm | 0.132 mm | 63.70 °C | 3,401 s | 61.77 °C | 2,531 s |

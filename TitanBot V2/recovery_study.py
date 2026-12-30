@@ -56,7 +56,7 @@ QUIET = {
 }
 
 
-def run_one(args, *, window=None, timing=None, interrupt=None):
+def run_one(args, *, window=None, timing=None, interrupt=None, three_series=False):
     group, beam, dt, unit, pickups = args
     seed, fit, pair, torque, *_ = unit
     assert pair is not None
@@ -101,6 +101,9 @@ def run_one(args, *, window=None, timing=None, interrupt=None):
             r.tool.memory_ms, r.tool.cut_us, r.tool.quiet_delay = QUIET[group]
         if mode_s:
             r.ctrl.use_recovery()
+            if three_series:
+                from series_pack import install
+                install(r, baseline=three_series=="initial")
             assert r.ctrl.send(0, INSPECTED)
         else:
             r.ctrl.use_response()
@@ -163,6 +166,10 @@ def run_one(args, *, window=None, timing=None, interrupt=None):
             )
 
     supply = Supply(seed, "installed")
+    from dataclasses import replace
+    wheels = drive(seed, "o-trial")
+    if three_series:
+        wheels = replace(wheels, three_series=True)
     motion = trial(
         seed,
         fit=fit,
@@ -171,7 +178,7 @@ def run_one(args, *, window=None, timing=None, interrupt=None):
         drag=tuple(t * 0.001 for t in torque),
         supply=supply,
         pickups=pickups,
-        drive=drive(seed, "o-trial"),
+        drive=wheels,
         prepare=prepare,
         observe_tick=observe,
     )
@@ -222,7 +229,7 @@ def run_one(args, *, window=None, timing=None, interrupt=None):
             ("contact", r.collision or r.tool.hit_support),
             (
                 "rails",
-                bus < 6.70
+                bus < (10.05 if three_series else 6.70)
                 or logic < 4.75
                 or vs < (window.floor if window is not None else 4.75)
                 or margin < 0

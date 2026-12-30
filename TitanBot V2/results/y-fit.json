@@ -1,0 +1,76 @@
+{
+  "coupling": {
+    "pair": [
+      0.504,
+      "W003",
+      "W014",
+      [
+        0.044,
+        8.768,
+        36.0
+      ],
+      [
+        0.21,
+        10.762,
+        35.662
+      ]
+    ],
+    "motion": [
+      "socket",
+      "W003",
+      0.9749999999999973
+    ],
+    "series_increment_mohm": 4.1552297199999995,
+    "factory_ceiling_mohm": 100.84477028,
+    "contact_pitch_mm": 5.0,
+    "closed_mm": 20.1,
+    "mesh_lower_mm": 0.87805
+  },
+  "rigid": [
+    "installed",
+    "Y11 Skid 1",
+    "Quick keeper 1",
+    0.25
+  ],
+  "wires": 144,
+  "installed": [
+    "W001",
+    "Y22 Factory pack 1",
+    0.91745,
+    null
+  ],
+  "withdrawal": [
+    "W023",
+    "Y11 Skid 1",
+    3.63745,
+    3.63745
+  ],
+  "travel_mm": 116,
+  "obstacles": 1506,
+  "parts": 15,
+  "common_tests": 16,
+  "gauge_pairs": 0,
+  "wall_mm": 0.45,
+  "sha256": {
+    "fabrication/parts/D001_Keel.step": "60d80af5cc02bbc4f1fcff51208ed4fecdcf3f937ce3720549df633a471837b6",
+    "fabrication/series/Series.step": "bdc1a95f8655a742b9e65c994f6fb2f4853e0b305750aa6eb69733f9729ada02",
+    "fabrication/series/series.bin": "72f4839b563ff91318f72b5767c6d53180ab623dce90a1f054d9467c024518dc",
+    "fabrication/series/space.bin": "5a1362173e396f3bdab95b34a017e8c8b79f0926d0b269a41d69af6ff3b22521",
+    "fabrication/series/Space.step": "7fc0b4dfe956abed3ef43e907c67b8d1be67fc9fdfa4bd47f015c4481b4b3cf9",
+    "fabrication/series/Leads.step": "e774ab91ad9cffb61c6d7389b3ec007ef477ebc01af07e20da22eae95a0f8235",
+    "fabrication/series/plug.bin": "702b7e1079314305e686fbf71adb06388982f19ae4ad44810a070ff01dd6a04a",
+    "fabrication/series/Y01.step": "150ace917dd3760753d875dd5f7abcab3e9a30d2fbbe49434357e129762f390e",
+    "fabrication/series/Y12.step": "b5ff968f38f71f5137cbc1c14622978ae5d73576b78a827d9196cd9c3f188440",
+    "fabrication/series/Y11.step": "427abac7a5a321052eccb01533dc3f0d0d49a02bbed2aa7272d1d1f57bd12583",
+    "fabrication/series/Y13.step": "d870627043d93655d4d1ad44cd76c24b41cb4355bb76be1f4a42133cbc3ee927",
+    "fabrication/series/Y14.step": "d7cca2e116b8c120624c57b951dc40687116338148ce2f10b92fb25c0a72100c",
+    "fabrication/series/Y16.step": "3cd166c83b940b43c9428e6b0310babf793e6c7caa35573ecb6c4eca160f5c7d",
+    "exports/assembly.bin": "63cbc2c186014c0b648360944b4c8760dc9d7ffb803e2cbe4481c19975191e2f",
+    "fabrication/preload/spring.bin": "9b9623c238940928e6871ecc6275df9785da580d2387734d6b38b22b062abb63",
+    "fabrication/integrated/integration.bin": "e3f68eabe7352d3f48b237193ef22fec1fd82cb868f5fd0012a48e34863f131f",
+    "results/harness.json": "d98d643276eeb676261dfd3e909fe4cb47b6651782b102abbdbbe6731e43e1c3",
+    "results/q-kit.json": "2e3c2f1537b5d2573c5b648ffc6761b7652fca36de29a2ebc60cd6f2bd09e7e5",
+    "results/y-leads.json": "3b765d30db2f01f72ffc69e33925469f713f34eb98289f2a4fc932d1d9409793",
+    "fabrication/drain/drain.bin": "7407146216c18e6031d9b20bcfb447bfe552b1127db2576e514df174b0d3c2b4"
+  }
+}

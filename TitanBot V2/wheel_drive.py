@@ -35,6 +35,7 @@ class Drive:
     transitions: int = 0
     rolling: bool = False
     drag_case: str = 'bearing'
+    three_series: bool = False
 
     @property
     def inertia(self):

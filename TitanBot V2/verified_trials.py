@@ -57,7 +57,7 @@ def evaluate(job, bleed=False):
     group, i, unit, pickup = job
     timing = settings(group, i)
     if bleed:
-        if bleed == "drain":
+        if bleed in ("drain","series","initial"):
             from drain_study import profile
         else:
             from bleed_study import profile
@@ -74,14 +74,14 @@ def evaluate(job, bleed=False):
         (group, beam, 1.0, unit, pickup),
         window=Window(phase=timing.phase_us / 1000, servo=timing.output),
         timing=timing,
-        interrupt=cut,
+        interrupt=cut, three_series="initial" if bleed == "initial" else bleed == "series",
     )
     return row, trace
 
 
 def study(quick=False, bleed=False):
     from functools import partial
-    tag = "x" if bleed == "drain" else "w" if bleed else "v"
+    tag = "y-first" if bleed=="initial" else "y" if bleed == "series" else "x" if bleed == "drain" else "w" if bleed else "v"
     inputs = {k: setup("o-trial", k) for k in ("narrow", "broad")}
     jobs = []
     for group, n in PLAN.items():
@@ -107,4 +107,4 @@ def study(quick=False, bleed=False):
 
 if __name__ == "__main__":
     from window_board import option
-    study("--quick" in sys.argv, option(sys.argv))
+    study("--quick" in sys.argv, "initial" if "--initial-3s" in sys.argv else "series" if "--series" in sys.argv else option(sys.argv))

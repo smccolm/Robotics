@@ -45,7 +45,16 @@ struct Controller {
     bool highDrain=false;
     // L is a separately qualified source and wheel stack. A one-minute
     // operating block can start only below the thermal admission limit.
-    bool guarded=false, admission=true, metered=false;
+    bool guarded=false, admission=true, metered=false, threeSeries=false;
+    float seriesYaw=0;
+    // Dedicated Y target only. Never infer cell count from a depleted bus.
+    // Same 3.35 V/cell floor as L. No 200 ms high-current allowance.
+    void useThreeSeries() {
+        useBufferedDrive(true);
+        threeSeries=true;
+        seriesYaw=.04f;
+        highDrain=false;
+    }
     uint32_t blockStart=0;
     static constexpr float ENTRY_C=58.5f, RUN_C=65.0f;
     void useBufferedDrive(bool integrated=false) {
@@ -92,7 +101,11 @@ struct Controller {
             (transitions==3 ? .04f : guarded && transitions==8 ? .015f :
              guarded && transitions==9 ? .03f :
              guarded && metered && transitions==10 ? .09f : 0);
-        return MAX_DUTY+(clamp(strafeReserve,0,.16f)+bonus)*lateral;
+        // Extra low-rail yaw torque for Y's heavier sled. Never infer a
+        // torque request from a missing encoder edge. Keep the stall timer.
+        const float yaw=threeSeries && transitions==10 && strafeReserve>=.16f &&
+            !cmd.x && !cmd.y ? seriesYaw*fabsf(float(cmd.yaw))*.001f : 0.f;
+        return MAX_DUTY+(clamp(strafeReserve,0,.16f)+bonus)*lateral+yaw;
     }
     // One outward sweep per deliberate full opening from a held grip at rest.
     Recovery recovery=Recovery::LEGACY;
@@ -221,14 +234,15 @@ struct Controller {
         const Trip gate=coolingCheck(now);
         if(gate!=OK)return stop(gate);
         const float temperature=needsCooling()?estimate():in.temp;
-        if(in.volts<6.40f || in.volts>8.55f)return stop(SUPPLY);
+        const float maximum=threeSeries ? 12.825f : 8.55f;
+        if(in.volts<(threeSeries ? 9.60f : 6.40f) || in.volts>maximum)return stop(SUPPLY);
         // N screens a 50 mV and 50 mA total measurement allowance, including
         // rounding. Apply it toward the stricter limit, including pulse debt.
         const float amps=metered ? in.amps+copysignf(.05f,in.amps) : in.amps;
         if(guarded) {
             const float margin=metered ? .05f : 0;
-            if(in.volts < (amps>4.5f ? 6.85f : 6.70f)+margin ||
-               in.volts > 8.55f-margin)return stop(SUPPLY);
+            const float floor=threeSeries ? 10.05f : (amps>4.5f ? 6.85f : 6.70f);
+            if(in.volts < floor+margin || in.volts > maximum-margin)return stop(SUPPLY);
             if(temperature>=RUN_C)return stop(HOT);
             if(active() && (admission || now-blockStart>=60000u)) {
                 if(temperature>entryLimit())return stop(HOT);

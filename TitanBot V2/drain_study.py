@@ -13,7 +13,7 @@ import numpy as np
 
 from design import OUT, ROOT, table, save
 from harness_check import pulse_test
-from meter import ERROR, quantize, sample
+from meter import ERROR, quantize, sample, PAIR, TRIPLE
 from protocol import TRIPS
 from verified_pwm import Timing
 from window_study import delay_limits
@@ -61,9 +61,9 @@ def discharge(n, cap, feed, r=RMAX, latency=CLOSE):
     return crossing, start, end, floor
 
 
-def sweep():
+def sweep(*, three_series=False):
     for ocv, eff, vs, split in product(
-            (7.4, 7.6, 8.4), (.85, .90, .95), (5.04, 5.06, 5.08), range(4)):
+            (11.1, 11.4, 12.6) if three_series else (7.4, 7.6, 8.4), (.85, .90, .95), (5.04, 5.06, 5.08), range(4)):
         shares = ((1/3,)*3 if split == 3 else
                   tuple(.50 if k == split else .25 for k in range(3)))
         for mode, amps, vm, closed in (
@@ -80,12 +80,14 @@ def sweep():
             bank = tuple(vs/9800 + (vs/RMIN if i < closed else .000001) for i in range(3))
             opto = 0 if mode == "dark" else LED_MAX
             bus, i, term, logic, vl, motor, servo = sample(
-                ocv, 1.54, vm, demand, eff, vs, window=True, bleed=bank, opto=opto)
+                ocv, 1.54, vm, demand, eff, vs, window=True, bleed=bank, opto=opto,
+                source=TRIPLE if three_series else PAIR)
             draw = amps + sum(bank) + opto
             margin = servo - max(6, 5.75+.16*draw+vs-5)
             for dv, di in product((-ERROR, ERROR),repeat=2):
                 when, state = pulse_test(
-                    {"shunt_V": quantize(bus+dv), "pack_A": quantize(i+di)}, metered=True)
+                    {"shunt_V": quantize(bus+dv), "pack_A": quantize(i+di)}, metered=True,
+                    three_series=three_series)
                 yield [mode, ocv, eff, vs, split, dv, di, vm, amps, sum(bank), opto, draw,
                        bus, i, term, logic, margin, term-.012*draw, when, TRIPS[state]]
 

@@ -1,0 +1,7 @@
+id,count,stock,process,x_mm,y_mm,z_mm,mm3
+Y01,1,6061-T6,D001 plus four clearance holes. Mill and deburr,264.0,86.0,3.0,63507.7382
+Y12,2,6061-T6,"CNC finish, through tap M3 x 0.5. Rotate second guide 180 degrees",14.5,56.0,26.7,4571.4652
+Y11,1,G10,Cut 1.20 sheet. Radius and seal edges,59.0,75.0,1.2,5308.9699
+Y13,2,silicone,0.50 closed-cell installed thickness including backing,0.5,64.0,20.0,640.0
+Y14,2,silicone,2.50 closed-cell installed thickness including backing,50.0,2.5,20.0,2500.0
+Y16,2,silicone,1.00 closed-cell installed thickness including backing,3.0,54.0,1.0,162.0

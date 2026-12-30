@@ -53,6 +53,14 @@ def model(mass, mu, fixture=None, drive=None):
                 v = coord * 0.001 / math.sqrt(2)
                 geom.set("pos", base.vec(v, v * base.HAND[wi], 0))
                 geom.set("size", base.vec(0.03 - math.hypot(WHEEL_RHO * 0.001, v)))
+    if drive is not None and drive.three_series:
+        # Delta relative to L's pack/slide. Leave base body, inertia and
+        # wheel geometry untouched. A fixed child carries the extra mass.
+        from series_pack import MASS_KG
+        delta = ET.SubElement(chassis,"body",name="series_mass",pos="0 0 .01545")
+        sizes=(.058,.070,.0225)
+        inert=[MASS_KG*sum(d*d for j,d in enumerate(sizes) if i!=j)/12 for i in range(3)]
+        ET.SubElement(delta,"inertial",mass=str(MASS_KG),pos="0 0 0",diaginertia=base.vec(*inert))
     if drive is None:
         mass -= 4 * (0.028 + ROLLERS * 0.0016)
     chassis.find("inertial").attrib.update(

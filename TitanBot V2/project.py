@@ -228,7 +228,7 @@ def electronics():
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window"),("verified_3v3","firmware-verified")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window"),("verified_3v3","firmware-verified"),("three_series_3v3","firmware-three-series")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -289,6 +289,8 @@ def verify():
     call(PY, "drain_heat.py")
     call(PY, "drain_study.py")
     call(PY, "drain_study.py", "--report")
+    call(PY, "series_pack.py")
+    call(PY, "series_pack.py", "--report")
     regression()
 
 
@@ -517,6 +519,22 @@ def pack():
             "results/v-prefix.csv",
             "results/v-stall.json",
             "results/v-stall.csv",
+            "series_leads.py",
+            "fabrication/series/Leads.step",
+            "fabrication/series/plug.bin",
+            "series_fit.py",
+            "series_pack.py",
+            "test_series.py",
+            "fabrication/series/kit.csv",
+            "fabrication/series/README.md",
+            "fabrication/series/Series.step",
+            "fabrication/series/series.bin",
+            "fabrication/series/space.bin",
+            "results/y-study.json",
+            "results/y-missions.csv",
+            "results/y-initial.csv",
+            "results/y-fit.json",
+            "results/firmware-three-series.json",
             "drain_study.py",
             "contact_capture.py",
             "bench/contact-template.csv",
@@ -903,6 +921,9 @@ def main():
         call(PY,"window_install.py","--drain")
         call(PY,"window_fit.py","--drain")
         call(PY,"verified_trials.py","--drain")
+        call(PY,"series_fit.py")
+        call(PY,"verified_trials.py","--series")
+        call(PY,"series_pack.py","--refine")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

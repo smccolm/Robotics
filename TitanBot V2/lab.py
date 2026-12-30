@@ -81,6 +81,7 @@ for name in [
     "cooling-faults.csv","cooling-events.csv","cooling-obstruction.csv","cooling-watch.json",
     "o-bond.json","o-bond.csv","o-bond-trace.csv",
     "r-validation.csv", "r-validation.json",
+    "y-leads.json","y-study.json","y-loads.csv","y-missions.csv","y-source.csv","y-duration.csv","y-jackets.csv","y-rigid.csv",
     "x-study.json","x-field.json","x-art.json","x-jackets.csv","x-loads.csv","x-heat.csv","x-pulse.csv","x-scope.csv","x-discharge.csv","x-missions.csv",
     "w-bias.json","w-field.json","w-heat.csv","w-heat-first.csv","w-study.json","w-impedance.json","w-spice.json","w-art.json","w-missions.csv","w-jackets.csv","w-decay.csv","w-rise.csv","w-protection.csv","w-loads.csv",
     "v-control.json","v-events.csv","v-missions.csv","v-prefix.csv","v-edge.csv",
@@ -350,14 +351,16 @@ for part in CATALOG["rolling"]["make"]:
 for name in ("integrated","wheelO","driveO","boardO","powerO","monitorO"):
     ASSETS["/"+name+".png"]=ROOT/"renders"/(name+".png")
 
-JAW_RAILS = ("recovery","verified","bleed","drain")
-O_RAILS = ("rolling","thick","thermal","paired","response","recovery","verified","bleed","drain")
+JAW_RAILS = ("recovery","verified","bleed","drain","series")
+O_RAILS = ("rolling","thick","thermal","paired","response","recovery","verified","bleed","drain","series")
 ASSETS["/Q02.step"]=ROOT/"fabrication/paired/Q02.step"
 ASSETS["/Q02.dxf"]=ROOT/"fabrication/paired/Q02.dxf"
 ASSETS["/Q01-sensors.step"]=ROOT/"fabrication/paired/Q01-sensors.step"
 ASSETS["/paired-leads.csv"]=ROOT/"fabrication/paired/leads.csv"
 ASSETS["/paired-bom.csv"]=ROOT/"fabrication/paired/bom.csv"
 ASSETS["/Paired.pdf"]=ROOT/"exports/Paired.pdf"
+for yname in ("Series.step","Space.step","series.bin","space.bin","kit.csv","make.csv","leads.csv","Leads.step","plug.bin"):
+    ASSETS["/series/"+yname]=ROOT/"fabrication/series"/yname
 ASSETS["/x-kit.csv"]=ROOT/"fabrication/drain/kit.csv"
 ASSETS["/Drain.pdf"]=ROOT/"exports/Drain.pdf"
 ASSETS["/Drain.kicad_pcb"]=ROOT/"electronics/drain/Drain.kicad_pcb"
@@ -403,6 +406,9 @@ class Bench:
 
     def wheelset(self):
         if self.rail in O_RAILS:
+            if self.rail == "series":
+                from dataclasses import replace
+                return replace(rolling_drive(),three_series=True)
             return rolling_drive(case="thick" if self.rail=="thick" else "bearing")
         if self.rail == "keyed":
             return registered_drive()
@@ -410,7 +416,7 @@ class Bench:
 
     def fit_supply(self, seed):
         self.last_pan, self.last_jaw = 0.0, -32
-        if self.rail in ("thermal","paired","response","recovery","verified","bleed","drain"):
+        if self.rail in ("thermal","paired","response","recovery","verified","bleed","drain","series"):
             from local_plant import LocalPlant
             self.r.local=self.r.sensors=LocalPlant(self.r.ctrl,self.r.ambient,paired=self.rail!="thermal")
             if self.rail in JAW_RAILS:
@@ -424,16 +430,19 @@ class Bench:
         if self.rail != "pack":
             self.r.drive_supply = Supply(seed, "installed" if self.rail in ("seated","keyed",*O_RAILS) else self.rail)
 
-        if self.rail in ("verified","bleed","drain"):
+        if self.rail in ("verified","bleed","drain","series"):
             from verified_pwm import install, Timing
             timing = Timing()
-            if self.rail in ("bleed","drain"):
-                if self.rail == "drain":
+            if self.rail in ("bleed","drain","series"):
+                if self.rail in ("drain","series"):
                     from drain_study import profile
                 else:
                     from bleed_study import profile
                 timing = profile()
             install(self.r, timing)
+            if self.rail == "series":
+                from series_pack import install as install_pack
+                install_pack(self.r)
 
     def command(self, socket, m):
         if not isinstance(m, dict):
@@ -554,15 +563,15 @@ class Bench:
                 "near",
             ]:
                 return
-            if fault == "contact" and self.rail != "drain":
+            if fault == "contact" and self.rail not in ("drain","series"):
                 return
-            if self.rail == "drain":
+            if self.rail in ("drain","series"):
                 self.r.gate.contact_fault(fault == "contact")
             if fault in ("pwm_stop","pwm_flip"):
                 if not self.r.gate or not self.r.armed or self.r.ctrl.jaw_phase in (WAIT,READY):
                     return
                 self.r.gate.inject=(7,None) if fault=="pwm_stop" else (12,95)
-            if fault in ("pair_split","pair_alias","both_lift") and self.rail not in ("paired","response","recovery","verified","bleed","drain"):
+            if fault in ("pair_split","pair_alias","both_lift") and self.rail not in ("paired","response","recovery","verified","bleed","drain","series"):
                 return
             if fault in ("open_ntc","hot_ntc") and not self.r.local:
                 return

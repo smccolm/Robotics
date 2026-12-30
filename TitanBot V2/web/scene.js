@@ -16,6 +16,7 @@ const looks = {
   camera: ['Pan camera', 'Synthetic view · 75° vertical field'],
   gripper: ['Gripper detail', 'Mirrored jaws · 2 mm support ledges'],
   wheel: ['Front right wheel', 'Orbit the wheel to inspect roller seats and the hubcap'],
+  bay: ['Y · 3S battery bay', 'Factory pack envelope · 58 × 70 × 22.5 mm · Unbuilt'],
   gate: ['TB-U01 · Servo control', '25.4 × 62.23 mm · Four layers · Proposed B08 replacement · Unbuilt'],
   sensor: ['Temperature board', 'Orbit to inspect the populated face and ground plane'],
   meter: ['Power monitor', 'Selected supply · board and direct connections'],
@@ -24,12 +25,15 @@ const looks = {
 export async function setup() {
   const canvas = document.querySelector('#scene'),
     scene = new T.Scene();
-  const [cfg, baseMesh, springMesh, registeredMesh, rollingMesh] = await Promise.all([
+  const [cfg, baseMesh, springMesh, registeredMesh, rollingMesh, seriesMesh, gaugesMesh, plugMesh] = await Promise.all([
     fetch('/world').then((r) => r.json()),
     fetch('/assembly.bin').then((r) => r.arrayBuffer()),
     fetch('/preload/spring.bin').then((r) => r.arrayBuffer()),
     fetch('/registered/integration.bin').then((r) => r.arrayBuffer()),
     fetch('/integrated/integration.bin').then((r) => r.arrayBuffer()),
+    fetch('/series/series.bin').then(r=>r.arrayBuffer()),
+    fetch('/series/space.bin').then(r=>r.arrayBuffer()),
+    fetch('/series/plug.bin').then(r=>r.arrayBuffer()),
   ]);
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
@@ -105,10 +109,29 @@ export async function setup() {
     flip.textContent = underside ? 'Components' : 'Underside';
     home();
   };
+  const bay=group(scene), baySlide=group(bay), bayLatch=group(bay);
+  const bayControls=document.querySelector('#bayLinks'), bayButton=document.querySelector('[data-view="bay"]');
+  const cells=document.querySelector('#showCells'), travel=document.querySelector('#bayPosition');
+  const gauges=group(baySlide), sourceParts=[];
+  let closedCase;
+  cells.onclick=()=>{
+    cells.setAttribute('aria-pressed',String(cells.getAttribute('aria-pressed')!=='true'));
+    home();
+  };
+  travel.oninput=()=>{
+    const y=-Number(travel.value);
+    const delta=y-baySlide.position.y;
+    controls.target.y+=delta;
+    camera.position.y+=delta;
+    baySlide.position.y=y;
+    bayLatch.visible=!Number(travel.value);
+    document.querySelector('#bayTravel').value=travel.value+' mm';
+    invalidate=true;
+  };
   const swap = [];
   const originalPads=[];
   let remoteSensor, sample;
-  const parts = [baseMesh, springMesh, registeredMesh, rollingMesh].flatMap((file, version) => {
+  const parts = [baseMesh, springMesh, registeredMesh, rollingMesh, seriesMesh, gaugesMesh, plugMesh].flatMap((file, version) => {
     const length = new DataView(file).getUint32(0, true);
     return JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, length)))
       .map(row => ({...row, version, file, length}));
@@ -214,6 +237,20 @@ export async function setup() {
       }
     }
     const part = mesh(layers[layer], geo.get(address), finishMaterial);
+    const yPart=version===4 || version===6;
+    const slider=/^Y(11|13|14|16|22) /.test(name) || name.startsWith('XF ');
+    if(yPart || /^(Pack 2S |Slide guide |End cushion |Foam |Sled |Keel )/.test(name)) sourceParts.push([part,yPart]);
+    if(version===5) {
+      gauges.add(part);
+      part.position.fromArray(pos);
+      continue;
+    }
+    if(yPart || /^(Quick keeper |Detent pin |Retaining clip |End stop )/.test(name)){
+      const copy=mesh(slider?baySlide:yPart||name.startsWith('End stop ')?bay:bayLatch,part.geometry,part.material);
+      copy.position.fromArray(pos);
+      copy.rotation.set(...rot.map(t=>t*rad),'ZYX');
+      if(name.startsWith('Y22 '))closedCase=copy;
+    }
     // Original (1), M (2), N (4), O (8). The base barrel is absent only on O.
     if (name.startsWith('PCA')) originalServo.push(part);
     if (name.startsWith('TMP102 ')) remoteSensor=part;
@@ -233,7 +270,7 @@ export async function setup() {
     }
     if (layer === 'fasteners') fasteners.push([part, pos[2]]);
     if (layer === 'latch') pins.push([part, pos]);
-    if (/^(Pack |Sled|Foam|End cushion)/.test(name)) pack.push([part, pos[1]]);
+    if (slider || /^(Pack |Sled|Foam|End cushion)/.test(name)) pack.push([part, pos[1]]);
     if (wheels.includes(layer) && /^(TT shaft |Encoder \d|Axle (?:long )?drawbar |Axle spring |Axle cushion |Axle cup |Axle lock|Axle sleeve )/.test(name)) {
       shafts.push({ part, side: wheels.indexOf(layer), initial: part.quaternion.clone(),
         initialY: part.position.y, coupling: name.startsWith('Axle sleeve') });
@@ -296,6 +333,11 @@ export async function setup() {
     part.castShadow = false;
     return part;
   }
+  // Inspection markings sit in pack-local coordinates on the closed case.
+  silk(closedCase,'TITAN  /  Y22',-11,11,22.53,24,5);
+  silk(closedCase,'3S1P  10.8 V',-11,2,22.53,21,4);
+  silk(closedCase,'PROTOTYPE',-11,-10,22.53,19,4);
+  silk(gauges,'BMS  SPACE',-11,5,26.29,21,4.6);
   // Signal board over the local reservoirs, exposed in Electronics.
   silk(layers.power, 'PERMIT', 86.5, -18.9, 62.69, 14, 3.3);
   silk(layers.power, '74AHCT00', 86.5, 0, 67.56, 13, 3).rotation.z = Math.PI / 2;
@@ -374,7 +416,18 @@ export async function setup() {
   let oldPullup;
   for (const block of harness.parts) {
     const piece=box(loom, ...block.size, material(block.color, .28, .42), ...block.at);
+    if (block.name.startsWith('XT30 ')) sourceParts.push([piece,false]);
     if (block.name==='OE 10k') oldPullup=piece;
+    // Harness ends at two external fixture boundaries.
+    if (/^(CUT|MASTER) (switch|rocker)$/.test(block.name)) {
+      sourceParts.push([piece,false]);
+      if (block.name.endsWith(' switch')) {
+        const y=block.at[1];
+        const panel=box(loom,45,28,48,material(0x263644),-165.5,y,50);
+        const face=silk(loom,y>0?'CUT':'MAIN',-165.5,y,74.1,20,5);
+        sourceParts.push([panel,true],[face,true]);
+      }
+    }
   }
   for (const pin of Object.values(harness.terminals)) {
     if (pin.origin === 'bus') post(loom, 1.17, .14, copper, ...pin.point);
@@ -540,15 +593,27 @@ export async function setup() {
   const localBoard=sensorBoard(kit,art),pairedBoard=sensorBoard(pairedKit,pairedArt);
   const localGroup=new Option('P · Temperature leads','local');
   const backupGroup=new Option('Q · Backup probes','backup');
+  const sourceKit=await fetch('/y-leads.json').then(r=>r.json());
+  const substituted=new Set(sourceKit.wires.map(w=>w.name));
   function enabled(w) {
-    if(w.group==='backup')return ['paired','response','recovery','verified','bleed','drain'].includes(sample?.rail);
-    if(w.group==='local')return ['thermal','paired','response','recovery','verified','bleed','drain'].includes(sample?.rail);
+    if(substituted.has(w.name))return sourceKit.wires.includes(w)===(sample?.rail==='series');
+    if(w.group==='backup')return ['paired','response','recovery','verified','bleed','drain','series'].includes(sample?.rail);
+    if(w.group==='local')return ['thermal','paired','response','recovery','verified','bleed','drain','series'].includes(sample?.rail);
     return true;
   }
   let oldFeed, newFeed;
-  for (const w of [...harness.wires,...kit.wires,...pairedKit.wires.filter(w=>w.group==='backup')]) {
+  for (const w of [...harness.wires,...sourceKit.wires,...kit.wires,...pairedKit.wires.filter(w=>w.group==='backup')]) {
     const parent = group(['camera','tools'].includes(w.group) ? toolLeads : loom);
     const p = w.points;
+    if(sourceKit.wires.includes(w)){
+      const move=w.start.startsWith('BAT.');
+      const limit=move ? p : p.slice(0,65);
+      // Section the stationary leads at the first bend.
+      const owner=move?baySlide:bay;
+      tube(owner,limit.slice(1,move?-1:undefined),w.width,material(w.color,.015,.52));
+      tube(owner,limit.slice(0,2),w.core,tin);
+      if(move)tube(owner,limit.slice(-2),w.core,tin);
+    }
     if (w.individual) {
       tube(parent,p.slice(0,2),w.core,tin);
       tube(parent,p.slice(-2),w.core,tin);
@@ -615,16 +680,21 @@ export async function setup() {
   function inspectWire() {
     invalidate = true;
     const selected = onDeck() && routes.find(r=>r.w.name===gateWire.value);
-    biasLead.visible=onDeck() ? ['', 'B31', 'W069'].includes(gateWire.value) : ['verified','bleed','drain'].includes(sample?.rail) && mode!=='gate' && loom.visible;
+    biasLead.visible=onDeck() ? ['', 'B31', 'W069'].includes(gateWire.value) : ['verified','bleed','drain','series'].includes(sample?.rail) && mode!=='gate' && loom.visible;
     const filter = mode === 'board' && (conductor.value || branch.value);
     let caption = '';
     const board = mode === 'board' || mode === 'meter' || onDeck();
     const requested = routes.filter(({w}) => conductor.value ? w.name === conductor.value : w.group === branch.value);
     const probes = requested.some(({w}) => enabled(w) && ['local','backup'].includes(w.group));
-    const paired=['paired','response','recovery','verified','bleed','drain'].includes(sample?.rail);
+    const paired=['paired','response','recovery','verified','bleed','drain','series'].includes(sample?.rail);
     trace.querySelector('#wire-list').href = probes ? (paired?'/paired-leads.csv':'/thermal-leads.csv') : '/circuit.csv';
     trace.querySelector('#wire-step').href = probes ? (paired?'/Q01-sensors.step':'/P01-sensors.step') : '/Harness-K.step';
     trace.querySelector('#wire-bom').href = probes ? (paired?'/paired-bom.csv':'/thermal-bom.csv') : '/harness-changes.csv';
+    if(sample?.rail==='series' && requested.some(({w})=>substituted.has(w.name))){
+      trace.querySelector('#wire-list').href='/series/leads.csv';
+      trace.querySelector('#wire-step').href='/series/Leads.step';
+      trace.querySelector('#wire-bom').href='/series/kit.csv';
+    }
     const rear = !board || mode === 'board' && requested.some(({w}) => ['cooling','radio'].includes(w.group) || w.start.startsWith('BLE.'));
     const tool = !board || selected?.w?.group==='tools' || mode === 'board' && requested.some(({w}) => ['camera','tools'].includes(w.group));
     for (const layer of [layers.cooling,layers.fan]) layer.visible = rear;
@@ -650,7 +720,7 @@ export async function setup() {
       parent.visible = mode === 'meter' ? [w.start,w.end].some(k => k.startsWith('INA.')) :
         (!filter || on) && (!covered || rear);
       overlay.visible = Boolean(filter && on);
-      const net = ['verified','bleed','drain'].includes(sample?.rail) && [w.start,w.end].some(key=>/^CH[012]\.1$/.test(key)) ? 'VOUT' : w.net;
+      const net = ['verified','bleed','drain','series'].includes(sample?.rail) && [w.start,w.end].some(key=>/^CH[012]\.1$/.test(key)) ? 'VOUT' : w.net;
       if (conductor.value && on) caption = net+'  ·  '+(w.awg ? w.awg+' AWG' : 'factory coax')+'  ·  '+mm.toFixed(1)+' mm  ·  '+w.start+' → '+w.end;
     }
     if (selected) {
@@ -658,7 +728,7 @@ export async function setup() {
       document.querySelector('#description').textContent =
         w.name+'   ·   '+w.start+' → '+w.end+'   ·   '+mm.toFixed(1)+' mm routed   ·   X-ray';
     } else if(onDeck() && gateWire.value==='B31') {
-      document.querySelector('#description').textContent=['bleed','drain'].includes(sample.rail)
+      document.querySelector('#description').textContent=['bleed','drain','series'].includes(sample.rail)
         ? 'B31   ·   10 kΩ pull-up   ·   W069 lap 1.30 mm → J2.1 foot 0.93 mm'
         : 'B31   ·   10 kΩ OE pull-up   ·   Formed lead to J2.1';
     }
@@ -728,11 +798,16 @@ export async function setup() {
       h = canvas.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    const sensor=mode==='sensor', paired=['paired','response','recovery','verified','bleed','drain'].includes(sample?.rail);
-    const gate=mode==='gate';
+    const sensor=mode==='sensor', paired=['paired','response','recovery','verified','bleed','drain','series'].includes(sample?.rail);
+    const gate=mode==='gate', bayMode=mode==='bay';
+    bay.visible=bayMode;
+    bayControls.hidden=!bayMode;
+    gauges.visible=cells.getAttribute('aria-pressed')==='true';
+    closedCase.visible=!gauges.visible;
+    cells.textContent=gauges.visible?'Pack envelope':'Inside pack';
     const seated=onDeck();
-    const mounted=seated || (!gate && ['verified','bleed','drain'].includes(sample?.rail));
-    const drain=sample?.rail==='drain';
+    const mounted=seated || (!gate && ['verified','bleed','drain','series'].includes(sample?.rail));
+    const drain=['series','drain'].includes(sample?.rail);
     const bleed=drain || sample?.rail==='bleed';
     xBoard.visible=drain;
     wBoard.visible=bleed && !drain;
@@ -788,17 +863,18 @@ export async function setup() {
     controls.minDistance = detail ? 5 : meter || wheel ? 20 : grasp || board ? 42 : 120;
     controls.maxDistance = big ? 9000 : detail ? 80 : 2600;
     controls.maxPolarAngle = detail || sensor || gate ? Math.PI : Math.PI * 0.49;
-    if(sensor||gate)controls.minDistance=18;
-    controls.enablePan=gate;
+    if(sensor||gate||bayMode){controls.minDistance=18;controls.maxPolarAngle=Math.PI;}
+    controls.enablePan=gate||bayMode;
     controls.target.set(0, 0, big || detail ? 0 : apart ? 130 : board ? 79 : 53);
     if (board) controls.target.set(-13,0,54);
     if (meter) controls.target.set(-65, 22, 68.8);
     if (sensor) controls.target.set(paired?100:92,0,48.8);
     if (gate) controls.target.set(61,0,seated?75:underside?56:61);
     if (wheel) controls.target.set(60.4, -67, 30);
+    if (bayMode) controls.target.set(0,baySlide.position.y,12);
     if (grasp) controls.target.set(156, 0, 91);
     const scale = Math.max(1, (1.58 * h) / w);
-    const distance = seated ? Math.max(145,185*h/w) : gate ? Math.max(103,154*h/w) : sensor ? (paired?62:53)*scale : wheel ? 156 * scale : meter ? 65 * scale : grasp
+    const distance = bayMode ? Math.max(312,252*h/w) : seated ? Math.max(145,185*h/w) : gate ? Math.max(103,154*h/w) : sensor ? (paired?62:53)*scale : wheel ? 156 * scale : meter ? 65 * scale : grasp
       ? 170 * scale
       : big
         ? Math.max(5000, (6300 * h) / w)
@@ -811,7 +887,7 @@ export async function setup() {
               : 701 * scale;
     camera.position.copy(controls.target).add(
       vec(
-        ...(seated ? [-.7,-.24,1.8] : gate ? [1,-.15,underside?-2.4:2.4] : sensor?[.11,-.46,1]:wheel ? [0.49,-1,0.34] : meter ? [0.22,-0.55,1] : grasp
+        ...(bayMode?[.54,-.97,1.18]:seated ? [-.7,-.24,1.8] : gate ? [1,-.15,underside?-2.4:2.4] : sensor?[.11,-.46,1]:wheel ? [0.49,-1,0.34] : meter ? [0.22,-0.55,1] : grasp
           ? [1, -0.88, 0.42]
           : big
             ? [0, -0.48, 1]
@@ -849,14 +925,17 @@ export async function setup() {
     }
     controls.update();
     macro.visible = detail;
-    bot.visible = seated || (!detail && !sensor && !gate);
+    bot.visible = seated || !bayMode && (!detail && !sensor && !gate);
     arena.visible = big;
-    floor.visible = !big && !detail && !sensor && !gate;
+    floor.visible = !bayMode && !big && !detail && !sensor && !gate;
     scene.background = mode === 'camera' ? new T.Color(0x4e6072) : null;
     const [name, desc] = looks[mode];
     document.querySelector('#name').textContent = sensor?(paired?'TB-Q01 · Paired probes':'TB-P01 · Local probes'):name;
-    document.querySelector('#description').textContent = mode === 'meter' && ['keyed','rolling','thick','thermal','paired','response','recovery','verified','bleed','drain'].includes(sample?.rail)
+    document.querySelector('#description').textContent = mode === 'meter' && ['keyed','rolling','thick','thermal','paired','response','recovery','verified','bleed','drain','series'].includes(sample?.rail)
       ? 'TB-N01 · Six connected leads · Other cables and solder mask hidden' : desc;
+    if(bayMode)document.querySelector('#description').textContent=gauges.visible?
+      'Fit gauges only · Orange cells · Green protection volume · Lead exit in tan':
+      'Sled and XF move together · XM held fixed · Shortened view of fixed leads';
     if(seated)document.querySelector('#description').textContent='Deck fit only · Tool bridge hidden · Live controls use the original drive';
     if(seated && sample?.rail==='verified') document.querySelector('#description').textContent='V · Live U01 · Tool bridge hidden · Wiring at the assembled datum';
     if(gate && drain) {
@@ -874,7 +953,7 @@ export async function setup() {
     document.querySelector('#hint').hidden = mode === 'camera';
     inspectWire();
   }
-  const isO = s => !s || ['rolling','thick','thermal','paired','response','recovery','verified','bleed','drain'].includes(s.rail);
+  const isO = s => !s || ['rolling','thick','thermal','paired','response','recovery','verified','bleed','drain','series'].includes(s.rail);
   const bearings = {hero:'integrated',hub:'wheelO',board:'boardO',power:'powerO',drive:'driveO',monitor:'monitorO'};
   const updated = {registerN:'registerN',journalN:'journalN',hero:'registered',hub:'wheelN',board:'boardN',power:'powerN',drive:'driveN',monitor:'monitor'};
   const titles = { integrated:'TitanBot V2 · O',wheelO:'Bearing wheel',boardO:'Control deck',powerO:'Converter carrier',driveO:'Bearing drive',monitorO:'INA260 · TB-N01', bearingO:'O · Bearing roller', registerN:'N · Rim joint',journalN:'N · Roller section',registered:'TitanBot V2 · N', wheelN:'Registered rim', boardN:'Control deck', powerN:'Converter carrier', driveN:'Registered drive', monitor:'INA260 · TB-N01', hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
@@ -917,6 +996,7 @@ export async function setup() {
     const world = arena.visible,
       s = sample;
     const active = isO(s) ? 8 : s.rail === 'keyed' ? 4 : s.rail === 'seated' ? 2 : 1;
+    for (const [part, y] of sourceParts) part.visible=y===(s.rail==='series');
     for (const [part, mask] of swap) part.visible = !!(active & mask);
     spread += ((mode === 'exploded' ? 1 : 0) - spread) * 0.12;
     if (world) {
@@ -953,7 +1033,7 @@ export async function setup() {
     panLeads((s.pan_position ?? s.out[4]) * 36);
     layers.left.rotation.z = -(s.payload?.joints[0] ?? s.jaw_us * 0.09 * rad);
     layers.right.rotation.z = s.payload?.joints[1] ?? s.jaw_us * 0.09 * rad;
-    payload.visible = !!s.payload && mode !== 'gate' && mode !== 'sensor' && mode !== 'exploded' && mode !== 'board' && mode !== 'meter' && mode !== 'screw';
+    payload.visible = mode!=='bay' && !!s.payload && mode !== 'gate' && mode !== 'sensor' && mode !== 'exploded' && mode !== 'board' && mode !== 'meter' && mode !== 'screw';
     if (payload.visible) {
       const p = s.payload;
       token.scale.y = p.width;
@@ -998,7 +1078,9 @@ export async function setup() {
     const changed = sample?.rail !== s.rail;
     sample = s;
     if (changed) {
-      const local=s.rail==='thermal',paired=['paired','response','recovery','verified','bleed','drain'].includes(s.rail);
+      bayButton.hidden=s.rail!=='series';
+      if(mode==='bay' && bayButton.hidden) choose(document.querySelector('[data-view="assembly"]'));
+      const local=s.rail==='thermal',paired=['paired','response','recovery','verified','bleed','drain','series'].includes(s.rail);
       if(remoteSensor)remoteSensor.visible=!local&&!paired;
       for(const pad of originalPads)pad.visible=!paired;
       localBoard.mounted.visible=localBoard.isolated.visible=local;
@@ -1015,7 +1097,7 @@ export async function setup() {
       listWires();
       inspectWire();
       invalidate = true;
-      if (mode==='photo' && ['verified','bleed','drain'].includes(s.rail)) choose(document.querySelector('[data-view="assembly"]'));
+      if (mode==='photo' && ['verified','bleed','drain','series'].includes(s.rail)) choose(document.querySelector('[data-view="assembly"]'));
       else if (mode === 'photo') document.querySelector('[data-shot].active')?.click();
       else home();
     }
