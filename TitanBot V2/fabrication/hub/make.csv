@@ -1,0 +1,7 @@
+id,item,quantity,material,route,x_mm,y_mm,z_mm,volume_mm3,solid,additional
+K01-cap,White turbine hubcap,4,PA12,Prototype only. Gauge fits and machine bearing features.,29.6,29.6,4.22,1688.869,K01-cap.step,K01-cap.stl
+K02-inboard,Hub fit coupon,optional,PA12,Prototype only. Gauge fits and machine bearing features.,37.4,37.4,17.71,6981.057,K02-inboard.step,K02-inboard.stl
+K03-FL-RR-in,Wheel FL-RR inner,2,PA12,Prototype only. Gauge fits and machine bearing features.,58.254,58.218,17.71,8859.5235,K03-FL-RR-in.step,K03-FL-RR-in.stl
+K03-FL-RR-out,Wheel FL-RR outer,2,PA12,Prototype only. Gauge fits and machine bearing features.,58.254,58.218,15.31,8504.3165,K03-FL-RR-out.step,K03-FL-RR-out.stl
+K03-FR-RL-in,Wheel FR-RL inner,2,PA12,Prototype only. Gauge fits and machine bearing features.,58.254,58.218,17.71,8859.5214,K03-FR-RL-in.step,K03-FR-RL-in.stl
+K03-FR-RL-out,Wheel FR-RL outer,2,PA12,Prototype only. Gauge fits and machine bearing features.,58.254,58.218,15.31,8504.3143,K03-FR-RL-out.step,K03-FR-RL-out.stl

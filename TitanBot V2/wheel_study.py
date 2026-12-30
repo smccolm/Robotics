@@ -203,10 +203,89 @@ def sweep():
     return dict(radius_mm=g.R + pad, width_mm=WHEEL_WIDTH, stations=results)
 
 
+def check_mesh(file,expected):
+    # Require two opposed triangles at each edge, with no collapsed facets.
+    facets=np.fromfile(file,offset=84,dtype=[("normal","<f4",3),("v","<f4",(3,3)),("tag","<u2")])
+    a=facets["v"].astype(float)
+    _,idx=np.unique(a.reshape(-1,3),axis=0,return_inverse=True)
+    t=idx.reshape(-1,3)
+    edges=np.stack((t,t[:,[1,2,0]]),axis=-1).reshape(-1,2)
+    assert not (edges[:,0]==edges[:,1]).any(),file
+    direction=(edges[:,0]<edges[:,1]).astype(int)*2-1
+    _,inv,counts=np.unique(np.sort(edges,axis=1),axis=0,return_inverse=True,return_counts=True)
+    assert (counts==2).all() and not np.bincount(inv.ravel(),direction).any(),file
+    vol=np.einsum("ij,ij->i",a[:,0],np.cross(a[:,1],a[:,2])).sum()/6
+    assert abs(vol-expected)<.001*expected,(file,vol,expected)
+    return len(t),round(float(vol),4)
+
+
+def hub_schedule(folder):
+    import csv
+    entries=[]
+    with (folder/'parts.csv').open() as stream:
+        for row in csv.DictReader(stream):
+            file=row['file']
+            if not file.endswith('.stl'): continue
+            a=np.fromfile(folder/file,offset=84,dtype=[('n','<f4',3),('v','<f4',(3,3)),('tag','<u2')])
+            dims=np.ptp(a['v'].reshape(-1,3),axis=0)
+            code=file[:-4]
+            item={'K01-cap':'White turbine hubcap','K02-inboard':'Hub fit coupon'}.get(code)
+            if not item:
+                item='Wheel '+code[4:9]+(' inner' if code.endswith('-in') else ' outer')
+            entries.append([code,item,'optional' if code.startswith('K02') else row['per_robot'],
+                            'PA12','Prototype only. Gauge fits and machine bearing features.',
+                            *[round(float(v),3) for v in dims],row['volume_mm3'],code+'.step',file])
+    table(folder/'make.csv','id item quantity material route x_mm y_mm z_mm volume_mm3 solid additional'.split(),entries)
+
+
+def hub_parts():
+    """Export one local wheel set with the original shared axle datum."""
+    import hashlib
+    folder=OUT.parent/'fabrication/hub'
+    folder.mkdir(parents=True,exist_ok=True)
+    rows=[]
+    meshes=[]
+    def mouldings():
+        yield 'K01-cap',4,cad.insert()
+        yield 'K02-inboard',0,cad.socket()
+        # The interactive assembly keeps its roller supports as named
+        # groups. Join the nine seats to each rim for a single printable
+        # solid and verify the shared cylindrical boundary by volume.
+        for hand,tag in [(-1,'FL-RR'),(1,'FR-RL')]:
+            for side,base,label in [(-1,cad.socket(),'in'),(1,cad.body(),'out')]:
+                rim=base.val().Solids()[0]
+                webs=cad.web(hand,side).val().Solids()
+                items=list(webs)
+                if side==1:
+                    items.extend(cad.receiver().val().translate((x,y,0)) for x,y in g.positions())
+                fused=rim.fuse(*items)
+                expected=rim.Volume()+sum(s.Volume() for s in items)
+                assert fused.isValid() and len(fused.Solids())==1,(tag,label)
+                assert abs(fused.Volume()-expected)<.25,(tag,label,fused.Volume(),expected)
+                yield 'K03-'+tag+'-'+label,2,cq.Workplane("XY").add(fused)
+    for name,qty,shape in mouldings():
+        step,stl=[folder/(name+suffix) for suffix in ('.step','.stl')]
+        cq.exporters.export(shape,str(step))
+        check=cq.importers.importStep(str(step)).val()
+        assert check.isValid() and len(check.Solids())==1
+        assert abs(check.Volume()-shape.val().Volume())<.01
+        # Tessellate the actual exchange model at an absolute tolerance.
+        # Relative meshing collapsed a pair of triangles on a cap fillet.
+        check.exportStl(str(stl),tolerance=.008,angularTolerance=.075,relative=False)
+        meshes.append([stl.name,*check_mesh(stl,check.Volume())])
+        for path in (step,stl):
+            rows.append([path.name,qty,round(check.Volume(),4),hashlib.sha256(path.read_bytes()).hexdigest()])
+    table(folder/'mesh-checks.csv',['file','triangles','signed_volume_mm3'],meshes)
+    table(folder/'parts.csv',['file','per_robot','volume_mm3','sha256'],rows)
+    hub_schedule(folder)
+
+
 def run():
     data = dict(mass=estimate(), mount=mounting(), original_mass=estimate(False),original_mount=mounting(False),contact=envelope(), sweep=sweep())
     save("wheel.json", data)
     print(data, flush=True)
+    # Mesh last. OCC triangulation can inflate subsequent bounding boxes.
+    hub_parts()
 
 
 if __name__ == "__main__":

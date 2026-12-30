@@ -1,6 +1,6 @@
 # TitanBot V2 · spring-loaded wheel seat · revision I
 
-For the updated wheel, counts and independent electrical limits see [revision J](../../electronics/revision-j.md). The figures below record the earlier I run. Files regenerated in place use the revised mass.
+For the updated wheel, counts and independent electrical limits see [revision K](../../electronics/revision-k.md). The figures below record the earlier I run. Files regenerated in place use the revised mass.
 
 Reviewed 29 December 2026. **Engineering hold.** The proposed joint needs a destructive inspection of a spare gearmotor and wheel, then a measured bearing load limit and a guarded endurance test. There is no measured hardware performance.
 

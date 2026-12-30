@@ -1,0 +1,36 @@
+{
+  "stations": [
+    11,
+    21,
+    31,
+    41
+  ],
+  "n": 64,
+  "passes": [
+    63,
+    63,
+    62,
+    62
+  ],
+  "all_pass": 61,
+  "mixed": {
+    "260035": [
+      "motion",
+      "ok",
+      "ok",
+      "ok"
+    ],
+    "260042": [
+      "ok",
+      "motion",
+      "motion",
+      "motion"
+    ],
+    "260048": [
+      "ok",
+      "ok",
+      "motion",
+      "motion"
+    ]
+  }
+}

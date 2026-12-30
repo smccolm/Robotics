@@ -155,6 +155,26 @@ export async function setup() {
     if (wheels.includes(layer)) {
       const isRoller = name.startsWith('Roller ');
       const molded = /^(Hub |Rim |Inboard web |Outboard web |Wheel boss )/.test(name);
+      if (name.startsWith('Spider ')) {
+        const g = geo.get(address);
+        if (!g.hasAttribute('color')) {
+          const pos = g.getAttribute('position');
+          const paint = new T.BufferAttribute(new Float32Array(pos.count * 3), 3);
+          const white = new T.Color(0xf5f4ef), graphite = new T.Color(0x323843);
+          for (let i = 0; i < pos.count; i += 3) {
+            const floor = [i, i + 1, i + 2].every(j => Math.abs(pos.getZ(j) - 10.4) < 0.0001);
+            const c = floor ? graphite : white;
+            for (let j = i; j < i + 3; ++j) paint.setXYZ(j, c.r, c.g, c.b);
+          }
+          g.setAttribute('color', paint);
+        }
+        if (!mats.has('hubcap')) {
+          const cap = finish(material(0xffffff, 0.08, 0.23), false);
+          cap.vertexColors = true;
+          mats.set('hubcap', cap);
+        }
+        finishMaterial = mats.get('hubcap');
+      }
       if (isRoller || molded) {
         const kind = isRoller ? 'roller' : 'mold';
         if (!mats.has(kind))
@@ -305,6 +325,9 @@ export async function setup() {
   const loom = group(bot);
   const toolLeads = group(loom);
   const harness = await fetch('/harness.json').then((r) => r.json());
+  const panPaths = await fetch('/pan-paths.json').then((r) => r.json());
+  const flex = [];
+  let panFrame = -1;
   const trace = document.querySelector('#trace');
   const branch = document.querySelector('#branch');
   const conductor = document.querySelector('#conductor');
@@ -335,11 +358,33 @@ export async function setup() {
     overlay.children.forEach(o=>o.castShadow=o.receiveShadow=false);
     const mm = p.slice(1).reduce((sum,b,i)=>sum+vec(...b).distanceTo(vec(...p[i])),0);
     routes.push({w,parent,overlay,mm});
+    if (w.panAnchor) flex.push({w,parent,overlay});
   }
   for(const [key,label] of Object.entries({'':'All circuits',pack:'Battery & cutoff',logic5:'5 V logic',
       traction:'3.3 V drive',servo5:'5 V servos',inhibit:'Interlock',drive:'Bridge inputs',
       motors:'Motor leads',tools:'Servo leads',encoder:'Encoders',logic:'Logic & sensors',range:'Sonar',
       cooling:'Blower',camera:'Camera',radio:'Radio'})) branch.add(new Option(label,key));
+  // Interpolate the same constant-length paths checked by cable_motion.py.
+  // Replace only the two moving leads when the pan command changes.
+  function panLeads(angle) {
+    const frame = Math.min(48,Math.max(0,(angle+36)/1.5));
+    if (frame === panFrame) return;
+    panFrame = frame;
+    const i = Math.min(47,Math.floor(frame)), f = frame-i;
+    function update(obj,points,r) {
+      const path = new T.CatmullRomCurve3(points.map(p => vec(...p)));
+      obj.geometry.dispose();
+      obj.geometry = new T.TubeGeometry(path,Math.max(2,points.length*2),r,9,false);
+    }
+    flex.forEach(({w,parent,overlay},k) => {
+      const points = panPaths[i][k].map((p,j) => p.map((v,m) =>
+        v+(panPaths[i+1][k][j][m]-v)*f)).concat(w.points.slice(w.panAnchor+1));
+      update(parent.children[0],points.slice(0,2),w.core);
+      update(parent.children[2],points.slice(1,-1),w.width);
+      update(overlay.children[0],points,Math.max(.73,w.width));
+      overlay.children[1].position.set(...points[0]);
+    });
+  }
   function listWires() {
     conductor.replaceChildren(new Option('All conductors',''));
     for (const {w} of routes) if (!branch.value || w.group === branch.value)
@@ -524,8 +569,8 @@ export async function setup() {
       image.alt = titles[key] + ' CAD render';
       document.querySelector('#full').href = image.src;
       document.querySelector('#name').textContent = titles[key];
-      document.querySelector('#label').textContent = ['spring','seated'].includes(key) ? 'V2   /   I' : 'V2   /   J';
-      document.querySelector('#description').textContent = key === 'spring' ? 'D-111 · Ground ends · 4.80 mm installed · 0.29 mm stop gap' : key === 'retainer' ? 'M1.6 drawbar · Cut through the shaft and hub · Housing omitted' : key === 'interface' ? '60 mm wheel · Sleeve withdrawn 36 mm · Reconstructed hub' : key === 'gauge' ? 'Gauge against both shafts · Remove before fitting rotors' : key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Wired cassette · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
+      document.querySelector('#label').textContent = 'V2   /   K';
+      document.querySelector('#description').textContent = key === 'hub' ? 'Ø29.60 mm · White PA12 · Ten graphite pockets' : key === 'spring' ? 'D-111 · Ground ends · 4.80 mm installed · 0.29 mm stop gap' : key === 'retainer' ? 'M1.6 drawbar · Cut through the shaft and hub · Housing omitted' : key === 'interface' ? '60 mm wheel · Sleeve withdrawn 36 mm · Reconstructed hub' : key === 'gauge' ? 'Gauge against both shafts · Remove before fitting rotors' : key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Wired cassette · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
     };
   }
   function choose(btn) {
@@ -579,6 +624,7 @@ export async function setup() {
     for (const [p, z] of fasteners)
       p.position.z = z + spread * (z > 45 ? 148 : z > 30 ? 39 : z < 10 ? -24 : 15);
     layers.camera.rotation.z = s.out[4] * 36 * rad;
+    panLeads(s.out[4] * 36);
     layers.left.rotation.z = -(s.payload?.joints[0] ?? s.jaw_us * 0.09 * rad);
     layers.right.rotation.z = s.payload?.joints[1] ?? s.jaw_us * 0.09 * rad;
     payload.visible = !!s.payload && mode !== 'exploded' && mode !== 'board' && mode !== 'screw';

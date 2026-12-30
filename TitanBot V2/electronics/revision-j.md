@@ -4,7 +4,9 @@
 
 [Wheel detail](../renders/hub.png) · [Control deck](../renders/board.png) · [Power module](../renders/power.png) · [Complete chassis](../renders/seated.png)
 
-Load [the mechanical STEP](../fabrication/preload/Titan-V2-I.step) and [the harness STEP](../fabrication/harness/Harness-J.step) at the same origin in millimetres. The latter contains 398 solids including cable sweeps, exposed tails and schematic envelopes for new parts. [Round-trip record](../results/harness-step.json). The STEP sweep approximates the routed curves. Use [the machine-readable contact map and polylines](../results/harness.json) as the wiring reference. The original cut list, cassette tails and archived wiring diagram describe earlier design work.
+This is the historical J study. Current downloads and wire lengths reflect [revision K](revision-k.md). Retrieve commit `ee26ae0` to reproduce the J results.
+
+Load [the mechanical STEP](../fabrication/preload/Titan-V2-I.step) and [the harness STEP](../fabrication/harness/Harness-K.step) at the same origin in millimetres. The latter contains 398 solids including cable sweeps, exposed tails and schematic envelopes for new parts. [Round-trip record](../results/harness-step.json). The STEP sweep approximates the routed curves. Use [the machine-readable contact map and polylines](../results/harness.json) as the wiring reference. The original cut list, cassette tails and archived wiring diagram describe earlier design work.
 
 ## What changed on the wheel
 

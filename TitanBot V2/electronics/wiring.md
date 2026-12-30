@@ -1,6 +1,6 @@
 # Control carrier and harness
 
-**Revision J supersedes the old cable estimates.** Use the [terminal assignment and load study](revision-j.md), [wire schedule](circuit.csv) and [distribution boards](distribution). The earlier cut list and disconnected loom below are archival comparisons only.
+**Revision K supersedes the old cable estimates.** Use the [terminal assignment and load study](revision-k.md), [wire schedule](circuit.csv) and [distribution boards](distribution). The earlier cut list and disconnected loom below are archival comparisons only.
 
 **Review revision D • 29 December 2026 • unpowered prototype design**
 
@@ -34,7 +34,7 @@ flowchart LR
     bridges --> motors["FL FR RL RR"]
 ```
 
-- Use a current-limited bench supply for bring-up. The installed source envelope assumes a purchased protected [Tenergy AT31004](https://power.tenergy.com/AT-7.4-2600mAh-5A-batterypack/) 2S 2.6 Ah pack, modeled at 2.5 Ah, with matched external charger, keyed disconnect and documented limits. No loose cells or in-chassis charging. The [CPSC warning](https://www.cpsc.gov/Newsroom/News-Releases/2021/CPSC-Issues-Consumer-Safety-Warning-Serious-Injury-or-Death-Can-Occur-if-Lithium-Ion-Battery-Cells-Are-Separated-from-Battery-Packs-and-Used-to-Power-Devices) informed this choice.
+- Use a current-limited bench supply for bring-up. The installed source envelope assumes a purchased protected [RL809 factory variant](revision-k.md) 2S pack, modeled at 2.5 Ah, with matched external charger, keyed disconnect and documented limits. No loose cells or in-chassis charging. The [CPSC warning](https://www.cpsc.gov/Newsroom/News-Releases/2021/CPSC-Issues-Consumer-Safety-Warning-Serious-Injury-or-Death-Can-Occur-if-Lithium-Ion-Battery-Cells-Are-Separated-from-Battery-Packs-and-Used-to-Power-Devices) informed this choice.
 - At the source, size the DC fuse and disconnect from actual pack, fault current, wire, connector and inrush data. The firmware's 4.5 A threshold cannot replace overcurrent protection. Use a separate, accessible, latching actuator cutoff that disconnects both motor and servo energy even with the CPU hung. Prevent power returning via logic pins. Require deliberate manual reset and neutral re-arm. Prove the independent circuit with dummy loads first.
 - The shunt assumption is 10 mΩ with Kelvin connections. The [INA226](https://www.ti.com/lit/ds/symlink/ina226.pdf) input conversion uses 1.25 mV per bus count and 2.5 µV per shunt count. Verify shunt value, direction, power and common mode. Use a star return at the supply distribution point. Motor and servo return currents stay outside the PCB, USB and signal harness.
 - The two 5 V converters are independent. Start with a design target of 2 A logic and 3 A servo continuous at the **actual** minimum pack voltage and enclosure temperature. The servo overload model fails at 4.2 A. Select regulated modules and a monitored cutoff for a real stall. Confirm 4.75–5.25 V under load at each endpoint. Use a single controller power source. Disconnect external 5 V before USB programming and keep actuators isolated.
@@ -79,7 +79,7 @@ Use [the supplier schedule](../sourcing/buy.csv) to identify the proposed parts.
 - B38 provides a master switch and a separate two-pole actuator switch. Keep these on the external test fixture. The second actuator pole provides isolated RUN_OK indication. Demonstrate interruption of both actuator branches and no backfeed. These switches do not implement safety-rated reset or undervoltage lockout. In particular, closing a maintained switch while software remains enabled can restore motion. Resolve restart inhibition before powered operation.
 - B41 and B42 form a proposed 5 V AHCT buffer fixture for TRIG. Ground the selected active-low OE, ground spare inputs and inhibit unused channels. Keep the divider on ECHO. Use a 100 nF local bypass. Test thresholds and boot state with the module disconnected.
 - Each [axle board](encoder/README.md) uses two ITR9608-F forks, 100 Ω per LED and 20 kΩ per collector to 3.3 V. B66 buffers the outputs. The ESP32 inputs use pull-downs. The rear board rotates 180°, swapping the A/B wheel mapping. Verify LED current, pinout, polarity, edge slew, optical margin and counts before trusting stall detection. The four outputs remain single-channel.
-- The 5 A fuse is a candidate pending interruption and inrush review. PWM pulses may exceed the motor's published 6 V rating. See [source limits](../sourcing/README.md). Do not commission the drive from this proposal without resolving both issues.
+- The K 7 A fuse is a candidate pending interruption and inrush review. PWM pulses may exceed the motor's published 6 V rating. See [source limits](../sourcing/README.md). Do not commission the drive from this proposal without resolving both issues.
 
 ## Fabrication and routing
 

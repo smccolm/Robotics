@@ -741,7 +741,19 @@ class WheelTests(unittest.TestCase):
         self.assertEqual(d["cases"]["F_excess"]["passed"], 0)
         t = study("traction")["profiles"]
         self.assertGreater(t["high"]["outcomes"]["ok"], t["lash"]["outcomes"]["ok"])
-        self.assertEqual(t["high"]["outcomes"], t["fine"]["outcomes"])
+        # Counts alone concealed opposite flips. Track the actual changed
+        # seeds and require individual convergence on the two finer grids.
+        self.assertEqual(study("traction")["disagreements"],[260035,260042])
+        records={}
+        with (OUT / "wheel-resolution.csv").open() as f:
+            for row in csv.DictReader(f):
+                records.setdefault(row['stations'],{})[row['seed']]=row['status']
+        self.assertEqual(len(records['31']),64)
+        self.assertEqual(records['31'],records['41'])
+        self.assertEqual(sum(x=='ok' for x in records['41'].values()),62)
+        convergence=study('wheel-resolution')
+        self.assertEqual(convergence['passes'],[63,63,62,62])
+        self.assertEqual(convergence['all_pass'],61)
 
 
 class EngineeringTests(unittest.TestCase):
@@ -1317,7 +1329,7 @@ class EngineeringTests(unittest.TestCase):
         ):
             self.assertEqual(sum(p["name"].startswith(key + " ") for p in components), target)
         for key, expected in (
-            ("Pack 2S", [37, 67, 21]),
+            ("Pack 2S", [37, 67, 21.2]),
             ("Blower5015", [51.6, 51.2, 15]),
             ("Sonar board", [1.6, 45.5, 20]),
             ("Keel", [264, 86, 3]),
@@ -1541,6 +1553,9 @@ class LocalLabTests(unittest.IsolatedAsyncioTestCase):
             async with self.client.get(self.origin + "/catalog.json") as res:
                 bom = await res.json()
                 self.assertTrue({"B56", "B57"}.issubset(r["id"] for r in bom["buy"]))
+                for catalog in (bom,bom["seated"]):
+                    self.assertIn('K01-cap',[r['id'] for r in catalog['make']])
+                    self.assertEqual(sum(r['id'].startswith('K03-') for r in catalog['make']),4)
         finally:
             await s.close()
 

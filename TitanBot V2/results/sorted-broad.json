@@ -8,15 +8,15 @@
     "retention": 3
   },
   "replacement_attempts": 19,
-  "peak_coil_A": 0.597534,
-  "peak_pack_A": 1.889392,
-  "peak_output_A": 1.205472,
-  "min_vm_V": 3.063923,
-  "min_forward_m": 0.106991,
-  "min_strafe_m": 0.072008,
+  "peak_coil_A": 0.597666,
+  "peak_pack_A": 1.889058,
+  "peak_output_A": 1.188719,
+  "min_vm_V": 3.063942,
+  "min_forward_m": 0.107,
+  "min_strafe_m": 0.071942,
   "first_pair": {
-    "passed": 295,
-    "lower": 0.8925919286116558
+    "passed": 294,
+    "lower": 0.8890515644753476
   },
   "one_spare": {
     "passed": 311,

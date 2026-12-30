@@ -56,10 +56,17 @@ def write(key,item,rows):
         pad('C1.1',-8.16,22.81,'V5',.9,1.8)
         pad('C1.2',-8.16,15.19,'GND',.9,1.8)
         route('V5',[(-8.16,22.81),points[14]],.65)
-        route('GND',[(-8.16,15.19),points[1],(-5.62,13.2),(9.62,13.2),points[7]],.55)
-        route('GND',[points[4],points[5],(4.54,13.2)],.55)
+        route('GND',[(-8.16,15.19),points[1],(-5.62,17.15),(9.62,17.15),points[7]],.55)
+        route('GND',[points[4],points[5],(4.54,17.15)],.55)
         route('GND',[points[13],points[12],(-.54,19),(7.08,19),points[9]],.55)
         route('GND',[points[10],points[5]],.55)
+        # Dedicated wire lands clear of the DIP body. The ground trunk runs
+        # under the package, away from the incoming and outgoing trigger.
+        for n,i in (('V5',14),('GND',7),('TRIG',2),('TRIG5',3)):
+            label='U5.'+n
+            x,y,_=PINS[label]['point']
+            pad(label,x,y,n,.85,1.65)
+            route(n,[points[i],(x,y)],.5)
     pcb=['(kicad_pcb (version 20240108)(generator "pcbnew")(general(thickness 1.6))',
          '(paper "A4")(layers (0 "F.Cu" signal)(31 "B.Cu" signal)(36 "B.SilkS" user "b.silkscreen")(37 "F.SilkS" user "f.silkscreen")(44 "Edge.Cuts" user)(49 "F.Fab" user))',
          '(setup(pad_to_mask_clearance 0))(net 0 "")']

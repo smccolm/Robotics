@@ -1,0 +1,13 @@
+{
+  "poses": 49,
+  "wheel_envelope_mm": 3.6546,
+  "length_change_mm": 0.00013,
+  "bend_mm": 8.4704,
+  "wire_mm": 0.40945,
+  "sampled_gaps_mm": {
+    "fixed": 9.70867,
+    "pan": 1.24994,
+    "left": 13.06124,
+    "right": 5.65795
+  }
+}

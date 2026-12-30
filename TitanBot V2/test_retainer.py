@@ -57,7 +57,7 @@ class AxleTests(unittest.TestCase):
         from wheel_drive import mass, sample
 
         d = report("retention")
-        self.assertAlmostEqual(mass()["assembly_g"] - mass(False)["assembly_g"], 4.159)
+        self.assertAlmostEqual(mass()["assembly_g"] - mass(False)["assembly_g"], 4.158)
         self.assertFalse(sample(520000).retained)
         self.assertTrue(study.drive(520000).retained)
         rows = study.read("retained-dimensions")
@@ -120,7 +120,7 @@ class AxleTests(unittest.TestCase):
     def test_mission_replay_and_impacts(self):
         d = report("retention")
         rows = study.read("retainer-step")
-        self.assertEqual(len(rows), 33)
+        self.assertEqual(len(rows), 30)
         self.assertIn("520275", {r["seed"] for r in rows})
         rerun = study.refine((520000, 0.5))
         np.testing.assert_allclose(

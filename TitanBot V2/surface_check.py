@@ -10,11 +10,12 @@ from vtkmodules.vtkCommonDataModel import vtkPolyData,vtkCellArray,vtkStaticCell
 from vtkmodules.util.numpy_support import numpy_to_vtk,numpy_to_vtkIdTypeArray
 
 
-def collisions(data):
+def index_mesh(select=lambda a: True):
     # One locator on the combined triangle set. Caps, leads, overlays and
     # contact regions are reviewed separately. This is a sampled screen.
     polys=[]; names=[]; counts=[]
     for name,p,a in meshes():
+        if not select(a): continue
         names.append(name)
         counts.append(len(p)//3)
         polys.append(p)
@@ -31,6 +32,11 @@ def collisions(data):
     loc.BuildLocator()
     ends=np.cumsum(counts)
     print('indexed',ends[-1],flush=True)
+    return loc,names,ends
+
+
+def collisions(data, index=None):
+    loc,names,ends=index or index_mesh()
     out=[]
     for w in data['wires']:
         near=[0.,0.,0.]
@@ -49,7 +55,7 @@ def collisions(data):
             if g<seen.get(name,(1e5,))[0]:
                 seen[name]=(g,*x)
         for n,(g,x,y,z) in sorted(seen.items(),key=lambda q:q[1][0]):
-            if g<.25 or w['name']=='RF':
+            if g<1.0 or w['name']=='RF':
                 out.append([w['name'],w['start'],w['end'],n,*np.round([g,x,y,z],4)])
     return out
 

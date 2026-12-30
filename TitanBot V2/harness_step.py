@@ -11,8 +11,8 @@ def export():
     ws=matrix(d)
     path=BASE/'fabrication/harness'
     path.mkdir(exist_ok=True)
-    target=path/'Harness-J.step'
-    top=cq.Assembly(name='J_Harness')
+    target=path/'Harness-K.step'
+    top=cq.Assembly(name='K_Harness')
     count=0
     for k,w in ws.items():
         print(k,flush=True)

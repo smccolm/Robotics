@@ -6,12 +6,12 @@
     "insert": 2
   },
   "replacement_attempts": 17,
-  "peak_coil_A": 0.668807,
-  "peak_pack_A": 1.869897,
-  "peak_output_A": 1.178381,
-  "min_vm_V": 3.066859,
-  "min_forward_m": 0.109098,
-  "min_strafe_m": 0.075851,
+  "peak_coil_A": 0.656029,
+  "peak_pack_A": 1.874443,
+  "peak_output_A": 1.201311,
+  "min_vm_V": 3.067469,
+  "min_forward_m": 0.109133,
+  "min_strafe_m": 0.075468,
   "first_pair": {
     "passed": 303,
     "lower": 0.9213769041480049

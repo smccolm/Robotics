@@ -223,7 +223,7 @@ const pages = {
     'Power & cooling',
     'Pack discharge and rail limits',
     'power.csv',
-    ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', 'Servo overload', 'Wired load sweep'],
+    ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', '2S overload test', 'Wired load sweep'],
   ],
   rf: ['Radio', 'Indoor link budget', 'rf.csv', ['Timeout', 'Packet loss', 'RSSI']],
   pcb: [
@@ -592,14 +592,14 @@ function draw() {
     if (option === -10) {
       const {initial, final: r} = data.preload;
       const total = n => n+' / '+r.n;
-      $('title').textContent = 'Revision I · seated wheels';
+      $('title').textContent = 'Revision K · seated wheels';
       $('export').href = '/pulse-system.csv';
       sidebar('Integrated simulation', [
         ['Fixed length · load',total(r.fixed)], ['Measured fit',total(r.fit)],
         ['Before tuning',total(initial.passed)], ['Fresh builds',total(r.passed)],
         ['95% lower bound',pct(r.lower)], ['Physical trials',p.n],
-      ], 'Measure the spring before assembly. A 9.8 N preload holds the wheel against its shoulder. The new braking sequence passed 31 of 33 selected cases. This chart shows an independent run.',
-      'Two builds failed fitting before motion and show zero force. Six missed the thermal reserve and four failed the seat checks. The bound applies only to this simulation.');
+      ], 'Measure the spring before assembly. A 9.8 N preload holds the wheel against its shoulder. The new braking sequence passed 33 of 36 selected cases. This chart shows an independent run.',
+      'Two builds failed fitting before motion and show zero force. Eight missed earlier gates in total. Three more exceeded the seat limit. The bound applies only to this simulation.');
       return traces(r.chart, [[1,'Fixed setting · preload',0,1,'',0],[8,'Shoulder peak',0,24,'N'],[10,'Bearing peak',0,14,'N'],
         [3,'All four stiffnesses',0,1,'',0],[5,'Combined pass',0,1,'',0]],'seed');
     }
@@ -695,7 +695,7 @@ function draw() {
       const frame = option === -3 || option === 10
         ? 'Before soldering, ' + comparison.changed + ' builds used the spare fork. On these 320 sets, optical checks alone improved from ' + comparison.original + ' to ' + comparison.selected + '. '
         : '';
-      $('title').textContent = option === 8 ? 'Revision F · archived trials' : option === 9 ? 'Four unsorted forks · revision G' : option === 10 ? 'Revision G · one spare fork' : 'Revision I · one spare fork';
+      $('title').textContent = option === 8 ? 'Revision F · archived trials' : option === 9 ? 'Four unsorted forks · revision G' : option === 10 ? 'Revision G · one spare fork' : 'Revision K · one spare fork';
       $('export').href = option === 8 ? '/pickup-joint.csv' : option === 9 ? '/drive-joint.csv' : option === 10 ? '/sorted-joint.csv' : '/pulse-joint.csv';
       const total = (value) => value + ' / ' + d.n;
       sidebar('Paired simulations at 30 µA', [
@@ -1066,17 +1066,21 @@ function draw() {
     if (option === 0) return airflow();
     if (option === 9) {
       const d = data['harness-check'];
-      $('title').textContent = 'Harness J · 7.4 V source';
+      $('title').textContent = 'RL809 · 7.4 V load sweep';
       $('export').href = '/load-flow.csv';
       sidebar('Simulated DC demand', [
         ['Conductors', d.pin_pairs+' + coax'],
         ['Path length', fixed(d.conductor_m,2)+' m'],
         ['Working load',fixed(d.working.pack_A,2)+' A'],
         ['Heavy load',fixed(d.heavy.pack_A,2)+' A'],
-        ['Firmware trip', '4.50 A'],
-        ['First rejected step', d.sweep.find(row=>!row[5])[0]+'%'],
-      ], 'Move the cursor to probe calculated current and input voltages. Demand rises from light load to a simultaneous drive and servo stress case. The download covers four source voltages.',
-      'Values beyond cutoff show requested demand. Pack resistance, efficiency, contacts and loads are assumptions. The controller cannot guarantee pack protection.');
+        ['Pack rating',d.pack_rating_A+' A'],
+        ['Wire clearance',fixed(d.min_segment_gap_mm,3)+' mm'],
+        ['Continuous trip',fixed(d.continuous_trip_A,2)+' A'],
+        ['Pulse trip',fixed(d.peak_trip_A,2)+' A'],
+        ['Pulse budget',d.heavy.disable_ms+' ms'],
+        ['First pulse-only step',(d.sweep.find(row=>!row[5] && row[6])?.[0] ?? '—')+'%'],
+      ], 'The K profile permits the heavy load briefly. Sustained demand disables the actuators. Probe the curves or download all four source voltages.',
+      'Demand past cutoff is hypothetical. Factory XT30 variant and pack impedance need verification. The legacy 5 A pack is excluded.');
       traces(d.sweep,[[1,'Pack current',0,6,'A'],[2,'After shunt',6.2,7.5,'V'],[3,'Motor buck input',6.2,7.5,'V'],[4,'Servo buck input',6.2,7.5,'V']],'%');
       return;
     }
@@ -1360,9 +1364,9 @@ async function showCatalog() {
   $('springPrint').hidden = buy || !seated;
   $('inspection').hidden = !buy;
   $('sheet').href=(seated?'/preload/':'/')+list+'.csv';
-  $('matches').textContent=(seated?'I · ':'H · ')+rows.length+' of '+catalog[list].length;
+  $('matches').textContent=(seated?'K · ':'H · ')+rows.length+' of '+catalog[list].length;
   $('caution').textContent=buy
-    ? 'Supplier references · 29 Dec 2026 · Fit, stock and substitutions need confirmation.'
+    ? 'Supplier references · 29–30 Dec 2026 · Fit, stock and substitutions need confirmation.'
     : 'Millimetres · Review files for quoting. D030–31 are included in D027. DW1–7 are alternatives. Make a second D033 pair for screening. The CSV covers mechanical parts.';
   $('columns').replaceChildren(makeRow('th',buy
     ? ['ID','Part','Qty','Part number','Supplier ↗','Evidence','Verify before ordering']

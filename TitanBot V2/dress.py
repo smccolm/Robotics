@@ -33,7 +33,7 @@ def dress(d,iterations=950):
                 p[j]=p[i]+np.array(term['axis'])*term['exit']
             x=sample(p[1:-1],.64)
             fixed.extend([True]+[False]*(len(x)-2)+[True])
-            gaps.extend([w['width']+.32]*len(x))
+            gaps.extend([w['width']+1.19]*len(x))
         paths.append(x)
     fixed=np.array(fixed)
     gaps=np.asarray(gaps)
@@ -67,8 +67,8 @@ def dress(d,iterations=950):
         chord=norm(p[joints-1]-p[joints+1])*.5
         over=np.maximum(0,z-.85*chord**2/rad)
         score+=3600*over@over
-        f+=bend*(650*over/z)[:,None]
-        ft=(650*over*.85/(2*rad))[:,None]*(p[joints+1]-p[joints-1])
+        f+=bend*(3600*over/z)[:,None]
+        ft=(3600*over*.85/(2*rad))[:,None]*(p[joints+1]-p[joints-1])
         grad[joints-1]+=f+ft
         grad[joints]-=2*f
         grad[joints+1]+=f-ft
@@ -81,14 +81,14 @@ def dress(d,iterations=950):
         grad[edges+1]-=f
         # Collision penalties. RF has a manufacturer-defined path and stays fixed.
         pts=np.vstack((p,extra))
-        i,j=cKDTree(pts).query_pairs(2.55,output_type='ndarray').T
+        i,j=cKDTree(pts).query_pairs(3.05,output_type='ndarray').T
         other=labels[i]!=labels[j]
         i,j=i[other],j[other]
         delta=pts[i]-pts[j]
         z=norm(delta)
-        gap=np.minimum(z-radii[i]-radii[j]-.24,0)
-        score+=43*gap@gap
-        f=(43*gap/z)[:,None]*delta
+        gap=np.minimum(z-radii[i]-radii[j]-.77,0)
+        score+=120*gap@gap
+        f=(120*gap/z)[:,None]*delta
         for hl,s in [(i,1),(j,-1)]:
             take=hl<count
             np.add.at(grad,hl[take],s*f[take])

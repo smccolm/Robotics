@@ -31,7 +31,7 @@ ASSETS = {
     "/make.csv": ROOT / "fabrication/make.csv",
     "/hub.png": ROOT / "renders/hub.png",
     "/harness-changes.csv": ROOT / "fabrication/harness/changes.csv",
-    "/Harness-J.step": ROOT / "fabrication/harness/Harness-J.step",
+    "/Harness-K.step": ROOT / "fabrication/harness/Harness-K.step",
     "/circuit.csv": ROOT / "electronics/circuit.csv",
     "/spring.png": ROOT / "renders/spring.png",
     "/seated.png": ROOT / "renders/seated.png",
@@ -166,6 +166,9 @@ for name in [
     "spice.json",
     "rf.json",
     "harness.json",
+    "pan-paths.json",
+    "pack-sensitivity.csv",
+    "cable-motion.csv",
     "harness-check.json",
     "load-flow.csv",
     "loom.json",
@@ -263,6 +266,14 @@ for name in ("D059_Cup.step","D060_Drawbar.step"):
 CATALOG["seated"]={"buy":read_list("fabrication/preload/buy.csv"),
     "make":read_list("fabrication/preload/make.csv")+[r for r in CATALOG["make"] if r["solid"].endswith(".kicad_pcb")]}
 
+for part in read_list("fabrication/hub/make.csv"):
+    for name in (part["solid"],part["additional"]):
+        assert name.startswith("K") and name.endswith((".step",".stl"))
+        assert name.isascii() and name.replace("-","").replace(".","").isalnum()
+        ASSETS["/parts/"+name]=ROOT/"fabrication/hub"/name
+    for catalog in (CATALOG, CATALOG["seated"]):
+        catalog["make"].append(part)
+
 
 class Bench:
     def __init__(self):
@@ -281,6 +292,8 @@ class Bench:
         return seated_drive() if self.rail=="seated" else Drive()
 
     def fit_supply(self, seed):
+        if self.rail == "seated":
+            self.r.ctrl.use_rl809()
         if self.rail != "pack":
             self.r.drive_supply = Supply(seed, "installed" if self.rail=="seated" else self.rail)
 

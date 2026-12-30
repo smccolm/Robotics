@@ -77,7 +77,7 @@ def design():
     part('XT30 pack',(-11,-22,36.4),(11,7,6),'#eda530')
     part('XT30 harness',(-21,-22,36.4),(9,7,6),'#e79927')
     for i,(n,y) in enumerate([('PACK',-24),('GND',-20)]):
-        pin('BAT.'+n,n,15,y,26.5)
+        pin('BAT.'+n,n,15,y,26.7)
         pin('XF.'+n,n,-5.5,y,36.4,X)
         pin('XM.'+n,n,-25.5,y,36.4,BACK)
         link('BAT.'+n,'XF.'+n,18,'pack')
@@ -113,7 +113,7 @@ def design():
                 if not n:
                     wheel=('F' if t[0]=='A' else 'R')+side
                     n=wheel+('_' if 'IN' in t else '_OUT')+('A' if t[-1]=='1' else 'B')
-                pin(d+t,n,56.11+2.54*i,14*s+k*5.08,49.35 if t in ('VIN','PG') else 48.575,axis=FRONT if t in ('VIN','PG') else UP,origin='2130')
+                pin(d+t,n,56.11+2.54*i,14*s+k*5.08,49.35 if t in ('VIN','PG') else 48.575,axis=FRONT if t in ('VIN','PG') else UP,origin='2130',exit=2.45 if t in ('VIN','PG') else 2)
         for j,axle in enumerate(('F','R')):
             wh=axle+side
             for i,t in enumerate('AB'):
@@ -123,8 +123,8 @@ def design():
                 link(d+'AB'[j]+'OUT'+str(i+1),wh+'.'+t,22,'motors','#2d4a83' if i else '#d99b31')
         # B28 positive and negative radial leads terminate at driver pads, not a remote bus.
         for i,n in enumerate(('VM','GND')):
-            pin('C'+side+'.'+n,n,83,14*s+1.75-3.5*i,59.7,BACK,'B28',4.25)
-            pin(d+'CAP'+str(i),n,71.35+2.54*i,14*s-5.08,50.9,UP,'2130',1.5)
+            pin('C'+side+'.'+n,n,83,14*s+1.75-3.5*i,59.7,(-.9912279,0,-.1321637),'B28',4.62)
+            pin(d+'CAP'+str(i),n,71.35+2.54*i,14*s-5.08,51.2,UP,'2130',1.5)
             joins.append([d+('VIN' if i==0 else 'PG'),d+'CAP'+str(i)])
             link('C'+side+'.'+n,d+'CAP'+str(i),30,'traction')
     # Header order from Adafruit 815 STEP and JP3/JP2 nets in the Eagle board.
@@ -139,7 +139,7 @@ def design():
     for i,(key,y,z) in enumerate([('PAN',0,77.1),('JAW_L',22,47.1),('JAW_R',-22,47.1)]):
         for j,n in enumerate(['PWM'+str(i),'VS','GND']):
             pin('CH%d.%d'%(i,j),n,67.21+2.54*j,-24.12+2.54*i,67.98,origin='815')
-            pin(key+'.'+n,n,114 if i==0 else 124,y+(j-1)*1.28,z,X,'1143')
+            pin(key+'.'+n,n,114 if i==0 else 124,y+(j-1)*2.0,z,X,'1143')
             link('CH%d.%d'%(i,j),key+'.'+n,26,'tools',['#ec9c36','#c1281c','#513329'][j])
     # OE bias at opposite end of the same bus, after removing factory R7.
     # Both SLP biases are wired to their own driver terminals before the detachable harness.
@@ -154,11 +154,11 @@ def design():
     row('TEMP','V33 GND SCL SDA',87,-5,49)
     row('MAG','V33 GND SCL SDA',26,-20,83.4)
     for i,n in enumerate(('V33','GND','BLE_RX','BLE_TX')):
-        pin('BLE.'+['VCC','GND','TX','RX'][i],n,-72.55,-31+2.54*i,76.2,X)
+        pin('BLE.'+['VCC','GND','TX','RX'][i],n,-72.55,-31+2.54*i,76.2,X,exit=3.2)
     link('BLE.TX','J4.4',30,'radio')
     link('BLE.RX','J4.5',30,'radio')
     for i,n in enumerate(('GND','V5','FAN_TACH')):
-        pin('FAN.'+n,n,-60.1,14.5+i*1.25,86.65,X,'B20')
+        pin('FAN.'+n,n,-60.1,13.75+i*2.0,86.65,X,'B20')
     link('FAN.FAN_TACH','J4.18',26,'cooling')
     for n,y in [('V5',-11.4),('GND',-8.86)]:
         pin('CAM.'+n,n,103.75,y,113,BACK)
@@ -168,7 +168,7 @@ def design():
     part('AHCT125 island',(2,19,48),(25,15,1.6),'#186648')
     part('AHCT125',(2,19,51),(19.3,6.6,4.4),'#22242c')
     for n,x,y in [('V5',-5.62,22.81),('GND',9.62,15.19),('TRIG',-3.08,15.19),('TRIG5',-.54,15.19)]:
-        pin('U5.'+n,n,x,y,49)
+        pin('U5.'+n,n,x,19+(6.10 if y>19 else -6.10),49)  # outboard solder row
     link('U5.TRIG','J4.6',30,'range')
     link('U5.TRIG5','PING.TRIG5',30,'range')
     link('PING.ECHO5','J4.7',30,'range')

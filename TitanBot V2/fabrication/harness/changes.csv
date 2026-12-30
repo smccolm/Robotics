@@ -4,4 +4,8 @@ J02,20 AWG PTFE black,1 spool,83008 010100,DigiKey,https://www.digikey.com/en/pr
 J03,Power star,1,TB-J-PWR,PCBWay,https://www.pcbway.com/,Custom Power.kicad_pcb 32 x 21 mm 1.6 FR4 evaluate 70 um copper
 J04,Logic star,1,TB-J-LOG,PCBWay,https://www.pcbway.com/,Custom Logic.kicad_pcb 24 x 49 mm 1.6 FR4 evaluate 70 um copper
 J05,Driver star,1,TB-J-DRV,PCBWay,https://www.pcbway.com/,Custom Drive.kicad_pcb 22 x 49 mm 1.6 FR4 evaluate 70 um copper
-J06,Sonar interface,1,TB-J-SNR,PCBWay,https://www.pcbway.com/,Custom Sonar.kicad_pcb 25 x 15 mm 1.6 FR4 replaces B42
+J06,Sonar interface,1,TB-K-SNR,PCBWay,https://www.pcbway.com/,Custom Sonar.kicad_pcb 25 x 15 mm 1.6 FR4 replaces B42 with separate external wire pads
+K01,White turbine insert,4,TB-K01,PCBWay,https://www.pcbway.com/rapid-prototyping/3d-printing/,K01-cap.step white PA12 finish bore and thrust face per fabrication/hub
+K02,Inboard hub fit coupon,1,TB-K02,PCBWay,https://www.pcbway.com/rapid-prototyping/3d-printing/,K02-inboard.step black PA12 fit coupon only. Exclude from K03 assembly
+K03,Left hand rim halves,2 sets,TB-K03-FL-RR,PCBWay,https://www.pcbway.com/rapid-prototyping/3d-printing/,Black PA12 in and out. Match FIT0765 or FIT0766 hand from measured sample before replacement
+K04,Right hand rim halves,2 sets,TB-K03-FR-RL,PCBWay,https://www.pcbway.com/rapid-prototyping/3d-printing/,Black PA12 in and out. Verify roller seat and finish threads after printing

@@ -230,7 +230,7 @@ def chassis(a, seated=False):
             )
     # Protected purchased pack. A slide-out sled and two underside detent
     # pins avoid relying on battery wires for retention.
-    a.add("Pack 2S", slab(37, 67, 21, r=4), (0, 0, 5.5), "cell", "battery")
+    a.add("Pack 2S", slab(37, 67, 21.2, r=4), (0, 0, 5.5), "cell", "battery")
     a.add("Sled", slab(50, 75, 2.5, r=2), (0, 0, 3), "print", "battery")
     for side in [-1, 1]:
         rail = slab(3, 82, 27).union(slab(9, 82, 2.5).translate((-3 * side, 0, 27)))

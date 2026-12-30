@@ -115,7 +115,9 @@ def continuity(data,wires):
     return rows
 
 
-def dc(data,wires,ocv,vm,vs,logic,resistance=.115):
+def dc(data,wires,ocv,vm,vs,logic,resistance=.115,*,legacy=False):
+    # Same resistance prior for both packs. Do not credit the RL809 with
+    # lower impedance without measuring the supplied XT30 variant.
     # Modified nodal analysis with controlled current sinks at converter
     # inputs. Outputs share returns with their own input, never with VOUT.
     edges=[]
@@ -126,7 +128,7 @@ def dc(data,wires,ocv,vm,vs,logic,resistance=.115):
     for chain in data['bonds']:
         if data['terminals'][chain[0]]['net'] not in ('PACK','VM','GND','RAW','ACT','V5'):continue
         for a,b in zip(chain,chain[1:]): add(a,b,.001)
-    for a,b,r in [('F1.IN','F1.OUT',.018),('MASTER.FUSED','MASTER.SW',.012),
+    for a,b,r in [('F1.IN','F1.OUT',.018 if legacy else .014),('MASTER.FUSED','MASTER.SW',.012),
                   ('INA.IN','INA.OUT',.010),('CUT.RAW','CUT.ACT',.012),
                   ('PCA.GND','PCA.RET',.004),('PER.J1.1','PER.J2.2',.004),
                   ('PER.J1.1','PER.J2.3',.004),('DRVL.SG','DRVL.PG',.003),
@@ -174,8 +176,15 @@ def dc(data,wires,ocv,vm,vs,logic,resistance=.115):
          'servo_min':min(diff(k+'.VS',k+'.GND') for k in ('PAN','JAW_R','JAW_L')),
          'peak_signal_ground_A':max(abs(diff(k+'.PG',k+'.SG')/.003) for k in ('DRVL','DRVR'))}
     # After dropout the regulated values are only hypothetical.
-    out['screen']=int(min(vin['S'],vin['L'])>=6 and vin['M']>=4.5 and out['pack_A']<=4.5
-            and out['shunt_V']>=6.4 and vm<=2.5 and out['esp']>=4.75 and out['servo_min']>=4.75)
+    # Approximate D24V50F5 dropout rises from 0.7 V to 1.5 V at 5 A.
+    # K adds a 50 mV modelling allowance above the dropout estimate.
+    def minimum(amps): return 6 if legacy else max(6,5.75+.16*amps)
+    out['input_margin']=min(vin['S']-minimum(vs),vin['L']-minimum(logic),vin['M']-4.5)
+    out['pack_margin']=(5 if legacy else 10)-out['pack_A']
+    rails=(out['input_margin']>=0 and out['shunt_V']>=6.4 and vm<=2.5
+           and max(logic,vs)<=5 and min(out['esp'],out['cam'],out['servo_min'])>=4.75)
+    out['screen']=int(rails and out['pack_A']<=4.5)
+    out['pulse']=int(rails and out['pack_A']<=(4.5 if legacy else 5.65))
     return {k:round(float(v),5) for k,v in out.items()}
 
 
@@ -224,6 +233,21 @@ def table(file,header,rows):
         w.writerows(rows)
 
 
+def pulse_test(demand):
+    # Exercise the same C++ controller as the target. Refresh the link
+    # while maintaining demand to isolate the supply trip from timeouts.
+    from control import Controller
+    c=Controller(rl809=True)
+    assert c.send(0,1)
+    for ms in range(0,301,10):
+        if ms%50==0: assert c.send(ms,2,(.3,0,0,0,.3))
+        c.tick(ms,v=demand['shunt_V'],a=demand['pack_A'])
+        if c.state!=1:
+            assert not any(c.out)
+            return ms,c.state
+    return None,1
+
+
 def run():
     data=json.loads(SOURCE.read_text())
     wires=matrix(data)
@@ -237,6 +261,15 @@ def run():
     table(BASE/'electronics/circuit.csv','wire group contact_A contact_B signal AWG path_mm allowance_cut_mm hot_mOhm bend_screen_mm'.split(),rows)
     tests=[dc(data,wires,v,*q) for v in (8.4,7.4,6.8,6.4)
            for q in [(.45,.40,.95),(.95,1.5,1.25),(2.3,3.0,1.5)]]
+    for t in tests:
+        t['disable_ms'],t['controller_state']=pulse_test(t)
+    corners=[]
+    for v,r,case in product((8.4,7.4,6.8,6.4),(.08,.115,.15,.20),range(3)):
+        t=dc(data,wires,v,*[(.45,.4,.95),(.95,1.5,1.25),(2.3,3.,1.5)][case],resistance=r)
+        t['pack_ohms']=r
+        t['disable_ms'],t['controller_state']=pulse_test(t)
+        corners.append(t)
+    table(OUT/'pack-sensitivity.csv',corners[0].keys(),[t.values() for t in corners])
     table(OUT/'load-flow.csv',tests[0].keys(),[t.values() for t in tests])
     sweep=[]
     # At nominal open-circuit voltage, sweep actual requested currents on all
@@ -244,13 +277,17 @@ def run():
     for pct in range(0,101,2):
         u=pct/100
         t=dc(data,wires,7.4,.45+1.85*u,.40+2.60*u,.95+.55*u)
-        sweep.append([pct,t['pack_A'],t['shunt_V'],t['drive_in'],t['servo_in'],t['screen']])
+        sweep.append([pct,t['pack_A'],t['shunt_V'],t['drive_in'],t['servo_in'],t['screen'],t['pulse']])
     clearance,pair=distances(list(wires.values()))
-    assert clearance>.02,(clearance,pair)
+    assert clearance>=.40,(clearance,pair)
     result=dict(sha256=hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
                 circuits=len(rows),pin_pairs=len(faults),opens_with_alternate_path=sum(f[-1] for f in faults),
                 conductor_m=round(sum(row[6] for row in rows)/1000,3),switch_states=4,
                 min_segment_gap_mm=clearance,nearest_pair=pair,
+                pack_rating_A=10,peak_trip_A=5.65,continuous_trip_A=4.5,
+                previous_pack=dc(data,wires,7.4,2.3,3.,1.5,legacy=True),
+                corner_count=len(corners),min_pack_margin_A=min(t['pack_margin'] for t in corners),
+                pulse_passes=int(sum(t['pulse'] for t in tests)),
                 load_cases=len(tests),inside_screen=int(sum(t['screen'] for t in tests)),sweep=sweep,working=tests[4],heavy=tests[5])
     (OUT/'harness-check.json').write_text(json.dumps(result,indent=2)+'\n')
     print({k:v for k,v in result.items() if k not in ('sweep','working','heavy')})

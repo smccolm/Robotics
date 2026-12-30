@@ -149,7 +149,7 @@ def surface(name, color):
     if name.startswith("Encoder bypass"):
         return mat("#c07a32", 0, 0.28, "epoxy")
     if name.startswith("Spider"):
-        return mat("#d0d1ce", 0.45, 0.28, "mould")
+        return mat("#f5f4ef", 0.08, 0.21, "mould")
     if name.startswith(("Hub ", "Rim ", "Outboard web ", "Inboard web ", "Wheel boss ")):
         return mat("#1c1b20", 0.035, 0.23, "mould")
     if name.startswith("Roller "):
@@ -224,6 +224,12 @@ for row in parts:
     if pos[0] > 0 and name.startswith(("Encoder 100R ", "Encoder 20k ")) and "lead" not in name:
         continue
     obj = setup(name, cache[offset], surface(name, row["color"]), pos, row["rot"], omit)
+    if name.startswith("Spider ") and len(obj.data.materials)==1:
+        # Mask the flat pocket floors only. No dark overlay hiding the web.
+        obj.data.materials.append(mat("#323843",.24,.31,"mould"))
+        for polygon in obj.data.polygons:
+            if abs(polygon.center.z/S-10.4)<.0001 and polygon.normal.z>.999:
+                polygon.material_index=1
     if row["layer"] in ("FL", "FR") and not name.startswith(("TT shaft", "Encoder ")):
         wheel_parts[obj] = row["layer"]
     if pos[0] > 0 and name.startswith(
@@ -747,7 +753,8 @@ for key, (position, target, lens) in shots.items():
               "Axle locknut":steel, "Axle lock ring":mat("#245b83",.13,.45,"polymer"),
               "Shaft":mat("#f4f0da",.02,.34,"polymer"),
               "Shutter":mat("#2b3035",.16,.39,"polymer"),
-              "Face":mat("#c3c2bd",.37,.32,"polymer"),
+              "Wheel screws":steel, "Receivers":mat("#303238",.03,.27,"mould"),
+              "Face":mat("#f5f4ef",.08,.21,"mould"),
               "Rim":mat("#28282d",.035,.29,"mould"),
               "Hub":mat("#303238",.03,.27,"mould"),
             }[part]

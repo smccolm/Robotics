@@ -118,7 +118,7 @@ def legacy_audit():
 
 
 def audit():
-    """Recompute J geometry. Both the interactive and studio models consume this same file."""
+    """Recompute K geometry. Both the interactive and studio models consume this same file."""
     import harness_check as h
     import surface_check
     import hashlib
@@ -130,7 +130,11 @@ def audit():
     rf,=[w for w in data['wires'] if w['name']=='RF']
     import numpy as np
     np.testing.assert_allclose(rf['points'],coax,atol=.0001)
-    hits=[row for row in rows if row[4]<.02]
+    # Clearance of distance-to-surface is 1-Lipschitz along the polyline.
+    # Subtract half a sample plus the CSV rounding allowance on both ends.
+    minimum=min(row[4] for row in rows)
+    lower=round(minimum-.01255,5)
+    hits=[row for row in rows if row[4]<.41255]
     save('wire-fit.json',dict(
         harness=report['sha256'],
         assembly=hashlib.sha256((OUT.parent/'exports/assembly.bin').read_bytes()).hexdigest(),
@@ -138,7 +142,8 @@ def audit():
         blower_leads=sum(w['start'].startswith('FAN.') for w in data['wires']),
         tails=sum(w['start'][:2] in ('M.','L.','S.') for w in data['wires']),
         jacket_step_mm=.025,wire_gap_mm=report['min_segment_gap_mm'],
-        closest_to_assembly=min(rows,key=lambda r:r[4]),clearance_below_0_02_mm=hits,
+        closest_to_assembly=min(rows,key=lambda r:r[4]),conservative_mesh_gap_mm=lower,
+        below_design_clearance=hits,clearance_below_0_02_mm=[r for r in hits if r[4]<.02],
         scope='Neutral pose. Sampled mesh surface and distribution envelopes. Excludes stripped ends, dynamic sweep, installation and tolerance.'))
     if hits: raise ValueError(hits)
 

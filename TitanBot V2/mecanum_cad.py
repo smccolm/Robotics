@@ -79,7 +79,11 @@ def socket():
     # The five inboard screw heads are seated just below an annular lip.
     p = tube(18.70, -outer, 0, 16.35).faces("<Z").edges().fillet(0.74)
     p = p.union(tube(16.5, -g.LAND, -8.55)).union(tube(5.45, -g.LAND, 2.40))
-    for x, y in g.positions():
+    # Tie each boss into the rim across the former 0.25 mm slot.
+    # The bridge sits outside the screw clearance circle and ends at the split.
+    bridge = cq.Workplane("XY").box(2.8, 2.1, 8.95).translate((0, 16.0, -4.475))
+    for i, (x, y) in enumerate(g.positions()):
+        p = p.union(bridge.rotate(O, Z, -i * 360 / g.SCREWS))
         p = p.union(tube(2.50, -8.95, 0).translate((x, y, 0)))
         p = p.cut(tube(1.10, -g.LAND - 0.2, 0.1).translate((x, y, 0)))
     p = p.cut(hexagon(g.BORE, -g.LAND - 0.2, 2.5))
@@ -90,6 +94,13 @@ def socket():
 def body():
     p = tube(18.70, 0, outer, 16.1).faces(">Z").edges().fillet(0.80)
     p = p.union(tube(16.3, 7.60, 9.6, 4.0)).union(tube(5.45, 2.4, 7.8, 1.72))
+    # The split line is at z=0. Saddle the five tapped posts along the
+    # outer wall as well as their end face. Keep the thread bodies separate
+    # for inspection and the roller subassembly BOM.
+    root = (cq.Workplane("XY").box(2.8, 2.0, 7.7).translate((0,15.95,3.85))
+            .cut(tube(2.36, -.10, 8).translate((0, g.POST, 0))))
+    for i in range(g.SCREWS):
+        p = p.union(root.rotate(O,Z,-i*360/g.SCREWS))
     # Five ventilation pockets between the receiver footprints.
     for x, y in g.polygon(5, 9.6):
         p = p.cut(tube(2.95, 7.4, 10).translate((-x, -y, 0)))
@@ -98,21 +109,22 @@ def body():
 
 @lru_cache(None)
 def insert():
-    # Continuous backing. Rectangular pads previously left triangular
-    # openings at the hub. Keep ribs inside both shoulders before blending.
-    p = tube(14.80, 9.6, 12.8, 12.95).union(tube(13.1, 9.6, 10.4, 4.5))
-    p = p.union(tube(4.7, 9.6, 13, 1.72)).union(tube(4.0, 13, 13.82, 3.25))
-    p = p.rotate(O, Z, 18)  # keep the surface seam between ribs
-    for i in range(5):
-        for a in (-14, 14):
-            rib = (cq.Workplane("XY", origin=(0, 0, 9.6))
-                   .polyline([(-0.53, 4.15), (0.53, 4.15), (0.73, 13.7), (-0.73, 13.7)])
-                   .close().extrude(3.05))
-            p = p.union(rib.rotate(O, Z, i * 72 + a))
-    p = p.edges("|Z").filter(lambda e: abs(e.Length() - 2.25) < 1e-4).fillet(0.31)
-    p = p.edges().filter(lambda e: abs(e.Center().z - 10.4) < 1e-5).fillet(0.18)
-    p = p.edges().filter(lambda e: abs(e.Center().z - 12.65) < 1e-5).fillet(0.09)
-    p = p.edges().filter(lambda e: abs(e.Center().z - 12.8) < 1e-5 and e.Length() > 85).fillet(0.26)
+    # Ten drafted pockets leave a swept, asymmetric crest on each vane.
+    # A full 0.8 mm floor closes the web right up to the thrust land.
+    p = tube(14.80, 9.6, 12.8, 1.72).faces(">Z").edges().filter(lambda e: e.Length()>85).fillet(0.32)
+    p = p.union(tube(4.70, 12.6, 13.0, 1.72)).union(tube(4.0, 13, 13.82, 3.25))
+    p = p.rotate(O, Z, 17)
+    def profile(points):
+        return [(r*math.cos(math.radians(a)), r*math.sin(math.radians(a))) for r,a in points]
+    # Same vertex order at floor and mouth. Offset the trailing edge much
+    # further than the leading edge to reflect a narrow band of light.
+    floor = [(5.7,-9),(9.8,-1),(12.25,7),(12.55,16),(10.1,11),(6,0)]
+    mouth = [(4.88,-15),(9.8,-6),(13.6,2),(13.92,30),(9.85,21),(5.05,9)]
+    pocket = (cq.Workplane("XY", origin=(0,0,10.4)).polyline(profile(floor)).close()
+              .workplane(offset=2.65).polyline(profile(mouth)).close().loft(ruled=True))
+    for i in range(10):
+        p = p.cut(pocket.rotate(O, Z, 36*i))
+    p = p.edges().filter(lambda e: abs(e.Center().z-12.8)<1e-5 and e.Length()<10).fillet(0.13)
     assert p.val().isValid() and len(p.val().Solids()) == 1
     return p
 
@@ -141,12 +153,14 @@ def seat(hand, sign):
         .workplane(offset=1.6)
         .center(-0.44 * hand, -0.22)
         .ellipse(4.20, 2.88)
-        .loft()
+        .loft(ruled=True)
     )
     # Trim the contact face perpendicular to the inclined pin and terminate
     # at the outside of the rim. The two bodies meet without overlap.
     trim = inclined(tube(6.2, 5, 14.10), hand)
-    p = stem.cut(trim).union(tip).cut(tube(18.70, -20, 20))
+    # The interpolating loft can double back through the rim and OCC
+    # reports a valid part even when its cylindrical cut leaves material.
+    p = stem.cut(tube(18.70, -20, 20)).cut(trim).union(tip)
     p = p.cut(inclined(tube(0.92, 12, 16.89), hand))
     assert p.val().isValid() and len(p.val().Solids()) == 1
     return p if sign == 1 else p.rotate(O, Y, 180)
@@ -184,7 +198,7 @@ def install(a, u, v, label, retained=True):
         add("TT coupling", adapter(), "ivory", (u * MOTOR_X, v * g.FACE, 15.15))
     add("Hub", socket(), "nylon")
     add("Rim", body(), "nylon")
-    add("Spider", insert(), "alloy")
+    add("Spider", insert(), "ivory")
     for sign in (-1, 1):
         add("Inboard web" if sign < 0 else "Outboard web", web(hand, sign), "nylon")
     for x, y in g.positions():

@@ -43,7 +43,7 @@ class SpringTests(unittest.TestCase):
             )
         clear = report("spring-clearance")
         self.assertEqual((clear["checked_solids"], clear["clashes"]), (747, []))
-        self.assertAlmostEqual(report("spring-inertia")["assembly_g"], 54.506)
+        self.assertAlmostEqual(report("spring-inertia")["assembly_g"], 53.868)
         a = json.loads((ROOT / "renders/seated.json").read_text())
         self.assertEqual(a["parts"], 747)
         sha = hashlib.sha256((P / "spring.bin").read_bytes()).hexdigest()
@@ -146,7 +146,7 @@ class SpringTests(unittest.TestCase):
             groups[x["seed"]].append(x)
         self.assertEqual(len(groups), 318)
         result = report("preload")
-        self.assertEqual([row[2] for row in result["tuning"]], [18, 30, 31, 31])
+        self.assertEqual([row[2] for row in result["tuning"]], [18, 33, 33, 34])
         self.assertTrue(set(groups).isdisjoint(r["seed"] for r in st.h.read("spring-system")))
         total = fixed = 0
         for i, (s, j) in enumerate(
@@ -187,7 +187,7 @@ class SpringTests(unittest.TestCase):
         r = st.h.read("spring-refined")
         self.assertEqual(len(r), 19 * 3 * 4 * 3)
         self.assertEqual({x["status"] for x in r}, {"ok"})
-        for z, expected in [(0.05, [4, 4, 5]), (0.15, [3, 3, 4])]:
+        for z, expected in [(0.05, [5, 1, 5]), (0.15, [3, 0, 1]), (0.30, [2, 0, 1])]:
             self.assertEqual(
                 [
                     len(
@@ -203,7 +203,7 @@ class SpringTests(unittest.TestCase):
                 ],
                 expected,
             )
-        self.assertEqual(len(st.h.read("spring-sensitivity")), 528)
+        self.assertEqual(len(st.h.read("spring-sensitivity")), 480)
 
     def test_inspection(self):
         from spring_inspect import FIELDS, inspect

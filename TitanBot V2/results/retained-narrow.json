@@ -4,16 +4,16 @@
   "status": {
     "ok": 312,
     "fit": 3,
-    "motion": 3,
-    "insert": 2
+    "insert": 2,
+    "motion": 3
   },
   "replacement_attempts": 23,
-  "peak_coil_A": 0.597838,
-  "peak_pack_A": 1.922759,
-  "peak_output_A": 1.210685,
-  "min_vm_V": 3.074687,
-  "min_forward_m": 0.109111,
-  "min_strafe_m": 0.073778,
+  "peak_coil_A": 0.598124,
+  "peak_pack_A": 1.922014,
+  "peak_output_A": 1.221135,
+  "min_vm_V": 3.074671,
+  "min_forward_m": 0.109124,
+  "min_strafe_m": 0.073782,
   "first_pair": {
     "passed": 292,
     "lower": 0.8820019754574427

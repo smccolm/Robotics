@@ -8,6 +8,7 @@
 #include "src/axial.h"
 using namespace titan;
 API Controller* make_controller() { return new Controller; }
+API void use_rl809(Controller* q){q->highDrain=true;}
 API void fitted_strafe(Controller* q,float reserve){q->strafeReserve=reserve;}
 API void coast_comparison(Controller* q){q->brakeOnChange=false;}
 API void release_controller(Controller* q) {delete q;}

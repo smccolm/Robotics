@@ -108,6 +108,9 @@ void apply(){
 }
 bool ready=false;
 void setup(){
+#ifdef K_HIGH_DRAIN
+    ctl.highDrain=true;
+#endif
 #ifdef EXTERNAL_MOTOR_3V3
     ctl.strafeReserve=.16f; // Dedicated 3.3 V motor supply only
 #ifdef SPRING_TRANSITIONS

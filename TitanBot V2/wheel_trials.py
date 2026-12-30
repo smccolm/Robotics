@@ -31,6 +31,35 @@ def job(args):
     return [code, *compare(("wide", unit, None, replace(drive, count=count, reserve=reserve)))]
 
 
+def resolution_trial(args):
+    count,unit=args
+    drive=replace(sample(unit[0]), count=count, reserve=.16)
+    return [count,*compare(("wide",unit,None,drive))]
+
+
+def resolution():
+    # Recheck the same cohort with denser roller contact discretizations.
+    # Preserve the original 11/21 station evidence and score conservatively.
+    cohort=specimens(320,260000)[:64]
+    with ProcessPoolExecutor(6) as pool:
+        rows=list(pool.map(resolution_trial,((n,u) for n in (31,41) for u in cohort)))
+    table(OUT/"wheel-resolution.csv",["stations",*HEAD],rows)
+    by_seed={u[0]:[] for u in cohort}
+    with (OUT/"wheel-paired.csv").open() as f:
+        for row in csv.DictReader(f):
+            if row["profile"] in ("high","fine"):
+                by_seed[int(row["seed"])].append(row["status"])
+    for n,seed,*values in rows:
+        by_seed[seed].append(values[-1])
+    assert all(len(x)==4 for x in by_seed.values())
+    result=dict(stations=[11,21,31,41],n=len(cohort),
+        passes=[sum(x[i]=="ok" for x in by_seed.values()) for i in range(4)],
+        all_pass=sum(all(q=="ok" for q in x) for x in by_seed.values()),
+        mixed={str(k):x for k,x in by_seed.items() if len(set(x))>1})
+    save("wheel-resolution.json",result)
+    print(result,flush=True)
+
+
 def compare_motion():
     cohort = specimens(320, 260000)[:64]
     rows = []
@@ -111,6 +140,8 @@ def report():
 if __name__ == "__main__":
     if "--compare" in sys.argv:
         compare_motion()
+    if "--compare" in sys.argv or "--resolution" in sys.argv:
+        resolution()
     if "--mission" in sys.argv:
         fresh()
     if "--mission" in sys.argv or len(sys.argv) == 1:

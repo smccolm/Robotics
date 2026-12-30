@@ -6,15 +6,15 @@
     "motion": 8,
     "fit": 1,
     "insert": 2,
-    "motion+stop+grasp": 1
+    "retention": 1
   },
   "replacement_attempts": 27,
-  "peak_coil_A": 0.601227,
-  "peak_pack_A": 1.892769,
-  "peak_output_A": 1.214525,
-  "min_vm_V": 3.070098,
-  "min_forward_m": 0.106656,
-  "min_strafe_m": 0.016098,
+  "peak_coil_A": 0.597458,
+  "peak_pack_A": 1.888285,
+  "peak_output_A": 1.223216,
+  "min_vm_V": 3.07007,
+  "min_forward_m": 0.106784,
+  "min_strafe_m": 0.062038,
   "first_pair": {
     "passed": 284,
     "lower": 0.8541558085913414

@@ -80,6 +80,7 @@ def load():
     compile_lib()
     api = CDLL(str(DLL))
     for fn, result, params in [
+        ("use_rl809", None, [c_void_p]),
         ("fitted_strafe", None, [c_void_p, c_float]),
         ("coast_comparison", None, [c_void_p]),
         ("jaw_width", c_int, [c_void_p, c_int]),
@@ -106,8 +107,10 @@ API = load()
 
 
 class Controller:
-    def __init__(self, coast=False):
+    def __init__(self, coast=False, *, rl809=False):
         self.obj = API.make_controller()
+        if rl809:
+            self.use_rl809()
         if coast:
             API.coast_comparison(self.obj)
         self.seq = 0
@@ -134,6 +137,9 @@ class Controller:
         if mode not in (0,1,2,3):
             raise ValueError("unknown transition controller")
         API.set_transitions(self.obj,mode)
+
+    def use_rl809(self):
+        API.use_rl809(self.obj)
 
     def strafe(self, reserve):
         API.fitted_strafe(self.obj, reserve)

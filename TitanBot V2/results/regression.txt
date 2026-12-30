@@ -1,9 +1,14 @@
 test_bad_joints_rejected (test_harness.InstallationTests.test_bad_joints_rejected) ... ok
+test_boss_bridges_and_bores (test_harness.InstallationTests.test_boss_bridges_and_bores) ... ok
 test_bus_drills (test_harness.InstallationTests.test_bus_drills) ... ok
 test_contacts (test_harness.InstallationTests.test_contacts) ... ok
 test_exchange_and_views (test_harness.InstallationTests.test_exchange_and_views) ... ok
+test_pan_and_sweeps (test_harness.InstallationTests.test_pan_and_sweeps) ... ok
 test_power_envelope (test_harness.InstallationTests.test_power_envelope) ... ok
+test_pulse_budget (test_harness.InstallationTests.test_pulse_budget) ... ok
+test_stressed_supply_limits (test_harness.InstallationTests.test_stressed_supply_limits) ... ok
 test_web_has_no_open_pockets (test_harness.InstallationTests.test_web_has_no_open_pockets) ... ok
+test_wheel_exports (test_harness.InstallationTests.test_wheel_exports) ... ok
 test_bench_capture_and_replay (test_lab.CaptureTests.test_bench_capture_and_replay) ... ok
 test_incomplete_acquisition (test_lab.CaptureTests.test_incomplete_acquisition) ... ok
 test_tach_wrap_gap_and_stop (test_lab.CaptureTests.test_tach_wrap_gap_and_stop) ... ok
@@ -100,12 +105,12 @@ Axle locknut 6.383555223462734 1
 Axle lock ring 0.8323386648677151 1
 Shaft 651.1669748941611 1
 Shutter 352.2734496349848 1
-Hub 6937.051842100197 1
-Face 1335.4124836554574 1
-Rim 6021.686095805532 1
+Hub 6981.056983055983 1
+Face 1688.8690633944746 1
+Rim 6050.044693793256 1
 ok
 
 ----------------------------------------------------------------------
-Ran 96 tests in 68.714s
+Ran 101 tests in 76.958s
 
 OK

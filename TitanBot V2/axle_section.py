@@ -12,7 +12,17 @@ from design import ROOT, table, OUT, save
 def geometry(parts, path='section.json'):
     cells = {}
     clip = cq.Solid.makeBox(38, 68, 90, (0, -34, -1))
-    for name, obj in parts.items():
+    from design import MOTOR_Y
+    from mecanum import positions
+    from mecanum_cad import screw, receiver
+    # Section the actual fasteners as installed, including the split M2 pair.
+    # Keep these off the separate axial-stop displacement fixtures.
+    assembled = parts.copy()
+    for name, make in (("Wheel screws", screw), ("Receivers", receiver)):
+        assembled[name] = cq.Compound.makeCompound([
+            make().val().translate((x, y, MOTOR_Y)) for x, y in positions()
+        ])
+    for name, obj in assembled.items():
         cut = obj if name in ("Axle drawbar","Axle long drawbar","Axle spring") else obj.intersect(clip)
         assert cut.isValid() and cut.Volume() > 0, name
         points, tri = cut.tessellate(0.008, 0.085)

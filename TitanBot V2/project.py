@@ -61,6 +61,7 @@ def prepare():
     call(PY, "loom.py")
     call(PY, "distribution.py")
     call(PY, "wire_fit.py")
+    call(PY, "cable_motion.py")
     call(PY, "harness_step.py")
     call(PY, "power_print.py")
     call(PY, "acm_print.py")
@@ -168,7 +169,7 @@ def electronics():
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -335,7 +336,17 @@ def pack():
             "renders/hub.png",
             "results/harness.json",
             "electronics/circuit.csv",
-            "fabrication/harness/Harness-J.step",
+            "fabrication/harness/Harness-K.step",
+            "fabrication/hub/K01-cap.step",
+            "fabrication/hub/K02-inboard.step",
+            "fabrication/hub/mesh-checks.csv",
+            "fabrication/hub/make.csv",
+            "fabrication/hub/K03-FL-RR-in.stl",
+            "fabrication/hub/K03-FR-RL-out.stl",
+            "results/wheel-resolution.json",
+            "results/pan-paths.json",
+            "results/cable-motion.csv",
+            "results/firmware-rl809.json",
             "renders/spring.png",
             "renders/seated.png",
             "results/preload.json",

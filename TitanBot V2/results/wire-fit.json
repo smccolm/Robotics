@@ -1,6 +1,6 @@
 {
-  "harness": "94aaece9bc3d9ff413a8de5cfe69d78f23faf6df326077573a0a27e94b863f4e",
-  "assembly": "cedb50ffb8dc9ba1a6625d7b080589f5a00da9cd6616e46404890e4a01df9ed4",
+  "harness": "d98d643276eeb676261dfd3e909fe4cb47b6651782b102abbdbbe6731e43e1c3",
+  "assembly": "d8a560225d1516c84fe9e3086d8f08bb408924abcc05e69c6dc2faffaa573171",
   "rf": {
     "radius_mm": 10.4,
     "length_mm": 148.65500000000006,
@@ -9,17 +9,19 @@
   "blower_leads": 3,
   "tails": 12,
   "jacket_step_mm": 0.025,
-  "wire_gap_mm": 0.10118,
+  "wire_gap_mm": 0.40945,
   "closest_to_assembly": [
-    "W103",
-    "MAG.SCL",
-    "BUS8.SCL.4",
-    "QMC5883 1",
-    0.0351,
-    31.273,
-    -22.8408,
-    83.7851
+    "W026",
+    "CR.VM",
+    "DRVR.CAP0",
+    "Permit lead 24",
+    0.4568,
+    78.4205,
+    -12.25,
+    59.0894
   ],
+  "conservative_mesh_gap_mm": 0.44425,
+  "below_design_clearance": [],
   "clearance_below_0_02_mm": [],
   "scope": "Neutral pose. Sampled mesh surface and distribution envelopes. Excludes stripped ends, dynamic sweep, installation and tolerance."
 }
