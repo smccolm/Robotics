@@ -1,0 +1,15 @@
+{
+  "guard_g": 126.63829774960006,
+  "center": [
+    -186.96450293039746,
+    1.5122149385319325e-07,
+    46.40289521716522
+  ],
+  "items": 31,
+  "sha256": {
+    "AE01-fe.step": "ee4354141bb3df3008cf47fb7baaefa32bc3924e73ded964e335e38802c1dd3f",
+    "AE01.step": "49b2767960fe11bd7b18114193b4f886d9227a9a9cc569c5c236479887877b93",
+    "guard.bin": "beb02c5d4305aff22afe747113ed63cbf5d2b7f9b351abe7ae25d34e12824196",
+    "Guard.step": "d30f0c61d63e6a4260b8b2bea3f43616e56c86d1a29d4960a3baadcaa53ad1f3"
+  }
+}

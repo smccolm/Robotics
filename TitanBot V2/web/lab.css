@@ -580,6 +580,11 @@ article .row a {
   object-fit: contain;
   mask-image: linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
 }
+/* Keep both mounting feet visible above the studio filmstrip. */
+#full:is([href$="/guardAE.png"],[href$="/sideAE.png"],[href$="/robotAE.png"]) {
+  inset: 46px 0 74px;
+  background: linear-gradient(180deg,#11161b,#343e47 50%,#11161b);
+}
 #photographs:after {
   content: '';
   position: absolute;
@@ -654,7 +659,7 @@ article .row a {
   align-items:center; flex-wrap:wrap; padding:6px; border-radius:8px;
   background:#0e1c29eb; border:1px solid #445765;
 }
-#trace select { min-width:0; max-width:100%; background:#1f3441; border:0; color:#eaf6f9;
+#rearLoad, #trace select { min-width:0; max-width:100%; background:#1f3441; border:0; color:#eaf6f9;
   padding:7px; border-radius:4px; font-size:12px }
 #gateStats:not([hidden]) {padding:10px 12px;border-left:3px solid var(--green);background:#112531;border-radius:4px}
 #gateStats a {font-size:12px;color:#89dec9;white-space:nowrap}

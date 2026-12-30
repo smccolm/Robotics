@@ -43,6 +43,14 @@ test_dashboard (test_edge.JawPulse.test_dashboard) ... ok
 test_permit_timestamp_does_not_select_jaw_mode (test_edge.JawPulse.test_permit_timestamp_does_not_select_jaw_mode) ... ok
 test_same_release_interruption (test_edge.JawPulse.test_same_release_interruption) ... ok
 test_spice_and_mission_files (test_edge.JawPulse.test_spice_and_mission_files) ... ok
+test_deflection (test_guard.Guard.test_deflection) ... ok
+test_guard_gaps (test_guard.Guard.test_guard_gaps) ... ok
+test_installed_step (test_guard.Guard.test_installed_step) ... ok
+test_inventory (test_guard.Guard.test_inventory) ... ok
+test_motion_and_interlocks (test_guard.Guard.test_motion_and_interlocks) ... ok
+test_mount_and_gravity (test_guard.Guard.test_mount_and_gravity) ... ok
+test_seating (test_guard.Guard.test_seating) ... ok
+test_single_solid (test_guard.Guard.test_single_solid) ... ok
 test_bad_joints_rejected (test_harness.InstallationTests.test_bad_joints_rejected) ... ok
 test_boss_bridges_and_bores (test_harness.InstallationTests.test_boss_bridges_and_bores) ... ok
 test_bus_drills (test_harness.InstallationTests.test_bus_drills) ... ok
@@ -272,6 +280,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 261 tests in 212.259s
+Ran 269 tests in 163.809s
 
 OK

@@ -79,7 +79,10 @@ def model(mass, mu, fixture=None, drive=None, rear=False):
     if drive and drive.level:
         drive.level.attach(chassis,base.vec)
     if rear:
-        from rear_mount import attach
+        if rear=="guard":
+            from guard import attach
+        else:
+            from rear_mount import attach
         attach(chassis,base.vec)
     if fixture is not None:
         fixture.attach(root, chassis)

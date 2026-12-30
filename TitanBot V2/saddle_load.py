@@ -46,13 +46,13 @@ class Overturn:
         self.contacts.append((mx,load))
 
 
-def simulate(args):
+def simulate(args,*,rear="balanced"):
     i,u,pick=args
     seed=u[0]
     level,_,ok=fit(drive(seed,"o-trial").wheels,seed)
     assert ok
     m=Overturn()
-    row,_=evaluate(("broad",i,u,pick),"edge",foot=toes(i),level=level,rear="balanced",probe=m.observe)
+    row,_=evaluate(("broad",i,u,pick),"edge",foot=toes(i),level=level,rear=rear,probe=m.observe)
     moments=np.array([item[0] for item in m.contacts])
     loads=np.array([item[1] for item in m.contacts])
     j,k=np.unravel_index(np.argmax(moments),moments.shape)

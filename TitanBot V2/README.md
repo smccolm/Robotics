@@ -1,6 +1,14 @@
 # TitanBot V2 engineering lab
 
-**Integrated bearing drive O · 30 December 2026 · simulation and unpowered prototype drawings**
+**AE · Rear switch guard and installed assembly · 30 December 2026 · Unbuilt**
+
+[Live lab](http://127.0.0.1:8790/) · [Current STEP, zipped](fabrication/current/TitanBot-AE.zip) · [Design and tests](fabrication/current/README.md) · [Buy](fabrication/current/buy.csv) · [Make](fabrication/current/make.csv) · [Wire schedule](fabrication/current/wires.csv)
+
+![AE guard fitted between the decks of the O chassis](renders/guardAE.png)
+
+The [one-piece guard](fabrication/guard/README.md) has two full-height posts, four M3 screws and braced side walls. In the **Rear switches** view, compare the previous and current designs under load or replay a supported withdrawal followed by gravity. The [15 N corner comparison](results/ae-fea.csv) predicts 0.026 mm peak movement, down from 0.953 mm with the previous mount. The switch fit and deck spacing still need physical checks. Select **AE guard + AD wheels** for the current catalog and drive example.
+
+## O bearing drive baseline
 
 [Open the engineering lab](http://127.0.0.1:8790/) · [Complete STEP](fabrication/integrated/Titan-V2-O.step) · [Harness STEP](fabrication/harness/Harness-K.step) · [Installed parts and verification](fabrication/integrated/README.md) · [Buy](fabrication/integrated/buy.csv) · [Make](fabrication/integrated/make.csv)
 

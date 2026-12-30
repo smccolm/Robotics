@@ -139,10 +139,8 @@ function update(s) {
     $('gatePdf').href=pcb+'.pdf';
     $('gateLoad').href=edge?'/aa-loads.csv':loop?'/z-loads.csv':s.rail==='series'?'/y-loads.csv':drain?'/x-loads.csv':bleed?'/w-loads.csv':'/u-screen.csv';
     $('gateGaps').href=edge?'/aa-jackets.csv':loop?'/z-jackets.csv':drain?'/x-jackets.csv':bleed?'/w-jackets.csv':'/u-jackets.csv';
-    const folder = isBearing(s) ? '/integrated/' : keyed ? '/registered/' : seated ? '/preload/' : '/';
-    $('purchases').href = folder + 'buy.csv';
-    $('customs').href = folder + 'make.csv';
-    $('stepModel').href = isBearing(s) ? '/integrated/Titan-V2-O.step' : keyed ? '/registered/Titan-V2-N.step' : seated ? '/preload/Titan-V2-I.step' : '/Titan-V2.step';
+    // Header files always refer to the named AE installation. Keep earlier
+    // profile drawings separately available in Parts & fabrication.
     updateChecks();
     if (tab === 'catalog') showCatalog();
   }
@@ -2169,11 +2167,11 @@ function updateChecks() {
   const c = isBearing(sim) ? data['o-clearance'] : keyed ? data['keyed-clearance'] : seated ? data['spring-clearance'] : data.clearance;
   const results = isBearing(sim) ? data[sim.rail==='thick'?'o-drag-check':'o-trial-check'] : keyed ? data['keyed-check'] : seated ? data['prospective-check'] : data.retention;
   if(sim?.level){
-    $('checks').textContent='AD · Example 1250165 · Live contact forces · Grade selection under Motor mounts · Unbuilt';
+    $('checks').textContent='AE · Four-point guard · 704/704 planned missions · AD motor mounts · Unbuilt';
     return;
   }
   if(sim?.mobile){
-    $('checks').textContent='AC · 704/704 planned runs · 317/320 with tolerances · Three short strafes · Unbuilt';
+    $('checks').textContent='AE guard · AB jaws · Fixed motor mounts · Select AD wheels for the matched simulation · Unbuilt';
     return;
   }
   if(sim?.rail==='edge'){
@@ -2349,16 +2347,17 @@ async function showCatalog() {
   }
   const buy=list==='buy', term=$('filter').value.toLowerCase().trim();
   const keyed=sim?.rail==='keyed', seated=sim?.rail==='seated';
-  const catalog=isBearing(sim)?parts.rolling:keyed?parts.keyed:seated?parts.seated:parts;
+  const catalog=sim?.level?parts.current:isBearing(sim)?parts.rolling:keyed?parts.keyed:seated?parts.seated:parts;
   const rows=catalog[list].filter(r=>Object.values(r).join(' ').toLowerCase().includes(term));
   for (const b of all('[data-list]')) b.classList.toggle('active', b.dataset.list===list);
   $('retainerPrint').hidden = $('gaugePrint').hidden = $('axlePrint').hidden = $('acmPrint').hidden = $('fcstd').hidden = $('deckprint').hidden = $('powerprint').hidden = buy;
   $('springPrint').hidden = buy || !seated;
   $('inspection').hidden = !buy;
-  $('sheet').href=(isBearing(sim)?'/integrated/':keyed?'/registered/':seated?'/preload/':'/')+list+'.csv';
-  $('matches').textContent=(isBearing(sim)?'O · ':keyed?'N · ':seated?'M · ':'H · ')+rows.length+' of '+catalog[list].length;
+  $('sheet').href=(sim?.level?'/current/':isBearing(sim)?'/integrated/':keyed?'/registered/':seated?'/preload/':'/')+list+'.csv';
+  $('matches').textContent=(sim?.level?'AE · ':isBearing(sim)?'O · ':keyed?'N · ':seated?'M · ':'H · ')+rows.length+' of '+catalog[list].length;
   $('caution').textContent=buy
     ? 'Supplier references · 29–30 Dec 2026 · Fit, stock and substitutions need confirmation.'
+    : sim?.level ? 'AE · G2/G6 example · Fit the posts to the measured deck gap. Confirm the selected saddle grades before machining.'
     : isBearing(sim) ? 'Revision O · mm · Prototype only. Match the rim halves and bearing fits. Select one cup per station from the installed spring length.'
     : keyed ? 'Revision N · mm · Prototype only. Use the K loom, both rim hands and one TB-N01. Inspect all fits before ordering.'
     : 'Millimetres · Review files for quoting. D030–31 are included in D027. DW1–7 are alternatives. Make a second D033 pair for screening. The CSV covers mechanical parts.';
@@ -2368,7 +2367,7 @@ async function showCatalog() {
   $('inventory').replaceChildren(...rows.map(r=>makeRow('td',[
     r.id,r.item,r.quantity,...(buy
       ? [r.part_no,itemLink(r.supplier,r.url),supplierEvidence(r),r.verification]
-      : [r.material,[r.x_mm,r.y_mm,r.z_mm].join(' × '),r.route,
+      : [r.material,[r.x_mm,r.y_mm,r.z_mm].join(' × '),sim?.level ? [r.supplier, r.route].join(' · ') : r.route,
         designLinks(r)])
   ])));
 }

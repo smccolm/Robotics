@@ -2,6 +2,12 @@
 
 **No physical trial has been claimed.** Keep the [unit ledger](units.csv) separate from generated results. The estimand is the chance that an independently fabricated unit of one frozen revision can be assembled without unplanned rework, powered, controlled and stopped on one predeclared mission. A different environment, duty cycle or process requires a new qualification. Do not treat repeat drives on one robot as independent builds.
 
+## AE guard and installed example
+
+Keep the [AE example](../fabrication/current/README.md) separate from earlier builds. Obtain an independent machining review. Check the finished rocker coupon, both end positions, gloved access to CUT, terminal insulation and the extraction stroke. Record post span, deck gap, thread gauge results, actual engagement and full screw seating on both sides. Check assembly on an unpowered fixture supporting both decks. Do not force a tight post into place.
+
+Record guard mass and center, then measure panel and deck motion separately under the [same seat, switch and corner loads](../results/ae-fea.csv). Inspect for permanent set, cracks, loose hardware and switch movement. Repeat the clearance survey with the battery fully withdrawn, terminal boots and real strain relief. Resolve the two sense-wire transitions and pack/charger supplier holds before powered testing. Rerun the AD load checks with the measured rear mass and front catch fixture. Simulation rows do not count toward the physical ledger.
+
 ## AD wheel loads
 
 Use the [AD assembly procedure](../fabrication/saddle/README.md) and the AC checks below. The simulations identify a candidate fix for the three AC misses. Keep the first fixtures and trials in the development record.

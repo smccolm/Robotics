@@ -84,7 +84,7 @@ class Carrier(unittest.TestCase):
         cmd(op="inspect",session=b.r.ctrl.session)
         cmd(op="payload")
         self.assertEqual(b.r.tool.foot,AB)
-        self.assertGreater(b.r.m.body("AC_mount").mass[0],.10)
+        self.assertAlmostEqual(b.r.m.body("AE_mount").mass[0],.190)
         self.assertTrue(b.r.gate.paired_jaws)
         cmd(op="supply",mode="rolling")
         self.assertTrue(b.mobile)

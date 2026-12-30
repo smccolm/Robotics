@@ -309,6 +309,7 @@ def verify():
     call(PY, "mounted_report.py")
     call(PY, "saddle_fit.py")
     call(PY, "saddle_report.py")
+    call(PY, "guard_study.py")
     call(PY, "-c", "import saddle_recheck as study; study.summarize()")
     regression()
 
@@ -362,7 +363,8 @@ def pack():
             if (
                 not p.is_file()
                 or "__pycache__" in p.parts
-                or p.suffix in {".lck", ".log", ".kicad_prl", ".bak", ".zip"}
+                or p.suffix in {".lck", ".log", ".kicad_prl", ".bak"}
+                or (p.suffix == ".zip" and p != BASE / "fabrication/current/TitanBot-AE.zip")
                 or p.name.startswith("~")
                 or p.name.endswith((".FCBak", ".FCStd1"))
             ):
@@ -541,6 +543,17 @@ def pack():
             "edge_study.py",
             "rear_mount.py", "rear_cad.py", "rear_study.py", "balance_study.py",
             "foot_trials.py", "support_foot.py", "foot_cad.py", "mounted_fea.py", "mounted_report.py",
+            "guard.py", "guard_cad.py", "guard_fea.py", "guard_study.py", "guard_trials.py",
+            "current_assembly.py", "current_bom.py", "test_guard.py",
+            "fabrication/guard/README.md", "fabrication/guard/kit.csv", "fabrication/guard/guard.bin",
+            "fabrication/guard/AE01.step", "fabrication/guard/AE01-fe.step", "fabrication/guard/Guard.step",
+            "fabrication/current/README.md", "fabrication/current/TitanBot-AE.zip",
+            "fabrication/current/buy.csv", "fabrication/current/make.csv", "fabrication/current/wires.csv",
+            "fabrication/current/superseded.csv", "fabrication/current/instances.csv",
+            "renders/guardAE.png", "renders/sideAE.png", "renders/robotAE.png",
+            *(f"results/ae-{stem}.csv" for stem in ("clearance","cuts","drop","fea","fit","joints",
+                                                    "new","plan","reaction","seat")),
+            "results/ae-installed.json", "results/ae-solid.json", "results/ae-gravity.json",
             "saddle.py", "saddle_cad.py", "saddle_fea.py", "saddle_fit.py", "saddle_station.py",
             "saddle_trials.py", "saddle_report.py", "saddle_load.py", "test_saddle.py", "web/saddle.js",
             "saddle_recheck.py", "results/ad-recheck.csv", "results/ad-gauge.csv", "results/ad-driver.csv",
@@ -1037,6 +1050,8 @@ def main():
         call(PY,"saddle_trials.py")
         call(PY,"saddle_load.py")
         call(PY,"saddle_recheck.py")
+        for name in ("guard_cad","guard_fea","guard_trials","current_bom","current_assembly"):
+            call(PY, name+".py")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

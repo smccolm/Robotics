@@ -1,0 +1,7 @@
+id,qty,item,part,supplier,url,process
+AE01,1,Guard with two integrated rear posts,TB-AE01,PCBWay,https://www.pcbway.com/rapid-prototyping/CNC-Machining/,Machine 6061-T6 with opposed setups. Gauge the four tapped holes and match the 40 mm post span before finishing. Replaces AC01 and two D003.
+AE02,2,Legends,TB-AE02,PCBWay,https://www.pcbway.com/rapid-prototyping/CNC-Machining/,Mask or print CUT and MAIN on the upper lip as indicated in Guard.step. Confirm ink and finish. No loose plates.
+AE06,4,Existing upper and lower deck screws,CB3-8,MISUMI,https://us.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB3-8,Included in B06. Two per post. M3x0.5 by 8 through 3 mm grip into 7 mm tapped holes. Omit AC02.
+AC03,2,Maintained DPST rocker,VAB1SW0B-AZW00-0,DigiKey,https://www.digikey.com/en/products/detail/carling-technologies/VAB1SW0B-AZW00-0/5114763,Test panel coupon and guarded motion. Sample qualification required.
+AC04,6,Insulated receptacle,9-520183-2,TE Connectivity,https://www.te.com/en/product-9-520183-2.html,22 to 18 AWG only. Check blade fit and full removal stroke.
+AC05,6,Revised harness ends,TB-AC05,Custom harness,../../results/ac-tails.csv,Four continuous 20 AWG extensions and two terminated sense pigtails. Transition details and strain relief remain open.

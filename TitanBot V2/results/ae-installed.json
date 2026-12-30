@@ -1,0 +1,78 @@
+{
+  "items": 1992,
+  "contacts": {
+    "seats": {
+      "Base/Bridge_1": {
+        "gap_mm": 0.0,
+        "overlap_mm3": 0
+      },
+      "Bay/Y01_Keel_1": {
+        "gap_mm": 0.0,
+        "overlap_mm3": 0
+      }
+    },
+    "switch_tails": {
+      "W004": {
+        "tail": "Harness/W004_tail_2",
+        "gap_mm": 2.842170943040401e-14
+      },
+      "W005": {
+        "tail": "Harness/W005_tail_1",
+        "gap_mm": 2.842170943040401e-14
+      },
+      "W007": {
+        "tail": "Harness/W007_tail_1",
+        "gap_mm": 2.842170943040401e-14
+      },
+      "W009": {
+        "tail": "Harness/W009_tail_1",
+        "gap_mm": 2.842170943040401e-14
+      },
+      "W087": {
+        "tail": "LoopLeads/W087_tail_0",
+        "gap_mm": 0.0
+      },
+      "W119": {
+        "tail": "Harness/W119_tail_1",
+        "gap_mm": 0.0
+      }
+    }
+  },
+  "solids": 2471,
+  "groups": {
+    "Base": 995,
+    "RR": 74,
+    "RL": 74,
+    "FR": 74,
+    "FL": 74,
+    "Bay": 15,
+    "Permit": 42,
+    "Servo": 500,
+    "Jaws": 10,
+    "Rear": 31,
+    "Thermal": 185,
+    "PackLeads": 15,
+    "LoopLeads": 6,
+    "Harness": 376
+  },
+  "bytes": 187006783,
+  "zip_bytes": 41887229,
+  "sha256": "af74126a7f9d2b64144fcce170a5ed3839b5bc5894da3d13b18f5837deb4b4a0",
+  "zip_sha256": "c3314abc4bd536265c409c73a8c11f9ee038b203774e244f60052f92cf285060",
+  "inputs": {
+    "integrated/Titan-V2-O": "0b8ce7b5c1ca38bb1a8eee19d6d1cc4e14027c464c3a16c815d02b24771d2b0a",
+    "harness/Harness-K": "32b30e0daedb1daca771f21661328eb3ae339fbc2bd8740af4eeacbec41582a0",
+    "series/Series": "bdc1a95f8655a742b9e65c994f6fb2f4853e0b305750aa6eb69733f9729ada02",
+    "loop/Return": "b6dacab0378320693fe7dd94edc3a1f6e4b9ca0dde2a9b7497bb8c562c3f9214",
+    "edge/Edge": "ec50575396654d962a912ba8ebcd0697e86e2e68a2f25b3ba07c66f61aec64d5",
+    "jaw/Jaws": "f1897c9e8be7adc08f736eaf9cc382311e1a45580d55f9009dc20bd74025d175",
+    "guard/Guard": "d30f0c61d63e6a4260b8b2bea3f43616e56c86d1a29d4960a3baadcaa53ad1f3",
+    "paired/Q01-sensors": "dca4841b50feef42d6816474a3896cc31b9ebc9aa0e50829bded24cde50d8522",
+    "series/Leads": "e774ab91ad9cffb61c6d7389b3ec007ef477ebc01af07e20da22eae95a0f8235",
+    "loop/ReturnLeads": "4dee123deba90e3a92235b0120b6d32e7b8f9db6f3fe71db83cab474987fdcdb",
+    "saddle/AD01-G2": "a1326de8d1eb0f7ae95b72712933eb483b9e9156553b93e05b0c1bfda35ccaea",
+    "saddle/AD02-G2": "608ce314c9cd1e63c2f08fbf2c4b209e24cc6610b158412217ec3596d79184fb",
+    "saddle/AD01-G6": "92dd7fb04089f65c0a3325c5c4fa84139fdc7e67e606b319bd67331c7c43a429",
+    "saddle/AD02-G6": "c9205c2aa2bc6c3a14625fe54d6416faa2c8e79fc5f61b2d6ebcbeaf7027de0d"
+  }
+}

@@ -55,7 +55,7 @@ def toes(i):
     return Foot(11.1+(.2 if i&1 else -.2),9.+(.2 if i&2 else -.2),6.+(.10 if i&4 else -.10))
 
 
-def job(args, *, installed=None):
+def job(args, *, installed=None, rear="balanced"):
     mode,dt,group,i,unit,pick=args
     seed=unit[0]
     load=Load()
@@ -83,7 +83,7 @@ def job(args, *, installed=None):
             ch.zero=atan2(h,READ_RADIUS)
             ch.angle=ch.zero
     row,_=evaluate((group,i,unit,pick),"edge",foot=AB if mode=="plan" else toes(i),dt=dt,
-                   rear="balanced",level=level,probe=load.tick,stand_probe=stand)
+                   rear=rear,level=level,probe=load.tick,stand_probe=stand)
     loads=np.concatenate(load.loads)
     support=loads>.25
     extra=[int(ok),level.code if level else 0,level.kg*1000 if level else 0,
@@ -93,7 +93,7 @@ def job(args, *, installed=None):
     return [mode,*row,*np.round(extra,8)],trace
 
 
-def untouched():
+def untouched(*, write=True):
     from fit_station import station
     from regulated import specimens
     import fork_lot,pickup
@@ -105,7 +105,7 @@ def untouched():
     rows=[]
     for i,(u,miss) in enumerate(zip(units,raw["shortage"],strict=True)):
         rows.append([u[0],int(u[1]),int(miss),int(m["ok"][i]),m["clearance"][i],m["margin"][i]])
-    table(OUT/"ad-lot.csv","seed fit shortage optics gap_mm margin_V".split(),rows)
+    if write:table(OUT/"ad-lot.csv","seed fit shortage optics gap_mm margin_V".split(),rows)
     return units,pickup.channels(raw,m)
 
 

@@ -15,7 +15,7 @@ from csv import DictReader
 add=ET.SubElement
 
 
-def release(step=.0000625,gravity=-9.81,fixed=False):
+def release(step=.0000625,gravity=-9.81,fixed=False,*,guarded=False):
     root=ET.Element("mujoco")
     add(root,"compiler",inertiafromgeom="false")
     add(root,"option",timestep=str(step),gravity=base.vec(0,0,gravity),
@@ -25,16 +25,22 @@ def release(step=.0000625,gravity=-9.81,fixed=False):
     add(world,"geom",name="bench",type="plane",size="1 1 .01",pos="0 0 -.01485")
     add(world,"geom",name="bridge",type="box",size=".132 .043 .0015",pos="0 0 .0445")
     add(world,"geom",name="deck",type="box",size=".126 .043 .021",pos="0 0 .022")
-    for i,y in enumerate((-.036,.036)):
-        add(world,"geom",name=f"pillar{i}",type="cylinder",size=".003 .020",pos=base.vec(-.126,y,.023))
-    attach(world,base.vec)
+    if guarded:
+        import guard
+        # Guard columns replace the rear posts. Release only after clearing both decks.
+        guard.attach(world,base.vec)
+    else:
+        for i,y in enumerate((-.036,.036)):
+            add(world,"geom",name=f"pillar{i}",type="cylinder",size=".003 .020",pos=base.vec(-.126,y,.023))
+        attach(world,base.vec)
     carrier=world.find("body")
     carrier.set("pos","0 0 0")
     if not fixed:
         add(carrier,"freejoint")
     m=mj.MjModel.from_xml_string(ET.tostring(root,encoding="unicode"))
     d=mj.MjData(m)
-    idx=m.body("AC_mount").id
+    if guarded and not fixed:d.qpos[0]=-guard.SLIDE*.001
+    idx=m.body("AE_mount" if guarded else "AC_mount").id
     first=None
     max_penetration=0
     rows=[]
@@ -49,7 +55,8 @@ def release(step=.0000625,gravity=-9.81,fixed=False):
     if not fixed and gravity<0:
         # The toe stays on the rear deck after the panel hits the bench.
         touching=set(d.contact.geom.flatten())
-        assert m.geom("bench").id in touching and m.geom("bridge").id in touching,touching
+        assert m.geom("bench").id in touching,touching
+        if not guarded:assert m.geom("bridge").id in touching,touching
         assert np.linalg.norm(d.qvel[:3])<.002,d.qvel
     return np.round(rows,8),first,max_penetration
 

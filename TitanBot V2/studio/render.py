@@ -118,12 +118,21 @@ def setup(name, mesh, material, position, rotation=(0, 0, 0), omit=False):
     obj.rotation_euler = Euler(tuple(math.radians(a) for a in rotation), "XYZ")
     if not mesh.materials:
         mesh.materials.append(material)
+    if guarded and name.startswith(("AE02 ","AC05 ")):
+        obj.material_slots[0].link="OBJECT"
+        obj.material_slots[0].material=material
     if omit:
         board_omit.append(obj)
     return obj
 
 
 def surface(name, color):
+    if name.startswith("AE01 "):
+        return mat("#405463",.62,.35,"metal")
+    if name.startswith("AE06 "):
+        return mat("#acb9c3",.84,.28,"metal")
+    if name.startswith("AC03 ") and "paddle" in name and guarded:
+        return mat("#f2efe9",.04,.28,"mould")
     if name.startswith(
         (
             "MG90D shell",
@@ -186,12 +195,13 @@ parts = json.loads(binary[4 : 4 + n])
 base_digest = hashlib.sha256(binary).hexdigest()
 addon_meta = {}
 n_shots = {"registered","monitor","wheelN","boardN","powerN","driveN","registerN","journalN","bearingO"}
-mounted=bool({"mountedO","rearO"}.intersection(args))
+guarded=bool({"guardAE","sideAE","robotAE"}.intersection(args))
+mounted=guarded or bool({"mountedO","rearO"}.intersection(args))
 o_shots = {"rearO","mountedO","integrated","wheelO","driveO","boardO","powerO","monitorO"}
-rolling = bool(o_shots.intersection(args))
+rolling = guarded or bool(o_shots.intersection(args))
 if rolling:
-    n_shots = o_shots
-registered = bool(n_shots.intersection(args))
+    n_shots = {"guardAE","sideAE","robotAE"} if guarded else o_shots
+registered = guarded or bool(n_shots.intersection(args))
 if "seated" in args or registered:
     assert set(args) <= (n_shots if registered else {"seated"}) | {"draft"}, "Render one revision per process"
     addon = (ROOT/"fabrication/preload/spring.bin").read_bytes()
@@ -219,10 +229,12 @@ if registered:
     addon_meta["registered_sha256"] = hashlib.sha256(addon).hexdigest()
     assert len(parts) == json.loads((ROOT/"results"/("o-clearance.json" if rolling else "keyed-clearance.json")).read_text())["parts"]
 if mounted:
-    addon=(ROOT/"fabrication/rear/rear.bin").read_bytes()
+    addon=(ROOT/("fabrication/guard/guard.bin" if guarded else "fabrication/rear/rear.bin")).read_bytes()
     m=struct.unpack("<I",addon[:4])[0]
     extra=json.loads(addon[4:4+m])
-    parts=[p for p in parts if p["name"] not in ("M3x8 4","M3x8 8")]
+    remove={"M3x8 4","M3x8 8"}
+    if guarded: remove.update(("M3x8 3","M3x8 7","Pillar40 2","Pillar40 4"))
+    parts=[p for p in parts if p["name"] not in remove]
     for p in extra:
         p["span"][0]+=len(binary)-4-n
     parts+=extra
@@ -478,7 +490,9 @@ for block in harness['parts']:
     bevel.width = (.01 if trace else .25) * S
     bevel.segments = 3
 for name,y in (("MASTER",-20),("ACT",20)):
-    if mounted:
+    if guarded:
+        label("CUT" if y>0 else "MAIN",(-222.11,y,84.4),2.35,ink,(90,0,-90))
+    elif mounted:
         label("CUT" if y>0 else "MAIN",(-205.14,y,82),3.7,ink,(90,0,-90))
     else:
         label(name, (-156,y,68.52), 2.5, ink)
@@ -727,6 +741,10 @@ if registered:
 if mounted:
     shots={"rearO":((-422,-270,198),(-166,0,60),72),
            "mountedO":((-598,-746,453),(-24,0,65),77)}
+if guarded:
+    shots={"guardAE":((-422,-270,198),(-166,0,60),72),
+           "sideAE":((-296,-367,141),(-164,0,49),82),
+           "robotAE":((-598,-746,453),(-24,0,65),77)}
 axle_light = False
 extra_box = None
 for key, (position, target, lens) in shots.items():

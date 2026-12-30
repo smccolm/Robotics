@@ -1,0 +1,21 @@
+{
+  "assembly_sha256": "63cbc2c186014c0b648360944b4c8760dc9d7ffb803e2cbe4481c19975191e2f",
+  "supplement_sha256": "9b9623c238940928e6871ecc6275df9785da580d2387734d6b38b22b062abb63",
+  "registered_sha256": "e3f68eabe7352d3f48b237193ef22fec1fd82cb868f5fd0012a48e34863f131f",
+  "panel_sha256": "beb02c5d4305aff22afe747113ed63cbf5d2b7f9b351abe7ae25d34e12824196",
+  "harness_sha256": "d98d643276eeb676261dfd3e909fe4cb47b6651782b102abbdbbe6731e43e1c3",
+  "parts": 917,
+  "lens": 82,
+  "position": [
+    -296,
+    -367,
+    141
+  ],
+  "target": [
+    -164,
+    0,
+    49
+  ],
+  "blender": "5.3.1",
+  "samples": 96
+}

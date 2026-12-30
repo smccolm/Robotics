@@ -348,7 +348,7 @@ for name in ("Titan-V2-O.step","integration.bin","buy.csv","make.csv","coverage.
 for part in CATALOG["rolling"]["make"]:
     if part["id"].startswith("O"):
         ASSETS["/parts/"+part["solid"]]=ROOT/"fabrication/rolling"/part["solid"]
-for name in ("rearO","mountedO","integrated","wheelO","driveO","boardO","powerO","monitorO"):
+for name in ("guardAE","sideAE","robotAE","rearO","mountedO","integrated","wheelO","driveO","boardO","powerO","monitorO"):
     ASSETS["/"+name+".png"]=ROOT/"renders"/(name+".png")
 
 JAW_RAILS = ("recovery","verified","bleed","drain","series","loop","edge")
@@ -375,6 +375,21 @@ ASSETS["/aa-kit.csv"]=ROOT/"fabrication/edge/kit.csv"
 ASSETS["/ac-kit.csv"]=ROOT/"fabrication/rear/kit.csv"
 ASSETS["/ab-kit.csv"]=ROOT/"fabrication/jaw/kit.csv"
 ASSETS["/ac-study.csv"]=ROOT/"results/ac-study.csv"
+for file in ("guard.bin","Guard.step","AE01.step","kit.csv"):
+    ASSETS["/ae-kit.csv" if file=="kit.csv" else "/"+file]=ROOT/"fabrication/guard"/file
+for file in ("ae-gravity.json","ae-drop.csv","ae-clearance.csv","ae-fea.csv","ae-seat.csv"):
+    ASSETS["/"+file]=ROOT/"results"/file
+for file in ("buy.csv","make.csv","wires.csv","TitanBot-AE.zip"):
+    ASSETS["/current/"+file]=ROOT/"fabrication/current"/file
+CATALOG["current"]={kind:read_list(f"fabrication/current/{kind}.csv") for kind in ("buy","make")}
+for part in CATALOG["current"]["make"]:
+    for name in (part["solid"],*part["additional"].split()):
+        key="/parts/"+name
+        if key in ASSETS:continue
+        if not name or ROOT.joinpath(name).name!=name:raise ValueError(name)
+        roots=("fabrication/series","fabrication/jaw","fabrication/window","fabrication/paired",
+               "fabrication/saddle","fabrication/guard","electronics/edge","electronics/return","electronics/paired")
+        ASSETS[key],=(ROOT/d/name for d in roots if (ROOT/d/name).is_file())
 ASSETS["/saddle.js"]=ROOT/"web/saddle.js"
 for file in ("saddle.bin","grades.csv","Mount.step","AD.step","AD03.step","AD03.dxf","kit.csv",
              *(f"AD0{k}-G{i}.step" for i in range(9) for k in (1,2))):
@@ -433,7 +448,7 @@ class Bench:
     def unloaded(self):
         from design import MASS
         drive=self.wheelset()
-        return Rig(drive=drive,mass=MASS+drive.added_kg,rear=True)
+        return Rig(drive=drive,mass=MASS+drive.added_kg,rear='guard')
 
     def wheelset(self):
         if self.rail in O_RAILS:
@@ -532,7 +547,7 @@ class Bench:
             if action == "payload":
                 self.opening = None
                 from support_foot import AB
-                self.r = plant(42004, "washer", drive=self.wheelset(),foot=AB if self.mobile else None,rear=True)
+                self.r = plant(42004, "washer", drive=self.wheelset(),foot=AB if self.mobile else None,rear='guard')
                 self.fit_supply(42004)
                 if self.rail in JAW_RAILS:
                     # The support tray is in place and inspection was confirmed
@@ -547,7 +562,7 @@ class Bench:
                 from acceptance import specimens
 
                 seed, _, _, torque, _, _ = specimens(320, 127000)[34]
-                self.r = plant(seed, "washer", drag=torque * 0.001,rear=True)
+                self.r = plant(seed, "washer", drag=torque * 0.001,rear='guard')
                 self.r.tool.wide_open = action == "wide"
                 self.opening = action
                 self.fit_supply(seed)

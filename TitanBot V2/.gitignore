@@ -32,6 +32,8 @@ exports/*
 !fabrication/loop/loop.bin
 !fabrication/edge/edge.bin
 !fabrication/rear/rear.bin
+!fabrication/guard/guard.bin
+!fabrication/current/*.zip
 !fabrication/jaw/jaw.bin
 !fabrication/saddle/saddle.bin
 !fabrication/bleed/bleed.bin

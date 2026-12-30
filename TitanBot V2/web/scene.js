@@ -16,7 +16,7 @@ const looks = {
   arena: ['Motion test', '2.5 × 2.0 m · Position in the simulated arena'],
   camera: ['Pan camera', 'Synthetic view · 75° vertical field'],
   saddle: ['Motor mount · AD', 'Grade preview only · Use the AD rail for the simulated example · Drag to orbit'],
-  rear: ['Rear switch carrier', 'Two M3×10 bolts · 72 mm centres · Drag to inspect the blades and deck mounts'],
+  rear: ['Rear switch carrier', 'Four M3×8 screws · Integrated rear posts · Drag to inspect both decks'],
   gripper: ['Gripper detail', 'Mirrored jaws · 2 mm support ledges'],
   wheel: ['Front right wheel', 'Orbit the wheel to inspect roller seats and the hubcap'],
   bay: ['Y · 3S battery bay', 'Factory pack envelope · 58 × 70 × 22.5 mm · Unbuilt'],
@@ -38,7 +38,7 @@ export async function setup() {
     fetch('/series/space.bin').then(r=>r.arrayBuffer()),
     fetch('/series/plug.bin').then(r=>r.arrayBuffer()),
     fetch('/return.bin').then(r=>r.arrayBuffer()),
-    fetch('/rear.bin').then(r=>r.arrayBuffer()),
+    fetch('/guard.bin').then(r=>r.arrayBuffer()),
     fetch('/jaw.bin').then(r=>r.arrayBuffer()),
     fetch('/ad/saddle.bin').then(r=>r.arrayBuffer()),
   ]);
@@ -139,7 +139,7 @@ export async function setup() {
   const originalPads=[],jawParts=[],rearLoose=[];
   const saddle=saddleView(scene,bot,()=>{invalidate=true;});
   const panelGroup=group(bot);
-  const gravityTest=await fetch('/ac-gravity.json').then(r=>r.json());
+  const gravityTest=await fetch('/ae-gravity.json').then(r=>r.json());
   let remoteSensor, sample;
   const parts = [baseMesh, springMesh, registeredMesh, rollingMesh, seriesMesh, gaugesMesh, plugMesh, returnMesh, rearMesh, jawMesh, saddleMesh].flatMap((file, version) => {
     const length = new DataView(file).getUint32(0, true);
@@ -193,8 +193,8 @@ export async function setup() {
     layer,
     span: [offset, n], version, file, length,
   } of parts) {
-    // AC01 shares the rear deck through holes. Remove the shorter bolts.
-    if (!version && /^M3x8 (4|8)$/.test(name)) continue;
+    // AE01 replaces both rear pillars and carries their four screws.
+    if (!version && /^(M3x8 (3|4|7|8)|Pillar40 (2|4))$/.test(name)) continue;
     const pivot = vec(...(pivots[layer] || [0, 0, 0]));
     if (!layers[layer]) layers[layer] = group(bot, pivot);
     const address = version + '/' + offset;
@@ -208,7 +208,7 @@ export async function setup() {
       geo.set(address, g);
     }
     if (!mats.has(color)) {
-      const metal = ['#bac2cb', '#748493', '#d6a34a', '#475568', '#b2b8be', '#c18a33'].includes(color);
+      const metal = ['#354654','#bac2cb', '#748493', '#d6a34a', '#475568', '#b2b8be', '#c18a33'].includes(color);
       mats.set(
         color,
         finish(
@@ -249,7 +249,7 @@ export async function setup() {
       }
     }
     const part = mesh(version===8?panelGroup:layers[layer], geo.get(address), finishMaterial);
-    if(version===8 && /^AC0[245] /.test(name)) rearLoose.push(part);
+    if(version===8 && /^(AE06|AC04|AC05) /.test(name)) rearLoose.push(part);
     if (version===9 || !version && ['left','right'].includes(layer) &&
         /^(Finger |Support shoe |Horn |M2x5 )/.test(name)) jawParts.push([part,version===9]);
     if(version===7 || /^(Permit PCB |Permit loom |Permit lead |Permit R|Permit C1 |AHCT00 )/.test(name))
@@ -352,7 +352,7 @@ export async function setup() {
     return part;
   }
   for (const s of [-1,1]) {
-    const mark=silk(panelGroup,s>0?'CUT':'MAIN',-205.18,s*20,82,20,4.5);
+    const mark=silk(panelGroup,s>0?'CUT':'MAIN',-222.13,s*20,84.4,11,2.65);
     mark.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(vec(0,-1,0),vec(0,0,1),vec(-1,0,0)));
   }
   // Inspection markings sit in pack-local coordinates on the closed case.
@@ -823,21 +823,36 @@ export async function setup() {
     spread = 0;
   const byId=id=>document.getElementById(id);
   const rearTime=byId('rearTime'), rearReset=byId('rearReset'), rearDrop=byId('rearDrop');
-  const benchTop=box(floor,159,122,6,material(0x253646,.18,.67),-268,0,-3);
+  const loadChoice=byId('rearLoad');
+  const loadRows=(await fetch('/ae-fea.csv').then(r=>r.text())).trim().split(/\r?\n/);
+  const fields=loadRows.shift().split(',');
+  const loads=loadRows.map(row=>Object.fromEntries(row.split(',').map((v,i)=>[fields[i],v])));
+  function loadCaption(){
+    const peak=rev=>Math.max(...loads.filter(row=>row.version===rev && row.case===loadChoice.value &&
+      +row.pitch_mm===1.25).map(row=>+row.max_mm));
+    return 'Static FEA · Peak deflection · AC '+peak('AC').toFixed(4)+' mm → AE '+
+      peak('AE').toFixed(4)+' mm · Ideal screw restraints';
+  }
+  loadChoice.onchange=()=>showDrop(0);
+  const benchTop=box(floor,204,142,6,material(0x253646,.18,.67),-216,0,-3);
   let released=false,releaseClock=null;
   function showDrop(ms){
-    const i=Math.min(gravityTest.free.length-1,Math.round(ms/2));
+    // First 200 ms depict supported withdrawal, after the screws and leads are off.
+    const slide=Math.min(1,ms/200);
+    const i=Math.min(gravityTest.free.length-1,Math.round(Math.max(ms-200,0)/2));
     const [t,x,y,z,w,qx,qy,qz]=gravityTest.free[i];
-    rearTime.value=t;
-    panelGroup.position.set(x,y,z);
+    rearTime.value=Math.min(1200,ms);
+    panelGroup.position.set(slide<1?-gravityTest.slide*slide*slide*(3-2*slide):x,y,z);
     panelGroup.quaternion.set(qx,qy,qz,w);
     rearReset.disabled=!released;
-    byId('rearRead').textContent=released?t+' ms':'Bolted';
+    loadChoice.disabled=released;
+    byId('rearRead').textContent=released?(slide<1?'Slide':t+' ms'):'Bolted';
     if(mode==='rear'){
       loom.visible=!released;
       byId('description').textContent=released?
-        'Gravity replay · Unplugged · Bolts out · ⅛ speed · Bench contact at '+gravityTest.first.toFixed(2)+' ms':
-        'MAIN and CUT · Two M3×10 bolts · 72 mm centres · Gravity '+Math.abs(gravityTest.gravity[2])+' m/s²';
+        (slide<1?'Supported withdrawal · Leads unplugged and four screws removed · 15 mm travel':
+          'Gravity after withdrawal · ⅛ speed · Bench contact at '+gravityTest.first.toFixed(2)+' ms'):
+        loadChoice.value?loadCaption():'AE01 · Four M3×8 screws · Integral posts between decks · '+Math.abs(gravityTest.gravity[2])+' m/s²';
     }
     rearLoose.forEach(p=>p.visible=!released);
     invalidate=true;
@@ -1054,9 +1069,9 @@ export async function setup() {
     inspectWire();
   }
   const isO = s => !s || ['rolling','thick','thermal','paired','response','recovery','verified','bleed','drain','series','loop','edge'].includes(s.rail);
-  const bearings = {hero:'mountedO',rearO:'rearO',hub:'wheelO',board:'boardO',power:'powerO',drive:'driveO',monitor:'monitorO'};
+  const bearings = {hero:'robotAE',rearO:'guardAE',sideAE:'sideAE',hub:'wheelO',board:'boardO',power:'powerO',drive:'driveO',monitor:'monitorO'};
   const updated = {registerN:'registerN',journalN:'journalN',hero:'registered',hub:'wheelN',board:'boardN',power:'powerN',drive:'driveN',monitor:'monitor'};
-  const titles = { rearO:'AC01 · Mounted switches',mountedO:'TitanBot V2 · O with rear carrier',integrated:'TitanBot V2 · O',wheelO:'Bearing wheel',boardO:'Control deck',powerO:'Converter carrier',driveO:'Bearing drive',monitorO:'INA260 · TB-N01', bearingO:'O · Bearing roller', registerN:'N · Rim joint',journalN:'N · Roller section',registered:'TitanBot V2 · N', wheelN:'Registered rim', boardN:'Control deck', powerN:'Converter carrier', driveN:'Registered drive', monitor:'INA260 · TB-N01', hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
+  const titles = { robotAE:'AE guard on O chassis',guardAE:'AE01 · Recessed rear switches',sideAE:'AE01 · Braced rear posts',rearO:'AC01 · Mounted switches',mountedO:'TitanBot V2 · O with rear carrier',integrated:'TitanBot V2 · O',wheelO:'Bearing wheel',boardO:'Control deck',powerO:'Converter carrier',driveO:'Bearing drive',monitorO:'INA260 · TB-N01', bearingO:'O · Bearing roller', registerN:'N · Rim joint',journalN:'N · Roller section',registered:'TitanBot V2 · N', wheelN:'Registered rim', boardN:'Control deck', powerN:'Converter carrier', driveN:'Registered drive', monitor:'INA260 · TB-N01', hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
   for (const btn of document.querySelectorAll('[data-shot]')) {
     btn.onclick = () => {
       const shot = btn.dataset.shot;
@@ -1068,7 +1083,7 @@ export async function setup() {
       image.alt = titles[key] + ' CAD render';
       document.querySelector('#full').href = image.src;
       document.querySelector('#name').textContent = titles[key];
-      document.querySelector('#label').textContent = 'V2   /   ' + (key === 'bearingO' || Object.values(bearings).includes(key) ? 'O' : Object.values(updated).includes(key) ? 'N' : key === 'seated' ? 'M' : 'Reference');
+      document.querySelector('#label').textContent = 'V2   /   ' + (key.endsWith('AE') ? 'AE' : key === 'bearingO' || Object.values(bearings).includes(key) ? 'O' : Object.values(updated).includes(key) ? 'N' : key === 'seated' ? 'M' : 'Reference');
       document.querySelector('#description').textContent = key === 'registerN' ? 'Top · Key and rebate. Bottom · M2 screw and integral post. Inner rim in teal.' :
         key === 'bearingO' ? 'O prototype · Gold MR52ZZ envelopes, blue aluminium core and a Ø1.992 mm removable screw axle' :
         key === 'journalN' ? 'Ø1.80 journal · 0.20 mm end gaps · M2.5 thread and hex recess on right' :
@@ -1093,7 +1108,7 @@ export async function setup() {
     if (mode==='rear' && releaseClock!==null) {
       const t=(performance.now()-releaseClock)/8;
       showDrop(t);
-      if(t>=1000) releaseClock=null;
+      if(t>=1200) releaseClock=null;
     }
     if (!invalidate && rendered === sample.t && Math.abs(spread - (mode === 'exploded' ? 1 : 0)) < 0.001)
       return;
