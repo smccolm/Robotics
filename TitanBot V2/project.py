@@ -365,6 +365,7 @@ def pack():
                 "thermal-template.csv",
                 "probes-template.csv",
                 "pairs-template.csv",
+                "jaw-template.csv",
             ):
                 continue
             items.append(p)
