@@ -112,6 +112,7 @@ def freecad():
 
 
 def render():
+    call(PY, "rear_cad.py")
     call(PY, "axle_section.py")
     call(PY, "cushion_section.py")
     call(PY, "registered_sections.py")
@@ -154,6 +155,8 @@ def render():
          "registered","monitor","wheelN","driveN","boardN","powerN","registerN","journalN","bearingO")
     call(exe,"--background","--factory-startup","--python-exit-code","1","--python","studio/render.py","--",
          "integrated","wheelO","driveO","boardO","powerO","monitorO")
+    call(exe,"--background","--factory-startup","--python-exit-code","1","--python","studio/render.py","--",
+         "rearO","mountedO")
     call(PY,"wheel_film.py")
     call(PY,"wheel_video_check.py")
     call(PY,"wheel_axle_video.py")
@@ -235,7 +238,7 @@ def electronics():
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window"),("verified_3v3","firmware-verified"),("three_series_3v3","firmware-three-series"),("return_3v3","firmware-return"),("edge_3v3","firmware-edge")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window"),("verified_3v3","firmware-verified"),("three_series_3v3","firmware-three-series"),("return_3v3","firmware-return"),("edge_3v3","firmware-edge"),("mobile_3v3","firmware-mobile")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -302,6 +305,8 @@ def verify():
     call(PY, "loop_study.py")
     call(PY, "drain_heat.py", "--edge")
     call(PY, "edge_study.py")
+    call(PY, "rear_study.py")
+    call(PY, "mounted_report.py")
     regression()
 
 
@@ -531,6 +536,16 @@ def pack():
             "results/v-stall.json",
             "results/v-stall.csv",
             "edge_study.py",
+            "rear_mount.py", "rear_cad.py", "rear_study.py", "balance_study.py",
+            "foot_trials.py", "support_foot.py", "foot_cad.py", "mounted_fea.py", "mounted_report.py",
+            "test_mount.py", "results/ac-study.csv", "results/ac-joints.csv", "results/ac-jackets.csv",
+            "results/ac-fea.csv", "results/ac-gravity.json", "results/ac-solid.json", "results/ac-tails.csv",
+            "results/ab-fit.csv", "results/ab-solid.json", "results/ab-grip.json", "results/ab-balanced.csv",
+            "results/ab-check.csv", "results/firmware-mobile.json",
+            "fabrication/rear/README.md", "fabrication/rear/kit.csv", "fabrication/rear/AC01.step",
+            "fabrication/rear/Rear.step", "fabrication/rear/rear.bin", "fabrication/jaw/README.md",
+            "fabrication/jaw/kit.csv", "fabrication/jaw/Jaws.step", "fabrication/jaw/jaw.bin",
+            "renders/rearO.png", "renders/mountedO.png",
             "edge_payload.py",
             "results/aa-payload.csv",
             "results/aa-payload.json",
@@ -1000,6 +1015,11 @@ def main():
         call(PY,"window_fit.py","--edge")
         call(PY,"verified_trials.py","--edge")
         call(PY,"edge_payload.py")
+        call(PY,"foot_cad.py")
+        call(PY,"mounted_fea.py")
+        call(PY,"balance_study.py")
+        for case in ("stock","all","replay","mobile","tuned","final","balanced","check"):
+            call(PY,"foot_trials.py",case)
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

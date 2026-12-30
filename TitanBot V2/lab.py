@@ -348,7 +348,7 @@ for name in ("Titan-V2-O.step","integration.bin","buy.csv","make.csv","coverage.
 for part in CATALOG["rolling"]["make"]:
     if part["id"].startswith("O"):
         ASSETS["/parts/"+part["solid"]]=ROOT/"fabrication/rolling"/part["solid"]
-for name in ("integrated","wheelO","driveO","boardO","powerO","monitorO"):
+for name in ("rearO","mountedO","integrated","wheelO","driveO","boardO","powerO","monitorO"):
     ASSETS["/"+name+".png"]=ROOT/"renders"/(name+".png")
 
 JAW_RAILS = ("recovery","verified","bleed","drain","series","loop","edge")
@@ -363,9 +363,18 @@ for yname in ("Series.step","Space.step","series.bin","space.bin","kit.csv","mak
     ASSETS["/series/"+yname]=ROOT/"fabrication/series"/yname
 for file in ("aa-art.json","aa-loads.csv","aa-jackets.csv","aa-study.json","aa-payload.json","aa-payload.csv","aa-scope.csv","aa-phases.csv","aa-prefix.csv","aa-cut.csv","aa-loss.csv","aa-trips.csv","aa-missions.csv"):
     ASSETS["/"+file]=ROOT/"results"/file
+for file in ("ac-gravity.json","ac-drop.csv","ac-jackets.csv","ac-fea.csv","ab-grip.json","ab-grip.csv",
+             "ab-replay-cuts.csv"):
+    ASSETS["/"+file]=ROOT/"results"/file
+for kit,file in (("rear","rear.bin"),("rear","AC01.step"),("rear","Rear.step"),
+                 ("jaw","jaw.bin"),("jaw","Jaws.step")):
+    ASSETS["/"+file]=ROOT/"fabrication"/kit/file
 ASSETS["/edge.bin"]=ROOT/"fabrication/edge/edge.bin"
 ASSETS["/Edge.step"]=ROOT/"fabrication/edge/Edge.step"
 ASSETS["/aa-kit.csv"]=ROOT/"fabrication/edge/kit.csv"
+ASSETS["/ac-kit.csv"]=ROOT/"fabrication/rear/kit.csv"
+ASSETS["/ab-kit.csv"]=ROOT/"fabrication/jaw/kit.csv"
+ASSETS["/ac-study.csv"]=ROOT/"results/ac-study.csv"
 ASSETS["/Edge.kicad_pcb"]=ROOT/"electronics/edge/Edge.kicad_pcb"
 ASSETS["/Edge.pdf"]=ROOT/"exports/Edge.pdf"
 for file in ("z-art.json","z-loop-motion.csv","z-series-motion.csv","z-leads.json","z-loads.csv","z-jackets.csv","z-loop.json","z-scope.csv","z-trip.csv","z-route.json"):
@@ -402,6 +411,7 @@ ASSETS["/Thermal.pdf"]=ROOT/"exports/Thermal.pdf"
 
 class Bench:
     def __init__(self):
+        self.mobile=False
         self.rail = "rolling"
         self.r = self.unloaded()
         self.opening = None
@@ -416,7 +426,7 @@ class Bench:
     def unloaded(self):
         from design import MASS
         drive=self.wheelset()
-        return Rig(drive=drive,mass=MASS+drive.added_kg)
+        return Rig(drive=drive,mass=MASS+drive.added_kg,rear=True)
 
     def wheelset(self):
         if self.rail in O_RAILS:
@@ -457,6 +467,8 @@ class Bench:
             if self.rail in ("series","loop","edge"):
                 from series_pack import install as install_pack
                 install_pack(self.r,loop=self.rail in ("loop","edge"))
+                if self.mobile:
+                    self.r.ctrl.use_mobile_panel()
 
     def command(self, socket, m):
         if not isinstance(m, dict):
@@ -472,9 +484,10 @@ class Bench:
         if action == "supply":
             if self.r.armed or self.r.ctrl.brake or self.r.tool or self.fault != "clear":
                 return
-            if m.get("mode") not in ("pack", "fast", "slow", "low", "installed", "seated", "keyed", *O_RAILS):
+            if m.get("mode") not in ("pack", "fast", "slow", "low", "installed", "seated", "keyed", "mobile", *O_RAILS):
                 return
-            self.rail = m["mode"]
+            self.mobile=m["mode"]=="mobile"
+            self.rail = "edge" if self.mobile else m["mode"]
             action = "reset"
         if action == "reset":
             self.opening = None
@@ -502,7 +515,8 @@ class Bench:
                 return
             if action == "payload":
                 self.opening = None
-                self.r = plant(42004, "washer", drive=self.wheelset())
+                from support_foot import AB
+                self.r = plant(42004, "washer", drive=self.wheelset(),foot=AB if self.mobile else None,rear=True)
                 self.fit_supply(42004)
                 if self.rail in JAW_RAILS:
                     # The support tray is in place and inspection was confirmed
@@ -517,7 +531,7 @@ class Bench:
                 from acceptance import specimens
 
                 seed, _, _, torque, _, _ = specimens(320, 127000)[34]
-                self.r = plant(seed, "washer", drag=torque * 0.001)
+                self.r = plant(seed, "washer", drag=torque * 0.001,rear=True)
                 self.r.tool.wide_open = action == "wide"
                 self.opening = action
                 self.fit_supply(seed)
@@ -683,6 +697,7 @@ class Bench:
                 if not continue_after_step:
                     state = self.r.state()
                     state["rail"] = self.rail
+                    state["mobile"] = self.mobile
                     state["session"] = self.r.ctrl.session
                     state["jaw_us"] = self.r.ctrl.jaw_width(self.rail in ("installed","seated","keyed",*O_RAILS))
                     if self.rail in JAW_RAILS:

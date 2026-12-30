@@ -23,7 +23,7 @@ NORMAL_FLOW = point()["delivered"]
 RESTRICTED_FLOW = point(free=0.12)["delivered"]
 
 
-def model(mass, mu, fixture=None, drive=None):
+def model(mass, mu, fixture=None, drive=None, rear=False):
     root = ET.fromstring(base.build_xml())
     for i in range(len(base.BLOCKS)):
         root.find(f".//geom[@name='block{i}']").set("group", "1")
@@ -74,6 +74,9 @@ def model(mass, mu, fixture=None, drive=None):
     ET.SubElement(
         chassis, "geom", type="box", name="camera", pos=".106 0 .111", size=".014 .016 .022"
     )
+    if rear:
+        from rear_mount import attach
+        attach(chassis,base.vec)
     if fixture is not None:
         fixture.attach(root, chassis)
     else:
@@ -133,6 +136,7 @@ class Rig:
         coast=False,
         fixture=None,
         drive=wheel_drive.Drive(),
+        rear=False,
     ):
         self.ctrl = Controller(coast)
         self.tool = None
@@ -150,7 +154,7 @@ class Rig:
             self.ctrl.use_buffered()
         if drive and drive.transitions:
             self.ctrl.transitions(drive.transitions)
-        self.m = model(mass, mu, fixture, drive)
+        self.m = model(mass, mu, fixture, drive, rear)
         self.dt = self.m.opt.timestep
         self.substeps = round(0.010 / self.dt)
         assert abs(self.substeps * self.dt - 0.010) < 1e-10
@@ -345,6 +349,7 @@ class Rig:
         if self.metered and not getattr(self.drive_supply, "installed", False):
             raise ValueError("N requires the fitted 3.3 V supply")
         edge_tool = self.tool and self.gate and self.gate.paired_jaws
+        stand_probe = getattr(self.tool, 'stand_probe', None) if self.now < 600 else None
         for sub in range(self.substeps):
             if edge_tool:
                 self.gate.advance_jaws(self,sub)
@@ -388,6 +393,8 @@ class Rig:
             if not self.sensors:
                 self.temp += self.dt * (heat + 0.32 - (self.temp - self.ambient) * cooling) / 7
             mj.mj_step(self.m, self.d)
+            if stand_probe:
+                stand_probe(self)
             if self.axial:
                 self.observe_axles()
             elif self.seated:

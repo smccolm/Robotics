@@ -121,6 +121,11 @@ assert len(GPIO) == len(set(GPIO.values())) and not set(GPIO.values()) & {
 }
 
 
+def finish_step(path):
+    """Remove OCCT line padding before we record an exchange file's digest."""
+    path.write_bytes(b"\n".join(line.rstrip() for line in path.read_bytes().splitlines())+b"\n")
+
+
 def table(path, headers, rows):
     with Path(path).open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")

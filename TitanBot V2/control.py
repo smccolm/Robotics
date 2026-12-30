@@ -91,6 +91,7 @@ def load():
         ("use_loop", None,[c_void_p]),
         ("loop_lock", c_int,[c_void_p]),
         ("lose_return", None,[c_void_p,c_uint32]),
+        ("use_mobile_panel", None, [c_void_p,c_int,c_float,c_int]),
         ("use_three_series", None, [c_void_p,c_int]),
         ("cooling_poll", c_int, [c_void_p,c_uint32,c_uint32,c_int,c_int]),
         ("use_local",None,[c_void_p]),
@@ -231,6 +232,9 @@ class Controller:
 
     def use_buffered(self):
         API.use_buffered(self.obj)
+
+    def use_mobile_panel(self,first=False,trim=0.,brake=0):
+        API.use_mobile_panel(self.obj,int(first),trim,brake)
 
     def use_three_series(self, baseline=False):
         API.use_three_series(self.obj,int(baseline))

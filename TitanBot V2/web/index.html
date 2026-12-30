@@ -103,11 +103,12 @@
             aria-label="TitanBot V2 physical assembly. Drag to rotate, scroll to zoom."
           ></canvas>
           <div id="photographs">
-            <a id="full" href="/integrated.png" target="_blank" rel="noopener" title="Open full resolution CAD render">
-              <img id="still" src="/integrated.png" alt="TitanBot V2 three-quarter CAD render" />
+            <a id="full" href="/mountedO.png" target="_blank" rel="noopener" title="Open full resolution CAD render">
+              <img id="still" src="/mountedO.png" alt="TitanBot V2 three-quarter CAD render" />
             </a>
             <div class="switch" id="shots" aria-label="Studio renders">
               <button class="active" data-shot="hero">Full build</button>
+              <button data-shot="rearO">Switch detail</button>
               <button data-shot="board">Control deck</button>
               <button data-shot="monitor">Monitor</button>
               <button data-shot="power">Power</button>
@@ -127,7 +128,7 @@
           <div id="views" class="switch">
             <button data-view="photo" class="active">Studio</button><button data-view="assembly">Assembly</button><button data-view="board">Electronics</button
             ><button data-view="exploded">Exploded</button><button data-view="arena">Arena</button
-            ><button data-view="camera">Camera</button><button data-view="gripper">Gripper</button
+            ><button data-view="camera">Camera</button><button data-view="rear">Rear switches</button><button data-view="gripper">Gripper</button
             ><button data-view="wheel">Wheel</button><button data-view="meter">Monitor</button><button data-view="bay" hidden>3S bay</button><button data-view="gate">Servo PCB</button><button data-view="sensor" hidden>Sensor PCB</button><button data-view="screw">M3 thread</button>
           </div>
           <div id="bayLinks" hidden>
@@ -140,6 +141,16 @@
             <a href="/series/kit.csv" download>Changes ↓</a>
             <a href="/series/make.csv" download>Make ↓</a>
             <a href="/y-jackets.csv" download>Gaps ↓</a>
+          </div>
+          <div id="rearLinks" hidden>
+            <button id="rearDrop">Release carrier</button>
+            <button id="rearReset" disabled>Refit</button>
+            <label><input type="range" min="0" max="1000" step="2" value="0" id="rearTime" aria-label="Time after unbolting in milliseconds"/></label>
+            <output id="rearRead">Bolted</output>
+            <a href="/Rear.step" download>STEP ↓</a>
+            <a href="/AC01.step" download>Bracket ↓</a>
+            <a href="/ac-drop.csv" download>Motion ↓</a>
+            <a href="/ac-kit.csv" download>Kit ↓</a>
           </div>
           <div id="gateLinks" hidden>
             <button id="gateFlip">Underside</button>
@@ -190,6 +201,7 @@
               <option value="series">3.3 V · Y 3S pack</option>
               <option value="loop">3.3 V · Z drive return</option>
               <option value="edge">3.3 V · AA paired jaws</option>
+              <option value="mobile">3.3 V · AC mounted switches + AB jaws</option>
               <option value="thick">3.3 V · O higher drag</option>
               <option value="keyed">3.3 V · N registered</option>
               <option value="seated">3.3 V · M drive</option>

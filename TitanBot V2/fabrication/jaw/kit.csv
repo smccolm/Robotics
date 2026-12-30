@@ -1,0 +1,6 @@
+item,qty,description,part,supplier,url,qualification
+AB01,1,Left finger with tapered support,TB-AB01,Protolabs,https://www.protolabs.com/services/3d-printing/plastic/nylon/pa12-black/,MJF PA12 per AB01.step. Finish ream and gauge
+AB02,1,Right finger with tapered support,TB-AB02,Protolabs,https://www.protolabs.com/services/3d-printing/plastic/nylon/pa12-black/,MJF PA12 per AB02.step. Finish ream and gauge
+AB03,2,Two-pin servo horn,TB-AB03,PCBWay,https://www.pcbway.com/rapid-prototyping/CNC-Machining/,7075-T6 sample match OEM spline before machining
+AB04,2,Flanged sleeve,TB-AB04,PCBWay,https://www.pcbway.com/rapid-prototyping/CNC-Machining/,7075-T6 measure and match sleeve length
+AB05,2,M2x0.4x8 socket cap,ME242-204X8,Aspen Fasteners,https://www.aspenfasteners.com/m2-0-4-x-8mm-din-912-iso-4762-metric-hex-socket-head-cap-screws-a4-stainless-steel/,Add two B65 instead of jaw B55 only. Check OEM thread and usable depth

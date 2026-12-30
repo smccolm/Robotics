@@ -47,6 +47,8 @@ struct Controller {
     // operating block can start only below the thermal admission limit.
     bool guarded=false, admission=true, metered=false, threeSeries=false;
     float seriesYaw=0;
+    uint8_t mobilePanel=0, lateralBrake=80;
+    float lateralBalance=0;
     // Z01 returns the contact latch through the actuator auxiliary pole.
     // A lost run signal during operation requires a fresh inhibited boot.
     bool loopGuard=false, returnLock=false, published=false;
@@ -70,6 +72,12 @@ struct Controller {
         threeSeries=true;
         seriesYaw=.04f;
         highDrain=false;
+    }
+    void useMobilePanel(bool first=false) {
+        if(threeSeries && metered && transitions==10){
+            mobilePanel=first ? 1 : 2;
+            lateralBrake=first ? 80 : 50;
+        }
     }
     uint32_t blockStart=0;
     static constexpr float ENTRY_C=58.5f, RUN_C=65.0f;
@@ -121,7 +129,11 @@ struct Controller {
         // torque request from a missing encoder edge. Keep the stall timer.
         const float yaw=threeSeries && transitions==10 && strafeReserve>=.16f &&
             !cmd.x && !cmd.y ? seriesYaw*fabsf(float(cmd.yaw))*.001f : 0.f;
-        return MAX_DUTY+(clamp(strafeReserve,0,.16f)+bonus)*lateral+yaw;
+        // AC rear overhang increases yaw inertia and rear roller loading.
+        // Keep the slew, stall cutoff, energy and current guards unchanged.
+        const float extra=mobilePanel ?
+            .042f + (mobilePanel==1 ? .020f : .082f)*lateral + .018f*fabsf(float(cmd.yaw))*.001f : 0.f;
+        return clamp(MAX_DUTY+(clamp(strafeReserve,0,.16f)+bonus)*lateral+yaw+extra,0.f,mobilePanel==2 ? .96f : .91f);
     }
     // One outward sweep per deliberate full opening from a held grip at rest.
     Recovery recovery=Recovery::LEGACY;
@@ -298,7 +310,14 @@ struct Controller {
         }
         if(cmd.x>0 && (!(in.cm>21) || !std::isfinite(in.cm)))return stop(RANGE,now);
         const float x=cmd.x*.001f;
-        float target[4]; mix(x,cmd.y*.001f,cmd.yaw*.001f,target);
+        float target[4];
+        const float y=cmd.y*.001f;
+        const float w=cmd.yaw*.001f;
+        // Ramp out the load trim as translation becomes diagonal or the
+        // operator commands rotation. Never add forward thrust.
+        const float trim=mobilePanel ? lateralBalance*copysignf(
+            clamp(fabsf(y)-fabsf(x)-fabsf(w),0,1),y) : 0.f;
+        mix(x,y,w+trim,target);
         // Remove stored motion before a sharp vector change or stick release.
         // Test in wheel coordinates to include combined translation and rotation.
         const float ceiling=limit();
@@ -312,6 +331,7 @@ struct Controller {
             changeMs=(fitted && !cmd.x && !cmd.yaw && std::abs(int(cmd.y))>=750)?80:140;
             yawChange=fitted && transitions>=2 && !cmd.x && !cmd.y && cmd.yaw;
             if(guarded && transitions==7 && changeMs==80) changeMs=60;
+            if(mobilePanel && changeMs==80) changeMs=lateralBrake;
             if(yawChange && guarded && transitions>=4)
                 changeMs=transitions==4 ? 120 : (transitions==6 ? 160 : 100);
             brake=true; brakeStart=now; sweep=0;

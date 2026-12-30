@@ -186,7 +186,8 @@ parts = json.loads(binary[4 : 4 + n])
 base_digest = hashlib.sha256(binary).hexdigest()
 addon_meta = {}
 n_shots = {"registered","monitor","wheelN","boardN","powerN","driveN","registerN","journalN","bearingO"}
-o_shots = {"integrated","wheelO","driveO","boardO","powerO","monitorO"}
+mounted=bool({"mountedO","rearO"}.intersection(args))
+o_shots = {"rearO","mountedO","integrated","wheelO","driveO","boardO","powerO","monitorO"}
 rolling = bool(o_shots.intersection(args))
 if rolling:
     n_shots = o_shots
@@ -217,6 +218,16 @@ if registered:
     binary += addon[4+m:]
     addon_meta["registered_sha256"] = hashlib.sha256(addon).hexdigest()
     assert len(parts) == json.loads((ROOT/"results"/("o-clearance.json" if rolling else "keyed-clearance.json")).read_text())["parts"]
+if mounted:
+    addon=(ROOT/"fabrication/rear/rear.bin").read_bytes()
+    m=struct.unpack("<I",addon[:4])[0]
+    extra=json.loads(addon[4:4+m])
+    parts=[p for p in parts if p["name"] not in ("M3x8 4","M3x8 8")]
+    for p in extra:
+        p["span"][0]+=len(binary)-4-n
+    parts+=extra
+    binary+=addon[4+m:]
+    addon_meta["panel_sha256"]=hashlib.sha256(addon).hexdigest()
 cache = {}
 axle_objects = set()
 dry_motors = set()
@@ -457,6 +468,8 @@ harness_source = (ROOT / "results/harness.json").read_bytes()
 harness = json.loads(harness_source)
 addon_meta['harness_sha256'] = hashlib.sha256(harness_source).hexdigest()
 for block in harness['parts']:
+    if mounted and block["name"].startswith(("MASTER ","CUT ")):
+        continue
     trace = block['name'].startswith("Strip ")
     finish = mat(block["color"], .78 if trace else .06, .32, "metal" if trace else "epoxy")
     obj = box(block['at'], tuple(block['size']), finish)
@@ -465,7 +478,10 @@ for block in harness['parts']:
     bevel.width = (.01 if trace else .25) * S
     bevel.segments = 3
 for name,y in (("MASTER",-20),("ACT",20)):
-    label(name, (-156,y,68.52), 2.5, ink)
+    if mounted:
+        label("CUT" if y>0 else "MAIN",(-205.14,y,82),3.7,ink,(90,0,-90))
+    else:
+        label(name, (-156,y,68.52), 2.5, ink)
 for name,p in harness["terminals"].items():
     x,y,z = p['point']
     if p['origin'] == 'bus':
@@ -708,6 +724,9 @@ if registered:
     if rolling:
         shots = {new:shots[old] for new,old in (("integrated","registered"),("wheelO","wheelN"),("driveO","driveN"),
                   ("monitorO","monitor"),("boardO","boardN"),("powerO","powerN"))}
+if mounted:
+    shots={"rearO":((-422,-270,198),(-166,0,60),72),
+           "mountedO":((-598,-746,453),(-24,0,65),77)}
 axle_light = False
 extra_box = None
 for key, (position, target, lens) in shots.items():

@@ -1,0 +1,8 @@
+item,qty,description,part,supplier,url,qualification
+AC01,1,Monolithic rear guard and carrier,TB-AC01,PCBWay,https://www.pcbway.com/rapid-prototyping/CNC-Machining/,6061-T6 CNC per AC01.step. Review machining access and sample cutout before release
+AC02,2,M3x0.5x10 socket cap,SCB3-10,MISUMI,https://sg.misumi-ec.com/vona2/detail/110300239250/?HissuCode=SCB3-10,Add two B58 and omit two B06 at rear pads. Verify standoff depth
+AC03,2,Maintained DPST rocker,VAB1SW0B-AZW00-0,Carling via DigiKey,https://www.digikey.com/en/products/detail/carling-technologies/VAB1SW0B-AZW00-0/5114763,Replace both B38. Sample clip travel and terminal continuity. Qualify DC switching and low-level sense separately
+AC04,6,Insulated 6.35 mm disconnect,9-520183-2,TE Connectivity,https://www.te.com/en/product-9-520183-2.html,22 to 18 AWG only. Confirm .78 mm tab and pull force
+AC05,6,Revised harness ends,TB-AC05,Custom harness per ac-tails.csv,../../results/ac-tails.csv,Four continuous 20 AWG extensions and two signal transitions. Splice and strain relief open
+AC05a,as needed,20 AWG red power wire,83008 002100,Belden via DigiKey,https://www.digikey.com/en/products/detail/belden-inc/83008-002100/7388967,Use J01 stock. Cut to installed route with termination allowance
+AC05b,as needed,20 AWG black wire,83008 010100,Belden via DigiKey,https://www.digikey.com/en/products/detail/belden-inc/83008-010100/7388969,Use J02 stock with individual wire IDs

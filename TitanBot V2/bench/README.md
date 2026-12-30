@@ -2,6 +2,15 @@
 
 **No physical trial has been claimed.** Keep the [unit ledger](units.csv) separate from generated results. The estimand is the chance that an independently fabricated unit of one frozen revision can be assembled without unplanned rework, powered, controlled and stopped on one predeclared mission. A different environment, duty cycle or process requires a new qualification. Do not treat repeat drives on one robot as independent builds.
 
+## AC carrier and AB fingers
+
+Use the [AC dimensions and pin map](../fabrication/rear/README.md) and [AB drawings](../fabrication/jaw/README.md) with the AA, Z and Y checks below. Hold this version for unpowered fit trials. Record component lots, temperatures, fixture photos, instrument calibration and raw traces against the same physical unit.
+
+1. Gauge both cutouts on a finished coupon. Check both latch wings, guard clearance, wire withdrawal and tray travel. Verify the M3 stack, thread engagement, post depth and preload. Weigh the assembly and locate its balance point. Measure deflection under a fixture load and inspect for permanent set, slip or cracked clips. Use a catch support whenever disconnecting the carrier.
+2. Map every blade with continuity and isolation checks. Inspect protected unused tabs, crimp pull force, the two thin-wire transitions and strain relief. Check warm four-wire path resistance including disconnects against the modeled limit. Reject intermittent sensing at the actual loop current. Resolve fuse coordination, backfeed, DC interruption and independent restart inhibition before any powered test.
+3. Gauge both finished finger profiles and sleeve lands. Confirm horn clocking, spline and retainer threads. Measure axial play and backlash. Check simultaneous inward and downward loading with a supported gauge token. Reject stand contact, binding, loose pads or failure to release. Measure minimum clearance under load and after creep.
+4. With a catch tray and independent isolation, verify servo pulse loss, torque decay, retention and controlled release across the intended load range. Measure sideways travel in both directions, turn, current, drift, braking and stop distance with the actual rear mass. Investigate the three short strafes in the [second cohort](../results/ab-check.csv) before freezing the mission. Keep these development trials out of qualification.
+
 ## AA01 paired jaws
 
 The [AA study](../electronics/edge/README.md) uses Z02, the Y tray and the same O wheel drive. Apply the Z, Y and X checks below with the AA01 netlist in place of Z01. Do not treat completion of a register write as evidence that both servos received valid commands.

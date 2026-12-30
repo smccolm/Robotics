@@ -386,6 +386,12 @@ void setup(){
     ctl.transitions=SPRING_TRANSITIONS;
 #endif
 #endif
+#ifdef MOBILE_PANEL
+#if !defined(JAW_EDGE) || !defined(RUN_RETURN) || SPRING_TRANSITIONS != 10
+#error AC requires AA jaw electronics, Z02 return and the O drive
+#endif
+    ctl.useMobilePanel();
+#endif
     pinMode(PIN_ENABLE,OUTPUT);digitalWrite(PIN_ENABLE,LOW);
     pinMode(PIN_SERVO_OE,OUTPUT);digitalWrite(PIN_SERVO_OE,HIGH);
     Serial.setTxBufferSize(1024);

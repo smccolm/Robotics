@@ -20,7 +20,7 @@ FIELDS = ("board seed beam step_ms cutoff_us case current_A cutoff_V paths tail_
           "first_25mm_ms").split()
 
 
-def coast(r,board,cut,case,step):
+def coast(r,board,cut,case,step,*,trace=None,tail_ms=None):
     # Branch the same loaded pose for every aligned cutoff. Both the
     # original mission and its controller continue unchanged after return.
     m,d=copy(r.m),copy(r.d)
@@ -38,6 +38,8 @@ def coast(r,board,cut,case,step):
         amps,limit,paths=(tool.amps,4.8,3) if case=="loaded" else (.15,2.0,1)
         res=48.25/paths
         ms=.15+470e-3*res*log((5.06+amps*res)/(limit+amps*res))
+        if tail_ms is not None:
+            ms=tail_ms
         starts=np.array([0,pair[0] if board=="AA" else 0])
         pulses=np.clip(cut-starts,0,pair)
         live=np.where(pulses>=1000,pulses,pair)
@@ -63,7 +65,12 @@ def coast(r,board,cut,case,step):
         mj.mj_kinematics(m,d)
         peak=max(peak,1000*max(abs(d.actuator_force[4:])))
         movement=max(movement,float(np.max(abs(np.degrees(d.qpos[tool.joints]-initial)))))
-        drop=max(drop,base-z())
+        current_drop=base-z()
+        drop=max(drop,current_drop)
+        if trace is not None:
+            rel=1000*(d.xmat[1].reshape((3,3)).T@(d.xpos[tool.body_id]-d.xpos[1]))
+            trace.append([elapsed,*np.degrees(d.qpos[tool.joints]),*rel,
+                          *d.actuator_force[4:]*1000,current_drop])
         if drop>=5 and first<0:
             first=elapsed
         if drop>=25:

@@ -56,7 +56,7 @@ QUIET = {
 }
 
 
-def run_one(args, *, window=None, timing=None, interrupt=None, three_series=False, probe=None):
+def run_one(args, *, window=None, timing=None, interrupt=None, three_series=False, probe=None, foot=None, stand_probe=None, rear=False):
     group, beam, dt, unit, pickups = args
     seed, fit, pair, torque, *_ = unit
     assert pair is not None
@@ -85,6 +85,7 @@ def run_one(args, *, window=None, timing=None, interrupt=None, three_series=Fals
         r.sensors = r.local = LocalPlant(r.ctrl, r.ambient, True)
         r.local.watch = True
         r.tool.wide_open = True
+        r.tool.stand_probe = stand_probe
         r.tool.frame_phase = frame
         r.tool.memory_ms, r.tool.cut_us = MEMORY.get(group, (0, None))
         if window is not None:
@@ -104,6 +105,12 @@ def run_one(args, *, window=None, timing=None, interrupt=None, three_series=Fals
             if three_series:
                 from series_pack import install
                 install(r, baseline=three_series=="initial",loop=three_series in ("loop","edge"))
+                if isinstance(rear,tuple):
+                    r.ctrl.use_mobile_panel(False,*rear)
+                elif rear in ("tuned","final"):
+                    r.ctrl.use_mobile_panel(rear=="tuned",0.,80)
+                elif rear=="balanced":
+                    r.ctrl.use_mobile_panel()
             assert r.ctrl.send(0, INSPECTED)
         else:
             r.ctrl.use_response()
@@ -183,6 +190,7 @@ def run_one(args, *, window=None, timing=None, interrupt=None, three_series=Fals
         drive=wheels,
         prepare=prepare,
         observe_tick=observe,
+        foot=foot, rear=rear,
     )
     r = rigs[0]
     assert r.now == 6250

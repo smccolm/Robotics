@@ -1,0 +1,11 @@
+{
+  "kg": 0.12,
+  "bracket_g": 60.32310358080209,
+  "solids": 29,
+  "sha256": {
+    "AC01.step": "8476a1ae19438c5504d019347de28907b6d25e5af77ad40aa6cbce7948616eef",
+    "AC01.stl": "49c81353887c13d2f602621de6dbcfc98c90bb071df5f421b9bce8e0ee5a445d",
+    "rear.bin": "f48340ff37036f8ffb2d6effd155a96eba3559fd05c36b03ccf24793b08153bd",
+    "Rear.step": "c0f685cf1931d7c230012dca2f3af57c396ee855967f54c4a1aacec70438500b"
+  }
+}

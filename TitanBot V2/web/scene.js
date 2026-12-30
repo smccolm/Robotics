@@ -14,6 +14,7 @@ const looks = {
   exploded: ['Stack and service access', 'Control carrier, cooling cassette and tool bridge'],
   arena: ['Motion test', '2.5 × 2.0 m · Position in the simulated arena'],
   camera: ['Pan camera', 'Synthetic view · 75° vertical field'],
+  rear: ['Rear switch carrier', 'Two M3×10 bolts · 72 mm centres · Drag to inspect the blades and deck mounts'],
   gripper: ['Gripper detail', 'Mirrored jaws · 2 mm support ledges'],
   wheel: ['Front right wheel', 'Orbit the wheel to inspect roller seats and the hubcap'],
   bay: ['Y · 3S battery bay', 'Factory pack envelope · 58 × 70 × 22.5 mm · Unbuilt'],
@@ -25,7 +26,7 @@ const looks = {
 export async function setup() {
   const canvas = document.querySelector('#scene'),
     scene = new T.Scene();
-  const [cfg, baseMesh, springMesh, registeredMesh, rollingMesh, seriesMesh, gaugesMesh, plugMesh, returnMesh] = await Promise.all([
+  const [cfg, baseMesh, springMesh, registeredMesh, rollingMesh, seriesMesh, gaugesMesh, plugMesh, returnMesh, rearMesh, jawMesh] = await Promise.all([
     fetch('/world').then((r) => r.json()),
     fetch('/assembly.bin').then((r) => r.arrayBuffer()),
     fetch('/preload/spring.bin').then((r) => r.arrayBuffer()),
@@ -35,6 +36,8 @@ export async function setup() {
     fetch('/series/space.bin').then(r=>r.arrayBuffer()),
     fetch('/series/plug.bin').then(r=>r.arrayBuffer()),
     fetch('/return.bin').then(r=>r.arrayBuffer()),
+    fetch('/rear.bin').then(r=>r.arrayBuffer()),
+    fetch('/jaw.bin').then(r=>r.arrayBuffer()),
   ]);
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
@@ -130,9 +133,11 @@ export async function setup() {
     invalidate=true;
   };
   const swap = [];
-  const originalPads=[];
+  const originalPads=[],jawParts=[],rearLoose=[];
+  const panelGroup=group(bot);
+  const gravityTest=await fetch('/ac-gravity.json').then(r=>r.json());
   let remoteSensor, sample;
-  const parts = [baseMesh, springMesh, registeredMesh, rollingMesh, seriesMesh, gaugesMesh, plugMesh, returnMesh].flatMap((file, version) => {
+  const parts = [baseMesh, springMesh, registeredMesh, rollingMesh, seriesMesh, gaugesMesh, plugMesh, returnMesh, rearMesh, jawMesh].flatMap((file, version) => {
     const length = new DataView(file).getUint32(0, true);
     return JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, length)))
       .map(row => ({...row, version, file, length}));
@@ -184,6 +189,8 @@ export async function setup() {
     layer,
     span: [offset, n], version, file, length,
   } of parts) {
+    // AC01 shares the rear deck through holes. Remove the shorter bolts.
+    if (!version && /^M3x8 (4|8)$/.test(name)) continue;
     const pivot = vec(...(pivots[layer] || [0, 0, 0]));
     if (!layers[layer]) layers[layer] = group(bot, pivot);
     const address = version + '/' + offset;
@@ -237,7 +244,10 @@ export async function setup() {
         finishMaterial = mats.get(kind);
       }
     }
-    const part = mesh(layers[layer], geo.get(address), finishMaterial);
+    const part = mesh(version===8?panelGroup:layers[layer], geo.get(address), finishMaterial);
+    if(version===8 && /^AC0[245] /.test(name)) rearLoose.push(part);
+    if (version===9 || !version && ['left','right'].includes(layer) &&
+        /^(Finger |Support shoe |Horn |M2x5 )/.test(name)) jawParts.push([part,version===9]);
     if(version===7 || /^(Permit PCB |Permit loom |Permit lead |Permit R|Permit C1 |AHCT00 )/.test(name))
       returnParts.push([part,version===7]);
     const yPart=version===4 || version===6;
@@ -336,6 +346,10 @@ export async function setup() {
     part.castShadow = false;
     return part;
   }
+  for (const s of [-1,1]) {
+    const mark=silk(panelGroup,s>0?'CUT':'MAIN',-205.18,s*20,82,20,4.5);
+    mark.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(vec(0,-1,0),vec(0,0,1),vec(-1,0,0)));
+  }
   // Inspection markings sit in pack-local coordinates on the closed case.
   silk(closedCase,'TITAN  /  Y22',-11,11,22.53,24,5);
   silk(closedCase,'3S1P  10.8 V',-11,2,22.53,21,4);
@@ -422,19 +436,10 @@ export async function setup() {
   const conductor = document.querySelector('#conductor');
   let oldPullup;
   for (const block of harness.parts) {
+    if (/^(CUT|MASTER) (switch|rocker)$/.test(block.name)) continue;
     const piece=box(loom, ...block.size, material(block.color, .28, .42), ...block.at);
     if (block.name.startsWith('XT30 ')) sourceParts.push([piece,false]);
     if (block.name==='OE 10k') oldPullup=piece;
-    // Harness ends at two external fixture boundaries.
-    if (/^(CUT|MASTER) (switch|rocker)$/.test(block.name)) {
-      sourceParts.push([piece,false]);
-      if (block.name.endsWith(' switch')) {
-        const y=block.at[1];
-        const panel=box(loom,45,28,48,material(0x263644),-165.5,y,50);
-        const face=silk(loom,y>0?'CUT':'MAIN',-165.5,y,74.1,20,5);
-        sourceParts.push([panel,true],[face,true]);
-      }
-    }
   }
   for (const pin of Object.values(harness.terminals)) {
     if (pin.origin === 'bus') post(loom, 1.17, .14, copper, ...pin.point);
@@ -810,6 +815,30 @@ export async function setup() {
   shade.castShadow = false;
   let mode = 'assembly',
     spread = 0;
+  const byId=id=>document.getElementById(id);
+  const rearTime=byId('rearTime'), rearReset=byId('rearReset'), rearDrop=byId('rearDrop');
+  const benchTop=box(floor,159,122,6,material(0x253646,.18,.67),-268,0,-3);
+  let released=false,releaseClock=null;
+  function showDrop(ms){
+    const i=Math.min(gravityTest.free.length-1,Math.round(ms/2));
+    const [t,x,y,z,w,qx,qy,qz]=gravityTest.free[i];
+    rearTime.value=t;
+    panelGroup.position.set(x,y,z);
+    panelGroup.quaternion.set(qx,qy,qz,w);
+    rearReset.disabled=!released;
+    byId('rearRead').textContent=released?t+' ms':'Bolted';
+    if(mode==='rear'){
+      loom.visible=!released;
+      byId('description').textContent=released?
+        'Gravity replay · Unplugged · Bolts out · ⅛ speed · Bench contact at '+gravityTest.first.toFixed(2)+' ms':
+        'MAIN and CUT · Two M3×10 bolts · 72 mm centres · Gravity '+Math.abs(gravityTest.gravity[2])+' m/s²';
+    }
+    rearLoose.forEach(p=>p.visible=!released);
+    invalidate=true;
+  }
+  rearDrop.onclick=()=>{released=true;releaseClock=performance.now();showDrop(0);};
+  rearTime.oninput=()=>{released=true;releaseClock=null;showDrop(+rearTime.value);};
+  rearReset.onclick=()=>{released=false;releaseClock=null;showDrop(0);};
   let invalidate = true,
     rendered = -1;
   controls.addEventListener('change', () => (invalidate = true));
@@ -849,6 +878,8 @@ export async function setup() {
     mount.textContent=seated ? 'Isolate' : 'Deck fit';
     document.querySelector('#gateLinks').hidden=!gate;
     detailPCB.visible=sensor;
+    byId('rearLinks').hidden=mode!=='rear';
+    benchTop.visible=mode==='rear';
     const photo = mode === 'photo';
     document.querySelector('#photographs').hidden = !photo;
     trace.hidden = mode !== "board";
@@ -858,7 +889,7 @@ export async function setup() {
     }
     const meter = mode === 'meter', wheel = mode === 'wheel';
     const board = mode === 'board' || meter;
-    loom.visible = board || mode === 'assembly' || seated;
+    loom.visible = board || mode === 'assembly' || mode==='rear' || seated;
 
     // The mesh origin is at the thread tip. Hide both bolts on each removed post.
     for (const [bolt] of fasteners) {
@@ -923,6 +954,17 @@ export async function setup() {
         .normalize()
         .multiplyScalar(distance),
     );
+    if(mode==='rear'){
+      controls.target.set(-184,0,57);
+      camera.position.copy(controls.target).addScaledVector(vec(-1.17,-1,.63).normalize(),Math.max(314,343*h/w));
+      controls.minDistance=30;
+      controls.maxPolarAngle=Math.PI;
+      controls.enablePan=true;
+    } else if(mode==='assembly'||mode==='board'){
+      controls.target.x-=21;
+      camera.position.x-=21;
+      camera.position.sub(controls.target).multiplyScalar(1.13).add(controls.target);
+    }
     if (seated && gateWire.value) {
       // Fit every waypoint in the usable area between the toolbar and the
       // caption. The deck datum in this view is 30 - 15.15 mm above zero.
@@ -967,6 +1009,8 @@ export async function setup() {
     document.querySelector('#name').textContent = sensor?(paired?'TB-Q01 · Paired probes':'TB-P01 · Local probes'):name;
     document.querySelector('#description').textContent = mode === 'meter' && ['keyed','rolling','thick','thermal','paired','response','recovery','verified','bleed','drain','series','loop','edge'].includes(sample?.rail)
       ? 'TB-N01 · Six connected leads · Other cables and solder mask hidden' : desc;
+    if(mode==='rear') showDrop(+rearTime.value);
+    if (grasp && sample?.mobile) document.querySelector('#description').textContent='AB · Integral tapered toes · Paired drive pins · M2×8 retention';
     if(bayMode)document.querySelector('#description').textContent=gauges.visible?
       'Fit gauges only · Orange cells · Green protection volume · Lead exit in tan':
       'Sled and XF move together · XM held fixed · Shortened view of fixed leads';
@@ -997,9 +1041,9 @@ export async function setup() {
     inspectWire();
   }
   const isO = s => !s || ['rolling','thick','thermal','paired','response','recovery','verified','bleed','drain','series','loop','edge'].includes(s.rail);
-  const bearings = {hero:'integrated',hub:'wheelO',board:'boardO',power:'powerO',drive:'driveO',monitor:'monitorO'};
+  const bearings = {hero:'mountedO',rearO:'rearO',hub:'wheelO',board:'boardO',power:'powerO',drive:'driveO',monitor:'monitorO'};
   const updated = {registerN:'registerN',journalN:'journalN',hero:'registered',hub:'wheelN',board:'boardN',power:'powerN',drive:'driveN',monitor:'monitor'};
-  const titles = { integrated:'TitanBot V2 · O',wheelO:'Bearing wheel',boardO:'Control deck',powerO:'Converter carrier',driveO:'Bearing drive',monitorO:'INA260 · TB-N01', bearingO:'O · Bearing roller', registerN:'N · Rim joint',journalN:'N · Roller section',registered:'TitanBot V2 · N', wheelN:'Registered rim', boardN:'Control deck', powerN:'Converter carrier', driveN:'Registered drive', monitor:'INA260 · TB-N01', hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
+  const titles = { rearO:'AC01 · Mounted switches',mountedO:'TitanBot V2 · O with rear carrier',integrated:'TitanBot V2 · O',wheelO:'Bearing wheel',boardO:'Control deck',powerO:'Converter carrier',driveO:'Bearing drive',monitorO:'INA260 · TB-N01', bearingO:'O · Bearing roller', registerN:'N · Rim joint',journalN:'N · Roller section',registered:'TitanBot V2 · N', wheelN:'Registered rim', boardN:'Control deck', powerN:'Converter carrier', driveN:'Registered drive', monitor:'INA260 · TB-N01', hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
   for (const btn of document.querySelectorAll('[data-shot]')) {
     btn.onclick = () => {
       const shot = btn.dataset.shot;
@@ -1021,6 +1065,7 @@ export async function setup() {
     };
   }
   function choose(btn) {
+    if(mode==='rear') rearReset.onclick();
     mode = btn.dataset.view;
     for (const el of document.querySelectorAll('[data-view]')) el.classList.toggle('active', btn === el);
     home();
@@ -1032,6 +1077,11 @@ export async function setup() {
   function draw() {
     requestAnimationFrame(draw);
     if (mode === 'photo' || !sample || !canvas.clientWidth || document.hidden) return;
+    if (mode==='rear' && releaseClock!==null) {
+      const t=(performance.now()-releaseClock)/8;
+      showDrop(t);
+      if(t>=1000) releaseClock=null;
+    }
     if (!invalidate && rendered === sample.t && Math.abs(spread - (mode === 'exploded' ? 1 : 0)) < 0.001)
       return;
     rendered = sample.t;
@@ -1039,6 +1089,7 @@ export async function setup() {
     const world = arena.visible,
       s = sample;
     const active = isO(s) ? 8 : s.rail === 'keyed' ? 4 : s.rail === 'seated' ? 2 : 1;
+    for (const [part,ab] of jawParts) part.visible=ab===!!s.mobile;
     for (const [part, z] of returnParts) part.visible=z===(['loop','edge'].includes(s.rail));
     for (const [part, y] of sourceParts) part.visible=y===(['series','loop','edge'].includes(s.rail));
     for (const [part, mask] of swap) part.visible = !!(active & mask);
@@ -1119,7 +1170,7 @@ export async function setup() {
   }
   draw();
   return (s) => {
-    const changed = sample?.rail !== s.rail;
+    const changed = sample?.rail !== s.rail || sample?.mobile !== s.mobile;
     sample = s;
     if (changed) {
       bayButton.hidden=!['series','loop','edge'].includes(s.rail);

@@ -181,6 +181,10 @@ API void confirm_power(Controller* q,uint32_t now){q->confirmPower(now);}
 API void use_loop(Controller* q){q->loopGuard=true;}
 API int loop_lock(Controller* q){return q->returnLock;}
 API void lose_return(Controller* q,uint32_t now){q->loseReturn(now);}
+API void use_mobile_panel(Controller* q,int first,float trim,int brake){
+    q->useMobilePanel(first);
+    if(brake>0){q->lateralBalance=trim;q->lateralBrake=brake;}
+}
 API void use_three_series(Controller* q,int baseline){q->useThreeSeries();if(baseline)q->seriesYaw=0;}
 API void use_metered(Controller* q){q->useBufferedDrive(true);}
 API int monitor_ok(int n,int maker,int die,int config,int status){

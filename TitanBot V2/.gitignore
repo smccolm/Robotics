@@ -31,6 +31,8 @@ exports/*
 !fabrication/loop/return.bin
 !fabrication/loop/loop.bin
 !fabrication/edge/edge.bin
+!fabrication/rear/rear.bin
+!fabrication/jaw/jaw.bin
 !fabrication/bleed/bleed.bin
 !fabrication/drain/drain.bin
 !fabrication/series/*.bin

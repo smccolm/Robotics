@@ -1,0 +1,32 @@
+{
+  "parts": {
+    "AB01": {
+      "mm3": 3632.924216995844,
+      "g": 3.6692534591658026
+    },
+    "AB02": {
+      "mm3": 3632.924216995844,
+      "g": 3.6692534591658026
+    },
+    "AB03": {
+      "mm3": 371.6336478030731,
+      "g": 1.0442905503266353
+    },
+    "AB04": {
+      "mm3": 20.838184071261104,
+      "g": 0.058555297240243706
+    }
+  },
+  "sha256": {
+    "fabrication/jaw/AB01.step": "06edc480e105221aed385ac83a519d1eeabff0c8c4128773f478658fb4a6eff9",
+    "fabrication/jaw/AB01.stl": "e88b8e84940ca0f1b118e634a991b624ae908f2dc66562fb380e4fdc22eaf633",
+    "fabrication/jaw/AB02.step": "6fd59e41e4a239b17142b14e7cacc956bad1e29ad6820a405b558c759833113d",
+    "fabrication/jaw/AB02.stl": "98f23ceb3a65402cf9fec46c03912d3fdc5bc64dac9dbc4e1b9cf464313e2081",
+    "fabrication/jaw/AB03.step": "d90ec9bf0dc70ebc559740b2e16453a595eb258c6dec593743cc0a01687987d0",
+    "fabrication/jaw/AB03.stl": "461c23de6f693a915ac7a75d41fc66faa98afd8373ee455cc5127775c9601022",
+    "fabrication/jaw/AB04.step": "918b86559c3bac98b03729fb0fb33397c2a75caddf7219b17dcb3b2bc1652ea8",
+    "fabrication/jaw/AB04.stl": "61fcf9ee79bd679a517e97fd255cc43bb71871981e0fdbb1d61e748b44700dd9",
+    "fabrication/jaw/jaw.bin": "50aed9f5a90dea9e930a4b0c3be795d8cef1fec9421a63509f2b3c03ae47805b",
+    "fabrication/jaw/Jaws.step": "f1897c9e8be7adc08f736eaf9cc382311e1a45580d55f9009dc20bd74025d175"
+  }
+}

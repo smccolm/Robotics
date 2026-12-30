@@ -78,7 +78,8 @@ TRACE = [
 
 
 class Fixture:
-    def __init__(self, g, seed, profile="flat", impratio=5, dt=0.001):
+    def __init__(self, g, seed, profile="flat", impratio=5, dt=0.001, foot=None):
+        self.foot=foot
         self.g = g
         self.wide_open = False
         self.grip_friction = profile in ("washer", "relaxed", "intermediate")
@@ -177,6 +178,9 @@ class Fixture:
             if self.bracket:
                 # Under-finger land, web, and a supporting foot.
                 for j, (outer, inner, bottom, top) in enumerate(SHOE_SECTIONS):
+                    if j==2 and self.foot:
+                        self.foot.attach(root,arm,i,s,g.radius,vec)
+                        continue
                     add(
                         arm,
                         "geom",
@@ -214,7 +218,7 @@ class Fixture:
             "geom",
             name="tray",
             type="box",
-            size=".011 .003 .001",
+            size=vec(.011,self.foot.stand*.0005,.001) if self.foot else ".011 .003 .001",
             contype="16",
             conaffinity="12",
         )
@@ -398,10 +402,10 @@ class Fixture:
         self.final_z = shift[2]
 
 
-def plant(seed, profile="trim", impratio=5, dt=0.001, drag=None, drive=None):
+def plant(seed, profile="trim", impratio=5, dt=0.001, drag=None, drive=None, foot=None, rear=False):
     rng = random.Random(seed)
     g = Grip(rng)
-    fixture = Fixture(g, seed, profile, impratio, dt)
+    fixture = Fixture(g, seed, profile, impratio, dt, foot)
     if drag is not None:
         assert len(drag) == 2 and fixture.grip_friction and all(0.020 <= t <= 0.030 for t in drag)
         fixture.drag = list(drag)
@@ -420,6 +424,7 @@ def plant(seed, profile="trim", impratio=5, dt=0.001, drag=None, drive=None):
         burst=True,
         fixture=fixture,
         drive=drive,
+        rear=rear,
     )
     fixture.bind(r)
     return r
@@ -455,8 +460,10 @@ def trial(
     control_trace=None,
     prepare=None,
     observe_tick=None,
+    foot=None,
+    rear=False,
 ):
-    r = plant(seed, profile, impratio, dt, drag, drive)
+    r = plant(seed, profile, impratio, dt, drag, drive, foot, rear)
     if wrench_probe is not None:
         assert r.seated
         r.wrench_probe = wrench_probe

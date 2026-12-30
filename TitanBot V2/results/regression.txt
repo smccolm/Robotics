@@ -155,6 +155,14 @@ test_guard_bands (test_lot.LotTests.test_guard_bands) ... ok
 test_joint_and_opening (test_lot.LotTests.test_joint_and_opening) ... ok
 test_lots (test_lot.LotTests.test_lots) ... ok
 test_mission_gates (test_lot.LotTests.test_mission_gates) ... ok
+test_clearances (test_mount.Carrier.test_clearances) ... ok
+test_digital_twin (test_mount.Carrier.test_digital_twin) ... ok
+test_gravity (test_mount.Carrier.test_gravity) ... ok
+test_seats_and_connectivity (test_mount.Carrier.test_seats_and_connectivity) ... ok
+test_cutoff_replay (test_mount.Fingers.test_cutoff_replay) ... ok
+test_machined_geometry (test_mount.Fingers.test_machined_geometry) ... ok
+test_mesh_refinement (test_mount.Fingers.test_mesh_refinement) ... ok
+test_mounted_motion (test_mount.Fingers.test_mounted_motion) ... ok
 test_capture_both_banks (test_paired.PairedTests.test_capture_both_banks) ... ok
 test_carrier_and_tiles (test_paired.PairedTests.test_carrier_and_tiles) ... ok
 test_idle_and_faults (test_paired.PairedTests.test_idle_and_faults) ... ok
@@ -256,6 +264,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 245 tests in 194.911s
+Ran 253 tests in 228.531s
 
 OK
