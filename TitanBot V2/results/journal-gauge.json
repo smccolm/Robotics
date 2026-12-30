@@ -1,0 +1,8 @@
+{
+  "sha256": "b3193703c79ece3988cce6df78ba4b6023c1f450ce39410190ea607cb83492d0",
+  "checks": 58,
+  "faults": 4,
+  "diameter_mm": 1.82,
+  "stop_mm": 33.55,
+  "bottom_allowance_mm": 0.14
+}

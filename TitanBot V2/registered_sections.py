@@ -9,15 +9,14 @@ from wheel_register import FOLDER, INDEX
 from mecanum_cad import O, Y, Z
 
 
-def sections():
+def sections(rolling=False):
     files = {}
 
     def load(name):
-        file = FOLDER / (name + ".step")
+        file = (ROOT/'fabrication/rolling' if rolling else FOLDER) / (name + '.step')
         files[file.name] = sha256(file.read_bytes()).hexdigest()
         return cq.importers.importStep(str(file)).val()
 
-    rims = {key: load(key + "-FL-RR") for key in ("N01", "N02")}
     hashes = {}
 
     def export(name, pieces):
@@ -40,6 +39,17 @@ def sections():
         hashes[name] = sha256(data).hexdigest()
         print(name, len(data), flush=True)
 
+    if rolling:
+        from rolling_cad import bearing,B
+        parts={tag: load(tag+"-FL-RR").translate((0,-24.8,0)).rotate(O,Y,45) for tag in ("O01","O02")}
+        parts.update({tag:load(tag) for tag in ("O03","O04","O05")})
+        for i in (-1,1):
+            parts["B74 "+str(i)]=bearing().val().translate((0,0,i*B))
+        export("bearingO",{tag:(p,0,(5.8,10.65,36.4,0,-5.25,-18.2)) for tag,p in parts.items()})
+        save("rolling-sections.json",dict(inputs=files,sections=hashes))
+        return
+
+    rims = {key: load(key + "-FL-RR") for key in ("N01", "N02")}
     # Tangential cut at radius 16.90 through the 3 mm key. A radial cut
     # along the key would hide its flanks and the indexing pocket.
     # The lower one bisects a screw and includes both bearing lands.
@@ -70,4 +80,5 @@ def sections():
 
 
 if __name__ == "__main__":
-    sections()
+    import sys
+    sections('--rolling' in sys.argv)

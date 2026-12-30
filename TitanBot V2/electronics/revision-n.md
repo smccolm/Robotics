@@ -4,6 +4,10 @@
 
 **The physical build remains on hold.** TitanBot has no demonstrated field reliability. The [N build](../fabrication/registered/README.md) combines the registered wheels, TB-N01 and a metered drive in the default live twin. The [N schedule](../fabrication/registered/buy.csv) already includes these substitutions. Select M to reproduce the earlier comparison. Fit only one monitor.
 
+## Wheel sensitivity
+
+Treat the 320/320 result below as a baseline. The [paired roller trials](../fabrication/rolling/README.md) found 95 loaded mission misses when sliding resistance and radius loss were included. The bearing prototype has its own metered firmware target `rolling_3v3`. It changes the pure lateral duty ceiling to 84% on the guarded 3.3 V drive. Its short mission checks do not extend the full N power or thermal results to O.
+
 ## Why the old peak prediction changed
 
 The [INA226 data sheet](https://www.ti.com/lit/ds/symlink/ina226.pdf) specifies a ground-referenced bus measurement. The L calculation used the battery return instead of the monitor return. Under 1.5 A logic, 2.3 A traction and 3.0 A servo load at 7.4 V open circuit, RAW is 6.90792 V above battery negative. The monitor ground rises 65.86 mV. The resulting **6.84206 V** is below the 6.85 V high-current threshold. The [corrected L cases](../results/load-flow.csv) show immediate inhibition. A positive DC converter margin alone cannot enable operation.

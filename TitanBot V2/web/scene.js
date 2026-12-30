@@ -571,7 +571,7 @@ export async function setup() {
     inspectWire();
   }
   const updated = {registerN:'registerN',journalN:'journalN',hero:'registered',hub:'wheelN',board:'boardN',power:'powerN',drive:'driveN',monitor:'monitor'};
-  const titles = { registerN:'N · Rim joint',journalN:'N · Roller section',registered:'TitanBot V2 · N', wheelN:'Registered rim', boardN:'Control deck', powerN:'Converter carrier', driveN:'Registered drive', monitor:'INA260 · TB-N01', hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
+  const titles = { bearingO:'O · Bearing roller', registerN:'N · Rim joint',journalN:'N · Roller section',registered:'TitanBot V2 · N', wheelN:'Registered rim', boardN:'Control deck', powerN:'Converter carrier', driveN:'Registered drive', monitor:'INA260 · TB-N01', hub: 'Mecanum hub', seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
   for (const btn of document.querySelectorAll('[data-shot]')) {
     btn.onclick = () => {
       const shot = btn.dataset.shot;
@@ -583,8 +583,9 @@ export async function setup() {
       image.alt = titles[key] + ' CAD render';
       document.querySelector('#full').href = image.src;
       document.querySelector('#name').textContent = titles[key];
-      document.querySelector('#label').textContent = 'V2   /   ' + (Object.values(updated).includes(key) ? 'N' : key === 'seated' ? 'M' : 'Reference');
+      document.querySelector('#label').textContent = 'V2   /   ' + (key === 'bearingO' ? 'O' : Object.values(updated).includes(key) ? 'N' : key === 'seated' ? 'M' : 'Reference');
       document.querySelector('#description').textContent = key === 'registerN' ? 'Top · Key and rebate. Bottom · M2 screw and integral post. Inner rim in teal.' :
+        key === 'bearingO' ? 'O prototype · Gold MR52ZZ envelopes, blue aluminium core and a Ø1.992 mm removable screw axle' :
         key === 'journalN' ? 'Ø1.80 journal · 0.20 mm end gaps · M2.5 thread and hex recess on right' :
         key === 'wheelN' ? 'One keyed joint · Five cross screws · Nine removable screw axles' :
         key === 'monitor' ? '20 × 20 mm · U1 and C1 · Copper shown without solder mask' : key === 'hub' ? 'Ø29.60 mm · White PA12 · Ten graphite pockets' : key === 'spring' ? 'D062 compliant seat · 1.80 mm installed · D-111 spring · 0.29 mm stop gap' : key === 'retainer' ? 'M1.6 drawbar · Cut through the shaft and hub · Housing omitted' : key === 'interface' ? '60 mm wheel · Sleeve withdrawn 36 mm · Reconstructed hub' : key === 'gauge' ? 'Gauge against both shafts · Remove before fitting rotors' : key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Wired cassette · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';

@@ -1,0 +1,12 @@
+{
+  "inputs": {
+    "O01-FL-RR.step": "c7275b3f8ad9bbbcd27409f09c526fbfb888d8e532aa88a2c4dfe9e28cdb6a9b",
+    "O02-FL-RR.step": "af043da38fbbc5f64dc253c78b45db7c7148b5b5392e82b7ca298e449c63ac5c",
+    "O03.step": "0f3f4bc05dfa92e5a3afc010f0c38fca9e488616bcccb1041d58fd60d9c661bd",
+    "O04.step": "a5dff3d654e0fce778e1819812043ab8fcb2af206e0754a894041e211fb1d667",
+    "O05.step": "e37fb69004ee1b8f638596d5fc5ecd5632e4eef8547b5505b53d30e8ad9523ae"
+  },
+  "sections": {
+    "bearingO": "91170f9e4e872398aaf7b1b9273e48913f8cd8ba8b30b791614412de336dbbcc"
+  }
+}

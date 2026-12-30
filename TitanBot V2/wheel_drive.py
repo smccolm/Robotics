@@ -33,11 +33,13 @@ class Drive:
     metered: bool = False
     keyed: bool = False
     transitions: int = 0
+    rolling: bool = False
 
     @property
     def inertia(self):
         if self.seated:
             assert self.retained and not any(w.travel for w in self.wheels)
+            if self.rolling: return cushion_mass("rolling")
             if self.keyed: return cushion_mass("keyed")
             return cushion_mass() if self.buffered else spring_mass()
         return mass(self.retained)

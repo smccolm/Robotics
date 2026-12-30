@@ -4,6 +4,8 @@
 
 [Front left and rear right STEP](Wheel-N-FL-RR.step) · [Front right and rear left STEP](Wheel-N-FR-RL.step) · [99-second assembly film](../../renders/wheel-assembly.mp4) · [Parts and checksums](registered-parts.csv)
 
+**Follow-up** · With estimated load-dependent sliding friction, [225/320 loaded missions passed](../../results/journal-sliding.csv). The [O prototype](../rolling/README.md) retains the keyed interface and screw retention and adds shielded bearings. The integrated model and this film still use N.
+
 Each exchange wheel contains **26 solids**. An annular register centres the two rims. A single key prevents a 72° assembly error even though the five screws would line up. Every roller has one removable screw axle with a smooth journal and an internal hex at its accessible end. No adhesive cap is fitted. This is a proposed replacement for the L wheel. Do not mix halves or mirror a threaded solid.
 
 ## Read the sections
@@ -22,7 +24,7 @@ Each exchange wheel contains **26 solids**. An annular register centres the two 
 |---|---|---|
 | 2 per hand | N01 inner · [FL/RR](N01-FL-RR.step) · [FR/RL](N01-FR-RL.step) | PA12 preform, finish machine register, blind seats and mating faces |
 | 2 per hand | N02 outer · [FL/RR](N02-FL-RR.step) · [FR/RL](N02-FR-RL.step) | PA12 preform, finish matching rebate, tapped bosses and roller seats |
-| 36 | [N03 screw axle](N03-axle.step) | Turn stainless stock, grind journal, cut external thread and form hex |
+| 36 | [N03 screw axle](N03-axle.step) | Turn 17-4 PH H900 stock, grind Ø1.795 to 1.800, cut external thread and form hex |
 | 36 | [L07 roller](L07-roller.step) | Mould TPU and finish the Ø2.04 bore |
 | 20 | [L08 cross screw](L08-screw.step) | Custom turned stainless, M2 × 0.4, matching cross recess |
 | 4 | [K01 face insert](K01-cap.step) | Finish the white PA12 mounting land |
@@ -36,6 +38,16 @@ Request process review from [PCBWay CNC](https://www.pcbway.com/rapid-prototypin
 3. **36 s · Roller.** Insert radially. Hold centred with 0.20 end clearance at each side. The pin never crosses either blind seat during rim closure.
 4. **39–46 s · Screw axle.** At 45° guide the Ø1.80 smooth section from the outboard end through the roller into the blind seat. The tip ends 0.34 short of the bottom. Engage a 1.30 AF hex in the 1.36 socket. Five right-hand turns at 0.45 pitch advance 2.25. The M2.5 thread occupies axial stations 14.55 to 16.80 from the roller centre. The Ø3.20 head bears in a Ø3.46 recess and ends 0.14 below the end plane. The roller turns on the journal. The shoulder bears on the ear, keeping the threads out of the roller bore. Reverse with the same tool for service. The [Wiha 42431](https://digicat.wiha.com/int/en/tools/screwdrivers/precision-screwdrivers/picofinish/hexagon-socket/picofinish-fine-screwdriver/42431) is a candidate for the drive size. The film uses a custom short tool envelope. Check the actual driver before use.
 5. **46 s · Repeat** at 40° increments after extracting the driver. Check each roller independently for binding, float and runout. **78 s onward** fit the insert, shutter, drawbar, keyed sleeve, cushion, cap, spring, measured guide and fresh locknut. Use [the spring and axle gauges](../../bench/README.md#spring-loaded-axles).
+
+## Registration, loads and fit
+
+Before loading rollers, fixture both conditioned halves and finish the seats on the same axis. Keep each pair matched. The [register study](../../results/journal-register.csv) finds 0.040 of lateral shift or 0.10° of twist can admit the rim joint and obstruct every roller seat. Check each station with the [N04 mandrel](N04-mandrel.step), Ø1.820 with 33.55 from stop to tip. Constrain the tool to the tapped axis, check that it slides freely and independently inspect both threads and depth. The [54 nominal swept checks](../../results/journal-gauge.csv) across two wheel hands cleared. Four deliberate faults collided. The larger O06 is for the bearing prototype only.
+
+[Loads](../../results/journal-loads.csv) come from the [MuJoCo post-constraint wrench](https://mujoco.readthedocs.io/en/stable/APIreference/APIfunctions.html#mj-rnepostconstraint) shifted to each of 36 roller centres. Resolve transverse loads and moments onto journal supports at −15.275 and +14.325. Carry axial load at the compressed end. The 640 original replays use two beam variants of the same 320 builds, with 24 additional time-step checks at six extrema. The 1 ms peak radial force was 28.07 N. Loads varied with step size, so the [report](../../results/journal-report.json) retains the largest value rather than treating impact as converged. The split-rim contribution reaches 13.23 N at one screw for the sampled pad stiffness ratios. The assumed 15 N retained load leaves only 1.77 N in this reduced model. This comparison cannot prescribe tightening torque.
+
+The [3D steel journal solve](../../results/journal-fea.csv) uses equilibrated force and couple cases. At 16,000 linear hexahedra the force compliance differs from the shear-flexible beam by 0.083%. The Gauss-point stress misses the extreme fibre. The analytical screen combines separate maxima and uses the greater of the centre-load and shifted-load moment estimates. The resulting 511.39 MPa shank demand at Ø1.795 leaves a 2.29 proof ratio for the proposed H900 lot. [Two softer conditions](../../results/journal-material.csv) fell below the design target of 2. Require a material certificate for at least 1170 MPa proof. [Carpenter Custom 630](https://www.carpentertechnology.com/hubfs/7407324/Material%20Saftey%20Data%20Sheets/Custom%20630%20%2817-4%20PH%29.pdf) gives the elastic inputs. [Tennant](https://www.tennant-metall.de/de/gueten/14548-17-4ph) lists condition-dependent proof values. Neither figure qualifies the thread or the recessed head.
+
+With free parallel translation of the barrel, estimated bow consumes up to 0.1055 of 0.120 radial clearance, leaving about 0.0145 for other effects. Projected pressure at the short entry seat reaches 22.22 MPa. Check local creep, runout, moisture, wear and shaft bending against measured limits. The reaction and strength estimates above use the original viscous model. See the [paired drag comparison](../rolling/README.md) for the revised assumptions.
 
 ## Alternative axle retention
 

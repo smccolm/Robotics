@@ -74,6 +74,7 @@ struct Controller {
     // 3 = same as 2 with four more lateral duty points.
     // 4, 5 and 6 vary the brake interval during pure yaw entry.
     // 7 shortens strafe braking to 60 ms. 8 and 9 add lateral authority.
+    // 10 is the metered bearing-wheel trial on the external motor rail.
     uint8_t transitions=0, changeMs=140;
     bool yawChange=false, coastSlot=false;
     bool shorted() const { return brake && !coastSlot; }
@@ -83,7 +84,8 @@ struct Controller {
                                    fabsf(float(cmd.yaw)))*.001f,0,1);
         const float bonus=strafeReserve<.16f ? 0 :
             (transitions==3 ? .04f : guarded && transitions==8 ? .015f :
-             guarded && transitions==9 ? .03f : 0);
+             guarded && transitions==9 ? .03f :
+             guarded && metered && transitions==10 ? .09f : 0);
         return MAX_DUTY+(clamp(strafeReserve,0,.16f)+bonus)*lateral;
     }
     // One outward sweep per deliberate full opening from a held grip at rest.

@@ -1,10 +1,11 @@
-"""Measure rotations from the encoded N film. Read the head at station 1 and
+"""Measure rotations from the encoded N or O film. Read the head at station 1 and
 the unobstructed tool witness on the remaining eight insertions."""
 
 import subprocess
 import numpy as np
 from design import ROOT, OUT, table
 from wheel_motion import FPS, loader, spindle
+import sys
 
 
 def observed(i):
@@ -49,7 +50,7 @@ def observed(i):
             "-ss",
             str(first / FPS),
             "-i",
-            str(ROOT / "renders/wheel-assembly.mp4"),
+            str(ROOT / "renders" / (STEM+"-assembly.mp4")),
             "-vf",
             f"crop=200:200:{x}:{y}",
             "-frames:v",
@@ -114,6 +115,9 @@ def measure(angles):
     ]
 
 
+STEM = "rolling" if "--rolling" in sys.argv else "wheel"
+
+
 def verify():
     rows = []
     for i in range(9):
@@ -121,7 +125,7 @@ def verify():
         print(row, flush=True)
         rows.append(row)
     table(
-        OUT / "wheel-axle-video.csv",
+        OUT / (STEM+"-axle-video.csv"),
         "station witness frames visible longest_gap_frames measured_turns max_visible_deg_per_frame".split(),
         rows,
     )

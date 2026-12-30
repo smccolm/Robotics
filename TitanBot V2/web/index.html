@@ -36,17 +36,37 @@
     <main>
       <section id="wheel" hidden>
         <div>
-          <video id="assemblyFilm" preload="none" controls muted playsinline poster="/wheelN.png" aria-label="Assembly of the front left Mecanum wheel">
-            <source src="/wheel-assembly.mp4" type="video/mp4" />
+          <div class="film-controls versions" aria-label="Wheel revision">
+            <button data-film="rolling" aria-pressed="true">O · Bearing prototype</button>
+            <button data-film="wheel" aria-pressed="false">N · Plain journal</button>
+          </div>
+          <video id="assemblyFilm" preload="none" controls muted playsinline poster="/bearingO.png" aria-label="Assembly of the front left Mecanum wheel">
+            <source src="/rolling-assembly.mp4" type="video/mp4" />
           </video>
           <div class="film-controls">
             <button id="backStep">← Previous step</button>
             <button id="nextStep">Next step →</button>
             <button id="backFrame">−1 frame</button><button id="nextFrame">+1 frame</button>
             <button id="slowFilm" aria-pressed="false">¼ speed</button>
-            <a href="/wheel-assembly.mp4" download>Video ↓</a>
+            <a id="filmSave" href="/rolling-assembly.mp4" download>Video ↓</a>
           </div>
           <p id="stepNote"></p>
+          <p id="wheelDescription">O · Two MR52ZZ bearings locate each roller. Gold shows the bearing envelopes. Check both halves with the O06 gauge before fitting rollers. This prototype uses a dedicated drive profile.</p>
+          <div class="film-controls" id="rollingLinks">
+            <a href="/bearingO.png" target="_blank" rel="noopener">Bearing section ↗</a>
+            <a href="/rolling-paths.csv" download>Collision checks ↓</a>
+            <a href="/rolling-video.csv" download>Rim turns ↓</a>
+            <a href="/rolling-axle-video.csv" download>Axle turns ↓</a>
+            <a href="/rolling-gauge.csv" download>O06 gauge ↓</a>
+            <a href="/journal-register.csv" download>Alignment ↓</a>
+            <a href="/journal-comparison.csv" download>Motion trials ↓</a>
+            <a href="/rolling-study.md" download>Build sequence ↓</a>
+            <a href="/rolling-FL-RR.step" download>FL / RR STEP ↓</a>
+            <a href="/rolling-FR-RL.step" download>FR / RL STEP ↓</a>
+            <a href="/rolling-make.csv" download>Make ↓</a>
+            <a href="/rolling-buy.csv" download>Buy ↓</a>
+          </div>
+          <div id="plainLinks" hidden>
           <p>N · The keyed lip locates both halves. Drive the five cross screws in star order. Each roller runs on a removable screw axle with a recessed 1.30 mm hex drive. Verify thread retention and free rotation on the bench.</p>
           <div class="film-controls">
             <a href="/registerN.png" target="_blank" rel="noopener">Key and screw ↗</a>
@@ -63,6 +83,8 @@
             <a href="/wheel-study.md" download>Build sequence ↓</a>
             <a href="/wheel-FL-RR.step" download>FL / RR STEP ↓</a>
             <a href="/wheel-FR-RL.step" download>FR / RL STEP ↓</a>
+            <a href="/journal-gauge.csv" download>N04 gauge ↓</a>
+          </div>
           </div>
         </div>
         <aside>
@@ -89,7 +111,8 @@
               <button data-shot="drive">Drive</button>
               <button data-shot="hub">Hub</button>
               <button data-shot="registerN">Rim joint</button>
-              <button data-shot="journalN">Roller</button>
+              <button data-shot="journalN">Plain roller</button>
+              <button data-shot="bearingO">Bearing roller</button>
               <button data-shot="encoder">Encoder</button>
               <button data-shot="gauge">Gauge</button>
               <button data-shot="interface">Socket</button>

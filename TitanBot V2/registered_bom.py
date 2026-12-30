@@ -106,7 +106,7 @@ def issue():
         for p in rows("hub/make.csv")
         if p["id"] in ("K01-cap", "L07-roller", "L08-screw")
     )
-    for q in rows("hub/registered-parts.csv") + [dict(file="N01-support.step", qty=1)]:
+    for q in rows("hub/registered-parts.csv") + [dict(file="N01-support.step", qty=1), dict(file="N04-mandrel.step", qty=1)]:
         filename = q["file"]
         if filename.startswith("Wheel-"):
             continue
@@ -116,14 +116,16 @@ def issue():
             if "support" in filename
             else (
                 "Screw axle",
-                "Stainless steel",
-                "Turn and grind journal. Cut M2.5 and form 1.36 AF recess.",
+                "17-4 PH H900",
+                "Verify proof strength >=1170 MPa. Finish grind 1.795 to 1.800. Cut M2.5 and form 1.36 AF recess.",
             )
             if prefix == "N03"
+            else ("Pair alignment gauge", "Gauge steel", "Grind and calibrate diameter 1.820 and reach 33.55. Bench tool.")
+            if prefix == "N04"
             else (
                 ("Inner" if prefix == "N01" else "Outer") + " rim " + filename[4:-5],
                 "PA12",
-                "Finish register, seats and screw fits. Gauge hand and clocking.",
+                "Condition and finish as a clamped pair. Check register, clocking, N04 and thread fits. Keep matched.",
             )
         )
         shape = cq.importers.importStep(

@@ -1,16 +1,24 @@
 # TitanBot V2 engineering lab
 
-**Revision N · 30 December 2026 · unpowered prototype**
+**Bearing wheel O · 30 December 2026 · unpowered prototype**
 
-[Open the lab](http://127.0.0.1:8790/) · [Watch the wheel assembly](renders/wheel-assembly.mp4) · [Assembly steps and collision evidence](fabrication/hub/registered.md) · [Power, controls and test report](electronics/revision-n.md)
+[Watch the wheel assembly](renders/rolling-assembly.mp4) · [Build sequence, CAD and tests](fabrication/rolling/README.md) · [Bearing section](renders/bearingO.png) · [Motion comparison](results/journal-comparison.csv)
 
-The live twin opens in **N registered**. Use **Wheel** to orbit the front right assembly and **Monitor** to isolate the six current-monitor leads. **Studio → Rim joint** and **Roller** show the [cutaways](fabrication/hub/registered.md#read-the-sections). **Electronics** shows the complete loom. Earlier supply settings load their own geometry and purchase lists.
+The two rim halves interlock. A cross driver advances each rim screw through 13 turns. A hex driver seats each removable screw axle in five turns. The O prototype adds two shielded bearings per roller. The [original N result](results/keyed-system.csv) omits load-dependent sliding friction. Replaying with assumed sliding friction reduced loaded mission passes to **225/320**. The revised bearing wheel and metered drive reached **320/320** at both tested drag levels. The smallest margin across 80 finer replays was 0.574 mm of sideways travel. The roller fit, seat pressure and physical reliability remain open.
+
+In the lab, choose **Wheel assembly** to switch films, **Studio → Bearing roller** for the section or **Structure → Roller drag** to compare the same builds. The full robot remains N. Keep each matched rim pair together. Use the gauge for its revision before fitting rollers.
+
+**Integrated revision N**
+
+[Open the lab](http://127.0.0.1:8790/) · [Watch the plain-journal assembly](renders/wheel-assembly.mp4) · [Assembly steps and collision evidence](fabrication/hub/registered.md) · [Power, controls and test report](electronics/revision-n.md)
+
+The live twin opens in **N registered**. Use **Wheel** to orbit the front right assembly and **Monitor** to isolate the six current-monitor leads. **Studio → Rim joint** and **Plain roller** show the [cutaways](fabrication/hub/registered.md#read-the-sections). **Electronics** shows the complete loom. Earlier supply settings load their own geometry and purchase lists.
 
 [Integrated build and limits](fabrication/registered/README.md) · [N assembly STEP](fabrication/registered/Titan-V2-N.step) · [K harness STEP](fabrication/harness/Harness-K.step) · [Purchases](fabrication/registered/buy.csv) · [Custom parts](fabrication/registered/make.csv) · [Model references](fabrication/registered/coverage.csv)
 
 ![Registered front right wheel and recessed screw axles](renders/wheelN.png)
 
-The [N wheel](fabrication/hub/registered.md) has a keyed annular register, five cross screws and nine removable screw axles. The film shows every tool turn. [Both wheel hands](results/wheel-paths.csv) cleared the nominal assembly paths. [320 of 320 simulated builds](results/keyed-system.csv) passed with frame inspection. [One low-damping case](results/keyed-damping.csv) lifted with stiffer cushions. All passed at the sampled 44, 45 and 46 N/mm. **Zero physical builds have been qualified.**
+The [N wheel](fabrication/hub/registered.md) has a keyed annular register, five cross screws and nine removable screw axles. The film shows every tool turn. [Both wheel hands](results/wheel-paths.csv) cleared the nominal assembly paths. [320 of 320 simulated builds](results/keyed-system.csv) passed with frame inspection under the original friction model. [One low-damping case](results/keyed-damping.csv) lifted with stiffer cushions. All passed at the sampled 44, 45 and 46 N/mm. **Zero physical builds have been qualified.**
 
 [The corrected ground reference](electronics/revision-n.md) invalidates the previous 7.4 V peak admission. N reaches the 200 ms cutoff in all 144 peak simulations at 7.6 V open circuit. The battery, monitor and actuator assembly remain on hold for bench tests.
 

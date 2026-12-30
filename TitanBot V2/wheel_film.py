@@ -23,7 +23,9 @@ from axle_cad import disk
 from design import ROOT, MOTOR_Y
 
 W, H, FPS, END = 1600, 900, motion.FPS, motion.END
-DEST = ROOT / "renders" / "wheel-assembly.mp4"
+ROLLING = "--rolling" in sys.argv
+STEM = "rolling" if ROLLING else "wheel"
+DEST = ROOT / "renders" / (STEM + "-assembly.mp4")
 CUES = [
     (
         0,
@@ -110,6 +112,15 @@ CUES = [
         "Prototype study     •     Bench validation required",
     ),
 ]
+
+
+if ROLLING:
+    import rolling_cad as ro
+
+    CUES[0] = (0, "Seat both bearings", "Press on the outer rings with opposed tools.", "MR52ZZ   •   Section view   •   Nominal envelopes")
+    CUES[1] = (*CUES[1][:3], "O01 + O02     •     1.10 mm lip     •     0.12 mm radial play")
+    CUES[3] = (*CUES[3][:3], "27.80 mm over bearings     •     0.08 mm per side")
+    CUES[4] = (*CUES[4][:3], "O03     •     Ø1.992 journal     •     Ø2.04 mm seat")
 
 
 def rgb(s):
@@ -217,7 +228,10 @@ def film():
     import cadquery as cq
 
     for name, tag, tint in [("in", "N01", "3b5267"), ("out", "N02", "516479")]:
-        shape = cq.importers.importStep(str(joint.FOLDER / (tag + "-FL-RR.step"))).val()
+        folder = ro.DEST if ROLLING else joint.FOLDER
+        if ROLLING:
+            tag = "O" + tag[1:]
+        shape = cq.importers.importStep(str(folder / (tag + "-FL-RR.step"))).val()
         add(name, shape, tint)
     add("face", m.insert().val(), "f2eee4", 0.18, 26)
     # The pocket floors are a finish, modelled as an independent colour on
@@ -244,9 +258,25 @@ def film():
         [59, 82, 103],
         [74, 189, 193],
     )
-    barrel = roll(m.barrel(), -1)
-    journal = joint.axle().val()
+    barrel = roll(ro.boot() if ROLLING else m.barrel(), -1)
+    journal = (ro.pin() if ROLLING else joint.axle()).val()
+    if ROLLING:
+        core = roll(ro.core(), -1)
+        rings = roll(ro.bearing().translate((0,0,-ro.B)).union(ro.bearing().translate((0,0,ro.B))), -1)
+        clip = cq.Solid.makeBox(7,12,42,(0,-6,-21))
+        # Look into a true longitudinal half section. Tools touch only
+        # the outside lands of the supplied envelopes.
+        for key,part,tint in (("cutCore",ro.core(),"79a9c9"),("cutBoot",ro.boot(),"202e3b")):
+            add(key,part.val().intersect(clip),tint)
+        for side in (-1,1):
+            add("race"+str(side),ro.bearing().val().intersect(clip),gold)
+            pusher=ro.pusher()
+            if side<0:pusher=pusher.rotate(m.O,m.Y,180)
+            add("press"+str(side),pusher.val().intersect(clip),mtl)
     for i in range(9):
+        if ROLLING:
+            add("core"+str(i),core,"79a9c9")
+            add("rings"+str(i),rings,gold)
         add("tread" + str(i), barrel, "151d28", 0.15)
         add("pin" + str(i), journal, mtl, 0.68)
     bolt = m.screw().val()
@@ -341,7 +371,8 @@ def film():
                 if clock < motion.loader(i) and not overview:
                     continue
                 local = 100 if overview else clock
-                show("tread" + str(i), rot(a) @ [0, motion.roller(local, i), hubZ], a)
+                for part in (("tread","core","rings") if ROLLING else ("tread",)):
+                    show(part + str(i), rot(a) @ [0, motion.roller(local, i), hubZ], a)
                 u = clock - (39 if not i else motion.loader(i) + 0.65)
                 if u < 0 and not overview:
                     continue
@@ -430,6 +461,15 @@ def film():
             ((0, 0, 20), (1, 0.22, 0.45), 13),
             ((0, -2.5, 0), (0.55 - 0.18 * (t - 50), 0.3, 1), 44),
         ][step]
+        if ROLLING and step==0:
+            for actor in actors.values():actor.VisibilityOff()
+            show("cutCore")
+            show("cutBoot")
+            for side in (-1,1):
+                travel=7*(1-ramp(clock,.3,2.15))
+                show("race"+str(side),(0,0,side*(ro.B+travel)))
+                show("press"+str(side),(0,0,side*(13.9+travel+7*ramp(clock,2.23,2.95))))
+            aim, view, radius=(0,-.6,0),(-1,.07,.12),14.5
         if step == 1:
             aim, view, radius = (-7, 9, 5), (-0.8, 0.62, 0.35), 27
         if step == 2 and reading:
@@ -476,7 +516,7 @@ def film():
         )
         canvas.text(
             (W - 43, 19),
-            f"N     /     {step + 1:02d}   OF   {len(CUES)}",
+            f"{'O' if ROLLING else 'N'}     /     {step + 1:02d}   OF   {len(CUES)}",
             font=small,
             anchor="ra",
             fill=orange,
@@ -585,7 +625,7 @@ def film():
         p.stdin.write(draw(n / FPS).tobytes())
     p.stdin.close()
     assert p.wait() == 0
-    (ROOT / "web" / "wheel-chapters.json").write_text(
+    (ROOT / "web" / (STEM + "-chapters.json")).write_text(
         json.dumps(CUES, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
     )
     print(DEST, hashlib.sha256(DEST.read_bytes()).hexdigest(), flush=True)

@@ -71,7 +71,12 @@ def prepare():
     call(PY, "monitor_mount.py")
     call(PY, "monitor_copper.py")
     call(PY, "registered_build.py")
+    call(PY, "journal_gauge.py")
     call(PY, "registered_bom.py")
+    call(PY, "journal_fea.py")
+    call(PY, "rolling_cad.py")
+    call(PY, "journal_gauge.py","--rolling")
+    call(PY, "rolling_paths.py")
     call(PY, "registered_fit.py")
     call(PY, "power_print.py")
     call(PY, "acm_print.py")
@@ -101,6 +106,7 @@ def freecad():
 def render():
     call(PY, "axle_section.py")
     call(PY, "registered_sections.py")
+    call(PY, "registered_sections.py","--rolling")
     call(PY, "spring_cad.py","--mesh")
     exe = shutil.which("blender")
     if not exe and os.name == "nt":
@@ -136,10 +142,12 @@ def render():
     for option in ("spring","seated"):
         call(exe,"--background","--factory-startup","--python-exit-code","1","--python","studio/render.py","--",option)
     call(exe,"--background","--factory-startup","--python-exit-code","1","--python","studio/render.py","--",
-         "registered","monitor","wheelN","driveN","boardN","powerN","registerN","journalN")
+         "registered","monitor","wheelN","driveN","boardN","powerN","registerN","journalN","bearingO")
     call(PY,"wheel_film.py")
     call(PY,"wheel_video_check.py")
     call(PY,"wheel_axle_video.py")
+    for script in ("wheel_film","wheel_video_check","wheel_axle_video"):
+        call(PY,script+".py","--rolling")
 
 
 def electronics():
@@ -186,7 +194,7 @@ def electronics():
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -221,6 +229,8 @@ def verify():
     call(PY,"monitor_copper.py")
     call(PY,"validation.py","rerun","independent","registered","reserve","keyed")
     call(PY,"wheel_joint.py")
+    call(PY,"journal_study.py")
+    call(PY,"rolling_study.py")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -302,6 +312,7 @@ def pack():
                 "axle-template.csv",
                 "fork-template.csv",
                 "lot-template.csv",
+                "roller-template.csv",
                 "retainer-template.csv",
                 "spring-template.csv",
             ):
@@ -391,6 +402,13 @@ def pack():
             "results/firmware-buffered.json",
             "results/firmware-sorted.json",
             "results/firmware-metered.json",
+            "results/firmware-rolling.json",
+            "results/journal-motion.json",
+            "results/rolling-paths.csv",
+            "fabrication/rolling/Wheel-O-FL-RR.step",
+            "fabrication/rolling/Wheel-O-FR-RL.step",
+            "renders/bearingO.png",
+            "renders/rolling-assembly.mp4",
             "results/lot-turns.csv",
             "results/lot-turn-traces.csv",
             "results/lot-comparison.csv",
@@ -578,6 +596,9 @@ def main():
             call(PY,"validation.py",tag)
         call(PY,"validation.py","--n-refine")
         call(PY,"seat_damping.py")
+        call(PY,"journal_loads.py")
+        for flags in ([],["--slide"],["--bearing"],["--thick"],["--drive"],["--stress"],["--refine"]):
+            call(PY,"journal_drag.py",*flags)
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

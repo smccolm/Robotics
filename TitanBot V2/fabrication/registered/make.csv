@@ -69,12 +69,13 @@ D060,Axle long drawbar,4,17-4 PH H1150,Swiss turn. Under-head 78.00 and M1.6 x 0
 K01-cap,White turbine hubcap,4,PA12,Prototype only. Gauge fits and machine bearing features.,29.6,29.6,4.22,1688.869,,K01-cap.step,K01-cap.stl
 L07-roller,Barrel roller,36,TPU,"Mould and finish bore. Verify durometer, friction, bearing wear.",10.4,10.4,27.8,1790.971969,,L07-roller.step,L07-roller.stl
 L08-screw,Cross drive M2 screw,20,Stainless steel,Swiss turn and roll or chase M2 x 0.4. Inspect drive recess.,3.72,3.72,17.42,56.478559,,L08-screw.step,L08-screw.stl
-N03-axle,Screw axle,36,Stainless steel,Turn and grind journal. Cut M2.5 and form 1.36 AF recess.,3.2,3.2,34.11,91.7976,,N03-axle.step,
-N01-FL-RR,Inner rim FL-RR,2,PA12,"Finish register, seats and screw fits. Gauge hand and clocking.",58.2545,58.2189,17.71,9000.0215,,N01-FL-RR.step,
-N02-FL-RR,Outer rim FL-RR,2,PA12,"Finish register, seats and screw fits. Gauge hand and clocking.",58.6304,58.7373,15.31,8223.3858,,N02-FL-RR.step,
-N01-FR-RL,Inner rim FR-RL,2,PA12,"Finish register, seats and screw fits. Gauge hand and clocking.",58.2545,58.2189,17.71,9000.0194,,N01-FR-RL.step,
-N02-FR-RL,Outer rim FR-RL,2,PA12,"Finish register, seats and screw fits. Gauge hand and clocking.",58.6304,58.7373,15.31,8223.3827,,N02-FR-RL.step,
+N03-axle,Screw axle,36,17-4 PH H900,Verify proof strength >=1170 MPa. Finish grind 1.795 to 1.800. Cut M2.5 and form 1.36 AF recess.,3.2,3.2,34.11,91.7976,,N03-axle.step,
+N01-FL-RR,Inner rim FL-RR,2,PA12,"Condition and finish as a clamped pair. Check register, clocking, N04 and thread fits. Keep matched.",58.2545,58.2189,17.71,9000.0215,,N01-FL-RR.step,
+N02-FL-RR,Outer rim FL-RR,2,PA12,"Condition and finish as a clamped pair. Check register, clocking, N04 and thread fits. Keep matched.",58.6304,58.7373,15.31,8223.3858,,N02-FL-RR.step,
+N01-FR-RL,Inner rim FR-RL,2,PA12,"Condition and finish as a clamped pair. Check register, clocking, N04 and thread fits. Keep matched.",58.2545,58.2189,17.71,9000.0194,,N01-FR-RL.step,
+N02-FR-RL,Outer rim FR-RL,2,PA12,"Condition and finish as a clamped pair. Check register, clocking, N04 and thread fits. Keep matched.",58.6304,58.7373,15.31,8223.3827,,N02-FR-RL.step,
 N01-support,Monitor mount,1,PEEK,Machine pocket and tap M2. Bond trials B49.,20.0,20.0,6.1,1568.7571,,N01-support.step,
+N04-mandrel,Pair alignment gauge,1,Gauge steel,Grind and calibrate diameter 1.820 and reach 33.55. Bench tool.,6.2,6.2,51.75,448.8912,,N04-mandrel.step,
 Titan,Controller carrier,1,FR4,Check controller header pitches,94,72,1.6,,,Titan.kicad_pcb,Titan.kicad_sch
 Permit,Actuator permit,1,FR4,Verify interlock before connection,23,58,1.6,,,Permit.kicad_pcb,Permit.kicad_sch
 Encoder,Axle encoder,2,FR4,Fit D051 and D052,27.8,30,1.6,,,Encoder.kicad_pcb,Encoder.kicad_sch

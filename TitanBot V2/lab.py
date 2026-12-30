@@ -19,6 +19,13 @@ from grasp import plant, command as payload_command
 THREE = ROOT.parent / "Simulation/node_modules/three"
 ASSETS = {
     "/": ROOT / "web/index.html",
+    "/rolling-assembly.mp4": ROOT/"renders/rolling-assembly.mp4",
+    "/rolling-chapters.json": ROOT/"web/rolling-chapters.json",
+    "/rolling-study.md": ROOT/"fabrication/rolling/README.md",
+    "/rolling-FL-RR.step": ROOT/"fabrication/rolling/Wheel-O-FL-RR.step",
+    "/rolling-FR-RL.step": ROOT/"fabrication/rolling/Wheel-O-FR-RL.step",
+    "/rolling-buy.csv": ROOT/"fabrication/rolling/buy.csv",
+    "/rolling-make.csv": ROOT/"fabrication/rolling/make.csv",
     "/wheel-assembly.mp4": ROOT / "renders/wheel-assembly.mp4",
     "/wheel-chapters.json": ROOT / "web/wheel-chapters.json",
     "/wheel-study.md": ROOT / "fabrication/hub/registered.md",
@@ -66,6 +73,9 @@ ASSETS = {
     "/RoomEnvironment.js": THREE / "examples/jsm/environments/RoomEnvironment.js",
 }
 for name in [
+    "journal-report.json","journal-motion.json","journal-screen.csv","journal-comparison.csv","journal-strafe.csv","journal-fea.csv",
+    "rolling-paths.csv","rolling-video.csv","rolling-axle-video.csv","rolling-drive.csv","rolling-stress.csv","rolling-refine.csv",
+    "rolling-gauge.csv","journal-register.csv","journal-gauge.csv","journal-sliding.csv",
     "wheel-video.csv","wheel-axle-video.csv","keyed-jackets.csv","keyed-wire-fit.json","wheel-drivers.csv","wheel-paths.csv","keyed-joint-probes.csv","roller-options.csv",
     "keyed-gaps.csv","keyed-clearance.json","keyed-installed.csv","keyed-check.json","keyed-system.csv","keyed-damping.csv","keyed-registration.json",
     "meter-corners.csv","meter-refined.csv","meter-report.json",
@@ -299,9 +309,9 @@ REGISTERED = ROOT / "fabrication/registered"
 CATALOG["keyed"] = {kind:read_list(f"fabrication/registered/{kind}.csv") for kind in ("buy","make")}
 for name in ("Titan-V2-N.step","integration.bin","buy.csv","make.csv","coverage.csv"):
     ASSETS["/registered/"+name] = REGISTERED / name
-for name in ("registered","monitor","wheelN","powerN","boardN","driveN","registerN","journalN"):
+for name in ("registered","monitor","wheelN","powerN","boardN","driveN","registerN","journalN","bearingO"):
     ASSETS[f"/{name}.png"] = ROOT / "renders" / (name+".png")
-for name in ("N03-axle","N01-FL-RR","N01-FR-RL","N02-FL-RR","N02-FR-RL"):
+for name in ("N03-axle","N04-mandrel","N01-FL-RR","N01-FR-RL","N02-FL-RR","N02-FR-RL"):
     ASSETS[f"/parts/{name}.step"] = ROOT / "fabrication/hub" / (name+".step")
 for name in ("N01-support.step","N01-monitor.step"):
     ASSETS["/parts/"+name] = ROOT / "fabrication/monitor" / name

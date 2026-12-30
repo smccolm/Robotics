@@ -2,6 +2,10 @@
 
 **No physical trial has been claimed.** Keep the [unit ledger](units.csv) separate from generated results. The estimand is the chance that an independently fabricated unit of one frozen revision can be assembled without unplanned rework, powered, controlled and stopped on one predeclared mission. A different environment, duty cycle or process requires a new qualification. Do not treat repeat drives on one robot as independent builds.
 
+## Wheel prerequisites
+
+For N and O, keep rim halves paired and check each empty journal path against the tapped axis after conditioning. Follow the [N04 procedure](../fabrication/hub/registered.md#registration-loads-and-fit) or the [O06 procedure](../fabrication/rolling/README.md#build-the-matched-parts). Record the 36 bearing roller fits in a copy of [roller-template.csv](roller-template.csv) outside the repository. Check with `python roller_fit.py path/to/copy.csv` from the V2 folder. Reject unidentified measurements and any station that binds. Confirm actual ring clearance, grease drag, reversal thrust and loaded radius across temperature. Test tapping, pull-out, head retention, seat creep and wear on sacrificial parts before authorising a powered build. Compare measured values to the [study assumptions](../fabrication/rolling/README.md#evidence-assumptions-and-outstanding-tests). Freeze materials, machining, assembly method and controller settings before independent trials.
+
 ## Revision L prerequisites
 
 Use the [new supply specification](../electronics/revision-l.md) and the [wheel assembly study](../fabrication/hub/assembly.md). Require evidence for the full warm source and contact resistance budgets, BMS/fuse coordination, selected B21 setpoint, minimum voltage at each servo, and temperature monitor bias and delay. Control test runs with the L firmware only after bench verification. Log actual active time and cooling pauses separately.

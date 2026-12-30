@@ -1,0 +1,86 @@
+[
+  [
+    0,
+    "Seat both bearings",
+    "Press on the outer rings with opposed tools.",
+    "MR52ZZ   •   Section view   •   Nominal envelopes"
+  ],
+  [
+    3,
+    "Locate the rim halves",
+    "Align the single key. Slide the lip into its recess.",
+    "O01 + O02     •     1.10 mm lip     •     0.12 mm radial play"
+  ],
+  [
+    7,
+    "Drive the five rim screws",
+    "Engage the cross bit and turn in star order.",
+    "M2 × 0.40     •     13 turns     •     5.20 mm advance"
+  ],
+  [
+    36,
+    "Load the first roller",
+    "Feed radially between the two ears.",
+    "27.80 mm over bearings     •     0.08 mm per side"
+  ],
+  [
+    39,
+    "Insert the screw axle",
+    "Guide the smooth journal into the blind seat.",
+    "O03     •     Ø1.992 journal     •     Ø2.04 mm seat"
+  ],
+  [
+    42,
+    "Seat the recessed head",
+    "Turn the hex driver until the shoulder seats.",
+    "M2.5 × 0.45     •     5 turns     •     1.30 mm key"
+  ],
+  [
+    46,
+    "Index the wheel",
+    "Withdraw the driver before moving to the next ear.",
+    "Eight more rollers     •     40° per station"
+  ],
+  [
+    78,
+    "Fit the turbine insert",
+    "Locate on the central land. Hold until captured.",
+    "K01     •     White PA12     •     Ø29.60 mm"
+  ],
+  [
+    81,
+    "Start on the bench",
+    "Fit the shutter, then pass the drawbar through.",
+    "Removed rotor     •     Ø2.00 mm through bore"
+  ],
+  [
+    85,
+    "Key the drive sleeve",
+    "Slide onto the flats. Fit the cushion over the key.",
+    "D061     +     D062     •     Free thickness 2.00 mm"
+  ],
+  [
+    88,
+    "Mount the wheel",
+    "Align the hex and slide up to the cushion.",
+    "6.71 mm male     •     6.90 mm socket"
+  ],
+  [
+    91,
+    "Capture the face",
+    "Fit the cap, spring and measured guide cup.",
+    "D057     •     D-111     •     D059 or short D063"
+  ],
+  [
+    94,
+    "Set the spring load",
+    "Hold the drawbar. Advance a fresh locknut.",
+    "M1.6 × 0.35     •     Gauge load and remaining travel"
+  ],
+  [
+    97,
+    "Verify free rotation",
+    "Check all nine rollers and measure runout.",
+    "Prototype study     •     Bench validation required"
+  ]
+]

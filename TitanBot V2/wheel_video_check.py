@@ -3,9 +3,13 @@ Use predicted camera and handle centre only. Unwrap the angle measured from pixe
 """
 
 import subprocess as sp
+import sys
 from design import ROOT, OUT, table
 import numpy as np
 from wheel_motion import screw, FPS, ORDER
+
+
+STEM = "rolling" if "--rolling" in sys.argv else "wheel"
 
 
 def verify():
@@ -17,7 +21,7 @@ def verify():
             "-ss",
             "8",
             "-i",
-            str(ROOT / "renders/wheel-assembly.mp4"),
+            str(ROOT / "renders" / (STEM+"-assembly.mp4")),
             "-t",
             "28",
             "-pix_fmt",
@@ -87,7 +91,7 @@ def verify():
     p.stdout.close()
     assert p.wait() == 0
     table(
-        OUT / "wheel-video.csv",
+        OUT / (STEM+"-video.csv"),
         "station samples measured_turns min_delta_deg max_delta_deg".split(),
         rows,
     )

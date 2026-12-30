@@ -2,6 +2,8 @@
 
 30 December 2026 · Simulation only · Hold for inspection and bench testing
 
+**Roller update** · The N simulation omits load-dependent sliding friction. An assumed sliding coefficient of 0.12 and 0.12 mm loss of radius gave 225/320 loaded mission passes. See the [O bearing study](../rolling/README.md) and [N04 alignment procedure](../hub/registered.md#registration-loads-and-fit) before fabrication.
+
 [Robot STEP](Titan-V2-N.step) · [Harness STEP](../harness/Harness-K.step) · [Buy](buy.csv) · [Make](make.csv) · [Installed item references](coverage.csv) · [Bench plan](../../bench/README.md)
 
 ![TitanBot with the four registered wheels](../../renders/registered.png)

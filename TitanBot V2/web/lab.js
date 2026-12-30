@@ -219,7 +219,7 @@ import('/scene.js')
     $('views').hidden = true;
   });
 const pages = {
-  fea: ['Structure', 'Deck under a 4 g load', 'fea.json', ['Stress', 'Deflection', 'Jaw convergence', 'Power carrier', 'Axle stress']],
+  fea: ['Structure', 'Deck under a 4 g load', 'fea.json', ['Stress', 'Deflection', 'Jaw convergence', 'Power carrier', 'Axle stress', 'Screw axle', 'Roller drag']],
   scope: [
     'Oscilloscope',
     'Power and signal integrity',
@@ -301,7 +301,7 @@ function label(text, x, y, color = '#a9bacb', align = 'left') {
   ctx.textAlign = align;
   ctx.fillText(text, x, y);
 }
-function traces(rows, series, unit, digital = false) {
+function traces(rows, series, unit, digital = false, minimum = null) {
   // Each channel has an explicit scale. The probe snaps to a real sample.
   const lo = rows[0][0],
     hi = rows.at(-1)[0],
@@ -317,6 +317,12 @@ function traces(rows, series, unit, digital = false) {
   series.forEach(([col, name, bottom, top, scale = '', digits = 2], i) => {
     const y = (v) => i * step + 22 + ((top - v) / (top - bottom)) * (step - 33);
     const color = colors[i];
+    if (minimum !== null) {
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      line(10, y(minimum), w - 13, y(minimum), '#ffb178aa');
+      ctx.restore();
+    }
     label(name, 12, i * step + 13, color);
     label(bottom + ' … ' + top + ' ' + scale, w - 13, i * step + 13, '#adbccb', 'right');
     const v = near[col];
@@ -331,6 +337,12 @@ function traces(rows, series, unit, digital = false) {
       ctx.lineTo(x(r[0]), y(r[col]));
     });
     ctx.stroke();
+    if (minimum !== null) {
+      ctx.fillStyle = '#ff976e';
+      rows.forEach(r=>{
+        if (r[col]<minimum) ctx.fillRect(x(r[0])-1.6, y(r[col])-1.6, 3.2, 3.2);
+      });
+    }
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(x(near[0]), y(v), 3.8, 0, 2 * Math.PI);
@@ -384,6 +396,31 @@ function airflow() {
   $('probe').textContent=fixed(near[0])+' CFM   ·   '+series.map((s,i)=>s+' '+fixed(near[i+1],1)+' Pa').join('   ·   ');
 }
 function structure() {
+  if (option === 5) {
+    const m=data['journal-report'];
+    $('export').href='/journal-screen.csv';
+    $('title').textContent='N03 · Smooth shaft under roller loads';
+    sidebar('Plain journal · 36 positions',[
+      ['Replays',m.replays],['Peak radial',fixed(m.load.radial_N,2)+' N'],
+      ['Stress bound',fixed(m.envelope_MPa,1)+' MPa'],['Proof / stress',fixed(m.ratio,2)],
+      ['Bow allowance left',fixed(m.remaining_mm*1000,1)+' µm'],['Peak split load',fixed(m.load.split_N,2)+' N']
+    ],'One sample per simulated build at 1 ms. The summary also includes 24 finer runs. H900 strength requires a material certificate.',
+      'Synthetic loads on an ideal journal. Test creep at the seat, thread fatigue and roller drag. No lifetime or tightening torque has been established.');
+    return traces(m.chart,[[3,'Stress bound',0,550,'MPa'],[4,'Bow bound',0,120,'µm'],[5,'Split load',0,16,'N'],[6,'Seat pressure',0,25,'MPa']],'seed');
+  }
+  if (option === 6) {
+    const m=data['journal-motion'], s=m.series;
+    const count=id=>s[id+'-broad'].passed+' / '+s[id+'-broad'].n;
+    $('export').href='/journal-strafe.csv';
+    $('title').textContent='Sideways travel · 75 mm minimum';
+    sidebar('Loaded missions · broad beam',[
+      ['N · sliding',count('journal-sliding')],['O · original control',count('journal-bearing')],
+      ['O · revised',count('rolling-drive')],['O · higher drag',count('rolling-stress')],
+      ['Fine replay misses',m.fine_failures.length],['Bearing load index',fixed(m.screen.end_N,2)+' N']
+    ],'Orange marks travel below 75 mm. The chart compares the plain journal with the bearing prototype at 78% and 84% maximum lateral duty.',
+      'Drag and loaded radii are estimates. The 3D twin uses N with the original friction model. See Wheel assembly for the O prototype.');
+    return traces(m.chart,[[2,'N · sliding',-10,190,'mm'],[3,'O · original',-10,190,'mm'],[5,'O · revised',-10,190,'mm'],[6,'O · higher drag',-10,190,'mm']],'seed',false,75);
+  }
   $('export').href = option === 4 ? '/rotor-stress.csv' : '/fea.json';
   if (option === 4) {
     const {runs, chart} = data.rotor;
@@ -608,7 +645,7 @@ function draw() {
         ['Peak shoulder',fixed(d.max_seat_N,2)+' N'],['Stop clearance',fixed(d.min_stop_mm,3)+' mm'],
         ['Peak temperature',fixed(d.peak_C,1)+' °C'],['Physical trials',p.n]
       ],'The chart uses 15% damping. At 5%, '+r.low_damping_fail+' build showed lift with a stiff pad. All passed at 44, 45 and 46 N/mm.',
-        'Check the wheel assembly video for tool engagement. Thread retention, damping and current limits need bench measurements.');
+        'These runs omit load-dependent roller drag. With assumed sliding friction, '+data['journal-motion'].series['journal-sliding-broad'].passed+' of 320 loaded missions pass. See Structure → Roller drag.');
       return traces(d.rows,[[1,'Shoulder',0,20,'N'],[2,'Cup',0,20,'N'],[3,'Bearing',0,20,'N'],[4,'Nominal pass',0,1,'',0]],'seed');
     }
     if (option >= -15 && option <= -13) {
@@ -1219,16 +1256,31 @@ function draw() {
   }
 }
 const video = $('assemblyFilm');
-let chapters, currentStep=0;
+let chapters, currentStep=0, filmId='rolling', filmRequest=0;
 function scrub(time) {
   video.pause();
   video.currentTime = Math.max(0, Math.min(time,video.duration || 99));
 }
-async function assemblyStudy() {
-  if (chapters) return;
+all('[data-film]').forEach(b=>b.onclick=()=>assemblyStudy(b.dataset.film));
+async function assemblyStudy(id=filmId) {
+  if (chapters && id===filmId) return;
+  const request=++filmRequest, rolling=id==='rolling';
+  video.pause();
+  const data=await (await fetch('/'+id+'-chapters.json')).json();
+  if(request!==filmRequest)return;
+  filmId=id;
+  chapters=data;
+  all('[data-film]').forEach(b=>b.setAttribute('aria-pressed',String(id===b.dataset.film)));
+  $('plainLinks').hidden=rolling;
+  $('rollingLinks').hidden=$('wheelDescription').hidden=!rolling;
+  $('filmSave').href='/'+id+'-assembly.mp4';
+  video.poster=rolling?'/bearingO.png':'/wheelN.png';
   video.preload='metadata';
+  video.src=$('filmSave').href;
   video.load();
-  chapters = await (await fetch('/wheel-chapters.json')).json();
+  video.playbackRate=1;
+  $('slowFilm').setAttribute('aria-pressed','false');
+  $('slowFilm').textContent='¼ speed';
   const buttons=chapters.map(([time,name],i)=>{
     const b=document.createElement('button');
     b.textContent=String(i+1).padStart(2,'0')+'   '+name;
@@ -1312,7 +1364,7 @@ const names = [
   'pickup',
   'drive',
   'sorted',
-  'keyed-check','keyed-registration','meter-report',
+  'keyed-check','keyed-registration','meter-report','journal-report','journal-motion',
   'prospective-check','screened-check','matched-check','lot-comparison',
   'buffered-check','validation-check','preload',
   'pulse',
@@ -1359,7 +1411,7 @@ function updateChecks() {
   const results = keyed ? data['keyed-check'] : seated ? data['prospective-check'] : data.retention;
   const study = !sim || (sim.rail !== 'installed' && !seated)
     ? 'Comparison mode'
-    : (keyed ? 'N' : seated ? 'M' : 'H') + ' · ' + results.passed + ' / ' + results.n + ' simulated · both beams';
+    : (keyed ? 'N · baseline without load-dependent drag' : seated ? 'M' : 'H') + ' · ' + results.passed + ' / ' + results.n + ' simulated · both beams';
   $('checks').textContent = 'Live twin · ' + study + ' · ' + c.parts + ' parts · ' +
     (c.screws + c.duct_screws) + ' M3 + ' + c.blower_screws + ' M4 + ' +
     (c.slide_screws + c.encoder_screws + (keyed ? 2 : 0)) + ' M2 + ' + c.wheel_screws + ' wheel screws + ' + (keyed ? '36 screw axles + ' : '') +

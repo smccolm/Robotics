@@ -185,7 +185,7 @@ binary = (ROOT / "exports/assembly.bin").read_bytes()
 parts = json.loads(binary[4 : 4 + n])
 base_digest = hashlib.sha256(binary).hexdigest()
 addon_meta = {}
-n_shots = {"registered","monitor","wheelN","boardN","powerN","driveN","registerN","journalN"}
+n_shots = {"registered","monitor","wheelN","boardN","powerN","driveN","registerN","journalN","bearingO"}
 registered = bool(n_shots.intersection(args))
 if "seated" in args or registered:
     assert set(args) <= (n_shots if registered else {"seated"}) | {"draft"}, "Render one revision per process"
@@ -696,7 +696,8 @@ if registered:
              "wheelN":((146,-194,59),(60.4,-64,15.15),79),
              "boardN":shots["board"],"powerN":shots["power"],"driveN":shots["drive"],
              "registerN":((2,-73,8),(0,1,-.6),76),
-             "journalN":((9,-87,6),(0,1,0),75)}
+             "journalN":((9,-87,6),(0,1,0),75),
+             "bearingO":((6,-86,7),(0,1,0),75)}
 axle_light = False
 extra_box = None
 for key, (position, target, lens) in shots.items():
@@ -783,7 +784,7 @@ for key, (position, target, lens) in shots.items():
               "Hub":mat("#303238",.03,.27,"mould"),
             }[part]
             setup(part,mesh,finish,(0,0,0))
-    if key in ("registerN","journalN"):
+    if key in ("registerN","journalN","bearingO"):
         for obj in scene.objects:
             if obj.type in ("MESH","FONT","CURVE"):
                 obj.hide_render = abs(obj.location.z+19.85*S)>.001
@@ -791,7 +792,7 @@ for key, (position, target, lens) in shots.items():
         extra_box = softbox((4,-42,18),(0,0,0),24,7,215,(.87,.95,1))
         section=(ROOT/".cache"/(key+".json")).read_bytes()
         meta["section_sha256"]=hashlib.sha256(section).hexdigest()
-        assert meta["section_sha256"]==json.loads((ROOT/"results/keyed-sections.json").read_text())["sections"][key]
+        assert meta["section_sha256"]==json.loads((ROOT/("results/rolling-sections.json" if key=="bearingO" else "results/keyed-sections.json")).read_text())["sections"][key]
         for part,solid in json.loads(section).items():
             mesh=bpy.data.meshes.new(part)
             mesh.from_pydata([mm(v) for v in solid["v"]],[],solid["f"])
@@ -800,7 +801,10 @@ for key, (position, target, lens) in shots.items():
             mesh.set_sharp_from_angle(angle=math.radians(29))
             finish={"N01":mat("#1f8a94",.05,.33,"mould"),
                     "N02":mat("#38455a",.05,.33,"mould"),
-                    "L08":steel,"N03":steel,"L07":tire}[part[:3]]
+                    "L08":steel,"N03":steel,"L07":tire,
+                    "O01":mat("#1f8a94",.05,.33,"mould"),"O02":mat("#38455a",.05,.33,"mould"),
+                    "O03":steel,"O04":mat("#81b7da",.62,.32),"O05":tire,
+                    "B74":mat("#e4a350",.57,.3)}[part[:3]]
             setup(part,mesh,finish,(0,0,0))
     scene.camera.location = mm(position)
     cam.lens = lens
