@@ -59,9 +59,9 @@ def sleeve():
 
 
 @lru_cache(None)
-def tie():
+def tie(extra=0.0):
     # The local origin is the under-head face. Smooth through the gearbox.
-    a = THREAD_AT - SHAFT_IN
+    a = THREAD_AT + extra - SHAFT_IN
     head = hexagon(HEAD_AF, -HEAD, 0).edges("<Z").chamfer(0.14)
     shank = tube(BAR / 2, -0.25, a - 0.20)
     runout = tube(0.54, a - 0.3, a + 0.11)
@@ -108,12 +108,12 @@ def install(a, u, v, label):
         a.add(tag, part, (u * MOTOR_X, v * pos, 15.15), material, label, turn)
 
 
-def prove():
+def prove(group=None):
     from mecanum_cad import body, socket, insert
     from axle_cad import disk
 
     axle = through_shaft().val().rotate(O, Y, -90).translate((0, 25.50, 0)).rotate(O, X, 90)
-    items = [(name, p.val().translate((0, 0, z))) for name, p, _, z in modules()]
+    items = [(name, p.val().translate((0, 0, z))) for name, p, _, z in (modules() if group is None else group)]
     items.extend(
         [
             ("Shaft", axle),

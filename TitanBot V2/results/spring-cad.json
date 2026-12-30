@@ -1,0 +1,20 @@
+{
+  "pairs": 66,
+  "section_sha256": "5f4d27bf72696ed3329e18060a792d03fc198031e94da959e5290f9ca20d4f36",
+  "spring_mass_g": 0.1362,
+  "spring_solid_mm3": 16.83465870546044,
+  "installed_length_mm": 4.8,
+  "depth_mm": 4.51,
+  "tip_mm": 85.19999999999999,
+  "grip_mm": 75.19999999999999,
+  "projection_mm": 1.0999999999999972,
+  "D059_Cup.step": {
+    "volume_mm3": 61.188813361300575,
+    "length_mm": 5.510000000000001
+  },
+  "D060_Drawbar.step": {
+    "volume_mm3": 180.77299344135346,
+    "length_mm": 79.60000010000017
+  },
+  "stops": 14
+}

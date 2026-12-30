@@ -1,0 +1,26 @@
+{
+  "first_seed": 630000,
+  "n": 320,
+  "status": {
+    "ok": 306,
+    "motion": 7,
+    "insert": 3,
+    "motion+stop+grasp": 1,
+    "fit": 3
+  },
+  "replacement_attempts": 18,
+  "peak_coil_A": 0.602186,
+  "peak_pack_A": 1.881094,
+  "peak_output_A": 1.193445,
+  "min_vm_V": 3.073712,
+  "min_forward_m": 0.101196,
+  "min_strafe_m": 0.065426,
+  "first_pair": {
+    "passed": 291,
+    "lower": 0.8784917657399944
+  },
+  "one_spare": {
+    "passed": 306,
+    "lower": 0.9324491542593705
+  }
+}

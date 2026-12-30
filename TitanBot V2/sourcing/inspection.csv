@@ -47,4 +47,7 @@ B04 B66 B68,ambient sensitivity,blocked level and usable current range,20k with 
 B01 D058,3777 removed rotor,one-piece clear path and wall,2.00 +/-0.02 bore and 0.75 min wall,inspect internals and runout and section a sample before cutting production parts,,,,OPEN
 D055 D057,sleeve and cap,axial seats and load path,D055 shoulder and D057 annular metal seat,section spare hub and check cap load into structural insert and sleeve with gauge,,,,OPEN
 D056 B70,drawbar and HNN-M1.6-A2,locking torque and clearance,20 mNm upper screen and 0.35 projection and 0.70 full thread before runout,calibrated driver and optical comparator and witness mark,,,,OPEN
-D055-D058 B70,complete station,measured end play and impact,0.10 to 0.30 mm and <=20 N service both directions,retainer-template.csv plus instrumented proof and cycling with raw traces,,,,OPEN
+D055-D058 B70,H free play only,measured end play and impact,0.10 to 0.30 mm and <=20 N service both directions,retainer-template.csv plus instrumented proof and cycling with raw traces,,,,OPEN
+B71,D-111,spring match and hot drift,5.50 +/-0.19 OD3.83 +/-0.15 and 13.993 N/mm nominal,measure each at 5.10 and 4.50 lengths before fitting and retain force versus displacement data,,,,OPEN
+D059 D060 B70 B71,I spring seat,installed preload and motion,9.8 N target and 20 N upper seat load and no lift,spring-template.csv plus full waveform at both temperatures and witness images,,,,OPEN
+D055 D057 D058 B01,I common parts,rotor integrity and load path,0.75 min wall and no contact with rotating head or evidence of bearing damage,section spare rotor and wheel and measure gearbox drag before and after duty test,,,,OPEN

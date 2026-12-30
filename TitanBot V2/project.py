@@ -55,6 +55,8 @@ def prepare():
     call(PY, "mechanics.py", "--step")
     call(PY, "service.py")
     call(PY, "fabricate.py")
+    call(PY, "spring_cad.py")
+    call(PY, "spring_package.py")
     call(PY, "gauge.py")
     call(PY, "loom.py")
     call(PY, "wire_fit.py")
@@ -85,6 +87,7 @@ def freecad():
 
 def render():
     call(PY, "axle_section.py")
+    call(PY, "spring_cad.py","--mesh")
     exe = shutil.which("blender")
     if not exe and os.name == "nt":
         options = sorted(
@@ -115,6 +118,8 @@ def render():
         "interface",
         "retainer",
     )
+    for option in ("spring","seated"):
+        call(exe,"--background","--factory-startup","--python-exit-code","1","--python","studio/render.py","--",option)
 
 
 def electronics():
@@ -159,7 +164,7 @@ def electronics():
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -185,6 +190,7 @@ def verify():
     call(PY, "wheel_trials.py")
     call(PY, "fork_fit.py")
     call(PY, "retention_study.py")
+    call(PY,"preload.py")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -266,6 +272,7 @@ def pack():
                 "axle-template.csv",
                 "fork-template.csv",
                 "retainer-template.csv",
+                "spring-template.csv",
             ):
                 continue
             items.append(p)
@@ -309,6 +316,24 @@ def pack():
             "results/fork-selection.csv",
             "bench/fork-template.csv",
             "bench/retainer-template.csv",
+            "bench/spring-template.csv",
+            "spring_inspect.py",
+            "fabrication/preload/spring.bin",
+            "fabrication/preload/spring.svg",
+            "fabrication/preload/Titan-V2-I.step",
+            "fabrication/preload/Seated-wheel.step",
+            "fabrication/preload/D059_Cup.step",
+            "fabrication/preload/D060_Drawbar.step",
+            "fabrication/preload/buy.csv",
+            "fabrication/preload/make.csv",
+            "fabrication/preload/README.md",
+            "renders/spring.png",
+            "renders/seated.png",
+            "results/preload.json",
+            "results/pulse-impacts.csv",
+            "results/spring-excitation.csv",
+            "results/firmware-seated.json",
+            "src/axial.h",
             "retainer_inspect.py",
             "renders/retainer.png",
             "fabrication/retainer.svg",
@@ -428,6 +453,10 @@ def main():
         call(PY, "wheel_trials.py", "--compare", "--mission")
         call(PY, "fork_fit.py", "--mission")
         call(PY, "retention_study.py", "--mission", "--refine")
+        call(PY,"spring_trials.py","--pilot","--sensitivity","--mission","--impact")
+        call(PY,"transition_study.py")
+        call(PY,"spring_trials.py","--final")
+        call(PY,"preload.py","--trace","--refine")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

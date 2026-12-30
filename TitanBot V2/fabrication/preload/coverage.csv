@@ -1,0 +1,217 @@
+item,instances,references
+22 way,4,B24
+2G4 whip,1,B11
+ACM column,2,D028
+ACM column20,2,D049
+ACM plate,1,D027
+AHCT00,1,B25
+Aperture foil,8,D052
+Axial R1,1,B29
+Axial R2,1,B30
+Axial R3,1,B31
+Axial R4,1,B31
+Axial R5,1,B32
+Axial R6,1,B33
+Axial R7,1,B33
+Axial R8,1,B31
+Axial R9,1,B31
+Axle cap,4,D057
+Axle cup,4,D059
+Axle lock ring,4,B70
+Axle locknut,4,B70
+Axle long drawbar,4,D060
+Axle sleeve,4,D055
+Axle spring,4,B71
+BLE keeper,1,D050
+BLE module,1,B13
+BLE rail,2,D030 D031
+Blower rotor,1,B20
+Blower5015,1,B20
+Bridge,1,D002
+Bridge QFN,2,B09
+Bridge bypass,2,B09
+Bridge ceramic,2,B09
+Bridge input,2,B09
+Bypass 100n,1,B26
+Bypass 47u,1,B27
+Cable pins,2,B37
+Cable strip,2,B37
+Camera ESP32,1,B14
+Camera mount,1,D047
+Clamp pad 73,4,D006
+Clamp pad 96,4,D007
+Compass riser,1,D024
+Controller carrier,1,Titan.kicad_pcb
+Converter carrier,1,D048
+DRV8833,2,B09
+Detent pin,2,D019
+DevKit pins,2,B10
+DevKit strip,2,B10
+Driver bond,2,D021
+ESP32 S3 1U,1,B10
+Encoder,4,D010
+Encoder 100R,4,B35
+Encoder 100R lead,8,B35
+Encoder 100n lead,4,B26
+Encoder 20k,4,B68
+Encoder 20k lead,8,B68
+Encoder board,2,Encoder.kicad_pcb
+Encoder buffer,2,B66
+Encoder bypass,2,B26
+Encoder foot,12,B66
+Encoder land,12,Encoder.kicad_pcb
+Encoder pad C,4,Encoder.kicad_pcb
+Encoder pad J,8,Encoder.kicad_pcb
+Encoder pad Q,16,Encoder.kicad_pcb
+Encoder pad R,16,Encoder.kicad_pcb
+Encoder pins,16,B04
+End cushion,2,D014
+End stop,1,D016
+Finger left,1,D042
+Finger right,1,D038
+Foam,2,D013
+Foil bond,16,D053
+Fork spacer,2,D051
+Fork support,2,D009
+Friction washer,2,D033
+Fuse cradle,1,D026
+Fused input,1,B23
+HM10 cassette,1,D032
+Horn left,1,D041
+Horn right,1,D037
+Hub FL,1,B02
+Hub FR,1,B03
+Hub RL,1,B03
+Hub RR,1,B02
+INA226,1,B19
+Impeller,40,B20
+Inboard web FL,1,B02
+Inboard web FR,1,B03
+Inboard web RL,1,B03
+Inboard web RR,1,B02
+Jaw grip left,1,D043
+Jaw grip right,1,D039
+Keel,1,D001
+Lead R1,2,B29
+Lead R2,2,B30
+Lead R3,2,B31
+Lead R4,2,B31
+Lead R5,2,B32
+Lead R6,2,B33
+Lead R7,2,B33
+Lead R8,2,B31
+Lead R9,2,B31
+Lens,1,B14
+Local reservoir,2,B28
+Logic pillar14,4,D020
+M1.6x5,6,B59
+M2 nut,2,B64
+M2x12,2,B63
+M2x4,1,B54
+M2x5,2,B55
+M2x8,8,B65
+M3 nut,2,B62
+M3x10,2,B58
+M3x6,6,B07
+M3x8,70,B06
+M4 nut,2,B61
+M4x25 PH2,2,B60
+MG90D boss,3,B05
+MG90D pigtail,3,B05
+MG90D shell,3,B05
+MG90D spline,3,B05
+MPU6500,1,B16
+Optical fork,4,B04
+Outboard web FL,1,B02
+Outboard web FR,1,B03
+Outboard web RL,1,B03
+Outboard web RR,1,B02
+Outlet loft,1,D029
+PCA IC,1,B08
+PCA contacts,1,B08
+PCA insulator,1,B08
+PCA parts,1,B08
+PCA spacer,2,D022
+PCA terminal,1,B08
+PCA9685,1,B08
+Pack 2S,1,B22
+Pan bond,1,D045
+Pan hub,1,D046
+Permit C1,1,B26
+Permit PCB,1,Permit.kicad_pcb
+Permit R1,1,B31
+Permit R2,1,B31
+Permit R3,1,B31
+Permit lead,32,B25
+Permit loom J1,1,B36
+Permit loom J2,1,B36
+Permit pillar15,2,D023
+Pillar40,8,D003
+Power collar,3,B36
+Power tails,3,B36
+QMC5883,1,B17
+Quick keeper,1,D017
+R2849 MLCC,1,B56
+R2849 PCB,1,B56
+R2849 cans,1,B56
+R2849 choke,1,B56
+R2849 contacts,1,B56
+R2849 silicon,1,B56
+R2849 winding,1,B56
+R2851 MLCC,2,B21
+R2851 PCB,2,B21
+R2851 cans,2,B21
+R2851 choke,2,B21
+R2851 contacts,2,B21
+R2851 silicon,2,B21
+R2851 winding,2,B21
+RF nut,1,B12
+RF washer,1,B12
+Retaining clip,2,B53
+Rim FL,1,B02
+Rim FR,1,B03
+Rim RL,1,B03
+Rim RR,1,B02
+Roller FL,9,B02
+Roller FR,9,B03
+Roller RL,9,B03
+Roller RR,9,B02
+Saddle pillar24,16,D004
+Servo bond,2,D036
+Shim,4,D008
+Sled,1,D011
+Slide guide,2,D012 D015
+Socket tails,4,B24
+Sonar base,1,D025
+Sonar board,1,B15
+Sonar can,2,B15
+Spider FL,1,B02
+Spider FR,1,B03
+Spider RL,1,B03
+Spider RR,1,B02
+Support shoe left,1,D044
+Support shoe right,1,D040
+TMP102,1,B18
+TT end cap,4,B01
+TT housing,4,B01
+TT motor can,4,B01
+TT shaft,4,D058 B01
+TT terminal,4,B01
+TT tie,8,D005
+Tool bridge,1,D034
+Tool column,4,D035
+UFL mast,1,B12
+USB,2,B10
+WROOM shield,1,B10
+Wheel boss FL,5,B02
+Wheel boss FR,5,B03
+Wheel boss RL,5,B03
+Wheel boss RR,5,B02
+Wheel pin FL,9,B02
+Wheel pin FR,9,B03
+Wheel pin RL,9,B03
+Wheel pin RR,9,B02
+Wheel screw FL,5,B02
+Wheel screw FR,5,B03
+Wheel screw RL,5,B03
+Wheel screw RR,5,B02

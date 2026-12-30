@@ -9,11 +9,11 @@ from retainer import prove, GAP, PITCH, END, NUT_FACE, NUT, HEAD, SHAFT_IN, META
 from design import ROOT, table, OUT, save
 
 
-def geometry(parts):
+def geometry(parts, path='section.json'):
     cells = {}
     clip = cq.Solid.makeBox(38, 68, 90, (0, -34, -1))
     for name, obj in parts.items():
-        cut = obj if name == "Axle drawbar" else obj.intersect(clip)
+        cut = obj if name in ("Axle drawbar","Axle long drawbar","Axle spring") else obj.intersect(clip)
         assert cut.isValid() and cut.Volume() > 0, name
         points, tri = cut.tessellate(0.008, 0.085)
         cells[name] = {
@@ -22,7 +22,7 @@ def geometry(parts):
         }
     buf = json.dumps(cells, separators=(",", ":")).encode()
     (ROOT / ".cache").mkdir(exist_ok=True)
-    (ROOT / ".cache/section.json").write_bytes(buf)
+    (ROOT / ".cache" / path).write_bytes(buf)
     return hashlib.sha256(buf).hexdigest()
 
 

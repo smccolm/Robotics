@@ -106,12 +106,17 @@ def compare(args):
     drive = extra[1] if len(extra) > 1 else None
     observe = drive is not None and drive.retained
     reactions=[] if observe else None
+    seated = bool(drive and drive.seated)
+    trace = [] if seated and len(extra)>2 else None
     if choice is None:
         return [seed, mode, *[""] * 10, *([""]*16 if observe else []), "insert"]
     t = tuple(a * 0.001 for a in torque)
     supply_mode = "installed" if mode == "wide" else mode
     source = Supply(seed, supply_mode)
-    m = trial(seed, fit=fit, profile="washer", drag=t, supply=source, pickups=pickups, drive=drive, reactions=reactions)
+    m = trial(seed, fit=fit, profile="washer", drag=t, supply=source, pickups=pickups, drive=drive, reactions=reactions, seat_trace=trace)
+    if trace is not None:
+        from spring_trials import cache_forces
+        cache_forces(extra[2],seed,trace)
     # Identical stationary opening control. No motor command, fresh initial conditions.
     opened = release(
         seed, drag=t, supply=Supply(seed, supply_mode), wide=mode == "wide", drive=drive
@@ -169,7 +174,7 @@ def holdout(mode="low", axle=False, optical=None, drives=None):
     todo = specimens(n, start)
     with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
         args = (
-            (mode, case, channels[i] if optical else None, drives[i] if drives else None)
+            (mode, case, channels[i] if optical else None, drives[i] if drives else None, key)
             for i, case in enumerate(todo)
         )
         rows = list(pool.map(compare, args, chunksize=2))

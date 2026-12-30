@@ -1,5 +1,7 @@
 # Mechanical review and shop sequence
 
+**Revision I.** Start with the [747-part assembly](fabrication/preload/Titan-V2-I.step), [shop list](fabrication/preload/make.csv), [purchase list](fabrication/preload/buy.csv) and [DR-02 procedure](fabrication/preload/README.md). Use a measured D-111, D059 cup and D060 bar at each wheel. Omit D056 and the free-play adjustment. Inspect the common rotor and hub features first. The sequence below describes the shared frame and the archived H drive.
+
 All dimensions are mm. +X faces the gripper, +Y is robot left, +Z is up. Z = 0 is the keel underside. The [assembly](exports/Titan-V2.step) includes purchased envelopes and machined and printed parts. Use [design.py](design.py) for shared drilling grids, [mechanics.py](mechanics.py) for part features and [service.py](service.py) for clearance fixtures. Run `python project.py prepare` to create separate STEP and STL files. Use STEP for machining. Exported meshes include reference parts and are not a print queue.
 
 ## Bill of materials

@@ -154,7 +154,9 @@ def surface(name, color):
         return mat("#1c1b20", 0.035, 0.23, "mould")
     if name.startswith("Roller "):
         return mat("#242427", 0.01, 0.52, "silicone")
-    if name.startswith(("Axle locknut", "Axle drawbar")):
+    if name.startswith("Axle spring"):
+        return mat("#545e71",.88,.22,"metal")
+    if name.startswith(("Axle locknut","Axle cup","Axle long drawbar", "Axle drawbar")):
         return mat("#b6bbc4", .85, .25, "metal")
     if name.startswith("Wheel screw "):
         return mat("#38373a", 0.72, 0.30, "metal")
@@ -181,6 +183,20 @@ def surface(name, color):
 binary = (ROOT / "exports/assembly.bin").read_bytes()
 (n,) = struct.unpack("<I", binary[:4])
 parts = json.loads(binary[4 : 4 + n])
+base_digest = hashlib.sha256(binary).hexdigest()
+addon_meta = {}
+if "seated" in args:
+    assert set(args) <= {"draft", "seated"}, "Render revision I in a separate process"
+    addon = (ROOT/"fabrication/preload/spring.bin").read_bytes()
+    m = struct.unpack("<I",addon[:4])[0]
+    extra = json.loads(addon[4:4+m])
+    parts = [p for p in parts if not p["name"].startswith(("Axle drawbar ", "Axle lock"))]
+    for p in extra:
+        p["span"][0] += len(binary)-4-n
+    parts += extra
+    binary += addon[4+m:]
+    addon_meta["supplement_sha256"] = hashlib.sha256(addon).hexdigest()
+    assert len(parts) == json.loads((ROOT/"results/spring-clearance.json").read_text())["parts"]
 cache = {}
 axle_objects = set()
 dry_motors = set()
@@ -605,6 +621,7 @@ scene.collection.objects.link(scene.camera)
 cam.clip_end = 3000
 shots = {
     "hero": ((425, -709, 347), (14, 0, 68), 70),
+    "seated": ((425, -709, 347), (14, 0, 68), 70),
     "board": ((56, -220, 532), (0, 0, 57), 79),
     "power": ((43, -12, 241), (-101, 0, 54), 87),
     "cooling": ((-151, 168, 268), (-85, 16, 77), 56),
@@ -613,10 +630,12 @@ shots = {
     "gauge": ((85, -3, 128), (55.5, 0, 19), 85),
     "interface": ((124, -321, 141), (0, 0, 12), 78),
     "retainer": ((92, -202, 66), (46, 0, 0), 87),
+    "spring": ((91, -42, 14), (78, 0, 0), 94),
 }
 axle_light = False
 extra_box = None
 for key, (position, target, lens) in shots.items():
+    if key=="seated" and "seated" not in args: continue
     if args and key not in args:
         continue
     for obj in board_omit:
@@ -664,16 +683,20 @@ for key, (position, target, lens) in shots.items():
                 obj.hide_render=True
             if obj.name.startswith("Axle sleeve") and not front:
                 obj.location += mm((0, -36, 0))
-    if key == "retainer":
+    if key in ("retainer","spring"):
         for box_light in [extra_box, axle_box if axle_light else None]:
             if box_light: box_light.hide_render=True
         for obj in scene.objects:
             if obj.type in ("MESH","FONT","CURVE"):
                 obj.hide_render = abs(obj.location.z+19.85*S)>.001
-        section=(ROOT/".cache/section.json").read_bytes()
+        section=(ROOT/(".cache/spring-section.json" if key=="spring" else ".cache/section.json")).read_bytes()
+        check="spring-cad" if key=="spring" else "axle-stops"
         meta["section_sha256"]=hashlib.sha256(section).hexdigest()
-        assert meta["section_sha256"]==json.loads((ROOT/"results/axle-stops.json").read_text())["section_sha256"]
-        softbox((62,-128,26),(43,0,0),110,24,2750,(.9,.93,1))
+        assert meta["section_sha256"]==json.loads((ROOT/f"results/{check}.json").read_text())["section_sha256"]
+        if key=="spring":
+            softbox((79,-20,10),(79,0,0),15,3,70,(.92,.95,1))
+        else:
+            softbox((62,-128,26),(43,0,0),110,24,2750,(.9,.93,1))
         for part,solid in json.loads(section).items():
             mesh=bpy.data.meshes.new(part)
             mesh.from_pydata([mm(v) for v in solid["v"]],[],solid["f"])
@@ -681,6 +704,9 @@ for key, (position, target, lens) in shots.items():
             mesh.shade_smooth()
             mesh.set_sharp_from_angle(angle=math.radians(29))
             finish={
+              "Axle spring":mat("#545e71",.88,.22,"metal"),
+              "Axle cup":mat("#b2bccc",.8,.30,"metal"),
+              "Axle long drawbar":mat("#c2ccda",.93,.23,"metal"),
               "Axle drawbar":mat("#c2ccda",.93,.23,"metal"),
               "Axle cap":steel, "Axle sleeve":mat("#959fab",.73,.35,"metal"),
               "Axle locknut":steel, "Axle lock ring":mat("#245b83",.13,.45,"polymer"),
@@ -699,7 +725,8 @@ for key, (position, target, lens) in shots.items():
     (out / (key + ".json")).write_text(
         json.dumps(
             dict(
-                assembly_sha256=hashlib.sha256(binary).hexdigest(),
+                assembly_sha256=base_digest,
+                **addon_meta,
                 parts=len(parts),
                 **meta,
                 lens=lens,

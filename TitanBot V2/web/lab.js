@@ -108,7 +108,17 @@ $('meters').innerHTML = metrics
 const values = all('.metric span');
 function update(s) {
   if (sim?.owner && !s.owner) clear();
+  const swapped = sim?.rail !== s.rail;
   sim = s;
+  if (swapped) {
+    const seated = s.rail === 'seated';
+    const folder = seated ? '/preload/' : '/';
+    $('purchases').href = folder + 'buy.csv';
+    $('customs').href = folder + 'make.csv';
+    $('stepModel').href = seated ? '/preload/Titan-V2-I.step' : '/Titan-V2.step';
+    updateChecks();
+    if (tab === 'catalog') showCatalog();
+  }
   render(s);
   $('trip').textContent = s.brake ? 'Braking' : s.demo ? 'Testing' : s.trip;
   $('test').disabled = $('arm').disabled = s.busy || s.brake || !s.signal || !!s.payload;
@@ -227,8 +237,11 @@ const pages = {
     'Build and payload screening',
     'mission.csv',
     [
-      'Axial fit',
-      'Stop force',
+      'Spring fit',
+      'Impact',
+      'Resolution',
+      'H axial fit',
+      'H stop force',
       'Wheel play',
       'Roller contact',
       'Optical margin',
@@ -576,6 +589,48 @@ function draw() {
       mc = data.build_mc,
       p = data.evidence.physical;
     const config = data.grasp;
+    if (option === -10) {
+      const {initial, final: r} = data.preload;
+      const total = n => n+' / '+r.n;
+      $('title').textContent = 'Revision I · seated wheels';
+      $('export').href = '/pulse-system.csv';
+      sidebar('Integrated simulation', [
+        ['Fixed length · load',total(r.fixed)], ['Measured fit',total(r.fit)],
+        ['Before tuning',total(initial.passed)], ['Fresh builds',total(r.passed)],
+        ['95% lower bound',pct(r.lower)], ['Physical trials',p.n],
+      ], 'Measure the spring before assembly. A 9.8 N preload holds the wheel against its shoulder. The new braking sequence passed 35 of 36 selected cases. This chart shows an independent run.',
+      'Two builds failed fitting before motion and show zero force. Six missed the thermal reserve and four failed the seat checks. The bound applies only to this simulation.');
+      return traces(r.chart, [[1,'Fixed setting · preload',0,1,'',0],[8,'Shoulder peak',0,24,'N'],[10,'Bearing peak',0,14,'N'],
+        [3,'All four stiffnesses',0,1,'',0],[5,'Combined pass',0,1,'',0]],'seed');
+    }
+    if (option === -9) {
+      const {trace, case: c, final: r} = data.preload;
+      $('title').textContent = 'Rear right · same excitation, two joints';
+      $('export').href = '/spring-impact-trace.csv';
+      sidebar('Seed '+c.seed+' · '+c.station, [
+        ['Stiffness',fixed(+c.k_N_mm,0)+' N/mm'], ['Step','10 µs'],
+        ['Gap · absolute peak',fixed(Math.max(...trace.map(row=>Math.abs(row[3]))),1)+' N'],
+        ['Spring · absolute peak',fixed(Math.max(...trace.map(row=>Math.abs(row[7]))),1)+' N'],
+        ['Seat over 20 N',r.seat_excess+' builds'],['Lost contact',r.lost_seat+' build'],
+      ], 'The graph covers the largest predicted impact with free play. Positive bearing reaction points outboard. The spring pushes against the shoulder throughout this event.',
+      'Forces are interpolated from 1 ms simulation samples. A shorter integration step cannot recover unmeasured shock frequencies. Measure stiffness and damping.');
+      return traces(trace, [[1,'Outward drive',-12,12,'N'],[2,'Free play · position',-.1,.32,'mm',3],
+        [3,'Gap · net reaction',-110,110,'N'],[7,'Spring · net reaction',-14,14,'N'],[5,'Shoulder',0,24,'N']],'ms');
+    }
+    if (option === -8) {
+      const r=data.preload.refinement;
+      $('title').textContent = 'Time step and damping sensitivity';
+      $('export').href='/spring-refined.csv';
+      sidebar('21 selected builds', [
+        ['1 ms · rejected',r[3][5]],['½ ms · rejected',r[4][5]],['¼ ms · rejected',r[5][5]],
+        ['Light damping · ¼ ms',r[2][5]],['Firm damping · ¼ ms',r[8][5]],
+        ['Highest seat load',fixed(Math.max(...r.map(v=>v[6])),2)+' N'],
+      ], 'Each line shows peak force over four possible support stiffnesses. The x axis is the MuJoCo step duration. The independent impact model uses 10 µs steps throughout.',
+      'The selected builds include high loads and borderline cases. Changes in pass decisions indicate incomplete convergence. These are sensitivity checks, outside the 320-build result.');
+      const samples=[2,1,0].map(i=>[r[i][1],r[i][6],r[i+3][6],r[i+6][6],20]);
+      return traces(samples,[[1,'Seat · ζ 0.05',15,25,'N'],[2,'Seat · ζ 0.15',15,25,'N'],
+        [3,'Seat · ζ 0.30',15,25,'N'],[4,'Screen',15,25,'N']],'ms');
+    }
     if (option === -7) {
       const r = data.retention;
       const total = v => v+' / '+r.n;
@@ -635,13 +690,13 @@ function draw() {
       return traces(data.traction.contact,cases.map(([,label],i)=>[i+1,label,0,45,'µm',2]),'°');
     }
     if ([-3,8,9,10].includes(option)) {
-      const d = option === 8 ? data.pickup : option === 9 ? data.drive : option === 10 ? data.sorted : data.retained;
-      const comparison = option === -3 ? data.retention.forks : data['fork-selection'].cohorts.at(-1);
+      const d = option === 8 ? data.pickup : option === 9 ? data.drive : option === 10 ? data.sorted : data.pulse;
+      const comparison = option === -3 ? data.preload.final.forks : data['fork-selection'].cohorts.at(-1);
       const frame = option === -3 || option === 10
         ? 'Before soldering, ' + comparison.changed + ' builds used the spare fork. On these 320 sets, optical checks alone improved from ' + comparison.original + ' to ' + comparison.selected + '. '
         : '';
-      $('title').textContent = option === 8 ? 'Revision F · archived trials' : option === 9 ? 'Four unsorted forks · revision G' : option === 10 ? 'Revision G · one spare fork' : 'Revision H · one spare fork';
-      $('export').href = option === 8 ? '/pickup-joint.csv' : option === 9 ? '/drive-joint.csv' : option === 10 ? '/sorted-joint.csv' : '/retained-joint.csv';
+      $('title').textContent = option === 8 ? 'Revision F · archived trials' : option === 9 ? 'Four unsorted forks · revision G' : option === 10 ? 'Revision G · one spare fork' : 'Revision I · one spare fork';
+      $('export').href = option === 8 ? '/pickup-joint.csv' : option === 9 ? '/drive-joint.csv' : option === 10 ? '/sorted-joint.csv' : '/pulse-joint.csv';
       const total = (value) => value + ' / ' + d.n;
       sidebar('Paired simulations at 30 µA', [
         ['Motion and cooling', total(d.pre)],
@@ -1073,7 +1128,7 @@ function draw() {
 function select(id) {
   if (id !== 'twin' && sim?.owner) neutral('stop');
   tab = id;
-  option = id === 'validation' ? -7 : 0;
+  option = id === 'validation' ? -10 : 0;
   $('twin').hidden = id !== 'twin';
   $('study').hidden = id === 'twin' || id === 'catalog';
   $('catalog').hidden = id !== 'catalog';
@@ -1091,7 +1146,7 @@ function select(id) {
       b.textContent = name;
       b.classList.toggle('active', i === 0);
       b.onclick = () => {
-        option = id === 'validation' ? i - 7 : i;
+        option = id === 'validation' ? i - 10 : i;
         all('#options button').forEach((a) => a.classList.toggle('active', a === b));
         draw();
       };
@@ -1123,6 +1178,8 @@ const names = [
   'pickup',
   'drive',
   'sorted',
+  'preload',
+  'pulse',
   'retention',
   'retained',
   'rotor',
@@ -1155,7 +1212,23 @@ const names = [
   'holdout',
   'evidence',
   'clearance',
+  'spring-clearance',
 ];
+
+function updateChecks() {
+  if (!data.preload) return;
+  const seated = sim?.rail === 'seated';
+  const c = seated ? data['spring-clearance'] : data.clearance;
+  const results = seated ? data.preload.final : data.retention;
+  const study = !sim || (sim.rail !== 'installed' && !seated)
+    ? 'Comparison mode'
+    : (seated ? 'I' : 'H') + ' · ' + results.passed + ' / ' + results.n + ' simulated · both beams';
+  $('checks').textContent = study + ' · ' + c.parts + ' parts · ' +
+    (c.screws + c.duct_screws) + ' M3 + ' + c.blower_screws + ' M4 + ' +
+    (c.slide_screws + c.encoder_screws) + ' M2 + ' + c.wheel_screws + ' wheel screws + ' +
+    c.provisional_horn_screws + ' provisional M2 + ' + (c.converter_screws + c.axle_drawbars) +
+    ' M1.6 · ' + c.clashes.length + ' static clashes';
+}
 Promise.all([
   ...names.map(read),
   fetch('/motor-wide.csv').then((r) => r.text()),
@@ -1183,19 +1256,8 @@ Promise.all([
       .split('\n')
       .slice(1)
       .map((line) => line.split(',').slice(0, 11).map(Number));
-    const {
-      clearance: c,
-      evidence: { physical: p },
-    } = data;
-    $('checks').textContent =
-      data.retention.passed +
-      ' / ' +
-      data.retention.n +
-      ' simulated · both beams   ·   ' +
-      (c.screws + c.duct_screws) +
-      ' M3 + ' + c.blower_screws + ' M4 + ' + (c.slide_screws + c.encoder_screws) + ' M2 + ' + c.wheel_screws + ' wheel screws + 3 provisional M2 + ' + (c.converter_screws + c.axle_drawbars) + ' M1.6   ·   ' +
-      c.clashes.length +
-      ' static clashes';
+    updateChecks();
+    const p = data.evidence.physical;
     $('proof').textContent = p.n
       ? p.passed + ' / ' + p.n + ' physical builds passed'
       : 'No physical builds qualified';
@@ -1246,14 +1308,24 @@ function supplierEvidence(r) {
 function designLinks(r) {
   const links = [r.solid, ...r.additional.split(' ').filter(Boolean)].map(f =>
     itemLink(f.split('.').pop().replace('kicad_', '').toUpperCase() + ' ↓', '/parts/' + f, f));
-  if (r.id === 'D055') links.push(itemLink('Retainer fit ↓','/retainer-template.csv','retainer-template.csv'));
+  if (r.id === 'D059') {
+    links.push(itemLink('Assembly ↓','/preload/Seated-wheel.step','Seated-wheel.step'));
+    links.push(itemLink('Fit record ↓','/spring-template.csv','spring-template.csv'));
+    links.push(itemLink('Load cases ↓','/pulse-impacts.csv','pulse-impacts.csv'));
+  }
+  if (r.id === 'D060') links.push(itemLink('Dimensions ↓','/pulse-dimensions.csv','pulse-dimensions.csv'));
+  if (r.id === 'D055' && sim?.rail !== 'seated') links.push(itemLink('Retainer fit ↓','/retainer-template.csv','retainer-template.csv'));
   if (r.id === 'D056') links.push(itemLink('Impact estimates ↓','/axle-impact.csv','axle-impact.csv'));
-  if (r.id === 'D057') links.push(itemLink('Stop checks ↓','/axle-stops.csv','axle-stops.csv'));
-  if (r.id === 'D058') links.push(itemLink('Axle dimensions ↓','/retained-dimensions.csv','retained-dimensions.csv'));
+  if (r.id === 'D057') {
+    const stop=sim?.rail==='seated'?'spring-stops.csv':'axle-stops.csv';
+    links.push(itemLink('Stop checks ↓','/'+stop,stop));
+  }
+  if (r.id === 'D058' && sim?.rail !== 'seated') links.push(itemLink('Axle dimensions ↓','/retained-dimensions.csv','retained-dimensions.csv'));
   if (r.id === 'D054') {
     links.push(itemLink('Fork depths ↓', '/fork-template.csv', 'fork-template.csv'));
     links.push(itemLink('Fit sheet ↓', '/axle-template.csv', 'axle-template.csv'));
-    links.push(itemLink('Simulated gaps ↓', '/retained-gaps.csv', 'retained-gaps.csv'));
+    const gaps=sim?.rail==='seated'?'pulse-gaps.csv':'retained-gaps.csv';
+    links.push(itemLink('Simulated gaps ↓', '/'+gaps, gaps));
   }
   return links;
 }
@@ -1263,12 +1335,15 @@ async function showCatalog() {
     catch { $('caution').textContent='Parts list unavailable. Reload the local lab.'; return; }
   }
   const buy=list==='buy', term=$('filter').value.toLowerCase().trim();
-  const rows=parts[list].filter(r=>Object.values(r).join(' ').toLowerCase().includes(term));
+  const seated=sim?.rail==='seated';
+  const catalog=seated?parts.seated:parts;
+  const rows=catalog[list].filter(r=>Object.values(r).join(' ').toLowerCase().includes(term));
   for (const b of all('[data-list]')) b.classList.toggle('active', b.dataset.list===list);
   $('retainerPrint').hidden = $('gaugePrint').hidden = $('axlePrint').hidden = $('acmPrint').hidden = $('fcstd').hidden = $('deckprint').hidden = $('powerprint').hidden = buy;
+  $('springPrint').hidden = buy || !seated;
   $('inspection').hidden = !buy;
-  $('sheet').href='/'+list+'.csv';
-  $('matches').textContent=rows.length+' of '+parts[list].length;
+  $('sheet').href=(seated?'/preload/':'/')+list+'.csv';
+  $('matches').textContent=(seated?'I · ':'H · ')+rows.length+' of '+catalog[list].length;
   $('caution').textContent=buy
     ? 'Supplier references · 29 Dec 2026 · Fit, stock and substitutions need confirmation.'
     : 'Millimetres · Review files for quoting. D030–31 are included in D027. DW1–7 are alternatives. Make a second D033 pair for screening. The CSV covers mechanical parts.';

@@ -18,6 +18,7 @@ class Wheel:
     phase: float = 0.0
     reverse: bool = False
     seat: float = 0.0  # error in wheel centre relative to nominal, mm
+    friction: float = 0.0  # resisting torque at relative rotation, N m
     travel: float = 0.20  # adjustable end float, mm
 
 
@@ -27,12 +28,26 @@ class Drive:
     count: int = g.STATIONS
     reserve: float = 0.16
     retained: bool = True
+    seated: bool = False
+    transitions: int = 0
+
+    @property
+    def inertia(self):
+        if self.seated:
+            assert self.retained and not any(w.travel for w in self.wheels)
+            return spring_mass()
+        return mass(self.retained)
 
     @property
     def added_kg(self):
         if not self.retained:
             return 0.
-        return .004*(mass()['assembly_g']-mass(False)['assembly_g'])
+        return .004*(self.inertia['assembly_g']-mass(False)['assembly_g'])
+
+
+def seated_drive():
+    # 9.8 N and a 0.145 friction coefficient at 2 mm effective radius.
+    return Drive((Wheel(travel=0.,friction=.002842),)*4,seated=True,transitions=2)
 
 
 def sample(seed, retained=False):
@@ -55,12 +70,17 @@ def mass(retained=True):
     return json.loads((OUT / "wheel.json").read_text())["mass" if retained else "original_mass"]
 
 
+@lru_cache(None)
+def spring_mass():
+    return json.loads((OUT / "spring-inertia.json").read_text())
+
+
 def vec(*vals):
     return " ".join(format(v, ".12g") for v in vals)
 
 
 def configure(hub, wi, drive):
-    dims = mass(drive.retained)
+    dims = drive.inertia
     name = g.LABELS[wi]
     w = drive.wheels[wi]
     hand = g.HAND[wi] * (-1 if w.reverse else 1)
@@ -96,6 +116,7 @@ def configure(hub, wi, drive):
             solreflimit=".002 1",
             solimplimit=".995 .999 .0002",
             damping="0.00001",
+            frictionloss=vec(w.friction),
         )
     ET.SubElement(
         rim,

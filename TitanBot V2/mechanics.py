@@ -168,7 +168,7 @@ class Assembly:
         )
 
 
-def chassis(a):
+def chassis(a, seated=False):
     holes = POSTS + CLAMPS + [(x, -40.25) for x in [-19, 19]]
     floor = slab(*FRAME, holes[:-2], r=3).faces(">Z").workplane().pushPoints(holes[-2:]).hole(3.6)
     floor = floor.faces(">Z").workplane().pushPoints(axle.KEEL).hole(2.6)
@@ -217,7 +217,7 @@ def chassis(a):
                     ((0, 1, 0), -90 * u),
                 )
             a.add("Shim", slab(49, 17, 0.95), (u * 75, 25.5 * v, 3), "tire")
-            mecanum_cad.install(a, u, v, label)
+            mecanum_cad.install(a, u, v, label, 'spring' if seated else True)
             if v == -1:
                 axle_cad.install(a, u)
             a.add(
@@ -471,7 +471,7 @@ def payload(a):
     a.add("Lens", ring(5.5, 10.75), (108.25, 0, 136.7), "glass", "camera", ((0, 1, 0), 90))
 
 
-def inspect(a):
+def inspect(a, seated=False):
     # Narrow phase examines solids, not just their bounding boxes.
     solids = []
     clashes = []
@@ -520,7 +520,7 @@ def inspect(a):
         clashes=clashes,
         supplier_model_overlaps=vendor_contacts,
         screws=len(a.fasteners),
-        axle_drawbars=a.names["Axle drawbar"],
+        axle_drawbars=a.names["Axle long drawbar" if seated else "Axle drawbar"],
         wheel_screws=sum(q for k,q in a.names.items() if k.startswith("Wheel screw ")),
         blower_screws=a.names["M4x25 PH2"],
         slide_screws=a.names["M2x12"],
@@ -531,6 +531,9 @@ def inspect(a):
         min_engagement_mm=min(j[-1] for j in a.fasteners),
         min_bottom_margin_mm=min(j[-2] - j[-1] for j in a.fasteners),
     )
+    if seated:
+        save("spring-clearance.json",result)
+        return result
     table(
         OUT / "fasteners.csv",
         [
@@ -602,7 +605,7 @@ def inspect(a):
     return result
 
 
-def export(a, step=False):
+def export(a, step=False, target=None):
     assembly = cq.Assembly(name="T2")
     shapes = {}
     objects = []
@@ -658,16 +661,16 @@ def export(a, step=False):
         )
     info = json.dumps(objects).encode()
     info += b" " * (-len(info) % 4)
-    (OUT / "assembly.bin").write_bytes(struct.pack("<I", len(info)) + info + data)
+    (target or OUT / "assembly.bin").write_bytes(struct.pack("<I", len(info)) + info + data)
     if step:
         assembly.export(str(OUT / "Titan-V2.step"))
         cq.exporters.export(insert().val(), str(OUT / "M3-insert.step"))
     print("Mesh bytes", len(data), flush=True)
 
 
-def build():
+def build(seated=False):
     a = Assembly()
-    chassis(a)
+    chassis(a, seated)
     logic(a)
     payload(a)
     return a

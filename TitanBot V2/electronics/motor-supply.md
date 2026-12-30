@@ -1,5 +1,7 @@
 # Motor supply review
 
+Revision I uses the same 3.3 V hardware with a dedicated [seated_3v3 target](../platformio.ini). On a qualifying direction change, the [controller](../src/control.h) brakes for 80 ms before a pure lateral command of at least 75%. On entry to pure yaw it alternates 10 ms of braking with 10 ms of coasting three times, then brakes for 80 ms. Other transitions retain 140 ms. Link loss and range trips retain full braking for 250 ms. See [DRV8833 table 1](https://www.ti.com/lit/ds/symlink/drv8833.pdf) for high/high shorted and low/low coast. Verify actual pin transitions, switching transients, current and winding temperature on a protected fixture. Separate pin writes can expose intermediate states. [Compiled only](../results/firmware-seated.json). See [matched trials](../results/spring-transitions.csv) and [holdout](../results/pulse-system.csv).
+
 Revision G adds [lateral compensation](../fabrication/wheel.md#matched-motion-comparison) only in the fitted 3.3 V configuration. Full-scale strafe can reach 75% duty. The original forward and turn limits, standalone scope fixtures and older comparison populations retain their earlier settings. See [new motion trials](../results/sorted-broad.csv) and [first-article gates](../bench/README.md). The selected population's largest modeled winding current was 0.598 A. This short-run peak does not bound stalls, locked rollers or long thermal duty.
 
 **29 December 2026 · mounted candidate · physical release on hold**

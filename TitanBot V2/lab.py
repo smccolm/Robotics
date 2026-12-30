@@ -11,7 +11,7 @@ import webbrowser
 from aiohttp import web
 
 from design import OUT, ROOT
-from wheel_drive import Drive
+from wheel_drive import Drive,seated_drive
 from rig import Rig, base
 from regulated import Supply
 from grasp import plant, command as payload_command
@@ -29,6 +29,9 @@ ASSETS = {
     "/power.svg": ROOT / "fabrication/power.svg",
     "/decks.svg": ROOT / "fabrication/decks.svg",
     "/make.csv": ROOT / "fabrication/make.csv",
+    "/spring.png": ROOT / "renders/spring.png",
+    "/seated.png": ROOT / "renders/seated.png",
+    "/spring-template.csv": ROOT / "bench/spring-template.csv",
     "/retainer.png": ROOT / "renders/retainer.png",
     "/retainer.svg": ROOT / "fabrication/retainer.svg",
     "/retainer-template.csv": ROOT / "bench/retainer-template.csv",
@@ -54,6 +57,19 @@ ASSETS = {
     "/RoomEnvironment.js": THREE / "examples/jsm/environments/RoomEnvironment.js",
 }
 for name in [
+    "preload.json",
+    "pulse.json",
+    "pulse-joint.csv",
+    "pulse-system.csv",
+    "pulse-dimensions.csv",
+    "pulse-gaps.csv",
+    "pulse-impacts.csv",
+    "spring-system.csv",
+    "spring-impact-trace.csv",
+    "spring-refined.csv",
+    "spring-transitions.csv",
+    "spring-clearance.json",
+    "spring-stops.csv",
     "retained.json",
     "retained-joint.csv",
     "retained-gaps.csv",
@@ -232,10 +248,19 @@ for title, project, location in (
     )
 
 
+PRELOAD=ROOT/"fabrication/preload"
+for name in ["spring.svg","spring.bin","Titan-V2-I.step","Seated-wheel.step","buy.csv","make.csv","coverage.csv"]:
+    ASSETS["/preload/"+name]=PRELOAD/name
+for name in ("D059_Cup.step","D060_Drawbar.step"):
+    ASSETS["/parts/"+name]=PRELOAD/name
+CATALOG["seated"]={"buy":read_list("fabrication/preload/buy.csv"),
+    "make":read_list("fabrication/preload/make.csv")+[r for r in CATALOG["make"] if r["solid"].endswith(".kicad_pcb")]}
+
+
 class Bench:
     def __init__(self):
-        self.rail = "installed"
-        self.r = Rig()
+        self.rail = "seated"
+        self.r = Rig(drive=self.wheelset())
         self.opening = None
         self.fit_supply(5)
         self.owner = None
@@ -245,9 +270,12 @@ class Bench:
         self.last = 0
         self.demo = False
 
+    def wheelset(self):
+        return seated_drive() if self.rail=="seated" else Drive()
+
     def fit_supply(self, seed):
         if self.rail != "pack":
-            self.r.drive_supply = Supply(seed, self.rail)
+            self.r.drive_supply = Supply(seed, "installed" if self.rail=="seated" else self.rail)
 
     def command(self, socket, m):
         if not isinstance(m, dict):
@@ -263,13 +291,13 @@ class Bench:
         if action == "supply":
             if self.r.armed or self.r.ctrl.brake or self.r.tool or self.fault != "clear":
                 return
-            if m.get("mode") not in ("pack", "fast", "slow", "low", "installed"):
+            if m.get("mode") not in ("pack", "fast", "slow", "low", "installed", "seated"):
                 return
             self.rail = m["mode"]
             action = "reset"
         if action == "reset":
             self.opening = None
-            self.r = Rig()
+            self.r = Rig(drive=self.wheelset())
             self.fit_supply(5)
             self.coast = 0
             self.demo = False
@@ -280,7 +308,7 @@ class Bench:
                 return
             if action == "payload":
                 self.opening = None
-                self.r = plant(42004, "washer", drive=Drive())
+                self.r = plant(42004, "washer", drive=self.wheelset())
                 self.fit_supply(42004)
             else:
                 if self.rail != "installed":
@@ -397,7 +425,7 @@ class Bench:
                 if not continue_after_step:
                     state = self.r.state()
                     state["rail"] = self.rail
-                    state["jaw_us"] = self.r.ctrl.jaw_width(self.rail == "installed")
+                    state["jaw_us"] = self.r.ctrl.jaw_width(self.rail in ("installed","seated"))
                     source = self.r.drive_supply
                     state["VM"] = float(source.vm if source else self.r.volts)
                     state["fault"] = self.fault

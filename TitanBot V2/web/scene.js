@@ -19,9 +19,10 @@ const looks = {
 export async function setup() {
   const canvas = document.querySelector('#scene'),
     scene = new T.Scene();
-  const [cfg, file] = await Promise.all([
+  const [cfg, baseMesh, springMesh] = await Promise.all([
     fetch('/world').then((r) => r.json()),
     fetch('/assembly.bin').then((r) => r.arrayBuffer()),
+    fetch('/preload/spring.bin').then((r) => r.arrayBuffer()),
   ]);
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
@@ -75,8 +76,12 @@ export async function setup() {
     part.rotation.x = Math.PI / 2;
     return part;
   };
-  const length = new DataView(file).getUint32(0, true);
-  const parts = JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, length)));
+  const swap = [];
+  const parts = [baseMesh, springMesh].flatMap((file, version) => {
+    const length = new DataView(file).getUint32(0, true);
+    return JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, length)))
+      .map(row => ({...row, version, file, length}));
+  });
   const geo = new Map(),
     mats = new Map(),
     pivots = {
@@ -122,18 +127,19 @@ export async function setup() {
     pos,
     rot,
     layer,
-    span: [offset, n],
+    span: [offset, n], version, file, length,
   } of parts) {
     const pivot = vec(...(pivots[layer] || [0, 0, 0]));
     if (!layers[layer]) layers[layer] = group(bot, pivot);
-    if (!geo.has(offset)) {
+    const address = version ? baseMesh.byteLength + offset : offset;
+    if (!geo.has(address)) {
       const g = new T.BufferGeometry();
       g.setAttribute(
         'position',
         new T.BufferAttribute(new Float32Array(file, length + 4 + offset, 3 * n), 3),
       );
       g.computeVertexNormals();
-      geo.set(offset, g);
+      geo.set(address, g);
     }
     if (!mats.has(color)) {
       const metal = ['#bac2cb', '#748493', '#d6a34a', '#475568'].includes(color);
@@ -156,7 +162,8 @@ export async function setup() {
         finishMaterial = mats.get(kind);
       }
     }
-    const part = mesh(layers[layer], geo.get(offset), finishMaterial);
+    const part = mesh(layers[layer], geo.get(address), finishMaterial);
+    if (version || /^(Axle drawbar |Axle lock)/.test(name)) swap.push([part, !!version]);
     part.position.fromArray(pos).sub(pivot);
     part.rotation.set(...rot.map((t) => t * rad), 'ZYX');
     if (name.startsWith('M3x8') && !macro.children.length) {
@@ -167,7 +174,7 @@ export async function setup() {
     if (layer === 'fasteners') fasteners.push([part, pos[2]]);
     if (layer === 'latch') pins.push([part, pos]);
     if (/^(Pack |Sled|Foam|End cushion)/.test(name)) pack.push([part, pos[1]]);
-    if (wheels.includes(layer) && /^(TT shaft |Encoder \d|Axle drawbar |Axle lock|Axle sleeve )/.test(name)) {
+    if (wheels.includes(layer) && /^(TT shaft |Encoder \d|Axle (?:long )?drawbar |Axle spring |Axle cup |Axle lock|Axle sleeve )/.test(name)) {
       shafts.push({ part, side: wheels.indexOf(layer), initial: part.quaternion.clone(),
         initialY: part.position.y, coupling: name.startsWith('Axle sleeve') });
     }
@@ -461,18 +468,19 @@ export async function setup() {
     document.querySelector('#label').textContent = 'V2   /   0' + (Object.keys(looks).indexOf(mode) + 1);
     document.querySelector('#hint').hidden = mode === 'camera';
   }
-  const titles = { retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
+  const titles = { seated: 'TitanBot V2', spring: 'Spring seat', retainer: 'Axle section', interface: 'Keyed coupling', gauge: 'Dry fit · D054', encoder: 'Axle encoder', hero: 'TitanBot V2', board: 'Control deck', power: 'Converter carrier', cooling: 'Blower and BLE slide', drive: 'Mecanum drive' };
   for (const btn of document.querySelectorAll('[data-shot]')) {
     btn.onclick = () => {
-      const key = btn.dataset.shot;
+      const key = btn.dataset.shot === 'hero' && (!sample || sample.rail === 'seated')
+        ? 'seated' : btn.dataset.shot;
       for (const b of document.querySelectorAll('[data-shot]')) b.classList.toggle('active', btn === b);
       const image = document.querySelector('#still');
       if (!image.src.endsWith('/' + key + '.png')) image.src = '/' + key + '.png';
       image.alt = titles[key] + ' CAD render';
       document.querySelector('#full').href = image.src;
       document.querySelector('#name').textContent = titles[key];
-      document.querySelector('#label').textContent = 'V2   /   H';
-      document.querySelector('#description').textContent = key === 'retainer' ? 'M1.6 drawbar · Cut through the shaft and hub · Housing omitted' : key === 'interface' ? '60 mm wheel · Sleeve withdrawn 36 mm · Reconstructed hub' : key === 'gauge' ? 'Gauge against both shafts · Remove before fitting rotors' : key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Harness removed · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
+      document.querySelector('#label').textContent = ['spring','seated'].includes(key) ? 'V2   /   I' : 'V2   /   H';
+      document.querySelector('#description').textContent = key === 'spring' ? 'D-111 · Ground ends · 4.80 mm installed · 0.29 mm stop gap' : key === 'retainer' ? 'M1.6 drawbar · Cut through the shaft and hub · Housing omitted' : key === 'interface' ? '60 mm wheel · Sleeve withdrawn 36 mm · Reconstructed hub' : key === 'gauge' ? 'Gauge against both shafts · Remove before fitting rotors' : key === 'encoder' ? 'Front pair · Shafts and deck hidden · 20 slots per turn' : key === 'cooling' ? 'ACM-01 · 16.8 × 12.8 mm discharge · 25 mm slide' : key === 'power' ? 'Harness removed · 5 V logic, 3.3 V drive and 5 V servo' : 'CAD render · Open image for full resolution';
     };
   }
   function choose(btn) {
@@ -493,6 +501,7 @@ export async function setup() {
     invalidate = false;
     const world = arena.visible,
       s = sample;
+    for (const [part, seated] of swap) part.visible = seated === (s.rail === 'seated');
     spread += ((mode === 'exploded' ? 1 : 0) - spread) * 0.12;
     if (world) {
       bot.position.fromArray(s.pose).multiplyScalar(1000);
@@ -568,5 +577,12 @@ export async function setup() {
     renderer.render(scene, camera);
   }
   draw();
-  return (s) => (sample = s);
+  return (s) => {
+    const changed = sample?.rail !== s.rail;
+    sample = s;
+    if (changed) {
+      invalidate = true;
+      if (mode === 'photo') document.querySelector('[data-shot="hero"].active')?.click();
+    }
+  };
 }

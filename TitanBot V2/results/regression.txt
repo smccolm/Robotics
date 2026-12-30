@@ -73,6 +73,15 @@ test_fork_selection_before_assembly (test_lab.WheelTests.test_fork_selection_bef
 test_lateral_cap (test_lab.WheelTests.test_lateral_cap) ... ok
 test_rotary_sweep (test_lab.WheelTests.test_rotary_sweep) ... ok
 test_wrong_handed_rollers (test_lab.WheelTests.test_wrong_handed_rollers) ... ok
+test_equilibrium_and_limits (test_preload.SpringTests.test_equilibrium_and_limits) ... ok
+test_holdout (test_preload.SpringTests.test_holdout) ... ok
+test_inspection (test_preload.SpringTests.test_inspection) ... ok
+test_parts (test_preload.SpringTests.test_parts) ... ok
+test_projection (test_preload.SpringTests.test_projection) ... ok
+test_replay (test_preload.SpringTests.test_replay) ... ok
+test_resolution (test_preload.SpringTests.test_resolution) ... ok
+test_shift_and_phase (test_preload.SpringTests.test_shift_and_phase) ... ok
+test_transitions (test_preload.SpringTests.test_transitions) ... ok
 test_joint_cohort (test_retainer.AxleTests.test_joint_cohort) ... ok
 test_local_screen (test_retainer.AxleTests.test_local_screen) ... ok
 test_mission_replay_and_impacts (test_retainer.AxleTests.test_mission_replay_and_impacts) ... ok
@@ -91,6 +100,6 @@ Rim 6021.686095805532 1
 ok
 
 ----------------------------------------------------------------------
-Ran 81 tests in 54.909s
+Ran 90 tests in 62.129s
 
 OK

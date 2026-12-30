@@ -1,8 +1,24 @@
 # TitanBot V2 engineering lab
 
-**Revision H · 29 December 2026 · speculative prototype**
+**Revision I · 29 December 2026 · speculative prototype**
 
-[Open the local lab](http://127.0.0.1:8790/) · [Assembly STEP](exports/Titan-V2.step) · [KiCad](electronics/Titan.kicad_pro) · [Actuator permit](electronics/permit/README.md) · [Wiring](electronics/wiring.md) · [Build notes](assembly.md) · [Physical qualification](bench/README.md) · [Cooling and radio CAD](fabrication/ACM-01.md)
+[Open the local lab](http://127.0.0.1:8790/) · [Assembly STEP](fabrication/preload/Titan-V2-I.step) · [KiCad](electronics/Titan.kicad_pro) · [Actuator permit](electronics/permit/README.md) · [Wiring](electronics/wiring.md) · [Build notes](assembly.md) · [Physical qualification](bench/README.md) · [Cooling and radio CAD](fabrication/ACM-01.md)
+
+**308 of 320 simulated builds passed (96.25%).** The exact one-sided 95% lower bound is 93.99% for the assumed population. **Zero physical builds have been qualified.** The real-world 90% target remains open. Hold before ordering or machining the rotor. Inspect a spare gearbox and hub, measure stiffness and loads, and check the cooling margin under sustained duty.
+
+[Wheel cutaway](renders/spring.png) · [A3 section](fabrication/preload/spring.svg) · [Design and sources](fabrication/preload/README.md) · [Supplier BOM](fabrication/preload/buy.csv) · [Mechanical parts](fabrication/preload/make.csv) · [All trials](results/pulse-system.csv) · [Force trace](results/spring-impact-trace.csv) · [Bench procedure](bench/README.md#spring-loaded-axles)
+
+A calibrated spring holds each wheel on its shoulder. A common length met the modeled preload limits at every wheel in 200/320 sets. Individual settings passed the dimensional screen in 320/320. On 36 selected difficult cases, a shorter brake before strafing and pulsed braking before yaw improved combined passes from 18 to 35. The headline result uses **320 different builds**. Two failed washer fit, six missed the cooling reserve and four failed joint limits. Both optical profiles and all four modeled stiffness values are required. The 50 µA stray-light stress remains outside the accepted envelope.
+
+**Load predictions remain sensitive to simulation step size.** Among [21 selected replays](results/spring-refined.csv), the motion passed at all three resolutions but the joint failed on 4, 0 and 3 cases at 1, 0.5 and 0.25 ms. The peak shoulder reaction exceeded the proposed 20 N limit. The one-way load model and [shaft FEA](results/rotor.json) need physical correlation. No catalog bearing capacity was inferred.
+
+![TitanBot V2 with spring-loaded axle hardware](renders/seated.png)
+
+The [reconciliation](fabrication/preload/coverage.csv) links 747 CAD instances in 216 groups to 71 purchase lines, 65 mechanical records and three PCB designs. Shared parts include a temporary gauge, shims and reference geometry. The buying list includes external fixture and harness items. Source quality ranges from supplier STEP to provisional reconstruction. [Open inspections](sourcing/inspection.csv) identify unverified interfaces.
+
+### Revision H archive
+
+[Free-play assembly](exports/Titan-V2.step) · [Free-play purchase list](sourcing/buy.csv) · [Free-play shop list](fabrication/make.csv)
 
 **307 of 320 simulated builds passed (95.94%).** The one-sided 95% lower bound is **93.62% for this model population**. Zero physical builds have been qualified. The 90% real-world target remains open. **Hold for rotor and hub inspection, bearing loads and impact testing.** A stiff joint could exceed the proposed proof load.
 
@@ -39,7 +55,7 @@ The [control deck](renders/board.png), [converter close-up](renders/power.png), 
 
 On the prepared Windows workspace, launch from this folder with `python project.py lab`. If it is already running, follow the link above. The server binds to loopback only and controls a simulated robot. It never connects to a physical radio.
 
-1. Open **Digital twin → Studio** for still images. Choose **Assembly** to orbit or **Arena → Run sequence** to exercise the controller. The robot drives forward, strafes, rotates and loses its radio signal. Wait for the brake to release, then reset. The lab opens on **3.3 V · fitted**. Select **Original release**, reset and choose **Wide release** to compare the same 50 g token on specimen 127034. Changing the rail resets the arena. Use **Oscilloscope → Motor voltage** and **Test results → 3.3 V holdout** to review the comparison.
+1. Open **Digital twin → Studio** for still images. Choose **Assembly** to orbit or **Arena → Run sequence** to exercise the controller. The robot drives forward, strafes, rotates and loses its radio signal. Wait for the brake to release, then reset. The lab opens on **3.3 V · I spring**. Switch to **3.3 V · H gap** for the archived comparison. Select **Original release**, reset and choose **Wide release** to compare the same 50 g token on specimen 127034. Changing the rail resets the arena. Use **Oscilloscope → Motor voltage** and **Test results → 3.3 V holdout** to review the comparison.
 2. **Arm** grants one browser manual control. Hold W/S for forward/reverse, A/D for strafe and Q/E to turn. Use the pan and grip sliders. Esc stops. A second browser may stop the sim. Changing study tabs, closing the driving window or missing the client heartbeat ends control.
 3. Try **Fault injection**. For a stall, hold a drive command. For the 10 cm obstacle, request forward motion. Clear the fault and arm again. Compare **Blower off** and **Inlet 88% blocked** while watching Blower and Outlet. The latter keeps rotating. The short simulation pauses at rest. In **Power & cooling** compare the operating points and discharge limits. Open **Test results → Cooling fit** to see how each fabrication route affects the same 320 trials. In **Oscilloscope** inspect **Fan tach** and **Tach rise**.
 4. Inspect **Electronics** with the tool deck removed, **Exploded**, **Camera** and **M3 thread**. Drag to orbit and scroll to zoom. The camera view is synthetic. The presentation turntable stays centered while Arena tracks world position.
@@ -48,9 +64,11 @@ On the prepared Windows workspace, launch from this folder with `python project.
 
 7. Choose **Studio → Encoder** for the axle assembly. Select **FL encoder open** in fault injection, then **Run sequence**. Watch FL stay at zero as the other counters advance, followed by the stall trip. Reset before the next run. See **Carrier PCB → Axle encoder**, **Oscilloscope → Encoder** and **Oscilloscope → Stray light**. Try **Encoder light · 30 µA** and **Encoder light · 80 µA** on separate runs. Inspect **Test results → Optical margin** for the paired missions and **Studio → Gauge** for the temporary tool.
 
-8. Open **Studio → Socket** to see the removed coupling. Compare **Test results → Wheel play** and **Roller contact**. Hover the shaft counters during motion for the four relative angles. **Optical margin** now shows the depth-selected group. **Unsorted forks** shows the earlier G trials. The release comparison on specimen 127034 uses the archived drivetrain. Normal arena and payload runs use H.
+8. Open **Studio → Socket** to see the removed coupling. Compare **Test results → Wheel play** and **Roller contact**. Hover the shaft counters during motion for the four relative angles. **Optical margin** now shows the depth-selected group. **Unsorted forks** shows the earlier G trials. The release comparison on specimen 127034 uses the archived drivetrain. Normal arena and payload runs use the selected drive.
 
-9. **Studio → Section** shows D055–58 in place. **Test results → Axial fit** compares the nut settings. **Stop force** shows signed wheel reactions and **Structure → Axle stress** sweeps shaft angle. The counter tooltip includes peak pull. In **Parts & fabrication → Custom** search for D055 and open **Retainer** for the drawing. The custom tab includes three PCB designs alongside the mechanical schedule.
+9. **Studio → H section** shows D055–58 in place. **Test results → H axial fit** compares the nut settings. **H stop force** shows signed wheel reactions and **Structure → Axle stress** sweeps shaft angle. The counter tooltip includes peak pull. In **Parts & fabrication → Custom** search for D055 and open **Retainer** for the drawing. The custom tab includes three PCB designs alongside the mechanical schedule.
+
+10. **Studio → Spring** shows the revised hardware cut open. Compare **Test results → Spring fit**, **Impact** and **Resolution**. In **Parts & fabrication → Custom** use D059 or D060 to inspect the cup and bar. The motor rail selector changes the catalog, assembly STEP and full-build image. Earlier close-ups remain available for reference.
 
 ## Scope and provenance
 
@@ -83,7 +101,8 @@ This is a new 264 mm open frame that preserves the 60 mm wheel concept with axle
 | [DevKit fit](results/devkit-fit.json) | Original controller outline offset 6.40 mm and male spacer missing | [All 44 holes](sourcing/devkit-drill.csv) register with the supplier drawing. Stack height 11.05 mm. Inspect contacts, module revision and USB reach. |
 | [Wheel restraint](fabrication/retainer.md) | The original fit had no confirmed axial load path. | A through-bar and adjustable nut provide hard stops. Twenty-eight [axial and thread checks](results/axle-stops.csv) pass. Physical impact, bore feasibility and bearing loads remain open. |
 | [Wheel and drive](fabrication/wheel.md) | An ideal coupling hid nearly 8° of possible free travel. With modeled clearance 57/64 passed the loaded sequence. | The 3.3 V controller permits more lateral duty. 63/64 passed at both contact resolutions. Two seeds exchanged outcomes. |
-| [Geometry](results/clearance.json) and [service](results/service.json) | Early axle, clamp, encoder and blower conflicts. Keeper could not exit downwards. | 739 instances, 739 checked, zero inter-assembly clashes in that screen. Three internal 815 model overlaps are reported separately. Two pin withdrawals, side egress, 49 tool poses and six exact M3 thread pairs checked. All eight M2 × 8 encoder screws, six M1.6 mounting pairs, four M1.6 drawbars, six cooling and slide screw pairs and the radio bulkhead enter the static assembly check. |
+| [Spring seat](results/spring-clearance.json) | The 1 ms replay with free play reached 105.44 N net reaction at the stiff limit. | The preloaded joint reached 11.84 N net and 21.67 N internally at the shoulder. The static geometry check covers 747 instances. See the [model limits](fabrication/preload/README.md). |
+| [H geometry](results/clearance.json) and [service](results/service.json) | Early axle, clamp, encoder and blower conflicts. Keeper could not exit downwards. | 739 instances, 739 checked, zero inter-assembly clashes in that screen. Three internal 815 model overlaps are reported separately. Two pin withdrawals, side egress, 49 tool poses and six exact M3 thread pairs checked. All eight M2 × 8 encoder screws, six M1.6 mounting pairs, four M1.6 drawbars, six cooling and slide screw pairs and the radio bulkhead enter the static assembly check. |
 | [Cooling and cable fit](fabrication/ACM-01.md) | 4.5 mm tray bores accepted 10,919/12,000 sampled blower pairs. The original routing entered the wrong face of the antenna mount. | 5.2 mm accepted all sampled pairs. [Coax clearance](results/wire-fit.json) 0.70 mm. Duct delivery drops from 2.19 to 0.84 CFM at 88% obstruction while the tach still reads 150 Hz. |
 
 In **Carrier PCB** compare both boards and their cutter paths. In **Oscilloscope** inspect the interlock trace and open-wire edges. Opening the motor sleep wire alone leaves servo pulses enabled. A reconnected request can restore both outputs. Keep both actuator supply branches on a separate, manually reset disconnect. The gate study assumes stable rails and runs separately from the vehicle dynamics.
@@ -153,8 +172,8 @@ The included lab assets support a fast launch. The installer creates a project-l
 | `python project.py prepare` | Regenerate CAD, individual STEP/STL parts, FEA, wiring, power studies and native library |
 | `python project.py electronics` | Rebuild KiCad, ngspice and isolation outputs with the Docker toolchain |
 | `python project.py freecad` | Generate the native [ACM assembly](fabrication/ACM-01.FCStd) in Docker after prepare. Compare all six shapes to shop STEP and test a parametric edit. |
-| `python project.py render` | Rebuild all nine studio shots after changing geometry or wiring. Requires Blender 5.x on PATH or the default Windows install. |
-| `python project.py firmware` | Compile the original and mounted 3.3 V motor rail targets with PlatformIO. No upload. |
+| `python project.py render` | Rebuild all eleven studio shots after changing geometry or wiring. Requires Blender 5.x on PATH or the default Windows install. |
+| `python project.py firmware` | Compile the original, fitted 3.3 V and spring 3.3 V targets with PlatformIO. No upload. |
 | `python project.py test` | Recompute parity, logic, RF, tolerance and ledger summaries. Run the regression tests and JS syntax checks. |
 | `python project.py rebuild` | Run all engineering stages, tuning, holdouts, integrated validation and tests |
 | `python project.py pack` | Create a checksummed review ZIP in exports with sources, results and fabrication references |

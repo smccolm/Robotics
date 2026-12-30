@@ -1,0 +1,15 @@
+pair,shift_mm,turn_deg,interference_mm3
+cap to cup,0.0,0,0.0
+cap to cup,0.15,0,0.0
+cap to cup,0.29000000000000004,0,0.0
+cap to cup,0.31000000000000005,0,0.16227949212002904
+Axle locknut,-0.0875,-90.0,0.0
+Axle locknut,0.0,0,0.0
+Axle locknut,0.0875,90.0,0.0
+Axle locknut,0.35,360,0.0
+Axle locknut,0.175,0,0.1653184040706449
+Axle lock ring,-0.0875,-90.0,0.0
+Axle lock ring,0.0,0,0.0
+Axle lock ring,0.0875,90.0,0.0
+Axle lock ring,0.35,360,0.0
+Axle lock ring,0.175,0,0.06268287818621962

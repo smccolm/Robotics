@@ -130,6 +130,8 @@ class Rig:
         self.drive_supply = None  # Optional external VM study, independent of the pack monitor.
         self.rng = random.Random(seed)
         self.drive = drive
+        if drive and drive.transitions:
+            self.ctrl.transitions(drive.transitions)
         self.m = model(mass, mu, fixture, drive)
         self.dt = self.m.opt.timestep
         self.substeps = round(0.010 / self.dt)
@@ -163,6 +165,10 @@ class Rig:
         self.extreme_travel=np.zeros((2,4))
         self.thrust=np.zeros(4)
         self.axle_trace=None
+        self.seated = bool(drive and drive.seated)
+        if self.seated:
+            self.rims = np.array([self.m.body(n+"_tread").id for n in base.WHEELS])
+            self.outboard = np.array([1, -1, 1, -1])
         self.now = 0
         self.soc = soc
         self.wire = wire
@@ -278,7 +284,7 @@ class Rig:
             self.ticks,
         )
         self.armed = c.state == 1
-        brake = c.brake
+        brake = c.shorted
         # The optional payload model already includes pan current. An inhibited
         # PWM output cannot draw movement current from a stale drive request.
         accessory = 0.0
@@ -330,6 +336,8 @@ class Rig:
             mj.mj_step(self.m, self.d)
             if self.axial:
                 self.observe_axles()
+            elif self.seated:
+                self.observe_seat()
             if self.jammed:
                 self.d.qvel[self.v] = 0
                 self.d.qpos[self.q] = 0
@@ -341,6 +349,18 @@ class Rig:
             if not self.collision:
                 self.collision = bool((self.m.geom_group[self.d.contact.geom] == 1).any())
         self.now += 10
+
+    def observe_seat(self):
+        # Wrench on the complete wheel subtree by its parent. Sign-reverse
+        # the linear force to get external demand on a seated joint.
+        m, d = self.m, self.d
+        mj.mj_rnePostConstraint(m, d)
+        force = d.cfrc_int[self.rims, 3:]
+        self.thrust = -np.sum(force * d.xaxis[self.j], axis=1) * self.outboard
+        np.maximum(self.peak_stop[0], -self.thrust, out=self.peak_stop[0])
+        np.maximum(self.peak_stop[1], self.thrust, out=self.peak_stop[1])
+        if self.axle_trace is not None:
+            self.axle_trace.append(self.thrust)
 
     def observe_axles(self):
         # The generalized force includes floor contact. Select individual

@@ -168,7 +168,10 @@ def install(a, u, v, label, retained=True):
     def add(name, obj, material, point=centre, rot=turn):
         a.add(name + " " + label, obj, point, material, label, rot)
 
-    if retained:
+    if retained == "spring":
+        import spring_cad
+        spring_cad.install(a, u, v, label)
+    elif retained:
         import retainer
         retainer.install(a,u,v,label)
     else:

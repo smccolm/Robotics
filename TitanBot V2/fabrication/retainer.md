@@ -1,5 +1,7 @@
 # Axial wheel retention · revision H
 
+For the current [spring option](preload/README.md), keep the D055, D057 and D058 instructions. D060 replaces D056, D059 holds B71, and [DR-02](preload/spring.svg) replaces the free-play setting.
+
 Engineering review, 29 December 2026. **Hold before machining the rotor.** Reject this solution if the actual gear contains a pin, a retained steel shaft or an unsupported web, or if the outboard wheel face cannot transmit axial force. Zero hardware tests. Dimensions in mm.
 
 [A3 axial section and dimensions](retainer.svg) · [Assembly STEP](../exports/Titan-V2.step) · [Stop and thread checks](../results/axle-stops.csv) · [Load trace](../results/retainer-trace.csv) · [Physical worksheet](../bench/retainer-template.csv)

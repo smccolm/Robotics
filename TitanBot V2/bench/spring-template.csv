@@ -1,0 +1,5 @@
+unit,station,serial,record,rotor_ok,seat_ok,free_rotation,witness_intact,undamaged,no_lift,bore_mm,wall_mm,free_mm,od_mm,force_510_N,force_450_N,installed_mm,depth_mm,projection_mm,runout_mm,load_before_N,load_after_N,seat_peak_N,bearing_peak_N,max_stroke_mm,min_length_mm,proof_N,lock_mNm,length_error_mm,force_error_N,torque_error_mNm,cycles
+,FL,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,FR,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,RL,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,RR,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,

@@ -17,9 +17,9 @@
       </svg>
       <h1>TitanBot <em>V2</em></h1>
       <b class="subtitle">Engineering lab</b><span id="status">Starting</span>
-      <a class="parts" href="/buy.csv" download>Supplier BOM ↓</a>
-      <a class="parts" href="/make.csv" download>Custom parts ↓</a>
-      <a href="/Titan-V2.step" download>Assembly STEP ↓</a>
+      <a id="purchases" class="parts" href="/preload/buy.csv" download>Supplier BOM ↓</a>
+      <a id="customs" class="parts" href="/preload/make.csv" download>Custom parts ↓</a>
+      <a id="stepModel" href="/preload/Titan-V2-I.step" download>Assembly STEP ↓</a>
     </header>
     <nav aria-label="Engineering views">
       <button data-tab="twin">Digital twin</button>
@@ -40,8 +40,8 @@
             aria-label="TitanBot V2 physical assembly. Drag to rotate, scroll to zoom."
           ></canvas>
           <div id="photographs">
-            <a id="full" href="/hero.png" target="_blank" rel="noopener" title="Open full resolution CAD render">
-              <img id="still" src="/hero.png" alt="TitanBot V2 three-quarter CAD render" />
+            <a id="full" href="/seated.png" target="_blank" rel="noopener" title="Open full resolution CAD render">
+              <img id="still" src="/seated.png" alt="TitanBot V2 three-quarter CAD render" />
             </a>
             <div class="switch" id="shots" aria-label="Studio renders">
               <button class="active" data-shot="hero">Full build</button>
@@ -52,7 +52,8 @@
               <button data-shot="encoder">Encoder</button>
               <button data-shot="gauge">Gauge</button>
               <button data-shot="interface">Socket</button>
-              <button data-shot="retainer">Section</button>
+              <button data-shot="retainer">H section</button>
+              <button data-shot="spring">Spring</button>
             </div>
           </div>
           <div id="views" class="switch">
@@ -63,7 +64,7 @@
           </div>
           <div id="hint">Drag to orbit · Scroll to zoom</div>
           <div class="legend">
-            <small id="label">V2 / H</small>
+            <small id="label">V2 / I</small>
             <h2 id="name">TitanBot V2</h2>
             <span id="description">CAD render · Open image for full resolution</span>
           </div>
@@ -79,7 +80,8 @@
           </div>
           <label><span>Motor rail <output id="vm"></output></span>
             <select id="rail" title="Change the simulated motor supply and reset the arena">
-              <option value="installed" selected>3.3 V · fitted</option>
+              <option value="seated" selected>3.3 V · I spring</option>
+              <option value="installed">3.3 V · H gap</option>
               <option value="pack">2S · original</option>
               <option value="fast">5 V · fast decay</option>
               <option value="slow">5 V · slow decay</option>
@@ -136,6 +138,7 @@
           <a id="inspection" href="/inspection.csv" download>Inspection ↓</a>
           <a id="deckprint" href="/decks.svg" target="_blank" rel="noopener" hidden>Deck drawing ↗</a>
           <a id="powerprint" href="/power.svg" target="_blank" rel="noopener" hidden>Power drawing ↗</a>
+          <a id="springPrint" href="/preload/spring.svg" target="_blank" rel="noopener" hidden>Spring ↗</a>
           <a id="retainerPrint" href="/retainer.svg" target="_blank" rel="noopener" hidden>Retainer ↗</a>
           <a id="gaugePrint" href="/gauge.svg" target="_blank" rel="noopener" hidden>Axle gauge ↗</a>
           <a id="axlePrint" href="/axle.svg" target="_blank" rel="noopener" hidden>Axle drawing ↗</a>

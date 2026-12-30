@@ -72,7 +72,7 @@ void apply(){
     }
     // Keep a commanded grip through direction changes, but release OE on faults.
     if(ctl.brake){
-        for(int i=0;i<8;i++)ledcWrite(i,1023);
+        for(int i=0;i<8;i++)ledcWrite(i,ctl.shorted()?1023:0);
     } else for(int i=0;i<4;i++){
         const int p=lroundf(ctl.pwm[i]*1023);
         const auto ports=bridgePWM(p,slowDecay);
@@ -94,6 +94,9 @@ bool ready=false;
 void setup(){
 #ifdef EXTERNAL_MOTOR_3V3
     ctl.strafeReserve=.16f; // Dedicated 3.3 V motor supply only
+#ifdef SPRING_TRANSITIONS
+    ctl.transitions=SPRING_TRANSITIONS;
+#endif
 #endif
     pinMode(PIN_ENABLE,OUTPUT);digitalWrite(PIN_ENABLE,LOW);
     pinMode(PIN_SERVO_OE,OUTPUT);digitalWrite(PIN_SERVO_OE,HIGH);

@@ -38,11 +38,18 @@ struct Controller {
     // Dedicated 3.3 V motor rail only. Native comparison uses the same path.
     // The 2S build always retains MAX_DUTY.
     float strafeReserve=0;
+    // Qualification options for the preloaded drive on the external 3.3 V rail.
+    // 1 = shorten entry to strafe. 2 = also modulate brake on entry to yaw.
+    // 3 = same as 2 with four more lateral duty points.
+    uint8_t transitions=0, changeMs=140;
+    bool yawChange=false, coastSlot=false;
+    bool shorted() const { return brake && !coastSlot; }
     float limit() const {
         // Reduce lateral headroom as forward or yaw demand increases.
         const float lateral=clamp((fabsf(float(cmd.y))-fabsf(float(cmd.x))-
                                    fabsf(float(cmd.yaw)))*.001f,0,1);
-        return MAX_DUTY+clamp(strafeReserve,0,.16f)*lateral;
+        const float bonus=(transitions==3 && strafeReserve>=.16f) ? .04f : 0;
+        return MAX_DUTY+(clamp(strafeReserve,0,.16f)+bonus)*lateral;
     }
     // One outward sweep per deliberate full opening from a held grip at rest.
     bool gripped=false;
@@ -56,6 +63,7 @@ struct Controller {
     uint32_t brakeStart=0;
     bool active() const { return state==OK; }
     void stop(Trip reason,uint32_t now=0) {
+        coastSlot=yawChange=false;
         brake=active() && (reason==LOST || reason==RANGE);
         brakeStart=now;
         if(active()) { if(++session==0) session=1; sequence=0; }
@@ -80,7 +88,8 @@ struct Controller {
     }
     // One update per 10 ms. Link timeout or forward range trip shorts the windings briefly. Other faults disable the bridge.
     void tick(uint32_t now, const Inputs &in) {
-        if(brake && now-brakeStart>=(active()?140u:250u))brake=false;
+        coastSlot=false;
+        if(brake && now-brakeStart>=(active()?changeMs:250u))brake=false;
         if(!active()&&!brake) return;
         if(!in.run) return stop(INTERLOCK);
         if(!in.driver)return stop(BRIDGE);
@@ -89,7 +98,13 @@ struct Controller {
         if(fabsf(in.amps)> 4.5f)return stop(CURRENT);
         if(in.temp>72)return stop(HOT);
         if(active() && now-last>=TIMEOUT_MS)return stop(LOST,now);
-        if(brake){sweep=0;return;}
+        if(brake){
+            // Never modulate link loss, range trips, release or a neutral command.
+            const auto elapsed=now-brakeStart;
+            coastSlot=active() && yawChange && cmd.yaw && !cmd.x && !cmd.y &&
+                      elapsed<60 && ((elapsed/10)%2==1);
+            sweep=0;return;
+        }
         if(cmd.x>0 && (!(in.cm>21) || !std::isfinite(in.cm)))return stop(RANGE,now);
         const float x=cmd.x*.001f;
         float target[4]; mix(x,cmd.y*.001f,cmd.yaw*.001f,target);
@@ -102,6 +117,9 @@ struct Controller {
             projection+=target[i]*ceiling*pwm[i];
         }
         if(brakeOnChange && previous>.048f && projection<.21f*previous){
+            const bool fitted=transitions && strafeReserve>0;
+            changeMs=(fitted && !cmd.x && !cmd.yaw && std::abs(int(cmd.y))>=750)?80:140;
+            yawChange=fitted && transitions>=2 && !cmd.x && !cmd.y && cmd.yaw;
             brake=true; brakeStart=now; sweep=0;
             for(float &u:pwm)u=0;
             return;

@@ -5,6 +5,7 @@
 #else
 #define API extern "C"
 #endif
+#include "src/axial.h"
 using namespace titan;
 API Controller* make_controller() { return new Controller; }
 API void fitted_strafe(Controller* q,float reserve){q->strafeReserve=reserve;}
@@ -12,6 +13,8 @@ API void coast_comparison(Controller* q){q->brakeOnChange=false;}
 API void release_controller(Controller* q) {delete q;}
 API uint32_t current_session(Controller* q) {return q->session;}
 API int jaw_width(Controller* q,int wide){return q->jawWidth(wide!=0);}
+API void set_transitions(Controller* q,int mode) {q->transitions=mode;}
+API int motor_short(Controller* q){return q->shorted();}
 API int braking(Controller* q){ return q->brake; }
 API int accept_frame(Controller* q, uint32_t ms, Frame* p) {return q->receive(*p,ms);}
 API int advance(Controller* q,uint32_t ms, float* analog, int flags, uint32_t* ticks,float* output){

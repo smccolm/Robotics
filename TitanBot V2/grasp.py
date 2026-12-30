@@ -377,8 +377,12 @@ def trial(
     pickups=None,
     drive=None,
     reactions=None,
+    seat_trace=None,
 ):
     r = plant(seed, profile, impratio, dt, drag, drive)
+    if seat_trace is not None:
+        assert r.seated
+        r.axle_trace = seat_trace
     r.drive_supply = supply
     if pickups is not None:
         r.encoders = pickups
@@ -443,7 +447,7 @@ def trial(
         ",".join(reasons) or "ok",
     ]
     if reactions is not None:
-        assert len(r.axial)==4
+        assert r.seated or len(r.axial)==4
         for j in range(4):
             reactions.extend([round(float(x),6) for x in (*r.peak_stop[:,j],*(r.extreme_travel[:,j]*1000))])
     if record:

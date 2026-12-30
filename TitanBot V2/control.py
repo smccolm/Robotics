@@ -12,7 +12,7 @@ from design import ROOT
 from protocol import TRIPS as TRIPS
 from protocol import frame as frame
 
-SOURCES = (ROOT / "native.cpp", ROOT / "src/control.h", ROOT / "src/pins.h")
+SOURCES = (ROOT / "native.cpp", ROOT / "src/control.h", ROOT / "src/pins.h", ROOT / "src/axial.h")
 revision = hashlib.sha256(b"".join(p.read_bytes() for p in SOURCES)).hexdigest()[:16]
 DLL = ROOT / "exports" / ("controller-" + revision + (".dll" if os.name == "nt" else ".so"))
 
@@ -83,6 +83,8 @@ def load():
         ("fitted_strafe", None, [c_void_p, c_float]),
         ("coast_comparison", None, [c_void_p]),
         ("jaw_width", c_int, [c_void_p, c_int]),
+        ("set_transitions", None, [c_void_p,c_int]),
+        ("motor_short", c_int, [c_void_p]),
         ("braking", c_int, [c_void_p]),
         ("make_controller", c_void_p, []),
         ("release_controller", None, [c_void_p]),
@@ -123,6 +125,15 @@ class Controller:
     @property
     def brake(self):
         return bool(API.braking(self.obj))
+
+    @property
+    def shorted(self):
+        return bool(API.motor_short(self.obj))
+
+    def transitions(self, mode):
+        if mode not in (0,1,2,3):
+            raise ValueError("unknown transition controller")
+        API.set_transitions(self.obj,mode)
 
     def strafe(self, reserve):
         API.fitted_strafe(self.obj, reserve)

@@ -1,5 +1,7 @@
 # TitanBot V2 • prototype shop package • H
 
+**For revision I**, use the [spring assembly](preload/Titan-V2-I.step), [DR-02 section](preload/spring.svg), [mechanical schedule](preload/make.csv) and [joint review](preload/README.md). Read unchanged files from parts/. The two added STEP files are in preload/. The following H package supplies the shared components.
+
 Reviewed 29 December 2026. Use this folder for inspection and quoting. Production release is on hold. No files have been sent to a supplier.
 
 [Mechanical list](make.csv) · [Part files](parts/) · [Deck drawing](decks.svg) · [Carrier and rear posts](power.svg) · [Hole coordinates](deck-holes.csv) · [Assembly](../exports/Titan-V2.step) · [Purchase list](../sourcing/buy.csv) · [Open checks](../sourcing/inspection.csv)

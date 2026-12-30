@@ -15,6 +15,9 @@ def estimate(retained=True):
     density = {"Wheel pin": 7.85, "Wheel screw": 7.85, "Roller": 1.13, "TT coupling": 1.41}
     if retained:
         density.update({"Axle drawbar":7.8,"Axle locknut":7.9,"Axle lock ring":1.15,"Axle sleeve":2.70,"Axle cap":2.70})
+    if retained == "spring":
+        density["Axle cup"] = 2.70
+        density["Axle long drawbar"] = 7.8
     a = Assembly()
     cad.install(a, 1, 1, "FL",retained)
     rows = []
@@ -26,6 +29,8 @@ def estimate(retained=True):
         cg = np.array(p.Center().toTuple()) - origin
         # Volume mm³ and unit-density principal tensor mm^5 to SI.
         d = density.get(item, 1.13) * 1e-6
+        if item == "Axle spring":
+            d = 0.0001362 / p.Volume()  # retain supplier mass despite illustrative ground ends
         m = p.Volume() * d
         I = np.array(cq.Shape.matrixOfInertia(p)) * d * 1e-6
         rows.append([name, round(p.Volume(), 5), d * 1e6, round(m * 1000, 7), *np.round(cg, 5)])
@@ -43,7 +48,7 @@ def estimate(retained=True):
     assert np.max(np.abs(centre[[0, 2]])) < 0.00001
     assert np.max(abs(tensor - np.diag(np.diag(tensor)))) < 2e-9
     table(
-        OUT / ("axle-mass.csv" if retained else "wheel-mass.csv"),
+        OUT / ("spring-mass.csv" if retained == "spring" else "axle-mass.csv" if retained else "wheel-mass.csv"),
         ["component", "mm3", "assumed_g_cc", "grams", "cg_x_mm", "cg_y_mm", "cg_z_mm"],
         rows,
     )

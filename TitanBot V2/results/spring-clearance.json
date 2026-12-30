@@ -1,0 +1,33 @@
+{
+  "parts": 747,
+  "checked_solids": 747,
+  "clashes": [],
+  "supplier_model_overlaps": [
+    [
+      "PCA9685 1",
+      "PCA terminal 1",
+      0.025
+    ],
+    [
+      "PCA insulator 1",
+      "PCA parts 1",
+      12.485
+    ],
+    [
+      "PCA insulator 1",
+      "PCA contacts 1",
+      37.454
+    ]
+  ],
+  "screws": 76,
+  "axle_drawbars": 4,
+  "wheel_screws": 20,
+  "blower_screws": 2,
+  "slide_screws": 2,
+  "encoder_screws": 8,
+  "duct_screws": 2,
+  "converter_screws": 6,
+  "provisional_horn_screws": 3,
+  "min_engagement_mm": 4,
+  "min_bottom_margin_mm": 1.5
+}
