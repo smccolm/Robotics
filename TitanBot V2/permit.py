@@ -57,7 +57,13 @@ def bore(ref):
     return 0.8 if ref[0] in "RC" else 1.0
 
 
-def panel():
+def feedback_parts():
+    # The return to GPIO39 must originate at the last hardware receiver.
+    return {**parts, "J1": ("CONTROLLER", [*parts["J1"][1],("RUN_OK",-8.89,2.54)]),
+            "U1": ("SN74AHCT132N", parts["U1"][1])}
+
+
+def panel(parts=parts, dest=DIR, name="Permit"):
     w, h, _ = PERMIT_SIZE
     nets = sorted({n for _, rows in parts.values() for n, x, y in rows})
     index = {n: i for i, n in enumerate(nets, 1)}
@@ -97,6 +103,8 @@ def panel():
 
     route("ENABLE", (-8.89, -7.62), (-6.35, -7.62), (-3.81, -7.62))
     route("RUN_OK", (-8.89, -5.08), (-6.35, -5.08), (-3.81, -5.08))
+    if name=="Return":
+        route("RUN_OK",(-8.89,-5.08),(-8.89,2.54))
     route("INHIBIT", (-3.81, -2.54), (-3.81, 0), (-3.81, 2.54))
     route("SLEEP", (-8.89, 5.08), (-3.81, 5.08), (3.81, 5.08))
     route("PWM_OE", (3.81, 7.62), (3.81, 12.7), (-8.89, 12.7))
@@ -123,9 +131,9 @@ def panel():
     )
     route("GND", (9.2, -11.43), (6.35, -11.43))
     for label, xy in [
-        ("RUN 02", (0, -20)),
+        ("Z02" if name=="Return" else "RUN 02", (0, -20)),
         ("J1.1", (-8.89, -20)),
-        ("J2.1", (-8.89, 3.1)),
+        ("J2.1", (-8.89, .40 if name=="Return" else 3.1)),
         ("U1", (-1.5, -7.6)),
         ("R1", (-6.35, -12.7)),
         ("R2", (-6.35, 1.27)),
@@ -136,11 +144,19 @@ def panel():
         a.append(
             f'(gr_text "{label}" (at {pt(xy)}) (layer "F.SilkS")(effects(font(size .83 .83)(thickness .14))))'
         )
-    (DIR / "Permit.kicad_pcb").write_text("\n".join(a) + ")\n", encoding="utf8")
+    board="\n".join(a)+")\n"
+    if name=="Return":
+        # Explicitly enable both solder mask layers for the plated holes.
+        board=board.replace('(36 "B.SilkS"', '(38 "B.Mask" user)(39 "F.Mask" user)(36 "B.SilkS"')
+        # Local sheet labels carry a slash. H1 and H2 are mechanical NPTH only.
+        import re
+        board=re.sub(r'\(net (\d+) "([A-Z0-9_]+)"\)', r'(net \1 "/\2")', board)
+        board=board.replace("(attr exclude_from_bom", "(attr board_only exclude_from_bom")
+    (dest / f"{name}.kicad_pcb").write_text(board,encoding="utf8",newline="\n")
 
 
-def schematic():
-    doc = uid("permit")
+def schematic(parts=parts, dest=DIR, project="Permit"):
+    doc = uid(project.lower())
     a = [f'(kicad_sch (version 20231120)(generator "eeschema")(uuid "{doc}")(paper "A4")(lib_symbols']
 
     def prop(k, v, x, y, hide=False):
@@ -205,7 +221,7 @@ def schematic():
         )
         for i in range(1, len(rows) + 1):
             a.append(f'(pin "{i}"(uuid "{uid("permit_" + ref + str(i))}"))')
-        a.append(f'(instances(project "Permit"(path "/{doc}"(reference "{ref}")(unit 1)))))')
+        a.append(f'(instances(project "{project}"(path "/{doc}"(reference "{ref}")(unit 1)))))')
         for i, (net, _, _) in enumerate(rows, 1):
             dx, dy = pin(ref, i)
             a.append(
@@ -228,27 +244,34 @@ def schematic():
     ]:
         a.append(f'(text "{msg}" (at 22.86 {y} 0)(effects(font(size 1.7 1.7))(justify left bottom)))')
     a.append('(sheet_instances(path "/"(page "1"))))')
-    (DIR / "Permit.kicad_sch").write_text("\n".join(a) + "\n", encoding="utf8")
+    if project=="Return":
+        a=[s.replace("02   HARDWARE PERMIT", "Z02   RETURN PERMIT") for s in a]
+        a.insert(-1,'(text "J1.6 from W120. J1.7 to W118 and GPIO39. Remove the W118 tee at BUS13."(at 22.86 158 0)(effects(font(size 1.7 1.7))(justify left bottom)))')
+    (dest / f"{project}.kicad_sch").write_text("\n".join(a) + "\n", encoding="utf8")
 
 
-def generate():
-    DIR.mkdir(exist_ok=True)
-    (DIR / "Permit.kicad_pro").write_text(
-        (DIR.parent / "Titan.kicad_pro").read_text().replace("Titan.kicad_pro", "Permit.kicad_pro")
+def generate(feedback=False):
+    dest=DIR.parent / "return" if feedback else DIR
+    project="Return" if feedback else "Permit"
+    fitted=feedback_parts() if feedback else parts
+    dest.mkdir(exist_ok=True)
+    (dest / f"{project}.kicad_pro").write_text(
+        (DIR.parent / "Titan.kicad_pro").read_text().replace("Titan.kicad_pro", f"{project}.kicad_pro")
     )
-    schematic()
-    panel()
-    libraries(DIR, "Permit")
+    schematic(fitted,dest,project)
+    panel(fitted,dest,project)
+    libraries(dest, project)
     table(
-        DIR / "placement.csv",
+        dest / "placement.csv",
         ["reference", "value", "pin", "net", "x_mm", "y_down_mm"],
         [
             (ref, v, i, n, x, y)
-            for ref, (v, pads) in parts.items()
+            for ref, (v, pads) in fitted.items()
             for i, (n, x, y) in enumerate(pads, 1)
         ],
     )
 
 
 if __name__ == "__main__":
-    generate()
+    import sys
+    generate("--loop" in sys.argv)

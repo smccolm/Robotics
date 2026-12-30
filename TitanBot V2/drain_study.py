@@ -61,7 +61,7 @@ def discharge(n, cap, feed, r=RMAX, latency=CLOSE):
     return crossing, start, end, floor
 
 
-def sweep(*, three_series=False):
+def sweep(*, three_series=False, loop=False):
     for ocv, eff, vs, split in product(
             (11.1, 11.4, 12.6) if three_series else (7.4, 7.6, 8.4), (.85, .90, .95), (5.04, 5.06, 5.08), range(4)):
         shares = ((1/3,)*3 if split == 3 else
@@ -80,7 +80,7 @@ def sweep(*, three_series=False):
             bank = tuple(vs/9800 + (vs/RMIN if i < closed else .000001) for i in range(3))
             opto = 0 if mode == "dark" else LED_MAX
             bus, i, term, logic, vl, motor, servo = sample(
-                ocv, 1.54, vm, demand, eff, vs, window=True, bleed=bank, opto=opto,
+                ocv, 1.543 if loop else 1.54, vm, demand, eff, vs, window=True, bleed=bank, opto=opto, loop=loop,
                 source=TRIPLE if three_series else PAIR)
             draw = amps + sum(bank) + opto
             margin = servo - max(6, 5.75+.16*draw+vs-5)

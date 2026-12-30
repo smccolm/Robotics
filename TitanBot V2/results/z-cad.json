@@ -1,0 +1,11 @@
+{
+  "parts": 482,
+  "solids": 482,
+  "overlaps": [],
+  "hashes": {
+    "fabrication/loop/Loop.step": "e3f80f2fe4cab3c4cca319c92117738fb4c02dbb80d222ff6f71b85432e7c42a",
+    "fabrication/loop/loop.bin": "ae13746f0cefef07cbe7fb62b7f27592b1e5d760b43535082b4802be1ccf05fb",
+    "fabrication/window/U02.step": "3c537640c305072d6eb3fe9cc1cb3d6a2ca1eef58ce145c7389b0548b031e099",
+    "fabrication/window/U02.stl": "b72f5f04a97abb0e177b7a3275ca8bbd3378983c072d88f132061e370180597a"
+  }
+}

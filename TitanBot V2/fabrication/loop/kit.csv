@@ -1,0 +1,9 @@
+action,reference,qty,part,supplier,source,check
+start,Y,1,TB-Y,project,../series/kit.csv,Use Y protected supply proposal and Q probes. Apply replacements below before connecting power
+replace,X01,1,TB-Z01,PCBWay,../../electronics/loop/Loop.kicad_pcb,Custom assembly. Replace the entire X01 board in its existing position
+populate,Z01,1 set,TB-Z01 parts,see individual suppliers,../../electronics/loop/parts.csv,53 placements including U17 supervisor and R12. Confirm IC direction and trip state
+replace,Permit PCB,1,TB-Z02,PCBWay,../../electronics/return/Return.kicad_pcb,Custom two layer board. Retain support hardware and permit passives
+replace,B25,1,SN74AHCT132N,Texas Instruments,https://www.ti.com/product/SN74AHCT132/part-details/SN74AHCT132N,Schmitt NAND PDIP-14 replaces AHCT00
+recut,B67,2,3164,Adafruit,https://www.adafruit.com/product/3164,Use leads.csv W087 and W118. Check finished jacket diameter and bend radii
+isolate,BUS6.4 BUS13.1,2,spare land,project,leads.csv,Leave unconnected. Test isolation of LOOP from V33
+select,ESP32-S3,1,return_3v3,project,../../platformio.ini,3S controller for Z only. Do not flash before independent bench review

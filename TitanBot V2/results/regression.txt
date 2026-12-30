@@ -131,6 +131,14 @@ test_fork_selection_before_assembly (test_lab.WheelTests.test_fork_selection_bef
 test_lateral_cap (test_lab.WheelTests.test_lateral_cap) ... ok
 test_rotary_sweep (test_lab.WheelTests.test_rotary_sweep) ... ok
 test_wrong_handed_rollers (test_lab.WheelTests.test_wrong_handed_rollers) ... ok
+test_endpoints_and_clearances (test_loop.DriveReturn.test_endpoints_and_clearances) ... ok
+test_existing_fault_holds_still (test_loop.DriveReturn.test_existing_fault_holds_still) ... ok
+test_fault_after_motion (test_loop.DriveReturn.test_fault_after_motion) ... ok
+test_ignore_early_traction (test_loop.DriveReturn.test_ignore_early_traction) ... ok
+test_netlists_and_physical_pins (test_loop.DriveReturn.test_netlists_and_physical_pins) ... ok
+test_receiver_levels_and_open (test_loop.DriveReturn.test_receiver_levels_and_open) ... ok
+test_rewired_continuity (test_loop.DriveReturn.test_rewired_continuity) ... ok
+test_stress_motion_and_lockout (test_loop.DriveReturn.test_stress_motion_and_lockout) ... ok
 test_brake_and_stall (test_lot.LotTests.test_brake_and_stall) ... ok
 test_guard_bands (test_lot.LotTests.test_guard_bands) ... ok
 test_joint_and_opening (test_lot.LotTests.test_joint_and_opening) ... ok
@@ -237,6 +245,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 226 tests in 176.902s
+Ran 234 tests in 198.065s
 
 OK

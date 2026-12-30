@@ -163,11 +163,13 @@ def render():
 
 def electronics():
     call(PY, "permit.py")
+    call(PY, "permit.py", "--loop")
     call(PY, "encoder_board.py")
     call(PY, "monitor_board.py")
     call(PY, "window_board.py")
     call(PY, "window_board.py", "--bleed")
     call(PY, "window_board.py", "--drain")
+    call(PY, "window_board.py", "--loop")
     call(PY, "thermal_board.py")
     call(PY, "thermal_board.py","--paired")
     call(PY, "optical_study.py")
@@ -193,6 +195,8 @@ def electronics():
     call(PY, "window_copper.py", "--bleed")
     call(PY, "bleed_study.py", "--spice")
     call(PY, "window_copper.py", "--drain")
+    call(PY, "window_copper.py", "--loop")
+    call(PY, "loop_study.py", "--spice")
     call(PY, "drain_study.py", "--spice")
     call(PY, "window_study.py", "--spice")
     call(
@@ -228,7 +232,7 @@ def electronics():
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window"),("verified_3v3","firmware-verified"),("three_series_3v3","firmware-three-series")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window"),("verified_3v3","firmware-verified"),("three_series_3v3","firmware-three-series"),("return_3v3","firmware-return")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -291,6 +295,8 @@ def verify():
     call(PY, "drain_study.py", "--report")
     call(PY, "series_pack.py")
     call(PY, "series_pack.py", "--report")
+    call(PY, "drain_heat.py", "--loop")
+    call(PY, "loop_study.py")
     regression()
 
 
@@ -519,6 +525,37 @@ def pack():
             "results/v-prefix.csv",
             "results/v-stall.json",
             "results/v-stall.csv",
+            "loop_fit.py",
+            "loop_study.py",
+            "test_loop.py",
+            "toolchain/loop.sh",
+            "toolchain/return.sh",
+            "electronics/loop/README.md",
+            "electronics/loop/Loop.kicad_pcb",
+            "electronics/loop/Loop.kicad_sch",
+            "electronics/loop/parts.csv",
+            "electronics/loop/loop.cir",
+            "exports/cam/loop/Loop-job.gbrjob",
+            "exports/cam/return/Return-job.gbrjob",
+            "exports/Loop.pdf",
+            "exports/Return.pdf",
+            "fabrication/loop/leads.csv",
+            "results/z-scope.csv",
+            "results/z-trip.csv",
+            "results/z-route.json",
+            "results/z-fit.json",
+            "results/z-spice.json",
+            "electronics/return/Return.kicad_pcb",
+            "electronics/return/Return.kicad_sch",
+            "fabrication/loop/Loop.step",
+            "fabrication/loop/Return.step",
+            "fabrication/loop/ReturnLeads.step",
+            "fabrication/loop/return.bin",
+            "fabrication/loop/loop.bin",
+            "fabrication/loop/kit.csv",
+            "results/z-loop.json",
+            "results/z-missions.csv",
+            "results/firmware-return.json",
             "series_leads.py",
             "fabrication/series/Leads.step",
             "fabrication/series/plug.bin",
@@ -924,6 +961,10 @@ def main():
         call(PY,"series_fit.py")
         call(PY,"verified_trials.py","--series")
         call(PY,"series_pack.py","--refine")
+        call(PY,"window_install.py","--loop")
+        call(PY,"loop_fit.py")
+        call(PY,"window_fit.py","--loop")
+        call(PY,"verified_trials.py","--loop")
         call(PY, "release_check.py")
     if q.action in ("test", "rebuild"):
         verify()

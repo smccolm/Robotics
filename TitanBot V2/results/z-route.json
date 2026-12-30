@@ -1,0 +1,20 @@
+{
+  "pair": [
+    "W087",
+    "W038",
+    0.5897517779129444
+  ],
+  "sleeve": [
+    2.3311128036157487,
+    "W113"
+  ],
+  "slide_mm": 25.99613285911364,
+  "mesh_lower_mm": 0.76975,
+  "sha256": {
+    "fabrication/loop/Return.step": "b6dacab0378320693fe7dd94edc3a1f6e4b9ca0dde2a9b7497bb8c562c3f9214",
+    "fabrication/loop/ReturnLeads.step": "4dee123deba90e3a92235b0120b6d32e7b8f9db6f3fe71db83cab474987fdcdb",
+    "fabrication/loop/return.bin": "79f16362a97fb4e3c32bdb008f27a069c731c9080af7ce2277f764cb5ee96ca5",
+    "results/z-leads.json": "a97492714efd3ce63cf84b50ae74c2bac0a547039012fd0822e3a01650d4ca30",
+    "electronics/return/Return.kicad_pcb": "21fc63bc39feb4fdf75d990864c9d314ee4effe3204ad437bdf9a77f4bbe6865"
+  }
+}

@@ -95,7 +95,7 @@ def assembly(bleed=False):
     )
     put("laminate", core, "mask")
     for ref, (u, v, angle, w, d, h) in pcb.parts.items():
-        if ref in ("J1", "J2"):
+        if ref in ("J1", "J2", "J7"):
             continue
         x, y = xyz(u, v)
         art["packages"].append([ref, u, v, w, d, h, angle])

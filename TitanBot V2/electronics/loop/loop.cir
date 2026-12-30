@@ -1,0 +1,84 @@
+Z01 + Z02, U9 fault with a continuously asserted processor request
+* Post-supervisor start. Behavioral limits, no IC macro or motor torque model.
+* Processor ENABLE stays high even as both nSLEEP inputs fall.
+Vdd v33 0 3.3
+Vact src 0 PWL(0 0 1m 0 5.875m 5.08)
+Vreset reset_n 0 3.3
+Venable enable 0 3.3
+Vallow raw 0 PWL(0 0 1m 0 1.00001m 3.3)
+Vfault fail 0 PWL(0 0 69.999999m 0 70m 3.3 77m 3.3 77.00001m 0)
+.model logic SW(Ron=8 Roff=1e12 Vt=1.65 Vh=.05)
+.model feed SW(Ron=.010 Roff=1e12 Vt=1.65 Vh=.1)
+.model nc SW(Ron=3.5 Roff=1e12 Vt=1.65 Vh=.1)
+* C1 and U3. Hysteretic thresholds at 2.25 and 0.85 V.
+Ballow allow 0 V=(v(raw)>2 && v(sleep)>2.5)?3.3:0
+R1 allow rc 24900
+C1 rc 0 1u
+.model st SW(Ron=10 Roff=1e12 Vt=1.55 Vh=.70)
+S3 v33 delay rc 0 st
+Rdelay delay 0 100k
+Breq req 0 V=(v(allow)>1.65 || v(delay)>1.65)?3.3:0
+Bbad bad 0 V=min(v(d1),min(v(d2),v(d3)))<.85?3.3:0
+Btrip trip 0 V=(v(delay)>1.65 && v(bad)>1.65)?3.3:0
+Sset v33 held trip 0 logic
+Breset reset 0 V=3.3-v(reset_n)
+Sreset held 0 reset 0 logic
+Chold held 0 1n
+Rhold held 0 1e9
+Bhealth health 0 V=v(held)>1.65?0:3.3
+Bsafe safe 0 V=(v(health)>1.65 && v(reset_n)>1.65)?3.3:0
+Bpower power 0 V=(v(req)>1.65 && v(safe)>1.65)?3.3:0
+Sfeed src out power 0 feed
+Cout out 0 564u
+* Overlap at startup, closed U9 injection and delayed U10/U11 release.
+Vdark dark 0 PWL(0 3.3 4.25m 3.3 4.25001m 0 71.251m 0 71.25101m 3.3)
+Bcontact stuck 0 V=max(v(dark),v(fail))
+R3 out d1 46
+S9 d1 0 stuck 0 nc
+R4 out d2 48
+S10 d2 0 dark 0 nc
+R5 out d3 48
+S11 d3 0 dark 0 nc
+R9 d1 0 10k
+R10 d2 0 10k
+R11 d3 0 10k
+Iback 0 out PWL(0 0 70m 0 70.00001m .007)
+* U16 second gate / R12 / W087 / contact / W119 / W120 / J1.7 / W118.
+Bsend send 0 V=(v(health)>1.65 && v(reset_n)>1.65)?3.15:.15
+Rdriver send pad 30
+R12 pad loop 151.5
+R87 loop aux .093
+C87 aux 0 80p
+Rsw aux ret .01
+R119 ret bus .10
+C119 bus 0 80p
+R120 bus run_ok .04
+C120 run_ok 0 40p
+Rpermit run_ok 0 10k
+R118 run_ok gpio39 .051
+C118 gpio39 0 70p
+Rcpu gpio39 0 10k
+* Two inversions from PER.U1 with late 0.50 V falling input.
+.model ahct SW(Ron=8 Roff=1e12 Vt=1.3 Vh=.8)
+Srun v33 recognised run_ok 0 ahct
+Rlow recognised 0 100k
+Bnand gate1 0 V=(v(enable)>2 && v(recognised)>2)?0:5
+R1y gate1 inhibit 45
+C1y inhibit 0 50p
+Bsecond gate2 0 V=v(inhibit)>1.7?.20:4.4
+R2y gate2 sleep 45
+Cs sleep 0 240p
+Rdown1 sleep 0 1818
+Rdown2 sleep 0 1818
+Vm vm 0 3.432
+Rup1 vm sleep 44650
+Rup2 vm sleep 44650
+.control
+set wr_singlescale
+set wr_vecnames
+set numdgt=13
+tran 1u 160m 0 4u
+wrdata exports/z.dat v(fail) v(d1) v(held) v(safe) v(power) v(run_ok) v(gpio39) v(sleep) v(out) v(req) v(enable) v(delay)
+quit
+.endc
+.end

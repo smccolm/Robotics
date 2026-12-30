@@ -257,10 +257,12 @@ def chassis(a, seated=False, *, keyed=False, rolling=False):
         a.add("Detent pin", pin, (x, -40.25, 0), "stud", "latch")
 
 
-def permit_board(a):
+def permit_board(a, feedback=False):
     # Separate actuator logic supervisor, over the two local capacitors.
     # Header wires attach to top-side solder tails, no socket stacking.
-    from permit import bore, parts
+    from permit import bore, parts, feedback_parts
+    if feedback:
+        parts = feedback_parts()
 
     board = slab(*PERMIT_SIZE, [(0, y) for _, y in PERMIT_MOUNTS])
     for dia in [1.0, 0.8]:
@@ -272,8 +274,16 @@ def permit_board(a):
         a.bolt(x, y, 43, 8, True, "permit pillar", 3, 6.5)
         a.bolt(x, y, 62.6, 6, False, "permit", 1.6, 6.5)
     # Molded body and formed leads from the PDIP pitch, plus bend allowance.
-    a.add("AHCT00", slab(6.6, 19.3, 4.5, r=0.4), (PERMIT_X, 0, 63), "oem", "power")
+    a.add("AHCT132" if feedback else "AHCT00", slab(6.6, 19.3, 4.5, r=0.4), (PERMIT_X, 0, 63), "oem", "power")
     for ref, (_, pads) in parts.items():
+        if feedback and ref=="J1":
+            # J1.7 is a separate through-wire after two unused row positions.
+            # An installed insulating sleeve surrounds its tinned end.
+            _, x, y = pads[-1]
+            at = (PERMIT_X+x, -y, 59.65)
+            a.add("Return tail",ring(.127,5.90),at,"post","power")
+            a.add("Return sleeve",ring(.43,2.95).cut(ring(.16,2.95)),(at[0],at[1],62.6),"oem","power")
+            pads=pads[:-1]
         for _, x, y in pads:
             a.add("Permit lead", ring(0.24, 3.9), (PERMIT_X + x, -y, 59.65), "post", "power")
         if ref.startswith("R"):

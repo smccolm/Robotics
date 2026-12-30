@@ -114,13 +114,13 @@ $('meters').innerHTML = metrics
   )
   .join('');
 const values = all('.metric span');
-const isBearing = s => ['rolling','thick','thermal','paired','response','recovery','verified','bleed','drain','series'].includes(s?.rail);
+const isBearing = s => ['rolling','thick','thermal','paired','response','recovery','verified','bleed','drain','series','loop'].includes(s?.rail);
 function update(s) {
   if (sim?.owner && !s.owner) clear();
   const swapped = sim?.rail !== s.rail;
   sim = s;
   if (swapped) {
-    const paired=['paired','response','recovery','verified','bleed','drain','series'].includes(s.rail);
+    const paired=['paired','response','recovery','verified','bleed','drain','series','loop'].includes(s.rail);
     $('kitSheet').href=paired?'/Paired.pdf':'/Thermal.pdf';
     $('kitSheet').textContent=paired?'Q01 schematic ↗':'P01 schematic ↗';
     $('kitStep').href=paired?'/Q01-sensors.step':'/P01-sensors.step';
@@ -129,13 +129,16 @@ function update(s) {
     $('kitTile').hidden=!paired;
     for(const k of ['pair_split','pair_alias','both_lift']) $('fault').querySelector('option[value="'+k+'"]').disabled=!paired;
     const keyed = s.rail === 'keyed', seated = s.rail === 'seated';
-    const drain=['drain','series'].includes(s.rail), bleed=s.rail==='bleed', pcb=drain?'/Drain':bleed?'/Bleed':'/Window';
-    $('gateKit').href=drain?'/x-kit.csv':bleed ? '/w-kit.csv' : '/v-kit.csv';
+    const drain=['drain','series','loop'].includes(s.rail), bleed=s.rail==='bleed', loop=s.rail==='loop', pcb=loop?'/Loop':drain?'/Drain':bleed?'/Bleed':'/Window';
+    $('returnPdf').hidden=$('returnStep').hidden=!loop;
+    $('gatePdf').textContent=loop?'Z01 PDF ↗':'Schematic ↗';
+    $('gateStep').textContent=loop?'Z01 STEP ↓':'STEP ↓';
+    $('gateKit').href=loop?'/z-kit.csv':drain?'/x-kit.csv':bleed ? '/w-kit.csv' : '/v-kit.csv';
     $('gatePcb').href=pcb+'.kicad_pcb';
     $('gateStep').href=pcb+'.step';
     $('gatePdf').href=pcb+'.pdf';
-    $('gateLoad').href=s.rail==='series'?'/y-loads.csv':drain?'/x-loads.csv':bleed?'/w-loads.csv':'/u-screen.csv';
-    $('gateGaps').href=drain?'/x-jackets.csv':bleed?'/w-jackets.csv':'/u-jackets.csv';
+    $('gateLoad').href=loop?'/z-loads.csv':s.rail==='series'?'/y-loads.csv':drain?'/x-loads.csv':bleed?'/w-loads.csv':'/u-screen.csv';
+    $('gateGaps').href=loop?'/z-jackets.csv':drain?'/x-jackets.csv':bleed?'/w-jackets.csv':'/u-jackets.csv';
     const folder = isBearing(s) ? '/integrated/' : keyed ? '/registered/' : seated ? '/preload/' : '/';
     $('purchases').href = folder + 'buy.csv';
     $('customs').href = folder + 'make.csv';
@@ -184,17 +187,25 @@ function update(s) {
     ][j]+z;
   }
   const gate=s.gate;
-  $('fault').querySelector('option[value="contact"]').disabled=!['drain','series'].includes(s.rail);
+  $('fault').querySelector('option[value="contact"]').disabled=!['drain','series','loop'].includes(s.rail);
+  $('fault').querySelector('option[value="wire"]').disabled=s.rail!=='loop';
   $('gateStats').hidden=!gate;
   for(const k of ['pwm_stop','pwm_flip'])
     $('fault').querySelector('option[value="'+k+'"]').disabled=!gate || !s.owner || j===4 || j===5;
   if(gate) {
     const pulses=gate.counts ? gate.counts.map(n=>fixed(n*20000/4096,1)).join(' / ')+' µs' : 'off';
     const state=gate.drain_trip?'Contact trip latched':gate.latched?'Bus fault latched':gate.run?'Passing frames':gate.power?'Power on':gate.voltage>.5?'Discharging':'Power off';
-    $('gateState').textContent=(s.rail==='series'?'Y · X01 · ':s.rail==='drain'?'X · ':s.rail==='bleed'?'W · ':'V · ')+state;
+    $('gateState').textContent=(s.rail==='loop'?'Z · ':s.rail==='series'?'Y · X01 · ':s.rail==='drain'?'X · ':s.rail==='bleed'?'W · ':'V · ')+state;
     $('gateReading').textContent='Gate '+Number(gate.run)+'  ·  RC '+fixed(gate.rc,2)+' V  ·  '+gate.delivered+' pairs'+
-      '\nLeft / right   '+pulses+'\nVOUT '+fixed(gate.voltage,2)+' V · '+(['series','drain'].includes(s.rail)?(gate.dark?'Closed ':'Open ')+fixed(gate.bleed_mA,1)+' mA\nOptical drive '+fixed(gate.led_mA,1)+' mA':s.rail==='bleed'?'Bleed '+fixed(gate.bleed_mA,1)+' mA':'Bus '+fixed(gate.read_us/1000,2)+' ms');
-    if(gate.drain_trip){
+      '\nLeft / right   '+pulses+'\nVOUT '+fixed(gate.voltage,2)+' V · '+(['series','drain','loop'].includes(s.rail)?(gate.dark?'Closed ':'Open ')+fixed(gate.bleed_mA,1)+' mA\nOptical drive '+fixed(gate.led_mA,1)+' mA':s.rail==='bleed'?'Bleed '+fixed(gate.bleed_mA,1)+' mA':'Bus '+fixed(gate.read_us/1000,2)+' ms');
+    if(s.rail==='loop'){
+      $('gateReading').textContent+='\nGPIO39 '+(gate.gpio39?'high':'low')+(gate.locked?' · Drive locked':'');
+      if(gate.locked || !gate.gpio39){
+        $('test').disabled=$('arm').disabled=$('payload').disabled=true;
+        $('jawAction').hidden=true;
+        $('jawHint').textContent='Drive inhibited. Support the load and clear the fault. Reset the simulation before inspecting the jaws again.';
+      }
+    } else if(gate.drain_trip){
       $('jawHint').textContent='X01 cut power and cleared PWM. Controller feedback is unavailable on the real harness. Support the load before resetting.';
     }
     if(gate.latched){
@@ -333,7 +344,7 @@ const pages = {
     'scope.csv',
     ['Switching', 'Shutdown', 'Logic levels', 'Interlock', 'Run open', 'Enable open', 'Sleep open', 'Motor voltage', 'Fan tach', 'Tach rise', 'Encoder', 'Stray light', 'O · Loaded rails'],
   ],
-  logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators', 'S · Recovery', 'S · Jaw signals', 'S · Last pulse', 'T · Early cutoff', 'U · Frame gate', 'U · Power off', 'V · Interrupted write', 'V · Payload timing', 'W · Inrush', 'W · Decay', 'W · Load', 'W · Heat', 'X · Cutoff', 'X · Decay', 'X · Load', 'X · Hot start', 'X · Heat','Y · Pack','Y · Trip time']],
+  logic: ['Logic', 'Reversal and radio timeout', 'logic.csv', ['Watchdog', 'Actuators', 'S · Recovery', 'S · Jaw signals', 'S · Last pulse', 'T · Early cutoff', 'U · Frame gate', 'U · Power off', 'V · Interrupted write', 'V · Payload timing', 'W · Inrush', 'W · Decay', 'W · Load', 'W · Heat', 'X · Cutoff', 'X · Decay', 'X · Load', 'X · Hot start', 'X · Heat','Y · Pack','Y · Trip time','Z · Drive cutoff','Z · Return voltage']],
   power: [
     'Power & cooling',
     'Pack discharge and rail limits',
@@ -704,6 +715,36 @@ function servoHeat(xBoard=false){
     ['70 °C pad screen',fixed(70-d.pad_K,1)+' °C ambient'],
   ],xBoard?'Steady model with the optical inputs powered. Move across the top layer to sample the field. X · Hot start shows a contact failure.':'Move the probe across the board. The four discharge resistors sit between the wide supply and ground traces. The field shows steady temperature rise at the top surface.',
   'Cooling is assumed. Measure pad, resistor and local air temperatures under the bridge. Film temperature needs a separate measurement.');
+}
+
+function loopScope(voltage) {
+  const z=data['z-loop'];
+  if(voltage){
+    const p=z.spice;
+    $('title').textContent='Z · Stuck contact with controller enable held high';
+    $('export').href='/z-scope.csv';
+    sidebar('Z · Return voltage',[
+      ['U9 closes','70 ms'],['Sleep < 0.5 V',fixed(p.sleep_us,2)+' µs'],
+      ['VOUT < 0.5 V',fixed(p.rail_us/1000,2)+' ms'],
+      ['High margin',fixed(z.high_V,3)+' V'],['Low margin',fixed(z.low_V,3)+' V'],
+      ['Open wire estimate',fixed(z.max_open_us,2)+' µs'],
+    ],'The hardware cuts drive permission even with ENABLE stuck high. The latch stays set after the power request falls.',
+    'Behavioral SPICE model with ideal logic. The small delays reflect the assumed circuit. Measure propagation and motor current before relying on timing.');
+    return traces(data.returnVoltage,[[11,'Enable',0,3.5,'V'],[3,'U15 latch',0,3.5,'V'],
+      [7,'GPIO39',0,3.5,'V'],[8,'Motor sleep pin',0,5.2,'V'],[9,'Servo VOUT',0,5.2,'V'],[10,'Request',0,3.5,'V']],'ms');
+  }
+  $('title').textContent='Z · Drive response to a servo fault';
+  $('export').href='/z-loop-motion.csv';
+  sidebar('Z · Drive cutoff',[
+    ['U9 closes','230 ms'],['Power-up hold','70 ms'],
+    ['Moving trip','≤ '+z.late_ms+' ms'],['Lockouts',z.locked+' / '+z.cutoff],
+    ['Restarts',String(z.rearmed)],['Max travel',fixed(z.max_displacement_mm,1)+' mm'],
+    ['Max rotation',fixed(z.max_yaw_deg,1)+'°']
+  ],'The same forward request reaches both designs. At 230 ms a servo discharge contact closes. Y keeps driving. Z drops drive permission and coasts.',
+  '10 ms controller samples. Maximum travel covers moving contact faults across three maneuvers. A loss of power can release the jaws. Support the load.');
+  return traces(z.loop.map((r,i)=>[r[0],r[1],z.series[i][5],r[5],r[4],r[6],r[7]]),
+    [[1,'Servo power',0,1,'',0],[2,'Y duty',0,.5],[3,'Z duty',0,.5],[4,'Z lockout',0,1,'',0],
+     [5,'Z speed',0,.16,'m/s'],[6,'Z travel',0,40,'mm']],'ms');
 }
 
 function seriesScope(timing) {
@@ -1426,6 +1467,7 @@ function draw() {
     );
   }
   if (tab === 'logic') {
+    if(option===21 || option===22) return loopScope(option===22);
     if(option===19 || option===20) return seriesScope(option===20);
     if(option===13 || option===18) return servoHeat(option===18);
     if(option>=14 && option<=17) return drainScope(option);
@@ -2022,7 +2064,7 @@ const names = [
   'holdout',
   'evidence',
   'clearance',
-  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired','r-matched','r-challenge','r-pulse','r-validation','s-recovery','s-shutdown','u-window','u-spice','v-control','w-study','w-field','w-art','x-study','x-field','x-art','y-study',
+  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond','p-local','p-analog','q-paired','r-matched','r-challenge','r-pulse','r-validation','s-recovery','s-shutdown','u-window','u-spice','v-control','w-study','w-field','w-art','x-study','x-field','x-art','y-study','z-loop',
 ];
 
 function updateChecks() {
@@ -2030,6 +2072,10 @@ function updateChecks() {
   const keyed = sim?.rail === 'keyed', seated = keyed || sim?.rail === 'seated';
   const c = isBearing(sim) ? data['o-clearance'] : keyed ? data['keyed-clearance'] : seated ? data['spring-clearance'] : data.clearance;
   const results = isBearing(sim) ? data[sim.rail==='thick'?'o-drag-check':'o-trial-check'] : keyed ? data['keyed-check'] : seated ? data['prospective-check'] : data.retention;
+  if(sim?.rail==='loop'){
+    $('checks').textContent='Z · 3S · GPIO39 monitors drive permission · Simulated contacts · Unbuilt';
+    return;
+  }
   if(sim?.rail==='series'){
     $('checks').textContent='Y · Protected 3S proposal · 4.5 A limit · X01 · Use 3S bay to inspect. Studio and catalog show O.';
     return;
@@ -2073,6 +2119,7 @@ function updateChecks() {
 }
 Promise.all([
   ...names.map(read),
+  fetch('/z-scope.csv').then(r=>r.text()),
   fetch('/motor-wide.csv').then((r) => r.text()),
   fetch('/acceptance.csv').then((r) => r.text()),
   fetch('/grip-final.csv').then((r) => r.text()),
@@ -2080,6 +2127,7 @@ Promise.all([
 ])
   .then((results) => {
     data = Object.fromEntries(names.map((k, i) => [k, results[i]]));
+    data.returnVoltage=results.at(-5).trim().split('\n').slice(1).map(line=>line.split(',').map(Number));
     data.motorTrials = results.at(-4).trim().split('\n').slice(1).map((line) => {
       const r = line.split(',');
       return [+r[0], +r[13], +(r[2] !== ''), +(r[12] !== 'release' && r[2] !== ''), +(r[12] === 'ok')];

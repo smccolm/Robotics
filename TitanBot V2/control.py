@@ -86,6 +86,10 @@ def load():
         ("verify_dwell", c_int, [c_uint32, c_uint32, c_int]),
         ("servo_fault", None, [c_void_p,c_int,c_uint32]),
         ("use_rl809", None, [c_void_p]),
+        ("confirm_power",None,[c_void_p,c_uint32]),
+        ("use_loop", None,[c_void_p]),
+        ("loop_lock", c_int,[c_void_p]),
+        ("lose_return", None,[c_void_p,c_uint32]),
         ("use_three_series", None, [c_void_p,c_int]),
         ("cooling_poll", c_int, [c_void_p,c_uint32,c_uint32,c_int,c_int]),
         ("use_local",None,[c_void_p]),
@@ -229,6 +233,14 @@ class Controller:
 
     def use_three_series(self, baseline=False):
         API.use_three_series(self.obj,int(baseline))
+
+    @property
+    def loop_lock(self):
+        return bool(API.loop_lock(self.obj))
+
+    def lose_return(self,now):
+        API.lose_return(self.obj,now)
+        self.state=5
 
     def use_rl809(self):
         API.use_rl809(self.obj)

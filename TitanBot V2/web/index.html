@@ -145,6 +145,8 @@
             <button id="gateFlip">Underside</button>
             <button id="gateMount" aria-pressed="false">Deck fit</button>
             <select id="gateWire" aria-label="Inspect a servo board connection" hidden></select>
+            <a id="returnPdf" href="/Return.pdf" target="_blank" rel="noopener" hidden>Z02 schematic ↗</a>
+            <a id="returnStep" href="/Return.step" download hidden>Z02 STEP ↓</a>
             <a id="gatePdf" href="/Window.pdf" target="_blank" rel="noopener">Schematic ↗</a>
             <a id="gateStep" href="/Window.step" download>STEP ↓</a>
             <a id="biasStep" href="/B31.step" download hidden>B31 STEP ↓</a>
@@ -186,6 +188,7 @@
               <option value="bleed">3.3 V · W discharge</option>
               <option value="drain">3.3 V · X contact trip</option>
               <option value="series">3.3 V · Y 3S pack</option>
+              <option value="loop">3.3 V · Z drive return</option>
               <option value="thick">3.3 V · O higher drag</option>
               <option value="keyed">3.3 V · N registered</option>
               <option value="seated">3.3 V · M drive</option>
@@ -245,15 +248,16 @@
               <option value="near">Obstacle at 10 cm</option>
               <option value="fan">Blower off</option>
               <option value="tach">O · Tach lead open</option>
-              <option value="probe">O/P/Q/R/S/V/W/X/Y · Temperature ADC stuck</option>
-              <option value="open_ntc">P/Q/R/S/V/W/X/Y · Open left probe</option>
-              <option value="hot_ntc">P/Q/R/S/V/W/X/Y · Motor probe at 64 °C</option>
-              <option value="pwm_stop" disabled>V/W/X/Y · Cut PWM write after byte 7</option>
-              <option value="contact" disabled>X/Y · U9 stuck closed</option>
-              <option value="pwm_flip" disabled>V/W/X/Y · Corrupt PWM readback</option>
-              <option value="pair_split">Q/R/S/V/W/X/Y · Loose probe on 56 °C fixture</option>
-              <option value="pair_alias">Q/R/S/V/W/X/Y · Duplicate ADC address</option>
-              <option value="both_lift">Q/R/S/V/W/X/Y · Both probes lift after 4 s</option>
+              <option value="probe">O/P/Q/R/S/V/W/X/Y/Z · Temperature ADC stuck</option>
+              <option value="open_ntc">P/Q/R/S/V/W/X/Y/Z · Open left probe</option>
+              <option value="hot_ntc">P/Q/R/S/V/W/X/Y/Z · Motor probe at 64 °C</option>
+              <option value="pwm_stop" disabled>V/W/X/Y/Z · Cut PWM write after byte 7</option>
+              <option value="wire" disabled>Z · Open W118</option>
+              <option value="contact" disabled>X/Y/Z · U9 stuck closed</option>
+              <option value="pwm_flip" disabled>V/W/X/Y/Z · Corrupt PWM readback</option>
+              <option value="pair_split">Q/R/S/V/W/X/Y/Z · Loose probe on 56 °C fixture</option>
+              <option value="pair_alias">Q/R/S/V/W/X/Y/Z · Duplicate ADC address</option>
+              <option value="both_lift">Q/R/S/V/W/X/Y/Z · Both probes lift after 4 s</option>
               <option value="inlet">Inlet 88% blocked</option>
             </select></label
           >

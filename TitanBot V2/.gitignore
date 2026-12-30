@@ -25,6 +25,10 @@ exports/*
 !exports/Window.pdf
 !exports/Bleed.pdf
 !exports/Drain.pdf
+!exports/Loop.pdf
+!exports/Return.pdf
+!fabrication/loop/return.bin
+!fabrication/loop/loop.bin
 !fabrication/bleed/bleed.bin
 !fabrication/drain/drain.bin
 !fabrication/series/*.bin

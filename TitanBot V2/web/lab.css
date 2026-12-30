@@ -657,14 +657,16 @@ article .row a {
 #trace select { min-width:0; max-width:100%; background:#1f3441; border:0; color:#eaf6f9;
   padding:7px; border-radius:4px; font-size:12px }
 #gateStats:not([hidden]) {padding:10px 12px;border-left:3px solid var(--green);background:#112531;border-radius:4px}
-#gateStats a {font-size:12px;color:#89dec9}
+#gateStats a {font-size:12px;color:#89dec9;white-space:nowrap}
 #gateReading {display:block;white-space:pre-line;line-height:1.6;font:12px/1.65 Consolas,monospace;color:#bce6e1;margin-top:5px}
 #gateWire {font-size:12px;max-width:220px;color:#eaf6f9;background:#1f3441;border:0;padding:6px}
+#gateLinks a {margin:0;padding:5px 7px;min-height:24px;white-space:nowrap}
 #gateMount[aria-pressed=true] {color:#73e5cd}
 #gateMount,#gateFlip {font-size:12px; padding:4px 10px; min-height:24px}
 #studio:has(#gateLinks:not([hidden])) #hint {display:none}
 #studio:has(#gateLinks:not([hidden])):has(#gateMount[aria-pressed=true]) .legend {
   background:#0b1825eb; padding:10px 14px; border-radius:8px; max-width:calc(100% - 46px);
 }
-#bayLinks a, #gateLinks a, #trace a {color:#7fdccb;font-size:12px;margin:0 7px}
+#bayLinks a, #gateLinks a, #trace a {color:#7fdccb;font-size:12px}
+#bayLinks a, #trace a {margin:0 7px}
 @container (max-width: 660px) { #trace:not([hidden]) { top:88px } #studio:has(#trace:not([hidden])) #hint {display:none} }

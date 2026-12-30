@@ -40,7 +40,7 @@ def compare(bounds, old):
             sep = np.maximum(part[0] - other[1], other[0] - part[1])
             if sep.max() > 3:
                 continue
-            if name.startswith(("U01 film ", "W01 film ", "X01 film ")) and label == "Bridge 1":
+            if name.startswith(("U01 film ", "W01 film ", "X01 film ", "Z01 film ")) and label == "Bridge 1":
                 assert abs(sep.max()) < 1e-5
                 seat.append(name)
                 continue
@@ -94,7 +94,7 @@ def exits(data, bounds, ports, fixtures, prefix="U01 ", bias=None):
             if ref.startswith("J3."):
                 seat = {prefix + "J3 1"}
                 assert wire["width"] + 0.4 <= 1.21
-            elif ref.startswith("J1."):
+            elif ref.startswith(("J1.", "J7.")):
                 seat = {prefix + "land " + ref + " 1", prefix + "laminate 1"}
                 assert wire["width"] + 0.4 <= 0.85
             else:
@@ -169,7 +169,11 @@ def check(bleed=False):
     prefix, tag = rev + " ", rev[0].lower()
     inputs[-1] = ROOT / "fabrication" / directory.name / (directory.name + ".bin")
     harness, kit = [json.loads(f.read_bytes()) for f in inputs[3:5]]
-    current = list(meshes(inputs[-1]))
+    if bleed == "loop":
+        from loop_fit import revision
+        harness = revision()
+        inputs.extend((OUT/"z-leads.json", OUT/"y-leads.json"))
+    current = list(meshes(inputs[5]))
     bounds = {name: limits(p) for name, p, _ in current}
     rigid = {
         n: limits(p)
@@ -192,7 +196,7 @@ def check(bleed=False):
     for key, (pin, p) in ports.items():
         if pin.startswith("J3."):
             name = prefix + "J3 1"
-        elif pin[:2] in ("J1", "J2"):
+        elif pin[:2] in ("J1", "J2", "J7"):
             name = prefix + "land " + pin + " 1"
         else:
             name = prefix + "contact " + pin + " 1"

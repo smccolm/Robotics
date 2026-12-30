@@ -2,6 +2,15 @@
 
 **No physical trial has been claimed.** Keep the [unit ledger](units.csv) separate from generated results. The estimand is the chance that an independently fabricated unit of one frozen revision can be assembled without unplanned rework, powered, controlled and stopped on one predeclared mission. A different environment, duty cycle or process requires a new qualification. Do not treat repeat drives on one robot as independent builds.
 
+## Z drive return
+
+The [Z design](../electronics/loop/README.md) inherits the Y supply and X contact checks below. Keep traction power, servos and the proposed pack disconnected during unpowered inspections. The following qualification plan requires independent electrical review, a guarded fixture, an independent energy disconnect and supported loads before any energized work. The logic interlock cannot replace an emergency stop.
+
+1. Identify Z01 and Z02 by revision. Check assemblies against the two exported netlists. Inspect the separate J1.7 lead, connector seating, return polarity, B31 joint, the 0.132 mm rigid gap, insulation and harness restraint through the full battery travel. Verify the [ten continuity states](../results/z-loop.csv), including isolation from the former supply feed. Reject any unintended V33 feed.
+2. On approved isolated dummy loads, record RESET_N, U15, J7, RUN_OK, GPIO39, both sleep pins, PWM, OE, VOUT, ENABLE, request and supply current against one time base. Check slow supply ramps, early reset release, interrupted power, ground shifts, the open switch, supply bounce and each open lead. Scope the switch at the actual low signal current. A broken W118 alone depends on firmware. A stuck-high loop, reset or a second fault can bypass protection.
+3. For every intended inhibit and fault, capture timing under CPU load and with a stalled foreground. Verify the startup hold, lost wire response, contact trip and refusal to restart after input restoration, STOP or ARM. Measure delay from the physical edge to loss of motor current. Include interruptions at each byte and clock phase of a jaw update. Reject a mixed command or uncontrolled release. The simulation still shows that failure.
+4. A separate guarded motion review must measure coast distance, turning angle and payload retention across speed, surface, slope and supply conditions. Preserve raw traces and failures. The simulation peaks are observations, never acceptance limits or clearance specifications.
+
 ## Y 3S source and slide
 
 The [Y design and exceptions](../fabrication/series/README.md) apply in addition to the X and Q checks. Do not energize this design or attempt a cell build. Get independent review of fault energy, protection, insulation, charger compatibility and transport before seeking a complete factory pack. Hold off on motion while X01 lacks a fault return. Keep 2S and 3S hardware, wiring, firmware and chargers physically segregated.

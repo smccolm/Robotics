@@ -4,8 +4,8 @@ import * as T from 'three';
 // viewed through the component side. Each canvas unit is one millimetre.
 export async function servoView(scene, mesh, material, finish, bleed = false) {
   const [file, art] = await Promise.all([
-    fetch(bleed==='drain' ? '/drain.bin' : bleed ? '/bleed.bin' : '/window.bin').then(r => r.arrayBuffer()),
-    fetch(bleed==='drain' ? '/x-art.json' : bleed ? '/w-art.json' : '/u-art.json').then(r => r.json()),
+    fetch(bleed==='loop' ? '/loop.bin' : bleed==='drain' ? '/drain.bin' : bleed ? '/bleed.bin' : '/window.bin').then(r => r.arrayBuffer()),
+    fetch(bleed==='loop' ? '/z-art.json' : bleed==='drain' ? '/x-art.json' : bleed ? '/w-art.json' : '/u-art.json').then(r => r.json()),
   ]);
   const board = new T.Group();
   scene.add(board);
@@ -87,7 +87,7 @@ export async function servoView(scene, mesh, material, finish, bleed = false) {
   // Reference designators aid inspection. These are not factory lot codes.
   const names = {U1:'PCA9685', U5:'LVC08A', U7:'22990', Y1:'24.576'};
   for (const [ref,u,v,w,d,h,angle] of art.packages) {
-    if (bleed && (bleed==='drain' ? /^R[3-5]$/ : /^R[3-6]$/).test(ref)) {
+    if (bleed && (['drain','loop'].includes(bleed) ? /^R[3-5]$/ : /^R[3-6]$/).test(ref)) {
       // Component ID overlay for inspection, independent of vendor marks.
       overlay(w,d,48.30+u,31.115-v,59.58+h,false,ctx => {
         ctx.textAlign='center'; ctx.textBaseline='middle';

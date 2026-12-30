@@ -7,11 +7,16 @@ from meter import ocv, TRIPLE
 MASS_KG = .060
 
 
-def install(r, *, baseline=False):
+def install(r, *, baseline=False, loop=False):
     if not (r.metered and r.drive.three_series and r.gate and r.gate.p.close_us):
         raise ValueError("Y requires the O drive with Y mass, N monitor and X board")
     r.drive_supply.three_series = True
     r.ctrl.use_three_series(baseline)
+    if loop:
+        from control import API
+        API.use_loop(r.ctrl.obj)
+        r.gate.loop = True
+        r.drive_supply.extra_logic_A += .003
     r.volts = r.low = 1.5 * ocv(r.soc)
 
 

@@ -44,7 +44,15 @@ void IRAM_ATTR edge(void* arg){++counts[uintptr_t(arg)];}
 // Latch even a brief disconnect between 100 Hz polls. A new neutral ARM
 // is required after the loop observes any falling contact.
 volatile bool contactOpened=false;
+#ifdef RUN_RETURN
+#ifndef THREE_SERIES
+#error Z01 requires the protected Y configuration
+#endif
+volatile bool returnFell=false;
+void IRAM_ATTR opened();
+#else
 void IRAM_ATTR opened(){contactOpened=true;}
+#endif
 void IRAM_ATTR fan(){++fanEdges;}
 void IRAM_ATTR ping(){
     const uint32_t now=micros();
@@ -176,8 +184,25 @@ static inline __attribute__((always_inline)) void revoke(){
     GPIO.out_w1tc=1u<<PIN_ENABLE;
     GPIO.out1_w1ts.data=1u<<(PIN_SERVO_OE-32);
 }
+#ifdef RUN_RETURN
+static_assert(PIN_RUN_OK==39,"Recheck RUN_OK input bank");
+static inline __attribute__((always_inline)) bool returnOK(){
+    return (GPIO.in1.val & (1u<<(PIN_RUN_OK-32)))!=0;
+}
+void IRAM_ATTR opened(){
+    portENTER_CRITICAL_ISR(&permitMux);
+    contactOpened=true;
+    if(permit.armed)returnFell=true;
+    revoke();
+    portEXIT_CRITICAL_ISR(&permitMux);
+}
+#endif
 static bool IRAM_ATTR checkPermit(void*){
     portENTER_CRITICAL_ISR(&permitMux);
+#ifdef RUN_RETURN
+    if(permit.armed && !returnOK())returnFell=true;
+    if(returnFell)revoke();
+#endif
     if(permit.expire(uint32_t(esp_timer_get_time())))revoke();
     portEXIT_CRITICAL_ISR(&permitMux);
     return false;
@@ -199,7 +224,12 @@ static bool setupPermit(){
 }
 static bool publish(bool servos){
     portENTER_CRITICAL(&permitMux);
+#ifdef RUN_RETURN
+    if(contactOpened || !returnOK())returnFell=true;
+    const bool on=!returnFell && !ctl.returnLock && permit.renew(uint32_t(esp_timer_get_time()));
+#else
     const bool on=permit.renew(uint32_t(esp_timer_get_time()));
+#endif
     if(on){
         if(servos)GPIO.out1_w1tc.data=1u<<(PIN_SERVO_OE-32);
         else GPIO.out1_w1ts.data=1u<<(PIN_SERVO_OE-32);
@@ -228,6 +258,12 @@ void inhibit(){
     for(int i=0;i<8;i++)ledcWrite(i,0);
 }
 void apply(){
+#ifdef RUN_RETURN
+    if(returnFell || ctl.returnLock ||
+       ((ctl.active()||ctl.brake) && (contactOpened || !returnOK()))){
+        ctl.loseReturn(millis()); inhibit(); return;
+    }
+#endif
     if(contactOpened){ ctl.stop(INTERLOCK); inhibit(); return; }
     if(!digitalRead(PIN_RUN_OK)||!digitalRead(PIN_FAULT_N)){
         if(ctl.active()||ctl.brake)ctl.stop(!digitalRead(PIN_RUN_OK)?INTERLOCK:BRIDGE);
@@ -305,6 +341,9 @@ void apply(){
 #endif
 #ifdef VERIFIED_PWM
     if(!publish(true)){ctl.stop(BUS);inhibit();}
+#ifdef RUN_RETURN
+    else ctl.confirmPower(millis());
+#endif
 #else
     digitalWrite(PIN_SERVO_OE,LOW);digitalWrite(PIN_ENABLE,HIGH);
 #endif
@@ -319,6 +358,9 @@ void setup(){
 #error Y requires the metered 3.3 V drive and verified PWM without pulse boost
 #endif
     ctl.useThreeSeries();
+#ifdef RUN_RETURN
+    ctl.loopGuard=true;
+#endif
 #endif
 #ifdef K_HIGH_DRAIN
     ctl.highDrain=true;
@@ -385,6 +427,11 @@ IPAddress peer; uint16_t port=0;
 void loop(){
     esp_task_wdt_reset();
     const uint32_t now=millis();
+#ifdef RUN_RETURN
+    if(returnFell || ((ctl.active()||ctl.brake) && (contactOpened || !returnOK()))){
+        if(!ctl.returnLock){ctl.loseReturn(now);inhibit();}
+    }
+#endif
     if(contactOpened){
         contactOpened=false;
         ctl.stop(INTERLOCK);inhibit();
@@ -400,7 +447,11 @@ void loop(){
         if(complete && f.version==2){
             if(!ctl.active()){peer=udp.remoteIP();port=udp.remotePort();}
             // Mode 3 subscribes to telemetry without arming or refreshing the command timer.
-            if(f.mode==STOP || (peer==udp.remoteIP() && port==udp.remotePort() && f.mode!=3))ctl.receive(f,now);
+            bool accept=f.mode==STOP || (peer==udp.remoteIP() && port==udp.remotePort() && f.mode!=3);
+#ifdef RUN_RETURN
+            if(f.mode!=STOP && (returnFell || contactOpened || !returnOK()))accept=false;
+#endif
+            if(accept)ctl.receive(f,now);
             if(!ctl.active()&&!ctl.brake)inhibit();
         }
         udp.flush();
@@ -442,7 +493,11 @@ void loop(){
         int16_t gz=0,mx=0,my=0;
         bool gyro=read16(IMU,0x47,gz);
         bool compass=read16(MAG,0,mx,true)&&read16(MAG,2,my,true);
+#ifdef RUN_RETURN
+        char msg[896];
+#else
         char msg[680];
+#endif
         int n=snprintf(msg,sizeof(msg),"{\"session\":%u,\"seq\":%u,\"trip\":%d,\"V\":%.3f,\"A\":%.3f,\"C\":%.2f,\"cm\":%.1f,\"ticks\":[%u,%u,%u,%u],\"fan\":%u,\"gyro_ok\":%d,\"gz_raw\":%d,\"mag_ok\":%d,\"mag_xy\":[%d,%d],\"ms\":%u,\"age\":%u,\"brake\":%d,\"run_ok\":%d,\"fault_n\":%d,\"bus_ok\":%d,\"cool_req\":%d,\"rpm\":%u,\"cool_ok\":%d,\"temp_ok\":%d,\"rise_C\":%.2f}",
           ctl.session,ctl.sequence,int(ctl.state),in.volts,in.amps,in.temp,cm,counts[0],counts[1],counts[2],counts[3],fanEdges,gyro,gz,compass,mx,my,
           now,now-ctl.last,int(ctl.brake),int(in.run),int(in.driver),int(in.bus),
@@ -473,6 +528,11 @@ void loop(){
             n+=more-1;
         }
         if(n<=0 || n>=int(sizeof(msg)))return;
+#ifdef RUN_RETURN
+        int tail=snprintf(msg+n-1,sizeof(msg)-n+1,",\"return_lock\":%d}",int(ctl.returnLock));
+        if(tail<=0 || tail>=int(sizeof(msg))-n+1)return;
+        n+=tail-1;
+#endif
         // Discard a diagnostic line rather than blocking the control task.
         if(Serial.availableForWrite()>=n+2)Serial.println(msg);
         if(port){udp.beginPacket(peer,port);udp.print(msg);udp.endPacket();}

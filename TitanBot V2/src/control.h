@@ -47,6 +47,22 @@ struct Controller {
     // operating block can start only below the thermal admission limit.
     bool guarded=false, admission=true, metered=false, threeSeries=false;
     float seriesYaw=0;
+    // Z01 returns the contact latch through the actuator auxiliary pole.
+    // A lost run signal during operation requires a fresh inhibited boot.
+    bool loopGuard=false, returnLock=false, published=false;
+    uint32_t firstPermit=0;
+    // Wait through the worst screened RC check before admitting traction.
+    // Discard early wheel commands so elapsed time alone cannot start a wheel.
+    void confirmPower(uint32_t now){
+        if(loopGuard && active() && !published){
+            published=true;
+            firstPermit=now;
+        }
+    }
+    void loseReturn(uint32_t now){
+        if(loopGuard)returnLock=true;
+        stop(INTERLOCK,now);
+    }
     // Dedicated Y target only. Never infer cell count from a depleted bus.
     // Same 3.35 V/cell floor as L. No 200 ms high-current allowance.
     void useThreeSeries() {
@@ -163,6 +179,7 @@ struct Controller {
             heldWidth=jawWidth(true);
             recovery=Recovery::HELD;
         }else if(parked)recovery=Recovery::HELD;
+        published=false;
         coastSlot=yawChange=false;
         brake=active() && !parked && (reason==LOST || reason==RANGE);
         brakeStart=now;
@@ -174,7 +191,8 @@ struct Controller {
     bool receive(const Frame &f,uint32_t now) {
         const bool special=f.mode==INSPECTED || f.mode==OPEN_JAWS;
         if(f.version!=2 || (f.mode>DRIVE && !special)) return false;
-        if(f.mode==STOP) {stop(IDLE); return true;}
+        if(f.mode==STOP) {stop(returnLock?INTERLOCK:IDLE); return true;}
+        if(returnLock)return false;
         if(f.session!=session || int32_t(f.seq-sequence)<=0) return false;
         if(active() && now-last>=TIMEOUT_MS) {stop(LOST,now);return false;}
         for(auto n:{f.x,f.y,f.yaw,f.pan,f.grip}) if(n>1000||n< -1000)return false;
@@ -211,11 +229,15 @@ struct Controller {
             for(auto &t:lastTick)t=now;
         }else if(!active())return false;
         last=now; sequence=f.seq; cmd=f;
+        if(loopGuard && (!published || uint32_t(now-firstPermit)<70u)){
+            cmd.x=cmd.y=cmd.yaw=0;
+        }
         return true;
     }
     // One update per 10 ms. Link timeout or forward range trip shorts the windings briefly. Other faults disable the bridge.
     void tick(uint32_t now, const Inputs &in) {
         coastSlot=false;
+        if(returnLock || (loopGuard && (active()||brake) && !in.run))return loseReturn(now);
         if(brake && now-brakeStart>=(active()?changeMs:250u))brake=false;
         if(response.enabled && (active() || response.started)) {
             const bool valid=in.bus && std::isfinite(in.volts) && in.volts>0 &&

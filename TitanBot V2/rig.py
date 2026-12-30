@@ -271,6 +271,8 @@ class Rig:
 
     def arm(self):
         self.axes = [0.0] * 5
+        if self.gate and self.gate.loop and (self.gate.return_low or not self.flags & 1):
+            return False
         if not self.signal or self.gate and self.gate.latched:
             return False
         self.armed = self.ctrl.send(self.now, 1)
@@ -309,7 +311,7 @@ class Rig:
             self.amps,
             self.temp,
             self.range * 100 if self.override is None else self.override,
-            self.flags,
+            self.flags & ~1 if self.gate and self.gate.return_low else self.flags,
             self.ticks,
         )
         self.armed = c.state == 1

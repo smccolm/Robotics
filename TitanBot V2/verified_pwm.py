@@ -72,6 +72,8 @@ class Gate:
         self.bleed_A = ()
         self.led_A = 0.0 if timing.close_us else None
         self.stuck = self.drain_trip = False
+        self.loop = self.broken = False
+        self.cut_us = None
         self.discharge = 1 / (
             1 / timing.resistance + sum(1 / r for r in timing.bleeders)
         )
@@ -147,22 +149,29 @@ class Gate:
 
     def contact_fault(self, stuck):
         if not self.p.close_us:
-            raise ValueError("The contact monitor is fitted to X01 only")
+            raise ValueError("The contact monitor requires X01 or Z01")
         self.stuck = stuck
         self.supply()
 
     def supply(self):
         request = self.delay or self.permit
-        # U15 /CLR = REQ. U12 sees low D nodes while the three
+        # On Z01 RESET_N alone clears U15. This run starts after POR.
+        # On X01 U15 /CLR = REQ. U12 sees low D nodes while the three
         # normally closed contacts are closed. A high BAD coincident
         # with DELAY clocks a sticky trip until REQ goes low.
         if self.p.close_us:
-            if not request:
+            if not request and not self.loop:
                 self.drain_trip = False
             elif self.delay and (self.stuck or self.time < self.on+self.p.open_us
                                  or self.rail(self.time) < 2.4):
                 self.drain_trip = True
                 self.q = False
+                if self.loop:
+                    if self.cut_us is None:
+                        self.cut_us = self.time
+                    if self.permit:
+                        self.allow(False)
+                        return
         on = request and not self.drain_trip
         if on != self.power:
             level = self.rail(self.time)
@@ -183,6 +192,8 @@ class Gate:
         self.time = t
 
     def allow(self, value):
+        if self.loop and (self.drain_trip or self.broken):
+            value = False
         if self.permit == value:
             return
         self.permit = value
@@ -325,6 +336,10 @@ class Gate:
         self.drive = self.latest if live else None
         return not self.failure
 
+    @property
+    def return_low(self):
+        return self.loop and (self.drain_trip or self.broken)
+
     def apply(self, r):
         on = r.armed and r.ctrl.jaw_phase not in (WAIT, READY)
         self.current = self.drive
@@ -340,6 +355,15 @@ class Gate:
             bus = self.failure == "bus"
             API.servo_fault(r.ctrl.obj, int(bus), r.now)
             r.ctrl.state = 7 if bus else 5
+            r.armed = False
+            r.out = [0.0] * 6
+
+        if self.loop and self.permit and r.armed:
+            API.confirm_power(r.ctrl.obj,r.now+10)
+        if self.return_low and (r.armed or r.ctrl.brake):
+            # A comparator edge can occur between two 10 ms samples.
+            # Report lockout by the next boundary and coast the drive.
+            r.ctrl.lose_return(r.now+10)
             r.armed = False
             r.out = [0.0] * 6
 
@@ -363,6 +387,7 @@ class Gate:
             bleed_mA=round(sum(self.voltage / r for r in self.p.bleeders) * 1000, 2) if closed else 0,
             dark=closed if self.p.close_us else None,
             drain_trip=self.drain_trip,
+            loop=self.loop, return_low=self.return_low, cut_us=self.cut_us,
             contact_stuck=self.stuck,
             led_mA=round(1000*self.p.led_A, 2) if self.power else 0,
         )

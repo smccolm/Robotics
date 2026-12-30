@@ -103,7 +103,7 @@ def run_one(args, *, window=None, timing=None, interrupt=None, three_series=Fals
             r.ctrl.use_recovery()
             if three_series:
                 from series_pack import install
-                install(r, baseline=three_series=="initial")
+                install(r, baseline=three_series=="initial",loop=three_series=="loop")
             assert r.ctrl.send(0, INSPECTED)
         else:
             r.ctrl.use_response()
