@@ -54,6 +54,24 @@ bool servo(uint8_t ch,int us){
     for(int v:{int(on&255),int(on>>8),int(off&255),int(off>>8)})Wire.write(uint8_t(v));
     return Wire.endTransmission()==0;
 }
+struct TemperaturePort {
+    bool write(uint16_t word) {
+        Wire.beginTransmission(TEMP);
+        Wire.write(uint8_t(1));
+        Wire.write(uint8_t(word>>8));
+        Wire.write(uint8_t(word));
+        return Wire.endTransmission()==0;
+    }
+    bool start(){return write(Thermometer::START_CFG);}
+    bool config(uint16_t &value) {
+        int16_t word=0;
+        const bool ok=read16(TEMP,1,word);
+        value=uint16_t(word);
+        return ok;
+    }
+    bool read(int16_t &value){return read16(TEMP,0,value);}
+} thermometer;
+
 bool setupMonitor(){
     int16_t maker=0, die=0, config=0;
     return read16(INA,0xfe,maker) && read16(INA,0xff,die) &&
@@ -143,6 +161,10 @@ void setup(){
     }
     inhibit();Wire.begin(PIN_SDA,PIN_SCL,100000);Wire.setTimeOut(2);
     ready=pwmOK && setupMonitor() && setupPca();
+    if(ctl.needsCooling()){
+        ready=ready && thermometer.write(Thermometer::SHUTDOWN_CFG);
+        delay(20); // Finish any existing conversion while outputs are inhibited.
+    }
     write8(IMU,0x6b,1);write8(MAG,0x0b,1);write8(MAG,9,0x1d);
     WiFi.mode(WIFI_AP);
     char pass[25];snprintf(pass,sizeof(pass),"%08lx%08lx%08lx",(long)esp_random(),(long)esp_random(),(long)esp_random());
@@ -186,7 +208,12 @@ void loop(){
     // Reading Mask/Enable clears CVRF. A subsequent poll needs a new conversion.
     int16_t status=0;
     bool ok=ready && (!monitor.integrated || (read16(INA,6,status) && monitor.fresh(status)))
-        && read16(INA,2,bus) && read16(INA,1,shunt) && read16(TEMP,0,raw);
+        && read16(INA,2,bus) && read16(INA,1,shunt);
+    if(ctl.needsCooling()){
+        ctl.blower.poll(now,fanEdges);
+        ctl.probe.poll(now,thermometer);
+        raw=ctl.probe.raw;
+    } else ok=ok && read16(TEMP,0,raw);
     float cm=stamp && micros()-stamp<180000?echo*.01715f:0;
     Inputs in{monitor.volts(bus),monitor.amperes(shunt),raw/256.f,cm,bool(digitalRead(PIN_RUN_OK)),bool(digitalRead(PIN_FAULT_N)),ok,{}};
     for(int i=0;i<4;i++)in.ticks[i]=counts[i];
@@ -196,10 +223,11 @@ void loop(){
         int16_t gz=0,mx=0,my=0;
         bool gyro=read16(IMU,0x47,gz);
         bool compass=read16(MAG,0,mx,true)&&read16(MAG,2,my,true);
-        char msg[480];
-        const int n=snprintf(msg,sizeof(msg),"{\"session\":%u,\"seq\":%u,\"trip\":%d,\"V\":%.3f,\"A\":%.3f,\"C\":%.2f,\"cm\":%.1f,\"ticks\":[%u,%u,%u,%u],\"fan\":%u,\"gyro_ok\":%d,\"gz_raw\":%d,\"mag_ok\":%d,\"mag_xy\":[%d,%d],\"ms\":%u,\"age\":%u,\"brake\":%d,\"run_ok\":%d,\"fault_n\":%d,\"bus_ok\":%d}",
+        char msg[512];
+        const int n=snprintf(msg,sizeof(msg),"{\"session\":%u,\"seq\":%u,\"trip\":%d,\"V\":%.3f,\"A\":%.3f,\"C\":%.2f,\"cm\":%.1f,\"ticks\":[%u,%u,%u,%u],\"fan\":%u,\"gyro_ok\":%d,\"gz_raw\":%d,\"mag_ok\":%d,\"mag_xy\":[%d,%d],\"ms\":%u,\"age\":%u,\"brake\":%d,\"run_ok\":%d,\"fault_n\":%d,\"bus_ok\":%d,\"cool_req\":%d,\"rpm\":%u,\"cool_ok\":%d,\"temp_ok\":%d,\"rise_C\":%.2f}",
           ctl.session,ctl.sequence,int(ctl.state),in.volts,in.amps,in.temp,cm,counts[0],counts[1],counts[2],counts[3],fanEdges,gyro,gz,compass,mx,my,
-          now,now-ctl.last,int(ctl.brake),int(in.run),int(in.driver),int(in.bus));
+          now,now-ctl.last,int(ctl.brake),int(in.run),int(in.driver),int(in.bus),
+          int(ctl.needsCooling()),unsigned(ctl.blower.rpm),int(ctl.blower.valid(now)),int(ctl.probe.valid(now)),ctl.probe.riseEstimate());
         if(n<=0 || n>=int(sizeof(msg)))return;
         // Discard a diagnostic line rather than blocking the control task.
         if(Serial.availableForWrite()>=n+2)Serial.println(msg);

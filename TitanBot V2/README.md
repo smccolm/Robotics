@@ -6,7 +6,11 @@
 
 ![Front right wheel with recessed screw axles, twin bearings per roller and a keyed white face](renders/wheelO.png)
 
-The default live model has all four bearing wheels, 36 screw axles and 72 bearings. [320 additional simulated builds](results/o-trial-system.csv) passed the combined checks under both assumed bearing drag levels after frame inspection and spring cup selection. The same 320 builds were reused for [higher drag](results/o-drag-system.csv) and for cup development. Five required replacement frames and nineteen used a second hinge pair. The smallest stop reserve in the [refined replays](results/o-refined.csv) was **0.103 mm**. The conservative cooling schedule required up to **42.4 minutes paused** for 20 minutes active on these builds. No physical builds have been qualified.
+**Cooling remains a release blocker.** The [O feedback study](electronics/cooling-o.md) includes 1,080 simulated faults and controls. A blocked inlet can leave the blower at full speed. With a probe seeing only 25% of the temperature rise, the modeled hot spot reached **84.3 °C**. Strong coupling can cause early shutdown. Use **Power & cooling → O · Sensor lag** to inspect both cases.
+
+In **Wheel assembly → Show gold ring**, the gold [D062 silicone cushion](fabrication/preload/D062_Cushion.step) sits on the hex between the sleeve shoulder and wheel hub. The spring preloads the ring to absorb axial shocks. The hex transmits torque. Check the [specified stiffness](fabrication/integrated/make.csv) on the assembled joint.
+
+The default live model has all four bearing wheels, 36 screw axles and 72 bearings. [320 additional simulated builds](results/o-trial-system.csv) passed the short motion and original scheduled checks under both assumed bearing drag levels after frame inspection and spring cup selection. The same 320 builds were reused for [higher drag](results/o-drag-system.csv) and for cup development. Five required replacement frames and nineteen used a second hinge pair. The smallest stop reserve in the [refined replays](results/o-refined.csv) was **0.103 mm**. The earlier cooling schedule without the rise cutoff required up to **42.4 minutes paused** for 20 minutes active on these builds. No physical builds have been qualified.
 
 [Watch the wheel assembly](renders/rolling-assembly.mp4) · [Build sequence, CAD and tests](fabrication/rolling/README.md) · [Bearing section](renders/bearingO.png) · [Motion comparison](results/journal-comparison.csv)
 

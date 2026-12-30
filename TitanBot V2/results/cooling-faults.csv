@@ -1,0 +1,1081 @@
+case,rpm,onset_offset_ms,phase,arm_ms,onset_ms,disable_ms,state
+healthy,3825,0,0.0,674,1209,,armed
+healthy,3825,0,0.5,888,1209,,armed
+healthy,3825,10,0.0,674,1218,,armed
+healthy,3825,10,0.5,888,1218,,armed
+healthy,3825,20,0.0,674,1232,,armed
+healthy,3825,20,0.5,888,1232,,armed
+healthy,3825,30,0.0,674,1232,,armed
+healthy,3825,30,0.5,888,1232,,armed
+healthy,3825,40,0.0,674,1243,,armed
+healthy,3825,40,0.5,888,1243,,armed
+healthy,3825,50,0.0,674,1253,,armed
+healthy,3825,50,0.5,888,1253,,armed
+healthy,3825,60,0.0,674,1265,,armed
+healthy,3825,60,0.5,888,1265,,armed
+healthy,3825,70,0.0,674,1274,,armed
+healthy,3825,70,0.5,888,1274,,armed
+healthy,3825,80,0.0,674,1284,,armed
+healthy,3825,80,0.5,888,1284,,armed
+healthy,3825,90,0.0,674,1294,,armed
+healthy,3825,90,0.5,888,1294,,armed
+healthy,3825,100,0.0,674,1304,,armed
+healthy,3825,100,0.5,888,1304,,armed
+healthy,3825,110,0.0,674,1316,,armed
+healthy,3825,110,0.5,888,1316,,armed
+healthy,3825,120,0.0,674,1325,,armed
+healthy,3825,120,0.5,888,1325,,armed
+healthy,3825,130,0.0,674,1339,,armed
+healthy,3825,130,0.5,888,1339,,armed
+healthy,3825,140,0.0,674,1350,,armed
+healthy,3825,140,0.5,888,1350,,armed
+healthy,3825,150,0.0,674,1350,,armed
+healthy,3825,150,0.5,888,1350,,armed
+healthy,3825,160,0.0,674,1360,,armed
+healthy,3825,160,0.5,888,1360,,armed
+healthy,3825,170,0.0,674,1372,,armed
+healthy,3825,170,0.5,888,1372,,armed
+healthy,3825,180,0.0,674,1381,,armed
+healthy,3825,180,0.5,888,1381,,armed
+healthy,3825,190,0.0,674,1391,,armed
+healthy,3825,190,0.5,888,1391,,armed
+healthy,4500,0,0.0,642,1209,,armed
+healthy,4500,0,0.5,642,1209,,armed
+healthy,4500,10,0.0,642,1218,,armed
+healthy,4500,10,0.5,642,1218,,armed
+healthy,4500,20,0.0,642,1232,,armed
+healthy,4500,20,0.5,642,1232,,armed
+healthy,4500,30,0.0,642,1232,,armed
+healthy,4500,30,0.5,642,1232,,armed
+healthy,4500,40,0.0,642,1243,,armed
+healthy,4500,40,0.5,642,1243,,armed
+healthy,4500,50,0.0,642,1253,,armed
+healthy,4500,50,0.5,642,1253,,armed
+healthy,4500,60,0.0,642,1265,,armed
+healthy,4500,60,0.5,642,1265,,armed
+healthy,4500,70,0.0,642,1274,,armed
+healthy,4500,70,0.5,642,1274,,armed
+healthy,4500,80,0.0,642,1284,,armed
+healthy,4500,80,0.5,642,1284,,armed
+healthy,4500,90,0.0,642,1294,,armed
+healthy,4500,90,0.5,642,1294,,armed
+healthy,4500,100,0.0,642,1304,,armed
+healthy,4500,100,0.5,642,1304,,armed
+healthy,4500,110,0.0,642,1316,,armed
+healthy,4500,110,0.5,642,1316,,armed
+healthy,4500,120,0.0,642,1325,,armed
+healthy,4500,120,0.5,642,1325,,armed
+healthy,4500,130,0.0,642,1339,,armed
+healthy,4500,130,0.5,642,1339,,armed
+healthy,4500,140,0.0,642,1350,,armed
+healthy,4500,140,0.5,642,1350,,armed
+healthy,4500,150,0.0,642,1350,,armed
+healthy,4500,150,0.5,642,1350,,armed
+healthy,4500,160,0.0,642,1360,,armed
+healthy,4500,160,0.5,642,1360,,armed
+healthy,4500,170,0.0,642,1372,,armed
+healthy,4500,170,0.5,642,1372,,armed
+healthy,4500,180,0.0,642,1381,,armed
+healthy,4500,180,0.5,642,1381,,armed
+healthy,4500,190,0.0,642,1391,,armed
+healthy,4500,190,0.5,642,1391,,armed
+healthy,5175,0,0.0,642,1209,,armed
+healthy,5175,0,0.5,642,1209,,armed
+healthy,5175,10,0.0,642,1218,,armed
+healthy,5175,10,0.5,642,1218,,armed
+healthy,5175,20,0.0,642,1232,,armed
+healthy,5175,20,0.5,642,1232,,armed
+healthy,5175,30,0.0,642,1232,,armed
+healthy,5175,30,0.5,642,1232,,armed
+healthy,5175,40,0.0,642,1243,,armed
+healthy,5175,40,0.5,642,1243,,armed
+healthy,5175,50,0.0,642,1253,,armed
+healthy,5175,50,0.5,642,1253,,armed
+healthy,5175,60,0.0,642,1265,,armed
+healthy,5175,60,0.5,642,1265,,armed
+healthy,5175,70,0.0,642,1274,,armed
+healthy,5175,70,0.5,642,1274,,armed
+healthy,5175,80,0.0,642,1284,,armed
+healthy,5175,80,0.5,642,1284,,armed
+healthy,5175,90,0.0,642,1294,,armed
+healthy,5175,90,0.5,642,1294,,armed
+healthy,5175,100,0.0,642,1304,,armed
+healthy,5175,100,0.5,642,1304,,armed
+healthy,5175,110,0.0,642,1316,,armed
+healthy,5175,110,0.5,642,1316,,armed
+healthy,5175,120,0.0,642,1325,,armed
+healthy,5175,120,0.5,642,1325,,armed
+healthy,5175,130,0.0,642,1339,,armed
+healthy,5175,130,0.5,642,1339,,armed
+healthy,5175,140,0.0,642,1350,,armed
+healthy,5175,140,0.5,642,1350,,armed
+healthy,5175,150,0.0,642,1350,,armed
+healthy,5175,150,0.5,642,1350,,armed
+healthy,5175,160,0.0,642,1360,,armed
+healthy,5175,160,0.5,642,1360,,armed
+healthy,5175,170,0.0,642,1372,,armed
+healthy,5175,170,0.5,642,1372,,armed
+healthy,5175,180,0.0,642,1381,,armed
+healthy,5175,180,0.5,642,1381,,armed
+healthy,5175,190,0.0,642,1391,,armed
+healthy,5175,190,0.5,642,1391,,armed
+open FG,3825,0,0.0,674,1209,23,blower tach
+open FG,3825,0,0.5,888,1209,23,blower tach
+open FG,3825,10,0.0,674,1218,25,blower tach
+open FG,3825,10,0.5,888,1218,25,blower tach
+open FG,3825,20,0.0,674,1232,21,blower tach
+open FG,3825,20,0.5,888,1232,21,blower tach
+open FG,3825,30,0.0,674,1232,21,blower tach
+open FG,3825,30,0.5,888,1232,21,blower tach
+open FG,3825,40,0.0,674,1243,22,blower tach
+open FG,3825,40,0.5,888,1243,22,blower tach
+open FG,3825,50,0.0,674,1253,21,blower tach
+open FG,3825,50,0.5,888,1253,21,blower tach
+open FG,3825,60,0.0,674,1265,19,blower tach
+open FG,3825,60,0.5,888,1265,19,blower tach
+open FG,3825,70,0.0,674,1274,30,blower tach
+open FG,3825,70,0.5,888,1274,20,blower tach
+open FG,3825,80,0.0,674,1284,32,blower tach
+open FG,3825,80,0.5,888,1284,32,blower tach
+open FG,3825,90,0.0,674,1294,22,blower tach
+open FG,3825,90,0.5,888,1294,22,blower tach
+open FG,3825,100,0.0,674,1304,21,blower tach
+open FG,3825,100,0.5,888,1304,21,blower tach
+open FG,3825,110,0.0,674,1316,23,blower tach
+open FG,3825,110,0.5,888,1316,23,blower tach
+open FG,3825,120,0.0,674,1325,25,blower tach
+open FG,3825,120,0.5,888,1325,25,blower tach
+open FG,3825,130,0.0,674,1339,21,blower tach
+open FG,3825,130,0.5,888,1339,21,blower tach
+open FG,3825,140,0.0,674,1350,22,blower tach
+open FG,3825,140,0.5,888,1350,22,blower tach
+open FG,3825,150,0.0,674,1350,22,blower tach
+open FG,3825,150,0.5,888,1350,22,blower tach
+open FG,3825,160,0.0,674,1360,21,blower tach
+open FG,3825,160,0.5,888,1360,21,blower tach
+open FG,3825,170,0.0,674,1372,19,blower tach
+open FG,3825,170,0.5,888,1372,19,blower tach
+open FG,3825,180,0.0,674,1381,30,blower tach
+open FG,3825,180,0.5,888,1381,30,blower tach
+open FG,3825,190,0.0,674,1391,32,blower tach
+open FG,3825,190,0.5,888,1391,32,blower tach
+open FG,4500,0,0.0,642,1209,23,blower tach
+open FG,4500,0,0.5,642,1209,23,blower tach
+open FG,4500,10,0.0,642,1218,25,blower tach
+open FG,4500,10,0.5,642,1218,25,blower tach
+open FG,4500,20,0.0,642,1232,21,blower tach
+open FG,4500,20,0.5,642,1232,21,blower tach
+open FG,4500,30,0.0,642,1232,21,blower tach
+open FG,4500,30,0.5,642,1232,21,blower tach
+open FG,4500,40,0.0,642,1243,22,blower tach
+open FG,4500,40,0.5,642,1243,22,blower tach
+open FG,4500,50,0.0,642,1253,21,blower tach
+open FG,4500,50,0.5,642,1253,21,blower tach
+open FG,4500,60,0.0,642,1265,19,blower tach
+open FG,4500,60,0.5,642,1265,19,blower tach
+open FG,4500,70,0.0,642,1274,30,blower tach
+open FG,4500,70,0.5,642,1274,30,blower tach
+open FG,4500,80,0.0,642,1284,32,blower tach
+open FG,4500,80,0.5,642,1284,32,blower tach
+open FG,4500,90,0.0,642,1294,22,blower tach
+open FG,4500,90,0.5,642,1294,22,blower tach
+open FG,4500,100,0.0,642,1304,21,blower tach
+open FG,4500,100,0.5,642,1304,21,blower tach
+open FG,4500,110,0.0,642,1316,23,blower tach
+open FG,4500,110,0.5,642,1316,23,blower tach
+open FG,4500,120,0.0,642,1325,25,blower tach
+open FG,4500,120,0.5,642,1325,25,blower tach
+open FG,4500,130,0.0,642,1339,21,blower tach
+open FG,4500,130,0.5,642,1339,21,blower tach
+open FG,4500,140,0.0,642,1350,22,blower tach
+open FG,4500,140,0.5,642,1350,22,blower tach
+open FG,4500,150,0.0,642,1350,22,blower tach
+open FG,4500,150,0.5,642,1350,22,blower tach
+open FG,4500,160,0.0,642,1360,21,blower tach
+open FG,4500,160,0.5,642,1360,21,blower tach
+open FG,4500,170,0.0,642,1372,19,blower tach
+open FG,4500,170,0.5,642,1372,19,blower tach
+open FG,4500,180,0.0,642,1381,30,blower tach
+open FG,4500,180,0.5,642,1381,30,blower tach
+open FG,4500,190,0.0,642,1391,32,blower tach
+open FG,4500,190,0.5,642,1391,32,blower tach
+open FG,5175,0,0.0,642,1209,23,blower tach
+open FG,5175,0,0.5,642,1209,23,blower tach
+open FG,5175,10,0.0,642,1218,25,blower tach
+open FG,5175,10,0.5,642,1218,25,blower tach
+open FG,5175,20,0.0,642,1232,21,blower tach
+open FG,5175,20,0.5,642,1232,21,blower tach
+open FG,5175,30,0.0,642,1232,21,blower tach
+open FG,5175,30,0.5,642,1232,21,blower tach
+open FG,5175,40,0.0,642,1243,22,blower tach
+open FG,5175,40,0.5,642,1243,22,blower tach
+open FG,5175,50,0.0,642,1253,21,blower tach
+open FG,5175,50,0.5,642,1253,21,blower tach
+open FG,5175,60,0.0,642,1265,19,blower tach
+open FG,5175,60,0.5,642,1265,19,blower tach
+open FG,5175,70,0.0,642,1274,30,blower tach
+open FG,5175,70,0.5,642,1274,30,blower tach
+open FG,5175,80,0.0,642,1284,32,blower tach
+open FG,5175,80,0.5,642,1284,32,blower tach
+open FG,5175,90,0.0,642,1294,22,blower tach
+open FG,5175,90,0.5,642,1294,22,blower tach
+open FG,5175,100,0.0,642,1304,21,blower tach
+open FG,5175,100,0.5,642,1304,21,blower tach
+open FG,5175,110,0.0,642,1316,23,blower tach
+open FG,5175,110,0.5,642,1316,23,blower tach
+open FG,5175,120,0.0,642,1325,25,blower tach
+open FG,5175,120,0.5,642,1325,25,blower tach
+open FG,5175,130,0.0,642,1339,21,blower tach
+open FG,5175,130,0.5,642,1339,21,blower tach
+open FG,5175,140,0.0,642,1350,22,blower tach
+open FG,5175,140,0.5,642,1350,22,blower tach
+open FG,5175,150,0.0,642,1350,22,blower tach
+open FG,5175,150,0.5,642,1350,22,blower tach
+open FG,5175,160,0.0,642,1360,21,blower tach
+open FG,5175,160,0.5,642,1360,21,blower tach
+open FG,5175,170,0.0,642,1372,19,blower tach
+open FG,5175,170,0.5,642,1372,19,blower tach
+open FG,5175,180,0.0,642,1381,30,blower tach
+open FG,5175,180,0.5,642,1381,30,blower tach
+open FG,5175,190,0.0,642,1391,32,blower tach
+open FG,5175,190,0.5,642,1391,32,blower tach
+fan power,3825,0,0.0,674,1209,270,blower tach
+fan power,3825,0,0.5,888,1209,258,blower tach
+fan power,3825,10,0.0,674,1218,214,blower tach
+fan power,3825,10,0.5,888,1218,205,blower tach
+fan power,3825,20,0.0,674,1232,247,blower tach
+fan power,3825,20,0.5,888,1232,256,blower tach
+fan power,3825,30,0.0,674,1232,247,blower tach
+fan power,3825,30,0.5,888,1232,256,blower tach
+fan power,3825,40,0.0,674,1243,236,blower tach
+fan power,3825,40,0.5,888,1243,255,blower tach
+fan power,3825,50,0.0,674,1253,235,blower tach
+fan power,3825,50,0.5,888,1253,245,blower tach
+fan power,3825,60,0.0,674,1265,223,blower tach
+fan power,3825,60,0.5,888,1265,233,blower tach
+fan power,3825,70,0.0,674,1274,214,blower tach
+fan power,3825,70,0.5,888,1274,224,blower tach
+fan power,3825,80,0.0,674,1284,204,blower tach
+fan power,3825,80,0.5,888,1284,214,blower tach
+fan power,3825,90,0.0,674,1294,194,blower tach
+fan power,3825,90,0.5,888,1294,204,blower tach
+fan power,3825,100,0.0,674,1304,184,blower tach
+fan power,3825,100,0.5,888,1304,194,blower tach
+fan power,3825,110,0.0,674,1316,172,blower tach
+fan power,3825,110,0.5,888,1316,182,blower tach
+fan power,3825,120,0.0,674,1325,163,blower tach
+fan power,3825,120,0.5,888,1325,173,blower tach
+fan power,3825,130,0.0,674,1339,149,blower tach
+fan power,3825,130,0.5,888,1339,159,blower tach
+fan power,3825,140,0.0,674,1350,138,blower tach
+fan power,3825,140,0.5,888,1350,148,blower tach
+fan power,3825,150,0.0,674,1350,138,blower tach
+fan power,3825,150,0.5,888,1350,148,blower tach
+fan power,3825,160,0.0,674,1360,128,blower tach
+fan power,3825,160,0.5,888,1360,138,blower tach
+fan power,3825,170,0.0,674,1372,116,blower tach
+fan power,3825,170,0.5,888,1372,126,blower tach
+fan power,3825,180,0.0,674,1381,279,blower tach
+fan power,3825,180,0.5,888,1381,117,blower tach
+fan power,3825,190,0.0,674,1391,214,blower tach
+fan power,3825,190,0.5,888,1391,280,blower tach
+fan power,4500,0,0.0,642,1209,248,blower tach
+fan power,4500,0,0.5,642,1209,248,blower tach
+fan power,4500,10,0.0,642,1218,239,blower tach
+fan power,4500,10,0.5,642,1218,239,blower tach
+fan power,4500,20,0.0,642,1232,225,blower tach
+fan power,4500,20,0.5,642,1232,225,blower tach
+fan power,4500,30,0.0,642,1232,225,blower tach
+fan power,4500,30,0.5,642,1232,225,blower tach
+fan power,4500,40,0.0,642,1243,214,blower tach
+fan power,4500,40,0.5,642,1243,214,blower tach
+fan power,4500,50,0.0,642,1253,204,blower tach
+fan power,4500,50,0.5,642,1253,204,blower tach
+fan power,4500,60,0.0,642,1265,192,blower tach
+fan power,4500,60,0.5,642,1265,192,blower tach
+fan power,4500,70,0.0,642,1274,183,blower tach
+fan power,4500,70,0.5,642,1274,183,blower tach
+fan power,4500,80,0.0,642,1284,173,blower tach
+fan power,4500,80,0.5,642,1284,173,blower tach
+fan power,4500,90,0.0,642,1294,301,blower tach
+fan power,4500,90,0.5,642,1294,163,blower tach
+fan power,4500,100,0.0,642,1304,291,blower tach
+fan power,4500,100,0.5,642,1304,301,blower tach
+fan power,4500,110,0.0,642,1316,270,blower tach
+fan power,4500,110,0.5,642,1316,279,blower tach
+fan power,4500,120,0.0,642,1325,261,blower tach
+fan power,4500,120,0.5,642,1325,270,blower tach
+fan power,4500,130,0.0,642,1339,307,blower tach
+fan power,4500,130,0.5,642,1339,266,blower tach
+fan power,4500,140,0.0,642,1350,310,blower tach
+fan power,4500,140,0.5,642,1350,310,blower tach
+fan power,4500,150,0.0,642,1350,310,blower tach
+fan power,4500,150,0.5,642,1350,310,blower tach
+fan power,4500,160,0.0,642,1360,277,blower tach
+fan power,4500,160,0.5,642,1360,300,blower tach
+fan power,4500,170,0.0,642,1372,233,blower tach
+fan power,4500,170,0.5,642,1372,288,blower tach
+fan power,4500,180,0.0,642,1381,279,blower tach
+fan power,4500,180,0.5,642,1381,279,blower tach
+fan power,4500,190,0.0,642,1391,269,blower tach
+fan power,4500,190,0.5,642,1391,269,blower tach
+fan power,5175,0,0.0,642,1209,248,blower tach
+fan power,5175,0,0.5,642,1209,248,blower tach
+fan power,5175,10,0.0,642,1218,239,blower tach
+fan power,5175,10,0.5,642,1218,239,blower tach
+fan power,5175,20,0.0,642,1232,225,blower tach
+fan power,5175,20,0.5,642,1232,225,blower tach
+fan power,5175,30,0.0,642,1232,225,blower tach
+fan power,5175,30,0.5,642,1232,225,blower tach
+fan power,5175,40,0.0,642,1243,214,blower tach
+fan power,5175,40,0.5,642,1243,214,blower tach
+fan power,5175,50,0.0,642,1253,204,blower tach
+fan power,5175,50,0.5,642,1253,204,blower tach
+fan power,5175,60,0.0,642,1265,192,blower tach
+fan power,5175,60,0.5,642,1265,288,blower tach
+fan power,5175,70,0.0,642,1274,312,blower tach
+fan power,5175,70,0.5,642,1274,321,blower tach
+fan power,5175,80,0.0,642,1284,269,blower tach
+fan power,5175,80,0.5,642,1284,302,blower tach
+fan power,5175,90,0.0,642,1294,352,blower tach
+fan power,5175,90,0.5,642,1294,311,blower tach
+fan power,5175,100,0.0,642,1304,301,blower tach
+fan power,5175,100,0.5,642,1304,291,blower tach
+fan power,5175,110,0.0,642,1316,330,blower tach
+fan power,5175,110,0.5,642,1316,289,blower tach
+fan power,5175,120,0.0,642,1325,312,blower tach
+fan power,5175,120,0.5,642,1325,335,blower tach
+fan power,5175,130,0.0,642,1339,321,blower tach
+fan power,5175,130,0.5,642,1339,266,blower tach
+fan power,5175,140,0.0,642,1350,310,blower tach
+fan power,5175,140,0.5,642,1350,310,blower tach
+fan power,5175,150,0.0,642,1350,310,blower tach
+fan power,5175,150,0.5,642,1350,310,blower tach
+fan power,5175,160,0.0,642,1360,286,blower tach
+fan power,5175,160,0.5,642,1360,277,blower tach
+fan power,5175,170,0.0,642,1372,288,blower tach
+fan power,5175,170,0.5,642,1372,288,blower tach
+fan power,5175,180,0.0,642,1381,279,blower tach
+fan power,5175,180,0.5,642,1381,279,blower tach
+fan power,5175,190,0.0,642,1391,269,blower tach
+fan power,5175,190,0.5,642,1391,269,blower tach
+slow fan,3825,0,0.0,674,1209,279,blower tach
+slow fan,3825,0,0.5,888,1209,289,blower tach
+slow fan,3825,10,0.0,674,1218,270,blower tach
+slow fan,3825,10,0.5,888,1218,280,blower tach
+slow fan,3825,20,0.0,674,1232,256,blower tach
+slow fan,3825,20,0.5,888,1232,266,blower tach
+slow fan,3825,30,0.0,674,1232,256,blower tach
+slow fan,3825,30,0.5,888,1232,266,blower tach
+slow fan,3825,40,0.0,674,1243,245,blower tach
+slow fan,3825,40,0.5,888,1243,255,blower tach
+slow fan,3825,50,0.0,674,1253,235,blower tach
+slow fan,3825,50,0.5,888,1253,245,blower tach
+slow fan,3825,60,0.0,674,1265,223,blower tach
+slow fan,3825,60,0.5,888,1265,233,blower tach
+slow fan,3825,70,0.0,674,1274,214,blower tach
+slow fan,3825,70,0.5,888,1274,224,blower tach
+slow fan,3825,80,0.0,674,1284,204,blower tach
+slow fan,3825,80,0.5,888,1284,214,blower tach
+slow fan,3825,90,0.0,674,1294,194,blower tach
+slow fan,3825,90,0.5,888,1294,204,blower tach
+slow fan,3825,100,0.0,674,1304,389,blower tach
+slow fan,3825,100,0.5,888,1304,194,blower tach
+slow fan,3825,110,0.0,674,1316,377,blower tach
+slow fan,3825,110,0.5,888,1316,386,blower tach
+slow fan,3825,120,0.0,674,1325,368,blower tach
+slow fan,3825,120,0.5,888,1325,377,blower tach
+slow fan,3825,130,0.0,674,1339,354,blower tach
+slow fan,3825,130,0.5,888,1339,363,blower tach
+slow fan,3825,140,0.0,674,1350,343,blower tach
+slow fan,3825,140,0.5,888,1350,352,blower tach
+slow fan,3825,150,0.0,674,1350,343,blower tach
+slow fan,3825,150,0.5,888,1350,352,blower tach
+slow fan,3825,160,0.0,674,1360,333,blower tach
+slow fan,3825,160,0.5,888,1360,342,blower tach
+slow fan,3825,170,0.0,674,1372,321,blower tach
+slow fan,3825,170,0.5,888,1372,330,blower tach
+slow fan,3825,180,0.0,674,1381,312,blower tach
+slow fan,3825,180,0.5,888,1381,321,blower tach
+slow fan,3825,190,0.0,674,1391,302,blower tach
+slow fan,3825,190,0.5,888,1391,311,blower tach
+slow fan,4500,0,0.0,642,1209,451,blower tach
+slow fan,4500,0,0.5,642,1209,248,blower tach
+slow fan,4500,10,0.0,642,1218,442,blower tach
+slow fan,4500,10,0.5,642,1218,442,blower tach
+slow fan,4500,20,0.0,642,1232,428,blower tach
+slow fan,4500,20,0.5,642,1232,428,blower tach
+slow fan,4500,30,0.0,642,1232,428,blower tach
+slow fan,4500,30,0.5,642,1232,428,blower tach
+slow fan,4500,40,0.0,642,1243,417,blower tach
+slow fan,4500,40,0.5,642,1243,417,blower tach
+slow fan,4500,50,0.0,642,1253,407,blower tach
+slow fan,4500,50,0.5,642,1253,407,blower tach
+slow fan,4500,60,0.0,642,1265,395,blower tach
+slow fan,4500,60,0.5,642,1265,395,blower tach
+slow fan,4500,70,0.0,642,1274,386,blower tach
+slow fan,4500,70,0.5,642,1274,386,blower tach
+slow fan,4500,80,0.0,642,1284,376,blower tach
+slow fan,4500,80,0.5,642,1284,376,blower tach
+slow fan,4500,90,0.0,642,1294,366,blower tach
+slow fan,4500,90,0.5,642,1294,366,blower tach
+slow fan,4500,100,0.0,642,1304,356,blower tach
+slow fan,4500,100,0.5,642,1304,356,blower tach
+slow fan,4500,110,0.0,642,1316,344,blower tach
+slow fan,4500,110,0.5,642,1316,344,blower tach
+slow fan,4500,120,0.0,642,1325,335,blower tach
+slow fan,4500,120,0.5,642,1325,335,blower tach
+slow fan,4500,130,0.0,642,1339,321,blower tach
+slow fan,4500,130,0.5,642,1339,321,blower tach
+slow fan,4500,140,0.0,642,1350,310,blower tach
+slow fan,4500,140,0.5,642,1350,310,blower tach
+slow fan,4500,150,0.0,642,1350,310,blower tach
+slow fan,4500,150,0.5,642,1350,310,blower tach
+slow fan,4500,160,0.0,642,1360,300,blower tach
+slow fan,4500,160,0.5,642,1360,300,blower tach
+slow fan,4500,170,0.0,642,1372,288,blower tach
+slow fan,4500,170,0.5,642,1372,288,blower tach
+slow fan,4500,180,0.0,642,1381,279,blower tach
+slow fan,4500,180,0.5,642,1381,279,blower tach
+slow fan,4500,190,0.0,642,1391,269,blower tach
+slow fan,4500,190,0.5,642,1391,269,blower tach
+slow fan,5175,0,0.0,642,1209,451,blower tach
+slow fan,5175,0,0.5,642,1209,451,blower tach
+slow fan,5175,10,0.0,642,1218,442,blower tach
+slow fan,5175,10,0.5,642,1218,442,blower tach
+slow fan,5175,20,0.0,642,1232,428,blower tach
+slow fan,5175,20,0.5,642,1232,428,blower tach
+slow fan,5175,30,0.0,642,1232,428,blower tach
+slow fan,5175,30,0.5,642,1232,428,blower tach
+slow fan,5175,40,0.0,642,1243,417,blower tach
+slow fan,5175,40,0.5,642,1243,417,blower tach
+slow fan,5175,50,0.0,642,1253,407,blower tach
+slow fan,5175,50,0.5,642,1253,407,blower tach
+slow fan,5175,60,0.0,642,1265,395,blower tach
+slow fan,5175,60,0.5,642,1265,395,blower tach
+slow fan,5175,70,0.0,642,1274,386,blower tach
+slow fan,5175,70,0.5,642,1274,386,blower tach
+slow fan,5175,80,0.0,642,1284,376,blower tach
+slow fan,5175,80,0.5,642,1284,376,blower tach
+slow fan,5175,90,0.0,642,1294,366,blower tach
+slow fan,5175,90,0.5,642,1294,366,blower tach
+slow fan,5175,100,0.0,642,1304,356,blower tach
+slow fan,5175,100,0.5,642,1304,356,blower tach
+slow fan,5175,110,0.0,642,1316,344,blower tach
+slow fan,5175,110,0.5,642,1316,344,blower tach
+slow fan,5175,120,0.0,642,1325,335,blower tach
+slow fan,5175,120,0.5,642,1325,335,blower tach
+slow fan,5175,130,0.0,642,1339,321,blower tach
+slow fan,5175,130,0.5,642,1339,321,blower tach
+slow fan,5175,140,0.0,642,1350,310,blower tach
+slow fan,5175,140,0.5,642,1350,310,blower tach
+slow fan,5175,150,0.0,642,1350,310,blower tach
+slow fan,5175,150,0.5,642,1350,310,blower tach
+slow fan,5175,160,0.0,642,1360,300,blower tach
+slow fan,5175,160,0.5,642,1360,500,blower tach
+slow fan,5175,170,0.0,642,1372,488,blower tach
+slow fan,5175,170,0.5,642,1372,288,blower tach
+slow fan,5175,180,0.0,642,1381,479,blower tach
+slow fan,5175,180,0.5,642,1381,479,blower tach
+slow fan,5175,190,0.0,642,1391,469,blower tach
+slow fan,5175,190,0.5,642,1391,469,blower tach
+extra edges,3825,0,0.0,674,1209,23,blower tach
+extra edges,3825,0,0.5,888,1209,9,blower tach
+extra edges,3825,10,0.0,674,1218,121,blower tach
+extra edges,3825,10,0.5,888,1218,14,blower tach
+extra edges,3825,20,0.0,674,1232,107,blower tach
+extra edges,3825,20,0.5,888,1232,84,blower tach
+extra edges,3825,30,0.0,674,1232,107,blower tach
+extra edges,3825,30,0.5,888,1232,84,blower tach
+extra edges,3825,40,0.0,674,1243,96,blower tach
+extra edges,3825,40,0.5,888,1243,96,blower tach
+extra edges,3825,50,0.0,674,1253,21,blower tach
+extra edges,3825,50,0.5,888,1253,86,blower tach
+extra edges,3825,60,0.0,674,1265,74,blower tach
+extra edges,3825,60,0.5,888,1265,9,blower tach
+extra edges,3825,70,0.0,674,1274,65,blower tach
+extra edges,3825,70,0.5,888,1274,65,blower tach
+extra edges,3825,80,0.0,674,1284,41,blower tach
+extra edges,3825,80,0.5,888,1284,55,blower tach
+extra edges,3825,90,0.0,674,1294,45,blower tach
+extra edges,3825,90,0.5,888,1294,45,blower tach
+extra edges,3825,100,0.0,674,1304,35,blower tach
+extra edges,3825,100,0.5,888,1304,21,blower tach
+extra edges,3825,110,0.0,674,1316,9,blower tach
+extra edges,3825,110,0.5,888,1316,23,blower tach
+extra edges,3825,120,0.0,674,1325,56,blower tach
+extra edges,3825,120,0.5,888,1325,14,blower tach
+extra edges,3825,130,0.0,674,1339,107,blower tach
+extra edges,3825,130,0.5,888,1339,107,blower tach
+extra edges,3825,140,0.0,674,1350,31,blower tach
+extra edges,3825,140,0.5,888,1350,96,blower tach
+extra edges,3825,150,0.0,674,1350,31,blower tach
+extra edges,3825,150,0.5,888,1350,96,blower tach
+extra edges,3825,160,0.0,674,1360,86,blower tach
+extra edges,3825,160,0.5,888,1360,12,blower tach
+extra edges,3825,170,0.0,674,1372,9,blower tach
+extra edges,3825,170,0.5,888,1372,74,blower tach
+extra edges,3825,180,0.0,674,1381,51,blower tach
+extra edges,3825,180,0.5,888,1381,65,blower tach
+extra edges,3825,190,0.0,674,1391,55,blower tach
+extra edges,3825,190,0.5,888,1391,107,blower tach
+extra edges,4500,0,0.0,642,1209,9,blower tach
+extra edges,4500,0,0.5,642,1209,9,blower tach
+extra edges,4500,10,0.0,642,1218,14,blower tach
+extra edges,4500,10,0.5,642,1218,14,blower tach
+extra edges,4500,20,0.0,642,1232,11,blower tach
+extra edges,4500,20,0.5,642,1232,33,blower tach
+extra edges,4500,30,0.0,642,1232,11,blower tach
+extra edges,4500,30,0.5,642,1232,33,blower tach
+extra edges,4500,40,0.0,642,1243,22,blower tach
+extra edges,4500,40,0.5,642,1243,22,blower tach
+extra edges,4500,50,0.0,642,1253,12,blower tach
+extra edges,4500,50,0.5,642,1253,12,blower tach
+extra edges,4500,60,0.0,642,1265,9,blower tach
+extra edges,4500,60,0.5,642,1265,51,blower tach
+extra edges,4500,70,0.0,642,1274,51,blower tach
+extra edges,4500,70,0.5,642,1274,42,blower tach
+extra edges,4500,80,0.0,642,1284,32,blower tach
+extra edges,4500,80,0.5,642,1284,41,blower tach
+extra edges,4500,90,0.0,642,1294,31,blower tach
+extra edges,4500,90,0.5,642,1294,22,blower tach
+extra edges,4500,100,0.0,642,1304,12,blower tach
+extra edges,4500,100,0.5,642,1304,21,blower tach
+extra edges,4500,110,0.0,642,1316,9,blower tach
+extra edges,4500,110,0.5,642,1316,9,blower tach
+extra edges,4500,120,0.0,642,1325,14,blower tach
+extra edges,4500,120,0.5,642,1325,14,blower tach
+extra edges,4500,130,0.0,642,1339,11,blower tach
+extra edges,4500,130,0.5,642,1339,33,blower tach
+extra edges,4500,140,0.0,642,1350,22,blower tach
+extra edges,4500,140,0.5,642,1350,31,blower tach
+extra edges,4500,150,0.0,642,1350,22,blower tach
+extra edges,4500,150,0.5,642,1350,31,blower tach
+extra edges,4500,160,0.0,642,1360,21,blower tach
+extra edges,4500,160,0.5,642,1360,12,blower tach
+extra edges,4500,170,0.0,642,1372,9,blower tach
+extra edges,4500,170,0.5,642,1372,9,blower tach
+extra edges,4500,180,0.0,642,1381,51,blower tach
+extra edges,4500,180,0.5,642,1381,42,blower tach
+extra edges,4500,190,0.0,642,1391,32,blower tach
+extra edges,4500,190,0.5,642,1391,41,blower tach
+extra edges,5175,0,0.0,642,1209,9,blower tach
+extra edges,5175,0,0.5,642,1209,9,blower tach
+extra edges,5175,10,0.0,642,1218,14,blower tach
+extra edges,5175,10,0.5,642,1218,14,blower tach
+extra edges,5175,20,0.0,642,1232,11,blower tach
+extra edges,5175,20,0.5,642,1232,21,blower tach
+extra edges,5175,30,0.0,642,1232,11,blower tach
+extra edges,5175,30,0.5,642,1232,21,blower tach
+extra edges,5175,40,0.0,642,1243,22,blower tach
+extra edges,5175,40,0.5,642,1243,10,blower tach
+extra edges,5175,50,0.0,642,1253,12,blower tach
+extra edges,5175,50,0.5,642,1253,12,blower tach
+extra edges,5175,60,0.0,642,1265,9,blower tach
+extra edges,5175,60,0.5,642,1265,9,blower tach
+extra edges,5175,70,0.0,642,1274,10,blower tach
+extra edges,5175,70,0.5,642,1274,20,blower tach
+extra edges,5175,80,0.0,642,1284,20,blower tach
+extra edges,5175,80,0.5,642,1284,10,blower tach
+extra edges,5175,90,0.0,642,1294,22,blower tach
+extra edges,5175,90,0.5,642,1294,10,blower tach
+extra edges,5175,100,0.0,642,1304,12,blower tach
+extra edges,5175,100,0.5,642,1304,12,blower tach
+extra edges,5175,110,0.0,642,1316,9,blower tach
+extra edges,5175,110,0.5,642,1316,9,blower tach
+extra edges,5175,120,0.0,642,1325,14,blower tach
+extra edges,5175,120,0.5,642,1325,14,blower tach
+extra edges,5175,130,0.0,642,1339,11,blower tach
+extra edges,5175,130,0.5,642,1339,11,blower tach
+extra edges,5175,140,0.0,642,1350,10,blower tach
+extra edges,5175,140,0.5,642,1350,22,blower tach
+extra edges,5175,150,0.0,642,1350,10,blower tach
+extra edges,5175,150,0.5,642,1350,22,blower tach
+extra edges,5175,160,0.0,642,1360,12,blower tach
+extra edges,5175,160,0.5,642,1360,12,blower tach
+extra edges,5175,170,0.0,642,1372,9,blower tach
+extra edges,5175,170,0.5,642,1372,9,blower tach
+extra edges,5175,180,0.0,642,1381,20,blower tach
+extra edges,5175,180,0.5,642,1381,10,blower tach
+extra edges,5175,190,0.0,642,1391,10,blower tach
+extra edges,5175,190,0.5,642,1391,20,blower tach
+stale OS,3825,0,0.0,674,1209,95,temperature probe
+stale OS,3825,0,0.5,888,1209,95,temperature probe
+stale OS,3825,10,0.0,674,1218,86,temperature probe
+stale OS,3825,10,0.5,888,1218,86,temperature probe
+stale OS,3825,20,0.0,674,1232,72,temperature probe
+stale OS,3825,20,0.5,888,1232,72,temperature probe
+stale OS,3825,30,0.0,674,1232,72,temperature probe
+stale OS,3825,30,0.5,888,1232,72,temperature probe
+stale OS,3825,40,0.0,674,1243,61,temperature probe
+stale OS,3825,40,0.5,888,1243,61,temperature probe
+stale OS,3825,50,0.0,674,1253,51,temperature probe
+stale OS,3825,50,0.5,888,1253,51,temperature probe
+stale OS,3825,60,0.0,674,1265,39,temperature probe
+stale OS,3825,60,0.5,888,1265,39,temperature probe
+stale OS,3825,70,0.0,674,1274,30,temperature probe
+stale OS,3825,70,0.5,888,1274,30,temperature probe
+stale OS,3825,80,0.0,674,1284,20,temperature probe
+stale OS,3825,80,0.5,888,1284,20,temperature probe
+stale OS,3825,90,0.0,674,1294,10,temperature probe
+stale OS,3825,90,0.5,888,1294,10,temperature probe
+stale OS,3825,100,0.0,674,1304,0,temperature probe
+stale OS,3825,100,0.5,888,1304,0,temperature probe
+stale OS,3825,110,0.0,674,1316,95,temperature probe
+stale OS,3825,110,0.5,888,1316,95,temperature probe
+stale OS,3825,120,0.0,674,1325,86,temperature probe
+stale OS,3825,120,0.5,888,1325,86,temperature probe
+stale OS,3825,130,0.0,674,1339,72,temperature probe
+stale OS,3825,130,0.5,888,1339,72,temperature probe
+stale OS,3825,140,0.0,674,1350,61,temperature probe
+stale OS,3825,140,0.5,888,1350,61,temperature probe
+stale OS,3825,150,0.0,674,1350,61,temperature probe
+stale OS,3825,150,0.5,888,1350,61,temperature probe
+stale OS,3825,160,0.0,674,1360,51,temperature probe
+stale OS,3825,160,0.5,888,1360,51,temperature probe
+stale OS,3825,170,0.0,674,1372,39,temperature probe
+stale OS,3825,170,0.5,888,1372,39,temperature probe
+stale OS,3825,180,0.0,674,1381,30,temperature probe
+stale OS,3825,180,0.5,888,1381,30,temperature probe
+stale OS,3825,190,0.0,674,1391,20,temperature probe
+stale OS,3825,190,0.5,888,1391,20,temperature probe
+stale OS,4500,0,0.0,642,1209,95,temperature probe
+stale OS,4500,0,0.5,642,1209,95,temperature probe
+stale OS,4500,10,0.0,642,1218,86,temperature probe
+stale OS,4500,10,0.5,642,1218,86,temperature probe
+stale OS,4500,20,0.0,642,1232,72,temperature probe
+stale OS,4500,20,0.5,642,1232,72,temperature probe
+stale OS,4500,30,0.0,642,1232,72,temperature probe
+stale OS,4500,30,0.5,642,1232,72,temperature probe
+stale OS,4500,40,0.0,642,1243,61,temperature probe
+stale OS,4500,40,0.5,642,1243,61,temperature probe
+stale OS,4500,50,0.0,642,1253,51,temperature probe
+stale OS,4500,50,0.5,642,1253,51,temperature probe
+stale OS,4500,60,0.0,642,1265,39,temperature probe
+stale OS,4500,60,0.5,642,1265,39,temperature probe
+stale OS,4500,70,0.0,642,1274,30,temperature probe
+stale OS,4500,70,0.5,642,1274,30,temperature probe
+stale OS,4500,80,0.0,642,1284,20,temperature probe
+stale OS,4500,80,0.5,642,1284,20,temperature probe
+stale OS,4500,90,0.0,642,1294,10,temperature probe
+stale OS,4500,90,0.5,642,1294,10,temperature probe
+stale OS,4500,100,0.0,642,1304,0,temperature probe
+stale OS,4500,100,0.5,642,1304,0,temperature probe
+stale OS,4500,110,0.0,642,1316,95,temperature probe
+stale OS,4500,110,0.5,642,1316,95,temperature probe
+stale OS,4500,120,0.0,642,1325,86,temperature probe
+stale OS,4500,120,0.5,642,1325,86,temperature probe
+stale OS,4500,130,0.0,642,1339,72,temperature probe
+stale OS,4500,130,0.5,642,1339,72,temperature probe
+stale OS,4500,140,0.0,642,1350,61,temperature probe
+stale OS,4500,140,0.5,642,1350,61,temperature probe
+stale OS,4500,150,0.0,642,1350,61,temperature probe
+stale OS,4500,150,0.5,642,1350,61,temperature probe
+stale OS,4500,160,0.0,642,1360,51,temperature probe
+stale OS,4500,160,0.5,642,1360,51,temperature probe
+stale OS,4500,170,0.0,642,1372,39,temperature probe
+stale OS,4500,170,0.5,642,1372,39,temperature probe
+stale OS,4500,180,0.0,642,1381,30,temperature probe
+stale OS,4500,180,0.5,642,1381,30,temperature probe
+stale OS,4500,190,0.0,642,1391,20,temperature probe
+stale OS,4500,190,0.5,642,1391,20,temperature probe
+stale OS,5175,0,0.0,642,1209,95,temperature probe
+stale OS,5175,0,0.5,642,1209,95,temperature probe
+stale OS,5175,10,0.0,642,1218,86,temperature probe
+stale OS,5175,10,0.5,642,1218,86,temperature probe
+stale OS,5175,20,0.0,642,1232,72,temperature probe
+stale OS,5175,20,0.5,642,1232,72,temperature probe
+stale OS,5175,30,0.0,642,1232,72,temperature probe
+stale OS,5175,30,0.5,642,1232,72,temperature probe
+stale OS,5175,40,0.0,642,1243,61,temperature probe
+stale OS,5175,40,0.5,642,1243,61,temperature probe
+stale OS,5175,50,0.0,642,1253,51,temperature probe
+stale OS,5175,50,0.5,642,1253,51,temperature probe
+stale OS,5175,60,0.0,642,1265,39,temperature probe
+stale OS,5175,60,0.5,642,1265,39,temperature probe
+stale OS,5175,70,0.0,642,1274,30,temperature probe
+stale OS,5175,70,0.5,642,1274,30,temperature probe
+stale OS,5175,80,0.0,642,1284,20,temperature probe
+stale OS,5175,80,0.5,642,1284,20,temperature probe
+stale OS,5175,90,0.0,642,1294,10,temperature probe
+stale OS,5175,90,0.5,642,1294,10,temperature probe
+stale OS,5175,100,0.0,642,1304,0,temperature probe
+stale OS,5175,100,0.5,642,1304,0,temperature probe
+stale OS,5175,110,0.0,642,1316,95,temperature probe
+stale OS,5175,110,0.5,642,1316,95,temperature probe
+stale OS,5175,120,0.0,642,1325,86,temperature probe
+stale OS,5175,120,0.5,642,1325,86,temperature probe
+stale OS,5175,130,0.0,642,1339,72,temperature probe
+stale OS,5175,130,0.5,642,1339,72,temperature probe
+stale OS,5175,140,0.0,642,1350,61,temperature probe
+stale OS,5175,140,0.5,642,1350,61,temperature probe
+stale OS,5175,150,0.0,642,1350,61,temperature probe
+stale OS,5175,150,0.5,642,1350,61,temperature probe
+stale OS,5175,160,0.0,642,1360,51,temperature probe
+stale OS,5175,160,0.5,642,1360,51,temperature probe
+stale OS,5175,170,0.0,642,1372,39,temperature probe
+stale OS,5175,170,0.5,642,1372,39,temperature probe
+stale OS,5175,180,0.0,642,1381,30,temperature probe
+stale OS,5175,180,0.5,642,1381,30,temperature probe
+stale OS,5175,190,0.0,642,1391,20,temperature probe
+stale OS,5175,190,0.5,642,1391,20,temperature probe
+probe I/O,3825,0,0.0,674,1209,75,temperature probe
+probe I/O,3825,0,0.5,888,1209,75,temperature probe
+probe I/O,3825,10,0.0,674,1218,66,temperature probe
+probe I/O,3825,10,0.5,888,1218,66,temperature probe
+probe I/O,3825,20,0.0,674,1232,52,temperature probe
+probe I/O,3825,20,0.5,888,1232,52,temperature probe
+probe I/O,3825,30,0.0,674,1232,52,temperature probe
+probe I/O,3825,30,0.5,888,1232,52,temperature probe
+probe I/O,3825,40,0.0,674,1243,41,temperature probe
+probe I/O,3825,40,0.5,888,1243,41,temperature probe
+probe I/O,3825,50,0.0,674,1253,31,temperature probe
+probe I/O,3825,50,0.5,888,1253,31,temperature probe
+probe I/O,3825,60,0.0,674,1265,19,temperature probe
+probe I/O,3825,60,0.5,888,1265,19,temperature probe
+probe I/O,3825,70,0.0,674,1274,10,temperature probe
+probe I/O,3825,70,0.5,888,1274,10,temperature probe
+probe I/O,3825,80,0.0,674,1284,0,temperature probe
+probe I/O,3825,80,0.5,888,1284,0,temperature probe
+probe I/O,3825,90,0.0,674,1294,10,temperature probe
+probe I/O,3825,90,0.5,888,1294,10,temperature probe
+probe I/O,3825,100,0.0,674,1304,0,temperature probe
+probe I/O,3825,100,0.5,888,1304,0,temperature probe
+probe I/O,3825,110,0.0,674,1316,75,temperature probe
+probe I/O,3825,110,0.5,888,1316,75,temperature probe
+probe I/O,3825,120,0.0,674,1325,66,temperature probe
+probe I/O,3825,120,0.5,888,1325,66,temperature probe
+probe I/O,3825,130,0.0,674,1339,52,temperature probe
+probe I/O,3825,130,0.5,888,1339,52,temperature probe
+probe I/O,3825,140,0.0,674,1350,41,temperature probe
+probe I/O,3825,140,0.5,888,1350,41,temperature probe
+probe I/O,3825,150,0.0,674,1350,41,temperature probe
+probe I/O,3825,150,0.5,888,1350,41,temperature probe
+probe I/O,3825,160,0.0,674,1360,31,temperature probe
+probe I/O,3825,160,0.5,888,1360,31,temperature probe
+probe I/O,3825,170,0.0,674,1372,19,temperature probe
+probe I/O,3825,170,0.5,888,1372,19,temperature probe
+probe I/O,3825,180,0.0,674,1381,10,temperature probe
+probe I/O,3825,180,0.5,888,1381,10,temperature probe
+probe I/O,3825,190,0.0,674,1391,0,temperature probe
+probe I/O,3825,190,0.5,888,1391,0,temperature probe
+probe I/O,4500,0,0.0,642,1209,75,temperature probe
+probe I/O,4500,0,0.5,642,1209,75,temperature probe
+probe I/O,4500,10,0.0,642,1218,66,temperature probe
+probe I/O,4500,10,0.5,642,1218,66,temperature probe
+probe I/O,4500,20,0.0,642,1232,52,temperature probe
+probe I/O,4500,20,0.5,642,1232,52,temperature probe
+probe I/O,4500,30,0.0,642,1232,52,temperature probe
+probe I/O,4500,30,0.5,642,1232,52,temperature probe
+probe I/O,4500,40,0.0,642,1243,41,temperature probe
+probe I/O,4500,40,0.5,642,1243,41,temperature probe
+probe I/O,4500,50,0.0,642,1253,31,temperature probe
+probe I/O,4500,50,0.5,642,1253,31,temperature probe
+probe I/O,4500,60,0.0,642,1265,19,temperature probe
+probe I/O,4500,60,0.5,642,1265,19,temperature probe
+probe I/O,4500,70,0.0,642,1274,10,temperature probe
+probe I/O,4500,70,0.5,642,1274,10,temperature probe
+probe I/O,4500,80,0.0,642,1284,0,temperature probe
+probe I/O,4500,80,0.5,642,1284,0,temperature probe
+probe I/O,4500,90,0.0,642,1294,10,temperature probe
+probe I/O,4500,90,0.5,642,1294,10,temperature probe
+probe I/O,4500,100,0.0,642,1304,0,temperature probe
+probe I/O,4500,100,0.5,642,1304,0,temperature probe
+probe I/O,4500,110,0.0,642,1316,75,temperature probe
+probe I/O,4500,110,0.5,642,1316,75,temperature probe
+probe I/O,4500,120,0.0,642,1325,66,temperature probe
+probe I/O,4500,120,0.5,642,1325,66,temperature probe
+probe I/O,4500,130,0.0,642,1339,52,temperature probe
+probe I/O,4500,130,0.5,642,1339,52,temperature probe
+probe I/O,4500,140,0.0,642,1350,41,temperature probe
+probe I/O,4500,140,0.5,642,1350,41,temperature probe
+probe I/O,4500,150,0.0,642,1350,41,temperature probe
+probe I/O,4500,150,0.5,642,1350,41,temperature probe
+probe I/O,4500,160,0.0,642,1360,31,temperature probe
+probe I/O,4500,160,0.5,642,1360,31,temperature probe
+probe I/O,4500,170,0.0,642,1372,19,temperature probe
+probe I/O,4500,170,0.5,642,1372,19,temperature probe
+probe I/O,4500,180,0.0,642,1381,10,temperature probe
+probe I/O,4500,180,0.5,642,1381,10,temperature probe
+probe I/O,4500,190,0.0,642,1391,0,temperature probe
+probe I/O,4500,190,0.5,642,1391,0,temperature probe
+probe I/O,5175,0,0.0,642,1209,75,temperature probe
+probe I/O,5175,0,0.5,642,1209,75,temperature probe
+probe I/O,5175,10,0.0,642,1218,66,temperature probe
+probe I/O,5175,10,0.5,642,1218,66,temperature probe
+probe I/O,5175,20,0.0,642,1232,52,temperature probe
+probe I/O,5175,20,0.5,642,1232,52,temperature probe
+probe I/O,5175,30,0.0,642,1232,52,temperature probe
+probe I/O,5175,30,0.5,642,1232,52,temperature probe
+probe I/O,5175,40,0.0,642,1243,41,temperature probe
+probe I/O,5175,40,0.5,642,1243,41,temperature probe
+probe I/O,5175,50,0.0,642,1253,31,temperature probe
+probe I/O,5175,50,0.5,642,1253,31,temperature probe
+probe I/O,5175,60,0.0,642,1265,19,temperature probe
+probe I/O,5175,60,0.5,642,1265,19,temperature probe
+probe I/O,5175,70,0.0,642,1274,10,temperature probe
+probe I/O,5175,70,0.5,642,1274,10,temperature probe
+probe I/O,5175,80,0.0,642,1284,0,temperature probe
+probe I/O,5175,80,0.5,642,1284,0,temperature probe
+probe I/O,5175,90,0.0,642,1294,10,temperature probe
+probe I/O,5175,90,0.5,642,1294,10,temperature probe
+probe I/O,5175,100,0.0,642,1304,0,temperature probe
+probe I/O,5175,100,0.5,642,1304,0,temperature probe
+probe I/O,5175,110,0.0,642,1316,75,temperature probe
+probe I/O,5175,110,0.5,642,1316,75,temperature probe
+probe I/O,5175,120,0.0,642,1325,66,temperature probe
+probe I/O,5175,120,0.5,642,1325,66,temperature probe
+probe I/O,5175,130,0.0,642,1339,52,temperature probe
+probe I/O,5175,130,0.5,642,1339,52,temperature probe
+probe I/O,5175,140,0.0,642,1350,41,temperature probe
+probe I/O,5175,140,0.5,642,1350,41,temperature probe
+probe I/O,5175,150,0.0,642,1350,41,temperature probe
+probe I/O,5175,150,0.5,642,1350,41,temperature probe
+probe I/O,5175,160,0.0,642,1360,31,temperature probe
+probe I/O,5175,160,0.5,642,1360,31,temperature probe
+probe I/O,5175,170,0.0,642,1372,19,temperature probe
+probe I/O,5175,170,0.5,642,1372,19,temperature probe
+probe I/O,5175,180,0.0,642,1381,10,temperature probe
+probe I/O,5175,180,0.5,642,1381,10,temperature probe
+probe I/O,5175,190,0.0,642,1391,0,temperature probe
+probe I/O,5175,190,0.5,642,1391,0,temperature probe
+overheat,3825,0,0.0,674,1209,95,overheat
+overheat,3825,0,0.5,888,1209,95,overheat
+overheat,3825,10,0.0,674,1218,86,overheat
+overheat,3825,10,0.5,888,1218,86,overheat
+overheat,3825,20,0.0,674,1232,72,overheat
+overheat,3825,20,0.5,888,1232,72,overheat
+overheat,3825,30,0.0,674,1232,72,overheat
+overheat,3825,30,0.5,888,1232,72,overheat
+overheat,3825,40,0.0,674,1243,61,overheat
+overheat,3825,40,0.5,888,1243,61,overheat
+overheat,3825,50,0.0,674,1253,51,overheat
+overheat,3825,50,0.5,888,1253,51,overheat
+overheat,3825,60,0.0,674,1265,39,overheat
+overheat,3825,60,0.5,888,1265,39,overheat
+overheat,3825,70,0.0,674,1274,30,overheat
+overheat,3825,70,0.5,888,1274,30,overheat
+overheat,3825,80,0.0,674,1284,20,overheat
+overheat,3825,80,0.5,888,1284,20,overheat
+overheat,3825,90,0.0,674,1294,117,overheat
+overheat,3825,90,0.5,888,1294,117,overheat
+overheat,3825,100,0.0,674,1304,107,overheat
+overheat,3825,100,0.5,888,1304,107,overheat
+overheat,3825,110,0.0,674,1316,95,overheat
+overheat,3825,110,0.5,888,1316,95,overheat
+overheat,3825,120,0.0,674,1325,86,overheat
+overheat,3825,120,0.5,888,1325,86,overheat
+overheat,3825,130,0.0,674,1339,72,overheat
+overheat,3825,130,0.5,888,1339,72,overheat
+overheat,3825,140,0.0,674,1350,61,overheat
+overheat,3825,140,0.5,888,1350,61,overheat
+overheat,3825,150,0.0,674,1350,61,overheat
+overheat,3825,150,0.5,888,1350,61,overheat
+overheat,3825,160,0.0,674,1360,51,overheat
+overheat,3825,160,0.5,888,1360,51,overheat
+overheat,3825,170,0.0,674,1372,39,overheat
+overheat,3825,170,0.5,888,1372,39,overheat
+overheat,3825,180,0.0,674,1381,30,overheat
+overheat,3825,180,0.5,888,1381,30,overheat
+overheat,3825,190,0.0,674,1391,20,overheat
+overheat,3825,190,0.5,888,1391,20,overheat
+overheat,4500,0,0.0,642,1209,95,overheat
+overheat,4500,0,0.5,642,1209,95,overheat
+overheat,4500,10,0.0,642,1218,86,overheat
+overheat,4500,10,0.5,642,1218,86,overheat
+overheat,4500,20,0.0,642,1232,72,overheat
+overheat,4500,20,0.5,642,1232,72,overheat
+overheat,4500,30,0.0,642,1232,72,overheat
+overheat,4500,30,0.5,642,1232,72,overheat
+overheat,4500,40,0.0,642,1243,61,overheat
+overheat,4500,40,0.5,642,1243,61,overheat
+overheat,4500,50,0.0,642,1253,51,overheat
+overheat,4500,50,0.5,642,1253,51,overheat
+overheat,4500,60,0.0,642,1265,39,overheat
+overheat,4500,60,0.5,642,1265,39,overheat
+overheat,4500,70,0.0,642,1274,30,overheat
+overheat,4500,70,0.5,642,1274,30,overheat
+overheat,4500,80,0.0,642,1284,20,overheat
+overheat,4500,80,0.5,642,1284,20,overheat
+overheat,4500,90,0.0,642,1294,117,overheat
+overheat,4500,90,0.5,642,1294,117,overheat
+overheat,4500,100,0.0,642,1304,107,overheat
+overheat,4500,100,0.5,642,1304,107,overheat
+overheat,4500,110,0.0,642,1316,95,overheat
+overheat,4500,110,0.5,642,1316,95,overheat
+overheat,4500,120,0.0,642,1325,86,overheat
+overheat,4500,120,0.5,642,1325,86,overheat
+overheat,4500,130,0.0,642,1339,72,overheat
+overheat,4500,130,0.5,642,1339,72,overheat
+overheat,4500,140,0.0,642,1350,61,overheat
+overheat,4500,140,0.5,642,1350,61,overheat
+overheat,4500,150,0.0,642,1350,61,overheat
+overheat,4500,150,0.5,642,1350,61,overheat
+overheat,4500,160,0.0,642,1360,51,overheat
+overheat,4500,160,0.5,642,1360,51,overheat
+overheat,4500,170,0.0,642,1372,39,overheat
+overheat,4500,170,0.5,642,1372,39,overheat
+overheat,4500,180,0.0,642,1381,30,overheat
+overheat,4500,180,0.5,642,1381,30,overheat
+overheat,4500,190,0.0,642,1391,20,overheat
+overheat,4500,190,0.5,642,1391,20,overheat
+overheat,5175,0,0.0,642,1209,95,overheat
+overheat,5175,0,0.5,642,1209,95,overheat
+overheat,5175,10,0.0,642,1218,86,overheat
+overheat,5175,10,0.5,642,1218,86,overheat
+overheat,5175,20,0.0,642,1232,72,overheat
+overheat,5175,20,0.5,642,1232,72,overheat
+overheat,5175,30,0.0,642,1232,72,overheat
+overheat,5175,30,0.5,642,1232,72,overheat
+overheat,5175,40,0.0,642,1243,61,overheat
+overheat,5175,40,0.5,642,1243,61,overheat
+overheat,5175,50,0.0,642,1253,51,overheat
+overheat,5175,50,0.5,642,1253,51,overheat
+overheat,5175,60,0.0,642,1265,39,overheat
+overheat,5175,60,0.5,642,1265,39,overheat
+overheat,5175,70,0.0,642,1274,30,overheat
+overheat,5175,70,0.5,642,1274,30,overheat
+overheat,5175,80,0.0,642,1284,20,overheat
+overheat,5175,80,0.5,642,1284,20,overheat
+overheat,5175,90,0.0,642,1294,117,overheat
+overheat,5175,90,0.5,642,1294,117,overheat
+overheat,5175,100,0.0,642,1304,107,overheat
+overheat,5175,100,0.5,642,1304,107,overheat
+overheat,5175,110,0.0,642,1316,95,overheat
+overheat,5175,110,0.5,642,1316,95,overheat
+overheat,5175,120,0.0,642,1325,86,overheat
+overheat,5175,120,0.5,642,1325,86,overheat
+overheat,5175,130,0.0,642,1339,72,overheat
+overheat,5175,130,0.5,642,1339,72,overheat
+overheat,5175,140,0.0,642,1350,61,overheat
+overheat,5175,140,0.5,642,1350,61,overheat
+overheat,5175,150,0.0,642,1350,61,overheat
+overheat,5175,150,0.5,642,1350,61,overheat
+overheat,5175,160,0.0,642,1360,51,overheat
+overheat,5175,160,0.5,642,1360,51,overheat
+overheat,5175,170,0.0,642,1372,39,overheat
+overheat,5175,170,0.5,642,1372,39,overheat
+overheat,5175,180,0.0,642,1381,30,overheat
+overheat,5175,180,0.5,642,1381,30,overheat
+overheat,5175,190,0.0,642,1391,20,overheat
+overheat,5175,190,0.5,642,1391,20,overheat
+inlet,3825,0,0.0,674,1209,,armed
+inlet,3825,0,0.5,888,1209,,armed
+inlet,3825,10,0.0,674,1218,,armed
+inlet,3825,10,0.5,888,1218,,armed
+inlet,3825,20,0.0,674,1232,,armed
+inlet,3825,20,0.5,888,1232,,armed
+inlet,3825,30,0.0,674,1232,,armed
+inlet,3825,30,0.5,888,1232,,armed
+inlet,3825,40,0.0,674,1243,,armed
+inlet,3825,40,0.5,888,1243,,armed
+inlet,3825,50,0.0,674,1253,,armed
+inlet,3825,50,0.5,888,1253,,armed
+inlet,3825,60,0.0,674,1265,,armed
+inlet,3825,60,0.5,888,1265,,armed
+inlet,3825,70,0.0,674,1274,,armed
+inlet,3825,70,0.5,888,1274,,armed
+inlet,3825,80,0.0,674,1284,,armed
+inlet,3825,80,0.5,888,1284,,armed
+inlet,3825,90,0.0,674,1294,,armed
+inlet,3825,90,0.5,888,1294,,armed
+inlet,3825,100,0.0,674,1304,,armed
+inlet,3825,100,0.5,888,1304,,armed
+inlet,3825,110,0.0,674,1316,,armed
+inlet,3825,110,0.5,888,1316,,armed
+inlet,3825,120,0.0,674,1325,,armed
+inlet,3825,120,0.5,888,1325,,armed
+inlet,3825,130,0.0,674,1339,,armed
+inlet,3825,130,0.5,888,1339,,armed
+inlet,3825,140,0.0,674,1350,,armed
+inlet,3825,140,0.5,888,1350,,armed
+inlet,3825,150,0.0,674,1350,,armed
+inlet,3825,150,0.5,888,1350,,armed
+inlet,3825,160,0.0,674,1360,,armed
+inlet,3825,160,0.5,888,1360,,armed
+inlet,3825,170,0.0,674,1372,,armed
+inlet,3825,170,0.5,888,1372,,armed
+inlet,3825,180,0.0,674,1381,,armed
+inlet,3825,180,0.5,888,1381,,armed
+inlet,3825,190,0.0,674,1391,,armed
+inlet,3825,190,0.5,888,1391,,armed
+inlet,4500,0,0.0,642,1209,,armed
+inlet,4500,0,0.5,642,1209,,armed
+inlet,4500,10,0.0,642,1218,,armed
+inlet,4500,10,0.5,642,1218,,armed
+inlet,4500,20,0.0,642,1232,,armed
+inlet,4500,20,0.5,642,1232,,armed
+inlet,4500,30,0.0,642,1232,,armed
+inlet,4500,30,0.5,642,1232,,armed
+inlet,4500,40,0.0,642,1243,,armed
+inlet,4500,40,0.5,642,1243,,armed
+inlet,4500,50,0.0,642,1253,,armed
+inlet,4500,50,0.5,642,1253,,armed
+inlet,4500,60,0.0,642,1265,,armed
+inlet,4500,60,0.5,642,1265,,armed
+inlet,4500,70,0.0,642,1274,,armed
+inlet,4500,70,0.5,642,1274,,armed
+inlet,4500,80,0.0,642,1284,,armed
+inlet,4500,80,0.5,642,1284,,armed
+inlet,4500,90,0.0,642,1294,,armed
+inlet,4500,90,0.5,642,1294,,armed
+inlet,4500,100,0.0,642,1304,,armed
+inlet,4500,100,0.5,642,1304,,armed
+inlet,4500,110,0.0,642,1316,,armed
+inlet,4500,110,0.5,642,1316,,armed
+inlet,4500,120,0.0,642,1325,,armed
+inlet,4500,120,0.5,642,1325,,armed
+inlet,4500,130,0.0,642,1339,,armed
+inlet,4500,130,0.5,642,1339,,armed
+inlet,4500,140,0.0,642,1350,,armed
+inlet,4500,140,0.5,642,1350,,armed
+inlet,4500,150,0.0,642,1350,,armed
+inlet,4500,150,0.5,642,1350,,armed
+inlet,4500,160,0.0,642,1360,,armed
+inlet,4500,160,0.5,642,1360,,armed
+inlet,4500,170,0.0,642,1372,,armed
+inlet,4500,170,0.5,642,1372,,armed
+inlet,4500,180,0.0,642,1381,,armed
+inlet,4500,180,0.5,642,1381,,armed
+inlet,4500,190,0.0,642,1391,,armed
+inlet,4500,190,0.5,642,1391,,armed
+inlet,5175,0,0.0,642,1209,,armed
+inlet,5175,0,0.5,642,1209,,armed
+inlet,5175,10,0.0,642,1218,,armed
+inlet,5175,10,0.5,642,1218,,armed
+inlet,5175,20,0.0,642,1232,,armed
+inlet,5175,20,0.5,642,1232,,armed
+inlet,5175,30,0.0,642,1232,,armed
+inlet,5175,30,0.5,642,1232,,armed
+inlet,5175,40,0.0,642,1243,,armed
+inlet,5175,40,0.5,642,1243,,armed
+inlet,5175,50,0.0,642,1253,,armed
+inlet,5175,50,0.5,642,1253,,armed
+inlet,5175,60,0.0,642,1265,,armed
+inlet,5175,60,0.5,642,1265,,armed
+inlet,5175,70,0.0,642,1274,,armed
+inlet,5175,70,0.5,642,1274,,armed
+inlet,5175,80,0.0,642,1284,,armed
+inlet,5175,80,0.5,642,1284,,armed
+inlet,5175,90,0.0,642,1294,,armed
+inlet,5175,90,0.5,642,1294,,armed
+inlet,5175,100,0.0,642,1304,,armed
+inlet,5175,100,0.5,642,1304,,armed
+inlet,5175,110,0.0,642,1316,,armed
+inlet,5175,110,0.5,642,1316,,armed
+inlet,5175,120,0.0,642,1325,,armed
+inlet,5175,120,0.5,642,1325,,armed
+inlet,5175,130,0.0,642,1339,,armed
+inlet,5175,130,0.5,642,1339,,armed
+inlet,5175,140,0.0,642,1350,,armed
+inlet,5175,140,0.5,642,1350,,armed
+inlet,5175,150,0.0,642,1350,,armed
+inlet,5175,150,0.5,642,1350,,armed
+inlet,5175,160,0.0,642,1360,,armed
+inlet,5175,160,0.5,642,1360,,armed
+inlet,5175,170,0.0,642,1372,,armed
+inlet,5175,170,0.5,642,1372,,armed
+inlet,5175,180,0.0,642,1381,,armed
+inlet,5175,180,0.5,642,1381,,armed
+inlet,5175,190,0.0,642,1391,,armed
+inlet,5175,190,0.5,642,1391,,armed

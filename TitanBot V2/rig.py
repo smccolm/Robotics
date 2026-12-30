@@ -12,6 +12,7 @@ import numpy as np
 from optics import Encoder, limits
 from control import TRIPS, Controller
 from airflow import point, RATED
+import cooling_loop
 
 from design import MASS, PWM, ROOT, ROLLERS, WHEEL_RHO, MOTOR_Y
 
@@ -209,6 +210,10 @@ class Rig:
         self.blower_rpm = float(RATED)
         self.fg_phase = 0.0
         self.flow = NORMAL_FLOW
+        self.sensors = None
+        if self.metered and drive.transitions == 10:
+            self.sensors = cooling_loop.Sensors(self.ctrl,self.temp)
+            self.sensors.settle(self.temp,self.ambient)
         self.override = None
         self.axes = [0.0] * 5
         self.out = [0.0] * 6
@@ -286,6 +291,8 @@ class Rig:
             self.range = self.sonar()
         if self.drive is not None:
             c.strafe(self.drive.reserve if getattr(self.drive_supply, "installed", False) else 0.0)
+        if self.sensors:
+            self.sensors.step(self.now,int(self.fg_phase),self.temp,self.ambient)
         self.out = c.tick(
             self.now,
             self.volts,
@@ -337,7 +344,7 @@ class Rig:
                     peak = abs(current)
                 self.d.ctrl[i] = 0.0523 * current
                 heat += 0.48 * current**2
-                if record_loss is not None:
+                if record_loss is not None or self.sensors:
                     # Upper conduction estimate, max path resistance and
                     # instantaneous peak over each abbreviated PWM solution.
                     conduction += 0.65 * peak**2
@@ -358,7 +365,8 @@ class Rig:
                 self.soc = max(0, self.soc - load * self.dt / (2.5 * 3600))
                 self.volts = 6.4 + 2 * self.soc - self.wire * load
                 self.low = min(self.low, self.volts)
-            self.temp += self.dt * (heat + 0.32 - (self.temp - self.ambient) * cooling) / 7
+            if not self.sensors:
+                self.temp += self.dt * (heat + 0.32 - (self.temp - self.ambient) * cooling) / 7
             mj.mj_step(self.m, self.d)
             if self.axial:
                 self.observe_axles()
@@ -377,6 +385,11 @@ class Rig:
         if self.metered:
             vm = total_vm/self.substeps
             self.meter.update(self, vm)
+            if self.sensors:
+                g = cooling_loop.conductance(self.flow,.065)
+                heat = cooling_loop.losses(vm,supply.setpoint,supply.eff,
+                                            self.power_sample["servo_A"],conduction/self.substeps,self.fan)
+                self.temp += ((self.ambient-self.temp)+heat/g)*(-math.expm1(-g*.01/9))
             if record_loss is not None:
                 record_loss.append((vm, self.power_sample["servo_A"],
                                     conduction/self.substeps, self.amps, self.volts,
@@ -450,6 +463,7 @@ class Rig:
             V=self.volts,
             A=self.amps,
             degC=self.temp,
+            cooling=self.ctrl.cooling_status(self.now) if self.sensors else None,
             cm=self.range * 100,
             rssi=self.rssi,
             dropped=self.dropped,

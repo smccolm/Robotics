@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdint>
 #include "pins.h"
+#include "cooling.h"
 
 namespace titan {
 // Little-endian wire format. The radio session changes at each stop/fault.
@@ -13,7 +14,7 @@ struct Frame {
 };
 static_assert(sizeof(Frame) == 20, "wire layout");
 enum Mode : uint8_t { STOP=0, ARM=1, DRIVE=2 };
-enum Trip : uint8_t { IDLE=0, OK, LOST, SUPPLY, CURRENT, INTERLOCK, BRIDGE, BUS, STALL, HOT, RANGE };
+enum Trip : uint8_t { IDLE=0, OK, LOST, SUPPLY, CURRENT, INTERLOCK, BRIDGE, BUS, STALL, HOT, RANGE, TACH_FAULT, PROBE_FAULT, HEAT_RISE };
 struct Inputs {
     float volts, amps, temp, cm;
     bool run, driver, bus;
@@ -99,6 +100,17 @@ struct Controller {
     }
     uint32_t brakeStart=0;
     bool active() const { return state==OK; }
+    BlowerWatch blower;
+    Thermometer probe;
+    bool needsCooling() const { return metered && transitions==10; }
+    Trip coolingCheck(uint32_t now) const {
+        if(!needsCooling()) return OK;
+        if(!blower.valid(now)) return TACH_FAULT;
+        if(!probe.valid(now)) return PROBE_FAULT;
+        if(probe.celsius()>=RUN_C) return HOT;
+        if(probe.riseEstimate()>=61.f) return HEAT_RISE;
+        return OK;
+    }
     void stop(Trip reason,uint32_t now=0) {
         coastSlot=yawChange=false;
         brake=active() && (reason==LOST || reason==RANGE);
@@ -117,6 +129,9 @@ struct Controller {
         if(f.grip<0)return false;
         if(f.mode==ARM) {
             if(brake || active() || f.x || f.y || f.yaw || f.pan || f.grip) return false;
+            const Trip gate=coolingCheck(now);
+            if(gate!=OK){state=gate;return false;}
+            if(needsCooling() && probe.riseEstimate()>ENTRY_C){state=HEAT_RISE;return false;}
             state=OK; admission=true;
             for(auto &t:lastTick)t=now;
         }else if(!active())return false;
@@ -131,6 +146,9 @@ struct Controller {
         if(!in.run) return stop(INTERLOCK);
         if(!in.driver)return stop(BRIDGE);
         if(!in.bus || !std::isfinite(in.volts) || !std::isfinite(in.amps) || !std::isfinite(in.temp))return stop(BUS);
+        const Trip gate=coolingCheck(now);
+        if(gate!=OK)return stop(gate);
+        const float temperature=needsCooling()?probe.riseEstimate():in.temp;
         if(in.volts<6.40f || in.volts>8.55f)return stop(SUPPLY);
         // N screens a 50 mV and 50 mA total measurement allowance, including
         // rounding. Apply it toward the stricter limit, including pulse debt.
@@ -139,15 +157,15 @@ struct Controller {
             const float margin=metered ? .05f : 0;
             if(in.volts < (amps>4.5f ? 6.85f : 6.70f)+margin ||
                in.volts > 8.55f-margin)return stop(SUPPLY);
-            if(in.temp>=RUN_C)return stop(HOT);
+            if(temperature>=RUN_C)return stop(HOT);
             if(active() && (admission || now-blockStart>=60000u)) {
-                if(in.temp>ENTRY_C)return stop(HOT);
+                if(temperature>ENTRY_C)return stop(HOT);
                 blockStart=now;
                 admission=false;
             }
         }
         if(overCurrent(amps,now))return stop(CURRENT);
-        if(in.temp>72)return stop(HOT);
+        if(temperature>72)return stop(HOT);
         if(active() && now-last>=TIMEOUT_MS)return stop(LOST,now);
         if(brake){
             // Never modulate link loss, range trips, release or a neutral command.

@@ -122,7 +122,10 @@ function update(s) {
   }
   render(s);
   $('trip').textContent = s.brake ? 'Braking' : s.demo ? 'Testing' : s.trip;
-  $('test').disabled = $('arm').disabled = s.busy || s.brake || !s.signal || !!s.payload;
+  const cool=s.cooling;
+  const inhibited=cool && (!cool.tach_ok || !cool.probe_ok || cool.rise_C>58.5);
+  $('test').disabled = $('arm').disabled = s.busy || s.brake || !s.signal || !!s.payload || !!inhibited;
+  for(const k of ['tach','probe']) $('fault').querySelector('option[value="'+k+'"]').disabled=!cool;
   $('payload').disabled = s.busy || !!s.payload || s.brake || s.fault !== 'clear';
   $('reset').disabled = $('fault').disabled = s.busy && !s.owner;
   $('fault').value = s.fault;
@@ -141,6 +144,8 @@ function update(s) {
     $('powerSample').textContent = 'Servo ' + fixed(p.servo_V, 3) + ' V · ' + fixed(p.servo_A) +
       ' A\nInput margin ' + fixed(p.servo_margin_V,3) + ' V · Logic ' + fixed(p.logic_V,3) + ' V';
     if (s.bearing) $('powerSample').textContent += '\nRoller peak ' + fixed(s.bearing.peak_N,1) + ' N · ' + fixed(s.bearing.drag_Nmm,3) + ' N mm';
+    if(cool) $('powerSample').textContent+='\nTach '+(cool.tach_ok?cool.rpm+' rpm':'unverified')+
+      ' · TMP102 '+(cool.probe_ok?fixed(cool.reading_C,1)+' °C · Guard '+fixed(cool.rise_C,1)+' °C':'stale');
     $('powerSample').title = 'Simulated INA260 · ' + (p.contact_solver ? 'Payload contact model' : 'Manual motion current estimate');
     $('powerSample').classList.toggle('low',p.margin_V < 0);
   }
@@ -185,6 +190,11 @@ function update(s) {
       ' mm' +
       (s.demo ? '' : ' · Reset for new trial.');
   }
+  if(cool && !s.payload && !s.busy && inhibited)
+    $('guide').textContent=!cool.tach_ok?'Check tach feedback. Clear the fault and wait for two good windows.':
+      !cool.probe_ok?'No fresh temperature. Clear the fault before arming.':'Waiting for the rise estimate to fall to 58.5 °C.';
+  else if(cool && s.fault==='inlet')
+    $('guide').textContent='Blower turning · Restricted flow. Tach alone cannot detect a blocked inlet.';
   [
     fixed(s.speed),
     fixed((s.xyh[2] * 180) / Math.PI, 1),
@@ -233,7 +243,7 @@ const pages = {
     'Power & cooling',
     'Pack discharge and rail limits',
     'power.csv',
-    ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', '2S overload test', 'L · Wired load sweep', 'N · Peak demand'],
+    ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', '2S overload test', 'L · Wired load sweep', 'N · Peak demand', 'O · Fan cutoff', 'O · Sensor lag', 'O · Driver heat'],
   ],
   rf: ['Radio', 'Indoor link budget', 'rf.csv', ['Timeout', 'Packet loss', 'RSSI']],
   pcb: [
@@ -641,12 +651,12 @@ function draw() {
       $('title').textContent=option===-18?'O · Integrated bearing drive':'O · Higher bearing losses';
       $('export').href='/'+key+'-system.csv';
       sidebar('Paired builds · two beams',[
-        ['Combined passes',c.passed+' / '+c.n],['Original frames',o.first_frames+' / '+c.n],
+        ['Original checks',c.passed+' / '+c.n],['Original frames',o.first_frames+' / '+c.n],
         ['Min. strafe',fixed(o.strafe_mm,2)+' mm'],['Peak axle seat',fixed(c.max_seat_N,2)+' N'],
         ['Stop reserve',fixed(c.min_stop_mm,3)+' mm'],['Min. servo rail',fixed(o.servo_V,3)+' V'],
         ['Thermal peak',fixed(o.peak_C,2)+' °C'],['Longest pause total',fixed(o.wait_s/60,1)+' min'],
         ['Physical trials',p.n]
-      ],'Each simulated build includes frame selection, hinge fitting, both encoder beam profiles, payload release and the spring stop sweep. The heat screen allows cooling pauses during 20 minutes of active operation.',
+      ],'Each simulated build includes frame selection, hinge fitting, both encoder beam profiles, payload release and the spring stop sweep. These thermal results use the original 20 minute schedule with cooling pauses. See Power & cooling → Sensor lag for the new cutoff and its limits.',
       'The two loss settings share the same 320 builds. Results assume the bearing fits pass inspection. Check the short plastic axle support for creep and wear before power.');
       return traces(c.rows,[[1,'Shoulder',0,22,'N'],[2,'Cup',0,22,'N'],[3,'Bearing',0,22,'N'],[4,'Pass',0,1,'',0]],'seed');
     }
@@ -1185,6 +1195,49 @@ function draw() {
   }
   if (tab === 'power') {
     if (option === 0) return airflow();
+    if (option === 11) {
+      const d=data['cooling-watch'], limit=d.max_ms;
+      $('title').textContent='O · Blower power lost at 1,200 ms';
+      $('export').href='/cooling-events.csv';
+      sidebar('Longest simulated delay',[
+        ['Open tach wire',limit['open FG']+' ms'],['Power loss',limit['fan power']+' ms'],
+        ['Low speed',limit['slow fan']+' ms'],['Extra pulses',limit['extra edges']+' ms'],
+        ['Stuck conversion',limit['stale OS']+' ms'],['Probe offline',limit['probe I/O']+' ms'],
+        ['Hot reading',limit.overheat+' ms'],['Latest initial arm',d.max_arm_ms+' ms']
+      ],'Delays start at the first affected sample. The rotor coasts after power loss. The controller checks pulse timing and counts over 200 ms windows.',
+      'A blocked inlet can leave the rotor spinning at full speed. Check Sensor lag for the thermal cutoff.');
+      return traces(d.coast,[[1,'Rotor',0,5400,'rpm',0],[2,'Indicated',0,5400,'rpm',0],
+        [6,'Drive duty',0,.45,'',3],[3,'Tach valid',0,1,'',0]],'ms');
+    }
+    if (option === 12) {
+      const d=data['cooling-watch'], end=d.last;
+      const peak=r=>fixed(r[1],1)+' °C at '+fixed(r[0],0)+' s';
+      $('title').textContent='O · Blocked inlet, 50% sensor response';
+      $('export').href='/cooling-obstruction.csv';
+      sidebar('Hot spot at shutdown',[
+        ['Earlier rule · 50%',peak(end.previous)],['Rise cutoff · 50%',peak(end.remote)],
+        ['Rise cutoff · 25%',peak(end.weak)],['Rise cutoff · 100%',peak(end.blocked)],
+        ['Clear inlet · 100%',peak(end.clear)],['Hot spot limit','67 °C'],
+        ['Probe lag','8 s'],['Bias','−1 °C']
+      ],'The probe follows a fraction of the simulated temperature rise above 36 °C. The controller doubles the observed rise and checks admission every 60 s.',
+      'At 25% response the hot spot exceeds the limit. At full response the cutoff also interrupts a clear inlet run. Measure coupling before powered use.');
+      return traces(d.remote,[[1,'Hot spot',30,70,'°C'],[2,'Probe',30,70,'°C'],
+        [4,'Estimate',30,70,'°C'],[3,'Trip code',0,13,'',0]],'s');
+    }
+    if (option === 13) {
+      const d=data['o-bond'], c=d.cases, e=c.epoxy, total=' / '+d.n;
+      $('title').textContent='O · Heat transfer to the deck';
+      $('export').href='/o-bond.csv';
+      sidebar('20 min simulated load',[
+        ['Reference driver',fixed(c.reference.board_C,1)+' °C'],['Bonded driver',fixed(e.board_C,1)+' °C'],
+        ['Deck',fixed(e.deck_C,1)+' °C'],['All nodes ≤ 67 °C',e.cool+total],
+        ['Poor heat path',c.poor_path.cool+total],['Combined stresses',c.corner.cool+total],
+        ['No stop · 50%',e.half+total],['No stop · 100%',e.full+total]
+      ],'Build '+d.seed+' at the highest ambient. Both boards share an aluminum deck. The two bonds use the same area and thickness.',
+      'The last two rows screen uninterrupted operation with +1 °C bias at one second intervals. Verify the board contact, electrical isolation and probe response on hardware.');
+      return traces(d.chart,[[1,'Reference',30,82,'°C'],[2,'Bonded',30,82,'°C'],
+        [3,'Deck',30,82,'°C'],[4,'Converters',30,82,'°C']],'s');
+    }
     if (option === 10) {
       const d=data['meter-report'];
       $('title').textContent='N · Local voltage and servo headroom';
@@ -1308,6 +1361,9 @@ async function assemblyStudy(id=filmId) {
   video.playbackRate=1;
   $('slowFilm').setAttribute('aria-pressed','false');
   $('slowFilm').textContent='¼ speed';
+  const cushion=chapters.find(([,name])=>name==='Key the drive sleeve');
+  $('showCushion').hidden=!cushion;
+  $('showCushion').onclick=()=>scrub(cushion[0]+2.55);
   const buttons=chapters.map(([time,name],i)=>{
     const b=document.createElement('button');
     b.textContent=String(i+1).padStart(2,'0')+'   '+name;
@@ -1318,7 +1374,10 @@ async function assemblyStudy(id=filmId) {
   function update(){
     currentStep=Math.max(0,chapters.findLastIndex(([time])=>time<=video.currentTime));
     buttons.forEach((b,i)=>b.setAttribute('aria-current',String(i===currentStep)));
-    $('stepNote').textContent=chapters[currentStep].slice(2).join('   ·   ');
+    const chapter=chapters[currentStep];
+    $('stepNote').textContent=chapter===cushion
+      ? 'Slide the gold silicone ring D062 over the hex. The spring squeezes it from 2.00 to about 1.80 mm between the sleeve and hub to cushion sideways loads. The hex carries torque.'
+      : chapter.slice(2).join('   ·   ');
     $('backStep').disabled=currentStep===0;
     $('nextStep').disabled=currentStep===chapters.length-1;
   }
@@ -1428,7 +1487,7 @@ const names = [
   'holdout',
   'evidence',
   'clearance',
-  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary',
+  'spring-clearance','keyed-clearance','o-clearance','o-trial-check','o-drag-check','o-summary','cooling-watch','o-bond',
 ];
 
 function updateChecks() {
@@ -1436,7 +1495,7 @@ function updateChecks() {
   const keyed = sim?.rail === 'keyed', seated = keyed || sim?.rail === 'seated';
   const c = isBearing(sim) ? data['o-clearance'] : keyed ? data['keyed-clearance'] : seated ? data['spring-clearance'] : data.clearance;
   const results = isBearing(sim) ? data[sim.rail==='thick'?'o-drag-check':'o-trial-check'] : keyed ? data['keyed-check'] : seated ? data['prospective-check'] : data.retention;
-  const study = isBearing(sim) ? 'O · ' + results.passed + ' / ' + results.n + ' simulated · 72 bearings' : !sim || (sim.rail !== 'installed' && !seated)
+  const study = isBearing(sim) ? 'O · ' + results.passed + ' / ' + results.n + ' short runs · 72 bearings' : !sim || (sim.rail !== 'installed' && !seated)
     ? 'Comparison mode'
     : (keyed ? 'N · baseline without load-dependent drag' : seated ? 'M' : 'H') + ' · ' + results.passed + ' / ' + results.n + ' simulated · both beams';
   $('checks').textContent = 'Live twin · ' + study + ' · ' + c.parts + ' parts · ' +

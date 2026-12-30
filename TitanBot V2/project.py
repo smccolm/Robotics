@@ -239,6 +239,8 @@ def verify():
     call(PY,"rolling_study.py")
     call(PY,"validation.py","o-match","o-trial","o-drag")
     call(PY,"integrated_report.py")
+    call(PY,"cooling_watch.py")
+    call(PY,"deck_heat.py")
     tests = subprocess.run(
         [PY, "-m", "unittest", "-v"],
         cwd=BASE,
@@ -323,6 +325,7 @@ def pack():
                 "roller-template.csv",
                 "retainer-template.csv",
                 "spring-template.csv",
+                "thermal-template.csv",
             ):
                 continue
             items.append(p)
@@ -377,6 +380,17 @@ def pack():
             "renders/integrated.png",
             "results/o-roundtrip.json",
             "results/o-summary.json",
+            "results/cooling-watch.json",
+            "results/cooling-faults.csv",
+            "results/cooling-obstruction.csv",
+            "results/cooling-events.csv",
+            "results/o-bond.json",
+            "results/o-bond.csv",
+            "results/o-bond-trace.csv",
+            "src/cooling.h",
+            "bench/thermal-template.csv",
+            "thermal_fit.py",
+            "electronics/cooling-o.md",
             "results/rolling-video.json",
             "results/rolling-axle-video.json",
             "results/wheel-video.json",

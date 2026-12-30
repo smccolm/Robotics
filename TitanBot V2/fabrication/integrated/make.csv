@@ -18,7 +18,7 @@ D016,End stop,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,2.0,24.0
 D017,Quick keeper,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,5.0,21.0,4810.9551,,D017_Quick_keeper.step,D017_Quick_keeper.stl
 D019,Detent pin,2,303 stainless,Swiss turn with retaining groove,8.0,8.0,30.0,339.6847,,D019_Detent_pin.step,
 D020,Logic pillar14,4,6061-T6,Turn and tap M3x0.5-6H both ends,6.0,6.0,14.0,314.6855,,D020_Logic_pillar14.step,
-D021,Driver bond,2,insulating adhesive laminate,"Kiss cut, confirm cured thickness",14.0,7.0,1.0,98.0,98.0,D021_Driver_bond.step,D021_Driver_bond.dxf
+D021,Driver bond,2,MG Chemicals 8349TFM (B75),"Meter into removable mask. Fixture 1.00 mm gap. Verify joint area, isolation and thermal impedance on coupons.",14.0,7.0,1.0,98.0,98.0,D021_Driver_bond.step,D021_Driver_bond.dxf
 D022,PCA spacer,2,PA12,"SLS or MJF, dye, finish bores after cooling",9.0,4.0,12.0,432.0,,D022_PCA_spacer.step,D022_PCA_spacer.stl
 D023,Permit pillar15,2,6061-T6,Turn and tap M3x0.5-6H both ends,6.0,6.0,15.0,342.9599,,D023_Permit_pillar15.step,
 D024,Compass riser,1,PA12,"SLS or MJF, dye, finish bores after cooling",5.0,5.0,18.4,460.0,,D024_Compass_riser.step,D024_Compass_riser.stl

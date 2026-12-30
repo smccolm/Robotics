@@ -85,6 +85,47 @@ class InstalledBearingTests(unittest.TestCase):
                 self.assertEqual(meta[key + "_sha256"], fit["sha256"][path])
             self.assertTrue(ASSETS["/" + shot + ".png"].is_file())
 
+    def test_cushion_seats(self):
+        """Check contact on exported parts at first touch and under preload."""
+        import cadquery as cq
+        import retainer as axle
+        import spring_cad as spring
+        from design import MOTOR_Y
+
+        free = cq.importers.importStep(str(ASSETS["/parts/D062_Cushion.step"])).val()
+        loaded = spring.cushion().val()
+        shoulder = axle.STOP - spring.RECESS
+        sleeve = cq.importers.importStep(str(ASSETS["/parts/D061_Sleeve.step"])).val()
+        sleeve = sleeve.translate((0, 0, axle.g.FACE))
+        self.assertAlmostEqual(free.Volume(), loaded.Volume(), places=6)
+        self.assertAlmostEqual(free.BoundingBox().zlen, 2)
+        self.assertAlmostEqual(loaded.BoundingBox().zlen, 1.8)
+
+        def faces_at(part, z):
+            return [
+                f
+                for f in part.Faces()
+                if f.geomType() == "PLANE" and abs(f.Center().z - z) < 1e-6
+            ]
+
+        for hand in ("FL-RR", "FR-RL"):
+            path = ROOT / "fabrication/rolling" / f"O01-{hand}.step"
+            rim = cq.importers.importStep(str(path)).val()
+            for shape, support in ((free, 1.0), (loaded, 0.9452)):
+                pad = shape.translate((0, 0, shoulder))
+                land = shoulder + shape.BoundingBox().zlen
+                hub = rim.translate((0, 0, MOTOR_Y + land - axle.STOP))
+                for part, z, fraction in (
+                    (sleeve, shoulder, support),
+                    (hub, land, 1.0),
+                ):
+                    self.assertAlmostEqual(part.intersect(pad).Volume(), 0, places=6)
+                    (face,) = faces_at(pad, z)
+                    area = sum(face.intersect(f).Area() for f in faces_at(part, z))
+                    self.assertAlmostEqual(area / face.Area(), fraction, places=4)
+                # Separating the wheel by 50 microns should open a measurable gap.
+                self.assertAlmostEqual(hub.translate((0, 0, 0.05)).distance(pad), 0.05)
+
     def test_rim_joint(self):
         data = rows("o-register")
         self.assertEqual({r["hand"] for r in data}, {"FL-RR", "FR-RL"})

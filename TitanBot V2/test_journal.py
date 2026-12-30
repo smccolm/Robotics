@@ -126,9 +126,13 @@ class Journal(TestCase):
                 c.use_buffered()
             c.strafe(reserve)
             c.transitions(mode)
+            from cooling_loop import Sensors
+            sensors = Sensors(c)
+            sensors.settle(31.,31.)
             self.assertTrue(c.send(0, 1))
             for i in range(0, 300, 10):
                 self.assertTrue(c.send(i, 2, (0, 1, 0, 0, 0)))
+                sensors.step(i, i * 150 // 1000, 31., 31.)
                 out = c.tick(i, ticks=(i,) * 4)
             self.assertAlmostEqual(abs(out[0]), limit, places=6)
             self.assertEqual(c.tick(1000)[:4], [0] * 4)

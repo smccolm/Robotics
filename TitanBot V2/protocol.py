@@ -14,6 +14,9 @@ TRIPS = [
     "stall",
     "overheat",
     "range",
+    "blower tach",
+    "temperature probe",
+    "temperature rise",
 ]
 
 

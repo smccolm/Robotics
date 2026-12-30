@@ -12,7 +12,7 @@ from design import ROOT
 from protocol import TRIPS as TRIPS
 from protocol import frame as frame
 
-SOURCES = (ROOT / "native.cpp", ROOT / "src/control.h", ROOT / "src/pins.h", ROOT / "src/axial.h", ROOT / "src/monitor.h")
+SOURCES = (ROOT / "native.cpp", ROOT / "src/control.h", ROOT / "src/pins.h", ROOT / "src/axial.h", ROOT / "src/monitor.h", ROOT / "src/cooling.h")
 revision = hashlib.sha256(b"".join(p.read_bytes() for p in SOURCES)).hexdigest()[:16]
 DLL = ROOT / "exports" / ("controller-" + revision + (".dll" if os.name == "nt" else ".so"))
 
@@ -81,6 +81,12 @@ def load():
     api = CDLL(str(DLL))
     for fn, result, params in [
         ("use_rl809", None, [c_void_p]),
+        ("cooling_poll", c_int, [c_void_p,c_uint32,c_uint32,c_int,c_int]),
+        ("cooling_waiting", c_int, [c_void_p]),
+        ("cooling_rpm", c_int, [c_void_p]),
+        ("cooling_estimate", c_float, [c_void_p]),
+        ("cooling_temp", c_float, [c_void_p]),
+        ("cooling_valid", c_int, [c_void_p,c_uint32]),
         ("use_metered", None, [c_void_p]),
         ("monitor_ok", c_int, [c_int]*5),
         ("monitor_amps", c_float, [c_int]*2),
@@ -136,6 +142,18 @@ class Controller:
     @property
     def shorted(self):
         return bool(API.motor_short(self.obj))
+
+    def cooling_poll(self,now,edges,config,raw):
+        return API.cooling_poll(self.obj,now,edges,config,raw)
+
+    @property
+    def probe_waiting(self):
+        return bool(API.cooling_waiting(self.obj))
+
+    def cooling_status(self,now):
+        flags=API.cooling_valid(self.obj,now)
+        return dict(rpm=API.cooling_rpm(self.obj),tach_ok=bool(flags&1),
+                    probe_ok=bool(flags&2),rise_C=API.cooling_estimate(self.obj),reading_C=API.cooling_temp(self.obj))
 
     def transitions(self, mode):
         if mode not in (0,1,2,3,4,5,6,7,8,9,10):

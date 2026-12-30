@@ -48,10 +48,12 @@
             <button id="nextStep">Next step →</button>
             <button id="backFrame">−1 frame</button><button id="nextFrame">+1 frame</button>
             <button id="slowFilm" aria-pressed="false">¼ speed</button>
+            <button id="showCushion">Show gold ring</button>
+            <a href="/parts/D062_Cushion.step" download>D062 STEP ↓</a>
             <a id="filmSave" href="/rolling-assembly.mp4" download>Video ↓</a>
           </div>
           <p id="stepNote"></p>
-          <p id="wheelDescription">O · Two MR52ZZ bearings locate each roller. Gold shows the bearing envelopes. Check both halves with the O06 gauge before fitting rollers. This prototype uses a dedicated drive profile.</p>
+          <p id="wheelDescription">O · Two MR52ZZ bearings locate each roller. In step 1, gold marks the bearings. In step 10 it marks the silicone cushion. Check both halves with the O06 gauge before fitting rollers. This prototype uses a dedicated drive profile.</p>
           <div class="film-controls" id="rollingLinks">
             <a href="/bearingO.png" target="_blank" rel="noopener">Bearing section ↗</a>
             <a href="/rolling-paths.csv" download>Roller paths ↓</a>
@@ -194,6 +196,8 @@
               <option value="run">Interlock open</option>
               <option value="near">Obstacle at 10 cm</option>
               <option value="fan">Blower off</option>
+              <option value="tach">O · Tach lead open</option>
+              <option value="probe">O · Temperature ADC stuck</option>
               <option value="inlet">Inlet 88% blocked</option>
             </select></label
           >

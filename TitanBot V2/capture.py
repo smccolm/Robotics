@@ -11,6 +11,7 @@ from protocol import TRIPS
 
 DIRECTORY = Path(__file__).resolve().parent / "bench/captures"
 FIELDS = "ms age session seq trip brake run_ok fault_n bus_ok V A C cm ticks fan gyro_ok gz_raw mag_ok mag_xy".split()
+COOLING = ("cool_req", "rpm", "cool_ok", "temp_ok", "rise_C")
 MASK = 0xFFFFFFFF
 
 
@@ -29,6 +30,11 @@ def validate(d):
         all(integer(d[k]) for k in ["ms", "session", "age", "seq", "fan"])
         and d["session"] > 0
         and integer(d["trip"], len(TRIPS) - 1)
+        and (not any(k in d for k in COOLING) or (
+            integer(d.get("rpm"), 65535)
+            and type(d.get("rise_C")) in (int,float) and abs(d["rise_C"])<1e6
+            and all(integer(d.get(k), 1) for k in ("cool_req","cool_ok","temp_ok"))
+        ))
         and all(
             integer(d[k], 1) for k in ["brake", "run_ok", "fault_n", "bus_ok", "gyro_ok", "mag_ok"]
         )
@@ -63,7 +69,7 @@ class Recorder:
             self.dropped += 1
         else:
             self.rows.append(
-                dict(host_s=now, accepted=accepted, telemetry={k: report[k] for k in FIELDS})
+                dict(host_s=now, accepted=accepted, telemetry={k: report[k] for k in [*FIELDS,*COOLING] if k in report})
             )
 
     def __exit__(self, kind, *_):
@@ -160,6 +166,7 @@ def inspect(path):
             or not 6.4 <= d["V"] <= 8.55
             or abs(d["A"]) > 4.5
             or d["C"] > 72
+            or (d.get("cool_req") and (not d["cool_ok"] or not d["temp_ok"] or d["C"] >= 65 or d["rise_C"] >= 61))
         ):
             bad.append(d["ms"])
         last = t

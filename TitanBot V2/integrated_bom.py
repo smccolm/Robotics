@@ -31,7 +31,26 @@ def issue():
         if family in ("Hub", "Rim"):
             mapping[item] = "O" + mapping[item][1:]
     mapping["Axle cup"] = "D063"
+    mapping["Driver bond"] = "D021 B75"
+    buy.append(
+        dict(
+            id="B75",
+            item="Thermal adhesive for D021",
+            quantity="1 kit",
+            part_no="8349TFM-45ML",
+            supplier="DigiKey",
+            url="https://www.digikey.com/en/products/detail/mg-chemicals/8349TFM-45ML/25557549",
+            evidence="MG Chemicals 8349TFM TDS v3.0, 22 Sep 2025",
+            verification="Prototype coupons only. Confirm insulation, wet area, aged bond strength and deck temperature. Do not coat the sense links.",
+            model_groups="Driver bond",
+        )
+    )
     for p in make:
+        if p["id"] == "D021":
+            p.update(
+                material="MG Chemicals 8349TFM (B75)",
+                route="Meter into removable mask. Fixture 1.00 mm gap. Verify joint area, isolation and thermal impedance on coupons.",
+            )
         if p["id"] == "D059":
             p.update(
                 quantity="as fitted",

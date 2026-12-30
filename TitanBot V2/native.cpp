@@ -9,6 +9,29 @@
 #include "src/monitor.h"
 using namespace titan;
 API Controller* make_controller() { return new Controller; }
+// Host adapter for the same transaction sequence as the ESP32. The fixture
+// sets the OS bit and measured register independently on each poll.
+struct ProbePort {
+    bool ok;
+    uint16_t cfg;
+    int16_t raw;
+    bool start(){return ok;}
+    bool config(uint16_t& value){value=cfg;return ok;}
+    bool read(int16_t& value){value=raw;return ok;}
+};
+API int cooling_poll(Controller* q,uint32_t ms,uint32_t edges,int config,int raw){
+    ProbePort p{config>=0,uint16_t(config),int16_t(raw)};
+    q->blower.poll(ms,edges);
+    q->probe.poll(ms,p);
+    return int(q->coolingCheck(ms));
+}
+API int cooling_waiting(Controller* q){return int(q->probe.waiting);}
+API int cooling_rpm(Controller* q){return q->blower.rpm;}
+API int cooling_valid(Controller* q,uint32_t ms){
+    return int(q->blower.valid(ms)) | (int(q->probe.valid(ms))<<1);
+}
+API float cooling_estimate(Controller* q){return q->probe.riseEstimate();}
+API float cooling_temp(Controller* q){return q->probe.celsius();}
 API void use_metered(Controller* q){q->useBufferedDrive(true);}
 API int monitor_ok(int n,int maker,int die,int config,int status){
     Monitor m{n!=0};

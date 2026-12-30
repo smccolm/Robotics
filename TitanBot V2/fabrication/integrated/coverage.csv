@@ -56,7 +56,7 @@ DRV8833,2,B09
 Detent pin,2,D019
 DevKit pins,2,B10
 DevKit strip,2,B10
-Driver bond,2,D021
+Driver bond,2,D021 B75
 ESP32 S3 1U,1,B10
 Encoder,4,D010
 Encoder 100R,4,B35

@@ -58,7 +58,7 @@ From the component side with the DevKit USB sockets to the right, J1 is the lowe
 | J4 8 | FAULT_N | Wire compatible open-drain bridge faults together, 10 kΩ to V33 |
 | J4 9 | RUN_OK | Dry auxiliary contact to V33 when interlock closed. Tee to Permit J1.6. External safety chain must interrupt power directly. |
 | J4 17 | SERVO_OE | 4.7 kΩ to V33 inhibits PWM on reset. To Permit J1.4. Take PWM_OE from Permit J2.4 only. |
-| J4 18 | FAN_TACH | B20 yellow FG, 3.3 V via R8 10 kΩ. Red and black join the logic feed at J2.21 and J2.22. Firmware reports falling edges. [ACM routing, speed and diagnostics](../fabrication/ACM-01.md). |
+| J4 18 | FAN_TACH | B20 yellow FG, 3.3 V via R8 10 kΩ. Red and black join the logic feed at J2.21 and J2.22. O requires two valid windows of falling edges. Test tach lead loss and a running fan with low airflow in the [cooling study](cooling-o.md). [ACM routing, speed and diagnostics](../fabrication/ACM-01.md). |
 
 The [Pololu 2130 carrier](https://www.pololu.com/product/2130) pulls nSLEEP high and has current limiting disabled as supplied. **Never assume a disconnected ENABLE lead inhibits these modules.** Install and verify the [local biases and wiring](permit/README.md) on the actual modules. A detached motor sleep wire does not override the servo output. Verify with a meter and scope before connecting motors. An acceptable module alternative exposes nSLEEP without pull-ups and has a documented appropriate current limit. The [DRV8833 data sheet](https://www.ti.com/lit/ds/symlink/drv8833.pdf) distinguishes package thermal limits. Validate dissipation with both bridges loaded. The simulated 1.6 A per-winding peak screen gives no continuous rating.
 
@@ -66,7 +66,7 @@ The [Pololu 2130 carrier](https://www.pololu.com/product/2130) pulls nSLEEP high
 |---|---|---|
 | 0x40 | PCA9685 | 50 Hz using prescale 121 at nominal 25 MHz. Logic VCC 3.3 V, servo V+ separately supplied. Check servo input thresholds. |
 | 0x41 | INA226 | A0 high and A1 low. Raw signed shunt count × 0.25 mA. |
-| 0x49 | TMP102 | ADD0 high, normal mode. Monitor the driver hot spot, verify thermal coupling. |
+| 0x49 | TMP102 | ADD0 high, 12-bit format. O uses shutdown and one-shot conversions, checking busy and ready. Verify placement against both boards and converters. |
 | 0x68 | MPU6500 | AD0 low. Raw gyro Z for diagnostics. |
 | 0x0D | QMC5883L | Check identity. A GY-271 label does not specify the installed IC. |
 

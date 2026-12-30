@@ -2,6 +2,15 @@ test_assembly (test_buffered.BufferedTests.test_assembly) ... ok
 test_corner_sweep (test_buffered.BufferedTests.test_corner_sweep) ... ok
 test_recovery (test_buffered.BufferedTests.test_recovery) ... ok
 test_supply_and_cooling (test_buffered.BufferedTests.test_supply_and_cooling) ... ok
+test_fault_sweep_and_weak_response (test_cooling.BlowerTests.test_fault_sweep_and_weak_response) ... ok
+test_live_fault_injection (test_cooling.BlowerTests.test_live_fault_injection) ... ok
+test_no_hot_rearm_after_stop (test_cooling.BlowerTests.test_no_hot_rearm_after_stop) ... ok
+test_preserve_capture_format (test_cooling.BlowerTests.test_preserve_capture_format) ... ok
+test_probe_register_freshness (test_cooling.BlowerTests.test_probe_register_freshness) ... ok
+test_two_windows_then_loss_and_recovery (test_cooling.BlowerTests.test_two_windows_then_loss_and_recovery) ... ok
+test_equilibrium_and_step_convergence (test_cooling.DeckTests.test_equilibrium_and_step_convergence) ... ok
+test_supplier_and_path_sensitivity (test_cooling.DeckTests.test_supplier_and_path_sensitivity) ... ok
+test_measured_trace_screen (test_cooling.FixtureTests.test_measured_trace_screen) ... ok
 test_bad_joints_rejected (test_harness.InstallationTests.test_bad_joints_rejected) ... ok
 test_boss_bridges_and_bores (test_harness.InstallationTests.test_boss_bridges_and_bores) ... ok
 test_bus_drills (test_harness.InstallationTests.test_bus_drills) ... ok
@@ -90,7 +99,8 @@ test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequenc
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
-test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
+test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... Executing <Task pending name='Task-76' coro=<RequestHandler._handle_request() running at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:577> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:449> cb=[Task.task_wakeup()] created at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:682> took 0.141 seconds
+ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
 test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
 test_adapter_first_contact (test_lab.WheelTests.test_adapter_first_contact) ... ok
@@ -138,6 +148,8 @@ Face 1688.8690633944746 1
 Rim 6050.044693793256 1
 ok
 test_cups (test_rolling.InstalledBearingTests.test_cups) ... ok
+test_cushion_seats (test_rolling.InstalledBearingTests.test_cushion_seats)
+Check contact on exported parts at first touch and under preload. ... ok
 test_film_measurements (test_rolling.InstalledBearingTests.test_film_measurements) ... ok
 test_installed_model (test_rolling.InstalledBearingTests.test_installed_model) ... ok
 test_live_rollers (test_rolling.InstalledBearingTests.test_live_rollers) ... ok
@@ -146,6 +158,6 @@ test_parts (test_rolling.InstalledBearingTests.test_parts) ... ok
 test_rim_joint (test_rolling.InstalledBearingTests.test_rim_joint) ... ok
 
 ----------------------------------------------------------------------
-Ran 136 tests in 88.306s
+Ran 146 tests in 94.198s
 
 OK

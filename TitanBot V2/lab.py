@@ -76,6 +76,8 @@ ASSETS = {
 for name in [
     "journal-report.json","journal-motion.json","journal-screen.csv","journal-comparison.csv","journal-strafe.csv","journal-fea.csv",
     "rolling-paths.csv","o-register.csv","rolling-video.csv","rolling-axle-video.csv","rolling-drive.csv","rolling-stress.csv","rolling-refine.csv",
+    "cooling-faults.csv","cooling-events.csv","cooling-obstruction.csv","cooling-watch.json",
+    "o-bond.json","o-bond.csv","o-bond-trace.csv",
     "o-clearance.json","o-installed.csv","o-cartridges.csv","o-jackets.csv","o-wire-fit.json","o-summary.json",
     "o-trial-check.json","o-drag-check.json","o-trial-system.csv","o-drag-system.csv","o-trial-gaps.csv","o-trial-cups.csv",
     "o-trial-heat.csv","o-trial-impacts.csv","o-refined.csv","o-scope.csv",
@@ -444,6 +446,8 @@ class Bench:
                 "bus",
                 "bridge",
                 "fan",
+                "tach",
+                "probe",
                 "inlet",
                 "stall",
                 "encoder",
@@ -453,6 +457,12 @@ class Bench:
                 "near",
             ]:
                 return
+            if fault in ("tach","probe") and not self.r.sensors:
+                return
+            if self.r.sensors:
+                self.r.sensors.edge_failure = fault=="tach"
+                self.r.sensors.stuck = fault=="probe"
+                self.coast = max(self.coast, 200)
             self.fault = fault
             self.r.flags = {"run": 6, "bus": 3, "bridge": 5}.get(fault, 7)
             if (fault != "fan") != self.r.fan or (fault == "inlet") != self.r.inlet_obstructed:
@@ -494,7 +504,9 @@ class Bench:
                         self.fault = "link"
                 # Pause a settled idle rig. Leaving a browser open overnight
                 # must not drain the simulated pack or busy-loop the solver.
-                if self.r.armed or self.r.ctrl.brake or self.r.now < 1500 or self.coast > 0:
+                cooling = (self.r.sensors and self.r.fan and self.fault=="clear"
+                           and self.r.ctrl.cooling_status(self.r.now)["rise_C"]>58.5)
+                if self.r.armed or self.r.ctrl.brake or self.r.now < 1500 or self.coast > 0 or cooling:
                     if self.r.armed:
                         self.coast = 350
                     else:
