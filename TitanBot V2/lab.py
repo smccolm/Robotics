@@ -23,6 +23,7 @@ ASSETS = {
     "/compact.js": ROOT/"web/compact.js",
     "/compact_drive.js": ROOT/"web/compact_drive.js",
     "/pan.js": ROOT/"web/pan.js",
+    "/b14.html": ROOT/"web/b14.html",
     "/an-sight.csv": OUT/"an-sight.csv",
     "/an-pitch.csv": OUT/"an-pitch.csv",
     "/am-motion.json": OUT/"am-motion.json",
@@ -895,6 +896,12 @@ def app(port):
                 "Content-Security-Policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
             },
         )
+        if req.path == "/b14.html":
+            # Only this viewer may be framed, by this lab. It cannot fetch
+            # video over the network. The parent supplies synthetic frames.
+            res.headers["Content-Security-Policy"] = (
+                "frame-ancestors 'self'; default-src 'none'; script-src 'unsafe-inline'; "
+                "style-src 'unsafe-inline'; base-uri 'none'; connect-src 'none'")
         if req.path.endswith(".js"):
             res.content_type = "text/javascript"
         return res

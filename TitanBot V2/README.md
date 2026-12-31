@@ -8,7 +8,7 @@
 
 The [pan camera](http://127.0.0.1:8790/#pan) now looks 22.5° down. Enlarge the inset and vary jaw closure, lens field and focus. At the assumed 62° horizontal field, the centered camera sees both unloaded pads and the center of forward marker 01. A narrower lens can crop the scene. Verify the actual board before printing a batch.
 
-In **Drive**, choose **Jaws checked → 50 g pickup**. Watch the tray withdraw and the two loaded fingers follow the independent simulated joints. The exercise ends with a radio timeout. Reset to repeat. For manual control, arm after the jaw check and use the pan and jaw sliders. The unloaded view follows simulated PWM. There is no physical video stream.
+In **Drive**, choose **Jaws checked → 50 g pickup**. Watch the tray withdraw and the two loaded fingers follow the independent simulated joints. The exercise ends with a radio timeout. Reset to repeat. For manual control, arm after the jaw check and use the pan and jaw sliders. The unloaded view follows simulated PWM. For a separate screen, use **Camera → Video link** to try the [B14 video viewer and link-loss tests](bench/Video.md). The [camera firmware](src/b14/main.cpp) compiled for the AI-Thinker ESP32-CAM. The local lab supplies synthetic frames. Physical streaming and RF coexistence remain untested.
 
 ![Camera view of the simulated 50 g token](renders/pickupAN.png)
 
@@ -200,7 +200,7 @@ There was no separately enumerated TitanBot wishlist in the workspace. The desig
 | [Power matrix, issue 2](https://github.com/TrueNorthMech/TitanBot/issues/2) | Protected 2S pack envelope, slide-out sled, shunt, power distribution, mismatch and protection models | Confirm pack revision, validate protection and measure sag |
 | [Arduino integration, issue 3](https://github.com/TrueNorthMech/TitanBot/issues/3) | [Alternate Uno and shield stack](exports/Uno-stack.step), threaded inserts, pilot coupon, harness schedule and EMI checks | Verify clone geometry, inserts, crimp samples and magnetic interference |
 | [Controller migration, issue 4](https://github.com/TrueNorthMech/TitanBot/issues/4) | ESP32-S3 N16R8 firmware, two external DRV8833s, external PCA9685, two routed single-sided boards for control and actuator gating, KiCad libraries, Gerbers and isolation check | Fabricate a coupon, validate external interfaces, populate and test |
-| [Forward deck lesson](https://www.youtube.com/watch?v=sdpmSdS1Ohg&t=11s) | Panning camera, mirrored two-servo gripper, finger FEA, animated controls and loaded mission | Check camera and servo interfaces, calibrate endpoints, verify grasp and video transport |
+| [Forward deck lesson](https://www.youtube.com/watch?v=sdpmSdS1Ohg&t=11s) | Panning camera, [isolated camera firmware and viewer](bench/Video.md), mirrored two-servo gripper, finger FEA, animated controls and loaded mission | Check camera and servo interfaces, calibrate endpoints, verify grasp and video transport |
 | Roadmap ideas from SparkBot | Stiffer paired aluminium decks and tool-free side battery access, adapted to TitanBot | Check stiffness, wear and service time on the prototype |
 
 This is a new 264 mm open frame that preserves the 60 mm wheel concept with axle centres at X ±60.4 and Y ±62 mm. Original shell compatibility is unverified. The rear, control and tool modules remain exposed for inspection. Physical assembly, recording tutorials, publishing, cell welding and firmware upload have not been performed.

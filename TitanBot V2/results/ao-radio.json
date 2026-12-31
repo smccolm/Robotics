@@ -1,0 +1,740 @@
+[
+  {
+    "meters": 5,
+    "link": "blocking",
+    "Mbps": 2,
+    "overlap_dB": 30,
+    "mode": "backoff",
+    "trials": 320,
+    "outcomes": {
+      "held": 231,
+      "pilot": 81,
+      "no arm ack": 5,
+      "timeout": 3
+    },
+    "requests_per_s": 4.737239583333333,
+    "duty": 0.21262292187499998
+  },
+  {
+    "meters": 5,
+    "link": "blocking",
+    "Mbps": 2,
+    "overlap_dB": 30,
+    "mode": "capped",
+    "trials": 320,
+    "outcomes": {
+      "held": 313,
+      "pilot": 5,
+      "timeout": 2
+    },
+    "requests_per_s": 7.964322916666667,
+    "duty": 0.157358321875
+  },
+  {
+    "meters": 5,
+    "link": "blocking",
+    "Mbps": 2,
+    "overlap_dB": 30,
+    "mode": "chunks",
+    "trials": 320,
+    "outcomes": {
+      "pilot": 236,
+      "timeout": 68,
+      "no arm ack": 15,
+      "held": 1
+    },
+    "requests_per_s": 6.852083333333333,
+    "duty": 0.339173428125
+  },
+  {
+    "meters": 5,
+    "link": "blocking",
+    "Mbps": 2,
+    "overlap_dB": 30,
+    "mode": "raw",
+    "trials": 320,
+    "outcomes": {
+      "held": 180,
+      "pilot": 116,
+      "timeout": 19,
+      "no arm ack": 5
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.35895313125
+  },
+  {
+    "meters": 5,
+    "link": "dense",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "backoff",
+    "trials": 320,
+    "outcomes": {
+      "held": 317,
+      "pilot": 3
+    },
+    "requests_per_s": 5.958333333333334,
+    "duty": 0.20228789374999998
+  },
+  {
+    "meters": 5,
+    "link": "dense",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "capped",
+    "trials": 320,
+    "outcomes": {
+      "held": 319,
+      "pilot": 1
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.063982296875
+  },
+  {
+    "meters": 5,
+    "link": "dense",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "chunks",
+    "trials": 320,
+    "outcomes": {
+      "held": 308,
+      "pilot": 9,
+      "timeout": 3
+    },
+    "requests_per_s": 3.083333333333333,
+    "duty": 0.1401221375
+  },
+  {
+    "meters": 5,
+    "link": "dense",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "raw",
+    "trials": 320,
+    "outcomes": {
+      "held": 315,
+      "pilot": 5
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.271635421875
+  },
+  {
+    "meters": 5,
+    "link": "fast",
+    "Mbps": 12,
+    "overlap_dB": 6,
+    "mode": "backoff",
+    "trials": 320,
+    "outcomes": {
+      "held": 320
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.062362775
+  },
+  {
+    "meters": 5,
+    "link": "fast",
+    "Mbps": 12,
+    "overlap_dB": 6,
+    "mode": "capped",
+    "trials": 320,
+    "outcomes": {
+      "held": 320
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.030571609374999996
+  },
+  {
+    "meters": 5,
+    "link": "fast",
+    "Mbps": 12,
+    "overlap_dB": 6,
+    "mode": "chunks",
+    "trials": 320,
+    "outcomes": {
+      "held": 319,
+      "pilot": 1
+    },
+    "requests_per_s": 6.95546875,
+    "duty": 0.075594015625
+  },
+  {
+    "meters": 5,
+    "link": "fast",
+    "Mbps": 12,
+    "overlap_dB": 6,
+    "mode": "raw",
+    "trials": 320,
+    "outcomes": {
+      "held": 320
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.062362775
+  },
+  {
+    "meters": 5,
+    "link": "near",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "backoff",
+    "trials": 320,
+    "outcomes": {
+      "held": 318,
+      "timeout": 1,
+      "pilot": 1
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.12179088125
+  },
+  {
+    "meters": 5,
+    "link": "near",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "capped",
+    "trials": 320,
+    "outcomes": {
+      "held": 319,
+      "pilot": 1
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.0549802125
+  },
+  {
+    "meters": 5,
+    "link": "near",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "chunks",
+    "trials": 320,
+    "outcomes": {
+      "held": 277,
+      "timeout": 2,
+      "pilot": 41
+    },
+    "requests_per_s": 6.928385416666667,
+    "duty": 0.140222671875
+  },
+  {
+    "meters": 5,
+    "link": "near",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "raw",
+    "trials": 320,
+    "outcomes": {
+      "held": 318,
+      "timeout": 1,
+      "pilot": 1
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.12179088125
+  },
+  {
+    "meters": 5,
+    "link": "off",
+    "Mbps": 0,
+    "overlap_dB": 0,
+    "mode": "off",
+    "trials": 320,
+    "outcomes": {
+      "held": 320
+    },
+    "requests_per_s": 0.0,
+    "duty": 0.0
+  },
+  {
+    "meters": 5,
+    "link": "slow",
+    "Mbps": 2,
+    "overlap_dB": 18,
+    "mode": "backoff",
+    "trials": 320,
+    "outcomes": {
+      "held": 311,
+      "pilot": 9
+    },
+    "requests_per_s": 4.737239583333333,
+    "duty": 0.21262292187499998
+  },
+  {
+    "meters": 5,
+    "link": "slow",
+    "Mbps": 2,
+    "overlap_dB": 18,
+    "mode": "capped",
+    "trials": 320,
+    "outcomes": {
+      "held": 315,
+      "pilot": 4,
+      "timeout": 1
+    },
+    "requests_per_s": 7.964322916666667,
+    "duty": 0.157358321875
+  },
+  {
+    "meters": 5,
+    "link": "slow",
+    "Mbps": 2,
+    "overlap_dB": 18,
+    "mode": "chunks",
+    "trials": 320,
+    "outcomes": {
+      "pilot": 143,
+      "held": 170,
+      "timeout": 6,
+      "no arm ack": 1
+    },
+    "requests_per_s": 6.852083333333333,
+    "duty": 0.339173428125
+  },
+  {
+    "meters": 5,
+    "link": "slow",
+    "Mbps": 2,
+    "overlap_dB": 18,
+    "mode": "raw",
+    "trials": 320,
+    "outcomes": {
+      "held": 301,
+      "pilot": 17,
+      "no arm ack": 1,
+      "timeout": 1
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.35895313125
+  },
+  {
+    "meters": 5,
+    "link": "weak",
+    "Mbps": 1,
+    "overlap_dB": 18,
+    "mode": "backoff",
+    "trials": 320,
+    "outcomes": {
+      "held": 47,
+      "pilot": 273
+    },
+    "requests_per_s": 2.5875,
+    "duty": 0.23108827187500003
+  },
+  {
+    "meters": 5,
+    "link": "weak",
+    "Mbps": 1,
+    "overlap_dB": 18,
+    "mode": "capped",
+    "trials": 320,
+    "outcomes": {
+      "held": 315,
+      "pilot": 5
+    },
+    "requests_per_s": 5.32734375,
+    "duty": 0.20757836875
+  },
+  {
+    "meters": 5,
+    "link": "weak",
+    "Mbps": 1,
+    "overlap_dB": 18,
+    "mode": "chunks",
+    "trials": 320,
+    "outcomes": {
+      "pilot": 281,
+      "timeout": 31,
+      "no arm ack": 6,
+      "held": 2
+    },
+    "requests_per_s": 6.7328125,
+    "duty": 0.656102596875
+  },
+  {
+    "meters": 5,
+    "link": "weak",
+    "Mbps": 1,
+    "overlap_dB": 18,
+    "mode": "raw",
+    "trials": 320,
+    "outcomes": {
+      "pilot": 279,
+      "timeout": 24,
+      "no arm ack": 15,
+      "held": 2
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.7127109500000001
+  },
+  {
+    "meters": 8,
+    "link": "blocking",
+    "Mbps": 2,
+    "overlap_dB": 30,
+    "mode": "backoff",
+    "trials": 320,
+    "outcomes": {
+      "held": 161,
+      "pilot": 149,
+      "no arm ack": 7,
+      "timeout": 3
+    },
+    "requests_per_s": 4.737239583333333,
+    "duty": 0.21262292187499998
+  },
+  {
+    "meters": 8,
+    "link": "blocking",
+    "Mbps": 2,
+    "overlap_dB": 30,
+    "mode": "capped",
+    "trials": 320,
+    "outcomes": {
+      "held": 274,
+      "pilot": 45,
+      "timeout": 1
+    },
+    "requests_per_s": 7.964322916666667,
+    "duty": 0.157358321875
+  },
+  {
+    "meters": 8,
+    "link": "blocking",
+    "Mbps": 2,
+    "overlap_dB": 30,
+    "mode": "chunks",
+    "trials": 320,
+    "outcomes": {
+      "pilot": 222,
+      "timeout": 80,
+      "no arm ack": 18
+    },
+    "requests_per_s": 6.852083333333333,
+    "duty": 0.339173428125
+  },
+  {
+    "meters": 8,
+    "link": "blocking",
+    "Mbps": 2,
+    "overlap_dB": 30,
+    "mode": "raw",
+    "trials": 320,
+    "outcomes": {
+      "held": 110,
+      "pilot": 181,
+      "timeout": 25,
+      "no arm ack": 4
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.35895313125
+  },
+  {
+    "meters": 8,
+    "link": "dense",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "backoff",
+    "trials": 320,
+    "outcomes": {
+      "held": 260,
+      "pilot": 58,
+      "timeout": 2
+    },
+    "requests_per_s": 5.958333333333334,
+    "duty": 0.20228789374999998
+  },
+  {
+    "meters": 8,
+    "link": "dense",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "capped",
+    "trials": 320,
+    "outcomes": {
+      "held": 297,
+      "pilot": 22,
+      "timeout": 1
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.063982296875
+  },
+  {
+    "meters": 8,
+    "link": "dense",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "chunks",
+    "trials": 320,
+    "outcomes": {
+      "held": 236,
+      "pilot": 75,
+      "timeout": 8,
+      "no arm ack": 1
+    },
+    "requests_per_s": 3.083333333333333,
+    "duty": 0.1401221375
+  },
+  {
+    "meters": 8,
+    "link": "dense",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "raw",
+    "trials": 320,
+    "outcomes": {
+      "held": 243,
+      "pilot": 70,
+      "timeout": 7
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.271635421875
+  },
+  {
+    "meters": 8,
+    "link": "fast",
+    "Mbps": 12,
+    "overlap_dB": 6,
+    "mode": "backoff",
+    "trials": 320,
+    "outcomes": {
+      "held": 307,
+      "pilot": 13
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.062362775
+  },
+  {
+    "meters": 8,
+    "link": "fast",
+    "Mbps": 12,
+    "overlap_dB": 6,
+    "mode": "capped",
+    "trials": 320,
+    "outcomes": {
+      "held": 309,
+      "pilot": 11
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.030571609374999996
+  },
+  {
+    "meters": 8,
+    "link": "fast",
+    "Mbps": 12,
+    "overlap_dB": 6,
+    "mode": "chunks",
+    "trials": 320,
+    "outcomes": {
+      "held": 306,
+      "pilot": 14
+    },
+    "requests_per_s": 6.95546875,
+    "duty": 0.075594015625
+  },
+  {
+    "meters": 8,
+    "link": "fast",
+    "Mbps": 12,
+    "overlap_dB": 6,
+    "mode": "raw",
+    "trials": 320,
+    "outcomes": {
+      "held": 307,
+      "pilot": 13
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.062362775
+  },
+  {
+    "meters": 8,
+    "link": "near",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "backoff",
+    "trials": 320,
+    "outcomes": {
+      "held": 289,
+      "pilot": 30,
+      "timeout": 1
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.12179088125
+  },
+  {
+    "meters": 8,
+    "link": "near",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "capped",
+    "trials": 320,
+    "outcomes": {
+      "held": 300,
+      "pilot": 20
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.0549802125
+  },
+  {
+    "meters": 8,
+    "link": "near",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "chunks",
+    "trials": 320,
+    "outcomes": {
+      "held": 173,
+      "pilot": 141,
+      "timeout": 6
+    },
+    "requests_per_s": 6.928385416666667,
+    "duty": 0.140222671875
+  },
+  {
+    "meters": 8,
+    "link": "near",
+    "Mbps": 6,
+    "overlap_dB": 18,
+    "mode": "raw",
+    "trials": 320,
+    "outcomes": {
+      "held": 289,
+      "pilot": 30,
+      "timeout": 1
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.12179088125
+  },
+  {
+    "meters": 8,
+    "link": "off",
+    "Mbps": 0,
+    "overlap_dB": 0,
+    "mode": "off",
+    "trials": 320,
+    "outcomes": {
+      "held": 310,
+      "pilot": 10
+    },
+    "requests_per_s": 0.0,
+    "duty": 0.0
+  },
+  {
+    "meters": 8,
+    "link": "slow",
+    "Mbps": 2,
+    "overlap_dB": 18,
+    "mode": "backoff",
+    "trials": 320,
+    "outcomes": {
+      "held": 215,
+      "pilot": 100,
+      "timeout": 3,
+      "no arm ack": 2
+    },
+    "requests_per_s": 4.737239583333333,
+    "duty": 0.21262292187499998
+  },
+  {
+    "meters": 8,
+    "link": "slow",
+    "Mbps": 2,
+    "overlap_dB": 18,
+    "mode": "capped",
+    "trials": 320,
+    "outcomes": {
+      "held": 278,
+      "pilot": 42
+    },
+    "requests_per_s": 7.964322916666667,
+    "duty": 0.157358321875
+  },
+  {
+    "meters": 8,
+    "link": "slow",
+    "Mbps": 2,
+    "overlap_dB": 18,
+    "mode": "chunks",
+    "trials": 320,
+    "outcomes": {
+      "pilot": 260,
+      "timeout": 42,
+      "held": 11,
+      "no arm ack": 7
+    },
+    "requests_per_s": 6.852083333333333,
+    "duty": 0.339173428125
+  },
+  {
+    "meters": 8,
+    "link": "slow",
+    "Mbps": 2,
+    "overlap_dB": 18,
+    "mode": "raw",
+    "trials": 320,
+    "outcomes": {
+      "held": 169,
+      "pilot": 135,
+      "timeout": 15,
+      "no arm ack": 1
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.35895313125
+  },
+  {
+    "meters": 8,
+    "link": "weak",
+    "Mbps": 1,
+    "overlap_dB": 18,
+    "mode": "backoff",
+    "trials": 320,
+    "outcomes": {
+      "pilot": 312,
+      "timeout": 8
+    },
+    "requests_per_s": 2.5875,
+    "duty": 0.23108827187500003
+  },
+  {
+    "meters": 8,
+    "link": "weak",
+    "Mbps": 1,
+    "overlap_dB": 18,
+    "mode": "capped",
+    "trials": 320,
+    "outcomes": {
+      "held": 249,
+      "pilot": 71
+    },
+    "requests_per_s": 5.32734375,
+    "duty": 0.20757836875
+  },
+  {
+    "meters": 8,
+    "link": "weak",
+    "Mbps": 1,
+    "overlap_dB": 18,
+    "mode": "chunks",
+    "trials": 320,
+    "outcomes": {
+      "no arm ack": 53,
+      "pilot": 182,
+      "timeout": 85
+    },
+    "requests_per_s": 6.7328125,
+    "duty": 0.656102596875
+  },
+  {
+    "meters": 8,
+    "link": "weak",
+    "Mbps": 1,
+    "overlap_dB": 18,
+    "mode": "raw",
+    "trials": 320,
+    "outcomes": {
+      "no arm ack": 95,
+      "pilot": 164,
+      "timeout": 61
+    },
+    "requests_per_s": 8.0,
+    "duty": 0.7127109500000001
+  }
+]

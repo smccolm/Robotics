@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TitanBot · Forward camera</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eef4f8;background:#0b1015;font:15px system-ui,sans-serif;color-scheme:dark}
+main{margin:auto;max-width:1100px;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:clamp(10px,2.4vmin,22px);gap:12px}
+header,footer,nav,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{justify-content:space-between}header b{font-size:18px}header span{color:#8fa8bb;font-weight:400}
+#state{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#ffc095}
+#state[data-ok]{color:#80edd1}#state:before{content:"";display:inline-block;width:.6em;height:.6em;background:currentColor;border-radius:100%;margin-right:7px}
+section{flex:1;min-height:100px;position:relative;display:grid;place-items:center;background:#06090d;border:1px solid #2a3946;border-radius:12px;overflow:hidden}
+canvas{position:absolute;height:100%;width:100%;object-fit:contain}#notice{position:relative;max-width:30em;text-align:center;padding:16px;color:#afc5d5}
+output{font:13px ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;color:#a2bfce}
+button,select{background:#192633;border:1px solid #334455;color:#e8eff6;border-radius:8px;font:inherit;padding:10px 14px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:#a4e6d7;color:#0d2632}
+#mode{color:#8fa8bb;font-size:13px}#mode.sim{color:#ffd391}
+nav{justify-content:space-between}.tools{gap:7px}
+[hidden]{display:none!important}
+@media (max-height:510px){main{gap:5px;padding:6px 12px}button,select{padding:5px 9px;min-height:32px;font-size:13px}header b{font-size:14px}footer,nav{gap:5px}}
+</style>
+</head>
+<body>
+<main>
+<header><b>TitanBot <span>/ Forward camera</span></b><strong id="state" role="status">Connecting</strong></header>
+<section>
+  <canvas id="image" width="320" height="240" hidden aria-label="Last fresh camera frame"></canvas>
+  <div id="notice">Waiting for a fresh frame</div>
+</section>
+<footer><span id="mode">B14 · Video only</span><output id="stats">320 × 240</output></footer>
+<nav>
+  <div class="tools">
+    <button id="pause" aria-pressed="false">Pause</button>
+    <button id="flip" aria-pressed="false">Rotate 180°</button>
+  </div>
+  <select id="path" aria-label="Simulated link" hidden>
+    <option value="0">Short link · 20 ms</option>
+    <option value="1">Slow link · 160 ms</option>
+    <option value="2">Too late · 350 ms</option>
+    <option value="3">Signal lost</option>
+  </select>
+</nav>
+</main>
+<script>
+'use strict';
+const $=s=>document.getElementById(s);
+const canvas=$('image'),ctx=canvas.getContext('2d'),statusLabel=$('state'),stats=$('stats');
+const lab=location.pathname==='/b14.html'&&window.parent!==window;
+const period=125,limit=300;
+const clock=()=>({mono:performance.now(),wall:Date.now()});
+const elapsed=t=>Math.max(performance.now()-t.mono,Date.now()-t.wall);
+let paused=false,session='',stamp=0,active=null,next=0,frame=null,seen=[],generation=0;
+let reason='Waiting for a fresh frame';
+
+function clear(label,message){
+  ctx.clearRect(0,0,320,240);canvas.hidden=true;
+  $('notice').textContent=message;$('notice').hidden=false;
+  statusLabel.textContent=label;statusLabel.removeAttribute('data-ok');
+  stats.textContent='320 × 240';frame=null;seen=[];
+}
+function watch(){
+  if(!frame)return;
+  const age=Math.ceil(frame.age+elapsed(frame.start));
+  if(age>=limit){clear('Stale',reason);return}
+  const fps=seen.length<2?'–':((seen.length-1)*1000/(seen.at(-1)-seen[0])).toFixed(1);
+  stats.textContent=fps+' fps · '+(frame.bytes/1024).toFixed(1)+' KiB · ≤ '+age+' ms';
+}
+function integer(headers,key){
+  const v=headers.get(key);
+  if(!/^\d+$/.test(v)||!Number.isSafeInteger(Number(v)))throw Error('Missing capture timing');
+  return Number(v);
+}
+async function request(){
+  if(paused||document.hidden||active)return;
+  const ticket=generation,ac=new AbortController(),start=clock();
+  active=ac;
+  const timeout=setTimeout(()=>ac.abort(),limit);
+  let image;
+  try{
+    const response=lab ? await window.parent.b14Simulation(Number($('path').value),ac.signal)
+      : await fetch('/frame.jpg',{cache:'no-store',signal:ac.signal,redirect:'error'});
+    const h=response.headers;
+    if(!response.ok||h.get('Content-Type')!=='image/jpeg')throw Error('Camera unavailable');
+    const id=h.get('X-B14-Boot'),us=integer(h,'X-Capture-Us'),age=integer(h,'X-Age-Us')/1000;
+    if(!/^[0-9a-f]{8}$/.test(id)||!us||age>150||(id===session&&us<=stamp))
+      throw Error('Waiting for new capture');
+    const length=integer(h,'Content-Length');
+    if(length<4||length>4608)throw Error('Unexpected frame size');
+    const jpeg=await response.blob();
+    if(jpeg.size!==length)throw Error('Incomplete image');
+    image=await createImageBitmap(jpeg);
+    if(image.width!==320||image.height!==240)throw Error('Unexpected resolution');
+    if(ticket!==generation||paused||document.hidden)return;
+    if(age+elapsed(start)>=limit||ac.signal.aborted)throw Error('Image arrived too late');
+    if(id!==session)seen=[];
+    session=id;stamp=us;
+    ctx.drawImage(image,0,0);
+    frame={start,age,bytes:length};seen.push(performance.now());if(seen.length>10)seen.shift();
+    canvas.hidden=false;$('notice').hidden=true;
+    statusLabel.textContent=lab?'Simulation':'Live';statusLabel.setAttribute('data-ok','');
+    reason='No fresh image within 300 ms';
+    watch();
+  }catch(e){
+    if(ticket!==generation)return;
+    reason=ac.signal.aborted?'No fresh image within 300 ms':e.message;
+    if(!frame)clear('No picture',reason);
+  }finally{
+    if(image)image.close();
+    clearTimeout(timeout);
+    if(ticket===generation){
+      active=null;
+      // Budget roughly one quarter of wall time for each exchange.
+      // Single outstanding request. No catch-up burst after a slow link.
+      const duration=elapsed(start);
+      next=setTimeout(request,Math.max(3*duration,period-duration));
+    }
+  }
+}
+function reset(){
+  ++generation;clearTimeout(next);if(active)active.abort();active=null;
+  if(paused||document.hidden)clear('Paused','Video paused');
+  else{clear('Connecting','Waiting for a fresh frame');request()}
+}
+$('pause').onclick=()=>{
+  paused=!paused;$('pause').textContent=paused?'Resume':'Pause';
+  $('pause').setAttribute('aria-pressed',String(paused));reset();
+};
+$('flip').onclick=()=>{
+  const flip=$('flip').getAttribute('aria-pressed')!=='true';
+  canvas.style.transform=flip?'rotate(180deg)':'none';$('flip').setAttribute('aria-pressed',String(flip));
+};
+if(lab){
+  $('mode').className='sim';$('mode').textContent='Simulated B14 · Synthetic frames';
+  $('path').hidden=false;$('path').onchange=reset;
+}
+document.addEventListener('visibilitychange',reset);
+window.addEventListener('pagehide',()=>{++generation;clearTimeout(next);if(active)active.abort();active=null;clear('Paused','Page inactive')});
+window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
+setInterval(watch,25);
+reset();
+</script>
+</body>
+</html>

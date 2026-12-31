@@ -183,7 +183,7 @@ test_stalled_motion (test_lab.EngineeringTests.test_stalled_motion) ... ok
 test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and_nut_bores) ... ok
 test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
 test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
-test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... Executing <Task pending name='Task-41' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1467> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.157 seconds
+test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... Executing <Task pending name='Task-41' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1467> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.203 seconds
 ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
@@ -325,6 +325,12 @@ test_prefix_search (test_verified.VerifiedTests.test_prefix_search) ... ok
 test_real_capture_format_with_synthetic_edges (test_verified.VerifiedTests.test_real_capture_format_with_synthetic_edges) ... ok
 test_register_bounds_and_readback (test_verified.VerifiedTests.test_register_bounds_and_readback) ... ok
 test_stalled_task (test_verified.VerifiedTests.test_stalled_task) ... ok
+test_binary_viewer (test_video.CameraLink.test_binary_viewer) ... ok
+test_capture_gate (test_video.CameraLink.test_capture_gate) ... ok
+test_compression (test_video.CameraLink.test_compression) ... ok
+test_frame_load (test_video.CameraLink.test_frame_load) ... ok
+test_load_axis (test_video.CameraLink.test_load_axis) ... ok
+test_radio (test_video.CameraLink.test_radio) ... ok
 test_continuous_trials (test_window.WindowChecks.test_continuous_trials) ... ok
 test_firmware_frame (test_window.WindowChecks.test_firmware_frame) ... ok
 test_kicad_routes_and_ports (test_window.WindowChecks.test_kicad_routes_and_ports) ... ok
@@ -336,6 +342,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 324 tests in 212.625s
+Ran 330 tests in 221.247s
 
 OK

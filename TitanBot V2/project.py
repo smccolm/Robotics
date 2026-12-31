@@ -237,8 +237,10 @@ def electronics():
     call(PY, "isolation.py")
 
 
-def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window"),("verified_3v3","firmware-verified"),("three_series_3v3","firmware-three-series"),("return_3v3","firmware-return"),("edge_3v3","firmware-edge"),("mobile_3v3","firmware-mobile"),("compact_3v3","firmware-compact")):
+def firmware(only=None):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window"),("verified_3v3","firmware-verified"),("three_series_3v3","firmware-three-series"),("return_3v3","firmware-return"),("edge_3v3","firmware-edge"),("mobile_3v3","firmware-mobile"),("compact_3v3","firmware-compact"),("camera_b14","firmware-camera")):
+        if only and only!=target:
+            continue
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -247,6 +249,11 @@ def firmware():
             "sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
             "upload": False,
         }
+        if target=="camera_b14":
+            page=(BASE/"web/b14.html").read_bytes()
+            if page not in binary.read_bytes():
+                raise RuntimeError("B14 binary does not contain the current video viewer")
+            info["viewer_sha256"]=hashlib.sha256(page).hexdigest()
         (BASE / f"results/{report}.json").write_text(json.dumps(info, indent=2) + "\n")
 
 
@@ -338,6 +345,10 @@ def regression():
 
 
 def pack():
+    # Verify the record rather than accidentally packaging a stale video build.
+    viewer=hashlib.sha256((BASE/"web/b14.html").read_bytes()).hexdigest()
+    if viewer!=json.loads((BASE/"results/firmware-camera.json").read_bytes())["viewer_sha256"]:
+        raise RuntimeError("Build camera_b14 again before packaging the updated viewer")
     # Pin the shared physics source and npm lock. Exclude environments,
     # device binaries, local toolchains, captures and live bench evidence.
     items = [
@@ -407,7 +418,7 @@ def pack():
             if root == "bench" and p.relative_to(BASE / "bench").as_posix() not in (
                 "README.md",
                 "Feedback.md",
-                "camera.cjs","setter.cjs",
+                "camera.cjs","setter.cjs","video.cjs","Video.md",
                 "units.csv",
                 "motor-template.csv",
                 "axle-template.csv",
@@ -554,6 +565,9 @@ def pack():
             "fabrication/compact/compact.bin", "fabrication/compact/TitanBot-AF.zip",
             "pan_cad.py","pan_route.py","pan_fit.py","pan_vision.py","pan_fea.py","pan_pickup.py","test_pan.py","web/pan.js",
             "results/an-focus.csv","results/an-pitch.csv","results/an-sight.csv","results/an-pickup.csv","results/an-token.csv","renders/pickupAN.png",
+            "src/b14/main.cpp","src/b14/frame.h","bench/Video.md","bench/video.cjs","web/b14.html",
+            "video_study.py","test_video.py","results/firmware-camera.json","renders/videoAO.png",
+            "results/ao-power.csv","results/ao-frames.csv","results/ao-radio.csv","results/ao-radio.json","results/ao-holdout.csv",
             "bench/camera.cjs","bench/setter.cjs","renders/viewAM.png","renders/cameraAM.png","renders/terminalsAM.png","fabrication/compact/Camera.md",
             *(f"results/am-{n}.json" for n in ("fit","motion","parts")),
             *(f"results/am-{n}.csv" for n in ("contact","sweep","view","fea")),
@@ -988,6 +1002,7 @@ def main():
             "render",
             "electronics",
             "firmware",
+            "camera",
             "test",
             "rebuild",
             "compact",
@@ -1021,6 +1036,10 @@ def main():
     if q.action in ("electronics", "rebuild"):
         call(PY, "pcb.py")
         electronics()
+    if q.action == "camera":
+        firmware("camera_b14")
+        call(PY,"video_study.py")
+        return call(PY,"-m","unittest","-v","test_video")
     if q.action in ("firmware", "rebuild"):
         firmware()
     if q.action == "rebuild":
@@ -1119,6 +1138,7 @@ def main():
         call(PY,"compact_plane.py")
         call(PY,"guard_trials.py","live")
         call(PY,"compact_power.py","--report")
+        call(PY,"video_study.py")
         call(PY,"guard_trials.py","ag")
         call(PY,"ag_power.py","--report")
         call(PY,"aj_transient.py")

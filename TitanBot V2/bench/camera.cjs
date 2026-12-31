@@ -11,7 +11,7 @@ const assert=require('node:assert');
  p.on("pageerror",e=>{console.log('ERROR',e.message);errors.push(e.message)});
  p.on("console",m=>{if(m.type()==="error"){console.log(m.text().slice(0,200));if(/shader|WebGL/i.test(m.text()))errors.push(m.text())}});
  p.on("websocket",ws=>{if(ws.url().includes('af-sim'))ws.on("framereceived",f=>t.push(JSON.parse(f.payload)))});
- await p.goto('http://127.0.0.1:8790/#pan');
+ await p.goto('http://127.0.0.1:'+Number(process.env.TITAN_PORT||8790)+'/#pan');
  const click=s=>p.locator(s).click({timeout:30000});
  await p.waitForFunction(()=>document.querySelector('#afFacts b'));
  const set=async (selector,v)=>p.locator(selector).evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input'))},v);
@@ -103,6 +103,26 @@ const assert=require('node:assert');
  });
  console.log('Token and finger pixels',tokenPixels);
  assert(tokenPixels.every(v=>v>500));
+ const decoded=await p.locator('#amImage').evaluate(async source=>{
+   const results=[];
+   for(const quality of [.32,.20]){
+     const c=document.createElement('canvas');c.width=320;c.height=240;
+     const g=c.getContext('2d');g.drawImage(source,0,0,320,240);
+     const file=await new Promise(done=>c.toBlob(done,'image/jpeg',quality));
+     const bitmap=await createImageBitmap(file);
+     g.drawImage(bitmap,0,0);bitmap.close();
+     const pixels=g.getImageData(0,0,320,240).data,counts=[0,0,0];
+     for(let i=320*120;i<320*240;i++){
+       const [r,g,b]=pixels.subarray(i*4,i*4+3);
+       if(g>95&&g>2*r&&b>2*r)counts[0]++;
+       if(r>160&&g>70&&b<110&&r>1.2*g)counts[(i%320<160)?1:2]++;
+     }
+     results.push([quality,file.size,...counts]);
+   }
+   return results;
+ });
+ console.log('Decoded quality, bytes, token, left and right',decoded);
+ assert(decoded.every(row=>row[1]<=4608&&row.slice(2).every(n=>n>500)));
  await p.waitForFunction(()=>document.querySelector('#afStatus').textContent.includes('Link lost'));
  await p.waitForTimeout(600);
  const after=t.at(-1);

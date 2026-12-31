@@ -10,6 +10,26 @@
 #include "src/monitor.h"
 #include "src/window.h"
 #include "src/edge.h"
+#include "src/b14/frame.h"
+
+// Test the camera's actual admission gate without linking Arduino or Wi-Fi.
+API int video_quality(const int* samples, int count){
+    b14::Compression control;
+    for(int i=0;i<count;++i){
+        const int before=control.quality;
+        const bool changed=control.adjust(samples[i]);
+        if(changed!=(before!=control.quality))return -1;
+    }
+    return control.quality;
+}
+API int video_frame(const uint8_t* data, int size, int w, int h,
+                    int64_t previous, int64_t stamp, int64_t now){
+    b14::Gate gate;
+    gate.previous=previous;
+    const bool ok=gate.accept(data,size,w,h,stamp,now);
+    if(gate.previous!=(ok?stamp:previous))return -1;
+    return int(ok);
+}
 API int frame_edge(uint8_t* buf,int pan,int offset,int opening,int previous,int lastPanLow){
     return titan::jaw_edge::encode(buf,pan,offset,opening!=0,previous,uint8_t(lastPanLow));
 }

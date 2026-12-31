@@ -12,7 +12,7 @@ from pilot import Pilot
 from rig import link
 
 
-def attempt(args):
+def attempt(args,overlap_db=None):
     seed,meters,busy,paced=args
     rng=random.Random(seed)
     # Common time-varying attenuation and contention for all three packet types.
@@ -28,7 +28,9 @@ def attempt(args):
     noise=np.random.default_rng(seed+1).normal(0,2,(12000,3))
     def packet(ms,kind,value):
         burst=loaded[ms//100]
-        _,per=link(meters,loss[ms//200]+noise[ms,("up","beacon","report").index(kind)]+6*burst,excess=2)
+        # Optional 1 ms video coexistence sensitivity at the two receivers.
+        extra=2 if overlap_db is None else 2+overlap_db[ms]
+        _,per=link(meters,loss[ms//200]+noise[ms,("up","beacon","report").index(kind)]+6*burst,excess=extra)
         u,v,w,z=fields[ms,("up","beacon","report").index(kind)]
         if u<per:return
         flight=3+int(10*v)+int(-3*math.log1p(-w))

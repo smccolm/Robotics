@@ -80,6 +80,7 @@
             <canvas id="amImage" width="320" height="240" aria-label="Simulated view through the pan camera"></canvas>
             <figcaption><span id="amMode"></span><b id="amReported"></b><button id="amExpand" aria-pressed="false" aria-label="Enlarge simulated lens view">⤢</button></figcaption>
           </figure>
+          <iframe id="aoLink" title="Simulated camera link" hidden></iframe>
           <div id="afHint" role="status">Loading the assembled model…</div>
         </div>
         <aside id="afInfo">
@@ -139,7 +140,7 @@
               <option value="100">Mixed · 100 mm</option>
               <option value="60">Near · 60 mm</option>
             </select>
-            <button id="amReverse">See terminals</button>
+            <div class="afActions"><button id="amReverse">See terminals</button><button id="aoPreview" aria-pressed="false">Video link</button></div>
             <p>Red goes to 5 V. Black goes to the ground pad directly above it. The curves hold their lengths at 289 sampled angles.</p>
             <p id="amFraming"></p>
             <a href="/an-sight.csv" download>Pad visibility</a>

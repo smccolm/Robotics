@@ -27,7 +27,7 @@ def lead(awg,mm):
 
 @lru_cache(maxsize=12)
 def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
-            servo_contact=.010, foil=1.):
+            servo_contact=.010, foil=1., camera_axis=False):
     data=json.loads((OUT/"af-plane.json").read_bytes())
     edges=[]
     motor=dict.fromkeys(NAMES,0.)
@@ -86,7 +86,7 @@ def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
         ids=[idx["Cu:"+p] for p in sheet["ports"]]
         D=np.c_[-np.ones(len(z)),np.eye(len(z))]
         A[np.ix_(ids,ids)]+=D.T@np.linalg.solve(z,D)
-    B=np.zeros((len(A),16))
+    B=np.zeros((len(A),17 if camera_axis else 16))
     B[:,0]=rhs
     def sink(i,p,n,f=1.):
         B[idx[p],i]-=f
@@ -107,6 +107,7 @@ def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
     sink(13,"PCA.VS","PCA.RET")
     sink(14,"C4.1","C4.2")
     sink(15,"C5.1","C5.2")
+    if camera_axis:sink(16,"CAM.V5","CAM.GND")
     X=np.linalg.solve(A,B)
     residual=float(abs(A@X-B).max())
     assert residual<1e-7
@@ -144,14 +145,24 @@ def install(r):
 
 def solve(ocv,logic,vm,branches,bleed,opto,*,drive=3.3,servo=5.06,logic_v=5.,
           eta_vm=.86,eff=.90,xh=XH,contact=SWITCH,pack=PACK,level=-1,split=.5,reinforced=True,
-          servo_contact=.010,foil=1.,reservoir_A=None):
+          servo_contact=.010,foil=1.,reservoir_A=None,camera_A=None):
     if len(branches)!=3 or len(bleed)!=3 or not 0<=split<=1 or opto is None:
         raise ValueError("AF requires three servo loads, discharge branches and the AA01 LED load")
-    a=network(xh,contact,pack,level,reinforced,servo_contact,foil)[0]
+    # The reference group includes 28% for CAM. Replace only its share,
+    # retaining all other logic currents and both endpoints of the CAM pair.
+    delta=0.
+    if camera_A is None:
+        a=network(xh,contact,pack,level,reinforced,servo_contact,foil)[0]
+    else:
+        if not np.isfinite(camera_A) or camera_A<0:raise ValueError("Invalid camera current")
+        delta=camera_A-.28*logic
+        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,camera_axis=True)[0]
     load=sum(branches)+sum(bleed)+opto
     leak=(LEAK if load else 0.) if reservoir_A is None else reservoir_A
-    watts=np.array([logic*logic_v/eff,vm*drive/eta_vm,(load+2*leak)*servo/eff])
-    fixed=a[:,0]*ocv+a[:,4:]@np.array([logic,vm*split,vm*(1-split),*branches,*bleed,opto,leak,leak])
+    watts=np.array([(logic+delta)*logic_v/eff,vm*drive/eta_vm,(load+2*leak)*servo/eff])
+    demands=[logic,vm*split,vm*(1-split),*branches,*bleed,opto,leak,leak]
+    if camera_A is not None:demands.append(delta)
+    fixed=a[:,0]*ocv+a[:,4:]@np.array(demands)
     vin=fixed[:3]
     z=a[:3,1:4]
     for _ in range(16):

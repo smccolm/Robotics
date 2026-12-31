@@ -823,7 +823,13 @@ article .row a {
 #amControl label,#amHold label {margin:0}
 #amControl input,#amHold input,#amAngle,#amGrip {min-width:0;flex:1;accent-color:var(--green)}
 #amControl button,#amHold button {font-size:12px;min-height:28px}
-#amPanel input,#amReverse {width:100%;margin:12px 0 7px}
+#amPanel input {width:100%;margin:12px 0 7px}
+#aoLink {position:absolute;left:10px;bottom:40px;width:calc(100% - 20px);height:calc(100% - 120px);border:1px solid #415366;border-radius:11px;background:#0b1015;z-index:1}
+#aoPreview[aria-pressed=true] {color:#8bf1d8;border-color:#57af9c}
+@media(max-width:1120px){
+  #aoLink {height:calc(100% - 161px)}
+  #afStage:has(#aoLink:not([hidden])) {min-height:635px}
+}
 #amGripValue {color:var(--green)}
 #amActual {font:12px Consolas,monospace;color:var(--green)}
 #afInfo:has(#amPanel:not([hidden])) {gap:8px;padding:16px}

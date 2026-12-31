@@ -165,7 +165,36 @@ export function panView(scene,renderer,roof,parts,leads,model,draw,inspect){
     }
     raf=requestAnimationFrame(next);
   };
-  window.addEventListener('leave-compact',pause);
+  window.addEventListener('leave-compact',()=>{pause();if(!link.hidden)showLink(false)});
+  // Exercise the same viewer embedded in B14, inside a same-origin
+  // frame with network requests disabled. Pull from the simulated lens.
+  const preview=$('aoPreview'),link=$('aoLink');
+  const sample=document.createElement('canvas');
+  sample.width=320;sample.height=240;
+  const encoder=sample.getContext('2d');
+  window.b14Simulation=async (preset,signal)=>{
+    if(link.hidden||screen!=='camera'||video.hidden)throw Error('Lens inactive');
+    const stamp=Math.floor(performance.now()*1000);
+    encoder.drawImage(canvas,0,0,320,240);
+    const jpeg=await new Promise(resolve=>sample.toBlob(resolve,'image/jpeg',.32));
+    if(!jpeg||signal.aborted)throw Error('No image');
+    const age=Math.ceil(performance.now()*1000-stamp);
+    if(preset===3)throw Error('Signal lost');
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(resolve,[20,160,350][preset]);
+      signal.addEventListener('abort',()=>{clearTimeout(timer);reject(Error('Timed out'))},{once:true});
+    });
+    return new Response(jpeg,{headers:{'Content-Type':'image/jpeg','Content-Length':String(jpeg.size),
+      'X-B14-Boot':'00000001','X-Capture-Us':String(stamp),'X-Age-Us':String(age)}});
+  };
+  function showLink(on){
+    link.hidden=!on;
+    if(on)link.src='/b14.html';else link.removeAttribute('src');
+    preview.textContent=on?'Close video':'Video link';
+    preview.setAttribute('aria-pressed',String(on));
+    $('amReverse').disabled=on;
+  }
+  preview.onclick=()=>showLink(link.hidden);
   const expand=$('amExpand');
   function enlarge(on){
     video.classList.toggle('expanded',on);
@@ -176,6 +205,7 @@ export function panView(scene,renderer,roof,parts,leads,model,draw,inspect){
   }
   expand.onclick=()=>{enlarge(!video.classList.contains('expanded'));draw()};
   function open(id){
+    if(!link.hidden)showLink(false);
     enlarge(false);
     pause();screen=id;reverse=false;
     $('amReverse').textContent='See terminals';
