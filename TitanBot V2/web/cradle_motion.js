@@ -19,14 +19,17 @@ export function checkHeight(grade,low,high,error){
 // Signed differences, cradle minus gearbox. A positive roof error points
 // toward the foot. Tilt each screw away from its own bore center, as a
 // conservative check when the direction of the hand error is unknown.
-export function dryPass(roof,spacing,tilt){
+export function dryPass(roof,spacing,tilt,slip=0){
   const a=tilt*Math.PI/180;
   const gap=(r,x)=>r-1.25*(1/Math.cos(a)-1)-x*Math.tan(a);
-  const wall=gap(.15,27);
+  // Worst direction can differ between the printed wall and the motor.
+  // Bound each independently. A sideways entry miss affects both.
+  const cheek=.15-Math.abs(slip),wall=gap(cheek,27);
   return [roof,roof+spacing].map(error=>{
-    const r=.25-Math.abs(error),bore=gap(r,23.95);
+    const r=.25-Math.hypot(error,slip),bore=gap(r,23.95);
     const minimum=Math.min(wall,bore);
-    return {gap,r,bore,minimum,clear:minimum>1e-9,limit:wall<bore?'far wall':'motor bore'};
+    const entry=gap(cheek,0),limit=entry<=1e-9?'entry':wall<bore?'far wall':'motor bore';
+    return {gap,r,bore,cheek,wall,minimum,clear:minimum>1e-9,limit};
   });
 }
 

@@ -418,7 +418,7 @@ def pack():
             if root == "bench" and p.relative_to(BASE / "bench").as_posix() not in (
                 "README.md",
                 "Feedback.md",
-                "camera.cjs","setter.cjs","video.cjs","Video.md",
+                "camera.cjs","setter.cjs","video.cjs","Video.md","radio.cjs","CompactRadio.md",
                 "units.csv",
                 "motor-template.csv",
                 "axle-template.csv",
@@ -576,7 +576,7 @@ def pack():
             "renders/boresAH.png","renders/dryFitAH.png","renders/tipsAH.png","renders/parkAH.png","renders/toolAH.png","renders/servoAJ.png",
             "cradle_setter.py","results/ah-setter.csv","results/ah-setter-limits.csv","results/ah-setter-finish.csv",
             "fabrication/compact/AH05-G2.stl","fabrication/compact/AH05-G6.stl",
-            "cradle_sequence.py","results/ah-pair.csv","results/ah-sequence.csv","cradle_access.py","results/ah-tools.csv","results/ah-start.csv","aj_scope.py","aj_transient.py",
+            "cradle_sequence.py","results/ah-pair.csv","results/ah-hand.csv","results/ah-sequence.csv","cradle_access.py","results/ah-tools.csv","results/ah-start.csv","aj_scope.py","aj_transient.py",
             "web/aj_scope.js","test_aj.py","results/aj-step.csv","results/aj-power.json","results/aj-spice.csv",
             "results/aj-fit.csv","results/aj-scope.json","electronics/ag/AJ.cir","electronics/ag/AJ.md",
             "ak_cad.py","ak_fit.py","ak_board.py","ak_step.py","ak_scope.py","ak_loops.py","test_ak.py",
@@ -614,6 +614,8 @@ def pack():
             "results/ac-fea.csv", "results/ac-gravity.json", "results/ac-solid.json", "results/ac-tails.csv",
             "results/ab-fit.csv", "results/ab-solid.json", "results/ab-grip.json", "results/ab-balanced.csv",
             "results/ab-check.csv", "results/firmware-mobile.json", "results/firmware-compact.json",
+            "src/telemetry.h","radio_cadence.py","test_ap.py","bench/CompactRadio.md","bench/radio.cjs","renders/radioAP.png",
+            "results/ap-compare.csv","results/ap-compare.json","results/ap-holdout.csv","results/ap-holdout.json",
             "src/feedback.h","feedback.py","test_feedback.py","rf_limits.py","rf_motion.py","rf_return.py",
             "results/al-radio.json","results/al-stop.csv","results/al-replay.json","results/al-radio.csv",
             "results/al-limits.csv","bench/Feedback.md","rf_holdout.py","results/al-holdout.csv","results/al-holdout.json",
@@ -986,7 +988,7 @@ def pack():
 
 
 def feedback_trials():
-    for trial in ("rf_limits","rf_return","rf_holdout","rf_motion"):
+    for trial in ("rf_limits","rf_return","rf_holdout","rf_motion","radio_cadence"):
         call(PY,trial+".py")
 
 
@@ -1016,7 +1018,7 @@ def main():
     q = parser.parse_args()
     if q.action == "feedback":
         feedback_trials()
-        return call(PY,"-m","unittest","-v","test_feedback")
+        return call(PY,"-m","unittest","-v","test_feedback","test_ap")
     if q.action == "install":
         return install()
     if q.action == "pack":
@@ -1146,7 +1148,7 @@ def main():
         call(PY,"ak_step.py")
         call(PY,"ak_scope.py","--spice")
         feedback_trials()
-        call(PY,"-m","unittest","-v","test_compact","test_compact_power","test_ag","test_aj","test_ak","test_feedback")
+        call(PY,"-m","unittest","-v","test_compact","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
     if q.action in ("test", "rebuild"):
         verify()
 

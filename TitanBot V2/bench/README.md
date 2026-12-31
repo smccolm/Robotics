@@ -1,6 +1,6 @@
 # Physical qualification plan
 
-For the compact forward camera, follow the [B14 video bring-up and coexistence checks](Video.md) before a combined trial. The simulated radio counts are separate from this ledger.
+For the current S3 build, use the [matching feedback protocol and pilot](CompactRadio.md). For the compact forward camera, follow the [B14 video bring-up and coexistence checks](Video.md) before a combined trial. The simulated radio counts are separate from this ledger.
 
 **No physical trial has been claimed.** Keep the [unit ledger](units.csv) separate from generated results. The estimand is the chance that an independently fabricated unit of one frozen revision can be assembled without unplanned rework, powered, controlled and stopped on one predeclared mission. A different environment, duty cycle or process requires a new qualification. Do not treat repeat drives on one robot as independent builds.
 

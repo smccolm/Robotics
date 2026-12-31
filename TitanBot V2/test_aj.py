@@ -166,6 +166,29 @@ assert.equal(dryPass(0,0,.4)[1].limit,'far wall');
 """
         subprocess.run(["node","--input-type=module"],check=True,input=code.encode("utf-8"))
 
+    def test_off_center_hand(self):
+        rows=read(OUT/"ah-hand.csv")
+        self.assertEqual(len(rows),96)
+        self.assertEqual({(r["station"],r["screw"],r["target"]) for r in rows},
+                         set(product(("FL","FR","RL","RR"),("roof","foot"),("wall","motor"))))
+        motion=(ROOT/"web/cradle_motion.js").read_text(encoding="utf-8")
+        code=motion+"\nconst cases="+json.dumps(rows)+";"+r"""
+import assert from 'node:assert/strict';
+for(const r of cases){
+  const q=dryPass(+r.roof_offset_mm,+r.spacing_error_mm,+r.tilt_deg,+r.slip_mm)[r.screw==='roof'?0:1];
+  const gap=r.target==='wall'?q.wall:q.bore;
+  assert.equal(gap<0,+r.clash_mm3>0);
+  // STEP measures normal to the inclined cylinder. The plot uses
+  // radial clearance in a cross-section normal to the screw seat.
+  assert(Math.abs(Math.max(gap,0)*Math.cos(r.tilt_deg*Math.PI/180)-r.gap_mm)<.000002);
+}
+assert.equal(dryPass(0,0,0,.15)[0].clear,false);
+assert.equal(dryPass(0,0,0,.15)[0].limit,'entry');
+assert.deepEqual(dryPass(.1,.1,.1,.08).map(r=>r.clear),[true,false]);
+assert.deepEqual(dryPass(0,0,.2,.08).map(r=>r.limit),['far wall','far wall']);
+"""
+        subprocess.run(["node","--input-type=module"],check=True,input=code.encode("utf-8"))
+
     def test_misalignment(self):
         rows={(float(r["case_offset_mm"]),float(r["screw_tilt_deg"])):r for r in read(OUT/"ah-start.csv")}
         self.assertEqual(len(rows),30)

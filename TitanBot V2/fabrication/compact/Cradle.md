@@ -8,7 +8,7 @@ The [Adafruit 3777](https://www.adafruit.com/product/3777) is purchased. AH01 co
 
 ## Sort before washing the prints
 
-[Print the three-page guide](Motor-fit.pdf) at actual size. Page one sorts the parts, page two shows where to stop the screws and page three covers the optional AH05 holder. The four hole patterns and shaft centerlines are dimensioned from the chassis datum. Verify the 50 mm bar before use.
+[Print the four-page guide](Motor-fit.pdf) at actual size. Page one sorts the parts, page two shows where to stop the screws and page three covers the optional AH05 holder. Cut out the page four cards and put one by each dry tray. With the roof down and heads toward you the shaft is on your left for FL and RR. The round locating boss is on the far side for FL and RL. Use both cues to distinguish the four positions. The four hole patterns and shaft centerlines are dimensioned from the chassis datum. Verify the 50 mm bar before use.
 
 Keep each part in its named tray through washing, curing and inspection. Mark the corner and grade on the roof with a paint pen before mixing trays. Left and right are the robot's own, with the gripper at the front. The black disk faces inward and the two socket heads face the wheel. Check both conditions. The model assumes that the locating boss faces the robot's right on every gearbox.
 
@@ -49,7 +49,22 @@ Choose **Second binds**. The lower screw passes. The upper one hits the motor. T
 - **Spacing error** is cradle spacing minus gearbox spacing. Measure center to center on both parts. For equal holes, two equal snug gauge pins measured across their outer edges give the spacing after subtracting one pin diameter. Use the same method on both parts.
 - **Screw tilt** assumes a centered entry at the head seat and points each screw away from its bore center. The far end of the motor bore is 23.95 mm from entry. The inboard cradle wall extends to 27 mm.
 
-In this example, 0.10 mm offset and a +0.15 mm spacing error put the second hole 0.25 mm out of line. At 0.10° tilt the first screw has 0.108 mm clearance in the motor and 0.103 mm at the far wall. The second overlaps the motor by 0.042 mm radially. The [48 solid gauge checks](../../results/ah-pair.csv) include positive and negative deviations and each physical orientation of the [3777 model](../../vendor/adafruit/3777.step). They test the motor against shifted Ø2.50 gauge axes. The wall calculation assumes nominal Ø2.80 holes in the cradle. These deviations are trial values. No cured part or actual motor lot has been measured. The screen excludes burrs, case rotation, pilot engagement, second-axis errors and hand tremor.
+In this example, 0.10 mm offset and a +0.15 mm spacing error put the second hole 0.25 mm out of line. At 0.10° tilt the first screw has 0.108 mm clearance in the motor and 0.103 mm at the far wall. The second overlaps the motor by 0.042 mm radially. The [48 solid gauge checks](../../results/ah-pair.csv) include positive and negative deviations and each physical orientation of the [3777 model](../../vendor/adafruit/3777.step). They test the motor against shifted Ø2.50 gauge axes. The wall calculation assumes nominal Ø2.80 holes in the cradle. These deviations are trial values. No cured part or actual motor lot has been measured. The screen excludes burrs, case rotation, pilot engagement and hand tremor. The next check adds a sideways miss at entry.
+
+### Telling a crooked start from a bad fit
+
+Select **Side slip** in **Sight bores**. Even if the gearbox is square, a screw can start against one side of the entrance and hit the opposite cheek of the cradle before the tip emerges. Take the driver away. Support the head loosely, look along the bore, re-center and slide the screw in without turning. Try the roof screw first, leave it loose and repeat on the foot side. If the second screw still catches, recheck the locating boss, flat seat and both hole centers before trying to thread anything.
+
+[96 additional solid checks](../../results/ah-hand.csv) on 30 December 2026 used the [Adafruit 3777](https://www.adafruit.com/product/3777) [STEP](../../vendor/adafruit/3777.step) and both printed walls of each corner. They test an error perpendicular to the line joining the screws, measured from the center of the entry hole. We leaned the screw in the most adverse direction for each solid separately. The graph shows the minimum possible radial gap at each section. Its limiting directions can differ along a single path.
+
+| Example | Printed far wall | Motor bore | Outcome |
+| --- | ---: | ---: | --- |
+| Aligned holes, 0.2° tilt, 0.08 mm sideways | −0.024 mm | +0.086 mm | Both screws can catch the far wall |
+| Same tilt, 0.04 mm sideways | +0.016 mm | +0.126 mm | Both pass in ideal geometry |
+| +0.10 mm roof error and +0.10 mm spacing, 0.1° tilt, centered entry | +0.103 mm | +0.008 mm at foot | Little room for the second screw |
+| Same errors and tilt, 0.08 mm sideways | +0.023 mm | −0.007 mm at foot | Only the second hits the gearbox |
+
+These are sensitivity examples. No installer is expected to set a screw by hundredths of a millimeter. The bench criterion is two freely sliding screws before fitting either nut. Record the first catch and any reseating in the [physical trial](../../bench/README.md#ah-motor-mounting-and-assembly-access).
 
 If the two screws do not pass freely together, clean the channel and reseat the boss. If it happens again, check the cured hole spacing and the motor batch against the drawing. Reject a fit that requires the case to flex. The nut pockets cannot correct a bad fit.
 

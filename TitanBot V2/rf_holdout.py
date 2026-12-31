@@ -12,7 +12,12 @@ from pilot import Pilot
 from rig import link
 
 
-def attempt(args,overlap_db=None):
+def attempt(args,overlap_db=None,*,cadence=None,diagnostics=None,jitter=0):
+    """cadence is (return interval, full report interval) in control ticks.
+
+    None retains the AL baseline. A combined status and clock has ONE
+    chance to arrive and occupies ONE slot of the pilot receive queue.
+    """
     seed,meters,busy,paced=args
     rng=random.Random(seed)
     # Common time-varying attenuation and contention for all three packet types.
@@ -43,6 +48,10 @@ def attempt(args,overlap_db=None):
     worst=0
     outcome="no feedback"
     mailbox=[]
+    clock=random.Random(seed+46001)
+    next_tick=tick=0
+    last_beacon=last_report=0
+    reason=None
     for ms in range(12000):
         while q and q[0][0]<=ms:
             arrived,sent,kind,payload=heapq.heappop(q)
@@ -52,13 +61,22 @@ def attempt(args,overlap_db=None):
                 subscribed=True
             elif rx.receive(ms,payload) and c.state==1 and armed_at is None:
                 armed_at=ms
-        if not ms%10:
+        if ms==next_tick:
+            next_tick+=10+(clock.randrange(jitter+1) if jitter else 0)
             c.tick(ms,ticks=(ms,)*4)
             if subscribed:
-                if not ms%20:packet(ms,"beacon",rx.issue(ms))
-                if not ms%50:
-                    packet(ms,"report",dict(session=c.session,seq=rx.sequence,ms=ms,trip=c.state,
-                                             wire=3,late=rx.rejected))
+                due=tick%cadence[0]==0 if cadence else (ms-last_beacon>=20 if jitter else ms%20==0)
+                stamp=rx.issue(ms) if due else None
+                if due:last_beacon=ms
+                full=tick%cadence[1]==0 if cadence else ms-last_report>=50
+                if stamp and not (full and cadence):
+                    packet(ms,"beacon",stamp)
+                if full:
+                    report=dict(session=c.session,seq=rx.sequence,ms=ms,trip=c.state,
+                                wire=3,late=rx.rejected)
+                    packet(ms,"report",(report,stamp if cadence else None))
+            if ms-last_report>=50:last_report=ms
+            tick+=1
         if armed_at is not None:
             worst=max(worst,ms-rx.last)
             if c.state!=1:
@@ -68,8 +86,12 @@ def attempt(args,overlap_db=None):
             # Mirror the bounded GUI receive loop plus 0–5 ms callback time.
             # Only one operator arm request is permitted in this experiment.
             next_poll+=(5 if paced else 20)+rng.randrange(6)
+            if p.expired(ms/1000):
+                reason="status" if p.driving else "ack"
             for kind,payload in mailbox[:8]:
-                if kind=="report":p.report(ms/1000,payload)
+                if kind=="report":
+                    report,stamp=payload
+                    if p.report(ms/1000,report) and stamp:p.beacon(ms/1000,stamp)
                 else:p.beacon(ms/1000,payload)
             del mailbox[:8]
             if click is None and ms>=300 and p.echo is not None:
@@ -89,6 +111,8 @@ def attempt(args,overlap_db=None):
             outcome="held"
             break
         if click is None and ms>=1200:break
+    if diagnostics is not None:
+        diagnostics["reason"]=(reason or "clock") if outcome in ("pilot","no arm ack") else outcome
     return [seed,meters,busy,outcome,click,armed_at,driving,ms,worst,rx.rejected,int(paced),sent_count]
 
 

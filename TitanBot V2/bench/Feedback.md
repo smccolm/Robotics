@@ -2,6 +2,8 @@
 
 30 December 2026 · ESP32-S3 build and simulation · No radio or robot measurements
 
+**Current compact build** · Use the [AP status format and updated pilot](CompactRadio.md). The AL timing experiments below are retained for comparison.
+
 **The controller can no longer extend the 160 ms drive deadline by receiving an old command from a queue.** A sequence number alone only establishes ordering. A whole queue can arrive late in the correct order. The compact firmware gives the pilot a time sample to echo and measures elapsed time on one clock.
 
 [Receiver](../src/feedback.h) · [ESP32 integration](../src/main.cpp) · [Compiled image fingerprint](../results/firmware-compact.json) · [Pilot](../pilot.py) · [Regression tests](../test_feedback.py)
@@ -39,7 +41,7 @@ These results cover a single modeled assembly. They exclude floor variation, con
 Build the **compact_3v3** target explicitly. The older **mobile_3v3** target is the comparison build. The lab links the same C++ receiver into [native.cpp](../native.cpp). The bench console accepts both protocol versions and fixes the version from the first valid report in each process. Restart the console when changing firmware.
 
 * Subscribe with the earlier 20-byte little-endian frame, mode 3 and version 2. A disarmed controller binds its feedback to that endpoint. Subscription does not arm or refresh motion. The controller still accepts an exact version 2 STOP from any endpoint. STOP clears outstanding timestamps and changes session even when an arm request is still in flight.
-* A 12-byte beacon uses `<4sII` with tag `AL03`, session and controller milliseconds. The firmware targets 20 ms intervals. JSON telemetry remains at nominal 50 ms intervals and carries `wire=3` and `late`. The latter counts missing, expired or regressing echoes reaching the age check. Wrong sessions, malformed lengths, duplicates and invalid operating modes have separate checks.
+* A 12-byte beacon uses `<4sII` with tag `AL03`, session and controller milliseconds. The earlier AL build targeted 20 ms intervals. Its JSON telemetry used nominal 50 ms intervals and carried `wire=3` and `late`. The latter counts missing, expired or regressing echoes reaching the age check. Wrong sessions, malformed lengths, duplicates and invalid operating modes have separate checks.
 * Send motion, neutral arm, inspection confirmation and jaw release using `<II5hBBI`. The last two bytes of the original header are mode and version 3. The final word echoes a time actually received from this controller. Keep the sequence increasing, use the current session and send from the subscribed endpoint. The receiver admits drive echoes below 100 ms and deliberate actions below 80 ms. A new arm invalidates earlier beacons. The controller anchors the watchdog to the returned timestamp, including on successive commands with the same echo. Tests include timestamp rollover, pre-arm commands, stale sessions, STOP, wrong endpoint, bad length and loss of permission.
 * The host polls after 5 ms plus actual callback time, with up to eight packets read per callback. It can transmit after 12 ms on a new beacon or after 20 ms on the ordinary schedule. STOP takes priority. The station stops requesting drive if received beacon updates lapse for 80 ms or telemetry expires. Never infer successful arming from the act of sending. Acknowledge a fresh neutral arm before driving.
 
@@ -71,6 +73,6 @@ At 5 m with 10% busy intervals the revised schedule still had 12 unconfirmed arm
 
 ## Measurement and reproduction
 
-Use `python project.py feedback` to reproduce the three channel studies, stop matrix and receiver tests. The existing `python project.py firmware` includes the compact target. For that target alone use `python -m platformio run -e compact_3v3` with the project core directory. Neither command uploads. Do not energize a prototype on the basis of this calculation.
+Use `python project.py feedback` to reproduce the channel studies, camera traffic comparison, stop matrix and receiver tests. The existing `python project.py firmware` includes the compact target. For that target alone use `python -m platformio run -e compact_3v3` with the project core directory. Neither command uploads. Do not energize a prototype on the basis of this calculation.
 
 Follow the [bench procedure](README.md) after the hardware checks. The [offline reader](../capture.py) recognizes wire 3 as the guarded 3S build, reports peak armed echo age and the change in rejection counter, and checks armed bus readings against 10.10–12.775 V. The legacy capture format cannot reliably identify cell count. Its existing two-cell check must not be used to qualify a three-cell pack. Capture the actual AP, camera-on and camera-off behavior, feedback intervals, operator station stalls and both disconnect paths. Use a separate time base for button contact, bridge outputs, wheel motion, servo supply and final standstill. The 50 ms telemetry samples alone cannot resolve the claimed timing.

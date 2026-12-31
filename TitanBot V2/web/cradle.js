@@ -79,6 +79,8 @@ export function cradleView(scene,chassis,draw,mat,look){
   let {fixture,light,tools,pieces,hand}=current;
   const readings=['ahLowReading','ahHighReading','ahUncertainty'].map($);
   function gauge(){
+    $('ahFacing').textContent='Roof down, heads toward you. Shaft on your '+(current.sx*hand>0?'left':'right')+
+      '. Boss on the '+(hand>0?'far side by the nuts.':'near side by the heads.');
     const [low,high]=heights(current.grade);
     $('ahLowTarget').textContent=low.toFixed(3)+' mm';
     $('ahHighTarget').textContent=high.toFixed(3)+' mm';
@@ -105,14 +107,16 @@ export function cradleView(scene,chassis,draw,mat,look){
   const fit=$('ahFit');
   function dryFit(){
     const offset=Number($('ahOffset').value)/100,spacing=Number($('ahPitch').value)/100,tilt=Number($('ahTilt').value)/10;
+    const slip=Number($('ahSlip').value)/100;
+    $('ahSlipVal').value=slip.toFixed(2)+' mm';
     $('ahOffsetVal').value=offset.toFixed(2)+' mm';
     $('ahPitchVal').value=spacing.toFixed(2)+' mm';
     $('ahTiltVal').value=tilt.toFixed(1)+'°';
-    const [roof,foot]=dryPass(offset,spacing,tilt);
+    const [roof,foot]=dryPass(offset,spacing,tilt,slip);
     [roof,foot].forEach((result,i)=>light.children[i].material.color.set(result.clear?0x85ffea:0xff7056));
     const worst=foot.minimum<roof.minimum?foot:roof;
-    const {gap,r:radius,minimum,clear,limit}=worst;
-    const who=roof.r===foot.r?'Both':worst===roof?'Roof':'Foot';
+    const {gap,r:radius,cheek,minimum,clear,limit}=worst;
+    const who=Math.abs(roof.minimum-foot.minimum)<1e-9?'Both':worst===roof?'Roof':'Foot';
     const scale=Math.min(160,40/Math.max(.25,-minimum));
     const X=x=>30+9.2*x,Y=g=>59-scale*g;
     const ink='#aac0cf',good='#74e6cf',bad='#ff988b';
@@ -129,7 +133,7 @@ export function cradleView(scene,chassis,draw,mat,look){
       badge.value=name+' '+result.minimum.toFixed(3)+' mm';
       badge.style.color=result.clear?good:bad;
     }
-    for(const [a,b,r,title] of [[0,5.2,.15,'Near'],[5.35,23.95,radius,'Gearbox'],[24.1,27,.15,'Far']]){
+    for(const [a,b,r,title] of [[0,5.2,cheek,'Near'],[5.35,23.95,radius,'Gearbox'],[24.1,27,cheek,'Far']]){
       const g=gap(r,b),p=gap(r,a);
       label((X(a)+X(b))/2,12,title);
       line(X(b),16,X(b),100,'#375063');
@@ -145,12 +149,15 @@ export function cradleView(scene,chassis,draw,mat,look){
     v.style.color=clear?good:bad;
     $('ahHelp').textContent=clear
       ?'Roof is the lower hole. Lights show calculated fit on nominal geometry. Spacing error is cradle minus motor. Positive roof offset points toward the feet.'
-      :'Roof is the lower hole. Red marks a predicted bind. Remove both screws and reseat the motor. If it binds again, check hole spacing. Never force it.';
+      :limit==='motor bore'
+        ?'Withdraw both screws. Check the boss and seat, then try again by hand. If the second still catches, check the hole spacing.'
+        :'Back out and center the screw in the near wall. Support the head and sight straight through both walls. Leave the driver off until both screws pass by hand.';
     draw();
   }
-  const controls=[$('ahOffset'),$('ahPitch'),$('ahTilt')];
+  const controls=[$('ahOffset'),$('ahPitch'),$('ahTilt'),$('ahSlip')];
   for(const el of controls)el.oninput=dryFit;
-  function setFit(...values){controls.forEach((el,i)=>el.value=values[i]);dryFit()}
+  function setFit(...values){controls.forEach((el,i)=>el.value=values[i]??0);dryFit()}
+  $('ahMiss').onclick=()=>setFit(0,0,2,8);
   $('ahCatch').onclick=()=>setFit(20,0,2);
   $('ahSecond').onclick=()=>setFit(10,15,1);
   $('ahClear').onclick=()=>setFit(0,0,0);
@@ -223,8 +230,8 @@ export function cradleView(scene,chassis,draw,mat,look){
     current=stations[station.value];
     for(const input of readings)input.value='';
     for(const el of controls)el.value=0;
-    gauge();
     ({fixture,light,tools,pieces,hand}=current);
+    gauge();
     if(!current.holder.userData.ready)loadHolder(current.holder,current.grade);
     fixture.visible=true;
     look(false);update();

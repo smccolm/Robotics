@@ -47,12 +47,15 @@
             <canvas id="ajPlot" role="img" aria-label="Simulated PAN voltage for the two selected power networks"></canvas>
           </div>
           <section id="ahFit" aria-label="Dry fit before threading" hidden>
-            <div><strong>Dry fit</strong><span>Ø2.50 mm screw · centered entry</span></div>
+            <div><strong>Dry fit</strong><span>Ø2.50 mm screw · worst tilt</span></div>
             <label>Roof hole offset <output id="ahOffsetVal"></output>
               <input id="ahOffset" type="range" min="-20" max="20" step="1" value="0">
             </label>
             <label>Spacing error <output id="ahPitchVal"></output>
               <input id="ahPitch" type="range" min="-30" max="30" step="1" value="0">
+            </label>
+            <label>Sideways error at entry <output id="ahSlipVal"></output>
+              <input id="ahSlip" type="range" min="0" max="15" step="1" value="0">
             </label>
             <label>Screw tilt <output id="ahTiltVal"></output>
               <input id="ahTilt" type="range" min="0" max="5" step="1" value="0">
@@ -60,7 +63,7 @@
             <div id="ahGaps"><output id="ahRoofGap"></output><output id="ahFootGap"></output></div>
             <svg id="ahPlot" viewBox="0 0 288 124" role="img" aria-label="Remaining radial clearance through the near wall, motor and far wall"></svg>
             <output id="ahVerdict" aria-live="polite"></output>
-            <div><button id="ahCatch">Try a bind</button><button id="ahSecond">Second binds</button><button id="ahClear">Center</button></div>
+            <div><button id="ahCatch">Try a bind</button><button id="ahSecond">Second binds</button><button id="ahMiss">Side slip</button><button id="ahClear">Center</button></div>
           </section>
           <div id="afBar" aria-label="Compact assembly viewpoints">
             <button data-af="built" aria-pressed="true">Assembly</button>
@@ -159,6 +162,7 @@
               <option value="RL">Rear left · G6 · 1.00 mm</option>
               <option value="RR">Rear right · G2 · 0.90 mm</option>
             </select>
+            <output id="ahFacing"></output>
             <strong id="ahStep"></strong>
             <p id="ahHelp"></p>
             <input id="ahTime" aria-label="Motor assembly progress" type="range" min="0" max="100" step="0.01" value="100">
@@ -187,6 +191,7 @@
             <a href="/ah-setter-limits.csv" download>Holder fit ↓</a>
             <a href="/ah-tools.csv" download>Tool check ↓</a>
             <a href="/ah-start.csv" download>Alignment ↓</a>
+            <a href="/ah-hand.csv" download>Side slip ↓</a>
             <a href="/ah-sequence.csv" download>Fit order ↓</a>
           </div>
           <div id="afDrive" hidden>
@@ -566,6 +571,17 @@
             <a download id="export">Data ↓</a>
           </div>
           <div id="options" class="switch"></div>
+          <div id="apControls" hidden>
+            <label>Conditions
+              <select id="apCases">
+                <option value="8">8 m · Camera profiles</option>
+                <option value="5">5 m · Camera profiles</option>
+                <option value="stress">5–15 m · Timing stress</option>
+                <option value="compare">8 m · Packet timing</option>
+              </select>
+            </label>
+            <label>Inspect <select id="apRow"></select></label>
+          </div>
           <div id="alControls" hidden>
             <label>Movement
               <select id="alMove">

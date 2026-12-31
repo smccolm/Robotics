@@ -2,7 +2,7 @@
 // No movement unless the lid interlock, monitor, fresh neutral arm and drive frames agree.
 #include "control.h"
 #ifdef COMMAND_FEEDBACK
-#include "feedback.h"
+#include "telemetry.h"
 #endif
 #ifdef FRAME_WINDOW
 #include "window.h"
@@ -37,9 +37,17 @@ constexpr bool slowDecay=false;
 using namespace titan;
 Controller ctl;
 WiFiUDP udp;
+IPAddress peer; uint16_t port=0;
 #ifdef COMMAND_FEEDBACK
 Feedback feedback;
-uint32_t lastBeacon=0;
+CompassSample sensors={};
+bool fullStatus=false;
+template<class T> void sendFeedback(const T &packet){
+    if(udp.beginPacket(peer,port)){
+        udp.write(reinterpret_cast<const uint8_t*>(&packet),sizeof(packet));
+        udp.endPacket();
+    }
+}
 #endif
 constexpr uint8_t motor[8]={PIN_FL_A,PIN_FL_B,PIN_FR_A,PIN_FR_B,PIN_RL_A,PIN_RL_B,PIN_RR_A,PIN_RR_B};
 constexpr uint8_t enc[4]={PIN_ENC_FL,PIN_ENC_FR,PIN_ENC_RL,PIN_ENC_RR};
@@ -451,7 +459,6 @@ void setup(){
     esp_task_wdt_init(1,true);esp_task_wdt_add(NULL);
 }
 uint32_t prev=0,lastPing=0,lastReport=0;
-IPAddress peer; uint16_t port=0;
 void loop(){
     esp_task_wdt_reset();
     const uint32_t now=millis();
@@ -534,13 +541,12 @@ void loop(){
     for(int i=0;i<4;i++)in.ticks[i]=counts[i];
     ctl.tick(now,in);apply();
 #ifdef COMMAND_FEEDBACK
-    if(port && now-lastBeacon>=Feedback::PERIOD){
-        lastBeacon=now;
-        const auto b=feedback.issue(ctl,now);
-        if(udp.beginPacket(peer,port)){
-            udp.write((const uint8_t*)&b,sizeof(b));
-            udp.endPacket();
-        }
+    // Exactly one datagram per subscribed control tick. Slow sensor
+    // conversions stay on the original 50 ms schedule.
+    fullStatus=!fullStatus;
+    if(port){
+        if(fullStatus)sendFeedback(snapshot(ctl,in,sensors,fanEdges,feedback,now));
+        else sendFeedback(feedback.issue(ctl,now));
     }
 #endif
     if(now-lastReport>=50){
@@ -548,6 +554,9 @@ void loop(){
         int16_t gz=0,mx=0,my=0;
         bool gyro=read16(IMU,0x47,gz);
         bool compass=read16(MAG,0,mx,true)&&read16(MAG,2,my,true);
+#ifdef COMMAND_FEEDBACK
+        sensors={now,gz,mx,my,gyro,compass};
+#endif
 #ifdef RUN_RETURN
         char msg[896];
 #else
@@ -595,7 +604,9 @@ void loop(){
 #endif
         // Discard a diagnostic line rather than blocking the control task.
         if(Serial.availableForWrite()>=n+2)Serial.println(msg);
+#ifndef COMMAND_FEEDBACK
         if(port){udp.beginPacket(peer,port);udp.print(msg);udp.endPacket();}
+#endif
         if((now/50)%10==0)Serial1.printf("T2 %.2fV %.2fA %d\n",in.volts,in.amps,int(ctl.state));
     }
 }

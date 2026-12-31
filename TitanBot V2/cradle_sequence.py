@@ -30,8 +30,32 @@ def paired_gauges(case, sx, hand, grade, tag):
             yield [tag, shift, spacing, tilt, name, round(gap, 6), round(clash, 7)]
 
 
+def hand_gauges(case, mount, sx, hand, grade, tag):
+    """Independent adverse tilt directions for the motor and printed walls.
+
+    The sideways error is at the screw entry. The vertical errors in
+    paired_gauges describe the hole pattern, so only apply those to
+    motor probes. For each limiting solid, lean away from its own axis.
+    """
+    for shift, spacing, tilt, slip in ((.10, .10, .1, 0.), (.10, .10, .1, .08),
+                                      (-.10, -.10, .1, -.08), (0., 0., .2, .08),
+                                      (0., 0., .2, -.08), (0., 0., .2, .04)):
+        a = math.radians(tilt)
+        for j, name in ((1, "roof"), (0, "foot")):
+            for target, fixed in (("motor", case), ("wall", mount)):
+                offset = (shift if j else shift + spacing) if target == "motor" else 0.
+                start = (sx*81 + slip, hand*14.65, seats(grade)[j] - offset)
+                radius = math.hypot(slip, offset)
+                u, v = (slip/radius, -offset/radius) if radius else (1., 0.)
+                axis = (u*math.sin(a), -hand*math.cos(a), v*math.sin(a))
+                probe = cq.Solid.makeCylinder(1.25, 30., start, axis)
+                gap = probe.distance(fixed)
+                clash = sum(s.Volume() for s in probe.intersect(fixed).Solids()) if gap < 1.e-6 else 0.
+                yield [tag, shift, spacing, tilt, slip, name, target, round(gap, 7), round(clash, 8)]
+
+
 def check():
-    rows, gauges = [], []
+    rows, gauges, lateral = [], [], []
     for tag, (sx, hand, grade) in STATIONS.items():
         # Keep the purchased housing a rigid body, including at rear stations.
         # Work at the local motor centre. Only the custom print is mirrored.
@@ -42,6 +66,7 @@ def check():
         if sx < 0:
             mount = mount.mirror("YZ")
         gauges.extend(paired_gauges(case, sx, hand, grade, tag))
+        lateral.extend(hand_gauges(case, mount, sx, hand, grade, tag))
         zpair = seats(grade)
         def record(check, moving, fixed, target=0.):
             d = min(moving.distance(p) for p in fixed)
@@ -94,6 +119,7 @@ def check():
             record(f"foot_{j}_after_bolts", path, bolts+nuts, 2.)
             record(f"foot_{j}_slot", hexagon, [mount, case])
         print(tag, len(rows), flush=True)
+    table(OUT/"ah-hand.csv", "station roof_offset_mm spacing_error_mm tilt_deg slip_mm screw target gap_mm clash_mm3".split(), lateral)
     table(OUT/"ah-pair.csv", "station roof_offset_mm spacing_error_mm tilt_deg screw gap_mm clash_mm3".split(), gauges)
     table(OUT/"ah-sequence.csv", ["station", "check", "gap_mm"], rows)
 

@@ -48,13 +48,23 @@ fs.mkdirSync('.cache',{recursive:true});
         return counts;
       });
       assert(spots.every(n=>n>100),spots.join(','));
+      await click('Miss');
+      assert.match(await p.locator('#ahVerdict').innerText(),/Stop · Both at far wall/);
+      assert.equal(await p.locator('#ahFootGap').innerText(),'Foot -0.024 mm');
+      await screen('miss'+(await p.locator('#ahStation').inputValue()));
+      await p.locator('#ahSlip').press('ArrowLeft');
+      assert.equal(await p.locator('#ahSlipVal').innerText(),'0.07 mm');
       await click('Clear');
+      assert.equal(await p.locator('#ahSlip').inputValue(),'0');
       assert.equal(await p.locator('#ahPitch').inputValue(),'0');
       assert.match(await p.locator('#ahVerdict').innerText(),/Clear/);
     };
     for(const tag of ['FL','FR','RL','RR']){
       await p.locator('#ahStation').selectOption(tag);
       assert.equal(await p.locator('#ahLowReading').inputValue(),'');
+      const facing=await p.locator('#ahFacing').innerText();
+      assert(facing.includes('Shaft on your '+(['FL','RR'].includes(tag)?'left':'right')));
+      assert(facing.includes(tag.endsWith('L')?'far side by the nuts':'near side by the heads'));
       await click('Sight');await checkLights();
       for(const side of ['Low','High']){
         await click(side);

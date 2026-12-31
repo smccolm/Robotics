@@ -1,6 +1,6 @@
 // Exact firmware controller, exposed to the Python rig without a second mixer.
 #include "src/control.h"
-#include "src/feedback.h"
+#include "src/telemetry.h"
 #ifdef _WIN32
 #define API extern "C" __declspec(dllexport)
 #else
@@ -87,6 +87,22 @@ using namespace titan;
 API Feedback* make_feedback(uint32_t limit){return limit ? new Feedback(limit) : new Feedback;}
 API void free_feedback(Feedback* f){delete f;}
 API void issue_feedback(Feedback* f,Controller* c,uint32_t now,Beacon* out){*out=f->issue(*c,now);}
+// Paired ADC and tach inputs for a stationary fixture, including strap checks.
+API void status_sensors(Controller* c,uint32_t now,uint32_t edges) {
+    const int i=c->local.channel();
+    c->blower.poll(now,edges);
+    c->local.accept(now,i<5 ? 2000+i*10 : (i==6 ? 4095 : 0),
+                        i<5 ? 2010+i*10 : (i==7 ? 0 : 4095));
+}
+// Fixed sensor fixtures, real controller state and the production serializer.
+API int status_fixture(Feedback* f,Controller* c,uint32_t now,void* out,int bytes){
+    if(bytes!=sizeof(Status))return 0;
+    const Inputs in={11.625f,-.375f,31.5f,72.25f,true,true,true,{1,2,65536,0xffffffffu}};
+    const CompassSample sample={now-30,-32768,32767,-789,true,false};
+    const auto report=snapshot(*c,in,sample,901,*f,now);
+    memcpy(out,&report,sizeof(report));
+    return int(sizeof(report));
+}
 API int accept_timed(Feedback* f,Controller* c,const void* p,int n,uint32_t now,int peer,int enabled){
     return f->receive(*c,p,n,now,peer!=0,enabled!=0);
 }

@@ -5,7 +5,7 @@ import time
 from contextlib import nullcontext
 
 from capture import Recorder, validate
-from protocol import TRIPS, frame, timed_frame, BEACON, CHECK, HELD, WAIT, READY, INSPECTED, OPEN_JAWS, JAW_LABELS
+from protocol import decode_status, TRIPS, frame, timed_frame, BEACON, CHECK, HELD, WAIT, READY, INSPECTED, OPEN_JAWS, JAW_LABELS
 
 # R serializes up to 679 bytes. Retain the complete UDP datagram.
 REPORT_BYTES = 1024
@@ -39,6 +39,20 @@ class Pilot:
         self.echo=stamp
         self.beacon_time=now
         return True
+
+    def receive(self, now, data, recorder=None):
+        if data.startswith(b"AL03"):
+            return self.beacon(now,data)
+        compact=data.startswith(b"AP03")
+        report=decode_status(data) if compact else json.loads(data)
+        accepted=validate(report) and self.report(now,report)
+        if accepted and compact:
+            # A reordered status can follow a newer standalone clock.
+            # Apply both freshness checks and never roll the echo back.
+            self.beacon(now,BEACON.pack(b"AL03",report["session"],report["ms"]))
+        if recorder:
+            recorder.add(now,report,accepted)
+        return accepted
 
     def feedback_ok(self, now):
         return self.wire!=3 or (self.echo is not None and now-self.beacon_time<.080)
@@ -239,13 +253,7 @@ def run(recorder=None):
             for _ in range(8):
                 try:
                     data=s.recv(REPORT_BYTES)
-                    if data.startswith(b"AL03"):
-                        p.beacon(now,data)
-                        continue
-                    report = json.loads(data)
-                    accepted = validate(report) and p.report(now, report)
-                    if recorder:
-                        recorder.add(now, report, accepted)
+                    p.receive(now,data,recorder)
                 except BlockingIOError:
                     break
                 except (ValueError, UnicodeError):

@@ -367,7 +367,7 @@ const pages = {
     'power.csv',
     ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', '2S overload test', 'L · Wired load sweep', 'N · Peak demand', 'O · Fan cutoff', 'O · Sensor lag', 'O · Driver heat', 'P · Local probes', 'P · ADC scope', 'Q · Paired probes', 'R · Dual loss', 'R · Heat pulse', 'R · Load trials', 'R · Deck finish'],
   ],
-  rf: ['Radio', 'Indoor link budget', 'al-stop.csv', ['Stopping', 'Servo shutdown', 'Return link', 'Pilot timing', 'Timeout', 'Packet loss', 'RSSI']],
+  rf: ['Radio', 'Indoor link budget', 'al-stop.csv', ['Stopping', 'Servo shutdown', 'Return link', 'Pilot timing', 'Timeout', 'Packet loss', 'RSSI', 'Camera traffic']],
   pcb: [
     'Carrier PCB',
     'Breakout and test points',
@@ -896,6 +896,67 @@ function drainScope(index) {
 }
 
 $('alMove').onchange=$('alLag').onchange=()=>draw();
+const linkNames={off:'Video off',fast:'12 Mbps',near:'6 Mbps',slow:'2 Mbps',weak:'1 Mbps',
+  dense:'6 Mbps · Full',blocking:'2 Mbps · +30 dB'};
+const apCases=$('apCases'),apRow=$('apRow');
+apCases.onchange=apRow.onchange=()=>draw();
+function radioComparison(){
+  const mode=apCases.value,compare=mode==='compare',stress=mode==='stress';
+  const samples=compare?data['ap-compare']:data['ap-holdout'].filter(r=>
+    stress?r.jitter_ms>0:r.jitter_ms===0 && r.m===Number(mode));
+  const rows=compare?samples.slice(1).map(r=>[samples[0],r]):
+    samples.filter(r=>r.timing==='AL').map((r,i)=>[r,samples[2*i+1]]);
+  const name=r=>compare?r.timing+' ms':stress?r.m+' m · '+linkNames[r.link]+(r.busy?' *':''):linkNames[r.link];
+  if(apRow.dataset.mode!==mode){
+    apRow.replaceChildren(...rows.map(([,r],i)=>new Option(name(r),String(i))));
+    apRow.selectedIndex=compare?3:stress?2:4;
+    apRow.dataset.mode=mode;
+  }
+  const selected=apRow.selectedIndex,[base,current]=rows[selected];
+  const held=r=>r.outcomes.held||0,score=r=>held(r)+' / '+r.n;
+  const format=r=>(held(r)*100/r.n).toFixed(1)+'%';
+  const reason=r=>['status','clock','ack','timeout'].map(k=>r.outcomes[k]||0);
+  const a=reason(base),b=reason(current);
+  $('title').textContent=compare?'Choosing the return interval':'Drive control with a second radio';
+  $('export').href=compare?'/ap-compare.csv':'/ap-holdout.csv';
+  sidebar(name(current)+' · 10 s drive',[
+    ['Earlier schedule',score(base)],[compare?'Candidate':'Compact',score(current)],
+    ['Status expired',a[0]+' → '+b[0]],['Clock expired',a[1]+' → '+b[1]],
+    ['Arm unconfirmed',a[2]+' → '+b[2]],['Drive timeout',a[3]+' → '+b[3]],
+    ['95% Wilson lower end',(current.lower*100).toFixed(1)+'%']],
+    compare?'First number is the interval between clock samples. Second is the interval between full reports. Each report carries a clock. The comparison uses the original weak video cases.':
+      'The compact controller alternates a 156-byte report with a 12-byte clock. Losing a report loses that clock too. Both schedules keep the 160 ms onboard deadline.',
+    'Simulation only. '+(stress?'Ticks vary from 10 to 12 ms. * marks 5% busy intervals. The 15 m case has video off.':
+     compare?'Selection runs use a 1 Mbps camera and 18 dB overlap. See the other views for fresh trials.':
+     'Each pair uses the same 400 new radio scenarios. Full uses maximum-size frames. The final row increases overlap loss to 30 dB.'));
+  const left=w<460?103:157,right=57,top=34,step=(h-top-25)/rows.length;
+  const width=w-left-right,x=n=>left+width*n;
+  const old=colors[1],fresh=colors[0];
+  ctx.font=(w<460?'10':'12')+'px Consolas,monospace';
+  label('10 s held',6,15);
+  label('Earlier',left,15,old);
+  label(compare?'Candidate':'Compact',left+68,15,fresh);
+  for(const pc of [0,.5,.9,1]){
+    line(x(pc),top-6,x(pc),h-21,pc===.9?'#92a9bd':'#314254');
+    if(w>460||pc!==1)label(Math.round(100*pc)+'%',x(pc),h-5,'#acc1d4','center');
+  }
+  rows.forEach(([before,after],i)=>{
+    const y=top+(i+.5)*step;
+    if(i===selected){
+      ctx.fillStyle='#91d9ff14';ctx.fillRect(0,y-step/2,w,step);
+      ctx.fillStyle=fresh;ctx.fillRect(0,y-step/2+1,3,step-2);
+    }
+    label(name(after),8,y+4,i===selected?'#e7f5ff':'#afc2d6');
+    const bar=Math.min(11,step*.26);
+    for(const [r,dy,color] of [[before,-bar-1,old],[after,1,fresh]]){
+      ctx.fillStyle=color;ctx.fillRect(left,y+dy,width*held(r)/r.n,bar);
+      label(format(r),w-3,y+dy+bar/2+3,color,'right');
+    }
+  });
+  $('probe').textContent='Paired trials · '+current.recovered+' recovered · '+current.lost+
+    ' previously successful runs lost · '+(stress?'* 5% busy':'90% reference line');
+}
+
 function feedbackStudy(){
   if(option===3){
     const rows=data['al-holdout'].filter(r=>r.distance===5);
@@ -2050,6 +2111,8 @@ function draw() {
   }
   if (tab === 'rf') {
     $('alControls').hidden=option>1;
+    $('apControls').hidden=option!==7;
+    if(option===7)return radioComparison();
     if(option<4)return feedbackStudy();
     $('title').textContent='Indoor link budget · One way';
     $('export').href='/rf.csv';
@@ -2146,7 +2209,7 @@ function select(id) {
   if (id !== 'compact') window.dispatchEvent(new Event('leave-compact'));
   if (id !== 'twin' && sim?.owner) neutral('stop');
   tab = id;
-  $('alControls').hidden=true;
+  $('alControls').hidden=$('apControls').hidden=true;
   option = id === 'validation' ? -18 : 0;
   $('twin').hidden = id !== 'twin';
   $('study').hidden = id === 'compact' || id === 'twin' || id === 'catalog' || id === 'wheel';
@@ -2189,6 +2252,10 @@ function select(id) {
   draw();
 }
 plot.onpointermove = plot.onpointerdown = (e) => {
+  if(tab==='rf'&&option===7&&apRow.length){
+    const i=Math.floor((e.offsetY-34)*apRow.length/(h-59));
+    if(i>=0&&i<apRow.length)apRow.selectedIndex=i;
+  }
   cursor = [e.offsetX / w, e.offsetY / h];
   draw();
 };
@@ -2196,6 +2263,10 @@ plot.tabIndex = 0;
 plot.onkeydown = (e) => {
   if (e.key.startsWith('Arrow')) {
     e.preventDefault();
+    if(tab==='rf'&&option===7){
+      const dir=e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:1;
+      apRow.selectedIndex=Math.max(0,Math.min(apRow.length-1,apRow.selectedIndex+dir));
+    }
     cursor = [
       clamp(cursor[0] + 0.01 * ((e.key === 'ArrowRight') - (e.key === 'ArrowLeft'))),
       clamp(cursor[1] + 0.02 * ((e.key === 'ArrowDown') - (e.key === 'ArrowUp'))),
@@ -2243,7 +2314,7 @@ const names = [
   'logic',
   'spice',
   'fea',
-  'rf', 'al-radio', 'al-replay', 'al-holdout',
+  'rf', 'al-radio', 'al-replay', 'al-holdout', 'ap-holdout', 'ap-compare',
   'build_mc',
   'holdout',
   'evidence',

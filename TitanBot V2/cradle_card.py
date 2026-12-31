@@ -115,7 +115,7 @@ def build():
             text(left,top+58,action,9,gray)
         line(12,182,285,182)
         text(12,190,"M2.5 × 30    /    2 mm hex driver    /    Green shows the nut. Threads are simplified. Check actual parts before tightening.",10,ink,True)
-        text(12,198,"If either thread catches, back out and check both holes. Never use the screw to pull the motor into alignment.",10,gray)
+        text(12,198,"Before threading, support each head and slide both screws through by hand. If either catches, back out, center and check the seat. Never force it.",10,gray)
         pdf.savefig(fig)
         ax.clear()
         ax.set(xlim=(0,297),ylim=(210,0))
@@ -167,6 +167,48 @@ def build():
         line(12,182,285,182)
         text(12,191,"The holder supports the nut during thread start. Leaving the pilot in can break it inside the nut.",10,orange,True)
         text(12,199,"Illustrations are schematic. Confirm the actual nut, cured print and height match on a spare motor before repeating the build.",9,gray)
+        pdf.savefig(fig)
+        ax.clear()
+        ax.set(xlim=(0,297),ylim=(210,0))
+        ax.axis("off")
+        text(12,13,"TITANBOT   /   MOTOR TRAY CARDS",17,ink,True)
+        text(285,13,"AH01     •     DRIVER VIEW     /     SCHEMATIC",9,teal,True,"right")
+        text(12,23,"Cut along the borders. Keep one card with each dry parts tray. Match the printed grade before fitting the motor.",10,gray)
+        for tag,(sx,sy,code) in STATIONS.items():
+            # Looking from the wheel toward the nuts with roof on bench.
+            # Flipping the opposite face reverses the apparent shaft side.
+            sign=sx*sy
+            left=12 if sx<0 else 151
+            top=30 if sy>0 else 116
+            grade=code+4
+            name=("Front" if sx>0 else "Rear")+(" left" if sy>0 else " right")
+            block(left+67,top+41,134,82,"#ffffff",gray)
+            text(left+6,top+9,tag+"    "+name,15,ink,True)
+            text(left+128,top+9,f"G{grade}   /   {.95+code*.025:.2f} mm shim",11,teal,True,"right")
+            line(left+6,top+15,left+128,top+15)
+            text(left+6,top+21,"Roof down. Socket heads toward you. Leave the wheel off.",9,gray)
+            x,y=left+67,top+42
+            # Two screws in the upright cheek, shaft and terminal end.
+            block(x-sign*5,y,47,23,"#fbe6bd",orange)
+            block(x+sign*30,y,25,19,"#e1e8eb",gray)
+            block(x,y,14,28,"#c6e4de",teal)
+            block(x-sign*8,y+13,37,4,"#c6e4de",teal)
+            ax.add_patch(Circle((x-20.6*sign,y),4.3,fc="#ffffff",ec=ink))
+            ax.add_patch(Circle((x-20.6*sign,y),2.1,fc=ink,ec=ink))
+            for step in (1,2):
+                yy=y+(8.8 if step==1 else -8.8)
+                ax.add_patch(Circle((x,yy),3.25,fc=ink,ec=ink))
+                text(x,yy,str(step),9,"#ffffff",True,"center")
+            for offset in (-4,4):
+                line(x+sign*42.5,y+offset,x+sign*46,y+offset,orange,1.4)
+            text(x-sign*45,y,"SHAFT",9,ink,True,"center")
+            text(x+sign*54,y,"LEADS",8,gray,True,"center")
+            line(left+6,y+15.2,left+128,y+15.2)
+            where="far side, by nuts" if sy>0 else "near side, by heads"
+            text(left+6,top+63,"Round boss on "+where+".",10,orange,True)
+            text(left+128,top+63,f"Holder with {grade} holes",9,teal,True,"right")
+            text(left+6,top+70,"Slide both M2.5 x 30 screws through by hand. Start at 1. Stop if either binds.",9,ink)
+            text(left+6,top+76,"Pull both back 4 mm. Start each nut one turn. Remove the holder each time.",9,ink)
         pdf.savefig(fig)
     plt.close(fig)
     files=[FAB/"Cradle.md",FAB/"Motor-fit.pdf",*sorted(FAB.glob("AH01-*.stl")),

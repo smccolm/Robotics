@@ -1,0 +1,590 @@
+[
+  {
+    "m": 5,
+    "link": "off",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "held": 400
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.9904873594003194
+  },
+  {
+    "m": 5,
+    "link": "off",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 400
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.9904873594003194
+  },
+  {
+    "m": 5,
+    "link": "fast",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "held": 400
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.9904873594003194
+  },
+  {
+    "m": 5,
+    "link": "fast",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 400
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.9904873594003194
+  },
+  {
+    "m": 5,
+    "link": "near",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "held": 399,
+      "status": 1
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.9859763590327523
+  },
+  {
+    "m": 5,
+    "link": "near",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 400
+    },
+    "recovered": 1,
+    "lost": 0,
+    "lower": 0.9904873594003194
+  },
+  {
+    "m": 5,
+    "link": "slow",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "held": 399,
+      "status": 1
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.9859763590327523
+  },
+  {
+    "m": 5,
+    "link": "slow",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 400
+    },
+    "recovered": 1,
+    "lost": 0,
+    "lower": 0.9904873594003194
+  },
+  {
+    "m": 5,
+    "link": "weak",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "held": 395,
+      "status": 3,
+      "clock": 1,
+      "timeout": 1
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.971075847268862
+  },
+  {
+    "m": 5,
+    "link": "weak",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 400
+    },
+    "recovered": 5,
+    "lost": 0,
+    "lower": 0.9904873594003194
+  },
+  {
+    "m": 5,
+    "link": "dense",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "held": 399,
+      "status": 1
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.9859763590327523
+  },
+  {
+    "m": 5,
+    "link": "dense",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 400
+    },
+    "recovered": 1,
+    "lost": 0,
+    "lower": 0.9904873594003194
+  },
+  {
+    "m": 5,
+    "link": "blocking",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "held": 396,
+      "status": 4
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.9745730330055917
+  },
+  {
+    "m": 5,
+    "link": "blocking",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 400
+    },
+    "recovered": 4,
+    "lost": 0,
+    "lower": 0.9904873594003194
+  },
+  {
+    "m": 8,
+    "link": "off",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "held": 393,
+      "clock": 1,
+      "status": 6
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.9643224844820973
+  },
+  {
+    "m": 8,
+    "link": "off",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 400
+    },
+    "recovered": 7,
+    "lost": 0,
+    "lower": 0.9904873594003194
+  },
+  {
+    "m": 8,
+    "link": "fast",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "held": 391,
+      "status": 7,
+      "clock": 2
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.9577968763972684
+  },
+  {
+    "m": 8,
+    "link": "fast",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 400
+    },
+    "recovered": 9,
+    "lost": 0,
+    "lower": 0.9904873594003194
+  },
+  {
+    "m": 8,
+    "link": "near",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "held": 377,
+      "status": 21,
+      "clock": 2
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.9151985747985072
+  },
+  {
+    "m": 8,
+    "link": "near",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 400
+    },
+    "recovered": 23,
+    "lost": 0,
+    "lower": 0.9904873594003194
+  },
+  {
+    "m": 8,
+    "link": "slow",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "held": 344,
+      "status": 53,
+      "clock": 3
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.8225600194276627
+  },
+  {
+    "m": 8,
+    "link": "slow",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 399,
+      "timeout": 1
+    },
+    "recovered": 56,
+    "lost": 1,
+    "lower": 0.9859763590327523
+  },
+  {
+    "m": 8,
+    "link": "weak",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "status": 61,
+      "held": 314,
+      "clock": 20,
+      "timeout": 5
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.7421286435160355
+  },
+  {
+    "m": 8,
+    "link": "weak",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 400
+    },
+    "recovered": 86,
+    "lost": 0,
+    "lower": 0.9904873594003194
+  },
+  {
+    "m": 8,
+    "link": "dense",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "held": 371,
+      "status": 28,
+      "clock": 1
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.8978168807373349
+  },
+  {
+    "m": 8,
+    "link": "dense",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 400
+    },
+    "recovered": 29,
+    "lost": 0,
+    "lower": 0.9904873594003194
+  },
+  {
+    "m": 8,
+    "link": "blocking",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "held": 333,
+      "status": 64,
+      "clock": 3
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.7927791128508476
+  },
+  {
+    "m": 8,
+    "link": "blocking",
+    "busy": 0.0,
+    "jitter_ms": 0,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 399,
+      "timeout": 1
+    },
+    "recovered": 67,
+    "lost": 1,
+    "lower": 0.9859763590327523
+  },
+  {
+    "m": 5,
+    "link": "weak",
+    "busy": 0.05,
+    "jitter_ms": 2,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "timeout": 34,
+      "clock": 55,
+      "held": 273,
+      "status": 35,
+      "ack": 3
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.6353288943116709
+  },
+  {
+    "m": 5,
+    "link": "weak",
+    "busy": 0.05,
+    "jitter_ms": 2,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "timeout": 6,
+      "held": 387,
+      "clock": 7
+    },
+    "recovered": 116,
+    "lost": 2,
+    "lower": 0.9451953401262606
+  },
+  {
+    "m": 8,
+    "link": "weak",
+    "busy": 0.0,
+    "jitter_ms": 2,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "clock": 23,
+      "held": 278,
+      "status": 94,
+      "timeout": 3,
+      "ack": 2
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.6482019278700493
+  },
+  {
+    "m": 8,
+    "link": "weak",
+    "busy": 0.0,
+    "jitter_ms": 2,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 399,
+      "status": 1
+    },
+    "recovered": 121,
+    "lost": 0,
+    "lower": 0.9859763590327523
+  },
+  {
+    "m": 8,
+    "link": "slow",
+    "busy": 0.05,
+    "jitter_ms": 2,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "timeout": 21,
+      "held": 220,
+      "status": 131,
+      "clock": 27,
+      "ack": 1
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.5010000980193108
+  },
+  {
+    "m": 8,
+    "link": "slow",
+    "busy": 0.05,
+    "jitter_ms": 2,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 389,
+      "timeout": 9,
+      "ack": 1,
+      "clock": 1
+    },
+    "recovered": 170,
+    "lost": 1,
+    "lower": 0.951434030711826
+  },
+  {
+    "m": 10,
+    "link": "weak",
+    "busy": 0.0,
+    "jitter_ms": 2,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "clock": 50,
+      "held": 138,
+      "status": 192,
+      "ack": 4,
+      "timeout": 16
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.30008703653936986
+  },
+  {
+    "m": 10,
+    "link": "weak",
+    "busy": 0.0,
+    "jitter_ms": 2,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "held": 386,
+      "clock": 8,
+      "timeout": 4,
+      "status": 2
+    },
+    "recovered": 251,
+    "lost": 3,
+    "lower": 0.942114344143788
+  },
+  {
+    "m": 15,
+    "link": "off",
+    "busy": 0.0,
+    "jitter_ms": 2,
+    "timing": "AL",
+    "n": 400,
+    "outcomes": {
+      "status": 227,
+      "clock": 86,
+      "timeout": 29,
+      "held": 51,
+      "ack": 7
+    },
+    "recovered": 0,
+    "lost": 0,
+    "lower": 0.0983207155885079
+  },
+  {
+    "m": 15,
+    "link": "off",
+    "busy": 0.0,
+    "jitter_ms": 2,
+    "timing": "10/20",
+    "n": 400,
+    "outcomes": {
+      "timeout": 55,
+      "held": 294,
+      "clock": 26,
+      "status": 25
+    },
+    "recovered": 247,
+    "lost": 4,
+    "lower": 0.6896620712769465
+  }
+]

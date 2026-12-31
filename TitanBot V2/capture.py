@@ -30,6 +30,9 @@ def validate(d):
         all(integer(d[k]) for k in ["ms", "session", "age", "seq", "fan"])
         and d["session"] > 0
         and (not ({"wire","late"} & d.keys()) or (integer(d.get("wire"),3,3) and integer(d.get("late"))))
+        and ("return_lock" not in d or integer(d["return_lock"],1))
+        and ("sensor_ms" not in d or (integer(d["sensor_ms"]) and
+             ((d["ms"]-d["sensor_ms"])&MASK)<0x80000000))
         and integer(d["trip"], len(TRIPS) - 1)
         and (not any(k in d for k in COOLING) or (
             integer(d.get("rpm"), 65535)
@@ -92,7 +95,7 @@ class Recorder:
             self.dropped += 1
         else:
             self.rows.append(
-                dict(host_s=now, accepted=accepted, telemetry={k: report[k] for k in [*FIELDS,*COOLING,'local_C','guard','jaw_phase','wire','late'] if k in report})
+                dict(host_s=now, accepted=accepted, telemetry={k: report[k] for k in [*FIELDS,*COOLING,'local_C','guard','jaw_phase','wire','late','return_lock','sensor_ms'] if k in report})
             )
 
     def __exit__(self, kind, *_):

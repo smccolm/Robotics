@@ -787,7 +787,9 @@ article .row a {
 #ahFit input {grid-column:1/-1;display:block;width:100%;accent-color:var(--green);margin:7px 0 0}
 #ahFit output {float:right;font:13px Consolas,monospace}
 #ahFit button,#akPanel button {min-height:31px;font-size:12px}
-#ahFit button {padding:5px 8px}
+#ahFit button {padding:5px clamp(1px,.28vw,5px);font-size:11.5px}
+#ahFit div:last-child {gap:3px;flex-wrap:wrap}
+#ahFit div:last-child button {flex:auto}
 #ahGaps output {font-size:12px;font-weight:bold}
 #ahPlot {display:block;width:100%}
 #akPanel a {margin-right:12px;font-size:13px;color:var(--green)}
@@ -799,9 +801,12 @@ article .row a {
   #ahFit {position:relative;bottom:auto;left:auto;margin:0 auto 42px;width:min(96%,410px)}
 }
 
-#alControls {display:flex;gap:10px 20px;flex-wrap:wrap}
-#alControls label {display:flex;gap:8px;align-items:center;color:#b6cddb;font-size:13px}
-#alControls select {padding:5px 10px}
+#alControls,#apControls {display:flex;gap:10px 20px;flex-wrap:wrap}
+#alControls label,#apControls label {display:flex;gap:8px;align-items:center;color:#b6cddb;font-size:13px}
+#alControls select,#apControls select {padding:5px 10px;max-width:100%}
+#ahFacing {display:block;font-size:12px;line-height:1.45;color:#bdd2df}
+#apControls label {max-width:100%}
+#apControls select {min-width:0}
 #afQueue {width:100%;font-size:12px}
 #afFeedback {display:block;color:#a8c7d9;font:12px Consolas,monospace}
 

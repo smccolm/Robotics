@@ -2,6 +2,8 @@
 
 30 December 2026 · AO · Compiled and simulated · No board flashed or measured
 
+The radio results on this page use the earlier AL controller schedule. See the [AP comparison](CompactRadio.md) for the current compact firmware with the same camera.
+
 [Open the lab](http://127.0.0.1:8790/#pan) · [Camera installation](../fabrication/compact/Camera.md) · [Board firmware](../src/b14/main.cpp) · [Viewer](../web/b14.html) · [Build record](../results/firmware-camera.json)
 
 ![The actual viewer running with synthetic frames in the lab](../renders/videoAO.png)

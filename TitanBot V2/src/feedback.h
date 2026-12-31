@@ -16,8 +16,8 @@ struct TimedFrame {
 static_assert(sizeof(Beacon)==12 && sizeof(TimedFrame)==24, "feedback wire layout");
 
 struct Feedback {
-    enum : uint32_t { PERIOD=20, MAX_AGE=100, ACTION_AGE=80 };
-    enum : uint8_t { SLOTS=6 };
+    enum : uint32_t { MAX_AGE=100, ACTION_AGE=80 };
+    enum : uint8_t { SLOTS=MAX_AGE/10+1 };
     uint32_t history[SLOTS]={}, session=0;
     const uint32_t maxAge;
     explicit Feedback(uint32_t age=MAX_AGE):maxAge(age) {}
