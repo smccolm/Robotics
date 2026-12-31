@@ -10,6 +10,17 @@ def put(p, data):
     p.parent.mkdir(exist_ok=True, parents=True)
     p.write_text(data, encoding="utf-8", newline="\n")
 
+def mounts(data):
+    # Board origin at (180,115), Y up in installed coordinates.
+    ref=next(l for l in data.splitlines() if l.startswith('(footprint "AF:M38"'))
+    holes=[]
+    for i,(x,y) in enumerate(BANK_HOLES,71):
+        hole=ref.replace('"H1"',f'"H{i}"').replace("3.8","3.4").replace("M38","M34")
+        holes.append(re.sub(r'\(at [^()]+\)',f'(at {180+x} {115-y})',hole,count=1))
+    return data.replace(ref,ref+"\n"+"\n".join(holes))
+
+BANK_HOLES=[(x,y) for x in (-18.5,18.5) for y in (-34.5,34.5)]
+
 def derive():
     for key, source, core, replacement in (
             ("Deck","deck/Deck", "0.95","1.02"),
@@ -23,6 +34,7 @@ def derive():
                 data = data.replace("(thickness 0.07)","(thickness 0.035)").replace(
                     f"(thickness {core})",f"(thickness {replacement})")
             if key=="Deck":
+                if ext=="pcb":data=mounts(data)
                 data = data.replace("Pololu 2849","Pololu 2850").replace("Encoder F","Axle F").replace("Encoder R","Axle R")
             if key=="AG01":
                 data = data.replace("AGL  5V02","L[ ] S[ ]").replace("MCS04020D4022BE000","R1_SELECT").replace("MCS04020D1002BE100","R2_SELECT").replace("R2 10k","R2 L 10000 / S 9760")

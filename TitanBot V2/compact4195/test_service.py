@@ -34,16 +34,16 @@ class Service(unittest.TestCase):
         self.assertCountEqual(ports,expected)
         for port in DOCKS:
             s=next(x for x in actual if x["port"]==port)
-            self.assertEqual(abs(s["move"][port+".A"][0]-s["move"][port+".B"][0]),8)
-            self.assertIn(port+".keeper",actual[actual.index(s)-2]["move"])
+            self.assertEqual(abs(s["move"][port+".A"][1]-s["move"][port+".B"][1]),4.2)
+            self.assertTrue(any("covers" in step["move"] for step in actual[:actual.index(s)]))
             parts=read("af-model")["parts"]
             for w in self.wires:
                 if w["group"]!=port:continue
                 which=1 if w["name"].endswith(".feed") else 0
-                x=jacket(w)[-which,0]
+                y=jacket(w)[-which,1]
                 shell=groups[anchors(w)[which]]
                 part=next(p for p in parts if p[0] in shell and p[0].split("/")[-1] in ("1","-1"))
-                self.assertLess(abs(x-(part[5][0]+5.775)),6.1)
+                self.assertLess(abs(y-(part[5][1]+5.775)),6.1)
 
     def test_every_flex_interval(self):
         # Linear interpolation in each interval preserves both endpoints at
@@ -89,21 +89,61 @@ class Service(unittest.TestCase):
         self.assertAlmostEqual(radius(np.array([[1.,0,0],[0,1,0],[-1,0,0]])),1)
         self.assertAlmostEqual(length(trim(np.array([[0.,0,0],[10.,0,0]]))),7)
 
+    def test_installed_banks_and_wheel_envelope(self):
+        rep=self.plan["report"]
+        names={w["name"] for w in self.wires if w["group"] in DOCKS}
+        bounds=rep["wheelBounds"]
+        self.assertEqual(len(names),78)
+        self.assertEqual(set(bounds["movingJackets"]),names)
+        self.assertGreater(min(bounds["movingJackets"].values()),0)
+        expected={p[0] for p in read("af-model")["parts"] if p[0].startswith(("Dock/","Bank/"))}
+        self.assertEqual(set(bounds["hardware"]),expected)
+        self.assertGreaterEqual(min(bounds["hardware"].values()),20)
+        self.assertFalse(any(n.endswith(("seat","keeper")) for n in expected))
+        for step,t,kind,a,b,gap,status in rep["findings"]:
+            if step==0 and (a in names or b in names or b in expected):
+                self.assertNotEqual(status,"overlap",(a,b,gap))
+        holes={(x,y,d) for x,y,d,k in read("compact-pcb")["holes"] if k=="mount"}
+        from .boards import BANK_HOLES
+        for x,y in BANK_HOLES:self.assertIn((x,y,3.4),holes)
+
+    def test_through_posts_and_retention_stack(self):
+        from .boards import BANK_HOLES
+        parts={p[0]:p for p in read("af-model")["parts"]}
+        def bounds(name):
+            p=parts[name]
+            return np.array([p[5],np.add(p[5],np.multiply(65535,p[6]))])
+        for x,y in BANK_HOLES:
+            bank="Bank/"+("L" if y>0 else "R")+"/"
+            suffix="F" if x>0 else "R"
+            post,bottom,top=(bounds(bank+tag+suffix) for tag in ("Post18","Base8","Cap35"))
+            for item in post,bottom,top:
+                np.testing.assert_allclose(item.mean(axis=0)[:2],[x,y],atol=.01)
+            np.testing.assert_allclose(post[:,2],[bounds("AF01")[1,2],bounds(bank+"platform")[0,2]],atol=.01)
+            self.assertAlmostEqual(bottom[1,2]-post[0,2],6.4,places=2)
+            self.assertAlmostEqual(post[1,2]-top[0,2],7.,places=2)
+            self.assertAlmostEqual(top[0,2]-bottom[1,2],4.6,places=2)
+            self.assertLess(np.abs(bounds(bank+"platform")[:,1]).max(),43)
+        for _,_,_,a,b,_,status in self.plan["report"]["findings"]:
+            if a.startswith("Bank/") or b.startswith("Bank/"):
+                self.assertNotIn(status,("overlap","crossing"),(a,b))
+
     def test_captive_docks_and_negative_control(self):
         d=read("gravity")
         self.assertEqual(set(d["tests"]),set(DOCKS))
         wheel_hits=[]
         for k,cases in d["tests"].items():
-            for key in ("hook","heavy"):
+            for key in ("secured","heavy"):
                 record=cases[key]
-                self.assertTrue(0<record["drop"]<.5)
-                self.assertIn("deck / shelf",record["contacts"])
-                self.assertIn("housing / shelf",record["contacts"])
+                self.assertTrue(0<record["peak"]<.55)
+                self.assertLess(record["penetration"],.05)
+                self.assertIn("cover / housing",record["contacts"])
+                self.assertIn("housing / platform",record["contacts"])
                 self.assertFalse(any("wheel" in s or "floor" in s for s in record["contacts"]))
             released=cases["free"]
             # A wheel may arrest the fall early. Require a real impact.
             self.assertTrue(any("floor" in s or "wheel" in s for s in released["contacts"]))
-            self.assertGreater(released["drop"],cases["hook"]["drop"])
+            self.assertGreater(released["drop"],cases["secured"]["drop"])
             if any("wheel" in s for s in released["contacts"]):wheel_hits.append(k)
-            self.assertEqual(len(cases["hook"]["frames"]),len(released["frames"]))
+            self.assertEqual(len(cases["secured"]["frames"]),len(released["frames"]))
         self.assertIn("EDGE",wheel_hits)

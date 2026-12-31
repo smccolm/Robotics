@@ -72,23 +72,56 @@ def cooling():
     finish_step(out/"CoolingPositions.step")
     put(HERE/"checks/cooling.json",json.dumps(rows,indent=2)+"\n")
 
+def monitor_support():
+    # Side outlets below the monitor. Preserve the two threaded bosses and
+    # the uncut bond side. Channels continue into the existing pad bores.
+    support=cq.importers.importStep(str(ROOT/"fabrication/compact/AF08.step")).val().translate((-65,22,46.2))
+    for y in (15,25):
+        support=support.cut(block(-73.7,y,48.8,8.6,3.1,3.5,.62))
+    for x in (-65,-62.46,-59.92,-57.38):
+        support=support.cut(block(x,30.8,48.5,1.74,5.5,3.2,.49))
+    made("MonitorSupport",support.clean(),True)
+
 def retention():
-    # Positive Y points outboard. Slide onto the bare edge before fitting the loom.
-    # 1.70 throat around 1.60 FR4. Bond the top land to resist lateral creep.
-    def rounded(profile,width,r):
-        return (cq.Workplane("YZ").polyline(profile).close().extrude(width/2,both=True)
-                .edges("|X").fillet(r).edges("not |X").fillet(.12).val())
-    shelf=rounded([(-2,0),(-2,3),(14.5,3),(14.5,0),(2.2,0),(2.2,-3.55),
-                   (-2,-3.55),(-2,-1.70),(.55,-1.70),(.55,0)],19,.30)
-    shelf=shelf.cut(block(0,7.9,1.45,3.6,17,1.65,.28)).clean()
-    made("Dock",shelf,True)
-    # A side-withdrawn keeper traps the housing even when inverted. Its lower
-    # tongue keys into the shelf. Retention force remains a coupon-test item.
-    for h in (8.5,13,15.5,18,20.5):
-        z=3+h+.15
-        clip=rounded([(3,.8),(17,.8),(17,z+1.55),(4.5,z+1.55),(4.5,z),
-                      (15.45,z),(15.45,2.1),(3,2.1)],3.2,.40)
-        made("Keeper"+str(int(10*h)),clip,True)
+    monitor_support()
+    from modules import stations
+    from boards import BANK_HOLES
+    # Model the complete retention stack at installed coordinates. Housings
+    # bear on a common floor. End fences stop below the crimp apertures.
+    def axial(x,y,z,r,h):
+        return cq.Solid.makeCylinder(r,h,(x,y,z))
+    def fastener(x,y,z,length,sign):
+        head=(cq.Workplane("XY").circle(2.75).extrude(3).edges(">Z").fillet(.22)
+              .faces(">Z").workplane().polygon(6,2.5,circumscribed=True).cutBlind(-1.5))
+        shank=cq.Workplane("XY").circle(1.5).extrude(-length).edges("<Z").chamfer(.18)
+        screw=head.union(shank).val()
+        if sign<0:screw=screw.rotate((0,0,0),(1,0,0),180)
+        return screw.translate((x,y,z))
+    made("Post18",cq.Workplane("XY").polygon(6,5.5,circumscribed=True).circle(1.51).extrude(18).val())
+    made("Cap35",fastener(0,0,0,35,1))
+    made("Base8",fastener(0,0,0,8,-1))
+    for side,t in [("L",1),("R",-1)]:
+        y=26*t
+        base=block(0,y,66,65,26,4,.84)
+        lid=block(0,y,90.5,60,10,3.0,.86)
+        for key,(x,s,n) in stations.items():
+            if s!=t:continue
+            h=8.5 if key in ("MON","VS") else 3+2.5*n
+            top=68+h+.22
+            lid=lid.fuse(block(x,y,(top+90.5)/2,6.5,8,90.5-top,.38))
+            for j in (-1,1):
+                base=base.fuse(block(x,y+j*12.45,68.28,8.7,1.10,1.96,.24))
+                base=base.fuse(block(x+j*5.08,y,68.55,1.40,20,2.60,.34))
+        for x,u in BANK_HOLES:
+            if u*t<0:continue
+            hole=axial(x,u,60,1.70,40)
+            # Sleeve carries screw preload past the latch to the lower plate.
+            pillar=axial(x,u,68,3.05,22).intersect(block(x,u,79,4.42,8,24))
+            ear=block(x,t*32,90.5,8.5,13,3,.80)
+            lid=lid.fuse(ear,pillar).cut(hole)
+            base=base.cut(hole)
+        made("Bank"+side,base.clean(),True)
+        made("Cover"+side,lid.clean(),True)
 
 def accessories():
     retention()

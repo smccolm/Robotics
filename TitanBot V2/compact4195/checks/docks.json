@@ -1,77 +1,77 @@
 [
   {
     "path": "NT2",
-    "compared": 2434,
+    "compared": 26,
     "overlaps": [],
-    "nearest_end_mm": 13.0
+    "lid_mm": 0.22
   },
   {
     "path": "NT4",
-    "compared": 2436,
+    "compared": 26,
     "overlaps": [],
-    "nearest_end_mm": 13.0
-  },
-  {
-    "path": "NT3",
-    "compared": 2438,
-    "overlaps": [],
-    "nearest_end_mm": 14.0
+    "lid_mm": 0.22
   },
   {
     "path": "NT0",
-    "compared": 2440,
+    "compared": 26,
     "overlaps": [],
-    "nearest_end_mm": 17.0
-  },
-  {
-    "path": "EDGE",
-    "compared": 2442,
-    "overlaps": [],
-    "nearest_end_mm": 14.0
+    "lid_mm": 0.22
   },
   {
     "path": "TEMP",
-    "compared": 2444,
+    "compared": 26,
     "overlaps": [],
-    "nearest_end_mm": 14.0
+    "lid_mm": 0.22
+  },
+  {
+    "path": "EDGE",
+    "compared": 26,
+    "overlaps": [],
+    "lid_mm": 0.22
   },
   {
     "path": "MON",
-    "compared": 2446,
+    "compared": 26,
     "overlaps": [],
-    "nearest_end_mm": 7.0
+    "lid_mm": 0.22
   },
   {
     "path": "SENSE",
-    "compared": 2448,
+    "compared": 26,
     "overlaps": [],
-    "nearest_end_mm": 7.0
+    "lid_mm": 0.22
+  },
+  {
+    "path": "NT3",
+    "compared": 26,
+    "overlaps": [],
+    "lid_mm": 0.22
   },
   {
     "path": "NT1",
-    "compared": 2450,
+    "compared": 26,
     "overlaps": [],
-    "nearest_end_mm": 9.0
+    "lid_mm": 0.22
   },
   {
     "path": "VS",
-    "compared": 2452,
+    "compared": 26,
     "overlaps": [],
-    "nearest_end_mm": 9.0
+    "lid_mm": 0.22
   },
   {
-    "path": "AWL_card",
-    "compared": 2434,
+    "path": "Bank",
+    "compared": 52,
     "overlaps": []
   },
   {
-    "path": "AWR_card",
-    "compared": 2434,
+    "path": "Cover",
+    "compared": 52,
     "overlaps": []
   },
   {
-    "path": "AV_board",
-    "compared": 2434,
+    "path": "Post18",
+    "compared": 104,
     "overlaps": []
   }
 ]

@@ -138,7 +138,7 @@ def chassis():
         instances[n]=[key,pose]
     for n,g,c,nv,size,low,step,off,idx in model["parts"]:
         if n in cards["replaced"] or re.match(
-            r"AV01$|Base/(Encoder_|Optical_fork_|Aperture_|Foil_|Fork_spacer_)|AH01|AF07|AU0|"
+            r"AV01$|Base/(Encoder_|Optical_fork_|Aperture_|Foil_|Fork_spacer_)|AH01|AF07|AF08|Base/Monitor_INA[.]|AU0|"
             r"Link_(L|M|S|Z1|Z2|MON|SENSE|TEMP|QT\d+)\.|AV_link|AW[LR]_(post|fillet)|"
             r"AZ_(FL|FR|RL|RR|ENC|AA|P\d|Q\d)",n):continue
         if g=="drive":
@@ -194,6 +194,7 @@ def chassis():
         parts.append([n,g,c,*shape])
     def card(n,g,p,d):
         parts.append([n,g,"#184639",0,0,np.subtract(p,np.multiply(d,.5)).tolist(),np.divide(d,65535).tolist(),0,0])
+    add("AF08","power","#b6976c",step("MonitorSupport"))
     add("AF07","power",body,step("SocketCarrier"))
     add("IMU seat","imu",body,step("ImuSpacer"))
     add("AU01","cooling","#e37a1b",step("CoolingTray").translate((-88.5,0,69)))
@@ -262,37 +263,41 @@ def chassis():
                 for i in range(4):
                     chip(f"J{no}.{i}",(51.95,y,top-i*1.5),(.18,1.12,1.1))
                     terminals[f"{a}.J{no}.{i+1}"]=(52*s,y*s,top-i*1.5)
+    from compact4195.boards import BANK_HOLES
+    for name,t in (("L",1),("R",-1)):
+        root="Bank/"+name+"/"
+        add(root+"platform","service","#da772a",step("Bank"+name))
+        add(root+"cover","service","#ea8b2c",step("Cover"+name))
+        for x,y in BANK_HOLES:
+            if t*y<0:continue
+            for tag,z in [("Base8",44.4),("Cap35",92),("Post18",46)]:
+                add(root+tag+("F" if x>0 else "R"),"service",silver,step(tag).translate((x,y,z)))
     docks={}
     for d in rows("docks.csv"):
         port=d["port"]
-        x,y,q=map(int,(d["x"],d["y"],d["ways"]))
+        x,y,q=float(d["x"]),int(d["y"]),int(d["ways"])
         t=int(np.sign(y))
-        saddle=step("Dock")
-        if t<0:saddle=saddle.rotate((0,0,0),(0,0,1),180)
         prefix="Dock/"+port+"/"
-        add(prefix+"seat","service",body,saddle.translate((x,t*43,46)))
         mf=d["family"]=="MicroFit"
         height=8.5 if mf else 2.5*q+3
-        keeper=step("Keeper"+str(int(height*10)))
-        if t<0:keeper=keeper.rotate((0,0,0),(0,0,1),180)
-        add(prefix+"keeper","service","#299b99",keeper.translate((x,t*43,46)))
+        h=float(d["z"])+height/2
         for j in (-1,1):
-            center=(x+j*5.85,y,49+height/2)
+            center=(x,y+t*j*5.85,h)
             if j<0:
-                socket(prefix+str(j),"service",dark,center,(11.55,8.3,height),
-                       [((4.6,5.4,height-2.6),(3.7,0,0))])
+                socket(prefix+str(j),"service",dark,center,(8.3,11.55,height),
+                       [((5.4,4.6,height-2.6),(0,t*3.7,0))])
             else:
-                cube(prefix+str(j),"service","#343941",center,(11.55,8.3,height),.38)
-                cube(prefix+"pilot","service","#414d58",(x-1.8,y,49+height/2),(3.8,5,height-3),.22)
-        cube(prefix+"latch","service",ice if mf else "#677481",(x+1,y+t*4.95,49+height/2),(12,1.2,4),.35)
-        cube(prefix+"hinge","service",dark,(x+5,y+t*4.31,49+height/2),(3,1,3))
-        cube(prefix+"stop","service",dark,(x-6.5,y+t*4.82,49+height/2),(2,1.65,4))
+                cube(prefix+str(j),"service","#343941",center,(8.3,11.55,height),.38)
+                cube(prefix+"pilot","service","#414d58",(x,y-t*1.8,h),(5,3.8,height-3),.22)
+        cube(prefix+"latch","service",ice if mf else "#677481",(x+4.95,y+t,h),(1.2,12,4),.35)
+        cube(prefix+"hinge","service",dark,(x+4.31,y+t*5,h),(1,3,3))
+        cube(prefix+"stop","service",dark,(x+4.82,y-t*6.5,h),(1.65,2,4))
         for i in range(q):
-            u=y+(1.5*(2*(i//2)-1) if mf and q>2 else 0)
-            z=49+(2.75+3*(i%2) if mf else 2.75+i*2.5)
+            u=x+(1.5*(2*(i//2)-1) if mf and q>2 else 0)
+            z=float(d["z"])+(2.75+3*(i%2) if mf else 2.75+i*2.5)
             for j in (-1,1):
-                cube(prefix+f"entry{i}.{j}","service","#11161d",(x+11.72*j,u,z),(.38,2.3,2.3))
-            docks[port,str(i+1)]=(x,u,z)
+                cube(prefix+f"entry{i}.{j}","service","#11161d",(u,y+t*11.72*j,z),(2.3,.38,2.3))
+            docks[port,str(i+1)]=(u,y,z)
 
     packed=b
     old=seed("af-wires")
@@ -375,86 +380,10 @@ def chassis():
                 b=(*xy,49.05 if g=="TEMP" else 53.95)
             r=.91 if awg=="20" else .68 if awg=="22" else .48
             for j,p in enumerate([a,b]):
-                # Terminate each lead at its own contact on the two mating shells.
-                # Whole housings disconnect. LOOP and V5 must leave the same
-                # half of EDGE as the other five deck conductors.
                 from compact4195.service_motion import FEED_RIGHT
-                side=(1 if g in FEED_RIGHT else -1)*(1-2*j)
-                channel=s*(38.7+1.18*(circuit%7))
-                level=50+(circuit//7%5)*1.36
-                if g in ("EDGE","VS","MON","SENSE"):level=64.5+1.4*i
-                entry=x+side*(14.3+.75*(i%4))
-                route=[p, (p[0],p[1],max(p[2]+2,level)),(p[0],channel,level),
-                       (entry,channel,level),(entry,y,z),(x+side*11.84,y,z)]
-                # Keep deck tails below their removable counterparts. The
-                # former up-and-over detour exceeded the cut list on six tails.
-                if g=="EDGE" and not j:
-                    level=49.6+1.15*i
-                    lane=-38.0-i*.94
-                    route=[p,(p[0],p[1],level)]
-                    if i>=5:
-                        route.extend([(44.0-(i-5)*1.4,p[1]-3,level),(44.0-(i-5)*1.4,-18,level)])
-                    route.extend([(entry,lane,level),(entry,y,z),(x+side*11.84,y,z)])
-                if g=="EDGE" and j and i>=5:
-                    route=[p,(p[0],p[1],67+(i-5)*1.45),(entry,-36+(i-5)*1.5,68),
-                           (entry,y,z),(x+side*11.84,y,z)]
-                if g=="VS" and not j:
-                    level=49.8+i*2.1
-                    route=[p,(p[0],p[1],level),(entry,12,level),(entry,y,z),(x+side*11.84,y,z)]
-                # Rear probe ribbons. Reserve individual vertical lanes clear of
-                # the tray posts (outer tangent y=-40) and saddle lips.
-                if g in ("NT2","NT3","NT4"):
-                    contact=(x+side*11.84,y,z)
-                    if j:
-                        lane={"NT2":-41.6,"NT4":-43.1,"NT3":-44.6}[g]
-                        rise=54.3+1.47*i
-                        turn=x+16.7
-                        # Enter Q01 from the sides, avoiding its two component rows.
-                        aisle={"NT2":90.52,"NT4":91.98,"NT3":93.44}[g]
-                        route=[p,(p[0],p[1],rise),(aisle,p[1],rise),
-                               (aisle,lane,rise),(turn+10,lane,z),(turn,lane,z),(turn,y,z),contact]
-                    elif g=="NT2":
-                        # Take the high pair past the same side of the standoff.
-                        u=-85.8+1.24*i
-                        route=[p,(-95+i*1.35,-26.5-i*1.34,52.00),(-86,-26.5-i*1.34,52.0),
-                               (u,-26.5-i*1.34,54.6+i*1.42),(u,-35,54.6+i*1.42),
-                               (-100,-43,z+2),(-132,-43,z+2),(-132,y,z),contact]
-                    else:
-                        # The two returns fly over the longitudinal runs. Give
-                        # the last turn a clear vertical drop outside the trunk.
-                        u=(-83 if g=="NT4" else -77)+i*1.32
-                        level=61.6+1.48*i
-                        turn=x-17.2
-                        pass_y=(-3.5 if g=='NT4' else 18.8)-i*1.35
-                        pass_z=50.8 if g=='NT4' else 52.0
-                        route=[p,(-95+i*1.35,pass_y,pass_z),(-86,pass_y,pass_z),
-                               (u,pass_y,level),(u,-32,level),
-                               (turn,-42.25,level),(turn,-48,level),
-                               (turn,y,z),contact]
-                if g=="SENSE":
-                    lane=41.8+i*1.21
-                    h=55.2+1.75*i
-                    route=[p,(p[0],33,50 if not j else h),(-67.5+1.5*i,33.6,h),(-67.5+1.5*i,lane,h),
-                           (entry,lane,h),(entry,y,z),(x+side*11.84,y,z)]
-                if g in ("NT0","NT1") and j:
-                    h=53.45+i*1.54
-                    aisle=89.2+(1 if g=="NT1" else 0)*1.55
-                    if g=="NT1":aisle+=2.25
-                    route=[p,(p[0],p[1],h),(aisle,p[1],h),(aisle,s*40,h),
-                           (entry,s*40,h),(entry,y,z),(x+side*11.84,y,z)]
-                if g=="MON":
-                    if j:
-                        route=[p,(p[0],p[1],58),(p[0],42,58+i*2.25),
-                               (entry,42,58+i*2.25),(entry,y,z),(x+side*11.84,y,z)]
-                    else:
-                        route=[p,(p[0],p[1],48.5),(-78-i*2.5,p[1],48.5),
-                               (-78-i*2.5,41,60+i*2.3),(entry,42,60+i*2.3),(entry,y,z),(x+side*11.84,y,z)]
-                if g=="VS" and j:
-                    route=[p,(44.5-2.3*i,p[1],64),(44.5-2.3*i,31,64),
-                           (entry,44,64),(entry,y,z),(x+side*11.84,y,z)]
-                if g=="TEMP" and j:
-                    route.insert(2,(p[0]-10+i*1.3,-19,level+4))
-                lead(k+(".plug" if j else ".feed"),route[::-1] if j else route,r)
+                sign=(1 if g in FEED_RIGHT else -1)*(1-2*j)
+                terminal=(x,y+s*sign*11.84,z)
+                lead(k+(".plug" if j else ".feed"),[terminal,p] if j else [p,terminal],r)
         else:
             wires.append(endpoints[end].copy())
         for j,wire in enumerate(wires[-(2 if (g,pin) in docks else 1):]):
@@ -465,16 +394,13 @@ def chassis():
     assert len(set(p[0] for p in parts))==len(parts)
     assert cards["mounts"].keys()<={p[0] for p in parts}
     from compact4195.dress import dress
-    dress(wires,parts)
+    from compact4195.service_motion import DOCKS
+    dress([w for w in wires if w["group"] not in DOCKS],parts)
     b=packed
     model.update(parts=parts,sha256=sha256(b).hexdigest(),variant="4195",drives={c:sum(p[0].startswith(c+"/") for p in parts) for c in model["drives"]})
     (OUT/"compact.bin").write_bytes(b)
     put("af-model",model)
-    put("af-wires",wires)
     put("connections",rows("connections.csv"))
-    from compact4195.viewer_release import keyset,sources,check_links
-    check_links()
-    put("inputs",keyset(sources()))
     studies()
     for name,d in [("cards",cards),("wheels",wheels)]:
         d["model"]=model["sha256"]
@@ -482,6 +408,12 @@ def chassis():
     put("compact-display",dict(model=model["sha256"],pcb=pcb["sha256"],wheels=wheels["sha256"],
         cards=cards["sha256"],cardManifest=stamp(OUT/"compact-cards.json"),pcbManifest=stamp(OUT/"compact-pcb.json"),
         wheelManifest=stamp(OUT/"compact-wheels.json"),deckZ=45.2,instances=instances))
+    from compact4195.router import wire_bank
+    wire_bank(wires,parts)
+    put("af-wires",wires)
+    from compact4195.viewer_release import keyset,sources,check_links
+    check_links()
+    put("inputs",keyset(sources()))
     print(len(parts),"parts,",len(wires),"leads,",len(b),"bytes")
 
 def studies():

@@ -6,6 +6,9 @@ for name in "$@" ; do
     prefix=boards/$name/$name
     dir=cam/$name
     mkdir -p "$dir" checks
+    if [ "$name" = Deck ]; then
+        python3 ../toolchain/fill_window.py "$prefix.kicad_pcb"
+    fi
     kicad-cli sch erc --exit-code-violations -o "checks/$name-erc.txt" "$prefix.kicad_sch"
     kicad-cli pcb drc --exit-code-violations --schematic-parity -o "checks/$name-drc.txt" "$prefix.kicad_pcb"
     layers=F.Cu,B.Cu,F.Mask,B.Mask,F.Paste,Edge.Cuts,F.Silkscreen

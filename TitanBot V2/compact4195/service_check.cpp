@@ -209,3 +209,43 @@ API int gaps(const V* shifts,int count,const V* pts,const int* sizes,const doubl
     }
     return k;
 }
+
+// Local contact corrections for the motion solver. The acceptance sweep
+// still checks entire capsule segments against triangles independently.
+V project(V x,Tri p){
+    V u=p.b-p.a,v=p.c-p.b,w=p.a-p.c,n=u.cross(v);
+    if(n.sq()>1e-20&&u.cross(x-p.a).dot(n)>=0&&v.cross(x-p.b).dot(n)>=0&&w.cross(x-p.c).dot(n)>=0)
+        return n*(n.dot(x-p.a)/n.sq());
+    auto line=[](V y,V d){return y-d*clamp(y.dot(d)/max(1e-20,d.sq()),0.,1.);};
+    V a=line(x-p.a,u),b=line(x-p.b,v),c=line(x-p.c,w);
+    if(a.sq()>b.sq())a=b;
+    return a.sq()<c.sq()?a:c;
+}
+void nearest(V x,const Mesh& m,int k,double& d,V& ans){
+    auto& node=m.nodes[k];
+    if(node.box.gap({x,x})>=d)return;
+    if(node.left){
+        nearest(x,m,node.left,d,ans);nearest(x,m,node.right,d,ans);return;
+    }
+    for(int i=node.start;i<node.end;++i){
+        V h=project(x,m.tri[i]);
+        if(h.sq()<d){ans=h;d=h.sq();}
+    }
+}
+// Reject whole 16-point blocks before point-to-triangle tests.
+API void correct(const V* shifts,const V* p,int n,const double* sizes,V* delta){
+    for(int start=0;start<n;start+=16){
+        int end=min(start+16,n);
+        Box b;double d=0;
+        for(int i=start;i<end;i++){b.add(p[i]);d=max(d,sizes[i]);delta[i]={};}
+        for(int j=0;j<(int)meshes.size();++j){
+            const auto& m=meshes[j];
+            if(b.gap(m.nodes[0].box.shifted(shifts[j]))>d*d)continue;
+            for(int i=start;i<end;i++){
+                V offset{};double dist=sizes[i]*sizes[i];
+                nearest(p[i]-shifts[j],m,0,dist,offset);
+                if(dist>1e-15)delta[i]=delta[i]+offset*(sizes[i]/sqrt(dist)-1.);
+            }
+        }
+    }
+}

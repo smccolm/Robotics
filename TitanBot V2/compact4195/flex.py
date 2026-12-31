@@ -52,7 +52,7 @@ def fit(p, delta, correction=None):
     result[b:] = p[b:]+delta
     return result
 
-def separate(paths,shift,active,radii):
+def separate(paths,shift,active,radii,contact=None):
     """Resolve sampled jacket contacts at rest stops. Only free spans can move.
     The sweep separately checks intermediate frames and uncaught contacts.
     """
@@ -76,7 +76,11 @@ def separate(paths,shift,active,radii):
     def add(F,index,values):
         for a in range(3):
             F[:,a]+=np.bincount(index,values[:,a],minlength=len(F))
-    for it in range(62):
+    if contact:
+        dll,positions,goal_lengths=contact
+        clearance=r+.24
+        obstacle=np.zeros_like(p)
+    for it in range(22 if contact else 62):
         if not it%6:
             here=scipy.spatial.cKDTree(p)
             pairs=here.sparse_distance_matrix(tree,2.55,output_type="ndarray")
@@ -85,9 +89,13 @@ def separate(paths,shift,active,radii):
             mask=ids[i]!=ids[j]
             i,j=i[mask],j[mask]
         force=(base-p)*.012
+        if contact:
+            if it%3==0:
+                dll.correct(positions,p,len(p),clearance,obstacle)
+            force+=obstacle*.30
         def pressure(delta,reach):
             d=np.maximum(1.e-6,np.linalg.norm(delta,axis=1))
-            return delta*(np.maximum(reach+.27-d,0)*.13/d)[:,None]
+            return delta*(np.maximum(reach+.27-d,0)*(.23 if contact else .13)/d)[:,None]
         add(force,a,pressure(p[a]-cloud[b],r[a]+fixed_r[b]))
         impulse=pressure(p[i]-p[j],r[i]+r[j])
         add(force,i,impulse)
@@ -99,7 +107,7 @@ def separate(paths,shift,active,radii):
         d=p[edges+1]-p[edges]
         l=np.linalg.norm(d,axis=1)
         goal=np.linalg.norm(base[edges+1]-base[edges],axis=1)
-        err=np.bincount(ids[edges],l-goal)
+        err=np.bincount(ids[edges],l)-goal_lengths if contact else np.bincount(ids[edges],l-goal)
         grad=np.zeros_like(p)
         unit=d/np.maximum(l[:,None],1e-8)
         grad[edges+1]+=unit
@@ -109,7 +117,7 @@ def separate(paths,shift,active,radii):
         p-=np.clip(err/np.maximum(denom,1e-8),-.7,.7)[ids,None]*direction
     return dict(zip(active,np.split(p-base,np.cumsum(sizes)[:-1])))
 
-def bake(steps,wires,bindings):
+def bake(steps,wires,bindings,rig=None):
     """Store only the curves that change. Subdivide on arc-length error and
     displacement so both playback directions follow one verified path.
     """
@@ -120,6 +128,13 @@ def bake(steps,wires,bindings):
     shifts={n:np.zeros(3) for n in initial}
     offsets={n:np.zeros(3) for n in initial}
     adjustments={n:np.zeros_like(p) for n,p in initial.items()}
+    if rig:
+        dll,groups,parts=rig
+        lookup={n:g for g,names in groups.items() for n in names}
+        owners=[lookup[p[0]] for p in parts]
+        pose=np.zeros((len(owners),3))
+        lo=np.array([p[5] for p in parts])
+        hi=lo+65535*np.array([p[6] for p in parts])
     for step in steps:
         curves=step["curves"]={}
         moves=step["move"]
@@ -130,6 +145,81 @@ def bake(steps,wires,bindings):
             delta=np.subtract(moves.get(b,[0]*3),first)
             if delta.any():
                 changes[n]=delta
+        if rig:
+            travel=np.array([moves.get(n,(0.,0.,0.)) for n in owners],float)
+            pose+=travel
+        if rig and (any(k.endswith((".feed",".plug")) for k in changes) or "B10" in moves and len(moves)==1):
+            # A board or plug can displace a neighbouring lead even when
+            # neither end of that lead moves. Include all jackets around the
+            # swept solids. Batch the envelope query in centreline samples.
+            moving=np.any(travel,axis=1)
+            l=lo[moving]+pose[moving]-np.maximum(0,travel[moving])
+            h=hi[moving]+pose[moving]-np.minimum(0,travel[moving])
+            for n,line in paths.items():
+                if n in changes or not n.endswith((".feed",".plug")):continue
+                points=line+shifts[n]
+                pad=radii[n]+1.25
+                mask=np.all((points.max(axis=0)>l-pad)&(points.min(axis=0)<h+pad),axis=1)
+                if mask.any() and np.any(np.all((points[:,None,:]>l[mask]-pad)&
+                                                (points[:,None,:]<h[mask]+pad),axis=-1)):
+                    changes[n]=np.zeros(3)
+            if not changes:continue
+            # Small increments keep the solver on the same side of walls
+            # as it was in the previous accepted pose.
+            size=np.linalg.norm(travel,axis=1).max()
+            count=max(2,int(np.ceil(size/.48)))
+            for key in changes:
+                curves[key]=[[0,len(blob)//4]]
+                blob.extend(paths[key].astype("<f4").tobytes())
+            for tick in range(1,count+1):
+                u=tick/count
+                trans={key:shifts[key]-(1-u)*np.asarray(moves.get(a,[0]*3))
+                       for key,(a,b) in bindings.items()}
+                predicted=paths.copy()
+                for name,delta in changes.items():
+                    line=paths[name]
+                    s=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(line,axis=0),axis=1))]
+                    # Carry a short straight tail with each housing. Decay
+                    # toward the fixed leg to avoid pulling the entire loom.
+                    span=min(27.,s[-1]*.7)
+                    def influence(distance):
+                        z=np.clip((distance-2.6)/span,0,1)
+                        return 1-z*z*(3-2*z)
+                    start=np.asarray(moves.get(bindings[name][0],[0]*3))
+                    stop=start+delta
+                    predicted[name]=line+((influence(s)-1)[:,None]*start+
+                                           influence(s[-1]-s)[:,None]*stop)/count
+                corr=separate(predicted,trans,changes,radii,(dll,pose-(1-u)*travel,
+                              np.array([length(initial[k]) for k in changes])))
+                for name,d in changes.items():
+                    p=paths[name]
+                    ref=initial[name]
+                    q=predicted[name]+corr[name]
+                    def frame(f):
+                        # Scale the current bow about its current chord.
+                        # Never feed the pressure correction through a
+                        # second fit of the original resting shape.
+                        line=(1-f)*p+f*q
+                        chord=np.linspace(line[0],line[-1],len(line))
+                        bow=line-chord
+                        def error(a):return length(chord+a*bow)-length(ref)
+                        if error(0)>=0:raise ValueError((name,"insufficient slack"))
+                        return chord+brentq(error,0.,16.)*bow
+                    def append(left,x,right,y):
+                        if length(ref)-length((x+y)/2)>.00195:
+                            mid=(left+right)/2
+                            if right-left<1e-5:raise ValueError((name,"motion refinement"))
+                            z=frame(mid)
+                            append(left,x,mid,z)
+                            append(mid,z,right,y)
+                        else:
+                            curves[name].append([(tick-1+right)/count,len(blob)//4])
+                            blob.extend(y.astype("<f4").tobytes())
+                    end=frame(1)
+                    append(0,p,1,end)
+                    paths[name]=end
+            for name,d in changes.items():offsets[name]+=d
+            continue
         predicted=paths.copy()
         for n,d in changes.items():
             predicted[n]=fit(initial[n],offsets[n]+d)

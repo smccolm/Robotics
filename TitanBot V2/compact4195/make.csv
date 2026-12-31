@@ -62,7 +62,6 @@ AK01,Servo tap board,3,FR4,Panelize 5.4 x 6.2 x 0.8 mm. Two 35 um layers. AK01.s
 AF02,Control guard,1,Blu Lava Black,Print AF02.stl. Post-cure per supplier and gauge bores.,,,,,,AF02.step,,In house
 AF05,Rear stiffener,1,G10,Route from 1.4 mm sheet. Assemble dry.,,,,,,AF05.step,,PCBWay RFQ
 AF06,Seat,16,G10,Nest in same 1.4 mm sheet. Cut ID first.,,,,,,AF06.step,,PCBWay RFQ
-AF08,Monitor support,1,PEEK,Mill. STL for trial fit only.,,,,,,AF08.step,,PCBWay RFQ
 AF09,Support bond,1,Adhesive film,Die-cut to STEP. Keep solder and screw access clear.,,,,,,AF09.step,,PCBWay RFQ
 AH02-G2,Motor seat,2,G10,"Route, lap to selected thickness",30.0,16.8,0.9,453.1056,,AH02-G2.step,AH02-G2.dxf,PCBWay RFQ
 AH02-G6,Motor seat,2,G10,"Route, lap to selected thickness",30.0,16.8,1.0,503.4506,,AH02-G6.step,AH02-G6.dxf,PCBWay RFQ
@@ -73,6 +72,7 @@ BD02,Five-wire forming gauge (bench),1,Blu Lava Black,"Print one. Verify 10 mm s
 BA04,Servo pair forming gauge (bench),1,Blu Lava Black,"Print and post-cure. Check 10 mm span, 1.82 channel, two finished 1.10 bores at 3.50 pitch. See PowerEntry.md.",24.0,29.0,3.8,2516.7559,,BA04.step,BA04.stl,In house
 AM01,Camera carrier,1,Blu Lava Black,Gauge the cured spline before printing. Confirm both catch releases. AM02.step shows B14 fitted.,21.959,31.8,47.545,2583.2316,,AM01.step,AM01.stl,In house
 AM03,Pan spline gauge,1,Blu Lava Black,Print adjacent to carrier trial in matching orientation. Check the three fits and record the selected profile.,31.917,12.0,4.02,1104.5172,,AM03.step,AM03.stl,In house
+AF08,Monitor support with side outlets,1,PEEK,Mill and gauge wire outlets,,,,,,cad/MonitorSupport.step,,PCBWay RFQ
 H4195,Blind socket spindle,4,17-4 PH H1150,Check double flat and gauge M1.6 x 0.35,,,,,,cad/DriveStud.step,,PCBWay RFQ
 R4195,Hub multipole ring,4,Bonded magnetic composite,ID 13 OD 20.5 depth 1.6 including bond. 16 axial pole pairs,,,,,,cad/FL-Station.step,,Mainrich Magnets RFQ
 AH-FL,FL mount,1,Tough resin,Print and gauge,,,,,,cad/FL-Cradle.step,,In house
@@ -81,12 +81,10 @@ AH-RL,RL mount,1,Tough resin,Print and gauge,,,,,,cad/RL-Cradle.step,,In house
 AH-RR,RR mount,1,Tough resin,Print and gauge,,,,,,cad/RR-Cradle.step,,In house
 CoolingTray,CoolingTray,1,Tough resin,Print and gauge,,,,,,cad/CoolingTray.step,,In house
 SocketCarrier,SocketCarrier,1,Tough resin,Print and gauge,,,,,,cad/SocketCarrier.step,,In house
-Dock,Dock,10,Tough resin,Print and gauge,,,,,,cad/Dock.step,,In house
-Keeper85,Keeper85,2,Tough resin,Print and gauge,,,,,,cad/Keeper85.step,,In house
-Keeper130,Keeper130,5,Tough resin,Print and gauge,,,,,,cad/Keeper130.step,,In house
-Keeper155,Keeper155,1,Tough resin,Print and gauge,,,,,,cad/Keeper155.step,,In house
-Keeper180,Keeper180,1,Tough resin,Print and gauge,,,,,,cad/Keeper180.step,,In house
-Keeper205,Keeper205,1,Tough resin,Print and gauge,,,,,,cad/Keeper205.step,,In house
+BankL,BankL,1,Tough resin,Print and gauge,,,,,,cad/BankL.step,,In house
+BankR,BankR,1,Tough resin,Print and gauge,,,,,,cad/BankR.step,,In house
+CoverL,CoverL,1,Tough resin,Print and gauge,,,,,,cad/CoverL.step,,In house
+CoverR,CoverR,1,Tough resin,Print and gauge,,,,,,cad/CoverR.step,,In house
 BridgeShim,BridgeShim,2,Tough resin,Print and gauge,,,,,,cad/BridgeShim.step,,In house
 ImuSpacer,ImuSpacer,1,Tough resin,Print and gauge,,,,,,cad/ImuSpacer.step,,In house
 AG01,AG01,2,FR4,4 layers 35 um each. Fill and cap thermal vias. Mark L or S,,,,,,boards/AG01/AG01.kicad_pcb,,PCBWay RFQ

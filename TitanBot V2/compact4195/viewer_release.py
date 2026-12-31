@@ -73,7 +73,7 @@ def digest(p):
 def sources():
     # Check the authored design and the immutable reference components used
     # to build it. Hardware measurements remain a separate qualification.
-    tracked={HERE/p for p in ("docks.csv","connections.csv","viewer_build.py","service_motion.py","dress.py",
+    tracked={HERE/p for p in ("docks.csv","connections.csv","viewer_build.py","service_motion.py","dress.py","router.py","routing.cpp",
         "buy.csv","make.csv","checks/converters.csv","checks/power.csv")}
     for name in ("compact-pcb","compact-cards"):
         for key,value in read(name)["sources"].items():
@@ -110,7 +110,7 @@ def check_links():
         expected=[(a,b)]
         if g in docks:
             expected=[(a,f"{g}.{i}.A"),(f"{g}.{i}.B",b)]
-            if f"Dock/{g}/seat" not in names:raise ValueError("Missing "+g)
+            if f"Dock/{g}/pilot" not in names:raise ValueError("Missing "+g)
         if r["awg"]=="post":
             expected=[]
             if f"Post/{g}/{i}/pin" not in names:raise ValueError("Missing "+a)
@@ -123,7 +123,7 @@ def inventory(paths):
     tracked=set(paths.values())|{FAB/"compact-studio.json",FAB/"inputs.json",HERE/"viewer_release.py"}|sources()
     for folder,pattern in (("boards","*/*.kicad_pcb"),("cam","*/*"),("cad","*.step")):
         tracked.update(p for p in (HERE/folder).glob(pattern) if p.is_file())
-    tracked.update(HERE/p for p in ("firmware/dual.h","vehicle.py","viewer_build.py","check_service.py","flex.py","service_check.cpp","dock_gravity.py","service_cad.py","docks.py"))
+    tracked.update(HERE/p for p in ("firmware/dual.h","vehicle.py","viewer_build.py","check_service.py","flex.py","service_check.cpp","wheel_clearance.py","dock_gravity.py","service_cad.py","docks.py"))
     tracked.update(ROOT/p for p in ("studio/installed.py","studio/compact.py","compact_demo.py",
         "rig.py","compact_cards.py","compact_pcb.py","lab.py"))
     return keyset(tracked)
@@ -142,7 +142,7 @@ def validate(paths):
     if motion["inputs"]!=inputs() or motion["digest"]!=digest(FAB/"service.bin"):
         raise ValueError("Rebuild cable motion and rerun the assembly sweep")
     if read("gravity")["inputs"]!=support_inputs():
-        raise ValueError("Rebuild edge support gravity tests")
+        raise ValueError("Rebuild bolted bank gravity tests")
     stills=read("compact-studio")
     keys={"card"+n for n in read("compact-cards")["boards"]}
     keys.update("""pcbAF wheelRoot wheelDome wheelCompact motorAZ feedback service powerBA probeBE hostBD

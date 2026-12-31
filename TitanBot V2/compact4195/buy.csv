@@ -1,6 +1,6 @@
 id,item,quantity,part_no,supplier,url,evidence,verification,model_groups
 B05,Metal gear servo,3,1143,Adafruit,https://www.adafruit.com/product/1143,STEP,"MG90D. Confirm spline count, shaft load, supplied retainer and shaft thread before accepting B54 or B55",MG90D shell|MG90D spline|MG90D pigtail|MG90D boss
-B06,Socket head cap screw,54,CB3-8,MISUMI,https://us.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB3-8,nominal,Keep the sixteen keel screws. Delete the sixteen top tie screws and four controller screws.,M3x8
+B06,Socket head cap screw,58,CB3-8,MISUMI,https://us.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB3-8,nominal,Includes four bank standoff screws from below AF01,M3x8
 B07,Socket head cap screw,2,CB3-6,MISUMI,https://us.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB3-6,nominal,Retain only the Z02 pair.,M3x6
 B09,Dual H-bridge,2,2130,Pololu,https://www.pololu.com/product/2130/resources,Pololu 0J1615 / 0J1616,Socket module with VMM and both sense contacts omitted on the male side. Verify SLEEP bias and current sense links.,AWL and AWR carriers
 B10,Controller,1,ESP32-S3-DevKitC-1U-N16R8,Mouser,https://www.mouser.com/en/ProductDetail/Espressif-Systems/ESP32-S3-DevKitC-1U-N16R8?qs=LnCj936TGbWl7g3zW1NUIA%3D%3D,"DevKitC-1 v1.1 DXF and schematic, WROOM-1U Fig 10-2","44 holes, 22.86 row spacing. Inspect installed header, USB reach, socket center and shield relief on the 1U revision.",ESP32 S3 1U|B10 populated board and Micro-B ports|DevKit strip|DevKit pins|AQ module and socket
@@ -138,6 +138,8 @@ AGB4,AG01 L.R1,1,MCS04020D4022BE000,DigiKey,https://www.digikey.com/en/products/
 AGB5,"AG01 L.C5, S.C5",2,GRT1555C1H220JA02D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRT1555C1H220JA02D/10701179,AF candidate,"Assembly lot. Confirm value, orientation, bias derating and effective capacitance.",AF
 AGB7,"AG01 L.R3, S.R3",2,RC0402FR-0713KP,DigiKey,https://www.digikey.com/en/products/detail/yageo/RC0402FR-0713KP/17005840,AF candidate,"Assembly lot. Confirm value, orientation, bias derating and effective capacitance.",AF
 AGB8,AG01 S.R1,1,MCS04020D4222BE100,DigiKey,https://www.digikey.com/en/products/detail/vishay/MCS04020D4222BE100/2801821,AF candidate,"Assembly lot. Confirm value, orientation, bias derating and effective capacitance.",AF
+POST18,Through threaded M3 bank spacer,4,HFF-M3-18-S5.5-BZP,Vital Parts,https://www.vital-parts.co.uk/threaded-hex-standoffs-female-female/7816-hff-m3-18-s55-bzp,4195 prototype,Confirm drawing and fit on first article,POST18
+CAP35,Bank cover screw M3 x 35,4,SSC-M3-35-A2,Accu,https://www.accu.co.uk/metric-cap-head-screws/2806-SSC-M3-35-A2,4195 prototype,Confirm drawing and fit on first article,CAP35
 B01,Metal shaft TT with quadrature,4,4195,Lee's Electronic,https://leeselectronic.com/en/product/4195-tt-motor-3-6vdc-metal-gearbox-w-quadrature-encoder.html,4195 prototype,Confirm drawing and fit on first article,B01
 B56,5 V motor supply,1,D24V25F5 / 2850,Pololu,https://www.pololu.com/product/2850,4195 prototype,Confirm drawing and fit on first article,B56
 AGL-R2,Logic only 10k,1,MCS04020D1002BE100,DigiKey,https://www.digikey.ca/en/products/result?keywords=MCS04020D1002BE100,4195 prototype,Confirm drawing and fit on first article,AGL-R2

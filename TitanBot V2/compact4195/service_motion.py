@@ -7,19 +7,20 @@ PROBES = ("DRVR", "DRVL", "L", "S", "M")
 SERVOS = ("PAN", "JAW_L", "JAW_R")
 UNDER = (*CORNERS, "ENCF", "ENCR", "PING")
 DOCKS = ("EDGE", "VS", "TEMP", "NT0", "NT1", "NT2", "NT3", "NT4", "MON", "SENSE")
-FEED_RIGHT = ("EDGE", "MON", "SENSE", "TEMP")
+FEED_RIGHT = ("EDGE", "VS")
 CARDS = {"EDGE":"AA01", "VS":"AA01", "MON":"N01", "SENSE":"N01"}
 
 
 def component(p):
     """Classify solids by actual detachable unit. Soldered ends stay on their board."""
     n, group = p[:2]
+    if n.startswith("Bank/"):
+        tag=n.split("/")[-1]
+        if tag.startswith("Cap35"):return "bank screws"
+        if tag=="cover":return "covers"
+        return "deck"
     if n.startswith("Dock/"):
         _, port, tag = n.split("/")
-        if tag == "keeper":
-            return port+".keeper"
-        if tag == "seat":
-            return "deck"
         positive = tag in ("1", "latch", "pilot", "hinge") or tag.endswith(".1")
         return port + (".A" if positive == (port in FEED_RIGHT) else ".B")
     if n.startswith("Post/"):
@@ -140,11 +141,10 @@ def sequence(groups):
         step(label, dict.fromkeys(names, [0,0,h]), port)
     def dock(port):
         a, b = port+".A", port+".B"
-        side = -1 if port in ("EDGE","TEMP","NT0","NT2","NT3","NT4") else 1
-        sign = 1 if port in FEED_RIGHT else -1
-        step(port+" · keeper", {port+".keeper":[0,side*18,0]})
-        step(port+" · saddle", {a:[0,side*3,3], b:[0,side*3,3]})
-        step(port+" · inline latch", {a:[4*sign,0,0], b:[-4*sign,0,0]},port)
+        side = -1 if port in ("EDGE","TEMP","NT0","NT2","NT4") else 1
+        sign = side if port in FEED_RIGHT else -side
+        lift(port+" · lift from pocket", 1.8, a,b)
+        step(port+" · inline latch", {a:[0,2.1*sign,0], b:[0,-2.1*sign,0]},port)
     step("BAT · pack coupling", {"BAT":[0,10,0]}, "BAT")
     lift("CAM · X58", 9, "CAM", port="CAM")
     lift("Bridge · release screws", 12, "bridge bolts")
@@ -152,29 +152,31 @@ def sequence(groups):
     for i, name in enumerate(SERVOS):
         lift(f"{name} · J{i+4}", 8, name, port=name)
     lift("Bridge · camera and pan", 50, "bridge","bridge bolts","PAN","CAM")
+    lift("Banks · withdraw four M3 screws", 38, "bank screws")
+    lift("Banks · lift both covers", 56, "covers","bank screws")
     for port in ("EDGE","VS"):
         dock(port)
-    lift("AA01 · servo carrier", 26, "AA01", "VS.B","EDGE.B","JAW_L","JAW_R")
+    lift("AA01 · servo carrier", 13, "AA01","JAW_L","JAW_R")
     lift("Permit · release screws", 11, "permit bolts")
-    lift("Z02 · Z1 and Z2 sockets", 21, "Z02","permit bolts",port="Z1 + Z2")
+    lift("Z02 · Z1 and Z2 sockets", 12, "Z02","permit bolts",port="Z1 + Z2")
     for port in ("TEMP","NT0","NT1","NT2","NT3","NT4"):
         dock(port)
-    lift("Q01 · ADC and probe tails", 12, "Q01", "TEMP.B", *(f"NT{i}.B" for i in range(5)))
+    lift("Q01 · ADC and probe tails", 4.8, "Q01")
     for i, name in enumerate(PROBES[:2]):
-        lift(name+" · driver socket", 13, name, f"NT{i}.A", port=name)
+        lift(name+" · driver socket", 5, name, port=name)
     for name in ("FAN","BLE","RF"):
         lift(name+" · "+("coax snap" if name=="RF" else "XH"), 5 if name=="RF" else 9, name, port=name)
     lift("Tray · release screws", 13, "tray bolts")
     lift("Tray · blower and antenna", 53, "tray bolts","tray","RF","BLE","FAN")
     lift("Converters · release screws", 22, "converter bolts")
     for i, name in enumerate(PROBES[2:], 2):
-        lift(name+" · regulator socket", 15, name, f"NT{i}.A", port=name)
+        lift(name+" · regulator socket", 5, name, port=name)
     for port in ("MON","SENSE"):
         dock(port)
-    lift("N01 · monitor", 15, "N01","MON.B","SENSE.B")
-    lift("B10 · dual headers", 15, "B10",port="B10")
-    lift("IMU · release screw", 21, "IMU bolt")
-    lift("IMU · four-way socket", 12, "IMU",port="IMU")
+    lift("N01 · monitor", 6, "N01")
+    lift("B10 · dual headers", 7.5, "B10",port="B10")
+    lift("IMU · release nut and retain screw", 3, "IMU bolt")
+    lift("IMU · four-way socket", 4.6, "IMU","IMU bolt",port="IMU")
     lift("Deck · release fasteners", 14, "deck bolts")
     lift("Deck · support at 25 mm", 25, *sorted(above.union(UNDER)))
     for name in UNDER:

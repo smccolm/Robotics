@@ -12,6 +12,10 @@ export async function installation(parts,leads,viewer){
   const [plan,binary,gravity]=await Promise.all([read('service.json'),read('compact/service.bin','arrayBuffer'),read('gravity.json')]);
   await verifyBinary(binary,plan.digest,'Service motion');
   const table=new Float32Array(binary),{report,steps}=plan;
+  const {hardware,movingJackets}=report.wheelBounds;
+  const minGap=g=>(Math.floor(Math.min(...Object.values(g))*100)/100).toFixed(2);
+  $('qWheelGap').textContent='Wheel clearance through service · banks and fasteners ≥ '+
+    minGap(hardware)+' mm · bank wires ≥ '+minGap(movingJackets)+' mm';
   const slider=$('qStep'),chapter=$('qChapter'),issues=$('qIssues'),panel=$('qService');
   const owner=new Map(),objects=new Map(),clips=new Map();
   for(const [key,members] of Object.entries(plan.groups))for(const n of members)owner.set(n,key);
@@ -58,7 +62,7 @@ export async function installation(parts,leads,viewer){
     if(!range.length){panel.hidden=true;return}
     chapter.replaceChildren(new Option('Installed · 4195','-1'));
     range.forEach((k,i)=>chapter.add(new Option((i+1)+' · '+steps[k].label,i)));
-    $('qGravity').hidden=$('qChecks').hidden=id!=='built';
+    $('qWheelGap').hidden=$('qGravity').hidden=$('qChecks').hidden=id!=='built';
     pose(0);
   }
   const extent=()=>ease(Math.min(1,progress/11))*.6+ease(T.MathUtils.clamp((progress-55)/13,0,1))*.4;
@@ -144,13 +148,30 @@ export async function installation(parts,leads,viewer){
     const keys=Object.keys(steps[range[Math.max(0,active)]].move);
     focus(base.filter(([,p,k])=>keys.includes(k)).map(([m])=>m));
   };
+  const scope=$('qFilter');
+  const inScope=([,,,a,b])=>scope.value==='all'||[a,b].some(n=>n in movingJackets||n in hardware);
+  scope.onchange=()=>{const current=stage;stage=-1;review(Math.max(0,current))};
+  $('qNextOverlap').onclick=()=>{
+    const count=report.stages.length;
+    for(let d=1;d<=count;d++){
+      const i=(stage+d)%count;
+      if(!report.stages[i].issues.some(k=>{
+        const row=report.findings[k];
+        return inScope(row)&&['crossing','overlap'].includes(row[6]);
+      }))continue;
+      jump(i?i-.5:0);
+      issues.selectedIndex=0;
+      $('qLocate').click();
+      break;
+    }
+  };
   let stage=-1;
   function review(index){
     if(index===stage)return;
     stage=index;
     const r=report.stages[index];
     const counts={},order=['crossing','overlap','tight','close','interface','review'];
-    const pending=r.issues.map(i=>report.findings[i]).sort((a,b)=>order.indexOf(a[6])-order.indexOf(b[6]));
+    const pending=r.issues.map(i=>report.findings[i]).filter(inScope).sort((a,b)=>order.indexOf(a[6])-order.indexOf(b[6]));
     for(const row of pending)counts[row[6]]=(counts[row[6]]||0)+1;
     const prefix=index?'New or worse than seated':'Installed';
     $('qReport').textContent=prefix+' · '+r.frames+' poses · '+((counts.overlap||0)+(counts.crossing||0))+
@@ -204,39 +225,41 @@ function gravityBench({scene,chassis,frame,draw,cam,orbit,getWidth},parts,gravit
     const key=dock.value,trial=gravity.tests[key];
     caseData=trial[which.value];
     const {x,side}=trial;
-    groups=Array.from({length:3},()=>{
+    groups=Array.from({length:1},()=>{
       const g=new T.Group();
       g.matrixAutoUpdate=false;root.add(g);
       return g;
     });
     for(const m of parts){
       const selected=m.name.startsWith('Dock/'+key+'/');
-      if(!selected&&m.name!=='AF01'&&!/^[FR][LR]\/(Hub|Roller|Rim|Wheel_|Spider|Axle|Core|Outer|Blind)/.test(m.name))continue;
+      const bank=m.name.startsWith('Bank/'+(side>0?'L':'R')+'/') &&
+        (which.value!=='free'||!/(cover|Cap35)/.test(m.name));
+      if(!selected&&!bank&&m.name!=='AF01'&&!/^[FR][LR]\/(Hub|Roller|Rim|Wheel_|Spider|Axle|Core|Outer|Blind)/.test(m.name))continue;
       const clone=m.clone();
       clone.matrixAutoUpdate=false;
       clone.matrix.copy(m.matrixWorld);clone.visible=true;
-      const parent=selected?groups[m.name.endsWith('seat')?0:m.name.endsWith('keeper')?2:1]:root;
+      const parent=selected?groups[0]:root;
       parent.add(clone);
     }
-    const free=which.value==='free',target=new T.Vector3(x,side*49,free?26:51);
-    frame(target,free?160:64,target.clone().add(new T.Vector3(83,side*39,16)));
+    const free=which.value==='free',target=new T.Vector3(x,side*(free?57:26),free?38:76);
+    frame(target,free?178:78,target.clone().add(new T.Vector3(83,side*39,16)));
     show(0);
   }
   function show(i){
     slider.value=i;
-    const {x,side,heavy}=gravity.tests[dock.value];
-    for(const [j,[dx,dy,dz,w,a,b,c]] of caseData.frames[i].entries()){
+    const {x,side,heavy,height}=gravity.tests[dock.value];
+    for(const [j,[dx,dy,dz,w,a,b,c]] of [caseData.frames[i]].entries()){
       const g=groups[j];
       g.matrix.makeRotationFromQuaternion(new T.Quaternion(a*side,b,c*side,w));
-      g.matrix.multiply(new T.Matrix4().makeTranslation(-x,-side*43,-46));
-      g.matrix.premultiply(new T.Matrix4().makeTranslation(x+dx,side*(43+dy),46+dz));
+      g.matrix.multiply(new T.Matrix4().makeTranslation(-x,-side*26,-68-height/2));
+      g.matrix.premultiply(new T.Matrix4().makeTranslation(x+dx,side*(26+dy),68+height/2+dz));
       g.matrixWorldNeedsUpdate=true;
     }
     const t=i/gravity.rate;
     const contacts=Object.entries(caseData.contacts).filter(([,time])=>time<=t)
       .map(([s])=>s.replace(/wheel-?1/,'wheel')).join(' · ');
-    $('qResult').textContent=t.toFixed(2)+' s · final drop '+caseData.drop.toFixed(2)+' mm. '+
-      (which.value==='hook'?'12 g check '+heavy.drop.toFixed(2)+' mm. ':'')+
+    $('qResult').textContent=t.toFixed(2)+' s · peak travel '+caseData.peak.toFixed(2)+' mm. '+
+      (which.value==='secured'?'12 g check '+heavy.peak.toFixed(2)+' mm. ':'')+
       'Contacts so far · '+(contacts||'none')+'. MuJoCo · simplified contact shapes.';
     draw();
   }

@@ -13,11 +13,10 @@ def write(file,rows):
     w.writerows(rows)
     put(HERE/file,out.getvalue())
 
-# Connector axis along X. Lift laterally into free air before unlatching.
-# Positions refer to the centre of the tether, in the installed STEP frame.
-stations={"NT2":(-115,-1,4),"NT4":(-76,-1,4),"NT3":(-36,-1,4),"NT0":(7,-1,4),
-          "EDGE":(62,-1,7),"TEMP":(102,-1,5),"MON":(-31,1,4),"SENSE":(7,1,6),
-          "NT1":(87,1,4),"VS":(47,1,2)}
+# Inline pairs in two through-fastened banks. The pin rows are vertical.
+stations={"NT2":(-26.5,-1,4),"NT4":(-10.5,-1,4),"NT0":(0,-1,4),
+          "TEMP":(10.5,-1,5),"EDGE":(26.5,-1,7),"MON":(-26.5,1,4),
+          "SENSE":(-10.5,1,6),"NT3":(0,1,4),"NT1":(10.5,1,4),"VS":(26.5,1,2)}
 contacts=read(ROOT/"electronics/deck/contacts.csv")
 deck={(r["group"],int(r["pin"])):r for r in contacts}
 def schedule():
@@ -60,7 +59,7 @@ def schedule():
             else:
                 b="AA01.J1."+ident[-1] if ident.startswith("AA1.") else "AA01.J7.1" if ident=="AA3.1" else b
                 i={"AA3.1":6,"AA4.1":7}.get(ident,int(ident[-1]))
-                add(a,b,net,awg,"EDGE",i,100 if i<=5 else 220)
+                add(a,b,net,awg,"EDGE",i,100 if i==1 else 160 if i<=5 else 220)
         elif g in groups:
             pin=int(a[-1])+1
             add(f"AA01.J{groups[g]}.{pin}",b,net,26,g,pin,5*math.ceil((float(nom)*1.05+10)/5))
@@ -70,7 +69,7 @@ def schedule():
             assert deck[g,pin]["net"]==net
             add(deck[g,pin]["ref"]+"."+str(pin),b,net,awg,g,pin,
                 5*math.ceil((float(nom)*1.05+10+(32 if g=="PING" else 0))/5))
-    for g,t,mm in [("MON","N01.J1",210),("SENSE","N01.J2",250),("TEMP","Q01.J1",175)]:
+    for g,t,mm in [("MON","N01.J1",210),("SENSE","N01.J2",250),("TEMP","Q01.J1",260)]:
         for pin in range(1,3 if g=="MON" else 5):
             p=deck[g,pin]
             add(p['ref']+"."+str(pin),f"{t}.{pin}",p["net"],20 if g=="MON" else 26,g,pin,mm)
@@ -88,7 +87,7 @@ def schedule():
     assert all(count[k]==(2 if k=="MON" else 4 if k in ["TEMP","SENSE"] else q) for k,(_,s,q) in stations.items())
     write("connections.csv",wires)
     write("docks.csv",[dict(port=k,family="MicroFit" if k in ("VS","MON") else "SM",
-            ways=q,loaded=count[k],x=x,y=s*51,z=49,release_axis="+Y" if s>0 else "-Y")
+            ways=q,loaded=count[k],x=x,y=s*26,z=68,release_axis="+Y" if s>0 else "-Y")
             for k,(x,s,q) in stations.items()])
 
 def drawing():
@@ -108,17 +107,17 @@ def drawing():
         svg.extend([f'<rect x="{cx-w*1.8:.1f}" y="{cy-h*1.8:.1f}" width="{w*3.6}" height="{h*3.6}" rx="4" fill="#102b39" stroke="#7297aa"/>',
                     f'<text x="{cx}" y="{cy+5}" font-size="15" text-anchor="middle">{title}</text>'])
     for name,(x,s,n) in stations.items():
-        cx,cy=635+x*3.6,289-s*183.6
+        cx,cy=635+x*3.6,289-s*93.6
         power=name in ("VS","MON")
         color="#ffbd63" if power else "#75dfcb"
-        w=(36 if power else 26)*3.6
+        w=36
         svg.extend([f'<rect x="{cx-w/2:.1f}" y="{cy-17}" width="{w}" height="34" rx="6" fill="{color}"/>',
-                    f'<text x="{cx}" y="{cy+5}" text-anchor="middle" font-size="15" font-weight="bold" fill="#102030">{name} · {n}</text>'])
+                    f'<text x="{cx}" y="{cy+5}" text-anchor="middle" font-size="10" font-weight="bold" fill="#102030">{name}</text>'])
     svg.extend(['<text x="40" y="110" font-size="14">LEFT</text>',
                 '<text x="40" y="478" font-size="14">RIGHT</text>',
                 '<text x="40" y="530" font-size="15" fill="#75dfcb">JST SM   ·   signal</text>',
                 '<text x="245" y="530" font-size="15" fill="#ffbd63">Micro-Fit   ·   power</text>',
-                '<text x="1158" y="530" font-size="15" text-anchor="end">Numbers show housing positions.   * Q01 extends below Z02.</text>',
+                '<text x="1158" y="530" font-size="15" text-anchor="end">Lift covers before unplugging.   * Q01 extends below Z02.</text>',
                 '</g></svg>'])
     put(HERE/"ports.svg","\n".join(svg)+"\n")
 
@@ -136,6 +135,11 @@ def procurement():
         buy.append(dict(id=name,item=desc,quantity=qty,part_no=pn,supplier=supplier,
             url=url or "https://www.digikey.ca/en/products/result?keywords="+quote(pn,safe=""),
             evidence="4195 prototype",verification="Confirm drawing and fit on first article",model_groups=name))
+    lookup["B06"].update(quantity=int(lookup["B06"]["quantity"])+4,verification="Includes four bank standoff screws from below AF01")
+    add("POST18","HFF-M3-18-S5.5-BZP",4,"Through threaded M3 bank spacer","Vital Parts",
+        "https://www.vital-parts.co.uk/threaded-hex-standoffs-female-female/7816-hff-m3-18-s55-bzp")
+    add("CAP35","SSC-M3-35-A2",4,"Bank cover screw M3 x 35","Accu",
+        "https://www.accu.co.uk/metric-cap-head-screws/2806-SSC-M3-35-A2")
     add("B01","4195",4,"Metal shaft TT with quadrature","Lee's Electronic",
         "https://leeselectronic.com/en/product/4195-tt-motor-3-6vdc-metal-gearbox-w-quadrature-encoder.html")
     add("B56","D24V25F5 / 2850",1,"5 V motor supply","Pololu","https://www.pololu.com/product/2850")
@@ -180,14 +184,15 @@ def procurement():
     write("buy.csv",buy)
     old=read(original/"make.csv")
     make=[r for r in old if r["id"] not in
-        "D010 D052 D053 D054 D058 D060 D061 AU01 Z02 AV01 AF07 AG01 AF01 Encoder TB-N01".split() and not r["id"].startswith("AH01-")]
+        "D010 D052 D053 D054 D058 D060 D061 AU01 Z02 AV01 AF07 AF08 AG01 AF01 Encoder TB-N01".split() and not r["id"].startswith("AH01-")]
     def new(name,part,q,material,route,file,source="PCBWay RFQ"):
         make.append(dict(id=name,item=part,quantity=q,material=material,route=route,solid=file,supplier=source))
+    new("AF08","Monitor support with side outlets",1,"PEEK","Mill and gauge wire outlets","cad/MonitorSupport.step")
     new("H4195","Blind socket spindle",4,"17-4 PH H1150","Check double flat and gauge M1.6 x 0.35","cad/DriveStud.step")
     new("R4195","Hub multipole ring",4,"Bonded magnetic composite","ID 13 OD 20.5 depth 1.6 including bond. 16 axial pole pairs","cad/FL-Station.step","Mainrich Magnets RFQ")
     for k in ["FL","FR","RL","RR"]:
         new("AH-"+k,k+" mount",1,"Tough resin","Print and gauge",f"cad/{k}-Cradle.step","In house")
-    for k,n in [("CoolingTray",1),("SocketCarrier",1),("Dock",10),("Keeper85",2),("Keeper130",5),("Keeper155",1),("Keeper180",1),("Keeper205",1),("BridgeShim",2),("ImuSpacer",1)]:
+    for k,n in [("CoolingTray",1),("SocketCarrier",1),("BankL",1),("BankR",1),("CoverL",1),("CoverR",1),("BridgeShim",2),("ImuSpacer",1)]:
         new(k,k,n,"Tough resin","Print and gauge",f"cad/{k}.step","In house")
     for name,k,n,layers in [("AG01","AG01",2,4),("AF01","Deck",1,4),("N01","Monitor",1,2),("Z02","Return",1,2),("AX","Axle",2,2),("HA","Hub",4,2)]:
         new(name,k,n,"FR4",f"{layers} layers 35 um each"+(". Fill and cap thermal vias. Mark L or S" if k=="AG01" else ""),

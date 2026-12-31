@@ -151,16 +151,22 @@
               <button id="qServiceFocus">Frame operation</button><button id="qAfter" title="Next assembly operation">→</button></div>
             <small>Supported service sequence · handlers and fixtures omitted. Drag to inspect each mate.</small>
             <details id="qChecks"><summary>Clearance review</summary>
+              <select id="qFilter" aria-label="Clearance scope">
+                <option value="all">Whole chassis</option>
+                <option value="bank">Connector banks and leads</option>
+              </select>
               <small id="qReport"></small>
               <select id="qIssues" aria-label="Inspect clearance findings"></select>
-              <button id="qLocate">Show contact</button>
+              <div class="afActions"><button id="qLocate">Show contact</button>
+                <button id="qNextOverlap">Next overlap</button></div>
               <small>Includes mating surfaces. Cable gaps use jacket radii and exclude 1.5 mm at terminations. Bends are design screens.</small>
               <a download href="/service.json">Full motion and checks ↓</a>
             </details>
-            <details id="qGravity"><summary>Gravity bench · edge supports</summary>
-              <small>Isolated dock with a 6 g dummy load. No adhesive or cable tension. Select a case to inspect the fall.</small>
+            <small id="qWheelGap"></small>
+            <details id="qGravity"><summary>Gravity bench · connector banks</summary>
+              <small>A 6 g housing gets the same upward and outward jolt in both runs. The platform stays fixed. Cables are detached.</small>
               <div class="qRow"><select id="qDock" aria-label="Service dock"></select>
-              <select id="qCase" aria-label="Edge engagement"><option value="hook">Hook engaged</option><option value="free">Hook clear</option></select></div>
+              <select id="qCase" aria-label="Cover state"><option value="secured">Cover bolted</option><option value="free">Cover removed</option></select></div>
               <div class="afActions"><button id="qDrop">Run gravity test</button><button id="qReturn">Exit bench</button></div>
               <input type="range" id="qTime" min="0" max="120" value="0" aria-label="Gravity time">
               <small id="qResult"></small>

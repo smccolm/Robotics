@@ -61,6 +61,7 @@ def kernel(parts):
     dll.add_mesh.argtypes = [real,ints,ct.c_int]
     dll.rigid.argtypes = [real,real,real]
     dll.gaps.argtypes = [real,ct.c_int,real,ints,real,ints,ct.c_double,real]
+    dll.correct.argtypes=[real,real,ct.c_int,real,real]
     dll.clear_meshes()
     triangles = 0
     for _,v,f in solids(parts):
@@ -114,8 +115,8 @@ def is_interface(a,b):
     if a.startswith("PostTop_"):return b.startswith("Post_")
     return "/Axle_lock" in a and b.startswith(a[:3]+"Axle_stud")
 
-def scan(plan,blob,wires,parts,installed=False):
-    dll,triangles=kernel(parts)
+def scan(plan,blob,wires,parts,installed=False,built=None):
+    dll,triangles=built or kernel(parts)
     group={n:key for key,names in plan["groups"].items() for n in names}
     bodies=[p[0] for p in parts]
     labels=[w["name"] for w in wires]
@@ -212,15 +213,20 @@ def scan(plan,blob,wires,parts,installed=False):
 
 def inputs():
     return keyset({FAB/name for name in ("af-model.json","af-wires.json","compact-display.json","connections.json")} |
-                  {HERE/name for name in ("service_motion.py","flex.py","check_service.py","service_check.cpp")})
+                  {HERE/name for name in ("service_motion.py","flex.py","check_service.py","service_check.cpp","wheel_clearance.py")})
 
 def main():
     parts=read("af-model")["parts"]
     wires=read("af-wires")
     groups=classify(parts)
     plan=dict(groups=groups,steps=sequence(groups),anchors={w["name"]:anchors(w) for w in wires})
-    blob=bake(plan["steps"],wires,plan["anchors"])
-    report=scan(plan,blob,wires,parts,"--installed" in sys.argv)
+    built=kernel(parts)
+    installed="--installed" in sys.argv
+    blob=b"" if installed else bake(plan["steps"],wires,plan["anchors"],(built[0],groups,parts))
+    report=scan(plan,blob,wires,parts,installed,built)
+    if not installed:
+        from .wheel_clearance import sweep
+        report["wheelBounds"]=sweep(plan,blob,wires,parts)
     summary=json.dumps(report,separators=(",",":"),ensure_ascii=True)+"\n"
     (ROOT/".cache"/"service.json").write_text(summary,encoding="utf8")
     if "--installed" in sys.argv or "--trial" in sys.argv:return
