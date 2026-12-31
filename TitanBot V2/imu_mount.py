@@ -44,10 +44,10 @@ def fasteners():
     yield "AV_nut",nut.val().translate((*AXIS,42.8)),"#ded8ca"
 
 
-def ledge(x,y,z,s):
+def ledge(x,y,z,s,r=.32):
     # Revolved nominal solder fillet. A hollow center surrounds the cut post.
-    return (cq.Workplane("XZ").polyline([(.32,0),(.79,0)])
-            .threePointArc((.47,.19*s),(.32,.53*s)).close().revolve().val()
+    return (cq.Workplane("XZ").polyline([(r,0),(.79,0)])
+            .threePointArc((.47,.19*s),(r,.53*s)).close().revolve().val()
             .translate((x,y,z)))
 
 

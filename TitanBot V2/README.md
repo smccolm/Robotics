@@ -1,10 +1,12 @@
 # TitanBot V2 engineering lab
 
-**AV · Compact control deck · 31 December 2026 · Unbuilt**
+**AW · Motor drivers on the AF01 AV deck · 31 December 2026 · Unbuilt**
 
 [Interactive model](http://127.0.0.1:8790/) · [Complete STEP](fabrication/compact/TitanBot-AF.zip) · [Build and service notes](fabrication/compact/README.md) · [Buy](fabrication/compact/buy.csv) · [Make](fabrication/compact/make.csv) · [Wiring](fabrication/compact/harness.csv) · [KiCad](electronics/deck/Deck.kicad_pro)
 
 ![Compact upper deck and printed switch guard](renders/compactAF.png)
+
+[Motor drivers](http://127.0.0.1:8790/#motor-drivers) traces all 32 positions on the two Pololu #2130 carriers. Choose **Motor mount → Trace driver output** to follow a specific wheel. [Fit B34 on each carrier](fabrication/compact/Drivers.md) and **leave X36 and X41 empty** on the deck. Compare polling and interrupt response with the simulated fault slider. Motor and servo inhibition still needs hardware validation.
 
 [Motion sensors](http://127.0.0.1:8790/#motion-sensors) shows the four links to a Pololu #2862, the one-piece spacer and both ends of the M2 fastener. Use **Layers** for a dry fit and compare eight simulated inputs on the packet display. [AF01 AV is required](fabrication/compact/Motion.md). Earlier X53 contacts are incompatible. [Firmware](src/motion.h) uses these readings for diagnostics only.
 

@@ -53,7 +53,8 @@ def board(runs):
     def pos(x,y):return f"{180+x:.5f} {115-y:.5f}"
     for name,ref,label,pins in groups():
         x,y=pins[0][2:4]
-        a.extend([f'(footprint "AF:{ref}"(layer "F.Cu")(at {pos(x,y)})(attr through_hole)',
+        omitted=" exclude_from_bom exclude_from_pos_files dnp" if "DNP" in label else ""
+        a.extend([f'(footprint "AF:{ref}"(layer "F.Cu")(at {pos(x,y)})(attr through_hole{omitted})',
                   f'(fp_text reference "{ref}" (at 0 0)(layer "F.Fab") hide(effects(font(size .75 .75)(thickness .12))))',
                   f'(fp_text value "{label}" (at 0 0)(layer "F.Fab") hide(effects(font(size .75 .75)(thickness .12))))'])
         for j,n,u,v,d,h,_ in pins:
@@ -129,12 +130,15 @@ def schematic(directory=ELEC,project="Deck",parts=groups,subtitle="Compact contr
         xx,yy=x*1.27,y*1.27
         title=name+"  /  "+label
         sym=f"AF:{ref}"
-        lib.extend([f'(symbol "{sym}"(pin_names(offset .65))(in_bom yes)(on_board yes)',
+        omit=project=="Deck" and "DNP" in label
+        bom="no" if omit else "yes"
+        flags="(dnp yes)" if omit else ""
+        lib.extend([f'(symbol "{sym}"(pin_names(offset .65))(in_bom {bom})(on_board yes)',
                     prop("Reference",ref,12,5),prop("Value",label,12,3),
                     f'(property "Footprint" "{sym}"(at 0 0 0)(effects(font(size 1 1))(hide yes)))',
                     f'(symbol "{ref}_0_1"(rectangle(start 2.54 1.27)(end 22.86 {1.27-nr*2.54})(stroke(width .25)(type default))(fill(type background))))',
                     f'(symbol "{ref}_1_1"'])
-        placed.extend([f'(symbol(lib_id "{sym}")(at {xx} {yy} 0)(unit 1)(in_bom yes)(on_board yes)(uuid "{uid(ref)}")',
+        placed.extend([f'(symbol(lib_id "{sym}")(at {xx} {yy} 0)(unit 1)(in_bom {bom})(on_board yes){flags}(uuid "{uid(ref)}")',
                     prop("Reference",ref,xx+12.7,yy-5.08),prop("Value",label,xx+12.7,yy-3.175),
                     f'(property "Footprint" "{sym}"(at {xx} {yy} 0)(effects(font(size 1 1))(hide yes)))'])
         labels=[]
@@ -190,7 +194,7 @@ if __name__=="__main__":
     runs=json.loads((OUT/"af-routes.json").read_bytes())
     assert all(r["path"] for r in runs)
     board(runs)
-    schematic(revision="AF01 AV",note="AF01 AV    /    X53 Pololu 2862    1 SCL    2 SDA    3 GND    4 VIN    /    Leave VDD and SA0 open    /    X55 test pads only")
+    schematic(revision="AF01 AV",note="AF01 AV    /    X53 Pololu 2862    1 SCL    2 SDA    3 GND    4 VIN    /    Leave VDD and SA0 open    /    X55 test pads only    /    AW    X36 and X41 empty    /    Fit one 1k8 across SLP and SG on each 2130")
     library()
     table(ELEC/"contacts.csv","group ref value pin net x_mm y_mm pad_mm hole_mm terminal".split(),
         [[k,r,label,*p] for k,r,label,pins in groups() for p in pins])

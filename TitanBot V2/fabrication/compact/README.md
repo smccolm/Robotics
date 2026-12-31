@@ -2,7 +2,9 @@
 
 31 December 2026 · Digital design review · No physical build qualified
 
-**Current build** · [AV sensors and assembly](Motion.md) · [AU01 cooling tray and logic sink](../../electronics/ag/Cooler.md) · [Tray STEP](AU01.step) · [Tray STL](AU01.stl) · [Regulator heat and link fit](../../electronics/ag/Heat.md) · [Connector fit and polarity](Connectors.md) · [AH01 motor cradles and assembly](Cradle.md) · [Download all four mounts](Motor-kit.zip) · [Print the A4 bench sheet](Motor-fit.pdf) · [AG01 power boards](../../electronics/ag/README.md) · [Live drive results](../../results/ag.json)
+**Current build** · [AW drivers and sleep resistor placement](Drivers.md) · [AV sensors and assembly](Motion.md) · [AU01 cooling tray and logic sink](../../electronics/ag/Cooler.md) · [Tray STEP](AU01.step) · [Tray STL](AU01.stl) · [Regulator heat and link fit](../../electronics/ag/Heat.md) · [Connector fit and polarity](Connectors.md) · [AH01 motor cradles and assembly](Cradle.md) · [Download all four mounts](Motor-kit.zip) · [Print the A4 bench sheet](Motor-fit.pdf) · [AG01 power boards](../../electronics/ag/README.md) · [Live drive results](../../results/ag.json)
+
+**Leave X36 and X41 empty on the deck.** Install the two B34 resistors directly on the Pololu drivers. Their legs make four of the 26 connections through both boards. [Assembly sequence and checks](Drivers.md) · [Inspect each pin](http://127.0.0.1:8790/#motor-drivers).
 
 Use the deck marked **AF01 AV**. X53 has changed pin order. [Motion sensors](http://127.0.0.1:8790/#motion-sensors) shows the four connections, exploded stack and simulated register faults. Fit the screw, spacer and four links on the loose deck. Leave VDD, SA0 and X55 open.
 

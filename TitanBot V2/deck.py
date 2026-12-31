@@ -77,7 +77,7 @@ def layout():
         for end,x in (("R",-106),("F",107)):
             wh=end+side
             row(wh,"Motor "+wh,wh+"_OUTA "+wh+"_OUTB",x,10.5*s,0,s*2.5,1.95,1.0,[wh+".A",wh+".B"])
-        row("PD"+side,"1k8","SLEEP GND",58.65,14*s+8.08,6.35,0,1.55,.85)
+        row("PD"+side,"DNP - 1k8 on 2130","SLEEP GND",58.65,14*s+8.08,6.35,0,1.55,.85)
     for r in read("electronics/return/placement.csv"):
         ref=r["reference"]
         if ref.startswith("J"):

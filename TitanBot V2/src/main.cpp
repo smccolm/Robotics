@@ -5,6 +5,7 @@
 #include "telemetry.h"
 #include "sonar.h"
 #include "motion.h"
+#include "bridge_cut.h"
 #endif
 #ifdef FRAME_WINDOW
 #include "window.h"
@@ -262,6 +263,33 @@ static inline __attribute__((always_inline)) void revoke(){
     GPIO.out_w1tc=1u<<PIN_ENABLE;
     GPIO.out1_w1ts.data=1u<<(PIN_SERVO_OE-32);
 }
+#ifdef COMMAND_FEEDBACK
+static_assert(PIN_FAULT_N==40,"Recheck driver input bank");
+static BridgeCut bridgeCut;
+static inline __attribute__((always_inline)) bool faultHigh(){
+    return (GPIO.in1.val & (1u<<(PIN_FAULT_N-32)))!=0;
+}
+void IRAM_ATTR bridgeFell(){
+    portENTER_CRITICAL_ISR(&permitMux);
+    bridgeCut.falling(permit.armed);
+    revoke();
+    portEXIT_CRITICAL_ISR(&permitMux);
+}
+static bool bridgeReady(){
+    portENTER_CRITICAL(&permitMux);
+    const bool ok=bridgeCut.check(uint32_t(esp_timer_get_time()),faultHigh(),
+                                  permit.armed || ctl.active() || ctl.brake);
+    if(!ok)revoke();
+    portEXIT_CRITICAL(&permitMux);
+    return ok;
+}
+static bool bridgeLatched(){
+    portENTER_CRITICAL(&permitMux);
+    const bool lock=bridgeCut.locked;
+    portEXIT_CRITICAL(&permitMux);
+    return lock;
+}
+#endif
 #ifdef RUN_RETURN
 static_assert(PIN_RUN_OK==39,"Recheck RUN_OK input bank");
 static inline __attribute__((always_inline)) bool returnOK(){
@@ -280,6 +308,10 @@ static bool IRAM_ATTR checkPermit(void*){
 #ifdef RUN_RETURN
     if(permit.armed && !returnOK())returnFell=true;
     if(returnFell)revoke();
+#endif
+#ifdef COMMAND_FEEDBACK
+    if(!faultHigh())bridgeCut.falling(permit.armed);
+    if(bridgeCut.pending || bridgeCut.locked)revoke();
 #endif
     if(permit.expire(uint32_t(esp_timer_get_time())))revoke();
     portEXIT_CRITICAL_ISR(&permitMux);
@@ -304,7 +336,13 @@ static bool publish(bool servos){
     portENTER_CRITICAL(&permitMux);
 #ifdef RUN_RETURN
     if(contactOpened || !returnOK())returnFell=true;
-    const bool on=!returnFell && !ctl.returnLock && permit.renew(uint32_t(esp_timer_get_time()));
+    const uint32_t stamp=uint32_t(esp_timer_get_time());
+#ifdef COMMAND_FEEDBACK
+    const bool healthy=bridgeCut.check(stamp,faultHigh(),true);
+#else
+    const bool healthy=true;
+#endif
+    const bool on=healthy && !returnFell && !ctl.returnLock && permit.renew(stamp);
 #else
     const bool on=permit.renew(uint32_t(esp_timer_get_time()));
 #endif
@@ -323,6 +361,22 @@ static bool permitFailed(){
     return result;
 }
 #endif
+// Keep the first low sample even if a second read sees the chip retry.
+// The raw AP03 field still reports the electrical level at snapshot time.
+static bool readBridgeLevel(){
+#ifdef COMMAND_FEEDBACK
+    portENTER_CRITICAL(&permitMux);
+    const bool high=faultHigh();
+    if(!high){
+        bridgeCut.falling(permit.armed || ctl.active() || ctl.brake);
+        revoke();
+    }
+    portEXIT_CRITICAL(&permitMux);
+    return high;
+#else
+    return digitalRead(PIN_FAULT_N);
+#endif
+}
 void inhibit(){
 #ifdef VERIFIED_PWM
     portENTER_CRITICAL(&permitMux);
@@ -335,7 +389,22 @@ void inhibit(){
     stopServos();
     for(int i=0;i<8;i++)ledcWrite(i,0);
 }
+static void publicationFailed(){
+    Trip reason=BUS;
+#ifdef COMMAND_FEEDBACK
+    if(bridgeLatched())reason=BRIDGE;
+#endif
+    ctl.stop(reason);
+    inhibit();
+}
 void apply(){
+#ifdef COMMAND_FEEDBACK
+    if(!bridgeReady()){
+        if(bridgeLatched() && !ctl.returnLock)ctl.stop(BRIDGE);
+        inhibit();
+        return;
+    }
+#endif
 #ifdef RUN_RETURN
     if(returnFell || ctl.returnLock ||
        ((ctl.active()||ctl.brake) && (contactOpened || !returnOK()))){
@@ -343,7 +412,7 @@ void apply(){
     }
 #endif
     if(contactOpened){ ctl.stop(INTERLOCK); inhibit(); return; }
-    if(!digitalRead(PIN_RUN_OK)||!digitalRead(PIN_FAULT_N)){
+    if(!digitalRead(PIN_RUN_OK)||!readBridgeLevel()){
         if(ctl.active()||ctl.brake)ctl.stop(!digitalRead(PIN_RUN_OK)?INTERLOCK:BRIDGE);
         inhibit();return;
     }
@@ -351,7 +420,7 @@ void apply(){
         stopServos();
         for(int i=0;i<8;i++)ledcWrite(i,1023);
 #ifdef VERIFIED_PWM
-        if(!publish(false)){ctl.stop(BUS);inhibit();}
+        if(!publish(false))publicationFailed();
 #else
         digitalWrite(PIN_ENABLE,HIGH);
 #endif
@@ -410,15 +479,15 @@ void apply(){
             ledcWrite(i*2+1,ports.b);ledcWrite(i*2,ports.a);
         }
     }
-    if(contactOpened || !digitalRead(PIN_RUN_OK)||!digitalRead(PIN_FAULT_N)||millis()-ctl.last>=TIMEOUT_MS) {
-        ctl.stop((contactOpened || !digitalRead(PIN_RUN_OK))?INTERLOCK:!digitalRead(PIN_FAULT_N)?BRIDGE:LOST,millis());
+    if(contactOpened || !digitalRead(PIN_RUN_OK)||!readBridgeLevel()||millis()-ctl.last>=TIMEOUT_MS) {
+        ctl.stop((contactOpened || !digitalRead(PIN_RUN_OK))?INTERLOCK:!readBridgeLevel()?BRIDGE:LOST,millis());
         inhibit();return;
     }
 #ifdef FRAME_WINDOW
     requested=true;
 #endif
 #ifdef VERIFIED_PWM
-    if(!publish(true)){ctl.stop(BUS);inhibit();}
+    if(!publish(true))publicationFailed();
 #ifdef RUN_RETURN
     else ctl.confirmPower(millis());
 #endif
@@ -461,6 +530,9 @@ void setup(){
     Serial.begin(115200);Serial1.begin(9600,SERIAL_8N1,PIN_BLE_RX,PIN_BLE_TX);
     pinMode(PIN_RUN_OK,INPUT);pinMode(PIN_FAULT_N,INPUT);
     attachInterrupt(PIN_RUN_OK,opened,FALLING);
+#ifdef COMMAND_FEEDBACK
+    attachInterrupt(PIN_FAULT_N,bridgeFell,FALLING);
+#endif
     pinMode(PIN_TRIG,OUTPUT);digitalWrite(PIN_TRIG,LOW);
     pinMode(PIN_ECHO3,INPUT);attachInterrupt(PIN_ECHO3,ping,CHANGE);
     pinMode(PIN_FAN_TACH,INPUT);attachInterrupt(PIN_FAN_TACH,fan,FALLING);
@@ -523,10 +595,17 @@ void loop(){
         contactOpened=false;
         ctl.stop(INTERLOCK);inhibit();
     }
-    if((ctl.active()||ctl.brake) && (!digitalRead(PIN_RUN_OK)||!digitalRead(PIN_FAULT_N)||(ctl.active()&&now-ctl.last>=TIMEOUT_MS))){
-        ctl.stop(!digitalRead(PIN_RUN_OK)?INTERLOCK:!digitalRead(PIN_FAULT_N)?BRIDGE:LOST,now);
+    if((ctl.active()||ctl.brake) && (!digitalRead(PIN_RUN_OK)||!readBridgeLevel()||(ctl.active()&&now-ctl.last>=TIMEOUT_MS))){
+        ctl.stop(!digitalRead(PIN_RUN_OK)?INTERLOCK:!readBridgeLevel()?BRIDGE:LOST,now);
         inhibit();
     }
+#ifdef COMMAND_FEEDBACK
+    const bool driverReady=bridgeReady();
+    if(!driverReady && (ctl.active() || ctl.brake || (bridgeLatched() && ctl.state!=BRIDGE && !ctl.returnLock))){
+        ctl.stop(ctl.returnLock?INTERLOCK:BRIDGE,now);
+        inhibit();
+    }
+#endif
     int len=udp.parsePacket();
     if(len>0){
 #ifdef COMMAND_FEEDBACK
@@ -540,7 +619,7 @@ void loop(){
                     peer=udp.remoteIP();port=udp.remotePort();
                 }
             }else{
-                feedback.receive(ctl,&packet,len,now,same,!returnFell && !contactOpened && returnOK());
+                feedback.receive(ctl,&packet,len,now,same,driverReady && !returnFell && !contactOpened && returnOK());
                 if(!ctl.active()&&!ctl.brake)inhibit();
             }
         }
@@ -604,10 +683,13 @@ void loop(){
 #else
     float cm=stamp && micros()-stamp<180000?echo*.01715f:0;
 #endif
-    Inputs in{monitor.volts(bus),monitor.amperes(shunt),raw/256.f,cm,bool(digitalRead(PIN_RUN_OK)),bool(digitalRead(PIN_FAULT_N)),ok,{}};
+    Inputs in{monitor.volts(bus),monitor.amperes(shunt),raw/256.f,cm,bool(digitalRead(PIN_RUN_OK)),bool(readBridgeLevel()),ok,{}};
     for(int i=0;i<4;i++)in.ticks[i]=counts[i];
     ctl.tick(now,in);apply();
 #ifdef COMMAND_FEEDBACK
+    // Preserve the trip across STOP packets. AP03 fault_n is still the
+    // sampled electrical level and can be high after the chip retries.
+    if(bridgeLatched() && !ctl.returnLock){ctl.stop(BRIDGE,now);inhibit();}
     fullStatus=!fullStatus;
     if(port){
         if(fullStatus)sendFeedback(snapshot(ctl,in,motion.current(now),fanEdges,feedback,now));

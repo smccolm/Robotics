@@ -45,6 +45,14 @@ def buying():
     buy("AV05","Sensor links","4 cuts","8021 000100","Belden via DigiKey",
         "https://www.digikey.com/en/products/detail/belden-inc/8021-000100/7006801",
         "22 AWG solid tinned copper. Trim to 6.60 mm after fitting both boards. Inspect both ends.")
+    items["B09"].update(evidence="Pololu 0J1615 / 0J1616",model_groups="AWL and AWR carriers",
+        verification="Install component side up, SLP toward +Y. Leave VMM, AISEN and BISEN unposted on each. Check stock sense links and 47k pull-up before use.")
+    buy("AW01","Driver links","22 cuts","8021 000100","Belden via DigiKey",
+        "https://www.digikey.com/en/products/detail/belden-inc/8021-000100/7006801",
+        "Same tinned stock as AV05. 5.60 mm finished length. 11 per board. Skip SLP and SG. Solder both ends over Q02 thermal tiles.")
+    items["AW01"].update(model_groups="AWL_post and AWR_post except SLP and SG")
+    items["B34"].update(evidence="Yageo MFR-12 / AW",model_groups="AWL_bias AWR_bias and SLP SG legs",
+        verification="Leave X36 and X41 empty. Form one per 2130 across SLP and SG. Solder each leg into both boards. Check isolation and low state. See Drivers.md.")
     items["B41"].update(evidence="AF01 U5 and TI SN74AHCT125N",model_groups="U5",
         verification="U5 on deck. Confirm TRIG5 on pin 3 and ECHO3 at R9/R5 before attaching B10. Count U5 once.")
     items["U03"].update(quantity=5,verification="Four 9 x 4 cuts plus one 10 x 7.2 under OV2640 on SD shell. Nominal 0.132 mm. Check adhesion.")

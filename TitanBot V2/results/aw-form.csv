@@ -1,0 +1,3 @@
+side,carrier,empty_deck_ref,sleep_x,ground_x,y,pitch,body_z,leg_mm,body_gap_mm
+R,X37,X41,58.65,73.89,-8.92,15.24,51.05,12.8908,0.85
+L,X32,X36,58.65,73.89,19.08,15.24,51.05,12.8908,0.85

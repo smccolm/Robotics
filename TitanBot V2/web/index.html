@@ -43,6 +43,11 @@
       <section id="compact">
         <div id="afStage">
           <div id="afView"></div>
+          <section id="awScope" hidden aria-label="Simulated driver fault timing">
+            <div><b>FAULT TEST · SIMULATION</b><output id="awResult"></output></div>
+            <canvas id="awPlot" role="img" aria-label="Active low fault and old versus new motor enable. Two vertical ticks mark foreground sampling."></canvas>
+            <label>Pulse start <input id="awTime" type="range" min="0" max="296" value="70" step="1"><output id="awStamp"></output></label>
+          </section>
           <section id="avScope" hidden aria-label="Simulated motion sensor readout">
             <div><b>AP03 · SIM</b><output id="avG"></output><output id="avX"></output><output id="avY"></output></div>
             <canvas id="avPlot" role="img" aria-label="Gyro Z and compass X and Y from simulated packets. Gaps indicate invalid data."></canvas>
@@ -103,6 +108,7 @@
             <button data-af="sonar">Sonar</button>
             <button data-af="camera">Camera</button>
             <button data-af="mount">Motor mount</button>
+            <button data-af="drivers">Drivers</button>
             <button data-af="imu">Sensors</button>
             <button data-af="guard">Switches</button>
             <button data-af="power">Power</button>
@@ -205,6 +211,18 @@
             <a href="/AK.pdf" target="_blank">Schematic ↗</a>
             <a href="/compact/AK01.step" download>STEP ↓</a>
           </div>
+          <section id="awPanel" hidden>
+            <div role="group" aria-label="Motor driver"><button data-side="L">Left · X32</button><button data-side="R">Right · X37</button></div>
+            <div role="group" aria-label="View driver"><button data-aw="seated">Fitted</button><button data-aw="layers">Layers</button><button data-aw="below">Below</button><button id="awLabels" aria-pressed="true">Pin guide</button></div>
+            <select id="awPin" aria-label="Trace driver pin"></select>
+            <output id="awRoute"></output>
+            <button id="awMotor" hidden>Check motor alignment</button>
+            <p id="awStep"></p>
+            <label for="awCase">Simulated fault on GPIO40</label>
+            <select id="awCase"></select>
+            <p id="awNote"></p>
+            <div><a href="/compact/Drivers.md">Assembly</a><a href="/aw-pins.csv">Pin map</a><a href="/aw-phases.csv">Timing</a><a href="/aw-bias.csv">Sleep test</a></div>
+          </section>
           <section id="avPanel" hidden>
             <div aria-label="Mount" role="group"><button data-av="seated">Fitted</button><button data-av="pads">X53</button><button data-av="layers">Layers</button><button data-av="below">Below</button></div>
             <div aria-label="X53 links" role="group" id="avPins"></div>
@@ -359,6 +377,7 @@
               <button id="ahLow">Start roof nut</button>
               <button id="ahHigh">Start foot nut</button>
               <button id="ahPlug">Trace motor plug</button>
+              <button id="ahDriver">Trace driver output</button>
             </div>
             <p id="ahGrade">Match the tool holes to the cradle grade. Remove the tool after one turn.</p>
             <details id="ahBlade">

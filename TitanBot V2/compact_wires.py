@@ -173,6 +173,7 @@ def harness():
         a=w["points"][0]
         if i%5 in (2,3):a=[*a[:2],a[2]+.8]
         if i%5 in (0,1):
+            a=[*a[:2],a[2]-.0002]  # Supplier 2130 card is 1.5748 thick
             h=53.8 if i<5 else 52.6
             pts=[(a[0]+(.65 if channel==1 else -.65),a[1]+(.35 if channel==1 else -.35),h),(61,y,h),(x,y,h)]
         else:

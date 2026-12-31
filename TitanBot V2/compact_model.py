@@ -12,6 +12,7 @@ def placement(path):
     if g in WHEELS:
         if n.startswith(("AD01","AD02","AD03")):return
         return "drive",ZERO
+    if g=="Thermal" and re.fullmatch(r"(Bead|Bond)-[0156]",n):return "electronics",(0,0,-.0002)
     if g=="Thermal" and re.fullmatch(r"(Bead|Bond)-[2378]",n):return "electronics",(0,0,.8)
     if g=="Harness" or (g=="PackLeads" and n.startswith(("W003","W014"))):return
     if g=="Thermal" and re.match(r"[PQ]\d[AB]$",n):return
@@ -20,6 +21,7 @@ def placement(path):
         if n.startswith("Permit_lead_") and (7<=int(n.split("_")[-1])<=20 or int(n.split("_")[-1])>=25):return "electronics",ZERO
         return
     if g=="Base":
+        if n.startswith(("DRV8833_","Bridge_QFN_","Bridge_input_","Bridge_bypass_","Bridge_ceramic_")):return
         if n.startswith(("ACM_plate_","BLE_rail_")):return  # fused in AU01
         if n.startswith("WROOM_shield_"):return  # Replaced by the notched 1U in Deck.step.
         if n.startswith(("R2851_","Saddle_pillar24_","Pan_hub_","Camera_mount_","Camera_ESP32_","Lens_")):return

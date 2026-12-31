@@ -910,7 +910,7 @@ article .row a {
 #asLimit b {color:#e6eff6}
 #afInfo #asGuide {font-size:13px}
 
-/* AT · Simulated regulator histories */
+/* AT Â· Simulated regulator histories */
 #atChart{position:absolute;inset:0;background:linear-gradient(145deg,#182d3c,#0d1923 85%)}
 #atSheet{position:absolute;inset:110px 22px 48px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:20px}
 #atPlot{width:100%;height:100%;min-height:0;display:block;touch-action:none;cursor:crosshair}
@@ -948,24 +948,34 @@ article .row a {
   #atEvent{font-size:13px}
 }
 
-#avPanel{display:grid;gap:12px;min-width:0}
-#avPanel div{display:flex;gap:4px;flex-wrap:wrap}
-#avPanel a,#avPanel button{font-size:12px;padding:0 7px;min-height:31px}
-#avPanel button[aria-pressed=true]{background:var(--green);color:#142530}
-#avPanel #avRoute{color:var(--green);font-size:13px}
+:is(#avPanel,#awPanel){display:grid;gap:12px;min-width:0}
+:is(#avPanel,#awPanel) div{display:flex;gap:4px;flex-wrap:wrap}
+:is(#avPanel,#awPanel) a,:is(#avPanel,#awPanel) button{font-size:12px;padding:0 7px;min-height:31px}
+:is(#avPanel,#awPanel) button[aria-pressed=true]{background:var(--green);color:#142530}
+:is(#avPanel,#awPanel) :is(#avRoute,#awRoute){color:var(--green);font-size:13px}
 #avRaw{font:13px/1.7 Consolas,monospace;white-space:pre-line;color:#bfcedd}
-#afStage:has(#avScope:not([hidden])) #afView{top:90px;bottom:212px}
-#afStage:has(#avScope:not([hidden])){min-height:620px}
-#avScope{position:absolute;bottom:42px;left:16px;right:16px;border-radius:12px;background:#101a23f5;padding:12px 16px;font-size:13px}
-#avScope div,#avScope label{display:flex;align-items:center;gap:18px;justify-content:space-between}
-#avScope b{color:#c6d4e1;font-size:11px;letter-spacing:.8px}
-#avPlot{display:block;width:100%;height:90px;cursor:crosshair;touch-action:none;margin:6px auto}
-#avTime{flex:1;margin:0;accent-color:var(--green)}
-#avStamp{min-width:55px}
+#afStage:has(:is(#avScope,#awScope):not([hidden])) #afView{top:90px;bottom:212px}
+#afStage:has(:is(#avScope,#awScope):not([hidden])){min-height:620px}
+:is(#avScope,#awScope){position:absolute;bottom:42px;left:16px;right:16px;border-radius:12px;background:#101a23f5;padding:12px 16px;font-size:13px}
+:is(#avScope,#awScope) div,:is(#avScope,#awScope) label{display:flex;align-items:center;gap:18px;justify-content:space-between}
+:is(#avScope,#awScope) b{color:#c6d4e1;font-size:11px;letter-spacing:.8px}
+:is(#avPlot,#awPlot){display:block;width:100%;height:90px;cursor:crosshair;touch-action:none;margin:6px auto}
+:is(#avTime,#awTime){flex:1;margin:0;accent-color:var(--green)}
+:is(#avStamp,#awStamp){min-width:55px}
 @media(max-width:600px){
-  #afStage:has(#avScope:not([hidden])) #afView{top:172px;bottom:195px}
-  #afStage:has(#avScope:not([hidden])) #afHint{left:10px;font-size:11px}
-  #avScope{left:8px;right:8px;padding:10px;font-size:12px}
-  #avScope div{gap:4px}
-  #avScope b{display:none}
+  #afStage:has(:is(#avScope,#awScope):not([hidden])) #afView{top:172px;bottom:195px}
+  #afStage:has(:is(#avScope,#awScope):not([hidden])) #afHint{left:10px;font-size:11px}
+  :is(#avScope,#awScope){left:8px;right:8px;padding:10px;font-size:12px}
+  :is(#avScope,#awScope) div{gap:4px}
+  :is(#avScope,#awScope) b{display:none}
+}
+
+#awPlot{cursor:ew-resize}
+#awPanel #awRoute{line-height:1.55}
+#awResult{font-variant-numeric:tabular-nums}
+#awPanel select{max-width:100%}
+@media(max-width:600px){
+  #afStage:has(#awScope:not([hidden])) #afView{top:183px;bottom:200px}
+  #awScope label{gap:6px}
+  #awTime{min-width:45px}
 }

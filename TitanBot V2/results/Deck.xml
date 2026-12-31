@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>/work/electronics/deck/Deck.kicad_sch</source>
-    <date>2026-12-31T07:59:55+0000</date>
+    <date>2026-12-31T08:59:51+0000</date>
     <tool>Eeschema 9.0.2+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -781,7 +781,7 @@
       <tstamps>d7bf42aa-3cbb-5a86-85b9-09158548101b</tstamps>
     </comp>
     <comp ref="X36">
-      <value>1k8</value>
+      <value>DNP - 1k8 on 2130</value>
       <footprint>AF:X36</footprint>
       <fields>
         <field name="Footprint">AF:X36</field>
@@ -791,6 +791,8 @@
       <libsource lib="AF" part="X36" description=""/>
       <property name="Sheetname" value=""/>
       <property name="Sheetfile" value="Deck.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="dnp"/>
       <sheetpath names="/" tstamps="/"/>
       <tstamps>2d561d30-2798-5f9d-998c-24c5a045f7e8</tstamps>
     </comp>
@@ -851,7 +853,7 @@
       <tstamps>dbec4422-c492-55a9-b8cc-4a06813f6e1e</tstamps>
     </comp>
     <comp ref="X41">
-      <value>1k8</value>
+      <value>DNP - 1k8 on 2130</value>
       <footprint>AF:X41</footprint>
       <fields>
         <field name="Footprint">AF:X41</field>
@@ -861,6 +863,8 @@
       <libsource lib="AF" part="X41" description=""/>
       <property name="Sheetname" value=""/>
       <property name="Sheetfile" value="Deck.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="dnp"/>
       <sheetpath names="/" tstamps="/"/>
       <tstamps>a4d00928-1d18-59bc-b587-48a918f875a3</tstamps>
     </comp>
@@ -945,6 +949,8 @@
       <libsource lib="AF" part="X55" description=""/>
       <property name="Sheetname" value=""/>
       <property name="Sheetfile" value="Deck.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="dnp"/>
       <sheetpath names="/" tstamps="/"/>
       <tstamps>d8bdc3da-db21-5801-9ddd-9fe69235ecca</tstamps>
     </comp>
@@ -1811,7 +1817,7 @@
     <libpart lib="AF" part="X36">
       <fields>
         <field name="Reference">X36</field>
-        <field name="Value">1k8</field>
+        <field name="Value">DNP - 1k8 on 2130</field>
         <field name="Footprint">AF:X36</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -1890,7 +1896,7 @@
     <libpart lib="AF" part="X41">
       <fields>
         <field name="Reference">X41</field>
-        <field name="Value">1k8</field>
+        <field name="Value">DNP - 1k8 on 2130</field>
         <field name="Footprint">AF:X41</field>
         <field name="Datasheet"/>
         <field name="Description"/>

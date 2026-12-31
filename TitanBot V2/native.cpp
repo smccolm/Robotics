@@ -13,6 +13,8 @@
 #include "src/b14/frame.h"
 #include "src/sonar.h"
 #include "src/motion.h"
+#include "src/bridge_cut.h"
+#include "src/bridge.h"
 
 struct SonarBench : titan::Sonar {titan::SonarProgress progress;};
 API SonarBench* make_sonar(){return new SonarBench;}
@@ -105,6 +107,46 @@ API int frame_window(uint8_t* buf,int pan,int offset,int opening){
 using namespace titan;
 // Exercise the compact sensor scheduler and status serializer against a
 // host-supplied register bus. No Wire, UDP or I/O on the hardware here.
+// Step the production latch and permit timer with deterministic host GPIO
+// levels. Events stand in for the ESP32 ISR, foreground and permit write.
+struct DriverRig {
+    BridgeCut cut;
+    verified::PermitTimer timer;
+    bool outputs=false,servos=false;
+};
+API DriverRig* make_driver(){return new DriverRig;}
+API void free_driver(DriverRig* d){delete d;}
+API int driver_event(DriverRig* d,Controller* c,uint32_t us,int op,int high){
+    auto &cut=d->cut;
+    auto &permit=d->timer;
+    if(op==1){                             // falling edge delivered, even if line recovered
+        cut.falling(permit.armed);
+        d->outputs=d->servos=false;
+    }else if(op==2){                       // timer samples shared fault input
+        if(!high)cut.falling(permit.armed);
+        if(permit.expire(us) || cut.pending || cut.locked)d->outputs=d->servos=false;
+    }else if(op==3 || op==4){              // publish normal or braking outputs
+        d->outputs=cut.check(us,high,true) && permit.renew(us);
+        d->servos=d->outputs && op==3;
+    }else if(op==5){
+        permit.disable();
+        d->outputs=d->servos=false;
+    }else{
+        const bool live=permit.armed || c->active() || c->brake;
+        if(!cut.check(us,high,live)){
+            if(live || cut.locked)c->stop(c->returnLock?INTERLOCK:BRIDGE,us/1000);
+            permit.disable();
+            d->outputs=d->servos=false;
+        }
+    }
+    return int(d->outputs) | (int(d->servos)<<1) | (int(cut.ready)<<2) |
+        (int(cut.locked)<<3) | (int(cut.pending)<<4) | (int(permit.tripped)<<5);
+}
+API int driver_ports(int value){
+    const auto pins=bridgePWM(value,true);
+    return (pins.a<<16) | pins.b;
+}
+
 struct MotionPort {
     int (*transfer)(int,int,int,uint8_t*,int);
     bool write(uint8_t a,uint8_t r,uint8_t v){return transfer(1,a,r,&v,1)==1;}

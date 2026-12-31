@@ -42,9 +42,22 @@ class PanAssembly(unittest.TestCase):
         self.assertFalse(retired&ids)
         sensor={n for n in ids if n.startswith("AV_") or n=="AV01"}
         self.assertEqual(len(sensor),41)
-        self.assertEqual(installed["groups"]["Deck"],334+len(terminations)+len(cooler)-8+len(sensor))
+        # AW retires five Base shapes per side, the two sets of header
+        # pins and both deck resistors, including their links and bends.
+        retired.update("Base/"+p+"_"+s for s in "12" for p in
+                       ("DRV8833","Bridge_QFN","Bridge_bypass","Bridge_input","Bridge_ceramic"))
+        removed={f"Link_DRV{s}.{i}" for s in "LR" for i in range(1,17)}
+        removed.update({"PDL","PDR"})
+        removed.update(f"{p}_PD{s}.{i}" for p in ("Link","Bend") for s in "LR" for i in "12")
+        self.assertFalse((removed|retired)&ids)
+        cards={n for n in ids if n.startswith(("AWL_","AWR_"))}
+        for side in "LR":
+            # PCB, ten packages, resistor, 16 pads and 13 double-soldered pins.
+            self.assertEqual(sum(n.startswith("AW"+side+"_") for n in cards),1+10+1+16+13*3)
+        deck_delta=len(cards)-len(removed)
+        self.assertEqual(installed["groups"]["Deck"],334+len(terminations)+len(cooler)-8+len(sensor)+deck_delta)
         self.assertEqual(installed["items"],1911-4-2+len(parts)+len(radio)+len(terminations)
-                         -len(retired)+len(cooler)-8+len(sensor))
+                         -len(retired)+len(cooler)-8+len(sensor)+deck_delta)
         self.assertEqual(installed["items"],len(ids)+len(report("af-wires")))
         make={p["id"]:p for p in read(FAB/"make.csv")}
         self.assertFalse({"D046","D047"}&make.keys())

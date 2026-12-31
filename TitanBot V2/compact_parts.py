@@ -76,7 +76,8 @@ def reservoir():
 
 def additions():
     import ag_parts,motor_cradle,ag_cooler
-    import imu_mount
+    import imu_mount,bridge_card
+    yield from bridge_card.parts()
     yield from imu_mount.parts()
     yield from ag_cooler.parts()
     yield from ag_parts.installed()
@@ -101,13 +102,10 @@ def additions():
         yield "ServoPlug_"+str(row),plug.cut(*bores),DARK
     from coax import parts as feed_parts
     yield from feed_parts()
-    # U5 with all four channels terminated. Local bypass and pull-downs.
+    # U5 with all four channels terminated. Local bypass. Carrier pull-downs use the SLP and SG bores.
     yield "Buffer",slab(19.2,6.35,4.2,r=.36).val().translate((-6.38,22.81,46.75)),DARK
     yield "Pin1",ring(.54,.04).val().translate((-14,21.25,50.95)),METAL
     yield "C3",slab(5.1,2.45,6,r=.78).val().translate((-12.73,30.5,46.4)),"#bc8743"
-    for ref in ("PDL","PDR"):
-        x,y=PADS[ref+".1"][1:3]
-        yield ref,cq.Solid.makeCylinder(.9,3.4,(x+1.47,y,47.1),(1,0,0)),"#3c8fb2"
     # Pullup stays at the receiving OE pad even when the command is unplugged.
     yield "ROE",cq.Solid.makeCylinder(.95,3.4,(52.,29.21,61),(1,0,0)),"#327c95"
     yield "ROE_join",cq.Solid.makeCylinder(.24,1.67,(55.4,29.21,61),(1,0,0)),METAL
@@ -116,21 +114,19 @@ def additions():
         ref,i=k.split(".")
         zmax=None
         if ref in {"L","M","S"} and i!="1":zmax=55.2
-        if ref.startswith("DRV"):zmax=49.12
         if ref in ("MON","SENSE"):zmax=51.55
         if ref in ("Z1","Z2"):zmax=62.6
         if ref in ("CL","CR"):zmax=46.1
         if ref=="TEMP" or ref.startswith("QT"):zmax=49.1
-        if ref in ("PDL","PDR","U5","C3"):zmax=47.1
+        if ref in ("U5","C3"):zmax=47.1
         if ref=="F1":zmax=50.
         if zmax is not None:
             r=.155 if ref.startswith("QT") else .24 if ref in {"SENSE","TEMP","Z1","Z2"} else .34
             if ref in ("L","S"):r=.405  # Belden 8020, AG01 to AF01 only
             yield "Link_"+k,ring(r,zmax-43.6).val().translate((x,y,43.6)),METAL
-            if ref=="U5" or ref.startswith("PD"):
-                direction=((1 if int(i)<8 else -1) if ref=="U5" else 0)
-                dx=0 if direction else (1 if i=="1" else -1)
-                yield "Bend_"+k,cq.Solid.makeCylinder(.27,1.5,(x,y,47.1),(dx,direction,0)),METAL
+            if ref=="U5":
+                direction=1 if int(i)<8 else -1
+                yield "Bend_"+k,cq.Solid.makeCylinder(.27,1.5,(x,y,47.1),(0,direction,0)),METAL
             if ref=="F1":
                 yield "Leg_"+i,cq.Solid.makeCylinder(.32,3,(x,y,50),(-1 if i=="1" else 1,0,0)),METAL
     yield from connector_parts()

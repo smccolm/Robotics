@@ -1,0 +1,17 @@
+first,second,gap_mm,interference_mm3
+AF01,Q02-1-Deck,0.0,0
+Q02-1-Deck,Q02-1-Ceramic,0.0,0
+Q02-1-Ceramic,Q02-1-PCB,0.0,0
+Q02-1-PCB,AWR_card,0.0,0
+AWR_DRV8833,Bond-0,0.0,0
+Bond-0,Bead-0,0.0,0
+AWR_DRV8833,Bond-5,0.0,0
+Bond-5,Bead-5,0.0,0
+AF01,Q02-2-Deck,0.0,0
+Q02-2-Deck,Q02-2-Ceramic,0.0,0
+Q02-2-Ceramic,Q02-2-PCB,0.0,0
+Q02-2-PCB,AWL_card,0.0,0
+AWL_DRV8833,Bond-1,0.0,0
+Bond-1,Bead-1,0.0,0
+AWL_DRV8833,Bond-6,0.0,0
+Bond-6,Bead-6,0.0,0

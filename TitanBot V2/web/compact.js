@@ -6,6 +6,7 @@ import * as T from 'three';
 import {OrbitControls} from '/OrbitControls.js';
 import {driveView} from '/compact_drive.js';
 import {cradleView} from '/cradle.js';
+import {driverView} from '/drivers.js';
 import {sensorView} from '/imu.js';
 import {antennaView} from '/coax.js';
 import {panView} from '/pan.js';
@@ -13,6 +14,8 @@ import {panView} from '/pan.js';
 const $=id=>document.getElementById(id);
 const all=query=>Array.from(document.querySelectorAll(query));
 const views={
+  drivers:['Motor drivers','Pololu 2130 · Select a pin to follow its connection. Other deck components are hidden. Both drivers share one fault line.',
+    [85,-16,101],[65,14,48],38,[]],
   imu:['Motion sensors','Pololu MinIMU-9 v6 on the revised AF01 deck. Select a connection to follow it through the spacer. Nearby components are hidden.',
     [-68,60,89],[-35.7,20.6,48],45,[]],
   plugs:['Deck connectors','Inspect the mating face and pin order. Each header is shown upright on a small board section. The robot uses seven below the deck and three above.',
@@ -203,6 +206,10 @@ async function mount(){
     width=span;cam.position.set(...position);orbit.target.set(...target);
     cam.zoom=1;orbit.update();resize();
   });
+  const drivers=driverView(scene,parts,mat,data.pads,await read('aw-scope.json'),await read('aw-pins.csv','text'),draw,(position,target,span)=>{
+    width=span;cam.position.set(...position);orbit.target.set(...target);
+    cam.zoom=1;orbit.update();resize();
+  });
   const sensors=sensorView(scene,parts,mat,data.pads,await read('av-sensors.json'),draw,(position,target,span)=>{
     width=span;cam.position.set(...position);orbit.target.set(...target);
     cam.zoom=1;orbit.update();resize();
@@ -301,7 +308,7 @@ async function mount(){
   function show(key){
     if(id==='drive') run.close();
     if(id==='feed')feed.close();
-    if(key==='imu'||key==='feed'||key==='plugs'||key==='cooler')select.value='';
+    if(key==='drivers'||key==='imu'||key==='feed'||key==='plugs'||key==='cooler')select.value='';
     const cooling=key==='cooler';
     $('auPanel').hidden=!cooling;
 
@@ -315,13 +322,13 @@ async function mount(){
     const live=id==='drive';
     const scope=id==='scope'||id==='sonar'||id==='heat';
     displayHeat(id==='heat');
-    chassis.visible=!scope&&id!=='imu'&&id!=='mount'&&id!=='plugs';
+    chassis.visible=!scope&&id!=='drivers'&&id!=='imu'&&id!=='mount'&&id!=='plugs';
     view.hidden=scope;displayScope(id==='scope');displayRange(id==='sonar');
     mountView(id==='mount');
     const [title,desc,position,target,span,metrics]=views[id];
     $('afDrive').hidden=!live;
-    $('afNet').hidden=$('afNetLabel').hidden=tap||cooling||live||scope||id==='imu'||id==='plugs'||id==='feed'||id==='mount'||id==='camera'||id==='power'||id==='reservoir';
-    $('afLinks').hidden=tap||cooling||live||scope||id==='imu'||id==='plugs'||id==='feed'||id==='mount'||id==='camera';
+    $('afNet').hidden=$('afNetLabel').hidden=tap||cooling||live||scope||id==='drivers'||id==='imu'||id==='plugs'||id==='feed'||id==='mount'||id==='camera'||id==='power'||id==='reservoir';
+    $('afLinks').hidden=tap||cooling||live||scope||id==='drivers'||id==='imu'||id==='plugs'||id==='feed'||id==='mount'||id==='camera';
     $('afSwitch').hidden=id!=='guard';
     $('afTitle').textContent=title;$('afDesc').textContent=desc;
     $('afFacts').replaceChildren(...metrics.map(([k,v])=>{
@@ -337,6 +344,7 @@ async function mount(){
     orbit.update();resize();trace();
     plugs(id==='plugs');
     sensors(id==='imu');
+    drivers.show(id==='drivers');
     if(id==='feed')feed.open();
     if(scope)$('afHint').textContent='Move the cursor to read both traces   ·   Simulation';
     if(id==='heat')$('afHint').textContent='Drag to read temperatures   ·   Simulation';
@@ -346,6 +354,15 @@ async function mount(){
       run.open();
     }else switches();
   }
+  $('ahDriver').onclick=()=>{
+    show('drivers');
+    drivers.station($('ahStation').value);
+  };
+  $('awMotor').onclick=()=>{
+    const s=$('ahStation');
+    s.value=drivers.motor();s.dispatchEvent(new Event('change'));
+    inspectMount();
+  };
   $('ahPlug').onclick=()=>{
     $('asPort').value=$('ahStation').value;
     show('plugs');
@@ -368,6 +385,7 @@ async function mount(){
   function byLink(initial=false){
     if($('compact').hidden&&!initial)return;
     if(location.hash==='#motor-fit')inspectMount();
+    else if(location.hash==='#motor-drivers')show('drivers');
     else if(location.hash==='#motion-sensors')show('imu');
     else if(location.hash==='#motor-holes'){
       show('mount');
