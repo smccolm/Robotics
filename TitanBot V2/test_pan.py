@@ -29,8 +29,16 @@ class PanAssembly(unittest.TestCase):
         self.assertEqual(len(leads),29)
         terminations={prefix+lead for prefix in ("Terminal_","Core_","Sleeve_") for lead in leads}
         self.assertTrue(terminations<=ids)
-        self.assertEqual(installed["groups"]["Deck"],334+len(terminations))
-        self.assertEqual(installed["items"],1911-4-2+len(parts)+len(radio)+len(terminations))
+        # AU replaces the split Base tray + two guides with a fused tray
+        # in Deck, plus the logic-only heat sink and its transfer tape.
+        retired={"Base/ACM_plate_1","Base/BLE_rail_1","Base/BLE_rail_2"}
+        self.assertFalse(retired&ids)
+        cooler={k for k in ids if k.startswith("AU")}
+        self.assertEqual(cooler,{"AU01","AU02","AU03"})
+        self.assertEqual(installed["groups"]["Base"],len({k for k in ids if k.startswith("Base/")}))
+        self.assertEqual(installed["groups"]["Deck"],334+len(terminations)+len(cooler))
+        self.assertEqual(installed["items"],1911-4-2+len(parts)+len(radio)+len(terminations)
+                         -len(retired)+len(cooler))
         self.assertEqual(installed["items"],len(ids)+len(report("af-wires")))
         make={p["id"]:p for p in read(FAB/"make.csv")}
         self.assertFalse({"D046","D047"}&make.keys())

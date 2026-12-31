@@ -2,6 +2,8 @@
 
 30 December 2026 · Unbuilt · Dimensions in mm · Temperatures in °C
 
+[AU · Current logic cooler](Cooler.md) adds a top path to the logic module and a vented guard on the tray. The three earlier layouts remain available as bare-board controls. Choose **AT · No heat sink** for the AT results below.
+
 Open [Heat](http://127.0.0.1:8790/#heat). Start at 45 °C with still air and choose **Stop · logic stays at 1.54 A**. Compare the previous layout, the rerouted layout and the rerouted layout with wider links. Switch to **First minute** for the turn-off event. Use **Drive** to see both estimated junction temperatures while operating the virtual robot.
 
 ## What still needs attention

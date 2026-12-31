@@ -23,8 +23,11 @@ def local(variant):
         if d==0:continue
         x,y=pcb.CENTRES[ref]
         if ref=="U1":
-            yield "U1",slab(w,h,d,r=.25).val().translate((x,-y,T+.055)),"#23252b"
-            yield "Index",ring(.24,.008).val().translate((x+1.75,-y-2,T+.055+d)),"#b7b8b4"
+            # Flush mark. A proud dot here would penetrate the AU03 film.
+            ink=ring(.24,.008).val().translate((x+1.75,-y-2,T+.055+d-.008))
+            body=slab(w,h,d,r=.25).val().translate((x,-y,T+.055))
+            yield "U1",body.cut(ink),"#23252b"
+            yield "Index",ink,"#b7b8b4"
         else:
             a=.46 if w>2 else .21
             group=mlcc if ref.startswith("C") else chip

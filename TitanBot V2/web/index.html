@@ -89,6 +89,7 @@
             <button data-af="mount">Motor mount</button>
             <button data-af="guard">Switches</button>
             <button data-af="power">Power</button>
+            <button data-af="cooler">Cooler</button>
             <button data-af="heat">Heat</button>
             <button data-af="reservoir">C4 + C5</button>
             <button data-af="tap">Servo tap</button>
@@ -187,6 +188,15 @@
             <a href="/AK.pdf" target="_blank">Schematic ↗</a>
             <a href="/compact/AK01.step" download>STEP ↓</a>
           </div>
+          <section id="auPanel" hidden>
+            <label for="auHeight">Tray lift <output id="auZ">0 mm</output></label>
+            <input id="auHeight" aria-label="Tray lift in millimeters" type="range" min="0" max="12" value="0" step=".25">
+            <div class="afActions"><button id="auSeat">Seat tray</button><button id="auRemove">Remove tray</button></div>
+            <p id="auExplain"></p>
+            <button id="auCompare">Compare cooling →</button>
+            <div class="afActions"><a href="/compact/AU01.step" download>Tray STEP ↓</a><a href="/compact/AU01.stl" download>STL ↓</a>
+              <a href="/au-lift.csv" download>Fit ↓</a><a href="/au-notes.md" download>Notes ↓</a></div>
+          </section>
           <section id="atPanel" hidden>
             <label for="atTest">Load after startup</label>
             <select id="atTest">
@@ -197,7 +207,13 @@
             </select>
             <label for="atDesign">Regulator layout</label>
             <select id="atDesign">
-              <option value="revised">New copper · 0.81 mm links</option>
+              <option value="fitted">AU · Logic heat sink</option>
+              <option value="revised">AT · No heat sink</option>
+              <option value="weak">AU · Poor contact and airflow</option>
+              <option value="lost">AU · Detached heat sink</option>
+              <option value="small">AU · Half deck area</option>
+              <option value="slow">AU · Half area, higher resistance</option>
+              <option value="bare_slow">AT · Half area, higher resistance</option>
               <option value="rerouted">New copper · 0.68 mm links</option>
               <option value="previous">Old copper · 0.68 mm links</option>
             </select>
@@ -214,8 +230,9 @@
             <label for="atTime">Time <output id="atStamp"></output></label>
             <input id="atTime" type="range" min="0" max="120" value="50" disabled>
             <div id="atWarning" role="status">Loading thermal runs…</div>
+            <output id="auDelta"></output>
             <p id="atCaveat">Simulated from a cold start. The bond is the surface under a sensor. Readings lag behind it. Check real cooling before use.</p>
-            <div class="afActions"><a href="/at-notes.md" download>Notes ↓</a><a href="/at-trips.csv" download>Trips ↓</a><a href="/at-align.csv" download>Link fit ↓</a></div>
+            <div class="afActions"><a href="/au-notes.md" download>Cooling ↓</a><a href="/au-limit.csv" download>Limits ↓</a><a href="/at-notes.md" download>Links ↓</a></div>
           </section>
           <div id="ajPanel" hidden>
             <label for="ajCompare">Compare power networks</label>

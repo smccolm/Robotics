@@ -110,6 +110,8 @@ def paths():
     wires=json.loads((OUT/"af-wires.json").read_bytes())
     bounds={n:np.array([low,np.array(low)+np.array(scale)*65535]) for n,group,c,nv,nt,low,scale,*_ in model["parts"]}
     guide=cq.importers.importStep(str(ROOT/"fabrication/series/Y12.step")).val()
+    from ag_cooler import TRAY
+    tray=cq.importers.importStep(str(ROOT/"fabrication/compact/AU01.step")).val().translate(TRAY)
     summary={}
     rows=[]
     for ref in XH:
@@ -123,6 +125,9 @@ def paths():
             for name,b in bounds.items():
                 if name.split('_',1)[0] in ("Header","Plug","Terminal","Pin","Core","Sleeve") and name.split('_',1)[1].split('.')[0]==ref:continue
                 d=gap(limits,b)
+                if d<6 and name=="AU01":
+                    # Only the four retaining walls project below the roof.
+                    d=tray.distance(shape)
                 if d<4 and name.startswith("Bay/Y12_Guide_"):
                     g=guide if name.endswith("_1") else guide.rotate((0,0,0),(0,0,1),180)
                     d=g.distance(shape)

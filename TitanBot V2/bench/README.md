@@ -1,5 +1,7 @@
 # Physical qualification plan
 
+Before accepting the [AU heat sink](../electronics/ag/Cooler.md), keep the system unpowered. Check package top dimensions, adhesive condition, fastener reach, vertical tray clearance, loose-part containment and cable clearance. Use a sacrificial assembly for hot bond retention and vibration. Record actual temperatures, dwell time, tray displacement and any change in bond or electrical isolation. The component heat rating alone cannot establish bond retention.
+
 Review [the regulator heat challenge](../electronics/ag/Heat.md#load-histories-and-physical-test) first. Verify continued logic power and temperature after disabling the actuators. The simulated energy stop is not a high-temperature qualification.
 
 Check [all 29 deck terminals](../fabrication/compact/Connectors.md) with the pack disconnected. Match each motor lead to the cradle corner. Inspect the two blind pockets in AF07, dry-fit the carrier over the rear solder joints and verify unpowered removal before final installation.

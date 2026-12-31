@@ -1,8 +1,8 @@
 # AG01 · Logic and servo power
 
-30 December 2026 · Engineering prototypes for AF01 · No physical evidence
+31 December 2026 · Engineering prototypes for AF01 · No physical evidence
 
-[AT · Thermal study and link installation](Heat.md) · [Interactive comparison](http://127.0.0.1:8790/#heat)
+[AU · Retained logic cooler and service lift](Cooler.md) · [AT · Thermal study and link installation](Heat.md) · [Interactive comparison](http://127.0.0.1:8790/#heat)
 
 ![Simulated junction estimates and bond temperatures at actuator cut](../../renders/heatAT.png)
 

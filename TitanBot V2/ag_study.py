@@ -48,7 +48,7 @@ def boundary():
     table(OUT/"at-logic.csv","layout h package_K_W spread K_W crossing_A primary_K_W second_K_W".split(),limits)
 
 
-def cutoff(ambient,h):
+def cutoff(ambient,h,*,cooler=None,package=12.,spread=1.):
     # Isolate energy protection with a good tach even under restricted flow.
     # A fixture requests continuous demand regardless of commanded velocity.
     ctrl=Controller()
@@ -56,7 +56,7 @@ def cutoff(ambient,h):
     ctrl.transitions(10)
     ctrl.use_response()
     scan=LocalPlant(ctrl,ambient,True)
-    board=Pair(ambient)
+    board=Pair(ambient,package=package,spread=spread,cooler=cooler)
     dc=peak(11.4,VA,VL)
     assert ctrl.send(0,1)
     for step in range(1000):
@@ -75,8 +75,8 @@ def cutoff(ambient,h):
     raise AssertionError("Requested overload did not stop")
 
 
-def trace(design,ambient,h,profile,stop,package=12.,spread=1.):
-    board=Pair(ambient,design,package,spread)
+def trace(design,ambient,h,profile,stop,package=12.,spread=1.,cooler=None):
+    board=Pair(ambient,design,package,spread,cooler)
     # Exact switching instant in a uniformly sampled 10 minute trace.
     cut=stop["ms"]*.001
     rows=[]
@@ -87,7 +87,7 @@ def trace(design,ambient,h,profile,stop,package=12.,spread=1.):
         if profile in ("release","latched") and at<cut<end:
             board.advance(heat("peak",.85),h,cut-at)
             t=board.temps
-            trip_sample=[cut,t[0],t[1],t[2],*t[5:9]]
+            trip_sample=[cut,t[0],t[1],t[2],*t[5:]]
             at=cut
         mode=profile
         if profile in ("release","latched"):
@@ -96,7 +96,7 @@ def trace(design,ambient,h,profile,stop,package=12.,spread=1.):
         if end>at:board.advance(heat(mode,eff),h,end-at)
         at=end
         t=board.temps
-        rows.append([t[0],t[1],t[2],*t[5:9]])
+        rows.append([t[0],t[1],t[2],*t[5:]])
         # End a hypothetical overload at first crossing, no model of device
         # shutdown or operation above the recommended junction range.
         if max(t[:2])>=125:break

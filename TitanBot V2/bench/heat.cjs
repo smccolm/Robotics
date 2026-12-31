@@ -24,6 +24,27 @@ require('node:fs').mkdirSync('.cache',{recursive:true});
     await wait(()=>!document.getElementById('atTime').disabled);
     const outputs=el('atTiles').locator('b');
     assert.equal(await text('atStamp'),'600.0 s');
+    assert.equal(await outputs.nth(0).innerText(),'110.6 °C');
+    assert.match(await text('auDelta'),/99.6 °C · Logic -11.7 °C/);
+    await shot('fitted');
+    for(const [key,last] of [['slow','330.0 s'],['bare_slow','75.0 s'],['lost','600.0 s']]){
+      await el('atDesign').selectOption(key);
+      assert.equal(await text('atStamp'),last);
+    }
+    assert.equal(await outputs.nth(0).innerText(),'123.9 °C');
+    await view('cooler');
+    await el('auPanel').waitFor();
+    await shot('tray');
+    await el('auHeight').press('End');
+    assert.equal(await text('auZ'),'12.00 mm');
+    await shot('lift');
+    await el('auRemove').click();
+    assert.ok(await el('auHeight').isDisabled());
+    await shot('sink');
+    await el('auSeat').click();
+    assert.equal(await text('auZ'),'0.00 mm');
+    await el('auCompare').click();
+    await el('atDesign').selectOption('revised');
     assert.equal(await outputs.nth(0).innerText(),'122.4 °C');
     assert.match(await text('atEvent'),/4.27 s/);
     await shot('logic');
@@ -69,6 +90,6 @@ require('node:fs').mkdirSync('.cache',{recursive:true});
     await view('mount');
     assert.ok(await el('atPanel').isHidden());
     assert.deepEqual(errors,[]);
-    console.log('Three layouts, four loads, stop and limit, cursor, narrow screen and live temperatures passed.');
+    console.log('Cooler lift, failed bond, nine variants, four loads, stop and limit, cursor, narrow screen and live temperatures passed.');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -47,7 +47,7 @@ Read [motor tab heights](../../results/as-motors.csv) with the robot upright. Th
 
 ## Access limits
 
-The [withdrawal screen](../../results/as-access.csv) covers the exposed plug from seated to 0.55 past the rim. It uses bounds of surrounding solids and adjacent insulated cable segments, with solid checks for the two battery guides. The tightest bare housing is FAN at 1.10. Adding 1.00 on each side leaves 0.10 there. A 2.00 allowance has no confirmed clearance at FAN, CAM, ENCF and ENCR. The four motors retain at least 0.725. The plug's own flexible leads, grip depth, fingers, release force and latch deformation need a bench check. The separate [service lift](service.csv) evaluates length only.
+The [withdrawal screen](../../results/as-access.csv) covers the exposed plug from seated to 0.55 past the rim. It uses bounds of surrounding solids and adjacent insulated cable segments, with solid checks for the two battery guides and the new AU01 tray. The [AU01 swept housing tests](../../results/au-plugs.csv) retain 7.70 to the tray above BLE and FAN. The tightest bare housing is FAN at 1.10. Adding 1.00 on each side leaves 0.10 there. A 2.00 allowance has no confirmed clearance at FAN, CAM, ENCF and ENCR. The four motors retain at least 0.725. The plug's own flexible leads, grip depth, fingers, release force and latch deformation need a bench check. The separate [service lift](service.csv) evaluates length only.
 
 The [contact study](../../results/as-contact.csv) samples nine positions per housing and wire size. Reversing a plug at full insertion produces a solid overlap. The spring lands, stamped metal, seams and crimp forms are geometric approximations. No spring force, contact resistance, extraction life or electrical break timing was measured.
 

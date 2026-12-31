@@ -30,6 +30,8 @@ const views={
     [65,-51,-105],[48.5,0,42],44,[['Part','6SEPC560MW'],['Nominal','2 × 560 µF'],['Rated','6.3 V']]],
   mount:['Motor mount','A printed cradle locates the gearbox by its molded boss. Two screws pass through the original motor holes. Fit the wheel after securing the motor.',
     [-15,193,93],[81,30,19],132,[['Motor','Adafruit 3777'],['Bore spacing','17.6 mm'],['Fasteners','M2.5 × 30 mm']]],
+  cooler:['Logic cooler','One gram of aluminum above the 5 V regulator. The four vented walls print with the upper tray. Drag the slider to lift them clear.',
+    [-124,-61,83],[-98.8,-22.15,59.5],60,[['Sink','10 × 10 × 6.5 mm'],['Side gap','1.40 mm'],['Overhead gap','3.65 mm']]],
   power:['Power converters','AG01-S and AG01-L share one PCB layout. The center board powers the motors. Voltage and temperature limits still need bench testing.',
     [-190,-59,190],[-98,0,54],106,[['Servo target','5.22 V'],['Motor rail','3.30 V'],['Logic target','5.02 V']]],
   drive:['Drive simulation','Escape stops the drive. After checking the jaws, choose 50 g pickup to watch the loaded fingers. The test ends in link loss.',
@@ -65,7 +67,8 @@ async function mount(){
   function resize(){
     const w=view.clientWidth,h=view.clientHeight;
     if(!w||!h)return;
-    const ratio=w/h,u=Math.max(width,width*ratio*(id==='deck'?.43:.6))/2;
+    const scale=id==='cooler'?.73+.016*( $('auHeight').disabled?0:+$('auHeight').value ):id==='deck'?.43:.6;
+    const ratio=w/h,u=Math.max(width,width*ratio*scale)/2;
     Object.assign(cam,{left:-u,right:u,top:u/ratio,bottom:-u/ratio});
     renderer.setSize(w,h);
     cam.updateProjectionMatrix();draw();
@@ -106,6 +109,7 @@ async function mount(){
     const item=new T.Mesh(geo,mat(color,/lever|nut|Pillar|M[1-4]x|bolt|screw|washer|bushing|Axle|Post/.test(name)));
     if(/^AQ_(lands|toes|headers|shield|socket|pin|plug|crimp|ferrule)$/.test(name))item.material=mat(color,true);
     if(/^(Pin_|Terminal_|Core_)/.test(name))item.material=mat(color,true);
+    if(name==='AU02')item.material=new T.MeshStandardMaterial({color:'#bcc2cb',roughness:.48,metalness:.43});
     if(name.includes('/TT_housing'))item.material=mat('#efb41f');
     if(name.includes('/TT_motor_can')||name.startsWith('AH_'))item.material=mat('#bfc4ca',true);
     item.name=name;
@@ -210,7 +214,7 @@ async function mount(){
   function trace(){
     const net=select.value;
     for(const [m,n] of traces)m.visible=net?n===net:id==='deck';
-    for(const [m,w] of leads)m.visible=id==='tap'?w.group==='JAW_R':net?w.net===net:id!=='deck'&&id!=='power'&&id!=='reservoir'&&
+    for(const [m,w] of leads)m.visible=id==='tap'?w.group==='JAW_R':net?w.net===net:id!=='deck'&&id!=='cooler'&&id!=='power'&&id!=='reservoir'&&
       (id!=='service'||!['RF','FAN','CAM','PAN','BLE'].includes(w.group))&&
       (id!=='under'||['FL','FR','RL','RR','BAT','PING','ENCF','ENCR'].includes(w.group));
     const paths=wires.filter(w=>w.net===net).map(w=>w.start+' → '+w.end);
@@ -219,10 +223,71 @@ async function mount(){
     if(id!=='mount')$('afHint').textContent=net?net+'  /  '+(contacts[net]?.length||0)+' pads  ·  '+paths.length+' leads':'Drag to orbit   ·   Scroll to zoom   ·   Right-drag to pan';
     draw();
   }
+  const cutaway=new T.Group();
+  chassis.add(cutaway);cutaway.visible=false;
+  const sectionData=await read('au-section.json');
+  for(const [name,{v,t}] of Object.entries(sectionData)){
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(v,3));
+    geo.setIndex(t);geo.computeVertexNormals();
+    const m=new T.Mesh(geo,mat({wall:'#df8322',AF07:'#b89f78',AF01:'#164f47'}[name]));
+    m.castShadow=m.receiveShadow=true;
+    m.name=name;cutaway.add(m);
+  }
+  const tray=cutaway.getObjectByName('wall');
+  const focus=parts.filter(m=>/^(AU0[23]$|AG_L_|Link_L\.|Base\/M1\.6x5_[12]$)/.test(m.name));
+  const sun=scene.children.find(o=>o.isDirectionalLight);
+  const sunHome=sun.position.clone(),targetHome=sun.target;
+  const aim=new T.Object3D();
+  aim.position.set(-99,-22,58);scene.add(aim);
+  Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:4,far:145});
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.bias=-.00032;
+  sun.shadow.normalBias=.055;
+  renderer.shadowMap.type=T.PCFSoftShadowMap;
+  function isolate(active){
+    cutaway.visible=active;
+    renderer.toneMapping=active?T.ACESFilmicToneMapping:T.NoToneMapping;
+    renderer.toneMappingExposure=active?1.15:1;
+    renderer.shadowMap.enabled=active;
+    sun.castShadow=active;
+    sun.target=active?aim:targetHome;
+    sun.position.copy(sunHome);
+    if(active)sun.position.multiplyScalar(11).add(aim.position);
+    for(const m of focus)m.castShadow=m.receiveShadow=active;
+    if(active){
+      groups.deck.visible=false;
+      for(const m of parts)m.visible=focus.includes(m);
+      $('auHeight').value=0;lift();
+    }
+  }
+  function lift(remove=false){
+    const z=+$('auHeight').value;
+    tray.position.z=z;
+    tray.visible=!remove;
+    if(id==='cooler'){
+      const dz=(remove?57.5:59.5+z*.52)-orbit.target.z;
+      cam.position.z+=dz;orbit.target.z+=dz;
+    }
+    orbit.update();resize();
+    $('auHeight').disabled=remove;
+    $('auZ').textContent=remove?'Off':z.toFixed(2)+' mm';
+    $('auExplain').textContent=remove?'Check the bond and both screw heads before lowering the tray. The antenna crosses the other regulator. Keep it clear.':
+      'Tray section · The roof is cut away above the walls. '+(z<7.11?'The sink stays on the regulator. Lift vertically.':'The walls have cleared the pin tips. Support the roof cables before moving sideways.');
+    draw();
+  }
+  $('auHeight').oninput=()=>lift();
+  $('auSeat').onclick=()=>{$('auHeight').value=0;lift()};
+  $('auRemove').onclick=()=>lift(true);
+  $('auCompare').onclick=()=>{$('atDesign').value='fitted';show('heat')};
   function show(key){
     if(id==='drive') run.close();
     if(id==='feed')feed.close();
-    if(key==='feed'||key==='plugs')select.value='';
+    if(key==='feed'||key==='plugs'||key==='cooler')select.value='';
+    const cooling=key==='cooler';
+    $('auPanel').hidden=!cooling;
+
     id=key;
     pan.open(id);run.preview(id==='camera');
     const tap=id==='tap';
@@ -238,8 +303,8 @@ async function mount(){
     mountView(id==='mount');
     const [title,desc,position,target,span,metrics]=views[id];
     $('afDrive').hidden=!live;
-    $('afNet').hidden=$('afNetLabel').hidden=tap||live||scope||id==='plugs'||id==='feed'||id==='mount'||id==='camera'||id==='power'||id==='reservoir';
-    $('afLinks').hidden=tap||live||scope||id==='plugs'||id==='feed'||id==='mount'||id==='camera';
+    $('afNet').hidden=$('afNetLabel').hidden=tap||cooling||live||scope||id==='plugs'||id==='feed'||id==='mount'||id==='camera'||id==='power'||id==='reservoir';
+    $('afLinks').hidden=tap||cooling||live||scope||id==='plugs'||id==='feed'||id==='mount'||id==='camera';
     $('afSwitch').hidden=id!=='guard';
     $('afTitle').textContent=title;$('afDesc').textContent=desc;
     $('afFacts').replaceChildren(...metrics.map(([k,v])=>{
@@ -249,6 +314,7 @@ async function mount(){
     for(const [k,g] of Object.entries(groups)){
       g.visible=id==='deck'?k==='deck':['power','service'].includes(id)?k!=='roof':['under','reservoir'].includes(id)?['deck','electronics','switch'].includes(k):true;
     }
+    isolate(cooling);
     width=span;
     cam.zoom=1;cam.position.set(...(tap&&underside?[144,-40,22]:position));orbit.target.set(...target);
     orbit.update();resize();trace();
@@ -288,6 +354,7 @@ async function mount(){
       show('mount');
       $('ahIdentify').open=true;
     }else if(location.hash==='#sonar')show('sonar');
+    else if(location.hash==='#cooler')show('cooler');
     else if(location.hash==='#heat')show('heat');
     else if(location.hash==='#connectors')show('plugs');
     else if(location.hash==='#antenna')show('feed');

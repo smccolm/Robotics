@@ -220,7 +220,7 @@ export function driveView(scene,chassis,parts,world,draw,pan,frame){
     $('atLive').hidden=!p.regulators;
     if(p.regulators){
       const [logic,servo]=p.regulators.junction;
-      $('atLive').textContent='Junction estimates · logic '+fmt(logic,1)+' °C · servo '+fmt(servo,1)+' °C';
+      $('atLive').textContent='Junction estimates · logic '+fmt(logic,1)+' °C · servo '+fmt(servo,1)+' °C · sink '+fmt(p.regulators.sink,1)+' °C';
     }
     const sv=s.gate.power?fmt(Math.min(s.gate.voltage,p.servo_V),3)+' V':'Gated off';
     [fmt(s.speed,3)+' m/s',fmt(s.V)+' V · '+fmt(s.A)+' A',fmt(p.logic_V,3)+' V',sv,fmt(s.VM,3)+' V',

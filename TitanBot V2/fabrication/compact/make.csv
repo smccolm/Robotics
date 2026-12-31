@@ -8,11 +8,10 @@ D019,Detent pin,2,303 stainless,Swiss turn with retaining groove,8.0,8.0,30.0,33
 D023,Permit pillar15,2,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,15.0,342.9599,,D023_Permit_pillar15.step,,PCBWay RFQ
 D024,Compass riser,1,PA12,"SLS or MJF, dye, finish bores after cooling",5.0,5.0,18.4,460.0,,D024_Compass_riser.step,D024_Compass_riser.stl,Custom per drawing
 D025,Sonar base,1,PA12,"SLS or MJF, dye, finish bores after cooling",4.0,38.0,12.0,1824.0,,D025_Sonar_base.step,D025_Sonar_base.stl,Custom per drawing
-D027,ACM plate,1,PA12,SLS/MJF including D030 and D031. Finish bores and guides to +/-0.08 per acm.svg,77.0,100.25,7.0,18192.4233,,D027_ACM_plate.step,D027_ACM_plate.stl,Custom per drawing
 D028,ACM column,2,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,23.0,562.912,,D028_ACM_column.step,,PCBWay RFQ
 D029,Outlet loft,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg,43.0,16.0,17.85,2644.0369,,D029_Outlet_loft.step,D029_Outlet_loft.stl,Custom per drawing
-D030,BLE rail 1,0,PA12,Reference only. Integral to D027. Do not buy or print separately,33.0,3.3,4.0,328.35,,D030_BLE_rail_1.step,D030_BLE_rail_1.stl,Custom per drawing
-D031,BLE rail 2,0,PA12,Reference only. Integral to D027. Do not buy or print separately,33.0,3.3,4.0,328.35,,D031_BLE_rail_2.step,D031_BLE_rail_2.stl,Custom per drawing
+D030,BLE rail 1,0,PA12,Reference only. Integral to AU01. Do not buy or print separately,33.0,3.3,4.0,328.35,,D030_BLE_rail_1.step,D030_BLE_rail_1.stl,Custom per drawing
+D031,BLE rail 2,0,PA12,Reference only. Integral to AU01. Do not buy or print separately,33.0,3.3,4.0,328.35,,D031_BLE_rail_2.step,D031_BLE_rail_2.stl,Custom per drawing
 D032,HM10 cassette,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg,32.0,25.0,3.6,1617.229,,D032_HM10_cassette.step,D032_HM10_cassette.stl,Custom per drawing
 D033,Friction washer,2 fitted + 4 spare,silicone rubber,"Die cut or cast to thickness, measure hardness. Gauge up to three matched pairs before motion",11.6,11.6,1.0,62.6748,62.6748,D033_Friction_washer.step,D033_Friction_washer.dxf,Custom per drawing
 D034,Tool bridge,1,G10,Route 3 mm laminate from STEP. Confirm stiffness.,54.0,80.0,3.0,12416.3491,,D034_Tool_bridge.step,,PCBWay RFQ
@@ -70,6 +69,7 @@ Z02,Return board,1,FR4,"Check stack, netlist, hole plating and placement against
 Q01,Paired board,1,FR4,"Check stack, netlist, hole plating and placement against KiCad.",32,16,1.6,,,Paired.kicad_pcb,Paired.kicad_sch,PCBWay
 U02,AA01 spacer,2,PA12,Finish both faces. Fit U03 each side.,9.0,4.0,11.736,,,U02.step,,PCBWay
 Q02,Probe tile,2,96% alumina,Measure flatness and bond thickness.,14.0,7.0,0.76,,,Q02.step,Q02.dxf,CERcuits
+AU01,Cooling tray with retaining walls,1,PA12,MJF or SLS with both rails and the vented skirt integral. Finish D027 bores and guides to +/-0.08. Check AU wall and lift limits.,77.0,100.25,17.75,18732.4485,,AU01.step,AU01.stl,PCBWay RFQ
 AK01,Servo tap board,3,FR4,Panelize 5.4 x 6.2 x 0.8 mm. Two 35 um layers. AK01.step shows three installed assemblies. See electronics/ak.,,,,,,AK01.step,,PCBWay RFQ
 AG01,Power PCB,2,FR4,"One each L and S. Four layers, 35/70/70/35 um. Filled capped thermal vias. See electronics/ag.",,,,,,AG01.step,,PCBWay RFQ
 AF01,Control deck,1,FR4,"4 layer, 1.6 mm. DFM for 70 um outer copper. Use electronics/deck.",,,,,,AF01.step,,PCBWay RFQ

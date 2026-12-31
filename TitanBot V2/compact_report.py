@@ -45,6 +45,12 @@ def buying():
        "Inspect bellmouth and pull force. Crimp barrel must match jacket diameter.")
     dk("AFW1","Motor pair wire","by schedule","30-02569","22 AWG. Confirm OD <=1.48 mm. Mark both ends.")
     dk("AFW2","Accessory wire","by schedule","39126 0101000","26 AWG. Confirm OD <=1.10 mm, sample flexibility and crimp.")
+    buy("AU02","Logic heat sink",1,"ICK S 10 x 10 x 6,5","Fischer Elektronik via DigiKey",
+        "https://www.digikey.com/en/products/detail/fischer-elektronik/ICK-S-10-x-10-x-6-5/26281711",
+        "10 x 10 x 6.5 mm. Check pin geometry, mass, mold bond, thermal rise and AU01 clearance. Logic only.")
+    buy("AU03","Logic heat sink interface","1 cut","8805-0.5-5","3M via DigiKey",
+        "https://www.digikey.com/en/products/detail/3m-tc/8805-0-5-5/2649847",
+        "4 x 4.5 mm patch. Measure top flatness, retention and application force on a supported sample.")
     buy("AT01","AG01 tinned copper links","8 cuts","8020 000100","DigiKey",
         "https://www.digikey.com/en/products/detail/belden-inc/8020-000100/7006800",
         "Belden 8020 20 AWG solid. Cut 11.60 mm finished for L/S pins 2 through 5 only. Verify finished bores and seating.")
@@ -75,8 +81,9 @@ def buying():
     table(FAB/"buy.csv",header,[[r[s] for s in header] for r in items.values()])
 
 def making():
+    import cadquery as cq
     old=read("fabrication/current/make.csv")
-    retired="D002 D020 D026 D046 D047 D048 N01-support Titan J03 J04 J05 J06 AE01".split()
+    retired="D002 D020 D026 D046 D047 D048 D027 N01-support Titan J03 J04 J05 J06 AE01".split()
     retired.extend(("D004","AD01-G2","AD01-G6","AD02-G2","AD02-G6","AD03"))
     table(FAB/"retired.csv",["id","item"],[[r["id"],r["item"]] for r in old if r["id"] in retired])
     result=[]
@@ -84,6 +91,7 @@ def making():
         n=r["id"]
         if n in retired:continue
         if n=="D003":r["quantity"]="8"
+        if n in ("D030","D031"):r["route"]=r["route"].replace("D027","AU01")
         if r["material"].startswith(("6061","7075")):
             material="POM-C"
             method="Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload."
@@ -96,6 +104,14 @@ def making():
                 material,method="PEEK candidate","Keep original wheel CAD. Finish-machine bearing and axle fits. Pending fit, overmould and load validation."
             r.update(material=material,route=method,supplier="PCBWay RFQ")
         result.append(r)
+    tray=cq.importers.importStep(str(FAB/"AU01.step")).val()
+    bounds=tray.BoundingBox()
+    r=dict.fromkeys(old[0],"")
+    r.update(id="AU01",item="Cooling tray with retaining walls",quantity=1,material="PA12",
+             route="MJF or SLS with both rails and the vented skirt integral. Finish D027 bores and guides to +/-0.08. Check AU wall and lift limits.",
+             x_mm=round(bounds.xlen,3),y_mm=round(bounds.ylen,3),z_mm=round(bounds.zlen,3),
+             volume_mm3=round(tray.Volume(),4),solid="AU01.step",additional="AU01.stl",supplier="PCBWay RFQ")
+    result.append(r)
     for k,label,q,m,process in [
         ("AK01","Servo tap board",3,"FR4","Panelize 5.4 x 6.2 x 0.8 mm. Two 35 um layers. AK01.step shows three installed assemblies. See electronics/ak."),
         ("AG01","Power PCB",2,"FR4","One each L and S. Four layers, 35/70/70/35 um. Filled capped thermal vias. See electronics/ag."),
@@ -120,7 +136,6 @@ def making():
                  solid=k+".step",additional=k+(".stl" if printed else ".dxf"),x_mm=x,y_mm=y,z_mm=z,
                  volume_mm3=round(info["volume"],4),supplier="In house" if printed else "PCBWay RFQ")
         result.append(r)
-    import cadquery as cq
     for k,label,method in [
         *((f"AH05-G{g}","Bench nut holder",f"Print once per grade. Finish AH05-G{g}-blank.stl on both soles to drawing. Check {g} holes. Bench only.") for g in (2,6)),
         ("AM01","Camera carrier","Gauge the cured spline before printing. Confirm both catch releases. AM02.step shows B14 fitted."),

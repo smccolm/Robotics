@@ -913,7 +913,13 @@ article .row a {
 #atTiles div:nth-child(4) b{color:#93c5fd}
 #atEvent{display:grid;gap:7px;color:#bfd2de;background:#0c151e99;border-radius:9px;padding:14px 16px;font-size:14px}
 #atEvent strong{color:#fff;font-size:16px}
-#atPanel{display:grid;gap:13px;font-size:13px}
+#atPanel,#auPanel{display:grid;gap:11px;font-size:13px}
+#auZ{float:right;font:600 14px Consolas,monospace;color:#72dfcf}
+#auHeight{width:100%;accent-color:#72dfcf}
+#auDelta{font:13px/1.55 Consolas,monospace;color:#bde8de}
+#auCompare{background:#72dfcf;color:#0f252d}
+#afInfo #auExplain{font-size:13px;margin:2px 0 6px}
+#auPanel a{font-size:12px}
 #atPanel select,#atTime,#asPanel select{width:100%;min-width:0;max-width:100%;accent-color:#65e5cb}
 #atPanel button[aria-pressed=true]{color:#0f252d;background:#72dfcf}
 #atPanel a{font-size:12px}

@@ -572,6 +572,10 @@ def pack():
             *(f"results/am-{n}.json" for n in ("fit","motion","parts")),
             *(f"results/am-{n}.csv" for n in ("contact","sweep","view","fea")),
             *(f"fabrication/compact/{n}" for n in ("AM01.step","AM01.stl","AM02.step","AM03.step","AM03.stl")),
+            "ag_cooler.py","au_fit.py","au_study.py","au_direct.py","results/au-grid.csv","test_au.py","electronics/ag/Cooler.md",
+            "fabrication/compact/AU01.step","fabrication/compact/AU01.stl",
+            "results/au-fit.json","results/au-traces.json","results/au-section.json","renders/coolerAU.png","renders/heatAU.png",
+            *(f"results/au-{n}.csv" for n in ("trips","limit","path","place","plugs","lift","bond")),
             "ag_heat.py","ag_links.py","ag_plant.py","ag_study.py","test_at.py","web/heat.js",
             "bench/heat.cjs","electronics/ag/Heat.md","renders/heatAT.png","results/at-7d90656.pcbdata",
             "results/at-model.json","results/at-traces.json",
@@ -1146,7 +1150,7 @@ def main():
         call("docker","run","--rm","--network","none","--mount",
              f"type=bind,source={BASE},target=/work","titan-v2-tools:local","sh","toolchain/ak.sh")
         for part in ("compact_source","compact_controls","motor_cradle","cradle_setter","cradle_card","cradle_check","cradle_access","cradle_sequence","cradle_register","cradle_fea","compact_parts","ak_cad","pan_cad","compact_model",
-                     "compact_wires","pan_fit","pan_vision","pan_fea","pan_pickup","ak_fit","ak_loops","compact_fit","coax_fit","xh_fit","compact_fea","deck_flex","compact_report","compact_assembly","ag_heat","ag_links","ag_study"):
+                     "compact_wires","pan_fit","pan_vision","pan_fea","pan_pickup","ak_fit","ak_loops","compact_fit","coax_fit","xh_fit","compact_fea","deck_flex","compact_report","compact_assembly","ag_heat","ag_links","ag_study","au_fit","au_study","au_direct"):
             call(PY,part+".py")
         call(PY,"guard_trials.py","compact")
         call(PY,"compact_mount.py")

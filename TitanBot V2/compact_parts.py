@@ -75,7 +75,8 @@ def reservoir():
 
 
 def additions():
-    import ag_parts,motor_cradle
+    import ag_parts,motor_cradle,ag_cooler
+    yield from ag_cooler.parts()
     yield from ag_parts.installed()
     yield from motor_cradle.installed()
     yield from reservoir()

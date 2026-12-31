@@ -1,12 +1,12 @@
 # TitanBot V2 engineering lab
 
-**AF · Compact control deck · 30 December 2026 · Unbuilt**
+**AU · Compact control deck · 31 December 2026 · Unbuilt**
 
 [Interactive model](http://127.0.0.1:8790/) · [Complete STEP](fabrication/compact/TitanBot-AF.zip) · [Build and service notes](fabrication/compact/README.md) · [Buy](fabrication/compact/buy.csv) · [Make](fabrication/compact/make.csv) · [Wiring](fabrication/compact/harness.csv) · [KiCad](electronics/deck/Deck.kicad_pro)
 
 ![Compact upper deck and printed switch guard](renders/compactAF.png)
 
-[Heat](http://127.0.0.1:8790/#heat) compares the two regulator layouts and new 0.81 mm links. Try **First minute** to inspect the 4.27 s energy stop. In **Full run** compare leaving logic at 1.54 A with dropping to 0.944 A. A stop can leave the regulator hot. The [thermal and assembly study](electronics/ag/Heat.md) includes conditions that exceed the operating screen.
+[Cooler](http://127.0.0.1:8790/#cooler) shows the guarded 5 V heat sink. Lift the tray section to see the two screw heads. [Heat](http://127.0.0.1:8790/#heat) compares the fitted build, weak or detached bonds and the previous bare boards. The [AU installation and test report](electronics/ag/Cooler.md) covers the assembly and cases that still exceed 125 °C. Try **First minute** to inspect the 4.27 s energy stop. In **Full run** compare leaving logic at 1.54 A with dropping to 0.944 A. A stop can leave the regulator hot. The [thermal and assembly study](electronics/ag/Heat.md) includes conditions that exceed the operating screen.
 
 [Check the motor holes](http://127.0.0.1:8790/#motor-fit) with **At slot edge → Reseat gearbox**. Both M2.5 screws use the original Adafruit 3777 mounting holes. Try the same screw position before and after centering the locating boss. See [the four exported cradles and dry fit procedure](fabrication/compact/Cradle.md#check-the-locating-boss-before-reaching-for-a-tool).
 
