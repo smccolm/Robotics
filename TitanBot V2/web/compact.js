@@ -1,5 +1,6 @@
 import {insulated} from '/lead.js';
 import {entryView} from '/power_entry.js';
+import {continuity} from '/continuity.js';
 import {studio} from '/studio.js';
 import {heatView} from '/heat.js';
 import {connectorView} from '/xh.js';
@@ -280,7 +281,14 @@ async function mount(){
   const ends=all('[data-end]');
   const byName=new Map(parts.map(m=>[m.name,m]));
   for(const w of catalog)lead.add(new Option(w.name+'   ·   '+w.net+'   ·   '+w.end,w.name));
-  const gallery=studio(name=>{show('service');lead.value=name;inspect('route')});
+  const pickLead=name=>{lead.value=name;inspect('route')};
+  const checkPins=continuity(await read('bc-paths.json'),review,pickLead);
+  const gallery=studio(name=>{show('service');pickLead(name)});
+  $('bcJump').onclick=()=>{
+    pickLead('AA2.2');
+    $('afInfo').scrollTop=0;
+    $('bcCase').focus({preventScroll:true});
+  };
   const gaugeLine=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x82ffdd,depthTest:false}));
   gaugeLine.renderOrder=10;gaugeLine.visible=false;scene.add(gaugeLine);
   const measure=document.createElement('div');
@@ -342,6 +350,7 @@ async function mount(){
     const w=catalog.find(w=>w.name===lead.value);
     if(!w){show('service');return}
     const spec=review.wires[w.name];
+    checkPins(w.name);
     const near=which==='near',route=which==='route'||near,a=which==='A';
     $('baNear').hidden=!current;
     $('baNear').setAttribute('aria-pressed',String(near));
@@ -509,6 +518,7 @@ async function mount(){
     lead.value='';
     $('azDetails').hidden=true;
     $('azWirePanel').hidden=key!=='service';
+    $('afInfo').scrollTop=0;
     for(const m of pads)m.visible=true;
     if(key==='studio'||key==='entry')select.value='';
     if(id==='feed')feed.close();
@@ -597,6 +607,7 @@ async function mount(){
     if(location.hash==='#compact-studio')show('studio');
     else if(location.hash==='#servo-input')show('entry');
     else if(location.hash==='#compact-wiring')show('service');
+    else if(location.hash==='#servo-returns'){show('service');pickLead('AA2.2')}
     else if(location.hash==='#motor-fit')inspectMount();
     else if(['#control-timing','#clock-loss'].includes(location.hash))show('timing');
     else if(location.hash==='#motor-drivers')show('drivers');

@@ -8,6 +8,8 @@ Reviewed 31 December 2026 · BA · Unbuilt
 
 Fit AA01 before the tool bridge. AA2.1 (red) goes to J3.1 on VS. AA2.2 (black) goes to J3.2 on GND. The switched downstream supply is VOUT. The three output headers are J4 to J6. Check the [terminal schedule](terminations.csv) against board markings before stripping.
 
+**Before closing both ground connections**, verify AA2.2 to J3.2 with AA1.1 still free at the deck. Check the AA1.1 wire separately to J1.1. A continuity beep can remain after either lead fails. See the [inspection sequence and resistance model](../../bench/Harness.md) and [compare the two paths](http://127.0.0.1:8790/#servo-returns).
+
 ## What changed
 
 [Belden 83008](https://www.belden.com/products/cable/electronic-wire-cable/lead-wire-hook-up-wire/83008) lists 1.5 mm nominal OD and 6.1 mm minimum bend radius. The design applies that limit conservatively at the inside surface using larger jacket envelopes. Dimensions below are in mm. The blanks include trimming allowance and stay in the same length bins used for the electrical calculations.

@@ -41,6 +41,10 @@ The controller drops 15.6 mm. Its two outer cable headers, carrier, four tall co
 
 ### Installed wire inspection
 
+[Probe locations and inspection order](../../bench/Harness.md) · [Blank measurement sheet](../../results/bc-worksheet.csv) · [Compare servo returns](http://127.0.0.1:8790/#servo-returns)
+
+Check AA2.2 to J3.2 before completing AA1.1 to J1.1. Either ground can mask an open in the other after assembly. The [hidden faults list](../../results/bc-hidden.csv) also shows swaps and bridges concealed by common copper. Isolate power before inspection. Never apply an ohmmeter to the battery.
+
 [Compact Studio](http://127.0.0.1:8790/#compact-studio) has 12 views. The motor view isolates the front left drive. The bypass underside view hides the seal. [Wiring](http://127.0.0.1:8790/#compact-wiring) shows both ends of any lead, including the two factory pack leads. Use **A** or **B** to centre the camera on the relevant joint. To see the board connections, return to **Show harness** and select a net.
 
 ![Motor tabs with both soldered leads](../../renders/motorAZ.png)

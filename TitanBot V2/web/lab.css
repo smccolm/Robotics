@@ -750,6 +750,31 @@ article .row a {
 #azEnds {display:grid;gap:5px}
 #azEnds button {font-size:13px;gap:8px}
 #azJoint {color:var(--green)}
+#bcCheck,#bcReturn {display:grid;gap:8px;min-width:0;font-size:12px}
+#bcCheck {padding:12px 0;border-block:1px solid var(--line)}
+#bcCheck h4 {margin:0;font-size:12px}
+#bcPath {color:var(--green);font:12px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+#bcNote.warn {color:#ffbc90}
+#bcPair {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#bcPair button {display:grid;gap:6px;position:relative;height:auto;padding:9px 2px 11px;font-size:11px;font-variant-numeric:tabular-nums;overflow:hidden}
+#bcPair strong {font-size:15px;color:var(--green)}
+#afInfo #bcPair small {font-size:12px;text-transform:none;letter-spacing:normal}
+#afInfo #bcCheck p {font-size:12px;line-height:1.45}
+#bcCase {width:100%;min-width:0}
+#bcReturn {gap:11px}
+#azDetails:has(#bcReturn:not([hidden])) #bcCheck {grid-row:2}
+#azDetails:not([hidden]):has(#bcReturn:not([hidden])) ~ #bcJump {display:none}
+#afInfo:has(#azDetails:not([hidden])) #afFacts {display:none}
+#afInfo:has(#azDetails:not([hidden])) {gap:10px}
+@media(min-width:861px){
+  #afInfo:has(#azWirePanel:not([hidden])) {max-height:clamp(560px,76vh,940px);overflow-y:auto;padding:17px;scrollbar-width:thin;scrollbar-color:#516a79 #18242e}
+  #afInfo:has(#azWirePanel:not([hidden])) > * {flex-shrink:0}
+}
+#bcPair button::after {content:"";position:absolute;bottom:0;left:0;width:var(--share);height:4px;background:var(--green)}
+#bcPair button.broken strong {color:#ffbc90}
+#bcPair button[aria-pressed=true] {background:#183739;border-color:var(--green)}
+#bcPeers summary,#bcFiles summary {font-size:12px;color:#b9cfe4;cursor:pointer}
+#bcFiles a {display:block;margin-top:9px}
 #afStage:has(:is([data-af="service"],[data-af="entry"])[aria-pressed=true]) #afView {top:var(--tab-end,90px);bottom:35px}
 @media(max-width:860px){
   #afStage:has(#azStage:not([hidden])),#afStage:has(:is([data-af="service"],[data-af="entry"])[aria-pressed=true]) {min-height:calc(295px + var(--tab-end,160px))}

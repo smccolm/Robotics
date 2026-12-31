@@ -86,6 +86,10 @@ test_linked_image (test_bb.RtcTests.test_linked_image) ... ok
 test_motion_and_brake (test_bb.RtcTests.test_motion_and_brake) ... ok
 test_trace_thresholds (test_bb.RtcTests.test_trace_thresholds) ... ok
 test_unsafe_controls_and_startup (test_bb.RtcTests.test_unsafe_controls_and_startup) ... ok
+test_contact_and_load (test_bc.Ends.test_contact_and_load) ... ok
+test_four_wire (test_bc.Ends.test_four_wire) ... ok
+test_hidden (test_bc.Ends.test_hidden) ... ok
+test_pin_pairs (test_bc.Ends.test_pin_pairs) ... ok
 test_analog_capture (test_bleed.WBoard.test_analog_capture) ... ok
 test_connected_parts (test_bleed.WBoard.test_connected_parts) ... ok
 test_dashboard (test_bleed.WBoard.test_dashboard) ... ok
@@ -261,7 +265,8 @@ test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on
 test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
-test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
+test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... Executing <Task pending name='Task-76' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1467> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.188 seconds
+ok
 test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
 test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
@@ -431,6 +436,6 @@ test_registration (test_xh.Headers.test_registration) ... ok
 test_springs (test_xh.Headers.test_springs) ... ok
 
 ----------------------------------------------------------------------
-Ran 416 tests in 200.981s
+Ran 420 tests in 190.674s
 
 OK

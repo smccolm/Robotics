@@ -27,10 +27,17 @@ def lead(awg,mm):
 
 @lru_cache(maxsize=12)
 def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
-            servo_contact=.010, foil=1., camera_axis=False, outer=1.):
+            servo_contact=.010, foil=1., camera_axis=False, outer=1., return_test=None):
     data=json.loads((OUT/"af-plane.json").read_bytes())
     edges=[]
     motor=dict.fromkeys(NAMES,0.)
+    # Diagnostic only. A pair of added series resistances for AA1.1
+    # and AA2.2. None within the pair opens just that conductor.
+    returns={}
+    if return_test is not None:
+        if (len(return_test)!=2 or all(r is None for r in return_test) or
+            any(r is not None and (not np.isfinite(r) or r<0) for r in return_test)):
+            raise ValueError("Require at least one finite, nonnegative return path")
     def add(a,b,r,emf=0.):
         edges.append((a,b,r,emf))
     for net,a,b,r,layer in data["tracks"]:
@@ -53,7 +60,13 @@ def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
             elif (group in ("BAT","Edge","PAN","JAW_L","JAW_R","FAN","PING","CAM")
                   and w["signal"] in (*POWER,"VOUT","GND")):
                 term=xh if group in ("FAN","PING","CAM") else servo_contact if group in ("PAN","JAW_L","JAW_R") else 0
-                add(w["from"],w["to"],lead(int(w["AWG"]),float(w["nominal_mm"]))+term)
+                resistance=lead(int(w["AWG"]),float(w["nominal_mm"]))+term
+                if return_test is not None and group=="Edge" and w["signal"]=="GND":
+                    extra=return_test[("AA1.1","AA2.2").index(w["id"])]
+                    returns[w["id"]]=(w["from"],w["to"],None if extra is None else resistance+extra)
+                    if extra is None:continue
+                    resistance+=extra
+                add(w["from"],w["to"],resistance)
     with (ROOT/"fabrication/current/wires.csv").open() as f:
         for w in csv.DictReader(f):
             if w["wire"] in ("W001","W002"):
@@ -125,6 +138,13 @@ def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
                    diff("MON.1","MON.2")/N_PATH,diff("AA2.2","BAT.2"),
                    diff("C4.1","C4.2"),diff("C5.1","C5.2"),
                    diff("PCA.VS","PCA.RET"),diff("S.5","S.4")])
+    if return_test is not None:
+        # Positive current leaves AA01 toward the deck.
+        wave=[]
+        for name in ("AA1.1","AA2.2"):
+            a,b,r=returns[name]
+            wave.append(diff(b,a)/r if r is not None else np.zeros_like(X[0]))
+        rows=np.vstack([rows,*wave])
     # Reciprocal transfer from the two bridge loads, each referenced locally.
     vm=-rows[13:15,5:7]
     assert np.allclose(vm,vm.T) and np.min(np.linalg.eigvalsh(vm))>0
@@ -147,7 +167,7 @@ def install(r):
 
 def solve(ocv,logic,vm,branches,bleed,opto,*,drive=3.3,servo=5.06,logic_v=5.,
           eta_vm=.86,eff=.90,xh=XH,contact=SWITCH,pack=PACK,level=-1,split=.5,reinforced=True,
-          servo_contact=.010,foil=1.,reservoir_A=None,camera_A=None,outer=1.):
+          servo_contact=.010,foil=1.,reservoir_A=None,camera_A=None,outer=1.,return_test=None):
     if not np.isfinite(outer) or outer<=0:raise ValueError('Invalid outer copper ratio')
     if len(branches)!=3 or len(bleed)!=3 or not 0<=split<=1 or opto is None:
         raise ValueError("AF requires three servo loads, discharge branches and the AA01 LED load")
@@ -155,11 +175,11 @@ def solve(ocv,logic,vm,branches,bleed,opto,*,drive=3.3,servo=5.06,logic_v=5.,
     # retaining all other logic currents and both endpoints of the CAM pair.
     delta=0.
     if camera_A is None:
-        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,outer=outer)[0]
+        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,outer=outer,return_test=return_test)[0]
     else:
         if not np.isfinite(camera_A) or camera_A<0:raise ValueError("Invalid camera current")
         delta=camera_A-.28*logic
-        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,camera_axis=True,outer=outer)[0]
+        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,camera_axis=True,outer=outer,return_test=return_test)[0]
     load=sum(branches)+sum(bleed)+opto
     leak=(LEAK if load else 0.) if reservoir_A is None else reservoir_A
     watts=np.array([(logic+delta)*logic_v/eff,vm*drive/eta_vm,(load+2*leak)*servo/eff])
@@ -178,7 +198,12 @@ def solve(ocv,logic,vm,branches,bleed,opto,*,drive=3.3,servo=5.06,logic_v=5.,
     y=fixed+a[:,1:4]@amps
     if max(abs(y[15]-sum(amps)),abs(y[16]-sum(amps[1:])),abs(y[17]-sum(amps)))>1.e-7:
         raise ArithmeticError("AF input currents disagree")
-    return dict(bus=float(y[3]),pack_A=float(y[15]),act_A=float(y[16]),
+    diagnostic={}
+    if return_test is not None:
+        if abs(y[23]+y[24]-load)>1e-7:
+            raise ArithmeticError("Servo load and the two harness returns disagree")
+        diagnostic=dict(aa_logic_return_A=float(y[23]),aa_power_return_A=float(y[24]),aa_load_A=load)
+    return dict(**diagnostic,bus=float(y[3]),pack_A=float(y[15]),act_A=float(y[16]),
                 inputs=tuple(map(float,vin)),servos=tuple(map(float,y[4:7]+servo)),
                 logic=tuple(map(float,y[7:13]+logic_v)),bridges=tuple(map(float,y[13:15]+drive)),
                 reservoir_V=tuple(map(float,y[19:21]+servo)),reservoir_A=2*leak,

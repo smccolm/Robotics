@@ -22,6 +22,7 @@ fs.mkdirSync('.cache',{recursive:true});
     await el('azPanel').waitFor();
     const proof=JSON.parse(fs.readFileSync('results/az-check.json'));
     const spacing=JSON.parse(fs.readFileSync('results/ba-spacing.json'));
+    const pins=JSON.parse(fs.readFileSync('results/bc-paths.json'));
     const proof2=JSON.parse(fs.readFileSync('results/ba-solids.json'));
     assert.equal(proof2.step,proof.step);
     const buttons=p.locator('#azList button');
@@ -50,6 +51,10 @@ fs.mkdirSync('.cache',{recursive:true});
     assert.equal(await el('azLead').locator('option').count(),73);
     for(const [tag,row] of Object.entries(proof.wires)){
       await el('azLead').selectOption(tag);
+      const circuit=pins.leads[tag];
+      assert.deepEqual(await el('bcPath').locator('div').allTextContents(),circuit.paths.map(r=>r.a+' ↔ '+r.b));
+      assert.equal(await el('bcReturn').isVisible(),circuit.open_masked);
+      assert.equal(await el('bcPeers').isVisible(),circuit.hidden_peers.length>0&&!tag.startsWith('W00'));
       assert((await el('baLeadCheck').textContent()).includes(' '+proof2.counts[tag]+' nearby'));
       await el('baNear').click();
       const gap=spacing.nearest[tag];
@@ -63,6 +68,25 @@ fs.mkdirSync('.cache',{recursive:true});
         assert.equal(await end(s).locator('span').textContent(),row[s==='A'?'start':'end']);
         assert.equal(await el('azJoint').textContent(),row[s==='A'?'from_parts':'to_parts'].join(' → '));
       }
+    }
+    await el('bcJump').click();
+    assert.equal(await el('azLead').inputValue(),'AA2.2');
+    const height=await el('afStage').boundingBox();
+    assert.ok(height.height<=960);
+    for(const [key,...rest] of pins.kelvin){
+      await el('bcCase').selectOption(key);
+      const drive=pins.currents.find(r=>r[0]===key&&r[1]==='Even'&&r[2]===5.22);
+      for(const [i,id] of ['bcLogic','bcPower'].entries()){
+        await el(id).click();
+        assert.equal(await el('azLead').inputValue(),i?'AA2.2':'AA1.1');
+        assert.equal(await el(id).locator('strong').innerText(),drive[4+i].toFixed(3)+' A');
+        assert.equal(await el(id).locator('small').innerText(),rest[5+i].toFixed(3)+' mΩ');
+      }
+      if(key==='AA2.2 open')await snap('bc-returns');
+    }
+    for(const path of ['bc-worksheet.csv','Harness.md','bc-current.csv','bc-kelvin.csv','bc-hidden.csv']){
+      const response=await p.request.get(url+path);
+      assert.equal(response.status(),200);
     }
     await el('azReturn').click();
     for(const net of ['VS','VOUT','PACK']){
@@ -87,7 +111,14 @@ fs.mkdirSync('.cache',{recursive:true});
       });
       assert(sizes[1]>=sizes[0]&&sizes[2]>200&&sizes[3]<=sizes[4],JSON.stringify(sizes));
     }
+    await p.goto(url+'#servo-returns');
+    await el('bcReturn').waitFor();
+    assert.equal(await el('azLead').inputValue(),'AA2.2');
+    await el('bcCase').selectOption('AA2.2 open');
+    await el('bcLogic').click();
+    await el('bcCheck').screenshot({path:'.cache/bc-mobile.png'});
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.deepEqual(errors,[]);
-    console.log(names.size,'renders,',proof.endpoints,'terminal selections, 72 closest jacket views, 3 viewport sizes');
+    console.log(names.size,'renders,',proof.endpoints,'terminal selections, 72 closest jacket views, 73 paths, five return conditions, 3 viewport sizes');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

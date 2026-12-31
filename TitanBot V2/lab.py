@@ -27,6 +27,9 @@ ASSETS = {
        ("entry.json","tools.json","seat.csv","jaws.csv","alignment.csv","solids.json","solids.csv","spacing.json","spacing.csv")},
     **{f"/compact/{n}": ROOT/"fabrication/compact"/n for n in
        ("power-entry.csv","BA04.step","BA04.stl","PowerEntry.md")},
+    "/continuity.js": ROOT/"web/continuity.js",
+    "/Harness.md": ROOT/"bench/Harness.md",
+    **{f"/bc-{n}": OUT/("bc-"+n) for n in ("paths.json","worksheet.csv","current.csv","hidden.csv","kelvin.csv")},
     "/studio.js": ROOT/"web/studio.js",
     "/az-check.json": OUT/"az-check.json",
     "/compact/terminations.csv": ROOT/"fabrication/compact/terminations.csv",

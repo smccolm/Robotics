@@ -1,0 +1,1828 @@
+{
+  "source": "5b82d088f8327f0e8b4b9723e7150cdb09c07723aa5f4d20d69f22933c4b63c2",
+  "step": "fa856c63c56887e2cdfb9f4a0e2fcd44d9ad874eb766cd680adf266d5dee5057",
+  "leads": {
+    "FL1": {
+      "paths": [
+        {
+          "a": "AF01 X35.1",
+          "b": "FL.A",
+          "signal": "FL_OUTA"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "FL2": {
+      "paths": [
+        {
+          "a": "AF01 X35.2",
+          "b": "FL.B",
+          "signal": "FL_OUTB"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "FR1": {
+      "paths": [
+        {
+          "a": "AF01 X40.1",
+          "b": "FR.A",
+          "signal": "FR_OUTA"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "FR2": {
+      "paths": [
+        {
+          "a": "AF01 X40.2",
+          "b": "FR.B",
+          "signal": "FR_OUTB"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "RL1": {
+      "paths": [
+        {
+          "a": "AF01 X34.1",
+          "b": "RL.A",
+          "signal": "RL_OUTA"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "RL2": {
+      "paths": [
+        {
+          "a": "AF01 X34.2",
+          "b": "RL.B",
+          "signal": "RL_OUTB"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "RR1": {
+      "paths": [
+        {
+          "a": "AF01 X39.1",
+          "b": "RR.A",
+          "signal": "RR_OUTA"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "RR2": {
+      "paths": [
+        {
+          "a": "AF01 X39.2",
+          "b": "RR.B",
+          "signal": "RR_OUTB"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "ENCF1": {
+      "paths": [
+        {
+          "a": "AF01 X51.1",
+          "b": "ENCF J1.1",
+          "signal": "ENC_FR"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "ENCF2": {
+      "paths": [
+        {
+          "a": "AF01 X51.2",
+          "b": "ENCF J1.2",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "BAT2",
+        "BLE2",
+        "CAM2",
+        "ENCR2",
+        "FAN1",
+        "PING4",
+        "W044",
+        "W047",
+        "W050"
+      ]
+    },
+    "ENCF3": {
+      "paths": [
+        {
+          "a": "AF01 X51.3",
+          "b": "ENCF J1.3",
+          "signal": "V33"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.5",
+        "BLE1",
+        "ENCR3"
+      ]
+    },
+    "ENCF4": {
+      "paths": [
+        {
+          "a": "AF01 X51.4",
+          "b": "ENCF J1.4",
+          "signal": "ENC_FL"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "ENCR1": {
+      "paths": [
+        {
+          "a": "AF01 X52.1",
+          "b": "ENCR J1.1",
+          "signal": "ENC_RL"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "ENCR2": {
+      "paths": [
+        {
+          "a": "AF01 X52.2",
+          "b": "ENCR J1.2",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "BAT2",
+        "BLE2",
+        "CAM2",
+        "ENCF2",
+        "FAN1",
+        "PING4",
+        "W044",
+        "W047",
+        "W050"
+      ]
+    },
+    "ENCR3": {
+      "paths": [
+        {
+          "a": "AF01 X52.3",
+          "b": "ENCR J1.3",
+          "signal": "V33"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.5",
+        "BLE1",
+        "ENCF3"
+      ]
+    },
+    "ENCR4": {
+      "paths": [
+        {
+          "a": "AF01 X52.4",
+          "b": "ENCR J1.4",
+          "signal": "ENC_RR"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "BLE1": {
+      "paths": [
+        {
+          "a": "AF01 X56.1",
+          "b": "BLE.VCC",
+          "signal": "V33"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.5",
+        "ENCF3",
+        "ENCR3"
+      ]
+    },
+    "BLE2": {
+      "paths": [
+        {
+          "a": "AF01 X56.2",
+          "b": "BLE.GND",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "BAT2",
+        "CAM2",
+        "ENCF2",
+        "ENCR2",
+        "FAN1",
+        "PING4",
+        "W044",
+        "W047",
+        "W050"
+      ]
+    },
+    "BLE3": {
+      "paths": [
+        {
+          "a": "AF01 X56.3",
+          "b": "BLE.TX",
+          "signal": "BLE_RX"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "BLE4": {
+      "paths": [
+        {
+          "a": "AF01 X56.4",
+          "b": "BLE.RX",
+          "signal": "BLE_TX"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "CAM1": {
+      "paths": [
+        {
+          "a": "AF01 X58.1",
+          "b": "CAM.V5",
+          "signal": "V5"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA4.1",
+        "FAN2",
+        "PING1"
+      ]
+    },
+    "CAM2": {
+      "paths": [
+        {
+          "a": "AF01 X58.2",
+          "b": "CAM.GND",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "BAT2",
+        "BLE2",
+        "ENCF2",
+        "ENCR2",
+        "FAN1",
+        "PING4",
+        "W044",
+        "W047",
+        "W050"
+      ]
+    },
+    "FAN1": {
+      "paths": [
+        {
+          "a": "AF01 X57.1",
+          "b": "FAN.GND",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "BAT2",
+        "BLE2",
+        "CAM2",
+        "ENCF2",
+        "ENCR2",
+        "PING4",
+        "W044",
+        "W047",
+        "W050"
+      ]
+    },
+    "FAN2": {
+      "paths": [
+        {
+          "a": "AF01 X57.2",
+          "b": "FAN.V5",
+          "signal": "V5"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA4.1",
+        "CAM1",
+        "PING1"
+      ]
+    },
+    "FAN3": {
+      "paths": [
+        {
+          "a": "AF01 X57.3",
+          "b": "FAN.FAN_TACH",
+          "signal": "FAN_TACH"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "PING1": {
+      "paths": [
+        {
+          "a": "AF01 X50.1",
+          "b": "PING.V5",
+          "signal": "V5"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA4.1",
+        "CAM1",
+        "FAN2"
+      ]
+    },
+    "PING2": {
+      "paths": [
+        {
+          "a": "AF01 X50.2",
+          "b": "PING.TRIG5",
+          "signal": "TRIG5"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "PING3": {
+      "paths": [
+        {
+          "a": "AF01 X50.3",
+          "b": "PING.ECHO5",
+          "signal": "ECHO5"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "PING4": {
+      "paths": [
+        {
+          "a": "AF01 X50.4",
+          "b": "PING.GND",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "BAT2",
+        "BLE2",
+        "CAM2",
+        "ENCF2",
+        "ENCR2",
+        "FAN1",
+        "W044",
+        "W047",
+        "W050"
+      ]
+    },
+    "BAT1": {
+      "paths": [
+        {
+          "a": "AF01 X28.1",
+          "b": "XM.PACK",
+          "signal": "PACK"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "W001"
+      ]
+    },
+    "BAT2": {
+      "paths": [
+        {
+          "a": "AF01 X28.2",
+          "b": "XM.GND",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "BLE2",
+        "CAM2",
+        "ENCF2",
+        "ENCR2",
+        "FAN1",
+        "PING4",
+        "W002",
+        "W044",
+        "W047",
+        "W050"
+      ]
+    },
+    "AA1.1": {
+      "paths": [
+        {
+          "a": "AF01 AA1.1",
+          "b": "AA01 J1.1",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": true,
+      "hidden_peers": [
+        "AA2.2",
+        "BAT2",
+        "BLE2",
+        "CAM2",
+        "ENCF2",
+        "ENCR2",
+        "FAN1",
+        "P0B",
+        "P1B",
+        "P2B",
+        "P3B",
+        "P4B",
+        "PING4",
+        "Q0B",
+        "Q1B",
+        "Q2B",
+        "Q3B",
+        "Q4B",
+        "W002",
+        "W044",
+        "W047",
+        "W050"
+      ]
+    },
+    "AA1.2": {
+      "paths": [
+        {
+          "a": "AF01 AA1.2",
+          "b": "AA01 J1.2",
+          "signal": "PWM_OE"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "AA1.3": {
+      "paths": [
+        {
+          "a": "AF01 AA1.3",
+          "b": "AA01 J1.3",
+          "signal": "SCL"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "AA1.4": {
+      "paths": [
+        {
+          "a": "AF01 AA1.4",
+          "b": "AA01 J1.4",
+          "signal": "SDA"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "AA1.5": {
+      "paths": [
+        {
+          "a": "AF01 AA1.5",
+          "b": "AA01 J1.5",
+          "signal": "V33"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "BLE1",
+        "ENCF3",
+        "ENCR3"
+      ]
+    },
+    "AA2.1": {
+      "paths": [
+        {
+          "a": "AF01 AA2.1",
+          "b": "AA01 J3.1",
+          "signal": "VS"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "AA2.2": {
+      "paths": [
+        {
+          "a": "AF01 AA2.2",
+          "b": "AA01 J3.2",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": true,
+      "hidden_peers": [
+        "AA1.1",
+        "BAT2",
+        "BLE2",
+        "CAM2",
+        "ENCF2",
+        "ENCR2",
+        "FAN1",
+        "P0B",
+        "P1B",
+        "P2B",
+        "P3B",
+        "P4B",
+        "PING4",
+        "Q0B",
+        "Q1B",
+        "Q2B",
+        "Q3B",
+        "Q4B",
+        "W002",
+        "W044",
+        "W047",
+        "W050"
+      ]
+    },
+    "AA3.1": {
+      "paths": [
+        {
+          "a": "AF01 AA3.1",
+          "b": "AA01 J7.1",
+          "signal": "LOOP"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "AA4.1": {
+      "paths": [
+        {
+          "a": "AF01 AA4.1",
+          "b": "ROE.1",
+          "signal": "V5"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "CAM1",
+        "FAN2",
+        "PING1"
+      ]
+    },
+    "W042": {
+      "paths": [
+        {
+          "a": "AA01 J4.1",
+          "b": "PAN.PWM0",
+          "signal": "PWM0"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "W043": {
+      "paths": [
+        {
+          "a": "AA01 J4.2",
+          "b": "PAN.VS",
+          "signal": "VOUT"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "W046",
+        "W049"
+      ]
+    },
+    "W044": {
+      "paths": [
+        {
+          "a": "AA01 J4.3",
+          "b": "PAN.GND",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "BAT2",
+        "BLE2",
+        "CAM2",
+        "ENCF2",
+        "ENCR2",
+        "FAN1",
+        "PING4",
+        "W047",
+        "W050"
+      ]
+    },
+    "W045": {
+      "paths": [
+        {
+          "a": "AA01 J5.1",
+          "b": "JAW_L.PWM1",
+          "signal": "PWM1"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "W046": {
+      "paths": [
+        {
+          "a": "AA01 J5.2",
+          "b": "JAW_L.VS",
+          "signal": "VOUT"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "W043",
+        "W049"
+      ]
+    },
+    "W047": {
+      "paths": [
+        {
+          "a": "AA01 J5.3",
+          "b": "JAW_L.GND",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "BAT2",
+        "BLE2",
+        "CAM2",
+        "ENCF2",
+        "ENCR2",
+        "FAN1",
+        "PING4",
+        "W044",
+        "W050"
+      ]
+    },
+    "W048": {
+      "paths": [
+        {
+          "a": "AA01 J6.1",
+          "b": "JAW_R.PWM2",
+          "signal": "PWM2"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "W049": {
+      "paths": [
+        {
+          "a": "AA01 J6.2",
+          "b": "JAW_R.VS",
+          "signal": "VOUT"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "W043",
+        "W046"
+      ]
+    },
+    "W050": {
+      "paths": [
+        {
+          "a": "AA01 J6.3",
+          "b": "JAW_R.GND",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "BAT2",
+        "BLE2",
+        "CAM2",
+        "ENCF2",
+        "ENCR2",
+        "FAN1",
+        "PING4",
+        "W044",
+        "W047"
+      ]
+    },
+    "P0A": {
+      "paths": [
+        {
+          "a": "Right driver P0A",
+          "b": "AF01 NT0.1",
+          "signal": "T0"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "P0B": {
+      "paths": [
+        {
+          "a": "Right driver P0B",
+          "b": "AF01 NT0.2",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "P1B",
+        "P2B",
+        "P3B",
+        "P4B",
+        "Q0B",
+        "Q1B",
+        "Q2B",
+        "Q3B",
+        "Q4B",
+        "W002"
+      ]
+    },
+    "P1A": {
+      "paths": [
+        {
+          "a": "Left driver P1A",
+          "b": "AF01 NT1.1",
+          "signal": "T1"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "P1B": {
+      "paths": [
+        {
+          "a": "Left driver P1B",
+          "b": "AF01 NT1.2",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "P0B",
+        "P2B",
+        "P3B",
+        "P4B",
+        "Q0B",
+        "Q1B",
+        "Q2B",
+        "Q3B",
+        "Q4B",
+        "W002"
+      ]
+    },
+    "P2A": {
+      "paths": [
+        {
+          "a": "Logic regulator P2A",
+          "b": "AF01 NT2.1",
+          "signal": "T2"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "P2B": {
+      "paths": [
+        {
+          "a": "Logic regulator P2B",
+          "b": "AF01 NT2.2",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "P0B",
+        "P1B",
+        "P3B",
+        "P4B",
+        "Q0B",
+        "Q1B",
+        "Q2B",
+        "Q3B",
+        "Q4B",
+        "W002"
+      ]
+    },
+    "P3A": {
+      "paths": [
+        {
+          "a": "Servo regulator P3A",
+          "b": "AF01 NT3.1",
+          "signal": "T3"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "P3B": {
+      "paths": [
+        {
+          "a": "Servo regulator P3B",
+          "b": "AF01 NT3.2",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "P0B",
+        "P1B",
+        "P2B",
+        "P4B",
+        "Q0B",
+        "Q1B",
+        "Q2B",
+        "Q3B",
+        "Q4B",
+        "W002"
+      ]
+    },
+    "P4A": {
+      "paths": [
+        {
+          "a": "Motor regulator P4A",
+          "b": "AF01 NT4.1",
+          "signal": "T4"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "P4B": {
+      "paths": [
+        {
+          "a": "Motor regulator P4B",
+          "b": "AF01 NT4.2",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "P0B",
+        "P1B",
+        "P2B",
+        "P3B",
+        "Q0B",
+        "Q1B",
+        "Q2B",
+        "Q3B",
+        "Q4B",
+        "W002"
+      ]
+    },
+    "Q0A": {
+      "paths": [
+        {
+          "a": "Right driver Q0A",
+          "b": "AF01 NT5.1",
+          "signal": "T5"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "Q0B": {
+      "paths": [
+        {
+          "a": "Right driver Q0B",
+          "b": "AF01 NT5.2",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "P0B",
+        "P1B",
+        "P2B",
+        "P3B",
+        "P4B",
+        "Q1B",
+        "Q2B",
+        "Q3B",
+        "Q4B",
+        "W002"
+      ]
+    },
+    "Q1A": {
+      "paths": [
+        {
+          "a": "Left driver Q1A",
+          "b": "AF01 NT6.1",
+          "signal": "T6"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "Q1B": {
+      "paths": [
+        {
+          "a": "Left driver Q1B",
+          "b": "AF01 NT6.2",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "P0B",
+        "P1B",
+        "P2B",
+        "P3B",
+        "P4B",
+        "Q0B",
+        "Q2B",
+        "Q3B",
+        "Q4B",
+        "W002"
+      ]
+    },
+    "Q2A": {
+      "paths": [
+        {
+          "a": "Logic regulator Q2A",
+          "b": "AF01 NT7.1",
+          "signal": "T7"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "Q2B": {
+      "paths": [
+        {
+          "a": "Logic regulator Q2B",
+          "b": "AF01 NT7.2",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "P0B",
+        "P1B",
+        "P2B",
+        "P3B",
+        "P4B",
+        "Q0B",
+        "Q1B",
+        "Q3B",
+        "Q4B",
+        "W002"
+      ]
+    },
+    "Q3A": {
+      "paths": [
+        {
+          "a": "Servo regulator Q3A",
+          "b": "AF01 NT8.1",
+          "signal": "T8"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "Q3B": {
+      "paths": [
+        {
+          "a": "Servo regulator Q3B",
+          "b": "AF01 NT8.2",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "P0B",
+        "P1B",
+        "P2B",
+        "P3B",
+        "P4B",
+        "Q0B",
+        "Q1B",
+        "Q2B",
+        "Q4B",
+        "W002"
+      ]
+    },
+    "Q4A": {
+      "paths": [
+        {
+          "a": "Motor regulator Q4A",
+          "b": "AF01 NT9.1",
+          "signal": "T9"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "Q4B": {
+      "paths": [
+        {
+          "a": "Motor regulator Q4B",
+          "b": "AF01 NT9.2",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "P0B",
+        "P1B",
+        "P2B",
+        "P3B",
+        "P4B",
+        "Q0B",
+        "Q1B",
+        "Q2B",
+        "Q3B",
+        "W002"
+      ]
+    },
+    "RF": {
+      "paths": [
+        {
+          "a": "S3.UFL centre",
+          "b": "ANT.RPSMA centre",
+          "signal": "RF centre"
+        },
+        {
+          "a": "S3.UFL shield",
+          "b": "ANT.RPSMA shield",
+          "signal": "RF shield"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": []
+    },
+    "W001": {
+      "paths": [
+        {
+          "a": "BAT.PACK",
+          "b": "XF.PACK",
+          "signal": "PACK"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "BAT1"
+      ]
+    },
+    "W002": {
+      "paths": [
+        {
+          "a": "BAT.GND",
+          "b": "XF.GND",
+          "signal": "GND"
+        }
+      ],
+      "open_masked": false,
+      "hidden_peers": [
+        "AA1.1",
+        "AA2.2",
+        "BAT2",
+        "P0B",
+        "P1B",
+        "P2B",
+        "P3B",
+        "P4B",
+        "Q0B",
+        "Q1B",
+        "Q2B",
+        "Q3B",
+        "Q4B"
+      ]
+    }
+  },
+  "cases": {
+    "open": 73,
+    "bridge": 2628,
+    "swap": 2628
+  },
+  "masked": {
+    "open": 2,
+    "bridge": 269,
+    "swap": 160
+  },
+  "currents": [
+    [
+      "nominal",
+      "Pan",
+      5.1286211,
+      3.0275814,
+      0.9282202,
+      2.0993612,
+      4.8927614,
+      3.4395596
+    ],
+    [
+      "nominal",
+      "Pan",
+      5.22,
+      3.02817,
+      0.9283434,
+      2.0998266,
+      4.9841459,
+      3.4729263
+    ],
+    [
+      "nominal",
+      "Pan",
+      5.3118461,
+      3.0287616,
+      0.9284672,
+      2.1002944,
+      5.0759977,
+      3.5065289
+    ],
+    [
+      "nominal",
+      "Right jaw",
+      5.1286211,
+      3.0275814,
+      0.9209103,
+      2.1066711,
+      4.904147,
+      3.4395596
+    ],
+    [
+      "nominal",
+      "Right jaw",
+      5.22,
+      3.02817,
+      0.9210335,
+      2.1071365,
+      4.9955315,
+      3.4729263
+    ],
+    [
+      "nominal",
+      "Right jaw",
+      5.3118461,
+      3.0287616,
+      0.9211573,
+      2.1076043,
+      5.0873833,
+      3.506529
+    ],
+    [
+      "nominal",
+      "Left jaw",
+      5.1286211,
+      3.0275814,
+      0.9246886,
+      2.1028929,
+      4.8936704,
+      3.4395596
+    ],
+    [
+      "nominal",
+      "Left jaw",
+      5.22,
+      3.02817,
+      0.9248117,
+      2.1033583,
+      4.9850549,
+      3.4729263
+    ],
+    [
+      "nominal",
+      "Left jaw",
+      5.3118461,
+      3.0287616,
+      0.9249355,
+      2.1038261,
+      5.0769067,
+      3.5065289
+    ],
+    [
+      "nominal",
+      "Even",
+      5.1286211,
+      3.0275814,
+      0.9246064,
+      2.1029751,
+      4.9269459,
+      3.4395596
+    ],
+    [
+      "nominal",
+      "Even",
+      5.22,
+      3.02817,
+      0.9247295,
+      2.1034405,
+      5.0183304,
+      3.4729263
+    ],
+    [
+      "nominal",
+      "Even",
+      5.3118461,
+      3.0287616,
+      0.9248533,
+      2.1039083,
+      5.1101822,
+      3.5065289
+    ],
+    [
+      "AA1.1 open",
+      "Pan",
+      5.1286211,
+      3.0275814,
+      0.0,
+      3.0275814,
+      4.8862077,
+      3.4395611
+    ],
+    [
+      "AA1.1 open",
+      "Pan",
+      5.22,
+      3.02817,
+      0.0,
+      3.02817,
+      4.9775913,
+      3.4729278
+    ],
+    [
+      "AA1.1 open",
+      "Pan",
+      5.3118461,
+      3.0287616,
+      0.0,
+      3.0287616,
+      5.0694422,
+      3.5065305
+    ],
+    [
+      "AA1.1 open",
+      "Right jaw",
+      5.1286211,
+      3.0275814,
+      0.0,
+      3.0275814,
+      4.8978465,
+      3.4395611
+    ],
+    [
+      "AA1.1 open",
+      "Right jaw",
+      5.22,
+      3.02817,
+      0.0,
+      3.02817,
+      4.9892301,
+      3.4729278
+    ],
+    [
+      "AA1.1 open",
+      "Right jaw",
+      5.3118461,
+      3.0287616,
+      0.0,
+      3.0287616,
+      5.081081,
+      3.5065305
+    ],
+    [
+      "AA1.1 open",
+      "Left jaw",
+      5.1286211,
+      3.0275814,
+      0.0,
+      3.0275814,
+      4.8872394,
+      3.4395611
+    ],
+    [
+      "AA1.1 open",
+      "Left jaw",
+      5.22,
+      3.02817,
+      0.0,
+      3.02817,
+      4.9786231,
+      3.4729278
+    ],
+    [
+      "AA1.1 open",
+      "Left jaw",
+      5.3118461,
+      3.0287616,
+      0.0,
+      3.0287616,
+      5.070474,
+      3.5065305
+    ],
+    [
+      "AA1.1 open",
+      "Even",
+      5.1286211,
+      3.0275814,
+      0.0,
+      3.0275814,
+      4.9204177,
+      3.4395611
+    ],
+    [
+      "AA1.1 open",
+      "Even",
+      5.22,
+      3.02817,
+      0.0,
+      3.02817,
+      5.0118013,
+      3.4729278
+    ],
+    [
+      "AA1.1 open",
+      "Even",
+      5.3118461,
+      3.0287616,
+      0.0,
+      3.0287616,
+      5.1036522,
+      3.5065305
+    ],
+    [
+      "AA2.2 open",
+      "Pan",
+      5.1286211,
+      3.0275814,
+      3.0275814,
+      0.0,
+      4.8604405,
+      3.4395562
+    ],
+    [
+      "AA2.2 open",
+      "Pan",
+      5.22,
+      3.02817,
+      3.02817,
+      0.0,
+      4.9518179,
+      3.4729229
+    ],
+    [
+      "AA2.2 open",
+      "Pan",
+      5.3118461,
+      3.0287616,
+      3.0287616,
+      0.0,
+      5.0436624,
+      3.5065255
+    ],
+    [
+      "AA2.2 open",
+      "Right jaw",
+      5.1286211,
+      3.0275814,
+      3.0275814,
+      0.0,
+      4.8712525,
+      3.4395562
+    ],
+    [
+      "AA2.2 open",
+      "Right jaw",
+      5.22,
+      3.02817,
+      3.02817,
+      0.0,
+      4.9626298,
+      3.4729229
+    ],
+    [
+      "AA2.2 open",
+      "Right jaw",
+      5.3118461,
+      3.0287616,
+      3.0287616,
+      0.0,
+      5.0544742,
+      3.5065255
+    ],
+    [
+      "AA2.2 open",
+      "Left jaw",
+      5.1286211,
+      3.0275814,
+      3.0275814,
+      0.0,
+      4.8610728,
+      3.4395562
+    ],
+    [
+      "AA2.2 open",
+      "Left jaw",
+      5.22,
+      3.02817,
+      3.02817,
+      0.0,
+      4.9524501,
+      3.4729229
+    ],
+    [
+      "AA2.2 open",
+      "Left jaw",
+      5.3118461,
+      3.0287616,
+      3.0287616,
+      0.0,
+      5.0442946,
+      3.5065255
+    ],
+    [
+      "AA2.2 open",
+      "Even",
+      5.1286211,
+      3.0275814,
+      3.0275814,
+      0.0,
+      4.8945694,
+      3.4395562
+    ],
+    [
+      "AA2.2 open",
+      "Even",
+      5.22,
+      3.02817,
+      3.02817,
+      0.0,
+      4.9859467,
+      3.4729229
+    ],
+    [
+      "AA2.2 open",
+      "Even",
+      5.3118461,
+      3.0287616,
+      3.0287616,
+      0.0,
+      5.0777913,
+      3.5065255
+    ],
+    [
+      "AA2.2 +10 m\u03a9",
+      "Pan",
+      5.1286211,
+      3.0275814,
+      1.5750517,
+      1.4525297,
+      4.882803,
+      3.4395586
+    ],
+    [
+      "AA2.2 +10 m\u03a9",
+      "Pan",
+      5.22,
+      3.02817,
+      1.5753183,
+      1.4528517,
+      4.9741854,
+      3.4729253
+    ],
+    [
+      "AA2.2 +10 m\u03a9",
+      "Pan",
+      5.3118461,
+      3.0287616,
+      1.5755862,
+      1.4531754,
+      5.0660349,
+      3.5065279
+    ],
+    [
+      "AA2.2 +10 m\u03a9",
+      "Right jaw",
+      5.1286211,
+      3.0275814,
+      1.5699941,
+      1.4575874,
+      4.8940119,
+      3.4395586
+    ],
+    [
+      "AA2.2 +10 m\u03a9",
+      "Right jaw",
+      5.22,
+      3.02817,
+      1.5702606,
+      1.4579094,
+      4.9853942,
+      3.4729253
+    ],
+    [
+      "AA2.2 +10 m\u03a9",
+      "Right jaw",
+      5.3118461,
+      3.0287616,
+      1.5705286,
+      1.4582331,
+      5.0772437,
+      3.5065279
+    ],
+    [
+      "AA2.2 +10 m\u03a9",
+      "Left jaw",
+      5.1286211,
+      3.0275814,
+      1.5726082,
+      1.4549732,
+      4.8836268,
+      3.4395586
+    ],
+    [
+      "AA2.2 +10 m\u03a9",
+      "Left jaw",
+      5.22,
+      3.02817,
+      1.5728748,
+      1.4552953,
+      4.9750091,
+      3.4729253
+    ],
+    [
+      "AA2.2 +10 m\u03a9",
+      "Left jaw",
+      5.3118461,
+      3.0287616,
+      1.5731427,
+      1.4556189,
+      5.0668586,
+      3.5065279
+    ],
+    [
+      "AA2.2 +10 m\u03a9",
+      "Even",
+      5.1286211,
+      3.0275814,
+      1.5725513,
+      1.4550301,
+      4.9169704,
+      3.4395586
+    ],
+    [
+      "AA2.2 +10 m\u03a9",
+      "Even",
+      5.22,
+      3.02817,
+      1.5728179,
+      1.4553521,
+      5.0083527,
+      3.4729253
+    ],
+    [
+      "AA2.2 +10 m\u03a9",
+      "Even",
+      5.3118461,
+      3.0287616,
+      1.5730858,
+      1.4556758,
+      5.1002023,
+      3.5065279
+    ],
+    [
+      "AA2.2 +50 m\u03a9",
+      "Pan",
+      5.1286211,
+      3.0275814,
+      2.3769333,
+      0.6506482,
+      4.8704576,
+      3.4395573
+    ],
+    [
+      "AA2.2 +50 m\u03a9",
+      "Pan",
+      5.22,
+      3.02817,
+      2.3773776,
+      0.6507924,
+      4.9618372,
+      3.4729239
+    ],
+    [
+      "AA2.2 +50 m\u03a9",
+      "Pan",
+      5.3118461,
+      3.0287616,
+      2.3778242,
+      0.6509374,
+      5.053684,
+      3.5065265
+    ],
+    [
+      "AA2.2 +50 m\u03a9",
+      "Right jaw",
+      5.1286211,
+      3.0275814,
+      2.3746677,
+      0.6529137,
+      4.8814474,
+      3.4395573
+    ],
+    [
+      "AA2.2 +50 m\u03a9",
+      "Right jaw",
+      5.22,
+      3.02817,
+      2.3751121,
+      0.653058,
+      4.9728269,
+      3.472924
+    ],
+    [
+      "AA2.2 +50 m\u03a9",
+      "Right jaw",
+      5.3118461,
+      3.0287616,
+      2.3755587,
+      0.6532029,
+      5.0646736,
+      3.5065265
+    ],
+    [
+      "AA2.2 +50 m\u03a9",
+      "Left jaw",
+      5.1286211,
+      3.0275814,
+      2.3758387,
+      0.6517427,
+      4.8711757,
+      3.4395573
+    ],
+    [
+      "AA2.2 +50 m\u03a9",
+      "Left jaw",
+      5.22,
+      3.02817,
+      2.376283,
+      0.651887,
+      4.9625552,
+      3.4729239
+    ],
+    [
+      "AA2.2 +50 m\u03a9",
+      "Left jaw",
+      5.3118461,
+      3.0287616,
+      2.3767296,
+      0.652032,
+      5.054402,
+      3.5065265
+    ],
+    [
+      "AA2.2 +50 m\u03a9",
+      "Even",
+      5.1286211,
+      3.0275814,
+      2.3758132,
+      0.6517682,
+      4.9046037,
+      3.4395573
+    ],
+    [
+      "AA2.2 +50 m\u03a9",
+      "Even",
+      5.22,
+      3.02817,
+      2.3762576,
+      0.6519125,
+      4.9959833,
+      3.4729239
+    ],
+    [
+      "AA2.2 +50 m\u03a9",
+      "Even",
+      5.3118461,
+      3.0287616,
+      2.3767042,
+      0.6520574,
+      5.0878301,
+      3.5065265
+    ]
+  ],
+  "kelvin": [
+    [
+      "nominal",
+      0,
+      0,
+      1.0,
+      1.0,
+      10.65787,
+      5.260719,
+      2.881807,
+      1.270908
+    ],
+    [
+      "AA1.1 open",
+      0,
+      0,
+      1.0,
+      1.0,
+      10.65787,
+      14.05281,
+      3.39494,
+      3.39494
+    ],
+    [
+      "AA2.2 open",
+      0,
+      0,
+      1.0,
+      1.0,
+      10.65787,
+      8.408454,
+      19.066324,
+      8.408454
+    ],
+    [
+      "AA2.2 +10 m\u03a9",
+      0,
+      0,
+      1.0,
+      1.0,
+      10.65787,
+      6.230409,
+      7.867601,
+      3.469696
+    ],
+    [
+      "AA2.2 +50 m\u03a9",
+      0,
+      0,
+      1.0,
+      1.0,
+      10.65787,
+      7.432731,
+      14.04951,
+      6.195985
+    ]
+  ]
+}

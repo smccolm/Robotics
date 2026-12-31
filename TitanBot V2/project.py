@@ -334,7 +334,7 @@ def regression():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene", "studio", "power_entry", "lead", "servo", "saddle", "compact", "compact_drive","xh","heat","sonar","coax","imu","drivers","timing","rtc","cradle","cradle_motion","pan","aj_scope"):
+    for js in ("lab", "scene", "studio", "continuity", "power_entry", "lead", "servo", "saddle", "compact", "compact_drive","xh","heat","sonar","coax","imu","drivers","timing","rtc","cradle","cradle_motion","pan","aj_scope"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -419,7 +419,7 @@ def pack():
             if root == "bench" and p.relative_to(BASE / "bench").as_posix() not in (
                 "README.md",
                 "Feedback.md",
-                "studio.cjs","power_entry.cjs","camera.cjs","setter.cjs","centering.cjs","imu.cjs","drivers.cjs","timing.cjs","Timing.md","Pulse.md","Reset.md","video.cjs","Video.md","radio.cjs","antenna.cjs","xh.cjs","heat.cjs","sonar.cjs","Sonar.md","CompactRadio.md",
+                "studio.cjs","power_entry.cjs","camera.cjs","setter.cjs","centering.cjs","imu.cjs","drivers.cjs","timing.cjs","Timing.md","Pulse.md","Reset.md","Harness.md","video.cjs","Video.md","radio.cjs","antenna.cjs","xh.cjs","heat.cjs","sonar.cjs","Sonar.md","CompactRadio.md",
                 "units.csv",
                 "motor-template.csv",
                 "axle-template.csv",
@@ -561,6 +561,8 @@ def pack():
             "edge_study.py",
             "rear_mount.py", "rear_cad.py", "rear_study.py", "balance_study.py",
             "foot_trials.py", "support_foot.py", "foot_cad.py", "mounted_fea.py", "mounted_report.py",
+            "compact_paths.py","test_bc.py","bench/Harness.md","web/continuity.js",
+            "results/bc-paths.json","results/bc-worksheet.csv","results/bc-hidden.csv","results/bc-current.csv","results/bc-kelvin.csv",
             "wire_solids.py","wire_spacing.py","power_entry.py","power_form.py","power_fit.py","web/power_entry.js","bench/power_entry.cjs","test_ba.py",
             "compact_audit.py","compact_ends.py","test_az.py","web/studio.js","bench/studio.cjs",
             "results/ba-spacing.json","results/ba-spacing.csv","results/ba-solids.json","results/ba-solids.csv","results/ba-entry.json","results/ba-tools.json",
@@ -1181,6 +1183,7 @@ def main():
         call(PY,"guard_trials.py","compact")
         call(PY,"compact_mount.py")
         call(PY,"compact_plane.py")
+        call(PY,"compact_paths.py")
         call(PY,"imu_fit.py")
         call(PY,"imu_trials.py")
         call(PY,"bridge_fit.py")
@@ -1202,7 +1205,7 @@ def main():
         feedback_trials()
         call(PY,"sonar_trials.py")
         call(PY,"sonar_study.py")
-        call(PY,"-m","unittest","-v","test_compact","test_aw","test_ax","test_ay","test_az","test_ba","test_bb","test_imu","test_xh","test_at","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
+        call(PY,"-m","unittest","-v","test_compact","test_aw","test_ax","test_ay","test_az","test_ba","test_bb","test_bc","test_imu","test_xh","test_at","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
     if q.action in ("test", "rebuild"):
         verify()
 

@@ -212,9 +212,34 @@
               <p id="azJoint"></p>
               <button id="baNear" aria-pressed="false">Closest jacket</button>
               <p id="baLeadCheck"></p>
+              <section id="bcCheck" aria-label="Electrical inspection">
+                <h4>Pin check · power disconnected</h4>
+                <div id="bcPath"></div>
+                <p id="bcNote"></p>
+                <section id="bcReturn" hidden>
+                  <label for="bcCase">Simulated servo returns</label>
+                  <select id="bcCase"></select>
+                  <div id="bcPair">
+                    <button id="bcLogic">AA1.1 · 26 AWG<strong></strong><small></small></button>
+                    <button id="bcPower">AA2.2 · 20 AWG<strong></strong><small></small></button>
+                  </div>
+                  <p id="bcAdvice" aria-live="polite"></p>
+                  <p>Choose a wire to see its route. Current uses equal servo loads at a 5.22 V setting. Resistance is a separate four-wire simulation with power disconnected.</p>
+                  <a href="/Harness.md">Method and limits</a>
+                </section>
+                <details id="bcPeers" hidden><summary></summary><p></p></details>
+              </section>
               <button id="azEntry" hidden>Assemble the servo input</button>
               <button id="azReturn">Show harness</button>
             </div>
+            <button id="bcJump">Compare servo returns</button>
+            <a href="/bc-worksheet.csv" download>Inspection sheet · 73 paths ↓</a>
+            <details id="bcFiles">
+              <summary>Electrical simulations</summary>
+              <a href="/bc-hidden.csv" download>Hidden faults ↓</a>
+              <a href="/bc-current.csv" download>Return currents ↓</a>
+              <a href="/bc-kelvin.csv" download>Four-wire readings ↓</a>
+            </details>
             <a href="/compact/terminations.csv" download>All 144 terminals ↓</a>
             <a href="/ba-spacing.csv" download>Closest jacket distances ↓</a>
             <a id="baLedger" href="/ba-solids.csv" download>Full wire clearance checks ↓</a>
