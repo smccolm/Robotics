@@ -105,6 +105,7 @@ export function driveView(scene,chassis,parts,world,draw,frame){
   }
   function stop(){clear();send('stop')}
   function disable(){
+    $('afQueue').disabled=true;$('afFeedback').textContent='';
     for(const b of [...buttons,$('afArm'),$('afReset'),$('afTest')])b.disabled=true;
   }
   for(const b of buttons){
@@ -128,6 +129,7 @@ export function driveView(scene,chassis,parts,world,draw,frame){
   $('afReset').onclick=()=>{clear();send('reset')};
   $('afStop').onclick=stop;
   $('afTest').onclick=()=>{clear();send('test')};
+  $('afQueue').onclick=()=>{clear();send('test',{queue:true})};
   $('afCamera').onclick=()=>{
     wide=!wide;frame(wide);$('afCamera').textContent=wide?'Follow':'Wide view';
     if(latest)paint();
@@ -150,13 +152,17 @@ export function driveView(scene,chassis,parts,world,draw,frame){
     const ready=!s.busy&&!s.brake&&s.signal&&s.fault==='clear'&&ok;
     $('afArm').textContent=check?'Jaws checked':'Arm';
     $('afArm').disabled=!ready||(!check&&s.jaw_phase!==2);
-    $('afTest').disabled=!ready||s.jaw_phase!==2;
+    $('afQueue').disabled=$('afTest').disabled=!ready||s.jaw_phase!==2;
+    const rf=s.radio;
+    $('afFeedback').textContent=rf ? (s.trip==='armed'?'Echo age '+rf.age+' ms':s.trip==='timeout'?'Timeout at '+rf.age+' ms':'5 m · External antenna')+'   /   '+rf.late+' stale packets rejected':'';
     $('afReset').disabled=other;
     for(const b of buttons)b.disabled=!manual();
     $('afStatus').textContent=other?'Another viewer has control. Stop remains available.':
       !s.signal?'Link lost · '+(s.brake?'Braking':s.trip)+' · Reset to reconnect.':
       s.brake?'Braking · waiting for neutral':
+      s.demo&&rf?.queue?(rf.delay?'Last commands held in transit.':'Driving forward. Transmission stops at 1.2 s.'):
       s.demo?'Running the three-second drive and radio test.':
+      rf?.queue&&s.trip==='timeout'?'Stopped on stale commands. See Radio for the matched replay.':
       manual()?'Armed · Hold WASD to move, QE to turn.':
       !ok?'Waiting for temperature and blower checks.':
       check?'Confirm the simulated jaws are clear before arming.':'Ready · Arm for manual drive or run the test.';

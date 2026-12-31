@@ -1,5 +1,6 @@
 // Exact firmware controller, exposed to the Python rig without a second mixer.
 #include "src/control.h"
+#include "src/feedback.h"
 #ifdef _WIN32
 #define API extern "C" __declspec(dllexport)
 #else
@@ -63,6 +64,16 @@ API int frame_window(uint8_t* buf,int pan,int offset,int opening){
     return titan::window::prescale;
 }
 using namespace titan;
+API Feedback* make_feedback(uint32_t limit){return limit ? new Feedback(limit) : new Feedback;}
+API void free_feedback(Feedback* f){delete f;}
+API void issue_feedback(Feedback* f,Controller* c,uint32_t now,Beacon* out){*out=f->issue(*c,now);}
+API int accept_timed(Feedback* f,Controller* c,const void* p,int n,uint32_t now,int peer,int enabled){
+    return f->receive(*c,p,n,now,peer!=0,enabled!=0);
+}
+API uint32_t echo_rejects(Feedback* f){return f->rejected;}
+API uint32_t last_command(Controller* c){return c->last;}
+API uint32_t accepted_sequence(Controller* c){return c->sequence;}
+API int current_trip(Controller* c){return c->state;}
 API Controller* make_controller() { return new Controller; }
 // Host adapter for the same transaction sequence as the ESP32. The fixture
 // sets the OS bit and measured register independently on each poll.

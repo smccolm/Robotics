@@ -1,6 +1,9 @@
 // Titan V2 bench firmware for ESP32-S3-DevKitC-1U-N16R8. Boots inhibited.
 // No movement unless the lid interlock, monitor, fresh neutral arm and drive frames agree.
 #include "control.h"
+#ifdef COMMAND_FEEDBACK
+#include "feedback.h"
+#endif
 #ifdef FRAME_WINDOW
 #include "window.h"
 #ifdef VERIFIED_PWM
@@ -34,6 +37,10 @@ constexpr bool slowDecay=false;
 using namespace titan;
 Controller ctl;
 WiFiUDP udp;
+#ifdef COMMAND_FEEDBACK
+Feedback feedback;
+uint32_t lastBeacon=0;
+#endif
 constexpr uint8_t motor[8]={PIN_FL_A,PIN_FL_B,PIN_FR_A,PIN_FR_B,PIN_RL_A,PIN_RL_B,PIN_RR_A,PIN_RR_B};
 constexpr uint8_t enc[4]={PIN_ENC_FL,PIN_ENC_FR,PIN_ENC_RL,PIN_ENC_RR};
 volatile uint32_t counts[4]={}, fanEdges=0, rise=0, echo=0, stamp=0;
@@ -463,6 +470,22 @@ void loop(){
     }
     int len=udp.parsePacket();
     if(len>0){
+#ifdef COMMAND_FEEDBACK
+        TimedFrame packet={};
+        if((len==sizeof(Frame) || len==sizeof(packet)) && udp.read((uint8_t*)&packet,len)==len){
+            const auto &f=packet.frame;
+            const bool same=peer==udp.remoteIP() && port==udp.remotePort();
+            if(len==sizeof(Frame) && f.version==2 && f.mode==3){
+                if(!ctl.active() && !same){
+                    feedback.clear();
+                    peer=udp.remoteIP();port=udp.remotePort();
+                }
+            }else{
+                feedback.receive(ctl,&packet,len,now,same,!returnFell && !contactOpened && returnOK());
+                if(!ctl.active()&&!ctl.brake)inhibit();
+            }
+        }
+#else
         Frame f={};
         const bool complete=len==sizeof(f) && udp.read((uint8_t*)&f,sizeof(f))==sizeof(f);
         if(complete && f.version==2){
@@ -475,6 +498,7 @@ void loop(){
             if(accept)ctl.receive(f,now);
             if(!ctl.active()&&!ctl.brake)inhibit();
         }
+#endif
         udp.flush();
     }
     if(now-lastPing>=65){
@@ -509,6 +533,16 @@ void loop(){
     Inputs in{monitor.volts(bus),monitor.amperes(shunt),raw/256.f,cm,bool(digitalRead(PIN_RUN_OK)),bool(digitalRead(PIN_FAULT_N)),ok,{}};
     for(int i=0;i<4;i++)in.ticks[i]=counts[i];
     ctl.tick(now,in);apply();
+#ifdef COMMAND_FEEDBACK
+    if(port && now-lastBeacon>=Feedback::PERIOD){
+        lastBeacon=now;
+        const auto b=feedback.issue(ctl,now);
+        if(udp.beginPacket(peer,port)){
+            udp.write((const uint8_t*)&b,sizeof(b));
+            udp.endPacket();
+        }
+    }
+#endif
     if(now-lastReport>=50){
         lastReport=now;
         int16_t gz=0,mx=0,my=0;
@@ -553,6 +587,11 @@ void loop(){
         int tail=snprintf(msg+n-1,sizeof(msg)-n+1,",\"return_lock\":%d}",int(ctl.returnLock));
         if(tail<=0 || tail>=int(sizeof(msg))-n+1)return;
         n+=tail-1;
+#endif
+#ifdef COMMAND_FEEDBACK
+        int linkBytes=snprintf(msg+n-1,sizeof(msg)-n+1,",\"wire\":3,\"late\":%u}",feedback.rejected);
+        if(linkBytes<=0 || linkBytes>=int(sizeof(msg))-n+1)return;
+        n+=linkBytes-1;
 #endif
         // Discard a diagnostic line rather than blocking the control task.
         if(Serial.availableForWrite()>=n+2)Serial.println(msg);

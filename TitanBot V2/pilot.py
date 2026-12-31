@@ -5,7 +5,7 @@ import time
 from contextlib import nullcontext
 
 from capture import Recorder, validate
-from protocol import TRIPS, frame, CHECK, HELD, WAIT, READY, INSPECTED, OPEN_JAWS, JAW_LABELS
+from protocol import TRIPS, frame, timed_frame, BEACON, CHECK, HELD, WAIT, READY, INSPECTED, OPEN_JAWS, JAW_LABELS
 
 # R serializes up to 679 bytes. Retain the complete UDP datagram.
 REPORT_BYTES = 1024
@@ -14,6 +14,11 @@ REPORT_BYTES = 1024
 class Pilot:
     def __init__(self):
         self.telemetry = {}
+        self.echo = None
+        self.beacon_time = -1.
+        self.wire = None
+        self.sent_at = -1.
+        self.sent_echo = None
         self.last = -1
         self.seq = 0
         self.session = None
@@ -22,6 +27,26 @@ class Pilot:
         self.driving = False
         self.stop_left = 0
         self.special = None
+
+    def beacon(self, now, data):
+        if len(data)!=BEACON.size or self.wire!=3:
+            return False
+        tag,session,stamp=BEACON.unpack(data)
+        if tag!=b"AL03" or session!=self.session:
+            return False
+        if self.echo is not None and not 0<((stamp-self.echo)&0xFFFFFFFF)<0x80000000:
+            return False
+        self.echo=stamp
+        self.beacon_time=now
+        return True
+
+    def feedback_ok(self, now):
+        return self.wire!=3 or (self.echo is not None and now-self.beacon_time<.080)
+
+    def command(self, mode, axes=(0,0,0,0,0)):
+        if self.wire==3:
+            return timed_frame(self.session,self.seq,mode,self.echo,axes)
+        return frame(self.session,self.seq,mode,axes)
 
     def report(self, now, t):
         if not isinstance(t, dict) or not all(
@@ -35,6 +60,10 @@ class Pilot:
             and 0 <= t["ms"] <= 0xFFFFFFFF
         ):
             return False
+        wire=t.get("wire",2)
+        if type(wire) is not int or wire not in (2,3) or self.wire not in (None,wire):
+            return False
+        self.wire=wire
         if t["session"] == self.session:
             delta = (t["ms"] - self.telemetry["ms"]) & 0xFFFFFFFF
             if not 0 < delta < 0x80000000:
@@ -46,6 +75,7 @@ class Pilot:
             if self.driving or self.requested is not None:
                 self.stop()
             self.special = None
+            self.echo=None
             self.session = t["session"]
             self.seq = t["seq"]
         self.last = now
@@ -60,6 +90,7 @@ class Pilot:
     def arm(self, now):
         if (
             self.session
+            and self.feedback_ok(now)
             and now - self.last < 0.14
             and not self.stop_left
             and self.telemetry["trip"] != 1
@@ -75,7 +106,7 @@ class Pilot:
     def jaw_action(self, now):
         # One deliberate request per click. A stale status, lost packet,
         # change of session or stop requires another operator action.
-        if (not self.session or now - self.last >= 0.14 or self.stop_left
+        if (not self.session or not self.feedback_ok(now) or now - self.last >= 0.14 or self.stop_left
                 or self.requested is not None or self.special is not None
                 or any(self.axes) or self.telemetry.get("guard",[0])[0]):
             return
@@ -97,12 +128,29 @@ class Pilot:
             self.requested is not None and now - self.requested >= 0.15
         )
 
+    def transmit(self, now):
+        # Poll the return socket faster than we send. A new time sample can
+        # advance the next transmission by up to 8 ms. Don't burst on backlog.
+        dt=now-self.sent_at
+        if (self.wire==3 and self.stop_left!=3 and not self.expired(now)
+                and dt<.020 and (self.sent_echo==self.echo or dt<.012)):
+            return None
+        self.sent_at,self.sent_echo=now,self.echo
+        return self.output(now)
+
     def output(self, now):
         if self.expired(now):
             self.stop()
         if self.stop_left:
             self.stop_left -= 1
             return frame(0, 0, 0)
+        if not self.feedback_ok(now):
+            self.special=None
+            if self.requested is not None or self.driving:
+                self.stop()
+                self.stop_left-=1
+                return frame(0,0,0)
+            return frame(0,0,3)
         if self.special is not None:
             mode, self.special = self.special, None
             phase = self.telemetry.get("jaw_phase")
@@ -110,13 +158,13 @@ class Pilot:
                     (mode==INSPECTED and phase==CHECK and not self.driving or
                      mode==OPEN_JAWS and phase==READY and self.driving)):
                 self.seq = (self.seq+1) & 0xFFFFFFFF
-                return frame(self.session, self.seq, mode)
+                return self.command(mode)
         if self.requested is not None:
-            return frame(self.session, self.seq, 1)
+            return self.command(1)
         if self.driving:
             self.seq = (self.seq + 1) & 0xFFFFFFFF
             axes = [0.0]*5 if self.telemetry.get("jaw_phase",0) >= WAIT else self.axes
-            return frame(self.session, self.seq, 2, axes)
+            return self.command(2, axes)
         return frame(0, 0, 3)
 
 
@@ -190,7 +238,11 @@ def run(recorder=None):
         try:
             for _ in range(8):
                 try:
-                    report = json.loads(s.recv(REPORT_BYTES))
+                    data=s.recv(REPORT_BYTES)
+                    if data.startswith(b"AL03"):
+                        p.beacon(now,data)
+                        continue
+                    report = json.loads(data)
                     accepted = validate(report) and p.report(now, report)
                     if recorder:
                         recorder.add(now, report, accepted)
@@ -212,14 +264,15 @@ def run(recorder=None):
             else:
                 for b in sliders:
                     b.set(0)
-            s.send(p.output(now))
+            packet=p.transmit(now)
+            if packet is not None:s.send(packet)
         except OSError:
             p.stop()
         t = p.telemetry
         phase = t.get("jaw_phase",0)
         jaw_button.configure(text="Release over tray" if phase==READY else "Jaws checked",
-                             state="normal" if phase in (CHECK,READY) and now-p.last<0.14 else "disabled")
-        if now - p.last > 0.15:
+                             state="normal" if phase in (CHECK,READY) and now-p.last<0.14 and p.feedback_ok(now) else "disabled")
+        if now - p.last > 0.15 or not p.feedback_ok(now):
             status.set("No fresh return link · Disarmed")
         else:
             status.set(
@@ -227,6 +280,7 @@ def run(recorder=None):
                 + (" · "+JAW_LABELS[phase] if phase else "")
                 + " / "
                 + TRIPS[t["trip"]]
+                + (f" · Echo {t['age']} ms · {t['late']} rejected" if p.wire==3 else "")
                 + "\n"
                 + "    ".join(str(t.get(k, "?")) + k for k in ["V", "A", "C", "cm"])
                 + "\nEncoder edges  "
@@ -234,7 +288,7 @@ def run(recorder=None):
                 + (f"\nHeat guard {t['guard'][0]}   {t['guard'][1]:.1f} J   {t['guard'][7]:.1f} s above 7 W"
                    if "guard" in t else "")
             )
-        root.after(20, loop)
+        root.after(5 if p.wire==3 else 20, loop)
 
     loop()
     root.mainloop()

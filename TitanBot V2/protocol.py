@@ -30,3 +30,13 @@ JAW_LABELS = ("legacy", "inspect jaws", "normal", "check load", "neutral dwell",
 
 def frame(session, seq, mode, axes=(0, 0, 0, 0, 0)):
     return struct.pack("<II5hBB", session, seq, *(round(v * 1000) for v in axes), mode, 2)
+
+
+# Compact V2 only. The extra word copies the robot's last broadcast time.
+BEACON=struct.Struct("<4sII")
+
+
+def timed_frame(session, seq, mode, echo, axes=(0, 0, 0, 0, 0)):
+    if mode not in (1,2,INSPECTED,OPEN_JAWS):
+        raise ValueError("Only actuator and inspection commands carry an echo")
+    return struct.pack("<II5hBBI", session, seq, *(round(v * 1000) for v in axes), mode, 3, echo)

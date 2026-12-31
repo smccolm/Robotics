@@ -367,7 +367,7 @@ const pages = {
     'power.csv',
     ['Airflow', 'Fitted 3.3 V', 'Inlet blocked', 'Blower off', 'Poor heat transfer', '2S reference', 'Cell mismatch', '2S fan off', '2S overload test', 'L · Wired load sweep', 'N · Peak demand', 'O · Fan cutoff', 'O · Sensor lag', 'O · Driver heat', 'P · Local probes', 'P · ADC scope', 'Q · Paired probes', 'R · Dual loss', 'R · Heat pulse', 'R · Load trials', 'R · Deck finish'],
   ],
-  rf: ['Radio', 'Indoor link budget', 'rf.csv', ['Timeout', 'Packet loss', 'RSSI']],
+  rf: ['Radio', 'Indoor link budget', 'al-stop.csv', ['Stopping', 'Servo shutdown', 'Return link', 'Pilot timing', 'Timeout', 'Packet loss', 'RSSI']],
   pcb: [
     'Carrier PCB',
     'Breakout and test points',
@@ -893,6 +893,79 @@ function drainScope(index) {
     ctx.lineWidth=1;ctx.fillStyle=color;ctx.beginPath();ctx.arc(px(nearest[0]),py(nearest[k]),4,0,2*Math.PI);ctx.fill();
   }
   $('probe').textContent=nearest[0]+' ms · First layout '+fixed(nearest[1],2)+' °C · Revised '+fixed(nearest[2],2)+' °C · Pad screen 70 °C';
+}
+
+$('alMove').onchange=$('alLag').onchange=()=>draw();
+function feedbackStudy(){
+  if(option===3){
+    const rows=data['al-holdout'].filter(r=>r.distance===5);
+    const time=r=>r.timer+' → '+r.outcomes.held+' / '+r.n;
+    const q=rows.at(-1);
+    $('title').textContent='Pilot timing at 5 m';
+    $('export').href='/al-holdout.csv';
+    sidebar('From idle through 10 s of drive',[
+      ['Clear',time(rows[0])],['5% busy',time(rows[1])],['10% busy',time(q)],
+      ['Arm not confirmed · 10%',String(q.outcomes['no arm ack']||0)],
+      ['Pilot stop · 10%',String(q.outcomes.pilot||0)],['Drive timeout · 10%',String(q.outcomes.timeout||0)]],
+      'The pilot reads feedback more often and can send a command up to 8 ms earlier. Both schedules use the same simulated channel, arm sequence and controller timeout.',
+      'Each point uses 500 new seeds. A busy interval adds interference and 22–38 ms of delay per direction. Field conditions and host scheduling remain unmeasured.');
+    return traces(rows.map(r=>[r.busy*100,100*r.timer/r.n,100*r.outcomes.held/r.n,100*r.lower]),
+      [[1,'20 ms poll',75,100,'%',1],[2,'Adaptive send',75,100,'%',1],[3,'Wilson lower bound',75,100,'%',1]],'% busy');
+  }
+  if(option===2){
+    const rows=data['al-radio'],outer=rows.filter(v=>v.profile==='external');
+    const at=(name,d=5)=>rows.find(r=>r.profile===name&&r.distance===d);
+    const score=r=>r[20].held+' / '+r.n;
+    $('title').textContent='Two-way command delivery';
+    $('export').href='/al-radio.csv';
+    sidebar('Ten seconds without stopping',[
+      ['External · 5 m',score(at('external'))],['External · 10 m',score(at('external',10))],
+      ['External · 15 m',score(at('external',15))],['Enclosed · 5 m',score(at('inside'))],
+      ['Busy 5% · 5 m',score(at('busy'))],['Busy 10% · 5 m',score(at('busy10'))]],
+      'Counts use the 20 ms return signal. The plots compare the same external antenna and packet schedules. A stop by either endpoint ends the run.',
+      'Simulated after neutral arm. Busy periods add 30 ms each way and 6 dB of loss. Range, interference and delay still need field measurements.');
+    return traces(outer.map(r=>[r.distance,...[20,50,0].map(k=>100*r[k].held/r.n)]),[
+      [1,'20 ms echo',0,100,'%',1],[2,'50 ms echo',0,100,'%',1],[3,'Earlier protocol',0,100,'%',1]
+    ],'m');
+  }
+  const move=$('alMove').value,delay=parseInt($('alLag').value,10);
+  const [a,b]=data['al-replay'].cases.filter(c=>c.move===move&&c.delay===delay);
+  const turn=move==='turn',path=c=>turn?Math.abs(c.turn_deg).toFixed(1)+'°':c.path_mm.toFixed(1)+' mm';
+  const off=c=>c.points.find(p=>p[0]>=c.trip&&!p[6])[0]+10;
+  const low=c=>c.points.find(p=>p[0]>=c.trip&&p[7]<=.5)[0]+10;
+  $('export').href='/al-stop.csv';
+  $('title').textContent=option?'Servo voltage after radio loss':'Travel after radio loss';
+  const metric=turn?'rotation':'travel';
+  sidebar('Transmission ends · 0 ms',[
+    ['Previous brake starts',a.trip+' ms'],['Revised brake starts',b.trip+' ms'],
+    ...(option?[
+      ['Previous gate off',off(a)+' ms'],['Revised gate off',off(b)+' ms'],
+      ['Previous ≤ 0.5 V',low(a)+' ms'],['Revised ≤ 0.5 V',low(b)+' ms']
+    ]:[
+      ['Previous '+metric,path(a)],['Revised '+metric,path(b)],
+      ['Previous accepts after loss',a.points.at(-1)[2]-a.points.find(p=>p[0]===-10)[2]],
+      ['Revised accepts after loss',b.points.at(-1)[2]-b.points.find(p=>p[0]===-10)[2]]
+    ])],
+    'The last 120 ms of commands enter the selected delay. The previous timer counts from receipt. The revised timer counts from the timestamp the pilot echoed.',
+    'Paired simulation on one chassis. No packet drops. Motion and voltage are sampled at each 10 ms step end. Brake timing is at the controller tick. Verify with a restrained robot.');
+  const distance=[0,0];
+  const samples=a.points.map((p,i)=>{
+    const pair=[p,b.points[i]],t=p[0]+10;
+    if(t>0)pair.forEach((v,j)=>{
+      const prev=[a,b][j].points[i-1];
+      distance[j]+=turn?v[11]-prev[11]:Math.hypot(v[9]-prev[9],v[10]-prev[10]);
+    });
+    return [t,...distance.map(Math.abs),...pair.map(q=>q[7]),...pair.map(q=>q[5]),...pair.map(q=>q[6])];
+  }).filter(p=>p[0]<=750);
+  const top=Math.max(10,Math.ceil(Math.max(...samples.flatMap(s=>s.slice(1,3)))/10)*10);
+  const unit=turn?'°':'mm';
+  return traces(samples,option?[
+    [3,'Previous rail',0,5.5,'V'],[4,'Revised rail',0,5.5,'V'],
+    [7,'Previous gate',0,1,'',0],[8,'Revised gate',0,1,'',0]
+  ]:[
+    [1,'Previous '+metric,0,top,unit,1],[2,'Revised '+metric,0,top,unit,1],
+    [5,'Previous brake',0,1,'',0],[6,'Revised brake',0,1,'',0]
+  ],'ms',true);
 }
 
 function draw() {
@@ -1976,9 +2049,13 @@ function draw() {
     );
   }
   if (tab === 'rf') {
+    $('alControls').hidden=option>1;
+    if(option<4)return feedbackStudy();
+    $('title').textContent='Indoor link budget · One way';
+    $('export').href='/rf.csv';
     const outside = rf.filter((r) => r[0] === 'outside'),
       inside = rf.filter((r) => r[0] === 'inside'),
-      col = [4, 3, 2][option];
+      col = [4, 3, 2][option-4];
     sidebar(
       '2.437 GHz · Indoor',
       [
@@ -1991,12 +2068,12 @@ function draw() {
       'Each distance has 700 ten-second links. A 160 ms refresh gap trips the watchdog. Antenna placement changes the assumed obstruction loss by 14 dB.',
       'No field calibration. The independent burst campaign also drives the robot over a 1–15 m link with 200 ms shadowing intervals.',
     );
-    const range = option === 2 ? [-105, -30, 'dBm'] : [0, 100, '%'];
+    const range = option === 6 ? [-105, -30, 'dBm'] : [0, 100, '%'];
     traces(
       outside.map((r, i) => [
         r[1],
-        r[col] * (option === 2 ? 1 : 100),
-        inside[i][col] * (option === 2 ? 1 : 100),
+        r[col] * (option === 6 ? 1 : 100),
+        inside[i][col] * (option === 6 ? 1 : 100),
       ]),
       [
         [1, 'External', ...range],
@@ -2069,6 +2146,7 @@ function select(id) {
   if (id !== 'compact') window.dispatchEvent(new Event('leave-compact'));
   if (id !== 'twin' && sim?.owner) neutral('stop');
   tab = id;
+  $('alControls').hidden=true;
   option = id === 'validation' ? -18 : 0;
   $('twin').hidden = id !== 'twin';
   $('study').hidden = id === 'compact' || id === 'twin' || id === 'catalog' || id === 'wheel';
@@ -2076,9 +2154,10 @@ function select(id) {
   if (id !== 'wheel') video.pause();
   $('catalog').hidden = id !== 'catalog';
   all('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === id));
-  $('afFiles').hidden = $('compact').hidden = id !== 'compact';
-  $('meters').hidden = $('checks').hidden = $('status').hidden = id==='compact';
-  for(const key of ['purchases','customs','stepModel']) $(key).hidden=id==='compact';
+  $('compact').hidden = id !== 'compact';
+  $('afFiles').hidden = id !== 'compact' && id !== 'rf';
+  $('meters').hidden = $('checks').hidden = $('status').hidden = id==='compact'||id==='rf';
+  for(const key of ['purchases','customs','stepModel']) $(key).hidden=id==='compact'||id==='rf';
   if (id === 'compact') {
     import('/compact.js').then(m=>m.start()).catch(err=>{
       $('afHint').textContent='Unable to load the model. '+err.message;
@@ -2164,7 +2243,7 @@ const names = [
   'logic',
   'spice',
   'fea',
-  'rf',
+  'rf', 'al-radio', 'al-replay', 'al-holdout',
   'build_mc',
   'holdout',
   'evidence',

@@ -29,6 +29,7 @@ def validate(d):
     return (
         all(integer(d[k]) for k in ["ms", "session", "age", "seq", "fan"])
         and d["session"] > 0
+        and (not ({"wire","late"} & d.keys()) or (integer(d.get("wire"),3,3) and integer(d.get("late"))))
         and integer(d["trip"], len(TRIPS) - 1)
         and (not any(k in d for k in COOLING) or (
             integer(d.get("rpm"), 65535)
@@ -91,7 +92,7 @@ class Recorder:
             self.dropped += 1
         else:
             self.rows.append(
-                dict(host_s=now, accepted=accepted, telemetry={k: report[k] for k in [*FIELDS,*COOLING,'local_C','guard','jaw_phase'] if k in report})
+                dict(host_s=now, accepted=accepted, telemetry={k: report[k] for k in [*FIELDS,*COOLING,'local_C','guard','jaw_phase','wire','late'] if k in report})
             )
 
     def __exit__(self, kind, *_):
@@ -182,10 +183,13 @@ def inspect(path):
                     command_age_ms=d["age"],
                 )
             )
+        # Compact wire v3 identifies the guarded 3S build. The legacy capture
+        # schema does not identify the board, so retain its original 2S screen.
+        minimum,maximum=(10.10,12.775) if d.get("wire")==3 else (6.4,8.55)
         if d["trip"] == 1 and (
             not all(d[k] for k in ["run_ok", "fault_n", "bus_ok"])
             or d["age"] >= 160
-            or not 6.4 <= d["V"] <= 8.55
+            or not minimum <= d["V"] <= maximum
             or abs(d["A"]) > 4.5
             or d["C"] > 72
             or (d.get("cool_req") and (not d["cool_ok"] or not d["temp_ok"] or d["C"] >= 65 or d["rise_C"] >= (62 if "local_C" in d else 61)))
@@ -196,6 +200,8 @@ def inspect(path):
     if len(seen) < 2:
         raise ValueError("Too few accepted samples")
     flags = []
+    if len({r.get("wire",2) for r in seen})!=1:
+        raise ValueError("Mixed command protocols in capture")
     if not meta["closed"] or meta["invalid"] or meta["dropped"]:
         flags.append("incomplete acquisition")
     if max(gaps) >= 150 or max(intervals) >= 150:
@@ -213,6 +219,9 @@ def inspect(path):
         sha256=hashlib.sha256(data).hexdigest(),
         accepted=len(seen),
         acquisition=meta,
+        wire=seen[0].get("wire",2),
+        late_delta=((seen[-1]["late"]-seen[0]["late"]) & MASK) if "late" in seen[0] else None,
+        max_armed_age_ms=max((r["age"] for r in seen if r["trip"]==1),default=None),
         flags=flags,
         armed_excursions_ms=bad,
         host_gap_ms=round(max(gaps), 3),

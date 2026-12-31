@@ -152,6 +152,8 @@
               <button id="afTest" disabled>Run link-loss test</button>
               <button id="afCamera">Wide view</button>
             </div>
+            <button id="afQueue" disabled>Test a 120 ms delay</button>
+            <output id="afFeedback"></output>
             <canvas id="afScope" role="img" aria-label="Last six seconds of simulated pack current and voltage drop"></canvas>
             <div class="afLegend"><span>● Main current · 0–5 A</span><span>● Pack drop · 0–1 V</span></div>
           </div>
@@ -496,6 +498,20 @@
             <a download id="export">Data ↓</a>
           </div>
           <div id="options" class="switch"></div>
+          <div id="alControls" hidden>
+            <label>Movement
+              <select id="alMove">
+                <option value="forward">Forward</option><option value="left">Strafe left</option><option value="turn">Turn</option>
+              </select>
+            </label>
+            <label>Extra delay
+              <select id="alLag">
+                <option value="0">None</option><option>20 ms</option><option>40 ms</option><option>60 ms</option>
+                <option>80 ms</option><option>100 ms</option><option selected>120 ms</option>
+                <option>140 ms</option><option>160 ms</option><option>200 ms</option>
+              </select>
+            </label>
+          </div>
           <div id="surface">
             <canvas id="plot"></canvas
             ><img id="pcb" src="/copper.svg" alt="KiCad bottom copper traces and board outline" hidden />

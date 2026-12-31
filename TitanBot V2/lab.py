@@ -24,6 +24,7 @@ ASSETS = {
     "/compact_drive.js": ROOT/"web/compact_drive.js",
     "/cradle.js": ROOT/"web/cradle.js",
     "/aj_scope.js": ROOT/"web/aj_scope.js",
+    **{"/al-"+n:OUT/("al-"+n) for n in ("radio.json","replay.json","stop.csv","limits.csv","radio.csv","holdout.csv","holdout.json")},
     "/ak-scope.json": OUT/"ak-scope.json",
     "/ak-edges.csv": OUT/"ak-edges.csv",
     "/ak-spice.csv": OUT/"ak-spice.csv",
@@ -530,6 +531,12 @@ class Bench:
                 if self.mobile:
                     self.r.ctrl.use_mobile_panel()
 
+        if self.compact:
+            from feedback import Air
+            self.r.radio=Air(self.r.ctrl)
+            self.r.distance=5
+            self.r.extra=2
+
     def command(self, socket, m):
         if not isinstance(m, dict):
             return
@@ -567,9 +574,11 @@ class Bench:
                     or type(m.get("session")) is not int or m["session"]!=self.r.ctrl.session):
                 return
             if action=="inspect" and self.r.ctrl.jaw_phase==CHECK and not self.r.tool:
-                self.r.ctrl.send(self.r.now, INSPECTED)
+                if self.r.radio:self.r.radio.operator(self.r.now,INSPECTED)
+                else:self.r.ctrl.send(self.r.now, INSPECTED)
             if action=="release" and socket==self.owner and not self.demo:
-                self.r.ctrl.send(self.r.now, OPEN_JAWS)
+                if self.r.radio:self.r.radio.operator(self.r.now,OPEN_JAWS)
+                else:self.r.ctrl.send(self.r.now, OPEN_JAWS)
             return
         if action in ("payload", "narrow", "wide"):
             if self.rail in JAW_RAILS and self.r.ctrl.jaw_phase!=NORMAL:
@@ -614,6 +623,8 @@ class Bench:
             self.owner = socket
             self.demo = action == "test"
             self.teststart = self.r.now
+            if self.compact and self.demo and m.get("queue") is True:
+                self.r.radio.freeze=self.teststart+1200
             self.last = time.monotonic()
         if action == "axes" and self.owner == socket:
             ax = m.get("axes")
@@ -717,7 +728,10 @@ class Bench:
                         self.fault = "link"
                 elif self.demo:
                     n = (self.r.now - self.teststart) // 1000
-                    if n < 3:
+                    if self.r.radio and self.r.radio.freeze is not None:
+                        self.r.axes=[.85,0,0,0,0]
+                        if self.r.now>=self.r.radio.freeze-120:self.r.radio.delay=120
+                    elif n < 3:
                         self.r.axes = [0.94 * (n == 0), 0.94 * (n == 1), 0.86 * (n == 2), 0.55, 0.6]
                     else:
                         self.r.signal = False
@@ -768,6 +782,10 @@ class Bench:
                         state["level"]=dict(code=fit.code,offsets=fit.offsets,
                                              loads=self.r.plate_forces[:max(1,round(self.r.d.time/self.r.dt))].mean(axis=0).tolist())
                     state["session"] = self.r.ctrl.session
+                    if self.r.radio:
+                        air=self.r.radio
+                        state["radio"]=dict(age=air.age,late=air.rx.rejected,accepted=air.accepted,
+                                            queue=air.freeze is not None,delay=air.delay)
                     state["jaw_us"] = self.r.ctrl.jaw_width(self.rail in ("installed","seated","keyed",*O_RAILS))
                     if self.rail in JAW_RAILS:
                         state.update(pan_position=self.last_pan,jaw_us=self.last_jaw)

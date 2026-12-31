@@ -238,7 +238,7 @@ def electronics():
 
 
 def firmware():
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window"),("verified_3v3","firmware-verified"),("three_series_3v3","firmware-three-series"),("return_3v3","firmware-return"),("edge_3v3","firmware-edge"),("mobile_3v3","firmware-mobile")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window"),("verified_3v3","firmware-verified"),("three_series_3v3","firmware-three-series"),("return_3v3","firmware-return"),("edge_3v3","firmware-edge"),("mobile_3v3","firmware-mobile"),("compact_3v3","firmware-compact")):
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
         binary = BASE / ".pio/build" / target / "firmware.bin"
         info = {
@@ -406,6 +406,7 @@ def pack():
                 continue
             if root == "bench" and p.relative_to(BASE / "bench").as_posix() not in (
                 "README.md",
+                "Feedback.md",
                 "units.csv",
                 "axle-template.csv",
                 "fork-template.csv",
@@ -588,7 +589,10 @@ def pack():
             "test_mount.py", "results/ac-study.csv", "results/ac-joints.csv", "results/ac-jackets.csv",
             "results/ac-fea.csv", "results/ac-gravity.json", "results/ac-solid.json", "results/ac-tails.csv",
             "results/ab-fit.csv", "results/ab-solid.json", "results/ab-grip.json", "results/ab-balanced.csv",
-            "results/ab-check.csv", "results/firmware-mobile.json",
+            "results/ab-check.csv", "results/firmware-mobile.json", "results/firmware-compact.json",
+            "src/feedback.h","feedback.py","test_feedback.py","rf_limits.py","rf_motion.py","rf_return.py",
+            "results/al-radio.json","results/al-stop.csv","results/al-replay.json","results/al-radio.csv",
+            "results/al-limits.csv","bench/Feedback.md","rf_holdout.py","results/al-holdout.csv","results/al-holdout.json",
             "fabrication/rear/README.md", "fabrication/rear/kit.csv", "fabrication/rear/AC01.step",
             "fabrication/rear/Rear.step", "fabrication/rear/rear.bin", "fabrication/jaw/README.md",
             "fabrication/jaw/kit.csv", "fabrication/jaw/Jaws.step", "fabrication/jaw/jaw.bin",
@@ -957,6 +961,11 @@ def pack():
     print(archive, len(items), "files", archive.stat().st_size, "bytes")
 
 
+def feedback_trials():
+    for trial in ("rf_limits","rf_return","rf_holdout","rf_motion"):
+        call(PY,trial+".py")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -972,6 +981,7 @@ def main():
             "test",
             "rebuild",
             "compact",
+            "feedback",
             "pack",
         ],
         default="lab",
@@ -979,6 +989,9 @@ def main():
     )
     parser.add_argument("--no-browser", action="store_true")
     q = parser.parse_args()
+    if q.action == "feedback":
+        feedback_trials()
+        return call(PY,"-m","unittest","-v","test_feedback")
     if q.action == "install":
         return install()
     if q.action == "pack":
@@ -1102,7 +1115,8 @@ def main():
         call(PY,"aj_scope.py","--spice")
         call(PY,"ak_step.py")
         call(PY,"ak_scope.py","--spice")
-        call(PY,"-m","unittest","-v","test_compact","test_compact_power","test_ag","test_aj","test_ak")
+        feedback_trials()
+        call(PY,"-m","unittest","-v","test_compact","test_compact_power","test_ag","test_aj","test_ak","test_feedback")
     if q.action in ("test", "rebuild"):
         verify()
 

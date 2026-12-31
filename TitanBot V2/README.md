@@ -16,6 +16,12 @@ Open **Compact V2 → Motor mount** to seat a 3777 gearbox in a printed AH01 cra
 
 The live **Drive** simulation uses two [AG01 power boards](electronics/ag/README.md) and the routed deck and harness. [Motion results](results/ag.json) · [Peak loads](results/ag-dc.csv) · [Transient comparisons](results/ak-edges.csv). Motor fits, regulator cooling, transient response and actual loaded alignment remain open. The paired study retains the earlier [AF drive](fabrication/compact/Drive.md) as a baseline.
 
+### Compact radio and stopping distance
+
+Open **Compact V2 → Drive → Jaws checked → Test a 120 ms delay**. **Radio → Stopping** compares the same forward, lateral and turning commands at ten queue delays. In the 120 ms case the old receiver accepted six queued drive packets. The compact target accepted none after transmission ended. Modeled forward travel fell from 89.8 to 37.2 mm. **Radio → Pilot timing** includes a neutral arm and acknowledgements. In 500 new 5 m schedules at 10% busy intervals the updated pilot held control for ten seconds 474 times. At 15 m clear it managed 114 of 500. These are synthetic radio conditions. No field range or probability of physical success has been established.
+
+[Radio experiment and wire protocol](bench/Feedback.md) · [Stop matrix](results/al-stop.csv) · [Pilot trials](results/al-holdout.csv) · [Compact firmware build](results/firmware-compact.json)
+
 ## AE rear switch guard and installed example
 
 
@@ -195,7 +201,7 @@ This is a new 264 mm open frame that preserves the 60 mm wheel concept with axle
 | [Plate and finger FEA](results/fea.json) | At equal 3 mm mesh spacing, 1.5 mm deck peak deflection 35.64 µm | 3 mm deck gave 5.25 µm on the same mesh. Final 1.5 mm mesh gives 6.53 µm and 2.90 MPa. Jaw tip 0.670 mm at 6 N. |
 | [Power transient](results/spice.json) | 22 µF, 110 mΩ harness, minimum 6.385 V | 940 µF, 42 mΩ harness, minimum 6.997 V. Modeled shutdown tail below 1.1 mA after 5.3 ms. |
 | [Logic](results/logic.json) | 397 ns I²C rise exceeds the 400 kHz fast-mode budget | 100 kHz bus. Twelve fault cases pass. Radio watchdog trips 160 ms after last valid command. |
-| [Radio](results/rf.csv) | Enclosed antenna loses the link in every modeled 10 s trial at 15 m | External antenna times out in 4.29% at 15 m and 33% at 20 m. Restrict first trials to 5 m. |
+| [Earlier one-way radio](results/rf.csv) | Enclosed antenna loses the link in every modeled 10 s trial at 15 m | External antenna times out in 4.29% at 15 m and 33% at 20 m. Restrict first trials to 5 m. |
 | [Discharge](results/power.json) | Under assumed duty at 31 °C, weaker cell hits pack protection at 64.6 min | Nominal first cutoff at 87.6 min. Blocked blower hits 72 °C at 22.7 min. A 4.2 A servo overload trips the input-current screen at 91 s. The servo rail falls to 3.207 V. |
 | [KiCad](results/drc.txt) and [ERC](results/erc.txt) | Initial symbols and footprint references needed local libraries | Zero errors, warnings or unconnected pads. Cross-check matches 82 assigned pads on 27 nets. [Cutter screen](results/isolation.json) includes 114 holes. |
 | [Permit board](electronics/permit/README.md) | The proposed driver module biases the sleep input high when detached. | Added two driver-end resistors and a four-gate circuit. All 8 logic cases passed. [Open-wire model](results/permit-corners.csv) peaks at 0.335 V. [KiCad routing](results/permit-drc.txt) and [schematic](results/permit-erc.txt) agree on 32 assigned pins across 10 nets. |
@@ -275,7 +281,8 @@ The included lab assets support a fast launch. The installer creates a project-l
 | `python project.py electronics` | Rebuild KiCad, ngspice and isolation outputs with the Docker toolchain |
 | `python project.py freecad` | Generate the native [ACM assembly](fabrication/ACM-01.FCStd) in Docker after prepare. Compare all six shapes to shop STEP and test a parametric edit. |
 | `python project.py render` | Rebuild the studio plates and wheel film after changing geometry or wiring. Requires Blender 5.x on PATH or the default Windows install. |
-| `python project.py firmware` | Compile all five targets including buffered_3v3 with PlatformIO. No upload. |
+| `python project.py firmware` | Compile the PlatformIO targets including compact_3v3. No upload. |
+| `python project.py feedback` | Replay delayed commands, radio timing and the paired stopping tests. |
 | `python project.py test` | Recompute parity, logic, RF, tolerance and ledger summaries. Run the regression tests and JS syntax checks. |
 | `python project.py rebuild` | Run all engineering stages, tuning, holdouts, integrated validation and tests |
 | `python project.py pack` | Create a checksummed review ZIP in exports with sources, results and fabrication references |

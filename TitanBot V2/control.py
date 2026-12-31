@@ -12,7 +12,7 @@ from design import ROOT
 from protocol import TRIPS as TRIPS
 from protocol import frame as frame
 
-SOURCES = (ROOT / "native.cpp", ROOT / "src/control.h", ROOT / "src/pins.h", ROOT / "src/axial.h", ROOT / "src/monitor.h", ROOT / "src/cooling.h", ROOT / "src/local.h", ROOT / "src/response.h", ROOT / "src/window.h", ROOT / "src/verified.h", ROOT / "src/edge.h")
+SOURCES = (ROOT / "native.cpp", ROOT / "src/control.h", ROOT / "src/pins.h", ROOT / "src/axial.h", ROOT / "src/monitor.h", ROOT / "src/cooling.h", ROOT / "src/local.h", ROOT / "src/response.h", ROOT / "src/window.h", ROOT / "src/verified.h", ROOT / "src/edge.h", ROOT / "src/feedback.h")
 revision = hashlib.sha256(b"".join(p.read_bytes() for p in SOURCES)).hexdigest()[:16]
 DLL = ROOT / "exports" / ("controller-" + revision + (".dll" if os.name == "nt" else ".so"))
 
@@ -80,6 +80,14 @@ def load():
     compile_lib()
     api = CDLL(str(DLL))
     for fn, result, params in [
+        ("make_feedback",c_void_p,[c_uint32]),
+        ("free_feedback",None,[c_void_p]),
+        ("issue_feedback",None,[c_void_p,c_void_p,c_uint32,c_void_p]),
+        ("accept_timed",c_int,[c_void_p,c_void_p,c_char_p,c_int,c_uint32,c_int,c_int]),
+        ("echo_rejects",c_uint32,[c_void_p]),
+        ("last_command",c_uint32,[c_void_p]),
+        ("accepted_sequence",c_uint32,[c_void_p]),
+        ("current_trip",c_int,[c_void_p]),
         ("frame_edge", c_int, [c_void_p, c_int, c_int, c_int, c_int, c_int]),
         ("frame_verified", c_int, [c_void_p, c_int, c_int, c_int, c_int, c_int]),
         ("verify_bank", c_int, [c_char_p, c_char_p, c_uint32]),

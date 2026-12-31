@@ -1,0 +1,61 @@
+[
+  {
+    "distance": 5,
+    "busy": 0.0,
+    "n": 500,
+    "timer": 500,
+    "outcomes": {
+      "held": 500
+    },
+    "lower": 0.9923753814690965
+  },
+  {
+    "distance": 5,
+    "busy": 0.05,
+    "n": 500,
+    "timer": 481,
+    "outcomes": {
+      "held": 489,
+      "no arm ack": 10,
+      "pilot": 1
+    },
+    "lower": 0.9610387448516022
+  },
+  {
+    "distance": 5,
+    "busy": 0.1,
+    "n": 500,
+    "timer": 452,
+    "outcomes": {
+      "held": 474,
+      "no arm ack": 12,
+      "pilot": 4,
+      "timeout": 10
+    },
+    "lower": 0.9248983617059371
+  },
+  {
+    "distance": 8,
+    "busy": 0.0,
+    "n": 500,
+    "timer": 481,
+    "outcomes": {
+      "held": 485,
+      "pilot": 15
+    },
+    "lower": 0.9510959078150344
+  },
+  {
+    "distance": 15,
+    "busy": 0.0,
+    "n": 500,
+    "timer": 94,
+    "outcomes": {
+      "held": 114,
+      "no arm ack": 3,
+      "pilot": 346,
+      "timeout": 37
+    },
+    "lower": 0.19338117351570927
+  }
+]

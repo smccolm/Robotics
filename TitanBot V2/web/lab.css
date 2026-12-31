@@ -787,3 +787,9 @@ article .row a {
   #afStage:has(#ahFit:not([hidden])) #afView {height:450px;position:relative;flex:none}
   #ahFit {position:relative;bottom:auto;left:auto;margin:0 auto 42px;width:min(96%,410px)}
 }
+
+#alControls {display:flex;gap:10px 20px;flex-wrap:wrap}
+#alControls label {display:flex;gap:8px;align-items:center;color:#b6cddb;font-size:13px}
+#alControls select {padding:5px 10px}
+#afQueue {width:100%;font-size:12px}
+#afFeedback {display:block;color:#a8c7d9;font:12px Consolas,monospace}

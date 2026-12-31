@@ -1,0 +1,262 @@
+[
+  {
+    "profile": "external",
+    "distance": 1,
+    "n": 320,
+    "0": {
+      "held": 320,
+      "pilot": 0,
+      "timeout": 0,
+      "p95_age": 40.0,
+      "lower": 0.98814
+    },
+    "50": {
+      "held": 208,
+      "pilot": 112,
+      "timeout": 0,
+      "p95_age": 110.0,
+      "lower": 0.59624
+    },
+    "20": {
+      "held": 320,
+      "pilot": 0,
+      "timeout": 0,
+      "p95_age": 70.0,
+      "lower": 0.98814
+    }
+  },
+  {
+    "profile": "external",
+    "distance": 3,
+    "n": 320,
+    "0": {
+      "held": 320,
+      "pilot": 0,
+      "timeout": 0,
+      "p95_age": 40.0,
+      "lower": 0.98814
+    },
+    "50": {
+      "held": 205,
+      "pilot": 115,
+      "timeout": 0,
+      "p95_age": 110.0,
+      "lower": 0.58667
+    },
+    "20": {
+      "held": 320,
+      "pilot": 0,
+      "timeout": 0,
+      "p95_age": 70.0,
+      "lower": 0.98814
+    }
+  },
+  {
+    "profile": "external",
+    "distance": 5,
+    "n": 320,
+    "0": {
+      "held": 320,
+      "pilot": 0,
+      "timeout": 0,
+      "p95_age": 40.0,
+      "lower": 0.98814
+    },
+    "50": {
+      "held": 184,
+      "pilot": 136,
+      "timeout": 0,
+      "p95_age": 110.0,
+      "lower": 0.52026
+    },
+    "20": {
+      "held": 320,
+      "pilot": 0,
+      "timeout": 0,
+      "p95_age": 70.0,
+      "lower": 0.98814
+    }
+  },
+  {
+    "profile": "external",
+    "distance": 8,
+    "n": 320,
+    "0": {
+      "held": 316,
+      "pilot": 4,
+      "timeout": 0,
+      "p95_age": 50.0,
+      "lower": 0.96831
+    },
+    "50": {
+      "held": 83,
+      "pilot": 237,
+      "timeout": 0,
+      "p95_age": 110.0,
+      "lower": 0.21441
+    },
+    "20": {
+      "held": 316,
+      "pilot": 4,
+      "timeout": 0,
+      "p95_age": 90.0,
+      "lower": 0.96831
+    }
+  },
+  {
+    "profile": "external",
+    "distance": 10,
+    "n": 320,
+    "0": {
+      "held": 293,
+      "pilot": 26,
+      "timeout": 1,
+      "p95_age": 60.500000000000114,
+      "lower": 0.88002
+    },
+    "50": {
+      "held": 18,
+      "pilot": 301,
+      "timeout": 1,
+      "p95_age": 110.0,
+      "lower": 0.03587
+    },
+    "20": {
+      "held": 288,
+      "pilot": 29,
+      "timeout": 3,
+      "p95_age": 100.0,
+      "lower": 0.86224
+    }
+  },
+  {
+    "profile": "external",
+    "distance": 15,
+    "n": 320,
+    "0": {
+      "held": 101,
+      "pilot": 214,
+      "timeout": 5,
+      "p95_age": 120.0,
+      "lower": 0.26714
+    },
+    "50": {
+      "held": 0,
+      "pilot": 315,
+      "timeout": 5,
+      "p95_age": 130.0,
+      "lower": 0
+    },
+    "20": {
+      "held": 73,
+      "pilot": 225,
+      "timeout": 22,
+      "p95_age": 160.0,
+      "lower": 0.18553
+    }
+  },
+  {
+    "profile": "external",
+    "distance": 20,
+    "n": 320,
+    "0": {
+      "held": 1,
+      "pilot": 296,
+      "timeout": 23,
+      "p95_age": 160.0,
+      "lower": 0.00055
+    },
+    "50": {
+      "held": 0,
+      "pilot": 315,
+      "timeout": 5,
+      "p95_age": 130.0,
+      "lower": 0
+    },
+    "20": {
+      "held": 0,
+      "pilot": 286,
+      "timeout": 34,
+      "p95_age": 160.0,
+      "lower": 0
+    }
+  },
+  {
+    "profile": "inside",
+    "distance": 5,
+    "n": 320,
+    "0": {
+      "held": 50,
+      "pilot": 265,
+      "timeout": 5,
+      "p95_age": 130.0,
+      "lower": 0.12057
+    },
+    "50": {
+      "held": 0,
+      "pilot": 316,
+      "timeout": 4,
+      "p95_age": 130.0,
+      "lower": 0
+    },
+    "20": {
+      "held": 32,
+      "pilot": 262,
+      "timeout": 26,
+      "p95_age": 160.0,
+      "lower": 0.07173
+    }
+  },
+  {
+    "profile": "busy",
+    "distance": 5,
+    "n": 320,
+    "0": {
+      "held": 320,
+      "pilot": 0,
+      "timeout": 0,
+      "p95_age": 60.0,
+      "lower": 0.98814
+    },
+    "50": {
+      "held": 115,
+      "pilot": 133,
+      "timeout": 72,
+      "p95_age": 160.0,
+      "lower": 0.30876
+    },
+    "20": {
+      "held": 317,
+      "pilot": 0,
+      "timeout": 3,
+      "p95_age": 130.0,
+      "lower": 0.9728
+    }
+  },
+  {
+    "profile": "busy10",
+    "distance": 5,
+    "n": 320,
+    "0": {
+      "held": 319,
+      "pilot": 1,
+      "timeout": 0,
+      "p95_age": 60.0,
+      "lower": 0.98251
+    },
+    "50": {
+      "held": 60,
+      "pilot": 135,
+      "timeout": 125,
+      "p95_age": 160.0,
+      "lower": 0.14853
+    },
+    "20": {
+      "held": 313,
+      "pilot": 1,
+      "timeout": 6,
+      "p95_age": 140.0,
+      "lower": 0.95554
+    }
+  }
+]

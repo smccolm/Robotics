@@ -236,6 +236,8 @@ class Rig:
         self.fade = 0
         self.flags = 7
         self.signal = True
+        self.radio = None
+        self.rf_loss = 0.
         self.jammed = False
         self.fan = True
         self.inlet_obstructed = False
@@ -302,11 +304,14 @@ class Rig:
             return False
         if not self.signal or self.gate and self.gate.latched:
             return False
-        self.armed = self.ctrl.send(self.now, 1)
+        self.armed = self.radio.operator(self.now,1) if self.radio else self.ctrl.send(self.now, 1)
         return self.armed
 
     def stop(self):
-        self.ctrl.send(self.now, 0)
+        if self.radio:
+            self.radio.operator(self.now,0)
+        else:
+            self.ctrl.send(self.now, 0)
         self.armed = False
         self.axes = [0.0] * 5
         self.out = [0.0] * 6
@@ -319,13 +324,20 @@ class Rig:
             self.rssi, loss = link(
                 self.distance, self.shadow + self.fade + self.rng.gauss(0, 2), excess=self.extra
             )
-            if not self.signal or self.rng.random() < loss:
+            if self.radio:
+                self.rf_loss=loss
+            elif not self.signal or self.rng.random() < loss:
                 self.dropped += 1
                 self.gap += 20
             else:
                 self.gap = 0
                 if self.armed:
                     c.send(self.now, 2, self.axes)
+        if self.radio:
+            phase=(self.now-(self.radio.epoch or 0))%20
+            passed=self.signal and (self.radio.lossless or self.rng.random()>=self.rf_loss)
+            if self.armed and not passed:self.dropped+=1
+            self.radio.sample(self,uplink=phase==10 and passed,downlink=phase==0 and passed)
         if self.now % 60 == 0:
             self.range = self.sonar()
         if self.drive is not None:

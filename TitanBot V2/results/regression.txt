@@ -74,6 +74,17 @@ test_dashboard (test_edge.JawPulse.test_dashboard) ... ok
 test_permit_timestamp_does_not_select_jaw_mode (test_edge.JawPulse.test_permit_timestamp_does_not_select_jaw_mode) ... ok
 test_same_release_interruption (test_edge.JawPulse.test_same_release_interruption) ... ok
 test_spice_and_mission_files (test_edge.JawPulse.test_spice_and_mission_files) ... ok
+test_action_age_and_early_drive (test_feedback.FeedbackTest.test_action_age_and_early_drive) ... ok
+test_capture (test_feedback.FeedbackTest.test_capture) ... ok
+test_drop_queue (test_feedback.FeedbackTest.test_drop_queue) ... ok
+test_holdout (test_feedback.FeedbackTest.test_holdout) ... ok
+test_narrow_and_busy (test_feedback.FeedbackTest.test_narrow_and_busy) ... ok
+test_paired_transport (test_feedback.FeedbackTest.test_paired_transport) ... ok
+test_pilot (test_feedback.FeedbackTest.test_pilot) ... ok
+test_rate_limit (test_feedback.FeedbackTest.test_rate_limit) ... ok
+test_stop_cancels_arm (test_feedback.FeedbackTest.test_stop_cancels_arm) ... ok
+test_stopping (test_feedback.FeedbackTest.test_stopping) ... ok
+test_wrap (test_feedback.FeedbackTest.test_wrap) ... ok
 test_deflection (test_guard.Guard.test_deflection) ... ok
 test_guard_gaps (test_guard.Guard.test_guard_gaps) ... ok
 test_installed_step (test_guard.Guard.test_installed_step) ... ok
@@ -172,7 +183,7 @@ test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ...
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
 test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
-test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... Executing <Task pending name='Task-122' coro=<RequestHandler._handle_request() running at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:577> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:449> cb=[Task.task_wakeup()] created at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:682> took 0.141 seconds
+test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... Executing <Task pending name='Task-122' coro=<RequestHandler._handle_request() running at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:577> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:449> cb=[Task.task_wakeup()] created at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:682> took 0.172 seconds
 ok
 test_adapter_first_contact (test_lab.WheelTests.test_adapter_first_contact) ... ok
 test_depth_selected_population (test_lab.WheelTests.test_depth_selected_population) ... ok
@@ -312,6 +323,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 300 tests in 202.442s
+Ran 311 tests in 207.711s
 
 OK

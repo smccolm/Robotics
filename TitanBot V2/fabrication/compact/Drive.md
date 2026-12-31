@@ -1,5 +1,7 @@
 # AF drive and power distribution
 
+The current drive uses [timestamped commands](../../bench/Feedback.md). Use **Test a 120 ms delay** to hold the final packets in transit, or **Run link-loss test** to simulate a complete outage. The firmware for this revision is **compact_3v3**. The motion trials in this document used the earlier radio model.
+
 **Fixed-module baseline** · The compact viewer now uses the [AG01 pair](../../electronics/ag/README.md) and [AH01 mounts](Cradle.md). The instructions for the drive controls still apply. The fixed-module comparison uses the revised AJ deck, AK servo leads and the earlier source settings.
 
 30 December 2026 · Simulation only · No hardware trials
