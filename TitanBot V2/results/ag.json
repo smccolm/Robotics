@@ -15,7 +15,7 @@
     "maxima": {
       "peak_pack_A": 1.646507,
       "peak_servo_A": 1.45,
-      "peak_surface_C": 41.478238
+      "peak_surface_C": 41.649114
     }
   },
   "plan": {
@@ -34,7 +34,7 @@
     "maxima": {
       "peak_pack_A": 1.634767,
       "peak_servo_A": 1.45,
-      "peak_surface_C": 41.449371
+      "peak_surface_C": 41.636548
     }
   },
   "reaction": {

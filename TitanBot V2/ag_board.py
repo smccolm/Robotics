@@ -4,7 +4,7 @@ import shutil
 
 from sexpdata import loads, dumps, Symbol
 from design import ROOT,table
-from deck_board import schematic
+from deck_board import schematic, stackup
 
 DEST=ROOT/"electronics/ag"
 FAB=ROOT/"fabrication/compact"
@@ -93,13 +93,14 @@ def cell(variant):
         pad(ref,1,n1,x-.48,y,.56,.62)
         pad(ref,2,n2,x+.48,y,.56,.62)
     path("BOOT",.22,(-2.25,-.75),(-2.25,-.25))
-    path("GND",.23,(-2.25,.75),(-3.18,.75))
-    via("GND",-3.18,.75)
+    # SLVSGB4B section 10.1. Both analog returns join pad 19 under U1,
+    # independently of the top pour. Keep the R2 low side at pin 11.
+    for s in (-1,1):
+        path("GND",.23,(s*2.25,.75),(s*.50,.75))
     path("OUT",.19,(-2.25,.25),(-3.74,.25),(-4.26,.77),(-4.26,3.38))
     path("VIN",.2,(2.25,-.75),(2.85,-.75),(3.14,-1.04),(3.14,-2.77))
     path("RT",.18,(2.25,.25),(2.98,.25),(3.24,-.01),(3.24,-.45),(3.71,-.92),(4.04,-.92))
     path("GND",.2,(2.25,.75),(3.51,.75),(4.04,.22))
-    via("GND",3.37,.75,.41,.20)
     path("GND",.2,(5,-.92),(5.59,-.92))
     via("GND",5.59,-.92)
     path("FB",.18,(2.25,1.25),(3.94,1.25),(4.04,1.35))
@@ -137,7 +138,7 @@ def generate(variant):
         if p and not n:nets[f"unconnected-({ref}-{CTRL[int(p)-1]}-Pad{p})"]=len(nets)+1
     lines=['(kicad_pcb(version 20240108)(generator "pcbnew")(general(thickness 1.5748))(paper "A4")',
        '(layers (0 "F.Cu" signal)(1 "In1.Cu" power)(2 "In2.Cu" power)(31 "B.Cu" signal)(34 "B.Paste" user)(35 "F.Paste" user)(36 "B.SilkS" user)(37 "F.SilkS" user)(38 "B.Mask" user)(39 "F.Mask" user)(44 "Edge.Cuts" user)(49 "F.Fab" user))',
-       '(setup(pad_to_mask_clearance 0.04))(net 0 "")']
+       f'(setup{stackup(outer=.035,inner=.070,prepreg=.16,core=1.0048,total=1.5748,paste=True)}(pad_to_mask_clearance 0.04))(net 0 "")']
     for n,k in nets.items():
         v="/"+n if n in NUM else n
         lines.append(f'(net {k} "{v}")')
@@ -178,7 +179,7 @@ def generate(variant):
     for n,x,y,d,h in VIAS:
         lines.append(f'(via(at {pos(x,y)})(size {d})(drill {h})(layers "F.Cu" "B.Cu")(net {NUM[n]}))')
     lines.append('(gr_rect(start 89.84 81.11)(end 110.16 98.89)(stroke(width .05)(type default))(fill none)(layer "Edge.Cuts"))')
-    for layer,n,y1,y2 in (("In1.Cu","GND",-8.39,8.39),("B.Cu","GND",-8.39,8.39),
+    for layer,n,y1,y2 in (("F.Cu","GND",-8.39,8.39),("In1.Cu","GND",-8.39,8.39),("B.Cu","GND",-8.39,8.39),
                             ("In2.Cu","OUT",-8.39,-.61),("In2.Cu","VIN",-.25,8.39)):
         lines.append(f'(zone(net {NUM[n]})(net_name "/{n}")(layer "{layer}")(hatch edge .5)(connect_pads yes(clearance .20))(min_thickness .20)(filled_areas_thickness no)(fill yes(thermal_gap .3)(thermal_bridge_width .3))(polygon(pts(xy 90.34 {90+y1})(xy 109.66 {90+y1})(xy 109.66 {90+y2})(xy 90.34 {90+y2}))))')
     lines.append('(gr_circle(center 101.88 91.8)(end 102.03 91.8)(stroke(width .1)(type default))(fill solid)(layer "F.SilkS"))')

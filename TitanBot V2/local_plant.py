@@ -29,6 +29,7 @@ class LocalPlant:
         self.lift_ms = None
         self.watch = False
         self.other = self.body.copy()
+        self.backup_ag = None
         if paired:
             c.use_paired()
         else:
@@ -54,6 +55,9 @@ class LocalPlant:
             first = second = self.temp.copy()
             gain = 1.0 if ms-self.lift_ms < 4000 else 0.25
             first[0] = self.ambient + gain * (56 - self.ambient)
+        if self.backup_ag is not None:
+            second=second.copy()
+            second[2:4]=self.backup_ag
         self.body += (first - self.body) * (-math.expm1(-0.01 / 0.8))
         if self.paired:
             self.other += (second - self.other) * (-math.expm1(-0.01 / 0.8))
@@ -84,7 +88,7 @@ class LocalPlant:
         else:
             self.c.local_poll(ms, self.edges, value)
 
-    def advance(self, flow, fan, vm, supply, servo, bridge):
+    def advance(self, flow, fan, vm, supply, servo, bridge, ag=None):
         g = conductance(flow, 0.065)
         heat = np.array(
             [
@@ -100,4 +104,10 @@ class LocalPlant:
         )
         self.temp[:2] = self.ambient + self.front[:2]
         self.temp[2:] = self.ambient + self.rear + self.gradient
+        if ag is not None:
+            # The motor card still uses the legacy regional model. The two
+            # AG cards have independent bonded sites on their bottom copper.
+            self.temp[2:4]=ag[[5,7]]
+            self.backup_ag=ag[[6,8]]
+            return float(max(self.temp.max(),self.backup_ag.max()))
         return float(self.temp.max())

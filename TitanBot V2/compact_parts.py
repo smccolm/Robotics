@@ -124,6 +124,7 @@ def additions():
         if ref=="F1":zmax=50.
         if zmax is not None:
             r=.155 if ref.startswith("QT") else .24 if ref in {"SENSE","TEMP","Z1","Z2"} else .34
+            if ref in ("L","S"):r=.405  # Belden 8020, AG01 to AF01 only
             yield "Link_"+k,ring(r,zmax-43.6).val().translate((x,y,43.6)),METAL
             if ref=="U5" or ref.startswith("PD"):
                 direction=((1 if int(i)<8 else -1) if ref=="U5" else 0)

@@ -1,3 +1,4 @@
+import {heatView} from '/heat.js';
 import {connectorView} from '/xh.js';
 import {sonarView} from '/sonar.js';
 import {servoScope} from '/aj_scope.js';
@@ -19,6 +20,8 @@ const views={
     [-80,-77,240],[-75,0,55],145,[]],
   camera:['Pan camera','The board slides into two printed guides after the hub screw is seated. Pan the head or move the jaws to check the view through the tilted lens.',
     [252,-84,156],[100,-5,121],119,[]],
+  heat:['Regulator heat','How much heat remains after the actuator rail shuts down? Compare the two AG01 boards on the same deck.',
+    [0,0,100],[0,0,0],140,[]],
   scope:['Servo scope','Simulated voltage at the pan servo. The change splits 1.5 A to PAN and 0.75 A to each jaw. Compare the deck capacitors or the extra bypass at each servo.',
     [0,0,100],[0,0,0],140,[]],
   tap:['Servo tap','Right jaw · CH2. A small board bridges the existing red and black wires at the servo. The blue signal wire passes alongside.',
@@ -80,6 +83,7 @@ async function mount(){
   const [data,buf,wires,routes,world,motion]=await Promise.all([read('af-model.json'),read('compact/compact.bin','arrayBuffer'),read('af-wires.json'),read('af-routes.json'),read('world'),read('am-motion.json')]);
   views.camera[5]=[['Travel','±'+motion.frames.at(-1).deg+'°'],['Pitch',motion.pitch+'° down'],
     ['Minimum bend',motion.metrics.bend_mm.toFixed(2)+' mm'],['Lead separation',motion.metrics.pair_mm.toFixed(2)+' mm']];
+  const displayHeat=heatView();
   const displayRange=sonarView(await read('ar-drive.json'),()=>show('drive'));
   const displayScope=servoScope(await read('aj-scope.json'),await read('ak-scope.json'));
   const chassis=new T.Group();
@@ -227,7 +231,8 @@ async function mount(){
     $('akNote').textContent=underside?'Seal hidden. Two 2.6 mm insulation windows expose the uncut conductors. Inspect both solder joints before sealing.':'The stripe marks positive. Check polarity before sealing and test strain relief on a spare lead.';
     for(const m of parts)m.visible=!tap||((m.name.startsWith('AK_JAW_R_')||/^Base\/MG90D_.*_1$/.test(m.name))&&!(underside&&m.name.endsWith('_seal')));
     const live=id==='drive';
-    const scope=id==='scope'||id==='sonar';
+    const scope=id==='scope'||id==='sonar'||id==='heat';
+    displayHeat(id==='heat');
     chassis.visible=!scope&&id!=='mount'&&id!=='plugs';
     view.hidden=scope;displayScope(id==='scope');displayRange(id==='sonar');
     mountView(id==='mount');
@@ -250,6 +255,7 @@ async function mount(){
     plugs(id==='plugs');
     if(id==='feed')feed.open();
     if(scope)$('afHint').textContent='Move the cursor to read both traces   ·   Simulation';
+    if(id==='heat')$('afHint').textContent='Drag to read temperatures   ·   Simulation';
     if(id==='sonar')$('afHint').textContent='Drag to read both runs   ·   Simulation';
     if(live){
       levers.MAIN.rotation.y=levers.CUT.rotation.y=0;
@@ -282,6 +288,7 @@ async function mount(){
       show('mount');
       $('ahIdentify').open=true;
     }else if(location.hash==='#sonar')show('sonar');
+    else if(location.hash==='#heat')show('heat');
     else if(location.hash==='#connectors')show('plugs');
     else if(location.hash==='#antenna')show('feed');
     else if(location.hash==='#pan')show('camera');

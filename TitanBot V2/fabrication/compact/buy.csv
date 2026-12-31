@@ -133,6 +133,7 @@ AFP4,Cable housing,4,XHP-4,DigiKey,https://www.digikey.com/en/products/result?ke
 AFT,Crimp terminal,29,SXH-001T-P0.6,DigiKey,https://www.digikey.com/en/products/result?keywords=SXH-001T-P0.6,AF candidate,Inspect bellmouth and pull force. Crimp barrel must match jacket diameter.,AF
 AFW1,Motor pair wire,by schedule,30-02569,DigiKey,https://www.digikey.com/en/products/result?keywords=30-02569,AF candidate,22 AWG. Confirm OD <=1.48 mm. Mark both ends.,AF
 AFW2,Accessory wire,by schedule,39126 0101000,DigiKey,https://www.digikey.com/en/products/result?keywords=39126 0101000,AF candidate,"26 AWG. Confirm OD <=1.10 mm, sample flexibility and crimp.",AF
+AT01,AG01 tinned copper links,8 cuts,8020 000100,DigiKey,https://www.digikey.com/en/products/detail/belden-inc/8020-000100/7006800,AF candidate,Belden 8020 20 AWG solid. Cut 11.60 mm finished for L/S pins 2 through 5 only. Verify finished bores and seating.,AF
 AFR,Resin,by volume,Blu Lava Black,Siraya Tech,https://siraya.tech/products/blu-lava-pclike-tough-resin,AF candidate,"Guard, motor cradles, camera carrier and gauge. Measure cured coupons.",AF
 AH03,Motor cross screw,8,SSCF-M2.5-30-A2,Accu,https://www.accu.co.uk/metric-cap-head-screws/642004-SSCF-M2-5-30-A2,AF candidate,2 mm key. Fit before wheels.,AF
 AH04,Motor cross nut,8,HPN-M2.5-A2,Accu,https://www.accu.co.uk/hexagon-nuts/7886-HPN-M2-5-A2,AF candidate,5 mm AF x 2 mm thick. Test hex coupons.,AF

@@ -2,7 +2,7 @@
 
 30 December 2026 · Digital design review · No physical build qualified
 
-**Current build** · [Connector fit and polarity](Connectors.md) · [AH01 motor cradles and assembly](Cradle.md) · [Download all four mounts](Motor-kit.zip) · [Print the A4 bench sheet](Motor-fit.pdf) · [AG01 power boards](../../electronics/ag/README.md) · [Live drive results](../../results/ag.json)
+**Current build** · [Regulator heat and link fit](../../electronics/ag/Heat.md) · [Connector fit and polarity](Connectors.md) · [AH01 motor cradles and assembly](Cradle.md) · [Download all four mounts](Motor-kit.zip) · [Print the A4 bench sheet](Motor-fit.pdf) · [AG01 power boards](../../electronics/ag/README.md) · [Live drive results](../../results/ag.json)
 
 In **Compact V2** use **Motor mount** to rehearse fitting the gearbox. **Sight bores** checks the chosen station before adding nuts. **Tool access** places the handle beyond the edge of the workbench. **Power** exposes the two revised regulators on the same mounting pattern. **C4 + C5** shows the [AJ01 capacitor pair](../../electronics/ag/AJ.md). **Servo tap** and **Servo scope** show the [AK bypass boards and simulated load edges](../../electronics/ak/README.md). **Drive** uses AG01 and a 12 g added mass allowance per corner. The rigid drive replay passed 640/640 fit and stress runs, 704/704 ordinary missions and 320/320 reaction cases. All 96 injected faults latched with drive disabled. The 960 interruptions gave at most 2.652 mm of modeled token drop. The [previous power study](Drive.md) and original AF motion results below document the comparison build. These motion campaigns predate the two-way radio. The separate [AL tests](../../bench/Feedback.md) evaluate the compact firmware, delayed drive commands, return feedback and host timing.
 
@@ -23,7 +23,7 @@ The AN camera revision changes the AM01 print, its installed angle and both CAM 
 | Upper plate or PCB with stiffener and seats | 176.53 g | 123.92 g estimated with unetched foils |
 | Conductor paths including probes and coax | 14.063 m | 3.513 m |
 | Separate bridge, controller, distribution and sonar interface pieces | 6 | 1 PCB |
-| Named items in STEP | 1,992 | 1,997 |
+| Named items in STEP | 1,992 | 2,084 |
 
 [Mass assumptions and routing totals](../../results/af-comparison.json) cover only the indicated parts. The mass arithmetic uses 1.85 g/cm³ for the board and G10, charges the full area of two 70 µm and two 35 µm copper sheets, and uses 1.15 g/cm³ for cured guard resin. No complete robot mass has been measured. The count includes CAD subparts such as leads and seals. Use the procurement list for purchase quantities. The larger four-layer PCB saves assembly work but increases replacement cost if damaged. Obtain a panel quote before committing to a batch.
 
@@ -51,6 +51,8 @@ X points to the gripper, Y to the robot's left and Z up. Dimensions are in mm. T
 | AA1 | Short soldered ribbon | Ground, OE, SCL, SDA, 3.3 V |
 | AA2, AA3, AA4 | Short soldered links | AA2 carries servo supply and return. AA3 sends LOOP. AA4 feeds the 10 kΩ resistor on the receiving board. |
 | CH0, CH1, CH2 | Servo rows | Signal, supply, return. Pan, left jaw, right jaw respectively |
+
+Center all four [0.81 mm tinned links](../../electronics/ag/Heat.md#fit-the-two-power-boards) on each AG01 before soldering either end. These links are part of the heat path. Keep the center motor converter on its own hardware.
 
 The same-pitch plugs have no unique electrical coding. The XT30 remains the pack disconnect. The converter input pins use RAW for logic and ACT for the motor and servo converters. Each module has two ground connections. Outputs are V5, VM and VS respectively. No converter output feeds its own input. SW1 connects FUSED to SW before the INA260 monitor. Its output RAW feeds logic. SW2 interrupts the actuator branch and independently opens LOOP to RUN_OK. Check the actual lever direction at pins 2–3 and 5–6 before applying legends. The sonar return goes to R9 before the 3.3 V input. The R9/R5 divider, U5 decoupling, unused gate ties, two sleep pulldowns and receiving-end OE pull-up are retained.
 

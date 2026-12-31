@@ -6,6 +6,8 @@
 
 ![Compact upper deck and printed switch guard](renders/compactAF.png)
 
+[Heat](http://127.0.0.1:8790/#heat) compares the two regulator layouts and new 0.81 mm links. Try **First minute** to inspect the 4.27 s energy stop. In **Full run** compare leaving logic at 1.54 A with dropping to 0.944 A. A stop can leave the regulator hot. The [thermal and assembly study](electronics/ag/Heat.md) includes conditions that exceed the operating screen.
+
 [Check the motor holes](http://127.0.0.1:8790/#motor-fit) with **At slot edge → Reseat gearbox**. Both M2.5 screws use the original Adafruit 3777 mounting holes. Try the same screw position before and after centering the locating boss. See [the four exported cradles and dry fit procedure](fabrication/compact/Cradle.md#check-the-locating-boss-before-reaching-for-a-tool).
 
 [Inspect the deck connectors](http://127.0.0.1:8790/#connectors) to trace each of 29 terminals or watch a plug withdraw. **Rear pockets** shows the clearance added for the rear motor pins. Check [pin order, housing access and solder height](fabrication/compact/Connectors.md) before fitting the carrier.

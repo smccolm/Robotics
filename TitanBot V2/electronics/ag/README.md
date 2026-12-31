@@ -2,6 +2,10 @@
 
 30 December 2026 · Engineering prototypes for AF01 · No physical evidence
 
+[AT · Thermal study and link installation](Heat.md) · [Interactive comparison](http://127.0.0.1:8790/#heat)
+
+![Simulated junction estimates and bond temperatures at actuator cut](../../renders/heatAT.png)
+
 ## One layout, two setpoints
 
 | Position | L at Y −22.5 mm | S at Y +22.5 mm |
@@ -18,7 +22,7 @@ Both cards fit the [same envelope](../../fabrication/compact/AG01.step). They ar
 
 The earlier [Pololu 2851](https://www.pololu.com/product/2851) needed selection by measured setpoint. At the same 11.4 V battery, 3 A servo load, 1.54 A logic and 2.30 A motor demand, the earlier selected 5.04 V source gave 4.803 V at the lowest servo terminal. AG01 gives 4.983 V nominal there. The [RECOM RPM-6.0](https://g.recomcdn.com/media/Datasheet/pdf/.fSsH8a5Y/.td51e9ec9f8532ef81853/Datasheet-282/RPM-6_0.pdf) was also considered. An adjustable integrated-inductor [TI TPSM63606RDLR](https://www.ti.com/product/TPSM63606/part-details/TPSM63606RDLR) fits the mounting pattern with one R1 change. Only the topside legend and population need to distinguish the boards. This adds an assembly expense. Quote the pair together before deciding whether it is economical.
 
-Follow [TI SLVSGB4B](https://www.ti.com/lit/ds/symlink/tpsm63606.pdf), especially table 6-1, table 8-1, the 5 V application, layout guidance and RDL0020A land and stencil drawings. Use C1/C2 10 µF 50 V X7R, C3/C4 47 µF 10 V X7R, C5 22 pF and R3 13 kΩ. Check at least 25 µF effective output capacitance after bias, temperature and aging. The model assumes the nominal 1 MHz operating point. Validate switching noise with the on-board radio and encoder active. SW, VCC, PG and NC have isolated pads. RBOOT and CBOOT are linked. VLDOIN senses the output. Both analog ground pins return to the ground plane.
+Follow [TI SLVSGB4B](https://www.ti.com/lit/ds/symlink/tpsm63606.pdf), especially table 6-1, table 8-1, the 5 V application, layout guidance and RDL0020A land and stencil drawings. Use C1/C2 10 µF 50 V X7R, C3/C4 47 µF 10 V X7R, C5 22 pF and R3 13 kΩ. Check at least 25 µF effective output capacitance after bias, temperature and aging. The model assumes the nominal 1 MHz operating point. Validate switching noise with the on-board radio and encoder active. SW, VCC, PG and NC have isolated pads. RBOOT and CBOOT are linked. VLDOIN senses the output. Both analog ground pins connect directly to pad 19 under U1 and the upper ground pour.
 
 * Board 20.32 × 17.78 mm. Model thickness 1.5748 mm. Check the actual thickness against screw engagement and pin projection. Specify four-layer FR4 with 35 / 70 / 70 / 35 µm finished copper. In1 and bottom are GND. In2 has isolated input and output pours. Confirm clearances, stackup and finished hole tolerances in DFM.
 * U1 pin 1 is at lower right on the front, beside the silk dot. Position file shows 180° from the TI top view. Check orientation on the contract assembler's preview. Require filled, planarized, copper-capped thermal vias in pads, including the eight 0.20 mm drills under U1. Review 0.125 mm stencil and reduced pad apertures. Check X-ray voids, solder bridges, exposed-pad bond and actual coil clearance.

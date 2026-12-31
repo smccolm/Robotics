@@ -5,7 +5,7 @@
       "Application": "Pcbnew",
       "Version": "9.0.2+dfsg-1"
     },
-    "CreationDate": "2026-12-31T00:46:47+00:00"
+    "CreationDate": "2026-12-31T06:38:57+00:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
@@ -98,7 +98,7 @@
     },
     {
       "Type": "SolderMask",
-      "Thickness": 0.01,
+      "Thickness": 0.02,
       "Name": "Top Solder Mask"
     },
     {
@@ -108,31 +108,31 @@
     },
     {
       "Type": "Dielectric",
-      "Thickness": 0.4716,
+      "Thickness": 0.16,
       "Material": "FR4",
       "Name": "F.Cu/In1.Cu",
       "Notes": "Type: dielectric layer 1 (from F.Cu to In1.Cu)"
     },
     {
       "Type": "Copper",
-      "Thickness": 0.035,
+      "Thickness": 0.07,
       "Name": "In1.Cu"
     },
     {
       "Type": "Dielectric",
-      "Thickness": 0.4716,
+      "Thickness": 1.0048,
       "Material": "FR4",
       "Name": "In1.Cu/In2.Cu",
       "Notes": "Type: dielectric layer 2 (from In1.Cu to In2.Cu)"
     },
     {
       "Type": "Copper",
-      "Thickness": 0.035,
+      "Thickness": 0.07,
       "Name": "In2.Cu"
     },
     {
       "Type": "Dielectric",
-      "Thickness": 0.4716,
+      "Thickness": 0.16,
       "Material": "FR4",
       "Name": "In2.Cu/B.Cu",
       "Notes": "Type: dielectric layer 3 (from In2.Cu to B.Cu)"
@@ -144,7 +144,7 @@
     },
     {
       "Type": "SolderMask",
-      "Thickness": 0.01,
+      "Thickness": 0.02,
       "Name": "Bottom Solder Mask"
     },
     {

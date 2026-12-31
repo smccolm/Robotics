@@ -43,6 +43,16 @@
       <section id="compact">
         <div id="afStage">
           <div id="afView"></div>
+          <section id="atChart" aria-label="Simulated regulator temperatures" hidden>
+            <div id="atSheet">
+              <div id="atTiles">
+                <div>Logic junction<b></b></div><div>Servo junction<b></b></div>
+                <div>Hottest bond<b></b></div><div>Deck<b></b></div>
+              </div>
+              <canvas id="atPlot" role="img" aria-label="Temperatures over time. Use the time slider for exact samples."></canvas>
+              <div id="atEvent"><strong></strong><span></span></div>
+            </div>
+          </section>
           <div id="arChart" hidden>
             <canvas id="arPlot" role="img" aria-label="Example echo pulse and paired simulated approaches. Use the time slider to inspect each run."></canvas>
           </div>
@@ -79,6 +89,7 @@
             <button data-af="mount">Motor mount</button>
             <button data-af="guard">Switches</button>
             <button data-af="power">Power</button>
+            <button data-af="heat">Heat</button>
             <button data-af="reservoir">C4 + C5</button>
             <button data-af="tap">Servo tap</button>
             <button data-af="scope">Servo scope</button>
@@ -176,6 +187,36 @@
             <a href="/AK.pdf" target="_blank">Schematic ↗</a>
             <a href="/compact/AK01.step" download>STEP ↓</a>
           </div>
+          <section id="atPanel" hidden>
+            <label for="atTest">Load after startup</label>
+            <select id="atTest">
+              <option value="latched">Stop · logic stays at 1.54 A</option>
+              <option value="release">Stop · logic drops to 0.944 A</option>
+              <option value="peak">No stop · sustained overload</option>
+              <option value="idle">Logic only · 0.944 A</option>
+            </select>
+            <label for="atDesign">Regulator layout</label>
+            <select id="atDesign">
+              <option value="revised">New copper · 0.81 mm links</option>
+              <option value="rerouted">New copper · 0.68 mm links</option>
+              <option value="previous">Old copper · 0.68 mm links</option>
+            </select>
+            <label for="atAmbient">Ambient</label>
+            <select id="atAmbient"><option value="25">25 °C</option><option value="35">35 °C</option><option value="45" selected>45 °C</option></select>
+            <label for="atH">Top cooling coefficient</label>
+            <select id="atH">
+              <option value="10">10 W/m²K · still air</option>
+              <option value="20">20 W/m²K</option>
+              <option value="40">40 W/m²K · drive model</option>
+              <option value="80">80 W/m²K</option>
+            </select>
+            <div class="afActions"><button id="atEarly">First minute</button><button id="atAll">Full run</button></div>
+            <label for="atTime">Time <output id="atStamp"></output></label>
+            <input id="atTime" type="range" min="0" max="120" value="50" disabled>
+            <div id="atWarning" role="status">Loading thermal runs…</div>
+            <p id="atCaveat">Simulated from a cold start. The bond is the surface under a sensor. Readings lag behind it. Check real cooling before use.</p>
+            <div class="afActions"><a href="/at-notes.md" download>Notes ↓</a><a href="/at-trips.csv" download>Trips ↓</a><a href="/at-align.csv" download>Link fit ↓</a></div>
+          </section>
           <div id="ajPanel" hidden>
             <label for="ajCompare">Compare power networks</label>
             <select id="ajCompare">
@@ -288,6 +329,7 @@
           </div>
           <div id="afDrive" hidden>
             <p id="afStatus" role="status">Connecting to the simulator…</p>
+            <output id="atLive" hidden></output>
             <div class="afActions">
               <button id="afArm" disabled>Check jaws</button>
               <button id="afStop">Stop</button>

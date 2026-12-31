@@ -28,6 +28,12 @@ test_replay_and_denominators (test_ap.PairedRF.test_replay_and_denominators) ...
 test_corrupt_and_reordered (test_ap.StatusTest.test_corrupt_and_reordered) ... ok
 test_full_rate_lease (test_ap.StatusTest.test_full_rate_lease) ... ok
 test_jaws_arm_drive_and_capture (test_ap.StatusTest.test_jaws_arm_drive_and_capture) ... ok
+test_convergence (test_at.Converter.test_convergence) ... ok
+test_jobs_and_returns (test_at.Converter.test_jobs_and_returns) ... ok
+test_live (test_at.Converter.test_live) ... ok
+test_passive (test_at.Converter.test_passive) ... ok
+test_registration (test_at.Converter.test_registration) ... ok
+test_trip_and_lag (test_at.Converter.test_trip_and_lag) ... ok
 test_analog_capture (test_bleed.WBoard.test_analog_capture) ... ok
 test_connected_parts (test_bleed.WBoard.test_connected_parts) ... ok
 test_dashboard (test_bleed.WBoard.test_dashboard) ... ok
@@ -197,8 +203,7 @@ test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequenc
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
-test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... Executing <Task pending name='Task-91' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1467> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.219 seconds
-ok
+test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
 test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
 test_adapter_first_contact (test_lab.WheelTests.test_adapter_first_contact) ... ok
@@ -367,6 +372,6 @@ test_registration (test_xh.Headers.test_registration) ... ok
 test_springs (test_xh.Headers.test_springs) ... ok
 
 ----------------------------------------------------------------------
-Ran 355 tests in 240.046s
+Ran 361 tests in 254.997s
 
 OK

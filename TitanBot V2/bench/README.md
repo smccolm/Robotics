@@ -1,5 +1,7 @@
 # Physical qualification plan
 
+Review [the regulator heat challenge](../electronics/ag/Heat.md#load-histories-and-physical-test) first. Verify continued logic power and temperature after disabling the actuators. The simulated energy stop is not a high-temperature qualification.
+
 Check [all 29 deck terminals](../fabrication/compact/Connectors.md) with the pack disconnected. Match each motor lead to the cradle corner. Inspect the two blind pockets in AF07, dry-fit the carrier over the rear solder joints and verify unpowered removal before final installation.
 
 Follow the [B15 bench sequence](Sonar.md) before any powered approach. The current compact range reading is a conservative control input. A zero reading blocks forward requests.

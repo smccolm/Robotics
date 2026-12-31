@@ -16,17 +16,19 @@ def groups():
         yield name,ref,value,pins
 
 
-def stackup():
-    # Nominal 1.60 mm RFQ stack. Specify finished copper explicitly. The
-    # electrical plane model uses 70 um outer layers and 35 um inner layers.
+def stackup(*,outer=.070,inner=.035,prepreg=.200,core=.950,total=1.60,paste=False):
+    # Nominal RFQ stack. Deck and AG01 use opposite copper weights.
     layers=[
         ("F.SilkS","Top Silk Screen",0),("F.Mask","Top Solder Mask",.020),
-        ("F.Cu","copper",.070),("dielectric 1","prepreg",.200),
-        ("In1.Cu","copper",.035),("dielectric 2","core",.950),
-        ("In2.Cu","copper",.035),("dielectric 3","prepreg",.200),
-        ("B.Cu","copper",.070),("B.Mask","Bottom Solder Mask",.020),
+        ("F.Cu","copper",outer),("dielectric 1","prepreg",prepreg),
+        ("In1.Cu","copper",inner),("dielectric 2","core",core),
+        ("In2.Cu","copper",inner),("dielectric 3","prepreg",prepreg),
+        ("B.Cu","copper",outer),("B.Mask","Bottom Solder Mask",.020),
         ("B.SilkS","Bottom Silk Screen",0)]
-    assert abs(sum(t for _,_,t in layers)-1.6)<1.e-8
+    if paste:
+        layers.insert(1,("F.Paste","Top Solder Paste",0))
+        layers.insert(-1,("B.Paste","Bottom Solder Paste",0))
+    assert abs(sum(t for _,_,t in layers)-total)<1.e-8
     data=[]
     for name,kind,t in layers:
         key=name if name.startswith("dielectric") else f'"{name}"'

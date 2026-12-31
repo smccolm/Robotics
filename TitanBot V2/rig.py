@@ -213,6 +213,10 @@ class Rig:
         self.wire = wire
         self.R = R
         self.compact = rear in ("af_live","ag_live")
+        self.ag=None
+        if rear=="ag_live":
+            from ag_plant import Pair
+            self.ag=Pair(ambient)
         if rear=="af_copper":
             from compact_mount import motor_resistance
             self.af_R=motor_resistance()
@@ -456,7 +460,20 @@ class Rig:
             vm = total_vm/self.substeps
             self.meter.update(self, vm)
             if self.local:
-                self.temp=self.local.advance(self.flow,self.fan,vm,supply,self.power_sample["servo_A"],bridge_loss)
+                ag=None
+                if self.ag is not None:
+                    # Same logic, servo and motor loads as meter.update, including
+                    # reservoir leakage and the extra control load. No fan rpm
+                    # shortcut around an obstructed inlet.
+                    h=10+round(30*min(1.,max(0.,self.flow/NORMAL_FLOW)))
+                    watts=((.90 if self.fan else .69)+getattr(supply,"extra_logic_A",0.))*self.gate.p.logic_v
+                    servo_W=self.power_sample["servo_A"]*supply.servo_setting
+                    motor_W=max(0.,vm)*supply.setpoint*(1/supply.eff-1)
+                    heat=(watts/9,servo_W/9,.35*motor_W)
+                    ag=self.ag.advance(heat,h)
+                    self.power_sample["regulators"]=dict(h=h,loss=heat[:2],junction=ag[:2].tolist(),
+                        deck=float(ag[2]),pads=ag[3:5].tolist(),bonds=ag[5:].tolist())
+                self.temp=self.local.advance(self.flow,self.fan,vm,supply,self.power_sample["servo_A"],bridge_loss,ag)
             elif self.sensors:
                 g = cooling_loop.conductance(self.flow,.065)
                 heat = cooling_loop.losses(vm,supply.setpoint,supply.eff,

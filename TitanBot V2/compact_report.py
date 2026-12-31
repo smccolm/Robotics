@@ -45,6 +45,9 @@ def buying():
        "Inspect bellmouth and pull force. Crimp barrel must match jacket diameter.")
     dk("AFW1","Motor pair wire","by schedule","30-02569","22 AWG. Confirm OD <=1.48 mm. Mark both ends.")
     dk("AFW2","Accessory wire","by schedule","39126 0101000","26 AWG. Confirm OD <=1.10 mm, sample flexibility and crimp.")
+    buy("AT01","AG01 tinned copper links","8 cuts","8020 000100","DigiKey",
+        "https://www.digikey.com/en/products/detail/belden-inc/8020-000100/7006800",
+        "Belden 8020 20 AWG solid. Cut 11.60 mm finished for L/S pins 2 through 5 only. Verify finished bores and seating.")
     buy("AFR","Resin","by volume","Blu Lava Black","Siraya Tech",
         "https://siraya.tech/products/blu-lava-pclike-tough-resin","Guard, motor cradles, camera carrier and gauge. Measure cured coupons.")
     buy("AH03","Motor cross screw",8,"SSCF-M2.5-30-A2","Accu",

@@ -900,3 +900,35 @@ article .row a {
 #asLimit {display:grid;gap:6px;padding:10px 0;border-block:1px solid var(--line);color:#a3bbcc}
 #asLimit b {color:#e6eff6}
 #afInfo #asGuide {font-size:13px}
+
+/* AT · Simulated regulator histories */
+#atChart{position:absolute;inset:0;background:linear-gradient(145deg,#182d3c,#0d1923 85%)}
+#atSheet{position:absolute;inset:110px 22px 48px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:20px}
+#atPlot{width:100%;height:100%;min-height:0;display:block;touch-action:none;cursor:crosshair}
+#atTiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#atTiles>div{display:grid;gap:7px;padding:13px 15px;background:#101c27;border-radius:9px;font-size:13px;color:#c1d5e5}
+#atTiles b{font:600 clamp(16px,1.65vw,26px) Consolas,monospace;color:#65e5cb}
+#atTiles div:nth-child(2) b{color:#ffb76f}
+#atTiles div:nth-child(3) b{color:#d0a4ff}
+#atTiles div:nth-child(4) b{color:#93c5fd}
+#atEvent{display:grid;gap:7px;color:#bfd2de;background:#0c151e99;border-radius:9px;padding:14px 16px;font-size:14px}
+#atEvent strong{color:#fff;font-size:16px}
+#atPanel{display:grid;gap:13px;font-size:13px}
+#atPanel select,#atTime,#asPanel select{width:100%;min-width:0;max-width:100%;accent-color:#65e5cb}
+#atPanel button[aria-pressed=true]{color:#0f252d;background:#72dfcf}
+#atPanel a{font-size:12px}
+#atWarning{padding:12px;background:#0b141f;line-height:1.6;border-left:3px solid var(--green)}
+#atWarning[data-limit=hot]{border-color:#ff8b82}
+#atWarning[data-limit=warm]{border-color:#ffb76f}
+#atStamp{float:right;font-weight:600;color:#65e5cb}
+#atLive{display:block;color:#aac7d9;font-size:12px;line-height:1.5}
+#afInfo #atCaveat{font-size:13px;margin:0}
+@media(max-width:1100px){
+  #atSheet{right:12px;left:12px;gap:12px}
+  #atTiles>div{padding:10px;font-size:12px}
+}
+@media(max-width:620px){
+  #afStage:has(#atChart:not([hidden])){min-height:690px}
+  #atTiles{grid-template-columns:1fr 1fr;gap:6px}
+  #atEvent{font-size:13px}
+}

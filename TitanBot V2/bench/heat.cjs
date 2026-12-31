@@ -1,0 +1,74 @@
+// AT. Verify graph, cursor, phone layout and live virtual regulator output.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+require('node:fs').mkdirSync('.cache',{recursive:true});
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,
+    headless:true,args:['--enable-unsafe-swiftshader']});
+  try{
+    const p=await browser.newPage({viewport:{width:1440,height:990}});
+    const errors=[];
+    p.on('pageerror',e=>errors.push(e.message));
+    p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
+    const site='http://127.0.0.1:'+(process.env.TITAN_PORT||8790);
+    const shot=async name=>{
+      await p.waitForTimeout(250);
+      await p.screenshot({path:'.cache/ag-at-'+name+'.png',fullPage:true});
+    };
+    const el=id=>p.locator('#'+id);
+    const text=id=>el(id).innerText();
+    const view=key=>p.locator('[data-af="'+key+'"]').click();
+    const wait=predicate=>p.waitForFunction(predicate,null,{timeout:18000});
+    await p.goto(site+'/#heat');
+    await el('atChart').waitFor();
+    await wait(()=>!document.getElementById('atTime').disabled);
+    const outputs=el('atTiles').locator('b');
+    assert.equal(await text('atStamp'),'600.0 s');
+    assert.equal(await outputs.nth(0).innerText(),'122.4 °C');
+    assert.match(await text('atEvent'),/4.27 s/);
+    await shot('logic');
+    await el('atDesign').selectOption('previous');
+    assert.equal(await text('atStamp'),'218.0 s');
+    await el('atDesign').selectOption('rerouted');
+    assert.equal(await text('atStamp'),'449.5 s');
+    await el('atDesign').selectOption('revised');
+    await el('atTest').selectOption('peak');
+    assert.equal(await text('atStamp'),'16.5 s');
+    assert.match(await text('atWarning'),/125 °C reached/);
+    await el('atTest').selectOption('release');
+    await el('atH').selectOption('40');
+    await el('atEarly').click();
+    assert.equal(await text('atStamp'),'60.0 s');
+    await el('atTime').press('Home');
+    assert.equal(await outputs.nth(1).innerText(),'45.0 °C');
+    await el('atTime').press('ArrowRight');
+    assert.equal(await text('atStamp'),'0.5 s');
+    await el('atTime').evaluate(s=>{s.value=9;s.dispatchEvent(new Event('input'))});
+    assert.equal(await text('atStamp'),'4.27 s');
+    await shot('cut');
+    await el('atPlot').click();
+    assert.ok(Math.abs(parseFloat(await text('atStamp'))-30)<3);
+    await el('atAmbient').selectOption('25');
+    await el('atTest').selectOption('idle');
+    await el('atAll').click();
+    assert.equal(await text('atStamp'),'600.0 s');
+    await p.setViewportSize({width:393,height:852});
+    await el('atH').selectOption('80');
+    await shot('phone');
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+    const rect=id=>el(id).boundingBox();
+    const a=await rect('afBar'),b=await rect('atTiles');
+    assert.ok(a.y+a.height<b.y);
+    assert.ok((await rect('atPlot')).height>175);
+    await p.setViewportSize({width:1440,height:990});
+    await view('drive');
+    await el('atLive').waitFor();
+    assert.match(await text('atLive'),/logic [0-9.]+ °C · servo [0-9.]+ °C/);
+    await shot('drive');
+    await view('heat');
+    await view('mount');
+    assert.ok(await el('atPanel').isHidden());
+    assert.deepEqual(errors,[]);
+    console.log('Three layouts, four loads, stop and limit, cursor, narrow screen and live temperatures passed.');
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
