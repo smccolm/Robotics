@@ -1,3 +1,4 @@
+import {insulated} from '/lead.js';
 import * as T from 'three';
 
 const $=id=>document.getElementById(id);
@@ -27,7 +28,7 @@ export function antennaView(chassis,leads,roof,data,draw,focus){
     const pts=row.points.map(p=>new T.Vector3(...p)),path=new T.CurvePath();
     for(let i=1;i<pts.length;i++)path.add(new T.LineCurve3(pts[i-1],pts[i]));
     jacket.geometry.dispose();
-    jacket.geometry=new T.TubeGeometry(path,450,wire.r,16,false);
+    jacket.geometry=insulated(path,450,wire.r);
     current=row;
   }
   function refresh(){

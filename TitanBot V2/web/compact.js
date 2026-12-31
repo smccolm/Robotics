@@ -1,3 +1,5 @@
+import {insulated} from '/lead.js';
+import {studio} from '/studio.js';
 import {heatView} from '/heat.js';
 import {connectorView} from '/xh.js';
 import {sonarView} from '/sonar.js';
@@ -15,6 +17,7 @@ import {panView} from '/pan.js';
 const $=id=>document.getElementById(id);
 const all=query=>Array.from(document.querySelectorAll(query));
 const views={
+  studio:['Compact V2','',[0,0,100],[0,0,0],140,[]],
   timing:['Control timing','Compare firmware responses to the same fault, then check the voltages at both motor drivers and the servo board. All traces are simulated.',
     [0,0,100],[0,0,0],140,[]],
   drivers:['Motor drivers','Pololu 2130 · Select a pin to follow its connection. Other deck components are hidden. Both drivers share one fault line.',
@@ -103,7 +106,7 @@ async function mount(){
   scene.add(chassis);
   const parts=[];
   let underside=false;
-  const groups={},levers={},leads=[],traces=[],mats=new Map();
+  const groups={},levers={},pads=[],leads=[],traces=[],mats=new Map();
   function mat(color,metal=false){
     const key=color+metal;
     if(!mats.has(key))mats.set(key,new T.MeshStandardMaterial({color,roughness:metal?.32:.54,metalness:metal?.41:.035,side:T.DoubleSide}));
@@ -118,8 +121,9 @@ async function mount(){
     geo.computeVertexNormals();
     const item=new T.Mesh(geo,mat(color,/lever|nut|Pillar|M[1-4]x|bolt|screw|washer|bushing|Axle|Post/.test(name)));
     if(/^AQ_(lands|toes|headers|shield|socket|pin|plug|crimp|ferrule)$/.test(name))item.material=mat(color,true);
-    if(/^(Pin_|Terminal_|Core_)/.test(name))item.material=mat(color,true);
+    if(/^(Pin_|Terminal_|Core_)/.test(name)||(name.startsWith('AZ_')&&color!=='#30383e'))item.material=mat(color,true);
     if(name==='AU02')item.material=new T.MeshStandardMaterial({color:'#bcc2cb',roughness:.48,metalness:.43});
+    if(name.includes('/TT_terminal'))item.material=mat('#d09847',true);
     if(name.includes('/TT_housing'))item.material=mat('#efb41f');
     if(name.includes('/TT_motor_can')||name.startsWith('AH_'))item.material=mat('#bfc4ca',true);
     item.name=name;
@@ -137,10 +141,10 @@ async function mount(){
   // A rotation-minimising frame on the physical jacket centreline avoids
   // interpolation through nearby components on a tight bend.
   for(const w of wires){
-    const pts=(w.jacket||w.outer||w.points).map(p=>new T.Vector3(...p));
+    const pts=(w.insulation||w.jacket||w.outer||w.points).map(p=>new T.Vector3(...p));
     const path=new T.CurvePath();
     pts.slice(1).forEach((p,i)=>path.add(new T.LineCurve3(pts[i],p)));
-    const mesh=new T.Mesh(new T.TubeGeometry(path,Math.max(24,Math.ceil(w.mm*3)),w.r,9,false),mat(w.color));
+    const mesh=new T.Mesh(insulated(path,Math.max(24,Math.ceil(w.mm*5)),w.r),mat(w.color));
     chassis.add(mesh);leads.push([mesh,w]);
   }
   const select=$('afNet'), contacts={};
@@ -153,7 +157,7 @@ async function mount(){
     if(net)(contacts[net]??=[]).push(k);
     const ring=new T.RingGeometry(h/2,d/2,24);
     const pad=new T.Mesh(ring,mat('#e9b958',true));
-    pad.position.set(x,y,46.02);groups.deck.add(pad);
+    pad.position.set(x,y,46.02);groups.deck.add(pad);pads.push(pad);
     conductor(net,ring,0xffebbd,3).position.copy(pad.position);
   }
   for(const r of routes){
@@ -239,13 +243,127 @@ async function mount(){
   }
   $('afMain').onclick=()=>{main=!main;switches()};
   $('afCut').onclick=()=>{drive=!drive;switches()};
+  const review=await read('az-check.json');
+  const catalog=[...wires,review.wires.W001,review.wires.W002];
+  views.service[5]=[['Leads',String(catalog.length)],['Ends checked in STEP',String(review.endpoints)],['Mating XH ports','10']];
+  function terminalLabel(w,side){
+    if(side==='A'){
+      if(w.group==='NTC')return 'Probe bead';
+      if(w.group==='RF')return 'Controller socket';
+      if(w.group==='BAT'||w.group==='Edge')return 'Deck solder joint';
+      if(w.group==='pack')return 'Factory pack exit';
+      if(w.start.startsWith('CH'))return 'Servo plug J'+(4+Number(w.start[2]))+'.'+(1+Number(w.start[4]));
+      return 'XH crimp and header';
+    }
+    if(w.window_mm)return 'Servo bypass and pigtail';
+    if(w.start.startsWith('CH'))return 'Signal pigtail';
+    if(w.group==='Edge'){
+      if(w.start.startsWith('AA2'))return 'Servo input J3.'+w.start.at(-1);
+      if(w.start==='AA4.1')return 'Bias resistor';
+      return 'AA01 solder joint '+(w.start==='AA3.1'?'J7.1':'J1.'+w.start.at(-1));
+    }
+    if(w.group.startsWith('ENC'))return 'Encoder pad J1.'+w.name.at(-1);
+    return ({NTC:'Deck solder joint',RF:'Antenna ferrule',BAT:'XT30 plug',pack:'XT30 mating pair',
+      FAN:'Blower lead exit',CAM:'Camera solder joint',PING:'Sonar board',BLE:'Radio edge pad'})[w.group]||'Motor solder tab';
+  }
+  const lead=$('azLead');
+  const ends=all('[data-end]');
+  const byName=new Map(parts.map(m=>[m.name,m]));
+  for(const w of catalog)lead.add(new Option(w.name+'   ·   '+w.net+'   ·   '+w.end,w.name));
+  const gallery=studio(name=>{show('service');lead.value=name;inspect('route')});
+  function inspect(which){
+    const w=catalog.find(w=>w.name===lead.value);
+    if(!w){show('service');return}
+    const spec=review.wires[w.name];
+    const route=which==='route',a=which==='A';
+    select.value='';
+    $('azDetails').hidden=false;
+    $('afNetLabel').hidden=select.hidden=$('afPins').hidden=$('afLinks').hidden=true;
+    $('afTitle').textContent=w.name+'  /  '+w.net;
+    $('afDesc').textContent=w.net==='VOUT'?'Switched servo power. VS on the servo is the local pin name. The upstream supply enters J3.':
+        'One installed lead. Pick either terminal to see its mating parts. Drag the model to change the angle.';
+    $('afFacts').replaceChildren();
+    for(const b of ends){
+      b.setAttribute('aria-pressed',String(b.dataset.end===which));
+      const s=b.querySelector('span');
+      if(s)s.textContent=b.dataset.end==='A'?w.start:w.end;
+    }
+    $('azMeasure').textContent=(w.awg==='coax'?'RF coax':w.awg+' AWG')+'   ·   '+w.mm.toFixed(2)+' mm route   ·   '+(w.group==='pack'?'factory pigtail':w.bend.toFixed(2)+' mm minimum bend radius');
+    const chain=a?spec.from_parts:spec.to_parts;
+    $('azContact').hidden=route;
+    $('azContact').textContent=route?'':terminalLabel(w,which);
+    $('azJoint').textContent=route?'Both ends meet in the nominal STEP model. Physical continuity still needs testing.':chain.join(' → ');
+    $('afHint').textContent=w.start+'   →   '+w.end;
+    for(const g of Object.values(groups))g.visible=true;
+    for(const [m] of traces)m.visible=false;
+    const mate=w.group==='pack'?'BAT'+w.name.at(-1):'';
+    for(const [m,v] of leads)m.visible=v===w||v.name===mate;
+    for(const m of pads)m.visible=false;
+    const names=new Set([...spec.from_parts,...spec.to_parts,'AZ_'+w.name+'_sleeve']);
+    if(w.window_mm){
+      const base='AK_'+w.group+'_',rail=w.end.split('.')[1];
+      names.add(base+'fillet_'+rail);
+      names.add(base+'J1_'+rail);
+    }
+    if(w.group==='RF')for(const s of ['AQ_crimp','AQ_pin','AQ_insulator'])names.add(s);
+    if(mate){
+      names.add('PackLeads/'+w.name);
+      names.add('AZ_'+mate+'_A');
+    }
+    for(const m of parts)m.visible=names.has(m.name)&&m.name!=='AF01'&&(m.name!=='Bay/Y22_Factory_pack_1'||!route);
+    // A small piece of context can be shown without hiding an underside lead.
+    if(!route){
+      if(a&&byName.has('Plug_'+w.group))byName.get('Plug_'+w.group).visible=true;
+      if(a&&w.start.startsWith('CH'))byName.get('ServoPlug_'+w.start[2]).visible=true;
+      if(!a&&w.window_mm)byName.get('AK_'+w.group+'_PCB').visible=true;
+      if(!a&&w.group==='CAM')byName.get('AM_pad_'+(w.name==='CAM1'?5:6)).visible=true;
+      if(chain.includes('AF01')){
+        byName.get('AF01').visible=true;
+        for(const m of pads)m.visible=true;
+      }
+    }
+    const box=new T.Box3();
+    for(const p of w.points)box.expandByPoint(new T.Vector3(...p));
+    const at=route?box.getCenter(new T.Vector3()):new T.Vector3(...w.points.at(a?0:-1));
+    const r=box.getSize(new T.Vector3()).length();
+    width=route?Math.max(21,r*1.55):w.awg===38?5.5:w.awg==='coax'?23:16;
+    const d=a&&w.points[0][2]<45?-1:1;
+    let dir=route?[.32,-1,1.35]:[.45,-1,.79*d];
+    if(!a&&/^(FL|FR|RL|RR)$/.test(w.group))dir=[-Math.sign(at.x)*.7,1,.24];
+    if(!a&&w.group.startsWith('ENC'))dir=[-Math.sign(at.x),.5,.72];
+    if(!a&&w.group==='PING')dir=[-1,.5,.65];
+    if(!a&&w.group==='FAN')dir=[1,-1,.7];
+    if(!a&&w.group==='BAT')dir=[.72,1,.8];
+    if(chain.includes('AF01')&&!route)dir=[-.25,-.7,d*1.4];
+    cam.zoom=1;cam.position.copy(at).addScaledVector(new T.Vector3(...dir),100);
+    orbit.target.copy(at);orbit.update();resize();draw();
+  }
+  lead.onchange=()=>inspect('route');
+  $('azReturn').onclick=()=>show('service');
+  for(const b of ends)b.onclick=()=>inspect(b.dataset.end);
   function trace(){
     const net=select.value;
+    if(id==='service'){
+      groups.roof.visible=!!net;
+      for(const m of parts)if(m.parent===groups.roof||m.parent?.parent===groups.roof){
+        m.visible=!net||/^(AM_|AQ_|AK_|Base\/(BLE_module|MG90D_pigtail|Blower5015)|ServoPlug_|(Sleeve|Core|Terminal|Pin)_)/.test(m.name);
+      }
+    }
     for(const [m,n] of traces)m.visible=net?n===net:id==='deck';
     for(const [m,w] of leads)m.visible=id==='tap'?w.group==='JAW_R':net?w.net===net:id!=='deck'&&id!=='cooler'&&id!=='power'&&id!=='reservoir'&&
       (id!=='service'||!['RF','FAN','CAM','PAN','BLE'].includes(w.group))&&
       (id!=='under'||['FL','FR','RL','RR','BAT','PING','ENCF','ENCR'].includes(w.group));
-    const paths=wires.filter(w=>w.net===net).map(w=>w.start+' → '+w.end);
+    for(const [m,w] of leads){
+      for(const s of ['A','B','sleeve']){
+        const k=byName.get('AZ_'+w.name+'_'+s);
+        if(k)k.visible=m.visible&&id!=='feed'&&(id!=='tap'||s==='B');
+      }
+    }
+    for(const m of parts){
+      if(m.name.startsWith('PackLeads/W00'))m.visible=!['tap','power','reservoir','feed'].includes(id)&&
+        (!net||m.name.startsWith(net==='PACK'?'PackLeads/W001':net==='GND'?'PackLeads/W002':'-'));
+    }
+    const paths=catalog.filter(w=>w.net===net).map(w=>w.start+' → '+w.end);
     $('afPins').textContent=net?[...(contacts[net]||[]),...paths].join('  ·  '):'';
     $('afPins').hidden=!net;
     if(id!=='mount')$('afHint').textContent=net?net+'  /  '+(contacts[net]?.length||0)+' pads  ·  '+paths.length+' leads':'Drag to orbit   ·   Scroll to zoom   ·   Right-drag to pan';
@@ -311,6 +429,11 @@ async function mount(){
   $('auCompare').onclick=()=>{$('atDesign').value='fitted';show('heat')};
   function show(key){
     if(id==='drive') run.close();
+    lead.value='';
+    $('azDetails').hidden=true;
+    $('azWirePanel').hidden=key!=='service';
+    for(const m of pads)m.visible=true;
+    if(key==='studio')select.value='';
     if(id==='feed')feed.close();
     if(key==='timing'||key==='drivers'||key==='imu'||key==='feed'||key==='plugs'||key==='cooler')select.value='';
     const cooling=key==='cooler';
@@ -324,7 +447,7 @@ async function mount(){
     $('akNote').textContent=underside?'Seal hidden. Two 2.6 mm insulation windows expose the uncut conductors. Inspect both solder joints before sealing.':'The stripe marks positive. Check polarity before sealing and test strain relief on a spare lead.';
     for(const m of parts)m.visible=!tap||((m.name.startsWith('AK_JAW_R_')||/^Base\/MG90D_.*_1$/.test(m.name))&&!(underside&&m.name.endsWith('_seal')));
     const live=id==='drive';
-    const scope=id==='timing'||id==='scope'||id==='sonar'||id==='heat';
+    const scope=id==='studio'||id==='timing'||id==='scope'||id==='sonar'||id==='heat';
     displayHeat(id==='heat');
     chassis.visible=!scope&&id!=='drivers'&&id!=='imu'&&id!=='mount'&&id!=='plugs';
     view.hidden=scope;displayScope(id==='scope');displayRange(id==='sonar');
@@ -354,6 +477,8 @@ async function mount(){
     if(scope && id!=='timing')$('afHint').textContent='Move the cursor to read both traces   ·   Simulation';
     if(id==='heat')$('afHint').textContent='Drag to read temperatures   ·   Simulation';
     if(id==='sonar')$('afHint').textContent='Drag to read both runs   ·   Simulation';
+    gallery(id==='studio');
+    $('afHint').hidden=id==='studio';
     if(live){
       levers.MAIN.rotation.y=levers.CUT.rotation.y=0;
       run.open();
@@ -391,7 +516,9 @@ async function mount(){
   }
   function byLink(initial=false){
     if($('compact').hidden&&!initial)return;
-    if(location.hash==='#motor-fit')inspectMount();
+    if(location.hash==='#compact-studio')show('studio');
+    else if(location.hash==='#compact-wiring')show('service');
+    else if(location.hash==='#motor-fit')inspectMount();
     else if(location.hash==='#control-timing')show('timing');
     else if(location.hash==='#motor-drivers')show('drivers');
     else if(location.hash==='#motion-sensors')show('imu');

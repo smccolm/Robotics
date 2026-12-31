@@ -1,0 +1,145 @@
+id,side,terminal,signal,interfaces,max_gap_mm
+FL1,A,FL.1,FL_OUTA,Sleeve_FL.1 > Core_FL.1 > Terminal_FL.1 > Pin_FL.1,0.0
+FL1,B,FL.A,FL_OUTA,AZ_FL1_B > FL/TT_terminal_4,0.0
+FL2,A,FL.2,FL_OUTB,Sleeve_FL.2 > Core_FL.2 > Terminal_FL.2 > Pin_FL.2,0.0
+FL2,B,FL.B,FL_OUTB,AZ_FL2_B > FL/TT_terminal_4,0.0
+FR1,A,FR.1,FR_OUTA,Sleeve_FR.1 > Core_FR.1 > Terminal_FR.1 > Pin_FR.1,0.0
+FR1,B,FR.A,FR_OUTA,AZ_FR1_B > FR/TT_terminal_3,0.0
+FR2,A,FR.2,FR_OUTB,Sleeve_FR.2 > Core_FR.2 > Terminal_FR.2 > Pin_FR.2,0.0
+FR2,B,FR.B,FR_OUTB,AZ_FR2_B > FR/TT_terminal_3,0.0
+RL1,A,RL.1,RL_OUTA,Sleeve_RL.1 > Core_RL.1 > Terminal_RL.1 > Pin_RL.1,0.0
+RL1,B,RL.A,RL_OUTA,AZ_RL1_B > RL/TT_terminal_2,0.0
+RL2,A,RL.2,RL_OUTB,Sleeve_RL.2 > Core_RL.2 > Terminal_RL.2 > Pin_RL.2,0.0
+RL2,B,RL.B,RL_OUTB,AZ_RL2_B > RL/TT_terminal_2,0.0
+RR1,A,RR.1,RR_OUTA,Sleeve_RR.1 > Core_RR.1 > Terminal_RR.1 > Pin_RR.1,0.0
+RR1,B,RR.A,RR_OUTA,AZ_RR1_B > RR/TT_terminal_1,0.0
+RR2,A,RR.2,RR_OUTB,Sleeve_RR.2 > Core_RR.2 > Terminal_RR.2 > Pin_RR.2,0.0
+RR2,B,RR.B,RR_OUTB,AZ_RR2_B > RR/TT_terminal_1,0.0
+ENCF1,A,ENCF.1,ENC_FR,Sleeve_ENCF.1 > Core_ENCF.1 > Terminal_ENCF.1 > Pin_ENCF.1,0.0
+ENCF1,B,Sensor/ENCF.1,ENC_FR,AZ_ENCF1_B > Base/Encoder_pad_J_5,0.0
+ENCF2,A,ENCF.2,GND,Sleeve_ENCF.2 > Core_ENCF.2 > Terminal_ENCF.2 > Pin_ENCF.2,0.0
+ENCF2,B,Sensor/ENCF.2,GND,AZ_ENCF2_B > Base/Encoder_pad_J_6,0.0
+ENCF3,A,ENCF.3,V33,Sleeve_ENCF.3 > Core_ENCF.3 > Terminal_ENCF.3 > Pin_ENCF.3,0.0
+ENCF3,B,Sensor/ENCF.3,V33,AZ_ENCF3_B > Base/Encoder_pad_J_7,0.0
+ENCF4,A,ENCF.4,ENC_FL,Sleeve_ENCF.4 > Core_ENCF.4 > Terminal_ENCF.4 > Pin_ENCF.4,0.0
+ENCF4,B,Sensor/ENCF.4,ENC_FL,AZ_ENCF4_B > Base/Encoder_pad_J_8,0.0
+ENCR1,A,ENCR.1,ENC_RL,Sleeve_ENCR.1 > Core_ENCR.1 > Terminal_ENCR.1 > Pin_ENCR.1,0.0
+ENCR1,B,Sensor/ENCR.1,ENC_RL,AZ_ENCR1_B > Base/Encoder_pad_J_1,0.0
+ENCR2,A,ENCR.2,GND,Sleeve_ENCR.2 > Core_ENCR.2 > Terminal_ENCR.2 > Pin_ENCR.2,0.0
+ENCR2,B,Sensor/ENCR.2,GND,AZ_ENCR2_B > Base/Encoder_pad_J_2,0.0
+ENCR3,A,ENCR.3,V33,Sleeve_ENCR.3 > Core_ENCR.3 > Terminal_ENCR.3 > Pin_ENCR.3,0.0
+ENCR3,B,Sensor/ENCR.3,V33,AZ_ENCR3_B > Base/Encoder_pad_J_3,0.0
+ENCR4,A,ENCR.4,ENC_RR,Sleeve_ENCR.4 > Core_ENCR.4 > Terminal_ENCR.4 > Pin_ENCR.4,0.0
+ENCR4,B,Sensor/ENCR.4,ENC_RR,AZ_ENCR4_B > Base/Encoder_pad_J_4,0.0
+BLE1,A,BLE.1,V33,Sleeve_BLE.1 > Core_BLE.1 > Terminal_BLE.1 > Pin_BLE.1,0.0
+BLE1,B,BLE.VCC,V33,AZ_BLE1_B > Base/BLE_module_1,0.0
+BLE2,A,BLE.2,GND,Sleeve_BLE.2 > Core_BLE.2 > Terminal_BLE.2 > Pin_BLE.2,0.0
+BLE2,B,BLE.GND,GND,AZ_BLE2_B > Base/BLE_module_1,0.0
+BLE3,A,BLE.3,BLE_RX,Sleeve_BLE.3 > Core_BLE.3 > Terminal_BLE.3 > Pin_BLE.3,0.0
+BLE3,B,BLE.TX,BLE_RX,AZ_BLE3_B > Base/BLE_module_1,0.0
+BLE4,A,BLE.4,BLE_TX,Sleeve_BLE.4 > Core_BLE.4 > Terminal_BLE.4 > Pin_BLE.4,0.0
+BLE4,B,BLE.RX,BLE_TX,AZ_BLE4_B > Base/BLE_module_1,0.0
+CAM1,A,CAM.1,V5,Sleeve_CAM.1 > Core_CAM.1 > Terminal_CAM.1 > Pin_CAM.1,0.0
+CAM1,B,CAM.V5,V5,AM_strand_V5 > AM_solder_V5_rear > AM_barrel_V5,0.0
+CAM2,A,CAM.2,GND,Sleeve_CAM.2 > Core_CAM.2 > Terminal_CAM.2 > Pin_CAM.2,0.0
+CAM2,B,CAM.GND,GND,AM_strand_GND > AM_solder_GND_rear > AM_barrel_GND,0.0
+FAN1,A,FAN.1,GND,Sleeve_FAN.1 > Core_FAN.1 > Terminal_FAN.1 > Pin_FAN.1,0.0
+FAN1,B,FAN.GND,GND,AZ_FAN1_B > Base/Blower5015_1,0.0
+FAN2,A,FAN.2,V5,Sleeve_FAN.2 > Core_FAN.2 > Terminal_FAN.2 > Pin_FAN.2,0.0
+FAN2,B,FAN.V5,V5,AZ_FAN2_B > Base/Blower5015_1,0.0
+FAN3,A,FAN.3,FAN_TACH,Sleeve_FAN.3 > Core_FAN.3 > Terminal_FAN.3 > Pin_FAN.3,0.0
+FAN3,B,FAN.FAN_TACH,FAN_TACH,AZ_FAN3_B > Base/Blower5015_1,0.0
+PING1,A,PING.1,V5,Sleeve_PING.1 > Core_PING.1 > Terminal_PING.1 > Pin_PING.1,0.0
+PING1,B,PING.V5,V5,AZ_PING1_B > Base/Sonar_board_1,0.0
+PING2,A,PING.2,TRIG5,Sleeve_PING.2 > Core_PING.2 > Terminal_PING.2 > Pin_PING.2,0.0
+PING2,B,PING.TRIG5,TRIG5,AZ_PING2_B > Base/Sonar_board_1,0.0
+PING3,A,PING.3,ECHO5,Sleeve_PING.3 > Core_PING.3 > Terminal_PING.3 > Pin_PING.3,0.0
+PING3,B,PING.ECHO5,ECHO5,AZ_PING3_B > Base/Sonar_board_1,0.0
+PING4,A,PING.4,GND,Sleeve_PING.4 > Core_PING.4 > Terminal_PING.4 > Pin_PING.4,0.0
+PING4,B,PING.GND,GND,AZ_PING4_B > Base/Sonar_board_1,0.0
+BAT1,A,BAT.1,PACK,AZ_BAT1_A > AF01,0.0
+BAT1,B,XM.PACK,PACK,PackLeads/XM_collar_1,0.0
+BAT2,A,BAT.2,GND,AZ_BAT2_A > AF01,0.0
+BAT2,B,XM.GND,GND,PackLeads/XM_collar_1,0.0
+AA1.1,A,AA1.1,GND,AZ_AA1.1_A > AF01,0.0
+AA1.1,B,PCA.GND,GND,AZ_AA1.1_B > Servo/AA01_land_J1.1_1,0.0
+AA1.2,A,AA1.2,PWM_OE,AZ_AA1.2_A > AF01,0.0
+AA1.2,B,PCA.PWM_OE,PWM_OE,AZ_AA1.2_B > Servo/AA01_land_J1.2_1,0.0
+AA1.3,A,AA1.3,SCL,AZ_AA1.3_A > AF01,0.0
+AA1.3,B,PCA.SCL,SCL,AZ_AA1.3_B > Servo/AA01_land_J1.3_1,0.0
+AA1.4,A,AA1.4,SDA,AZ_AA1.4_A > AF01,0.0
+AA1.4,B,PCA.SDA,SDA,AZ_AA1.4_B > Servo/AA01_land_J1.4_1,0.0
+AA1.5,A,AA1.5,V33,AZ_AA1.5_A > AF01,0.0
+AA1.5,B,PCA.V33,V33,AZ_AA1.5_B > Servo/AA01_land_J1.5_1,0.0
+AA2.1,A,AA2.1,VS,AZ_AA2.1_A > AF01,0.0
+AA2.1,B,PCA.VS,VS,AZ_AA2.1_B > Servo/AA01_J3_1,0.0
+AA2.2,A,AA2.2,GND,AZ_AA2.2_A > AF01,0.0
+AA2.2,B,PCA.RET,GND,AZ_AA2.2_B > Servo/AA01_J3_1,0.0
+AA3.1,A,AA3.1,LOOP,AZ_AA3.1_A > AF01,0.0
+AA3.1,B,PCA.LOOP,LOOP,AZ_AA3.1_B > Servo/AA01_land_J7.1_1,0.0
+AA4.1,A,AA4.1,V5,AZ_AA4.1_A > AF01,0.0
+AA4.1,B,ROE.1,V5,AZ_AA4.1_B > ROE,0.0
+W042,A,CH0.0,PWM0,AZ_W042_A > Servo/AA01_contact_J4.1_1,0.0
+W042,B,PAN.PWM0,PWM0,AZ_W042_B > Base/MG90D_pigtail_3,0.0
+W043,A,CH0.1,VOUT,AZ_W043_A > Servo/AA01_contact_J4.2_1,0.0
+W043,B,PAN.VS,VOUT,AK_PAN_tail_VS > AK_PAN_window_VS > AK_PAN_exit_VS > Base/MG90D_pigtail_3,0.0
+W044,A,CH0.2,GND,AZ_W044_A > Servo/AA01_contact_J4.3_1,0.0
+W044,B,PAN.GND,GND,AK_PAN_tail_GND > AK_PAN_window_GND > AK_PAN_exit_GND > Base/MG90D_pigtail_3,0.0
+W045,A,CH1.0,PWM1,AZ_W045_A > Servo/AA01_contact_J5.1_1,0.0
+W045,B,JAW_L.PWM1,PWM1,AZ_W045_B > Base/MG90D_pigtail_2,0.0
+W046,A,CH1.1,VOUT,AZ_W046_A > Servo/AA01_contact_J5.2_1,0.0
+W046,B,JAW_L.VS,VOUT,AK_JAW_L_tail_VS > AK_JAW_L_window_VS > AK_JAW_L_exit_VS > Base/MG90D_pigtail_2,0.0
+W047,A,CH1.2,GND,AZ_W047_A > Servo/AA01_contact_J5.3_1,0.0
+W047,B,JAW_L.GND,GND,AK_JAW_L_tail_GND > AK_JAW_L_window_GND > AK_JAW_L_exit_GND > Base/MG90D_pigtail_2,0.0
+W048,A,CH2.0,PWM2,AZ_W048_A > Servo/AA01_contact_J6.1_1,0.0
+W048,B,JAW_R.PWM2,PWM2,AZ_W048_B > Base/MG90D_pigtail_1,0.0
+W049,A,CH2.1,VOUT,AZ_W049_A > Servo/AA01_contact_J6.2_1,0.0
+W049,B,JAW_R.VS,VOUT,AK_JAW_R_tail_VS > AK_JAW_R_window_VS > AK_JAW_R_exit_VS > Base/MG90D_pigtail_1,0.0
+W050,A,CH2.2,GND,AZ_W050_A > Servo/AA01_contact_J6.3_1,0.0
+W050,B,JAW_R.GND,GND,AK_JAW_R_tail_GND > AK_JAW_R_window_GND > AK_JAW_R_exit_GND > Base/MG90D_pigtail_1,0.0
+P0A,A,Right driver P0A,T0,Thermal/Bead-0,0.0
+P0A,B,NT0.1,T0,AZ_P0A_B > AF01,0.0
+P0B,A,Right driver P0B,GND,Thermal/Bead-0,0.0
+P0B,B,NT0.2,GND,AZ_P0B_B > AF01,0.0
+P1A,A,Left driver P1A,T1,Thermal/Bead-1,0.0
+P1A,B,NT1.1,T1,AZ_P1A_B > AF01,0.0
+P1B,A,Left driver P1B,GND,Thermal/Bead-1,0.0
+P1B,B,NT1.2,GND,AZ_P1B_B > AF01,0.0
+P2A,A,Logic regulator P2A,T2,Thermal/Bead-2,0.0
+P2A,B,NT2.1,T2,AZ_P2A_B > AF01,0.0
+P2B,A,Logic regulator P2B,GND,Thermal/Bead-2,0.0
+P2B,B,NT2.2,GND,AZ_P2B_B > AF01,0.0
+P3A,A,Servo regulator P3A,T3,Thermal/Bead-3,0.0
+P3A,B,NT3.1,T3,AZ_P3A_B > AF01,0.0
+P3B,A,Servo regulator P3B,GND,Thermal/Bead-3,0.0
+P3B,B,NT3.2,GND,AZ_P3B_B > AF01,0.0
+P4A,A,Motor regulator P4A,T4,Thermal/Bead-4,0.0
+P4A,B,NT4.1,T4,AZ_P4A_B > AF01,0.0
+P4B,A,Motor regulator P4B,GND,Thermal/Bead-4,0.0
+P4B,B,NT4.2,GND,AZ_P4B_B > AF01,0.0
+Q0A,A,Right driver Q0A,T5,Thermal/Bead-5,0.0
+Q0A,B,NT5.1,T5,AZ_Q0A_B > AF01,0.0
+Q0B,A,Right driver Q0B,GND,Thermal/Bead-5,0.0
+Q0B,B,NT5.2,GND,AZ_Q0B_B > AF01,0.0
+Q1A,A,Left driver Q1A,T6,Thermal/Bead-6,0.0
+Q1A,B,NT6.1,T6,AZ_Q1A_B > AF01,0.0
+Q1B,A,Left driver Q1B,GND,Thermal/Bead-6,0.0
+Q1B,B,NT6.2,GND,AZ_Q1B_B > AF01,0.0
+Q2A,A,Logic regulator Q2A,T7,Thermal/Bead-7,0.0
+Q2A,B,NT7.1,T7,AZ_Q2A_B > AF01,0.0
+Q2B,A,Logic regulator Q2B,GND,Thermal/Bead-7,0.0
+Q2B,B,NT7.2,GND,AZ_Q2B_B > AF01,0.0
+Q3A,A,Servo regulator Q3A,T8,Thermal/Bead-8,0.0
+Q3A,B,NT8.1,T8,AZ_Q3A_B > AF01,0.0
+Q3B,A,Servo regulator Q3B,GND,Thermal/Bead-8,0.0
+Q3B,B,NT8.2,GND,AZ_Q3B_B > AF01,0.0
+Q4A,A,Motor regulator Q4A,T9,Thermal/Bead-9,0.0
+Q4A,B,NT9.1,T9,AZ_Q4A_B > AF01,0.0
+Q4B,A,Motor regulator Q4B,GND,Thermal/Bead-9,0.0
+Q4B,B,NT9.2,GND,AZ_Q4B_B > AF01,0.0
+RF,A,S3.UFL,RF,AQ_plug > AQ_socket,0.0
+RF,B,ANT.RPSMA,RF,AQ_ferrule,0.0
+W001,A,BAT.PACK,PACK,PackLeads/W001_tail_0 > Bay/Y22_Factory_pack_1,0.0
+W001,B,XF.PACK,PACK,PackLeads/W001_tail_1 > PackLeads/XF_collar_1 > PackLeads/XM_collar_1 > Leads/BAT1,0.0
+W002,A,BAT.GND,GND,PackLeads/W002_tail_0 > Bay/Y22_Factory_pack_1,0.0
+W002,B,XF.GND,GND,PackLeads/W002_tail_1 > PackLeads/XF_collar_1 > PackLeads/XM_collar_1 > Leads/BAT2,0.0

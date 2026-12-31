@@ -21,6 +21,13 @@ THREE = ROOT.parent / "Simulation/node_modules/three"
 ASSETS = {
     "/": ROOT / "web/index.html",
     "/compact.js": ROOT/"web/compact.js",
+    "/lead.js": ROOT/"web/lead.js",
+    "/studio.js": ROOT/"web/studio.js",
+    "/az-check.json": OUT/"az-check.json",
+    "/compact/terminations.csv": ROOT/"fabrication/compact/terminations.csv",
+    **{f"/studio/{n}.png": ROOT/"renders"/(n+".png") for n in
+       ("compactAF","wiringAF","controlsAF","motorAZ","servoAZ","tapAK","jointAK",
+        "socketAQ","coaxAQ","cameraAM","terminalsAM")},
     "/compact_drive.js": ROOT/"web/compact_drive.js",
     "/pan.js": ROOT/"web/pan.js",
     "/b14.html": ROOT/"web/b14.html",

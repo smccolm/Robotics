@@ -63,6 +63,12 @@ test_missed_service_and_frozen_processor (test_ay.HardwarePermit.test_missed_ser
 test_real_firmware (test_ay.HardwarePermit.test_real_firmware) ... timing_board.cpp
 ok
 test_resumption (test_ay.HardwarePermit.test_resumption) ... ok
+test_cut_planes (test_az.CompactInspection.test_cut_planes) ... ok
+test_endpoint_separation (test_az.CompactInspection.test_endpoint_separation) ... ok
+test_gallery (test_az.CompactInspection.test_gallery) ... ok
+test_miswires_rejected (test_az.CompactInspection.test_miswires_rejected) ... ok
+test_pinout (test_az.CompactInspection.test_pinout) ... ok
+test_review_links (test_az.CompactInspection.test_review_links) ... ok
 test_analog_capture (test_bleed.WBoard.test_analog_capture) ... ok
 test_connected_parts (test_bleed.WBoard.test_connected_parts) ... ok
 test_dashboard (test_bleed.WBoard.test_dashboard) ... ok
@@ -234,8 +240,7 @@ test_sourcing_and_prints (test_lab.EngineeringTests.test_sourcing_and_prints) ..
 test_spice_and_power (test_lab.EngineeringTests.test_spice_and_power) ... ok
 test_stalled_motion (test_lab.EngineeringTests.test_stalled_motion) ... ok
 test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and_nut_bores) ... ok
-test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... Executing <Task pending name='Task-17' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1467> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.156 seconds
-ok
+test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
 test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
@@ -409,6 +414,6 @@ test_registration (test_xh.Headers.test_registration) ... ok
 test_springs (test_xh.Headers.test_springs) ... ok
 
 ----------------------------------------------------------------------
-Ran 395 tests in 203.561s
+Ran 401 tests in 181.632s
 
 OK

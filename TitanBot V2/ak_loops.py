@@ -14,7 +14,7 @@ def loop(wires,channel,step):
         return next(r["points"] for r in wires if r["group"]==channel and r["net"]==net)
     # Close at each endpoint in a straight line. Shared planes and switch
     # are separate elements in the transient model.
-    path=side("VS")+side("GND")[::-1]
+    path=side("VOUT")+side("GND")[::-1]
     p=np.array(path+[path[0]])
     s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
     q=np.linspace(0,s[-1],1+int(np.ceil(s[-1]/step)))

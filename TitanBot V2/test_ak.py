@@ -53,7 +53,7 @@ class Bypass(unittest.TestCase):
             self.assertEqual(sum(k.startswith(p) for k in parts),24)
             self.assertLess(parts[p+"positive"]["high"][1],parts[p+"C1_GND"]["low"][1])
             leads=[w for w in report("af-wires") if w["group"]==name and "outer" in w]
-            self.assertEqual(sorted(w["net"] for w in leads),["GND","VS"])
+            self.assertEqual(sorted(w["net"] for w in leads),["GND","VOUT"])
             for w in leads:
                 self.assertEqual(w["window_mm"],[2.4,5.])
                 self.assertAlmostEqual(np.linalg.norm(np.subtract(w["points"][-1],w["outer"][-1])),6.6,places=4)

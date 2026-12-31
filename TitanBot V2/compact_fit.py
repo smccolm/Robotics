@@ -54,6 +54,10 @@ def screen():
         dist=surface(v,t)
         for i in np.unique(ids[keep]):
             x=p[keep&(ids==i)]
+            if n in ("AZ_"+runs[i]["name"]+"_A","AZ_"+runs[i]["name"]+"_B","AZ_"+runs[i]["name"]+"_sleeve"):
+                # End faces touch by design. Check the swept solid against
+                # both terminals directly in compact_audit instead.
+                continue
             if "outer" in runs[i] and n.startswith("AK_"+runs[i]["group"]+"_"):
                 # The last 6.6 mm are actual solids in AK01.step. Check their
                 # interfaces by solid intersection in ak_cad and ak_fit.

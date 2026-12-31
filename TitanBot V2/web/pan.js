@@ -1,3 +1,4 @@
+import {insulated} from '/lead.js';
 import * as T from 'three';
 
 const $=id=>document.getElementById(id);
@@ -103,7 +104,7 @@ export function panView(scene,renderer,roof,parts,leads,model,draw,inspect){
       const first=model.frames[f].paths[i],second=model.frames[j].paths[i];
       const points=first.map((p,k)=>new T.Vector3().fromArray(p).lerp(new T.Vector3().fromArray(second[k]),ratio));
       const old=mesh.geometry;
-      mesh.geometry=new T.TubeGeometry(new T.CatmullRomCurve3(points),192,wire.r,10,false);
+      mesh.geometry=insulated(new T.CatmullRomCurve3(points),192,wire.r);
       old.dispose();
     }
     $('amReading').textContent=a.toFixed(1)+'°';

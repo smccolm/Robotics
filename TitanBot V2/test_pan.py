@@ -56,7 +56,10 @@ class PanAssembly(unittest.TestCase):
             self.assertEqual(sum(n.startswith("AW"+side+"_") for n in cards),1+10+1+16+13*3)
         deck_delta=len(cards)-len(removed)
         self.assertEqual(installed["groups"]["Deck"],334+len(terminations)+len(cooler)-8+len(sensor)+deck_delta)
-        self.assertEqual(installed["items"],1911-4-2+len(parts)+len(radio)+len(terminations)
+        # Motor, encoder, sonar, BLE, blower, battery, edge links, servo and probe ends.
+        term_count=8+8+4+4+3+2+18+12+9+20
+        self.assertEqual(installed["groups"]["Terminations"],term_count)
+        self.assertEqual(installed["items"],term_count+1911-4-2+len(parts)+len(radio)+len(terminations)
                          -len(retired)+len(cooler)-8+len(sensor)+deck_delta)
         self.assertEqual(installed["items"],len(ids)+len(report("af-wires")))
         make={p["id"]:p for p in read(FAB/"make.csv")}

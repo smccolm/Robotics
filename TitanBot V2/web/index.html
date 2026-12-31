@@ -43,6 +43,22 @@
       <section id="compact">
         <div id="afStage">
           <div id="afView"></div>
+          <section id="azStage" hidden aria-label="Compact Studio render viewer">
+            <div id="azCanvas" tabindex="0" aria-label="Use arrow keys for views, plus or minus for zoom and Home to fit">
+              <img id="azPhoto" draggable="false" alt="">
+              <span id="azLoading" role="status"></span>
+            </div>
+            <div id="azTools">
+              <button id="azPrev" aria-label="Previous view">‹</button>
+              <output id="azIndex"></output>
+              <button id="azNext" aria-label="Next view">›</button>
+              <span></span>
+              <button id="azOut" aria-label="Zoom out">−</button>
+              <button id="azFit" title="Fit entire render">Fit</button>
+              <button id="azIn" aria-label="Zoom in">+</button>
+              <a id="azOpen" target="_blank" rel="noopener" aria-label="Open full resolution render">2400 × 1600 ↗</a>
+            </div>
+          </section>
           <section id="axChart" hidden aria-label="Simulated control timing comparison">
             <div><strong id="axHeading">OUTPUT TIMING</strong><span id="axSpan"></span></div>
             <canvas id="axPlot" role="img" aria-label="I²C work, motor enable and servo inhibit for previous and revised firmware"></canvas>
@@ -108,6 +124,7 @@
             <div><button id="ahCatch">Try a bind</button><button id="ahSecond">Second binds</button><button id="ahMiss">Side slip</button><button id="ahPlaySlot">At slot edge</button><button id="ahReseat">Reseat gearbox</button><button id="ahClear">Center all</button></div>
           </section>
           <div id="afBar" aria-label="Compact assembly viewpoints">
+            <button data-af="studio">Studio</button>
             <button data-af="built" aria-pressed="true">Assembly</button>
             <button data-af="drive">Drive</button>
             <button data-af="sonar">Sonar</button>
@@ -141,6 +158,27 @@
           <h2 id="afTitle">Compact chassis</h2>
           <p id="afDesc">The control board doubles as the upper deck. Both switches sit under a single printed guard.</p>
           <div id="afFacts"></div>
+          <section id="azPanel" hidden>
+            <div id="azList" aria-label="Studio views"></div>
+            <button id="azInspect"></button>
+            <p>Rendered from the installed CAD. Scroll to zoom and drag to pan.</p>
+          </section>
+          <section id="azWirePanel" hidden>
+            <label for="azLead">Inspect one lead</label>
+            <select id="azLead"><option value="">Harness overview</option></select>
+            <div id="azDetails" hidden>
+              <div id="azEnds">
+                <button data-end="A"><small>A</small><span></span></button>
+                <button data-end="route">Full route</button>
+                <button data-end="B"><small>B</small><span></span></button>
+              </div>
+              <p id="azMeasure"></p>
+              <strong id="azContact" hidden></strong>
+              <p id="azJoint"></p>
+              <button id="azReturn">Show harness</button>
+            </div>
+            <a href="/compact/terminations.csv" download>All 144 terminals ↓</a>
+          </section>
           <div id="arPanel" hidden>
             <label for="arCase">Echo condition</label>
             <select id="arCase"></select>

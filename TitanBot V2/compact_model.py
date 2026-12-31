@@ -65,6 +65,16 @@ def objects():
         if n in ("AQ_ferrule","AQ_plug","AQ_crimp"):group="roof"
         yield n,group,r["color"],PARTS/(n+".npz"),np.zeros(3),r
 
+    from compact_ends import joints
+    from compact_source import mesh
+    for w in json.loads((OUT/"af-wires.json").read_bytes()):
+        for n,body,color in joints(w):
+            v,t=mesh(body)
+            path=PARTS/(n+".npz")
+            np.savez(path,v=v,t=t)
+            group="roof" if w["group"] in ("PAN","BLE","FAN") else "electronics"
+            yield n,group,color,path,np.zeros(3),{}
+
 def generate():
     layout()
     parts=[]

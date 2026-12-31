@@ -99,7 +99,7 @@ def harness():
             elif ref=="FAN":
                 other="FAN."+net
                 u=x+2.5
-                path=[a,(u,y,61),(u,13.75+2*j,68),(u,13.75+2*j,86.65)]
+                path=[a,(x,y,61),(u,13.75+2*j,68),(u,13.75+2*j,86.65)]
             else:
                 other=ref+"."+"AB"[j]
                 u,v,h=terminals[other]
@@ -173,7 +173,13 @@ def harness():
         a=w["points"][0]
         if i%5 in (2,3):a=[*a[:2],a[2]+.8]
         if i%5 in (0,1):
-            a=[*a[:2],a[2]-.0002]  # Supplier 2130 card is 1.5748 thick
+            # Clock both driver probes horizontally across the end face.
+            # The legacy rolled exit let leads cross immediately above the bead.
+            import paired_route as backup
+            from thermal_route import POINTS
+            cx,cy,cz=(POINTS if i<5 else backup.POINTS)[i%5]
+            half,pitch=(1.15,.135) if i<5 else (.9,.085)
+            a=[cx+half,cy+(pitch if channel==1 else -pitch),cz-.0002]
             h=53.8 if i<5 else 52.6
             pts=[(a[0]+(.65 if channel==1 else -.65),a[1]+(.35 if channel==1 else -.35),h),(61,y,h),(x,y,h)]
         else:
@@ -182,7 +188,7 @@ def harness():
             lane=pitch+(2.54 if i<5 else 0)+(.45 if channel==1 else -.45)
             pts=[(a[0]+(.4 if channel==1 else -.4),a[1]+(.22 if channel==1 else -.22),h),
                  (-94,lane,h),(-86,lane,h),(x,y,h)]
-        wire(tag,"NTC",net,w["start"]+" "+tag,k,[a,*pts,(x,y,46)],.08,38,1.6,
+        wire(tag,"NTC",net,w["start"]+" "+tag,k,[a,*pts,(x,y,46)],.06 if i in (5,6) else .08,38,1.6,
              "#b47445" if channel==1 else "#307e80")
     # The AK end includes an exposed window in each power conductor.
     # Preserve full centreline and length for clearance and resistance.
@@ -196,6 +202,10 @@ def harness():
         assert np.allclose(a[first:,1:],a[-1,1:],atol=.001,rtol=0),w["name"]
         w["window_mm"]=[2.40,5.]
         w["outer"]=a[:first+1].tolist()+[[round(x+2.9,4),*a[-1,1:]]]
+    from compact_ends import prepare
+    for w in runs:
+        if 'window_mm' in w and w['net']=='VS':w['net']='VOUT'
+        prepare(w)
     return runs
 
 

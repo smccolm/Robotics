@@ -1,0 +1,91 @@
+// The rendered and interactive views use the same installed geometry.
+const $=id=>document.getElementById('az'+id);
+const frames=[
+  ['compactAF','Full build','Compact V2','The complete chassis with the camera, jaws, controls and all four wheel assemblies fitted.','FL1'],
+  ['wiringAF','Deck','Deck wiring','The roof and its leads are lifted away. Follow the motor pairs below the deck and the three servo runs at the front.','AA2.1'],
+  ['motorAZ','Motor tabs','Motor terminations','Front left motor, seen from the terminal side. The wheel and deck are hidden to show both soldered tabs.','FL1'],
+  ['servoAZ','Servo board','Servo distribution','The red and black pair enters J3. The output switch feeds the three servo plugs on J4, J5 and J6.','W043'],
+  ['tapAK','Jaw lead','Right jaw bypass','The blue signal wire passes beside the local capacitor. Power and return continue underneath the board.','W049'],
+  ['jointAK','Solder side','Bypass solder joints','Underside with the seal removed. Each window exposes a short length of the uncut conductor.','W050'],
+  ['terminalsAM','Camera leads','Camera feed','Power and return at the back of the moving camera head. Inspect the loop in the Camera tab.','CAM1'],
+  ['cameraAM','Camera','Pan assembly','The front view shows the camera guides, tilted lens and pan servo.','CAM2'],
+  ['socketAQ','RF socket','Controller socket','The push-on coax connector seats on the controller module. Inspect the feed with the upper tray hidden.','RF'],
+  ['coaxAQ','Antenna','Antenna feed','The coax follows the deck from the controller to the rear bulkhead. The roof and neighbouring leads are hidden.','RF'],
+  ['controlsAF','Controls','Rear controls','The two recessed levers sit behind a single printed guard. The pack leads enter the deck from below.','BAT1']
+];
+const url=key=>'/studio/'+key+'.png';
+
+export function studio(inspect){
+  const photo=$('Photo'),canvas=$('Canvas'),list=$('List');
+  let index=0,zoom=1,x=0,y=0,drag;
+  const clamp=(a,b)=>Math.min(b,Math.max(-b,a));
+  function draw(){
+    const w=canvas.clientWidth,h=canvas.clientHeight,size=Math.min(w,h*1.5);
+    x=clamp(x,Math.max(0,(size*zoom-w)/2));
+    y=clamp(y,Math.max(0,(size*zoom/1.5-h)/2));
+    photo.style.transform='translate('+x+'px,'+y+'px) scale('+zoom+')';
+    $('Fit').textContent=zoom===1?'Fit':Math.round(zoom*100)+'%';
+    $('Out').disabled=zoom===1;
+    $('In').disabled=zoom===6;
+  }
+  function scale(next,dx=0,dy=0){
+    next=Math.max(1,Math.min(6,next));
+    x=dx+(x-dx)*next/zoom;y=dy+(y-dy)*next/zoom;
+    zoom=next;draw();
+  }
+  function pick(i){
+    index=(i+frames.length)%frames.length;
+    const [key,label,title,desc,lead]=frames[index];
+    $('Index').textContent=String(index+1).padStart(2,'0')+' / '+frames.length;
+    $('Inspect').textContent='Trace '+lead+' in 3D →';
+    document.getElementById('afTitle').textContent=title;
+    document.getElementById('afDesc').textContent=desc;
+    photo.alt=title+'. '+desc;
+    if(photo.getAttribute('src')!==url(key)){
+      $('Loading').textContent='Loading '+label.toLowerCase()+'…';
+      photo.src=url(key);$('Open').href=photo.src;
+    }
+    [...list.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===index)));
+    scale(1);
+  }
+  photo.onload=()=>{$('Loading').textContent='';draw()};
+  photo.onerror=()=>{$('Loading').textContent='Render unavailable'};
+  $('Inspect').onclick=()=>inspect(frames[index][4]);
+  $('Prev').onclick=()=>pick(index-1);
+  $('Next').onclick=()=>pick(index+1);
+  $('In').onclick=()=>scale(zoom*1.5);
+  $('Out').onclick=()=>scale(zoom/1.5);
+  $('Fit').onclick=()=>scale(1);
+  canvas.onkeydown=e=>{
+    const act={ArrowLeft:'Prev',ArrowRight:'Next','+':'In','=':'In','-':'Out',Home:'Fit'}[e.key];
+    if(act){e.preventDefault();$(act).click()}
+  };
+  function zoomHere(e,next){
+    const b=canvas.getBoundingClientRect();
+    scale(next,e.clientX-b.x-b.width/2,e.clientY-b.y-b.height/2);
+  }
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();zoomHere(e,zoom*Math.exp(-e.deltaY*.0016));
+  },{passive:false});
+  canvas.ondblclick=e=>zoomHere(e,zoom===1?2.5:1);
+  canvas.onpointerdown=e=>{
+    canvas.setPointerCapture(e.pointerId);
+    drag=[e.clientX-x,e.clientY-y];
+  };
+  canvas.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];draw()}};
+  canvas.onlostpointercapture=()=>{drag=null};
+  new ResizeObserver(draw).observe(canvas);
+  const bar=document.getElementById('afBar');
+  new ResizeObserver(()=>document.getElementById('afStage').style.setProperty('--tab-end',bar.offsetTop+bar.offsetHeight+10+'px')).observe(bar);
+  return active=>{
+    $('Stage').hidden=$('Panel').hidden=!active;
+    if(!active)return;
+    if(!list.children.length)frames.forEach(([key,name],i)=>{
+      const b=document.createElement('button'),img=new Image();
+      img.src=url(key);img.alt='';img.decoding='async';
+      b.append(img,name);b.onclick=()=>pick(i);
+      list.append(b);
+    });
+    pick(index);
+  };
+}

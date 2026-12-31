@@ -27,9 +27,9 @@ The AN camera revision changes the AM01 print, its installed angle and both CAM 
 | Projection behind the 264 mm keel | 90 mm | 21 mm |
 | Switch guard body | 126.64 g | 10.48 g |
 | Upper plate or PCB with stiffener and seats | 176.53 g | 123.91 g estimated with unetched foils |
-| Conductor paths including probes and coax | 14.063 m | 3.513 m |
+| Conductor paths including probes and coax | 14.063 m | 3.512 m |
 | Separate bridge, controller, distribution and sonar interface pieces | 6 | 1 PCB |
-| Named items in STEP | 1,992 | 2,114 |
+| Named items in STEP | 1,992 | 2,284 |
 
 [Mass assumptions and routing totals](../../results/af-comparison.json) cover only the indicated parts. The mass arithmetic uses 1.85 g/cm³ for the board and G10, charges the full area of two 70 µm and two 35 µm copper sheets, and uses 1.15 g/cm³ for cured guard resin. No complete robot mass has been measured. The count includes CAD subparts such as leads and seals. Use the procurement list for purchase quantities. The larger four-layer PCB saves assembly work but increases replacement cost if damaged. Obtain a panel quote before committing to a batch.
 
@@ -38,6 +38,26 @@ The controller drops 15.6 mm. Its two outer cable headers, carrier, four tall co
 ![Toggle deck](../../renders/controlsAF.png)
 
 ## Wiring and maintenance
+
+### Installed wire inspection
+
+[Compact Studio](http://127.0.0.1:8790/#compact-studio) has 11 views. The motor view isolates the front left drive. The bypass underside view hides the seal. [Wiring](http://127.0.0.1:8790/#compact-wiring) shows both ends of any lead, including the two factory pack leads. Use **A** or **B** to centre the camera on the relevant joint. To see the board connections, return to **Show harness** and select a net.
+
+![Motor tabs with both soldered leads](../../renders/motorAZ.png)
+
+**Servo power.** Trace VS from the servo converter to AA2.1, through the red lead to AA01 J3.1 and into U7. The switch output VOUT feeds J4.2, J5.2 and J6.2 through W043, W046 and W049 respectively. The servo and capacitor board call their local positive pin VS. Those local names and the old labels in the migration table do not imply a connection across the switch. The return conductors run separately to GND. AA4 ends at the external bias resistor, whose other end terminates on J2.1.
+
+**Model checks, 31 December 2026.** [The audit](../../compact_audit.py) reads the Deck, Edge, Encoder and Paired netlists and a separate device pin table. It compares lead names, polarities, pin positions and fitted STEP contacts. [The schedule](terminations.csv) has one row per end. The [machine-readable results](../../results/az-check.json) identify the STEP and route revisions. The 88 additional solids include solder, cores, contacts and insulation. They describe the interfaces of existing assemblies and are included in the installed STEP.
+
+The original endpoint screen missed three crossing pairs on the driver thermistors. The revised leads leave the end face horizontally side by side. The narrowest nominal gap in these four pairs is 0.0509 mm on a backup probe. The three signal boots have a flat above the pigtail and clear the AK boards by 0.345 mm. Points within 1.5 mm of a terminal can be missed by the sampled clearance scan. The separate STEP check intersects the last 2.5 mm in each coordinate about each jacket cut with nearby parts. It also checks entire new terminations and both factory leads. The audit records embedding of probe leads in their own bead and factory cores in their own jacket. Other overlap exceeding 0.00001 mm³ or a mating gap above 0.0001 mm fails the check.
+
+**What still needs a build.** Metal inside supplier packages, solder wetting, screw pressure, insulation stiffness and lot tolerances cannot be inferred from a closed CAD interface. The molded blower and servo exits, J3 clamp and factory plug internals are interface envelopes. Measure the actual pin order, strip length, dimensions and strain relief on a sample before cutting a batch. The nominal jacket cutbacks in the model are geometry inputs.
+
+Label both ends, disconnect power, and check each accessible harness conductor against the schedule before connecting the electronics. Check for unintended paths to adjacent contacts. Repeat after seating and moving the loom through its travel. Check shared returns against the schematic. Do not interpret continuity through an installed motor or capacitor as a harness short. Record measured resistance, test points, sample identifier and any change during flexing. This procedure draws on the point-to-point and post-installation checks in [NASA-STD-8739.4A, section 18](https://standards.nasa.gov/sites/default/files/standards/NASA/A/2/nasa-std-87394a_w_change_2.pdf#page=65). No aerospace qualification is claimed.
+
+To repeat the audit on the supplied STEP archive, run `python compact_audit.py` in the V2 environment. To change a route, regenerate `compact_wires.py`, `compact_model.py`, `compact_assembly.py` and the audit in that order. Repeat the fit and electrical studies, update the service documents and motor kit, then render with `studio/compact.py`.
+
+#### Connector map
 
 [All 144 earlier routes](migration.csv) · [Harness](harness.csv) · [Printable A3 connector map](Pinout.pdf) · [Mating pin map](service.csv) · [All deck holes and nets](../../electronics/deck/contacts.csv) · [Nominal gaps below 0.65 mm](../../results/af-fit.csv)
 
@@ -55,8 +75,8 @@ X points to the gripper, Y to the robot's left and Z up. Dimensions are in mm. T
 | CAM | On top | 5 V, ground |
 | BLE | On top | 3.3 V, ground, controller RX from radio TX, controller TX to radio RX |
 | AA1 | Short soldered ribbon | Ground, OE, SCL, SDA, 3.3 V |
-| AA2, AA3, AA4 | Short soldered links | AA2 carries servo supply and return. AA3 sends LOOP. AA4 feeds the 10 kΩ resistor on the receiving board. |
-| CH0, CH1, CH2 | Servo rows | Signal, supply, return. Pan, left jaw, right jaw respectively |
+| AA2, AA3, AA4 | AA2 to J3 screw terminals, AA3 and AA4 soldered | AA2 carries servo supply and return. AA3 sends LOOP. AA4 feeds the 10 kΩ resistor on the receiving board. |
+| CH0, CH1, CH2 | Servo rows | Signal, switched VOUT, return. Pan, left jaw, right jaw respectively |
 
 Center all four [0.81 mm tinned links](../../electronics/ag/Heat.md#fit-the-two-power-boards) on each AG01 before soldering either end. These links are part of the heat path. Keep the center motor converter on its own hardware.
 

@@ -23,6 +23,14 @@ def check():
     boxes={}
     for station,(x,y,z) in SITES.items():
         boxes[station]=(np.array([x-2.7,y-3.1,z-.78]),np.array([x+2.7,y+3.1,z+3.6]))
+    # Check the nearby signal boots against the actual bypass solids.
+    # The axis-aligned envelope includes the space beside the solder mask.
+    from compact_ends import joints
+    from ak_cad import details
+    ws=json.loads((OUT/"af-wires.json").read_bytes())
+    boots={key:body for w in ws if w["name"] in ("W042","W045","W048")
+           for key,body,_ in joints(w) if key.endswith("_B")}
+    tap=list(details())
     fixed=[]
     moving=[]
     for row in geometry:
@@ -37,12 +45,13 @@ def check():
             d=distance(v.min(0),v.max(0),a,b)
             if d>4:continue
             d=distance(v[t].min(1),v[t].max(1),a,b).min()
+            if n in boots:
+                d=min(boots[n].distance(body.translate(SITES[tag])) for _,body,_ in tap)
             fixed.append([tag,n,d])
     table(OUT/"ak-station.csv","station other bound_mm".split(),fixed)
     print("fixed",min(fixed,key=lambda r:r[-1]),flush=True)
     # Evaluate the full jacket geometry, keeping a bound on intersample
     # motion. Only upper parts of the harness can approach the fingers.
-    ws=json.loads((OUT/"af-wires.json").read_bytes())
     samples=[]
     for i,w in enumerate(ws):
         p=np.array(w["points"])

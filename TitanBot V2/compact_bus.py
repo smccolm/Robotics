@@ -51,7 +51,7 @@ def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
             if group in NAMES:
                 motor[group]+=lead(int(w["AWG"]),float(w["nominal_mm"]))+xh
             elif (group in ("BAT","Edge","PAN","JAW_L","JAW_R","FAN","PING","CAM")
-                  and w["signal"] in (*POWER,"GND")):
+                  and w["signal"] in (*POWER,"VOUT","GND")):
                 term=xh if group in ("FAN","PING","CAM") else servo_contact if group in ("PAN","JAW_L","JAW_R") else 0
                 add(w["from"],w["to"],lead(int(w["AWG"]),float(w["nominal_mm"]))+term)
     with (ROOT/"fabrication/current/wires.csv").open() as f:

@@ -1,0 +1,1931 @@
+{
+  "step": "bcebc5bcac5b98982d91351ab7d2f0be46a66f40b8b9960013b9760d7b4742eb",
+  "checks": 1750,
+  "endpoints": 144,
+  "wires": {
+    "FL1": {
+      "group": "FL",
+      "start": "FL.1",
+      "end": "FL.A",
+      "net": "FL_OUTA",
+      "from_parts": [
+        "Sleeve_FL.1",
+        "Core_FL.1",
+        "Terminal_FL.1",
+        "Pin_FL.1"
+      ],
+      "to_parts": [
+        "AZ_FL1_B",
+        "FL/TT_terminal_4"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "FL2": {
+      "group": "FL",
+      "start": "FL.2",
+      "end": "FL.B",
+      "net": "FL_OUTB",
+      "from_parts": [
+        "Sleeve_FL.2",
+        "Core_FL.2",
+        "Terminal_FL.2",
+        "Pin_FL.2"
+      ],
+      "to_parts": [
+        "AZ_FL2_B",
+        "FL/TT_terminal_4"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "FR1": {
+      "group": "FR",
+      "start": "FR.1",
+      "end": "FR.A",
+      "net": "FR_OUTA",
+      "from_parts": [
+        "Sleeve_FR.1",
+        "Core_FR.1",
+        "Terminal_FR.1",
+        "Pin_FR.1"
+      ],
+      "to_parts": [
+        "AZ_FR1_B",
+        "FR/TT_terminal_3"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "FR2": {
+      "group": "FR",
+      "start": "FR.2",
+      "end": "FR.B",
+      "net": "FR_OUTB",
+      "from_parts": [
+        "Sleeve_FR.2",
+        "Core_FR.2",
+        "Terminal_FR.2",
+        "Pin_FR.2"
+      ],
+      "to_parts": [
+        "AZ_FR2_B",
+        "FR/TT_terminal_3"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "RL1": {
+      "group": "RL",
+      "start": "RL.1",
+      "end": "RL.A",
+      "net": "RL_OUTA",
+      "from_parts": [
+        "Sleeve_RL.1",
+        "Core_RL.1",
+        "Terminal_RL.1",
+        "Pin_RL.1"
+      ],
+      "to_parts": [
+        "AZ_RL1_B",
+        "RL/TT_terminal_2"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "RL2": {
+      "group": "RL",
+      "start": "RL.2",
+      "end": "RL.B",
+      "net": "RL_OUTB",
+      "from_parts": [
+        "Sleeve_RL.2",
+        "Core_RL.2",
+        "Terminal_RL.2",
+        "Pin_RL.2"
+      ],
+      "to_parts": [
+        "AZ_RL2_B",
+        "RL/TT_terminal_2"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "RR1": {
+      "group": "RR",
+      "start": "RR.1",
+      "end": "RR.A",
+      "net": "RR_OUTA",
+      "from_parts": [
+        "Sleeve_RR.1",
+        "Core_RR.1",
+        "Terminal_RR.1",
+        "Pin_RR.1"
+      ],
+      "to_parts": [
+        "AZ_RR1_B",
+        "RR/TT_terminal_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "RR2": {
+      "group": "RR",
+      "start": "RR.2",
+      "end": "RR.B",
+      "net": "RR_OUTB",
+      "from_parts": [
+        "Sleeve_RR.2",
+        "Core_RR.2",
+        "Terminal_RR.2",
+        "Pin_RR.2"
+      ],
+      "to_parts": [
+        "AZ_RR2_B",
+        "RR/TT_terminal_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "ENCF1": {
+      "group": "ENCF",
+      "start": "ENCF.1",
+      "end": "Sensor/ENCF.1",
+      "net": "ENC_FR",
+      "from_parts": [
+        "Sleeve_ENCF.1",
+        "Core_ENCF.1",
+        "Terminal_ENCF.1",
+        "Pin_ENCF.1"
+      ],
+      "to_parts": [
+        "AZ_ENCF1_B",
+        "Base/Encoder_pad_J_5"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "ENCF2": {
+      "group": "ENCF",
+      "start": "ENCF.2",
+      "end": "Sensor/ENCF.2",
+      "net": "GND",
+      "from_parts": [
+        "Sleeve_ENCF.2",
+        "Core_ENCF.2",
+        "Terminal_ENCF.2",
+        "Pin_ENCF.2"
+      ],
+      "to_parts": [
+        "AZ_ENCF2_B",
+        "Base/Encoder_pad_J_6"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "ENCF3": {
+      "group": "ENCF",
+      "start": "ENCF.3",
+      "end": "Sensor/ENCF.3",
+      "net": "V33",
+      "from_parts": [
+        "Sleeve_ENCF.3",
+        "Core_ENCF.3",
+        "Terminal_ENCF.3",
+        "Pin_ENCF.3"
+      ],
+      "to_parts": [
+        "AZ_ENCF3_B",
+        "Base/Encoder_pad_J_7"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "ENCF4": {
+      "group": "ENCF",
+      "start": "ENCF.4",
+      "end": "Sensor/ENCF.4",
+      "net": "ENC_FL",
+      "from_parts": [
+        "Sleeve_ENCF.4",
+        "Core_ENCF.4",
+        "Terminal_ENCF.4",
+        "Pin_ENCF.4"
+      ],
+      "to_parts": [
+        "AZ_ENCF4_B",
+        "Base/Encoder_pad_J_8"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "ENCR1": {
+      "group": "ENCR",
+      "start": "ENCR.1",
+      "end": "Sensor/ENCR.1",
+      "net": "ENC_RL",
+      "from_parts": [
+        "Sleeve_ENCR.1",
+        "Core_ENCR.1",
+        "Terminal_ENCR.1",
+        "Pin_ENCR.1"
+      ],
+      "to_parts": [
+        "AZ_ENCR1_B",
+        "Base/Encoder_pad_J_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "ENCR2": {
+      "group": "ENCR",
+      "start": "ENCR.2",
+      "end": "Sensor/ENCR.2",
+      "net": "GND",
+      "from_parts": [
+        "Sleeve_ENCR.2",
+        "Core_ENCR.2",
+        "Terminal_ENCR.2",
+        "Pin_ENCR.2"
+      ],
+      "to_parts": [
+        "AZ_ENCR2_B",
+        "Base/Encoder_pad_J_2"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "ENCR3": {
+      "group": "ENCR",
+      "start": "ENCR.3",
+      "end": "Sensor/ENCR.3",
+      "net": "V33",
+      "from_parts": [
+        "Sleeve_ENCR.3",
+        "Core_ENCR.3",
+        "Terminal_ENCR.3",
+        "Pin_ENCR.3"
+      ],
+      "to_parts": [
+        "AZ_ENCR3_B",
+        "Base/Encoder_pad_J_3"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "ENCR4": {
+      "group": "ENCR",
+      "start": "ENCR.4",
+      "end": "Sensor/ENCR.4",
+      "net": "ENC_RR",
+      "from_parts": [
+        "Sleeve_ENCR.4",
+        "Core_ENCR.4",
+        "Terminal_ENCR.4",
+        "Pin_ENCR.4"
+      ],
+      "to_parts": [
+        "AZ_ENCR4_B",
+        "Base/Encoder_pad_J_4"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "BLE1": {
+      "group": "BLE",
+      "start": "BLE.1",
+      "end": "BLE.VCC",
+      "net": "V33",
+      "from_parts": [
+        "Sleeve_BLE.1",
+        "Core_BLE.1",
+        "Terminal_BLE.1",
+        "Pin_BLE.1"
+      ],
+      "to_parts": [
+        "AZ_BLE1_B",
+        "Base/BLE_module_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "BLE2": {
+      "group": "BLE",
+      "start": "BLE.2",
+      "end": "BLE.GND",
+      "net": "GND",
+      "from_parts": [
+        "Sleeve_BLE.2",
+        "Core_BLE.2",
+        "Terminal_BLE.2",
+        "Pin_BLE.2"
+      ],
+      "to_parts": [
+        "AZ_BLE2_B",
+        "Base/BLE_module_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "BLE3": {
+      "group": "BLE",
+      "start": "BLE.3",
+      "end": "BLE.TX",
+      "net": "BLE_RX",
+      "from_parts": [
+        "Sleeve_BLE.3",
+        "Core_BLE.3",
+        "Terminal_BLE.3",
+        "Pin_BLE.3"
+      ],
+      "to_parts": [
+        "AZ_BLE3_B",
+        "Base/BLE_module_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "BLE4": {
+      "group": "BLE",
+      "start": "BLE.4",
+      "end": "BLE.RX",
+      "net": "BLE_TX",
+      "from_parts": [
+        "Sleeve_BLE.4",
+        "Core_BLE.4",
+        "Terminal_BLE.4",
+        "Pin_BLE.4"
+      ],
+      "to_parts": [
+        "AZ_BLE4_B",
+        "Base/BLE_module_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "CAM1": {
+      "group": "CAM",
+      "start": "CAM.1",
+      "end": "CAM.V5",
+      "net": "V5",
+      "from_parts": [
+        "Sleeve_CAM.1",
+        "Core_CAM.1",
+        "Terminal_CAM.1",
+        "Pin_CAM.1"
+      ],
+      "to_parts": [
+        "AM_strand_V5",
+        "AM_solder_V5_rear",
+        "AM_barrel_V5"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "CAM2": {
+      "group": "CAM",
+      "start": "CAM.2",
+      "end": "CAM.GND",
+      "net": "GND",
+      "from_parts": [
+        "Sleeve_CAM.2",
+        "Core_CAM.2",
+        "Terminal_CAM.2",
+        "Pin_CAM.2"
+      ],
+      "to_parts": [
+        "AM_strand_GND",
+        "AM_solder_GND_rear",
+        "AM_barrel_GND"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "FAN1": {
+      "group": "FAN",
+      "start": "FAN.1",
+      "end": "FAN.GND",
+      "net": "GND",
+      "from_parts": [
+        "Sleeve_FAN.1",
+        "Core_FAN.1",
+        "Terminal_FAN.1",
+        "Pin_FAN.1"
+      ],
+      "to_parts": [
+        "AZ_FAN1_B",
+        "Base/Blower5015_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "FAN2": {
+      "group": "FAN",
+      "start": "FAN.2",
+      "end": "FAN.V5",
+      "net": "V5",
+      "from_parts": [
+        "Sleeve_FAN.2",
+        "Core_FAN.2",
+        "Terminal_FAN.2",
+        "Pin_FAN.2"
+      ],
+      "to_parts": [
+        "AZ_FAN2_B",
+        "Base/Blower5015_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "FAN3": {
+      "group": "FAN",
+      "start": "FAN.3",
+      "end": "FAN.FAN_TACH",
+      "net": "FAN_TACH",
+      "from_parts": [
+        "Sleeve_FAN.3",
+        "Core_FAN.3",
+        "Terminal_FAN.3",
+        "Pin_FAN.3"
+      ],
+      "to_parts": [
+        "AZ_FAN3_B",
+        "Base/Blower5015_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "PING1": {
+      "group": "PING",
+      "start": "PING.1",
+      "end": "PING.V5",
+      "net": "V5",
+      "from_parts": [
+        "Sleeve_PING.1",
+        "Core_PING.1",
+        "Terminal_PING.1",
+        "Pin_PING.1"
+      ],
+      "to_parts": [
+        "AZ_PING1_B",
+        "Base/Sonar_board_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "PING2": {
+      "group": "PING",
+      "start": "PING.2",
+      "end": "PING.TRIG5",
+      "net": "TRIG5",
+      "from_parts": [
+        "Sleeve_PING.2",
+        "Core_PING.2",
+        "Terminal_PING.2",
+        "Pin_PING.2"
+      ],
+      "to_parts": [
+        "AZ_PING2_B",
+        "Base/Sonar_board_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "PING3": {
+      "group": "PING",
+      "start": "PING.3",
+      "end": "PING.ECHO5",
+      "net": "ECHO5",
+      "from_parts": [
+        "Sleeve_PING.3",
+        "Core_PING.3",
+        "Terminal_PING.3",
+        "Pin_PING.3"
+      ],
+      "to_parts": [
+        "AZ_PING3_B",
+        "Base/Sonar_board_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "PING4": {
+      "group": "PING",
+      "start": "PING.4",
+      "end": "PING.GND",
+      "net": "GND",
+      "from_parts": [
+        "Sleeve_PING.4",
+        "Core_PING.4",
+        "Terminal_PING.4",
+        "Pin_PING.4"
+      ],
+      "to_parts": [
+        "AZ_PING4_B",
+        "Base/Sonar_board_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "BAT1": {
+      "group": "BAT",
+      "start": "BAT.1",
+      "end": "XM.PACK",
+      "net": "PACK",
+      "from_parts": [
+        "AZ_BAT1_A",
+        "AF01"
+      ],
+      "to_parts": [
+        "PackLeads/XM_collar_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "BAT2": {
+      "group": "BAT",
+      "start": "BAT.2",
+      "end": "XM.GND",
+      "net": "GND",
+      "from_parts": [
+        "AZ_BAT2_A",
+        "AF01"
+      ],
+      "to_parts": [
+        "PackLeads/XM_collar_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "AA1.1": {
+      "group": "Edge",
+      "start": "AA1.1",
+      "end": "PCA.GND",
+      "net": "GND",
+      "from_parts": [
+        "AZ_AA1.1_A",
+        "AF01"
+      ],
+      "to_parts": [
+        "AZ_AA1.1_B",
+        "Servo/AA01_land_J1.1_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "AA1.2": {
+      "group": "Edge",
+      "start": "AA1.2",
+      "end": "PCA.PWM_OE",
+      "net": "PWM_OE",
+      "from_parts": [
+        "AZ_AA1.2_A",
+        "AF01"
+      ],
+      "to_parts": [
+        "AZ_AA1.2_B",
+        "Servo/AA01_land_J1.2_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "AA1.3": {
+      "group": "Edge",
+      "start": "AA1.3",
+      "end": "PCA.SCL",
+      "net": "SCL",
+      "from_parts": [
+        "AZ_AA1.3_A",
+        "AF01"
+      ],
+      "to_parts": [
+        "AZ_AA1.3_B",
+        "Servo/AA01_land_J1.3_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "AA1.4": {
+      "group": "Edge",
+      "start": "AA1.4",
+      "end": "PCA.SDA",
+      "net": "SDA",
+      "from_parts": [
+        "AZ_AA1.4_A",
+        "AF01"
+      ],
+      "to_parts": [
+        "AZ_AA1.4_B",
+        "Servo/AA01_land_J1.4_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "AA1.5": {
+      "group": "Edge",
+      "start": "AA1.5",
+      "end": "PCA.V33",
+      "net": "V33",
+      "from_parts": [
+        "AZ_AA1.5_A",
+        "AF01"
+      ],
+      "to_parts": [
+        "AZ_AA1.5_B",
+        "Servo/AA01_land_J1.5_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "AA2.1": {
+      "group": "Edge",
+      "start": "AA2.1",
+      "end": "PCA.VS",
+      "net": "VS",
+      "from_parts": [
+        "AZ_AA2.1_A",
+        "AF01"
+      ],
+      "to_parts": [
+        "AZ_AA2.1_B",
+        "Servo/AA01_J3_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "AA2.2": {
+      "group": "Edge",
+      "start": "AA2.2",
+      "end": "PCA.RET",
+      "net": "GND",
+      "from_parts": [
+        "AZ_AA2.2_A",
+        "AF01"
+      ],
+      "to_parts": [
+        "AZ_AA2.2_B",
+        "Servo/AA01_J3_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "AA3.1": {
+      "group": "Edge",
+      "start": "AA3.1",
+      "end": "PCA.LOOP",
+      "net": "LOOP",
+      "from_parts": [
+        "AZ_AA3.1_A",
+        "AF01"
+      ],
+      "to_parts": [
+        "AZ_AA3.1_B",
+        "Servo/AA01_land_J7.1_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "AA4.1": {
+      "group": "Edge",
+      "start": "AA4.1",
+      "end": "ROE.1",
+      "net": "V5",
+      "from_parts": [
+        "AZ_AA4.1_A",
+        "AF01"
+      ],
+      "to_parts": [
+        "AZ_AA4.1_B",
+        "ROE"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "W042": {
+      "group": "PAN",
+      "start": "CH0.0",
+      "end": "PAN.PWM0",
+      "net": "PWM0",
+      "from_parts": [
+        "AZ_W042_A",
+        "Servo/AA01_contact_J4.1_1"
+      ],
+      "to_parts": [
+        "AZ_W042_B",
+        "Base/MG90D_pigtail_3"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "W043": {
+      "group": "PAN",
+      "start": "CH0.1",
+      "end": "PAN.VS",
+      "net": "VOUT",
+      "from_parts": [
+        "AZ_W043_A",
+        "Servo/AA01_contact_J4.2_1"
+      ],
+      "to_parts": [
+        "AK_PAN_tail_VS",
+        "AK_PAN_window_VS",
+        "AK_PAN_exit_VS",
+        "Base/MG90D_pigtail_3"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "W044": {
+      "group": "PAN",
+      "start": "CH0.2",
+      "end": "PAN.GND",
+      "net": "GND",
+      "from_parts": [
+        "AZ_W044_A",
+        "Servo/AA01_contact_J4.3_1"
+      ],
+      "to_parts": [
+        "AK_PAN_tail_GND",
+        "AK_PAN_window_GND",
+        "AK_PAN_exit_GND",
+        "Base/MG90D_pigtail_3"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "W045": {
+      "group": "JAW_L",
+      "start": "CH1.0",
+      "end": "JAW_L.PWM1",
+      "net": "PWM1",
+      "from_parts": [
+        "AZ_W045_A",
+        "Servo/AA01_contact_J5.1_1"
+      ],
+      "to_parts": [
+        "AZ_W045_B",
+        "Base/MG90D_pigtail_2"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "W046": {
+      "group": "JAW_L",
+      "start": "CH1.1",
+      "end": "JAW_L.VS",
+      "net": "VOUT",
+      "from_parts": [
+        "AZ_W046_A",
+        "Servo/AA01_contact_J5.2_1"
+      ],
+      "to_parts": [
+        "AK_JAW_L_tail_VS",
+        "AK_JAW_L_window_VS",
+        "AK_JAW_L_exit_VS",
+        "Base/MG90D_pigtail_2"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "W047": {
+      "group": "JAW_L",
+      "start": "CH1.2",
+      "end": "JAW_L.GND",
+      "net": "GND",
+      "from_parts": [
+        "AZ_W047_A",
+        "Servo/AA01_contact_J5.3_1"
+      ],
+      "to_parts": [
+        "AK_JAW_L_tail_GND",
+        "AK_JAW_L_window_GND",
+        "AK_JAW_L_exit_GND",
+        "Base/MG90D_pigtail_2"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "W048": {
+      "group": "JAW_R",
+      "start": "CH2.0",
+      "end": "JAW_R.PWM2",
+      "net": "PWM2",
+      "from_parts": [
+        "AZ_W048_A",
+        "Servo/AA01_contact_J6.1_1"
+      ],
+      "to_parts": [
+        "AZ_W048_B",
+        "Base/MG90D_pigtail_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "W049": {
+      "group": "JAW_R",
+      "start": "CH2.1",
+      "end": "JAW_R.VS",
+      "net": "VOUT",
+      "from_parts": [
+        "AZ_W049_A",
+        "Servo/AA01_contact_J6.2_1"
+      ],
+      "to_parts": [
+        "AK_JAW_R_tail_VS",
+        "AK_JAW_R_window_VS",
+        "AK_JAW_R_exit_VS",
+        "Base/MG90D_pigtail_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "W050": {
+      "group": "JAW_R",
+      "start": "CH2.2",
+      "end": "JAW_R.GND",
+      "net": "GND",
+      "from_parts": [
+        "AZ_W050_A",
+        "Servo/AA01_contact_J6.3_1"
+      ],
+      "to_parts": [
+        "AK_JAW_R_tail_GND",
+        "AK_JAW_R_window_GND",
+        "AK_JAW_R_exit_GND",
+        "Base/MG90D_pigtail_1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "P0A": {
+      "group": "NTC",
+      "start": "Right driver P0A",
+      "end": "NT0.1",
+      "net": "T0",
+      "from_parts": [
+        "Thermal/Bead-0"
+      ],
+      "to_parts": [
+        "AZ_P0A_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0014121,
+      "gap_B": 0.0
+    },
+    "P0B": {
+      "group": "NTC",
+      "start": "Right driver P0B",
+      "end": "NT0.2",
+      "net": "GND",
+      "from_parts": [
+        "Thermal/Bead-0"
+      ],
+      "to_parts": [
+        "AZ_P0B_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0025201,
+      "gap_B": 0.0
+    },
+    "P1A": {
+      "group": "NTC",
+      "start": "Left driver P1A",
+      "end": "NT1.1",
+      "net": "T1",
+      "from_parts": [
+        "Thermal/Bead-1"
+      ],
+      "to_parts": [
+        "AZ_P1A_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0014121,
+      "gap_B": 0.0
+    },
+    "P1B": {
+      "group": "NTC",
+      "start": "Left driver P1B",
+      "end": "NT1.2",
+      "net": "GND",
+      "from_parts": [
+        "Thermal/Bead-1"
+      ],
+      "to_parts": [
+        "AZ_P1B_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0025201,
+      "gap_B": 0.0
+    },
+    "P2A": {
+      "group": "NTC",
+      "start": "Logic regulator P2A",
+      "end": "NT2.1",
+      "net": "T2",
+      "from_parts": [
+        "Thermal/Bead-2"
+      ],
+      "to_parts": [
+        "AZ_P2A_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0017437,
+      "gap_B": 0.0
+    },
+    "P2B": {
+      "group": "NTC",
+      "start": "Logic regulator P2B",
+      "end": "NT2.2",
+      "net": "GND",
+      "from_parts": [
+        "Thermal/Bead-2"
+      ],
+      "to_parts": [
+        "AZ_P2B_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0022893,
+      "gap_B": 0.0
+    },
+    "P3A": {
+      "group": "NTC",
+      "start": "Servo regulator P3A",
+      "end": "NT3.1",
+      "net": "T3",
+      "from_parts": [
+        "Thermal/Bead-3"
+      ],
+      "to_parts": [
+        "AZ_P3A_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0014843,
+      "gap_B": 0.0
+    },
+    "P3B": {
+      "group": "NTC",
+      "start": "Servo regulator P3B",
+      "end": "NT3.2",
+      "net": "GND",
+      "from_parts": [
+        "Thermal/Bead-3"
+      ],
+      "to_parts": [
+        "AZ_P3B_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0030712,
+      "gap_B": 0.0
+    },
+    "P4A": {
+      "group": "NTC",
+      "start": "Motor regulator P4A",
+      "end": "NT4.1",
+      "net": "T4",
+      "from_parts": [
+        "Thermal/Bead-4"
+      ],
+      "to_parts": [
+        "AZ_P4A_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0010265,
+      "gap_B": 0.0
+    },
+    "P4B": {
+      "group": "NTC",
+      "start": "Motor regulator P4B",
+      "end": "NT4.2",
+      "net": "GND",
+      "from_parts": [
+        "Thermal/Bead-4"
+      ],
+      "to_parts": [
+        "AZ_P4B_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0039654,
+      "gap_B": 0.0
+    },
+    "Q0A": {
+      "group": "NTC",
+      "start": "Right driver Q0A",
+      "end": "NT5.1",
+      "net": "T5",
+      "from_parts": [
+        "Thermal/Bead-5"
+      ],
+      "to_parts": [
+        "AZ_Q0A_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0004261,
+      "gap_B": 0.0
+    },
+    "Q0B": {
+      "group": "NTC",
+      "start": "Right driver Q0B",
+      "end": "NT5.2",
+      "net": "GND",
+      "from_parts": [
+        "Thermal/Bead-5"
+      ],
+      "to_parts": [
+        "AZ_Q0B_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0008201,
+      "gap_B": 0.0
+    },
+    "Q1A": {
+      "group": "NTC",
+      "start": "Left driver Q1A",
+      "end": "NT6.1",
+      "net": "T6",
+      "from_parts": [
+        "Thermal/Bead-6"
+      ],
+      "to_parts": [
+        "AZ_Q1A_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0004261,
+      "gap_B": 0.0
+    },
+    "Q1B": {
+      "group": "NTC",
+      "start": "Left driver Q1B",
+      "end": "NT6.2",
+      "net": "GND",
+      "from_parts": [
+        "Thermal/Bead-6"
+      ],
+      "to_parts": [
+        "AZ_Q1B_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0008201,
+      "gap_B": 0.0
+    },
+    "Q2A": {
+      "group": "NTC",
+      "start": "Logic regulator Q2A",
+      "end": "NT7.1",
+      "net": "T7",
+      "from_parts": [
+        "Thermal/Bead-7"
+      ],
+      "to_parts": [
+        "AZ_Q2A_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0020258,
+      "gap_B": 0.0
+    },
+    "Q2B": {
+      "group": "NTC",
+      "start": "Logic regulator Q2B",
+      "end": "NT7.2",
+      "net": "GND",
+      "from_parts": [
+        "Thermal/Bead-7"
+      ],
+      "to_parts": [
+        "AZ_Q2B_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0021861,
+      "gap_B": 0.0
+    },
+    "Q3A": {
+      "group": "NTC",
+      "start": "Servo regulator Q3A",
+      "end": "NT8.1",
+      "net": "T8",
+      "from_parts": [
+        "Thermal/Bead-8"
+      ],
+      "to_parts": [
+        "AZ_Q3A_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0015817,
+      "gap_B": 0.0
+    },
+    "Q3B": {
+      "group": "NTC",
+      "start": "Servo regulator Q3B",
+      "end": "NT8.2",
+      "net": "GND",
+      "from_parts": [
+        "Thermal/Bead-8"
+      ],
+      "to_parts": [
+        "AZ_Q3B_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0031666,
+      "gap_B": 0.0
+    },
+    "Q4A": {
+      "group": "NTC",
+      "start": "Motor regulator Q4A",
+      "end": "NT9.1",
+      "net": "T9",
+      "from_parts": [
+        "Thermal/Bead-9"
+      ],
+      "to_parts": [
+        "AZ_Q4A_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0017049,
+      "gap_B": 0.0
+    },
+    "Q4B": {
+      "group": "NTC",
+      "start": "Motor regulator Q4B",
+      "end": "NT9.2",
+      "net": "GND",
+      "from_parts": [
+        "Thermal/Bead-9"
+      ],
+      "to_parts": [
+        "AZ_Q4B_B",
+        "AF01"
+      ],
+      "gap_A": 0.0,
+      "embedded_mm3": 0.0024667,
+      "gap_B": 0.0
+    },
+    "RF": {
+      "group": "RF",
+      "start": "S3.UFL",
+      "end": "ANT.RPSMA",
+      "net": "RF",
+      "from_parts": [
+        "AQ_plug",
+        "AQ_socket"
+      ],
+      "to_parts": [
+        "AQ_ferrule"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0
+    },
+    "W001": {
+      "group": "pack",
+      "start": "BAT.PACK",
+      "end": "XF.PACK",
+      "name": "W001",
+      "points": [
+        [
+          6.0,
+          -32.0,
+          26.7
+        ],
+        [
+          6.0,
+          -32.0,
+          28.7
+        ],
+        [
+          6.0,
+          -31.997801,
+          28.879151
+        ],
+        [
+          6.0,
+          -31.991207,
+          29.058194
+        ],
+        [
+          6.0,
+          -31.98022,
+          29.237021
+        ],
+        [
+          6.0,
+          -31.964849,
+          29.415525
+        ],
+        [
+          6.0,
+          -31.945101,
+          29.593598
+        ],
+        [
+          6.0,
+          -31.920989,
+          29.771132
+        ],
+        [
+          6.0,
+          -31.892527,
+          29.948022
+        ],
+        [
+          6.0,
+          -31.859733,
+          30.124159
+        ],
+        [
+          6.0,
+          -31.822626,
+          30.299439
+        ],
+        [
+          6.0,
+          -31.781228,
+          30.473755
+        ],
+        [
+          6.0,
+          -31.735565,
+          30.647003
+        ],
+        [
+          6.0,
+          -31.685664,
+          30.819078
+        ],
+        [
+          6.0,
+          -31.631556,
+          30.989877
+        ],
+        [
+          6.0,
+          -31.573272,
+          31.159296
+        ],
+        [
+          6.0,
+          -31.510847,
+          31.327234
+        ],
+        [
+          6.0,
+          -31.444321,
+          31.493589
+        ],
+        [
+          6.0,
+          -31.373731,
+          31.658262
+        ],
+        [
+          6.0,
+          -31.299122,
+          31.821152
+        ],
+        [
+          6.0,
+          -31.220537,
+          31.982163
+        ],
+        [
+          6.0,
+          -31.138025,
+          32.141196
+        ],
+        [
+          6.0,
+          -31.051635,
+          32.298157
+        ],
+        [
+          6.0,
+          -30.961419,
+          32.45295
+        ],
+        [
+          6.0,
+          -30.867431,
+          32.605483
+        ],
+        [
+          6.0,
+          -30.769728,
+          32.755663
+        ],
+        [
+          6.0,
+          -30.668369,
+          32.9034
+        ],
+        [
+          6.0,
+          -30.563415,
+          33.048605
+        ],
+        [
+          6.0,
+          -30.454929,
+          33.191191
+        ],
+        [
+          6.0,
+          -30.342976,
+          33.331071
+        ],
+        [
+          6.0,
+          -30.227625,
+          33.468162
+        ],
+        [
+          6.0,
+          -30.108943,
+          33.60238
+        ],
+        [
+          6.0,
+          -29.987004,
+          33.733646
+        ],
+        [
+          6.0,
+          -29.86188,
+          33.86188
+        ],
+        [
+          6.0,
+          -29.733646,
+          33.987004
+        ],
+        [
+          6.0,
+          -29.60238,
+          34.108943
+        ],
+        [
+          6.0,
+          -29.468162,
+          34.227625
+        ],
+        [
+          6.0,
+          -29.331071,
+          34.342976
+        ],
+        [
+          6.0,
+          -29.191191,
+          34.454929
+        ],
+        [
+          6.0,
+          -29.048605,
+          34.563415
+        ],
+        [
+          6.0,
+          -28.9034,
+          34.668369
+        ],
+        [
+          6.0,
+          -28.755663,
+          34.769728
+        ],
+        [
+          6.0,
+          -28.605483,
+          34.867431
+        ],
+        [
+          6.0,
+          -28.45295,
+          34.961419
+        ],
+        [
+          6.0,
+          -28.298157,
+          35.051635
+        ],
+        [
+          6.0,
+          -28.141196,
+          35.138025
+        ],
+        [
+          6.0,
+          -27.982163,
+          35.220537
+        ],
+        [
+          6.0,
+          -27.821152,
+          35.299122
+        ],
+        [
+          6.0,
+          -27.658262,
+          35.373731
+        ],
+        [
+          6.0,
+          -27.493589,
+          35.444321
+        ],
+        [
+          6.0,
+          -27.327234,
+          35.510847
+        ],
+        [
+          6.0,
+          -27.159296,
+          35.573272
+        ],
+        [
+          6.0,
+          -26.989877,
+          35.631556
+        ],
+        [
+          6.0,
+          -26.819078,
+          35.685664
+        ],
+        [
+          6.0,
+          -26.647003,
+          35.735565
+        ],
+        [
+          6.0,
+          -26.473755,
+          35.781228
+        ],
+        [
+          6.0,
+          -26.299439,
+          35.822626
+        ],
+        [
+          6.0,
+          -26.124159,
+          35.859733
+        ],
+        [
+          6.0,
+          -25.948022,
+          35.892527
+        ],
+        [
+          6.0,
+          -25.771132,
+          35.920989
+        ],
+        [
+          6.0,
+          -25.593598,
+          35.945101
+        ],
+        [
+          6.0,
+          -25.415525,
+          35.964849
+        ],
+        [
+          6.0,
+          -25.237021,
+          35.98022
+        ],
+        [
+          6.0,
+          -25.058194,
+          35.991207
+        ],
+        [
+          6.0,
+          -24.879151,
+          35.997801
+        ],
+        [
+          6.0,
+          -24.7,
+          36.0
+        ],
+        [
+          6.0,
+          -21.9,
+          36.0
+        ],
+        [
+          6.0,
+          -19.9,
+          36.0
+        ]
+      ],
+      "net": "PACK",
+      "awg": 18,
+      "mm": 18.267,
+      "from_parts": [
+        "PackLeads/W001_tail_0",
+        "Bay/Y22_Factory_pack_1"
+      ],
+      "to_parts": [
+        "PackLeads/W001_tail_1",
+        "PackLeads/XF_collar_1",
+        "PackLeads/XM_collar_1",
+        "Leads/BAT1"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0,
+      "core_embed_mm3": {
+        "PackLeads/W001_tail_0": 7.245e-05,
+        "PackLeads/W001_tail_1": 0.00316777
+      }
+    },
+    "W002": {
+      "group": "pack",
+      "start": "BAT.GND",
+      "end": "XF.GND",
+      "name": "W002",
+      "points": [
+        [
+          11.0,
+          -32.0,
+          26.7
+        ],
+        [
+          11.0,
+          -32.0,
+          28.7
+        ],
+        [
+          11.0,
+          -31.997801,
+          28.879151
+        ],
+        [
+          11.0,
+          -31.991207,
+          29.058194
+        ],
+        [
+          11.0,
+          -31.98022,
+          29.237021
+        ],
+        [
+          11.0,
+          -31.964849,
+          29.415525
+        ],
+        [
+          11.0,
+          -31.945101,
+          29.593598
+        ],
+        [
+          11.0,
+          -31.920989,
+          29.771132
+        ],
+        [
+          11.0,
+          -31.892527,
+          29.948022
+        ],
+        [
+          11.0,
+          -31.859733,
+          30.124159
+        ],
+        [
+          11.0,
+          -31.822626,
+          30.299439
+        ],
+        [
+          11.0,
+          -31.781228,
+          30.473755
+        ],
+        [
+          11.0,
+          -31.735565,
+          30.647003
+        ],
+        [
+          11.0,
+          -31.685664,
+          30.819078
+        ],
+        [
+          11.0,
+          -31.631556,
+          30.989877
+        ],
+        [
+          11.0,
+          -31.573272,
+          31.159296
+        ],
+        [
+          11.0,
+          -31.510847,
+          31.327234
+        ],
+        [
+          11.0,
+          -31.444321,
+          31.493589
+        ],
+        [
+          11.0,
+          -31.373731,
+          31.658262
+        ],
+        [
+          11.0,
+          -31.299122,
+          31.821152
+        ],
+        [
+          11.0,
+          -31.220537,
+          31.982163
+        ],
+        [
+          11.0,
+          -31.138025,
+          32.141196
+        ],
+        [
+          11.0,
+          -31.051635,
+          32.298157
+        ],
+        [
+          11.0,
+          -30.961419,
+          32.45295
+        ],
+        [
+          11.0,
+          -30.867431,
+          32.605483
+        ],
+        [
+          11.0,
+          -30.769728,
+          32.755663
+        ],
+        [
+          11.0,
+          -30.668369,
+          32.9034
+        ],
+        [
+          11.0,
+          -30.563415,
+          33.048605
+        ],
+        [
+          11.0,
+          -30.454929,
+          33.191191
+        ],
+        [
+          11.0,
+          -30.342976,
+          33.331071
+        ],
+        [
+          11.0,
+          -30.227625,
+          33.468162
+        ],
+        [
+          11.0,
+          -30.108943,
+          33.60238
+        ],
+        [
+          11.0,
+          -29.987004,
+          33.733646
+        ],
+        [
+          11.0,
+          -29.86188,
+          33.86188
+        ],
+        [
+          11.0,
+          -29.733646,
+          33.987004
+        ],
+        [
+          11.0,
+          -29.60238,
+          34.108943
+        ],
+        [
+          11.0,
+          -29.468162,
+          34.227625
+        ],
+        [
+          11.0,
+          -29.331071,
+          34.342976
+        ],
+        [
+          11.0,
+          -29.191191,
+          34.454929
+        ],
+        [
+          11.0,
+          -29.048605,
+          34.563415
+        ],
+        [
+          11.0,
+          -28.9034,
+          34.668369
+        ],
+        [
+          11.0,
+          -28.755663,
+          34.769728
+        ],
+        [
+          11.0,
+          -28.605483,
+          34.867431
+        ],
+        [
+          11.0,
+          -28.45295,
+          34.961419
+        ],
+        [
+          11.0,
+          -28.298157,
+          35.051635
+        ],
+        [
+          11.0,
+          -28.141196,
+          35.138025
+        ],
+        [
+          11.0,
+          -27.982163,
+          35.220537
+        ],
+        [
+          11.0,
+          -27.821152,
+          35.299122
+        ],
+        [
+          11.0,
+          -27.658262,
+          35.373731
+        ],
+        [
+          11.0,
+          -27.493589,
+          35.444321
+        ],
+        [
+          11.0,
+          -27.327234,
+          35.510847
+        ],
+        [
+          11.0,
+          -27.159296,
+          35.573272
+        ],
+        [
+          11.0,
+          -26.989877,
+          35.631556
+        ],
+        [
+          11.0,
+          -26.819078,
+          35.685664
+        ],
+        [
+          11.0,
+          -26.647003,
+          35.735565
+        ],
+        [
+          11.0,
+          -26.473755,
+          35.781228
+        ],
+        [
+          11.0,
+          -26.299439,
+          35.822626
+        ],
+        [
+          11.0,
+          -26.124159,
+          35.859733
+        ],
+        [
+          11.0,
+          -25.948022,
+          35.892527
+        ],
+        [
+          11.0,
+          -25.771132,
+          35.920989
+        ],
+        [
+          11.0,
+          -25.593598,
+          35.945101
+        ],
+        [
+          11.0,
+          -25.415525,
+          35.964849
+        ],
+        [
+          11.0,
+          -25.237021,
+          35.98022
+        ],
+        [
+          11.0,
+          -25.058194,
+          35.991207
+        ],
+        [
+          11.0,
+          -24.879151,
+          35.997801
+        ],
+        [
+          11.0,
+          -24.7,
+          36.0
+        ],
+        [
+          11.0,
+          -21.9,
+          36.0
+        ],
+        [
+          11.0,
+          -19.9,
+          36.0
+        ]
+      ],
+      "net": "GND",
+      "awg": 18,
+      "mm": 18.267,
+      "from_parts": [
+        "PackLeads/W002_tail_0",
+        "Bay/Y22_Factory_pack_1"
+      ],
+      "to_parts": [
+        "PackLeads/W002_tail_1",
+        "PackLeads/XF_collar_1",
+        "PackLeads/XM_collar_1",
+        "Leads/BAT2"
+      ],
+      "gap_A": 0.0,
+      "gap_B": 0.0,
+      "core_embed_mm3": {
+        "PackLeads/W002_tail_0": 7.245e-05,
+        "PackLeads/W002_tail_1": 0.00316777
+      }
+    }
+  },
+  "source": "96c01da504341b9743ed99a234836c836ce7855031d9d4ea5a94838525b1b2ea"
+}

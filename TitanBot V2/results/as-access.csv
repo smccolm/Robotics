@@ -17,9 +17,9 @@ ENCF,2.0,0.0,Bay/Y12_Guide_1,0.0,Bay/Y12_Guide_1
 ENCR,0.0,1.425,Bay/Y12_Guide_2,1.425,Bay/Y12_Guide_2
 ENCR,1.0,0.425,Bay/Y12_Guide_2,0.425,Bay/Y12_Guide_2
 ENCR,2.0,0.0,Bay/Y12_Guide_2,0.0,Bay/Y12_Guide_2
-PING,0.0,4.825,Base/Sonar_board_1,3.85451,FR1
-PING,1.0,3.825,Base/Sonar_board_1,2.8186,FR1
-PING,2.0,2.825,Base/Sonar_board_1,1.85523,FR1
+PING,0.0,3.57178,AZ_PING1_B,3.57178,AZ_PING1_B
+PING,1.0,2.57178,AZ_PING1_B,2.57178,AZ_PING1_B
+PING,2.0,1.57178,AZ_PING1_B,1.57178,AZ_PING1_B
 CAM,0.0,1.675,Permit/Permit_PCB_1,1.675,Permit/Permit_PCB_1
 CAM,1.0,0.675,Permit/Permit_PCB_1,0.675,Permit/Permit_PCB_1
 CAM,2.0,0.0,Permit/Permit_PCB_1,0.0,Permit/Permit_PCB_1
