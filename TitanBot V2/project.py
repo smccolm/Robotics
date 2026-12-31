@@ -354,7 +354,7 @@ def pack():
     items = [
         p
         for p in BASE.iterdir()
-        if p.is_file() and p.suffix in {".md", ".py", ".ini", ".txt", ".cpp"}
+        if p.is_file() and p.suffix in {".md", ".py", ".ini", ".txt", ".cpp", ".h"}
     ]
     for root in (
         "web",
@@ -418,7 +418,7 @@ def pack():
             if root == "bench" and p.relative_to(BASE / "bench").as_posix() not in (
                 "README.md",
                 "Feedback.md",
-                "camera.cjs","setter.cjs","centering.cjs","imu.cjs","drivers.cjs","timing.cjs","Timing.md","video.cjs","Video.md","radio.cjs","antenna.cjs","xh.cjs","heat.cjs","sonar.cjs","Sonar.md","CompactRadio.md",
+                "camera.cjs","setter.cjs","centering.cjs","imu.cjs","drivers.cjs","timing.cjs","Timing.md","Pulse.md","video.cjs","Video.md","radio.cjs","antenna.cjs","xh.cjs","heat.cjs","sonar.cjs","Sonar.md","CompactRadio.md",
                 "units.csv",
                 "motor-template.csv",
                 "axle-template.csv",
@@ -594,6 +594,10 @@ def pack():
             "cradle_setter.py","results/ah-setter.csv","results/ah-setter-limits.csv","results/ah-setter-finish.csv",
             "fabrication/compact/AH05-G2.stl","fabrication/compact/AH05-G6.stl",
             "renders/holesAH.png","renders/centerAH.png",
+            "pulse_board.h","pulse_scope.py","src/pulse_permit.h","test_ay.py","bench/Pulse.md",
+            "results/ay-pulse.csv","results/ay-early.csv","results/ay-resume.csv","results/ay-scope.json",
+            "results/ay-gate.csv","electronics/return/Pulse.cir","renders/pulseAY.png","renders/gateAY.png",
+            "results/ax-software.json","results/ax-software.csv","results/ax-run-software.csv",
             "timing_study.py","timing_board.cpp","src/drive_window.h","test_ax.py","bench/Timing.md",
             "bench/timing.cjs","web/timing.js","renders/timingAX.png","results/ax-compact.json",
             "results/ax-previous.json","results/ax-compact.csv","results/ax-previous.csv",
@@ -1173,6 +1177,7 @@ def main():
         call(PY,"bridge_fit.py")
         call(PY,"bridge_trials.py")
         call(PY,"timing_study.py")
+        call(PY,"pulse_scope.py","--spice")
         call(PY,"as_copper.py")
         call(PY,"guard_trials.py","live")
         call(PY,"compact_power.py","--report")
@@ -1186,7 +1191,7 @@ def main():
         feedback_trials()
         call(PY,"sonar_trials.py")
         call(PY,"sonar_study.py")
-        call(PY,"-m","unittest","-v","test_compact","test_aw","test_ax","test_imu","test_xh","test_at","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
+        call(PY,"-m","unittest","-v","test_compact","test_aw","test_ax","test_ay","test_imu","test_xh","test_at","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
     if q.action in ("test", "rebuild"):
         verify()
 

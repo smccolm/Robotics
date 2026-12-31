@@ -15,7 +15,7 @@ import {panView} from '/pan.js';
 const $=id=>document.getElementById(id);
 const all=query=>Array.from(document.querySelectorAll(query));
 const views={
-  timing:['Control timing','Compare the two firmware builds with the same simulated inputs. The amber line marks the deadline. Times are relative to the start of one control scan.',
+  timing:['Control timing','Compare firmware responses to the same fault, then check the voltages at both motor drivers and the servo board. All traces are simulated.',
     [0,0,100],[0,0,0],140,[]],
   drivers:['Motor drivers','Pololu 2130 · Select a pin to follow its connection. Other deck components are hidden. Both drivers share one fault line.',
     [85,-16,101],[65,14,48],38,[]],
@@ -351,8 +351,7 @@ async function mount(){
     drivers.show(id==='drivers');
     displayTiming(id==='timing');
     if(id==='feed')feed.open();
-    if(scope)$('afHint').textContent='Move the cursor to read both traces   ·   Simulation';
-    if(id==='timing')$('afHint').textContent='EN high enables motors   ·   OE high inhibits servos   ·   Simulation';
+    if(scope && id!=='timing')$('afHint').textContent='Move the cursor to read both traces   ·   Simulation';
     if(id==='heat')$('afHint').textContent='Drag to read temperatures   ·   Simulation';
     if(id==='sonar')$('afHint').textContent='Drag to read both runs   ·   Simulation';
     if(live){

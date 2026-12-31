@@ -7,7 +7,8 @@
     "readback": "Slow servo readback",
     "held": "Blocked sensor read",
     "silent": "Control task stalls at 150 ms",
-    "masked": "Timer also blocked",
+    "masked": "Timer blocked before update",
+    "after": "Freeze after update",
     "radio": "Late command reception",
     "expired": "Old command during readback",
     "brake": "Link loss with responsive task",
@@ -55,6 +56,18 @@
       "stale": 400
     },
     "timer_masked": {
+      "cases": 400,
+      "enabled": 400,
+      "renewed": 400,
+      "late": 0,
+      "writes": 0,
+      "max_on": 5474,
+      "first_off": null,
+      "last_off": null,
+      "overrun": 30700,
+      "stale": 400
+    },
+    "freeze_after": {
       "cases": 400,
       "enabled": 400,
       "renewed": 400,
@@ -15608,6 +15621,2468 @@
         "phase_us": 950,
         "overhead_us": 30,
         "masked": 1,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      }
+    ],
+    "after": [
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 0,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 50,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 100,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 150,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 200,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 250,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 300,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 350,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 400,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 450,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 500,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 550,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 600,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 650,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 700,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 750,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 800,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 850,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 900,
+        "overhead_us": 30,
+        "masked": 2,
+        "start_us": 0,
+        "age_ms": 150,
+        "end_us": 40000,
+        "renewals": 1,
+        "last_on_us": 5474,
+        "first_off_us": -1,
+        "enabled": 1,
+        "inhibit": 0,
+        "trip": 1,
+        "brake": 0,
+        "watchdog": 0,
+        "bank": 0,
+        "late_pwm": 0,
+        "sequence": 18,
+        "scan_us": 1131404,
+        "remaining_us": 9596,
+        "pwm": -388,
+        "events": [
+          [
+            0,
+            "EN",
+            1
+          ],
+          [
+            0,
+            "OE",
+            0
+          ],
+          [
+            0,
+            "PWM",
+            -388
+          ],
+          [
+            20,
+            "ready",
+            5
+          ],
+          [
+            500,
+            "idle",
+            0
+          ],
+          [
+            500,
+            "volts",
+            5
+          ],
+          [
+            980,
+            "idle",
+            0
+          ],
+          [
+            980,
+            "amps",
+            5
+          ],
+          [
+            1460,
+            "idle",
+            0
+          ],
+          [
+            1460,
+            "probeA",
+            5
+          ],
+          [
+            1940,
+            "idle",
+            0
+          ],
+          [
+            1940,
+            "probeB",
+            5
+          ],
+          [
+            2420,
+            "idle",
+            0
+          ],
+          [
+            2420,
+            "write",
+            14
+          ],
+          [
+            3710,
+            "idle",
+            0
+          ],
+          [
+            3710,
+            "verify",
+            19
+          ],
+          [
+            5450,
+            "idle",
+            0
+          ],
+          [
+            5468,
+            "PWM",
+            -388
+          ],
+          [
+            5574,
+            "UDP",
+            12
+          ]
+        ]
+      },
+      {
+        "path": "silence",
+        "point": "",
+        "pause_us": 0,
+        "fault": 0,
+        "phase_us": 950,
+        "overhead_us": 30,
+        "masked": 2,
         "start_us": 0,
         "age_ms": 150,
         "end_us": 40000,

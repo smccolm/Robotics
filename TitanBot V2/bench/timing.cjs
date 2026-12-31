@@ -18,13 +18,18 @@ fs.mkdirSync('.cache',{recursive:true});
       await p.locator('#afStage').screenshot({path:'.cache/'+name+'.png'});
     };
     const move=(id,t)=>el(id).evaluate((s,t)=>{s.value=t;s.dispatchEvent(new Event('input'))},t);
-    const files=['previous','compact'].map(k=>JSON.parse(fs.readFileSync('results/ax-'+k+'.json')));
+    const files=['software','compact'].map(k=>JSON.parse(fs.readFileSync('results/ax-'+k+'.json')));
     await p.goto('http://127.0.0.1:'+(process.env.TITAN_PORT||8790)+'/#control-timing');
     await el('Panel').waitFor();
-    await p.waitForFunction(()=>document.getElementById('axCase').value==='silent');
+    await p.waitForFunction(()=>document.getElementById('axCase').value==='after');
+    assert.match(await el('Before').innerText(),/Still enabled/);
+    assert.match(await el('After').innerText(),/Cut at 9.340 ms/);
+    await snap('pulseAY');
+    await el('Variant').selectOption('0');
+    await el('Case').selectOption('silent');
     assert.match(await el('Before').innerText(),/Cut at 24.820 ms/);
-    assert.match(await el('After').innerText(),/Cut at 9.820 ms/);
-    await snap('timingAX');
+    await el('Variant').selectOption('1');
+    assert.match(await el('Before').innerText(),/Cut at 9.820 ms/);
     await p.screenshot({path:'.cache/ax-screen.png',fullPage:true});
     for(const name of Object.keys(files[1].examples)){
       await el('Case').selectOption(name);
@@ -45,7 +50,23 @@ fs.mkdirSync('.cache',{recursive:true});
     await el('Case').selectOption('first');
     await snap('ax-first');
     await el('Case').selectOption('masked');
-    assert.match(await el('After').innerText(),/Still enabled/);
+    assert.match(await el('After').innerText(),/Cut at/);
+    await el('Analog').click();
+    await el('Gate').waitFor();
+    const volts=JSON.parse(fs.readFileSync('results/ay-scope.json'));
+    for(const [key,v] of Object.entries(volts)){
+      await el('Gate').selectOption(key);
+      for(const [id,threshold] of [['Before','sleep_ns'],['After','oe_ns']]){
+        const value=await el(id).innerText(),cut=v[threshold];
+        assert.ok(value.includes(cut==null?'Limit missed':cut.toFixed(1)+' ns'));
+      }
+      await move('Time',v.ns.length-1);
+      assert.equal(await el('Stamp').innerText(),v.ns.at(-1)+' ns');
+    }
+    await el('Gate').selectOption('heavy');
+    await move('Time',108);
+    await snap('gateAY');
+    await el('Digital').click();
     await el('Back').click();
     assert.ok(await el('Chart').isHidden());
     await p.click('#awTiming');
@@ -58,9 +79,14 @@ fs.mkdirSync('.cache',{recursive:true});
     await p.mouse.click(box.x+2,box.y+80);
     assert.equal(await el('Time').inputValue(),'0');
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await el('Analog').click();
+    await el('Gate').selectOption('shift');
+    await snap('ay-mobile');
+    assert.match(await el('Before').innerText(),/Limit missed/);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await click('built');
     assert.ok(await el('Panel').isHidden());
     assert.deepEqual(errors,[]);
-    console.log('All 14 timing scenarios, pin transitions at two offsets, deep link, switching and narrow view passed.');
+    console.log('Three builds, 15 timing scenarios, seven receiver tests, pin transitions at two offsets, deep link, switching and narrow view passed.');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,5 +1,7 @@
 # Physical qualification plan
 
+Check [hardware expiry and recovery](Pulse.md#measurements-before-operation) first. A simultaneous loss of CPU and peripheral clock can leave the motor and servo requests active.
+
 Run the [compact timing checks](Timing.md#measure-before-driving) with the loads disconnected. Compare GPIO8 and GPIO47 with both local sleep inputs and the final PWM gate. Capture the actual worst latency of the eight motor writes, I²C readback and timer service. Keep these measurements separate from the synthetic timing traces.
 
 Before accepting the [AU heat sink](../electronics/ag/Cooler.md), keep the system unpowered. Check package top dimensions, adhesive condition, fastener reach, vertical tray clearance, loose-part containment and cable clearance. Use a sacrificial assembly for hot bond retention and vibration. Record actual temperatures, dwell time, tray displacement and any change in bond or electrical isolation. The component heat rating alone cannot establish bond retention.

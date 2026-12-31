@@ -247,8 +247,15 @@ bool setupPca(){
 bool requested=false;
 uint32_t disabledAt=0;
 #endif
+#ifdef COMMAND_FEEDBACK
+#include "pulse_permit.h"
+#endif
 void stopServos(){
+#ifdef COMMAND_FEEDBACK
+    pulse::servoOff();
+#else
     digitalWrite(PIN_SERVO_OE,HIGH);
+#endif
 #ifdef FRAME_WINDOW
     if(requested){requested=false;disabledAt=millis();}
 #ifdef VERIFIED_PWM
@@ -261,8 +268,12 @@ static_assert(PIN_ENABLE==8 && PIN_SERVO_OE==47,"Recheck ISR GPIO banks");
 static portMUX_TYPE permitMux=portMUX_INITIALIZER_UNLOCKED;
 static verified::PermitTimer permit;
 static inline __attribute__((always_inline)) void revoke(){
+#ifdef COMMAND_FEEDBACK
+    pulse::cut();
+#else
     GPIO.out_w1tc=1u<<PIN_ENABLE;
     GPIO.out1_w1ts.data=1u<<(PIN_SERVO_OE-32);
+#endif
 }
 #ifdef COMMAND_FEEDBACK
 static_assert(PIN_FAULT_N==40,"Recheck driver input bank");
@@ -315,6 +326,10 @@ static bool IRAM_ATTR checkPermit(void*){
     if(!faultHigh())bridgeCut.falling(permit.armed);
     if(bridgeCut.pending || bridgeCut.locked)revoke();
     const uint64_t now=esp_timer_get_time();
+    // Latch a gap before overwriting its evidence. The ISR can be first
+    // to run on resumption, ahead of a pending STOP or link-loss brake.
+    if(permit.armed && !driveWindow.attended(now))permit.tripped=true;
+    driveWindow.service=now;
     if(permit.expire(uint32_t(now)) || driveWindow.expired(now) ||
        (driveWindow.scanEnd && now>=driveWindow.scanEnd))revoke();
 #else
@@ -345,21 +360,32 @@ static bool publish(bool servos){
     const uint64_t now=esp_timer_get_time();
     const uint32_t stamp=uint32_t(now);
 #ifdef COMMAND_FEEDBACK
-    const bool healthy=bridgeCut.check(stamp,faultHigh(),true) && driveWindow.allows(now,servos);
+    if(permit.armed && !driveWindow.attended(now))permit.tripped=true;
+    const bool priorOK=!servos || !permit.armed ||
+        (pulse::pins(true,false) && !driveWindow.expired(now+pulse::advance+pulse::guard));
+    const bool healthy=bridgeCut.check(stamp,faultHigh(),true) && priorOK &&
+                       driveWindow.attended(now) && driveWindow.allows(now,servos);
 #else
     const bool healthy=true;
 #endif
-    const bool on=healthy && !returnFell && !ctl.returnLock && permit.renew(stamp);
+    bool on=healthy && !returnFell && !ctl.returnLock && permit.renew(stamp);
+#ifdef COMMAND_FEEDBACK
+    if(on && !pulse::issue(now,driveWindow.candidate,servos)){
+        permit.tripped=true;
+        on=false;
+    }
+#endif
 #else
     const bool on=permit.renew(uint32_t(esp_timer_get_time()));
 #endif
     if(on){
 #ifdef COMMAND_FEEDBACK
         driveWindow.confirm();
-#endif
+#else
         if(servos)GPIO.out1_w1tc.data=1u<<(PIN_SERVO_OE-32);
         else GPIO.out1_w1ts.data=1u<<(PIN_SERVO_OE-32);
         GPIO.out_w1ts=1u<<PIN_ENABLE;
+#endif
     }else revoke();
     portEXIT_CRITICAL(&permitMux);
     return on;
@@ -391,6 +417,9 @@ void inhibit(){
 #ifdef VERIFIED_PWM
     portENTER_CRITICAL(&permitMux);
     revoke();
+#ifdef COMMAND_FEEDBACK
+    if(permit.armed && !driveWindow.attended(esp_timer_get_time()))permit.tripped=true;
+#endif
     permit.disable();
 #ifdef COMMAND_FEEDBACK
     driveWindow.disable();
@@ -414,7 +443,10 @@ static void publicationFailed(){
 static bool outputsInTime(bool servos){
     portENTER_CRITICAL(&permitMux);
     const uint64_t now=esp_timer_get_time();
-    const bool ok=driveWindow.allows(now+DriveWindow::writeUs,servos)
+    const uint64_t until=now+DriveWindow::writeUs;
+    const bool ok=driveWindow.attended(now) && driveWindow.allows(until,servos)
+                  && driveWindow.candidate>until+pulse::advance+pulse::guard
+                  && (!servos || !permit.armed || pulse::pins(true,false))
                   && !permit.expire(uint32_t(now));
     if(!ok)revoke();
     portEXIT_CRITICAL(&permitMux);
@@ -586,7 +618,13 @@ void setup(){
     inhibit();Wire.begin(PIN_SDA,PIN_SCL,100000);Wire.setTimeOut(2);
 #ifdef FRAME_WINDOW
     // During a warm reboot, let the RC clear before touching PCA registers.
+#ifdef COMMAND_FEEDBACK
+    const bool pulser=pulse::configure();
+    delay(pulser?240:250);
+    pwmOK &= pulser;
+#else
     delay(250);
+#endif
 #endif
     ready=pwmOK && setupMonitor() && setupPca();
 #ifdef VERIFIED_PWM

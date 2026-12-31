@@ -58,7 +58,7 @@ class Actuation(unittest.TestCase):
         self.assertGreater(before["silence"]["overrun"],15000)
         self.assertLess(after["silence"]["overrun"],1000)
         for x in self.now["examples"]["silent"]:
-            self.assertTrue(0<=x["first_off_us"]-x["remaining_us"]<1000)
+            self.assertEqual(x["remaining_us"]-x["first_off_us"],256)
             self.assertEqual((x["enabled"],x["inhibit"]),(0,1))
 
     def test_braking_and_stop(self):
@@ -70,7 +70,7 @@ class Actuation(unittest.TestCase):
 
     def test_failure_controls(self):
         after=self.now["groups"]
-        self.assertEqual(after["timer_masked"]["enabled"],400)
+        self.assertEqual(after["timer_masked"]["enabled"],0)
         for x in self.now["examples"]["bank"]:
             self.assertEqual((x["enabled"],x["inhibit"],x["bank"],x["trip"]),(0,1,1,7))
         for x in self.now["examples"]["post"]:

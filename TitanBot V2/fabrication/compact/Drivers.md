@@ -38,7 +38,7 @@ The [link sensitivity sweep](../../results/aw-links.csv) uses 70 °C copper and 
 
 ## Shutdown timing
 
-The [AX scan study](../../bench/Timing.md) adds delayed sensor reads and command expiry to these fault checks. [View both firmware builds](http://127.0.0.1:8790/#control-timing).
+The [AY output study](../../bench/Pulse.md) follows the permit through Z02 to both SLP pads and the AA01 receiver. Confirm the local ground offsets and inhibition on the bench. The [AX scan study](../../bench/Timing.md) adds delayed sensor reads and command expiry to these fault checks. [Compare all three firmware builds](http://127.0.0.1:8790/#control-timing).
 
 The [compact firmware](../../src/main.cpp) shares one active-low GPIO40 fault input between both carriers. Its falling edge drops GPIO8 and inhibits servos via GPIO47. A 1 ms timer also checks the line. Foreground code checks it before renewing drive or brake permission. A fault with permission active latches through line recovery and STOP. Isolate power, diagnose the cause and reset before the normal jaw inspection and fresh neutral arm. A low line while idle restarts a required 250 ms high interval. Telemetry can report a high line and still show bridge trip 6. It cannot identify a specific motor.
 

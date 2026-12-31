@@ -1,12 +1,12 @@
 # TitanBot V2 engineering lab
 
-**AX · Control timing on the AF01 AV deck · 31 December 2026 · Unbuilt**
+**AY · Hardware timeout on the AF01 AV deck · 31 December 2026 · Unbuilt**
 
 [Interactive model](http://127.0.0.1:8790/) · [Complete STEP](fabrication/compact/TitanBot-AF.zip) · [Build and service notes](fabrication/compact/README.md) · [Buy](fabrication/compact/buy.csv) · [Make](fabrication/compact/make.csv) · [Wiring](fabrication/compact/harness.csv) · [KiCad](electronics/deck/Deck.kicad_pro)
 
 ![Compact upper deck and printed switch guard](renders/compactAF.png)
 
-[Control timing](http://127.0.0.1:8790/#control-timing) compares GPIO8 and GPIO47 during a delayed arm, motion, braking, STOP and communication stalls. A 1 ms timer checks both the 160 ms command age and an unfinished 10 ms scan. The existing 19 ms output watchdog covers later stalls. [Read the test results and limitations](bench/Timing.md). With the task and the timer both blocked, the simulated outputs remain enabled. Keep an independent power disconnect available.
+[Control timing](http://127.0.0.1:8790/#control-timing) opens at **Freeze after update**. A hardware pulse now expires on the existing S3 controller even if the task and its interrupt stop. Compare the three firmware builds, then select **Receiver volts** for the [Z02 circuit and recovery study](bench/Pulse.md). If the MCPWM clock also stops, enable can remain high. Keep actuator power isolated during initial tests. [Earlier software timing study](bench/Timing.md).
 
 [Motor drivers](http://127.0.0.1:8790/#motor-drivers) traces all 32 positions on the two Pololu #2130 carriers. Choose **Motor mount → Trace driver output** to follow a specific wheel. [Fit B34 on each carrier](fabrication/compact/Drivers.md) and **leave X36 and X41 empty** on the deck. Compare polling and interrupt response with the simulated fault slider. Motor and servo inhibition still needs hardware validation.
 

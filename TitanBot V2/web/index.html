@@ -44,7 +44,7 @@
         <div id="afStage">
           <div id="afView"></div>
           <section id="axChart" hidden aria-label="Simulated control timing comparison">
-            <div><strong>OUTPUT TIMING</strong><span id="axSpan"></span></div>
+            <div><strong id="axHeading">OUTPUT TIMING</strong><span id="axSpan"></span></div>
             <canvas id="axPlot" role="img" aria-label="I²C work, motor enable and servo inhibit for previous and revised firmware"></canvas>
             <label>Cursor <input id="axTime" type="range" step="1" min="0" value="0"><output id="axStamp"></output></label>
           </section>
@@ -218,14 +218,20 @@
             <a href="/compact/AK01.step" download>STEP ↓</a>
           </div>
           <section id="axPanel" hidden>
+            <div class="afActions"><button id="axDigital" aria-pressed="true">Firmware</button><button id="axAnalog" aria-pressed="false">Receiver volts</button></div>
+            <div id="axFirmware">
+            <label for="axVariant">Compare with</label>
+            <select id="axVariant"><option value="1">AX · Software timer</option><option value="0">AW · Original watchdog</option></select>
             <label for="axCase">Test case</label>
             <select id="axCase"></select>
             <label for="axPhase">Timer offset <output id="axOffset"></output></label>
             <input id="axPhase" type="range" min="0" step="1" max="19" value="0">
+            </div>
+            <select id="axGate" aria-label="Receiver test" hidden></select>
             <div id="axBefore"></div>
             <div id="axAfter"></div>
             <p id="axNote"></p>
-            <div class="afActions"><button id="axBack">Driver pins</button><a href="/Timing.md">Study</a><a href="/ax-run-compact.csv">Runs</a></div>
+            <div class="afActions"><button id="axBack">Driver pins</button><a href="/Pulse.md">Study</a><a id="axData" href="/ay-pulse.csv">Trials</a></div>
           </section>
           <section id="awPanel" hidden>
             <div role="group" aria-label="Motor driver"><button data-side="L">Left · X32</button><button data-side="R">Right · X37</button></div>

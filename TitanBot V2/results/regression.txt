@@ -56,6 +56,13 @@ test_healthy_transactions (test_ax.Actuation.test_healthy_transactions) ... ok
 test_host_firmware (test_ax.Actuation.test_host_firmware) ... timing_board.cpp
 ok
 test_old_and_new_deadlines (test_ax.Actuation.test_old_and_new_deadlines) ... ok
+test_hardware_failures (test_ay.HardwarePermit.test_hardware_failures) ... ok
+test_loaded_receivers (test_ay.HardwarePermit.test_loaded_receivers) ... ok
+test_margin (test_ay.HardwarePermit.test_margin) ... ok
+test_missed_service_and_frozen_processor (test_ay.HardwarePermit.test_missed_service_and_frozen_processor) ... ok
+test_real_firmware (test_ay.HardwarePermit.test_real_firmware) ... timing_board.cpp
+ok
+test_resumption (test_ay.HardwarePermit.test_resumption) ... ok
 test_analog_capture (test_bleed.WBoard.test_analog_capture) ... ok
 test_connected_parts (test_bleed.WBoard.test_connected_parts) ... ok
 test_dashboard (test_bleed.WBoard.test_dashboard) ... ok
@@ -227,7 +234,7 @@ test_sourcing_and_prints (test_lab.EngineeringTests.test_sourcing_and_prints) ..
 test_spice_and_power (test_lab.EngineeringTests.test_spice_and_power) ... ok
 test_stalled_motion (test_lab.EngineeringTests.test_stalled_motion) ... ok
 test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and_nut_bores) ... ok
-test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... Executing <Task pending name='Task-17' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1467> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.187 seconds
+test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... Executing <Task pending name='Task-17' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1467> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.156 seconds
 ok
 test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
@@ -402,6 +409,6 @@ test_registration (test_xh.Headers.test_registration) ... ok
 test_springs (test_xh.Headers.test_springs) ... ok
 
 ----------------------------------------------------------------------
-Ran 389 tests in 227.537s
+Ran 395 tests in 203.561s
 
 OK

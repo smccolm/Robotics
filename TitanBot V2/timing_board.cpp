@@ -12,11 +12,14 @@
 #include "compact_flags.h"
 
 namespace sim {
+void until(uint64_t end);
 struct Event {uint64_t time; std::string name; int value;};
 struct Bench {
     uint64_t us=0, poll=0, alarm=0, origin=0, start=0;
     unsigned phase=0, overhead=30, wireHz=100000;
     bool enable=false, inhibit=true, record=false, masked=false, hit=false;
+    bool staticOE=true,staticEN=false,deferred=false;
+    unsigned locked=0;
     int extra=0, fault=0, publications=0, writes=0, lateWrites=0;
     int64_t lastOn=-1, firstOff=-1;
     const char *point="";
@@ -29,11 +32,14 @@ struct Bench {
     void step(unsigned delta){
         const auto end=us+delta;
         while(poll && poll<=end){
-            us=poll;
+            until(poll);
             poll+=alarm;
-            if(!masked)isr(nullptr);
+            if(!masked){
+                if(locked)deferred=true;
+                else isr(nullptr);
+            }
         }
-        us=end;
+        until(end);
     }
     bool stretch(const char *key){
         if(hit || std::strcmp(key,point))return false;
@@ -41,7 +47,9 @@ struct Bench {
         step(extra);log("resume");return true;
     }
     void gate(bool on){
+#ifndef AY_PULSE
         if(on && record){lastOn=us-start;++publications;}
+#endif
         if(enable!=on){
             if(!on && record && firstOff<0)firstOff=us-start;
             log("EN",on);
@@ -65,8 +73,11 @@ constexpr int WIFI_AP=0,TIMER_GROUP_0=0,TIMER_0=0,TIMER_ALARM_EN=1,TIMER_PAUSE=0
     TIMER_INTR_LEVEL=0,TIMER_COUNT_UP=0,TIMER_AUTORELOAD_EN=1,ESP_INTR_FLAG_IRAM=1,ESP_OK=0;
 using portMUX_TYPE=int;
 constexpr int portMUX_INITIALIZER_UNLOCKED=0;
-void portENTER_CRITICAL(int*){}
-void portEXIT_CRITICAL(int*){}
+void portENTER_CRITICAL(int*){++b.locked;}
+void portEXIT_CRITICAL(int*){
+    assert(b.locked);
+    if(!--b.locked && b.deferred){b.deferred=false;b.isr(nullptr);}
+}
 void portENTER_CRITICAL_ISR(int*){}
 void portEXIT_CRITICAL_ISR(int*){}
 int64_t esp_timer_get_time(){return b.us;}
@@ -95,8 +106,18 @@ struct Servo {
         void operator=(uint32_t value){assert(value==(1u<<15));b.oe(high);}
     } data;
 };
+struct MatrixRoute {
+    uint32_t value=1280;
+    void operator=(uint32_t word);
+};
 struct {
-    struct {uint32_t val=(1u<<7)|(1u<<8);} in1;
+    struct {MatrixRoute val;} func_out_sel_cfg[48];
+    struct {operator uint32_t() const {return uint32_t(b.enable)<<8;}} in;
+    struct {
+        struct {
+            operator uint32_t() const {return (1u<<7)|(1u<<8)|(uint32_t(b.inhibit)<<15);}
+        } val;
+    } in1;
     Gate out_w1ts{true},out_w1tc{false};
     Servo out1_w1ts{{true}},out1_w1tc{{false}};
 } GPIO;
@@ -105,8 +126,8 @@ void attachInterrupt(int,void(*)(),int){}
 void attachInterruptArg(int,void(*)(void*),void*,int){}
 bool digitalRead(int pin){return (GPIO.in1.val>>(pin-32))&1;}
 void digitalWrite(int pin,int level){
-    if(pin==8)b.gate(level!=0);
-    if(pin==47)b.oe(level!=0);
+    if(pin==8)b.gate(b.staticEN=level!=0);
+    if(pin==47)b.oe(b.staticOE=level!=0);
 }
 int ledcSetup(int,int f,int bits){assert(bits==10);return f;}
 void ledcAttachPin(int,int){}
@@ -212,11 +233,20 @@ struct WirePort {
     }
     int read(){return buf[p++];}
 } Wire;
+#ifdef AY_PULSE
+#include "pulse_board.h"
+#else
+void sim::until(uint64_t end){b.us=end;}
+#endif
 #include "main.cpp"
 
 namespace sim {
 void boot(uint64_t origin,unsigned phase){
     b=Bench{};b.origin=b.us=origin;b.phase=phase;
+    GPIO={};
+#ifdef AY_PULSE
+    MCPWM0=Group{};
+#endif
     Wire=WirePort{};
     Wire.bank[0x6b][0x0f]=0x6c;Wire.bank[0x6b][0x1e]=2;
     Wire.bank[0x1e][0x0f]=0x3d;Wire.bank[0x1e][0x27]=8;
@@ -231,7 +261,11 @@ void boot(uint64_t origin,unsigned phase){
 #ifdef AX_WINDOW
     driveWindow={};
 #endif
-    setup();assert(ready && !b.enable && b.inhibit && b.isr);
+    setup();
+#ifdef AY_PULSE
+    if(!startupFault)
+#endif
+    assert(ready && !b.enable && b.inhibit && b.isr);
     Frame subscribe{};subscribe.version=2;subscribe.mode=3;udp.queue(subscribe);
 }
 void inputs(){
@@ -257,7 +291,7 @@ void send(uint8_t mode,int x=0){
     udp.queue(packet);
 }
 void run(const std::string& path,const char *point,int us,int fault,int phase,
-         unsigned overhead,bool masked,uint64_t origin,bool trace){
+         unsigned overhead,int masked,uint64_t origin,bool trace){
     boot(origin,phase);
     for(int i=0;i<55;i++)period();
     assert(ctl.blower.valid(millis()) && ctl.local.valid(millis()));
@@ -288,10 +322,11 @@ void run(const std::string& path,const char *point,int us,int fault,int phase,
         }else send(DRIVE,-600);
     }
     b.record=true;b.start=b.us;b.overhead=overhead;
-    b.masked=masked;b.extra=us;b.point=point;b.fault=fault;
+    b.masked=masked==1;b.extra=us;b.point=point;b.fault=fault;
     const auto startAge=millis()-ctl.last;
     b.log("EN",b.enable);b.log("OE",b.inhibit);b.log("PWM",b.duty[0]-b.duty[1]);
     inputs();loop();
+    if(masked==2)b.masked=true;
     if(path=="silence" && b.us-b.start<40000)b.step(unsigned(40000-(b.us-b.start)));
     if(*point && !b.hit){
         std::fprintf(stderr,"Point absent %s %s %d state %d\n",path.c_str(),point,us,int(ctl.state));
@@ -358,8 +393,123 @@ void train(unsigned overhead,unsigned phase,uint64_t origin){
         (unsigned long long)origin,(unsigned long long)duration,scans,late,slots,scans<2?0:fastest,
         slowest,maxWork,maxPublish,int(trip),int(on),(unsigned long long)(b.us-stopAt));
 }
+#ifdef AY_PULSE
+void resume(unsigned pause,bool near,bool stop,bool interruptFirst){
+    boot(0,0);
+    for(int i=0;i<55;i++)period();
+    send(INSPECTED);period();send(ARM);period();
+    for(int i=0;i<17;i++){send(DRIVE,-600);period();}
+    if(near)while(uint32_t(millis()-ctl.last)<150)period();
+    else send(DRIVE,-600);
+    b.start=b.us;b.record=true;
+    inputs();loop();
+    b.masked=true;
+    assert(b.enable && !b.inhibit && b.lastOn>=0);
+    const uint64_t gap=b.start+b.lastOn+pause;
+    assert(gap>b.us); b.step(unsigned(gap-b.us));
+    const bool dropped=!b.enable && b.inhibit;
+    b.masked=false;
+    if(interruptFirst)b.isr(nullptr);
+    if(stop){Frame f{};f.version=2;f.mode=STOP;udp.queue(f);}
+    for(int i=0;i<6;i++){
+        inputs();loop();
+        if(i==2)send(ARM);
+        b.step(10000);
+    }
+    int woke=0;
+    for(const auto &e:b.events)if(e.name=="EN" && e.value && b.start+e.time>=gap)++woke;
+    std::printf("%u,%d,%d,%d,%d,%d,%d,%d,%d\n",pause,int(near),int(stop),int(interruptFirst),int(dropped),woke,int(permit.tripped),int(b.enable),int(b.inhibit));
+}
+#endif
+#ifdef AY_PULSE
+// Exercise the production publication, emergency cuts and boot diagnostics.
+// Negative controls keep the raw data, including outputs that stay high.
+void challenge(const char* what,int rate,unsigned phase){
+    const std::string kind(what);
+    startupFault=kind=="no_sync_boot"?1:kind=="no_compare_boot"?2:
+        kind=="halt_boot"?3:kind=="half_rate_boot"?4:kind=="double_rate_boot"?5:
+        kind=="slow_boot"?6:kind=="fast_boot"?7:0;
+    boot(0,phase);
+    if(startupFault){
+        if(ready)std::fprintf(stderr,"Startup accepted %s\n",what);
+        assert(!ready && !b.enable && b.inhibit && !b.isr);
+        for(int i=0;i<55;i++)period();
+        send(INSPECTED);period();send(ARM);period();send(DRIVE,-600);period();
+        assert(!ctl.active() && !b.enable && b.inhibit);
+        std::printf("%s,%d,%u,0,0,0,0,0,0,0,1,0,0,0,0\n",what,MCPWM0.frozen?0:int(MCPWM0.rate),phase);
+        return;
+    }
+    for(int i=0;i<55;i++)period();
+    send(INSPECTED);period();send(ARM);period();
+    for(int i=0;i<17;i++){send(DRIVE,-600);period();}
+    assert(ctl.active() && b.enable && !b.inhibit);
+    if(kind=="expiry")while(uint32_t(millis()-ctl.last)<150)period();
+    else send(DRIVE,kind=="braking"?500:-600);
+    b.record=true;b.start=b.us;
+    MCPWM0.ignoreSync=kind=="ignore_sync";
+    MCPWM0.frozen=kind=="halt_refresh";
+    inputs();loop();
+    if(kind=="ignore_sync" || kind=="halt_refresh"){
+        assert(permit.tripped && !b.enable && b.inhibit && !ctl.active());
+        send(ARM);period();
+        assert(!b.enable && b.inhibit);
+    }else{
+        assert(b.enable && b.inhibit==(kind=="braking"));
+    }
+    const auto end=driveWindow.liveEnd;
+    const auto on=b.lastOn;
+    const auto budget=end>b.start?end-b.start:0;
+    const auto remaining=end>b.start?std::min<uint64_t>(budget,uint64_t(on)+19000):0;
+    // Shift the unserviced peripheral immediately after the refresh. Rate
+    // error is an input disturbance, independent of CPU clock and phase.
+    b.masked=kind!="serviced";
+    MCPWM0.rate=rate;
+    MCPWM0.residue=(phase%1000)*1000;
+    MCPWM0.lostCompare=kind=="no_compare";
+    MCPWM0.frozen=MCPWM0.frozen || kind=="halt_all" || kind=="serviced" || kind=="direct_cut";
+    if(kind=="direct_cut"){
+        b.step(250);bridgeFell();
+    }
+    b.step(250000);
+    int rises=0,highOE=0,compares=0,peaks=0,restarts=0;
+    bool fell=false;
+    for(auto &e:b.events){
+        if(e.name=="EN"){
+            if(e.value){rises++;if(fell)restarts++;}
+            else fell=true;
+        }
+        if(e.name=="OE" && e.value)highOE++;
+        if(e.name=="compare")compares++;
+        if(e.name=="peak")peaks++;
+    }
+    assert(!restarts && !rises);
+    assert(kind=="halt_all"?b.enable && !b.inhibit:!b.enable && b.inhibit);
+    std::printf("%s,%d,%u,%d,%lld,%llu,%lld,%d,%d,%d,%d,%d,%d,%d,%d\n",what,MCPWM0.frozen?0:rate,phase,
+        int(ready),end?(long long)on:-1LL,(unsigned long long)remaining,(long long)b.firstOff,
+        compares,peaks,int(b.enable),int(b.inhibit),restarts,int(permit.tripped),int(bridgeLatched()),highOE);
+}
+#endif
 }
 int main(int argc,char **argv){
+#ifdef AY_PULSE
+    if(argc==2 && !std::strcmp(argv[1],"resume")){
+        for(unsigned pause:{4000u,6000u,10000u,14000u,16000u,18744u,19000u,21000u,30000u,40000u,180000u,250000u}){
+            for(bool near:{false,true})for(bool stop:{false,true})for(bool first:{false,true})sim::resume(pause,near,stop,first);
+        }
+        return 0;
+    }
+    if(argc==2 && !std::strcmp(argv[1],"challenge")){
+        for(const char *name:{"no_sync_boot","no_compare_boot","halt_boot","half_rate_boot","double_rate_boot","slow_boot","fast_boot"})
+            sim::challenge(name,1000000,0);
+        for(unsigned phase=0;phase<1000;phase+=10){
+            for(const char *name:{"no_compare","halt_all","serviced","direct_cut","ignore_sync","halt_refresh"})
+                sim::challenge(name,1000000,phase);
+            for(int rate:{990000,999000,1000000,1001000,1010000})
+                for(const char *name:{"drive","braking","expiry"})sim::challenge(name,rate,phase);
+        }
+        return 0;
+    }
+#endif
     if(argc==2 && !std::strcmp(argv[1],"train")){
         for(unsigned usec:{0u,30u,70u,150u,250u,400u,650u,800u})
             for(unsigned phase:{0u,250u,500u,750u})

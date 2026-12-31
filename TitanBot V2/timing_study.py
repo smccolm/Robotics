@@ -6,6 +6,7 @@ import os,shutil,subprocess
 from deck import ROOT,OUT,table,save
 
 OLD="e76c1f5e6f699d66478e31318a8d11734dbfe696"
+SOFTWARE="019657dd53bfcb0296a7aabfaad250ce67a91283"
 FIXTURE=ROOT/"timing_board.cpp"
 SRC=ROOT/"src"
 FIELDS="path point pause_us fault phase_us overhead_us masked start_us age_ms end_us renewals last_on_us first_off_us enabled inhibit trip brake watchdog bank late_pwm sequence scan_us remaining_us pwm".split()
@@ -28,22 +29,31 @@ def flags():
     return list(follow("env:compact_3v3"))
 
 
-def compile_board(folder,old):
+def compile_board(folder,old,early=False):
     if old:
         def source(p):
-            return subprocess.check_output(["git","show",OLD+":TitanBot V2/src/"+p.name],cwd=ROOT)
+            ref=SOFTWARE if old=="software" else OLD
+            return subprocess.check_output(["git","show",ref+":TitanBot V2/src/"+p.name],cwd=ROOT)
     else:
         def source(p):return p.read_bytes()
     for f in [SRC/"main.cpp",*sorted(SRC.glob("*.h"))]:
-        if old and f.name=="drive_window.h":continue
+        if old and (f.name=="pulse_permit.h" or (old!="software" and f.name=="drive_window.h")):continue
         (folder/f.name).write_bytes(source(f))
+    if early:
+        # Re-run the prototype margin with the same fixture and firmware.
+        p=folder/"pulse_permit.h"
+        data=p.read_text(encoding="utf-8")
+        assert data.count("advance=256,")==1
+        p.write_text(data.replace("advance=256,","advance=32,"),encoding="utf-8")
     # All stand-in declarations live in the test translation unit.
-    for f in ("driver/timer.h","soc/gpio_struct.h","esp_timer.h","Arduino.h","Wire.h","WiFi.h","WiFiUdp.h","esp_task_wdt.h"):
+    for f in ("driver/timer.h","soc/gpio_struct.h","esp_timer.h","Arduino.h","Wire.h","WiFi.h","WiFiUdp.h","esp_task_wdt.h",
+              "driver/periph_ctrl.h","soc/mcpwm_struct.h","soc/gpio_sig_map.h","soc/gpio_reg.h"):
         dst=folder/f
         dst.parent.mkdir(exist_ok=True)
         dst.write_text("")
-    (folder/"compact_flags.h").write_text("".join("#define "+k+"\n" for k in ["ARDUINO 10819",*flags(),*([] if old else ["AX_WINDOW 1"])]))
+    (folder/"compact_flags.h").write_text("".join("#define "+k+"\n" for k in ["ARDUINO 10819",*flags(),*(["AX_WINDOW 1"] if old=="software" else [] if old else ["AX_WINDOW 1","AY_PULSE 1"])]))
     shutil.copyfile(FIXTURE,folder/FIXTURE.name)
+    shutil.copyfile(ROOT/"pulse_board.h",folder/"pulse_board.h")
     target=folder/("ax.exe" if os.name=="nt" else "ax")
     if os.name=="nt":
         vs=Path(os.environ["ProgramFiles(x86)"])/"Microsoft Visual Studio/Installer/vswhere.exe"
@@ -57,18 +67,37 @@ def compile_board(folder,old):
     return target
 
 
+PULSE_FIELDS=("condition clock_hz phase_us ready publish_us due_us cut_us "
+              "compare peak enabled inhibit restarts watchdog fault oe_edges").split()
+
+
+def pulse_cases(binary):
+    log=subprocess.check_output([binary,"challenge"],text=True,cwd=binary.parent)
+    rows=[line.split(",") for line in log.splitlines()]
+    assert len(rows)==2107 and all(len(r)==len(PULSE_FIELDS) for r in rows)
+    return rows
+
+
 def run(cases,old=False,continuous=False):
     cache=ROOT/".cache"
     cache.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=cache) as tmp:
         binary=compile_board(Path(tmp),old)
         if continuous:
+            if not old:
+                table(OUT/"ay-pulse.csv",PULSE_FIELDS,pulse_cases(binary))
+                recover=subprocess.check_output([binary,"resume"],text=True,cwd=tmp)
+                table(OUT/"ay-resume.csv",("pause_us near_expiry stop interrupt_first dropped "
+                      "woke tripped enabled inhibit").split(),[r.split(",") for r in recover.splitlines()])
+                prototype=Path(tmp)/"early"
+                prototype.mkdir()
+                table(OUT/"ay-early.csv",PULSE_FIELDS,pulse_cases(compile_board(prototype,False,True)))
             log=subprocess.check_output([binary,"train"],text=True,cwd=tmp)
             rows=[list(map(int,line.split(","))) for line in log.splitlines()]
             assert len(rows)==64
             columns=("overhead_us phase_us origin_us duration_us scans work_over_10ms spacing_ge_11ms "
                      "min_spacing_us max_spacing_us max_work_us max_publish_us trip enabled stop_loop_us")
-            tag="previous" if old else "compact"
+            tag="software" if old=="software" else "previous" if old else "compact"
             table(OUT/f"ax-run-{tag}.csv",columns.split(),rows)
         data="".join(" ".join(map(str,line))+"\n" for line in cases)
         r=subprocess.run([binary],input=data,text=True,check=True,stdout=subprocess.PIPE,cwd=tmp)
@@ -91,7 +120,8 @@ EXAMPLES={
     "readback":("Slow servo readback","drive","verify",7500,0,False),
     "held":("Blocked sensor read","drive","volts",30000,0,False),
     "silent":("Control task stalls at 150 ms","silence","-",0,0,False),
-    "masked":("Timer also blocked","silence","-",0,0,True),
+    "masked":("Timer blocked before update","silence","-",0,0,True),
+    "after":("Freeze after update","silence","-",0,0,2),
     "radio":("Late command reception","drive","receive",32000,0,False),
     "expired":("Old command during readback","expiry","verify",7200,0,False),
     "brake":("Link loss with responsive task","lost","-",0,0,False),
@@ -121,6 +151,7 @@ def plan():
                 add("driving_late","drive",point,7500,phase=phase,start=start)
             add("silence","silence",phase=phase,start=start)
             add("timer_masked","silence",phase=phase,start=start,masked=True)
+            add("freeze_after","silence",phase=phase,start=start,masked=2)
             add("lost_brake","lost",phase=phase,start=start)
             add("slow_brake","range","probeA",9200,phase=phase,start=start)
             add("post_control","motion","motion",30000,phase=phase,start=start)
@@ -142,7 +173,7 @@ def plan():
 def study(old=False):
     names,cases=plan()
     rows=run(cases,old,continuous=True)
-    tag="previous" if old else "compact"
+    tag="software" if old=="software" else "previous" if old else "compact"
     groups={}
     examples={}
     limits=[]
@@ -166,7 +197,7 @@ def study(old=False):
         if off>=0:
             g["first_off"]=min(g["first_off"] if g["first_off"] is not None else off,off)
             g["last_off"]=max(g["last_off"] or 0,off)
-        if name in ("silence","timer_masked"):
+        if name in ("silence","timer_masked","freeze_after"):
             delta=(off if off>=0 else r["end_us"])-r["remaining_us"]
             g["overrun"]=max(g["overrun"] or 0,delta)
             g["stale"]+=int(delta>=1000)
@@ -176,12 +207,20 @@ def study(old=False):
             else:assert state==1 and r["enabled"] and not r["inhibit"]
         if name=="lost_brake":assert state==2 and r["brake"] and r["enabled"] and r["inhibit"]
         if name in ("nack","mismatch"):assert not r["enabled"] and r["inhibit"],r
-        if name=="post_control":assert r["watchdog"] and 19000<=off-r["last_on_us"]<20000
+        if name=="post_control":
+            assert r["watchdog"]
+            elapsed=off-r["last_on_us"]
+            assert (19000<=elapsed<20000 if old else elapsed==18744),r
+        if old=="software":
+            if name in ("timer_masked","freeze_after"):assert off==-1 and r["enabled"]
+            if name=="silence":assert off>=0 and 0<=delta<1000
         if not old:
             if name in ("first_late","driving_late","slow_brake"):
                 assert not r["enabled"] and r["inhibit"] and not r["renewals"] and state==7,r
-            if name=="silence":assert off>=0 and 0<=delta<1000
-            if name=="timer_masked":assert off==-1 and r["enabled"]
+            if name=="timer_masked":
+                assert off>=0 and delta<0 and not r["renewals"] and not r["enabled"] and r["inhibit"],r
+            if name in ("silence","freeze_after"):
+                assert off>=0 and delta==-256 and not r["enabled"] and r["inhibit"],r
             if name=="boundary":
                 # Budget the two 20 kHz periods before the first pin write.
                 start_pwm=r["pause_us"]+(5462 if r["path"]=="arm" else 5450)
@@ -191,7 +230,7 @@ def study(old=False):
           sum(map(len,examples.values())),"examples")
     for name,g in groups.items():print(name,g)
     table(OUT/f"ax-{tag}.csv","path overhead_us publish_us end_us enabled trip".split(),limits)
-    save(f"ax-{tag}.json",dict(source=OLD if old else "compact_3v3",interval_us=10000,
+    save(f"ax-{tag}.json",dict(source=SOFTWARE if old=="software" else OLD if old else "compact_3v3",interval_us=10000,
          titles={k:v[0] for k,v in EXAMPLES.items()},groups=groups,examples=examples))
 
 
@@ -199,4 +238,6 @@ if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser()
     parser.add_argument("--previous",action="store_true",help="requires the e76c1f5 tree in local Git history")
-    study(parser.parse_args().previous)
+    parser.add_argument("--software",action="store_true",help="reproduce AX at 019657d")
+    args=parser.parse_args()
+    study("software" if args.software else args.previous)

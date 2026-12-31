@@ -4,13 +4,18 @@
 namespace titan {
 // Compact controller only. One monotonic clock, expressed in microseconds.
 // The network timestamps are its low 32 bits AFTER division by 1000.
-// Only liveEnd and scanEnd are shared with the ISR, under the permit mux.
+// liveEnd, scanEnd and service are shared under the permit mux.
 struct DriveWindow {
     static constexpr uint64_t scanUs=10000;
     // Allow two 20 kHz periods for all eight sequential LEDC updates and
     // the final permit check. A scheduling margin, not measured WCET.
     static constexpr uint64_t writeUs=100;
     uint64_t began=0, candidate=0, liveEnd=0, scanEnd=0;
+    uint64_t service=0;
+#if defined(__GNUC__)
+    __attribute__((always_inline))
+#endif
+    inline bool attended(uint64_t now) const {return service && now-service<=2500;}
     void start(uint64_t now){began=now;}
     bool fresh(uint64_t now) const {return now-began<scanUs;}
     void propose(uint64_t now,uint32_t issuedMs,uint32_t durationMs){

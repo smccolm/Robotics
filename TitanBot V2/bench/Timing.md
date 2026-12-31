@@ -1,12 +1,14 @@
 # AX · Control timing on AF01 AV
 
-31 December 2026 · Host simulation · No board tested
+31 December 2026 · Historical AX software comparison · No board tested
 
-[Interactive comparison](http://127.0.0.1:8790/#control-timing) · [Current traces](../results/ax-compact.json) · [Previous traces](../results/ax-previous.json)
+The current build adds [AY hardware expiry](Pulse.md). The timing lab defaults to AX versus AY. This page preserves the earlier AW versus AX results.
+
+[Interactive comparison](http://127.0.0.1:8790/#control-timing) · [AX traces](../results/ax-software.json) · [Previous traces](../results/ax-previous.json)
 
 ![The command expires inside a stalled control task](../renders/timingAX.png)
 
-The default trace starts with a command that is already 150.404 ms old. Move the cursor between 9.820 and 24.820 ms. The revised path has dropped motor enable and raised servo inhibit. The earlier path still permits both. Choose **Timer also blocked** for the counterexample. The software has no way to change a pin during this simultaneous stall. The trace ends at 40 ms with permission still asserted. It cannot establish a maximum stop time.
+The AX control task stall trace starts with a command that is already 150.404 ms old. Move the cursor between 9.820 and 24.820 ms. The revised path has dropped motor enable and raised servo inhibit. The earlier path still permits both. Choose **Timer blocked before update** and inspect AX for the counterexample. The software has no way to change a pin during this simultaneous stall. The trace ends at 40 ms with permission still asserted. It cannot establish a maximum stop time.
 
 ## What changed
 
@@ -21,7 +23,7 @@ The previous 19 ms watchdog started at the last output update. Nothing had armed
 
 The build pins Arduino-ESP32 2.0.17 and ESP-IDF 4.4.7. [Wire](https://github.com/espressif/arduino-esp32/blob/2.0.17/libraries/Wire/src/Wire.cpp#L474) passes its timeout to the [I²C adapter](https://github.com/espressif/arduino-esp32/blob/2.0.17/cores/esp32/esp32-hal-i2c.c#L233). The [driver event loop](https://github.com/espressif/esp-idf/blob/v4.4.7/components/driver/i2c.c#L1378-L1396) allows a wait of at least its one-second alive interval for completion events. An interrupt can return much earlier. A 2 ms Wire setting alone cannot bound this path. The fixture injects delays directly and makes no prediction of hardware fault duration.
 
-[Arduino timekeeping](https://github.com/espressif/arduino-esp32/blob/2.0.17/cores/esp32/esp32-hal-misc.c#L154-L162) derives milliseconds from the microsecond timer. The [timer API](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32s3/api-reference/peripherals/timer.html) informs the interrupt setup. In the [compiled ESP32-S3 image](../results/firmware-compact.json) the timer callback at 0x403755cc calls the clock reader and critical-section entry and exit. State starts at 0x3fc9c0a8. Addresses depend on this exact build. RAM placement cannot bound interrupt latency. The [LEDC writes](https://github.com/espressif/arduino-esp32/blob/2.0.17/cores/esp32/esp32-hal-ledc.c#L82-L98) are sequential. The chosen 100 µs reserve is two 20 kHz periods and requires measurement.
+[Arduino timekeeping](https://github.com/espressif/arduino-esp32/blob/2.0.17/cores/esp32/esp32-hal-misc.c#L154-L162) derives milliseconds from the microsecond timer. The [timer API](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32s3/api-reference/peripherals/timer.html) informs the interrupt setup. In the [AX ESP32-S3 image](https://github.com/smccolm/Robotics/blob/019657dd53bfcb0296a7aabfaad250ce67a91283/TitanBot%20V2/results/firmware-compact.json) the timer callback at 0x403755cc calls the clock reader and critical-section entry and exit. State starts at 0x3fc9c0a8. Addresses depend on this exact build. RAM placement cannot bound interrupt latency. The [LEDC writes](https://github.com/espressif/arduino-esp32/blob/2.0.17/cores/esp32/esp32-hal-ledc.c#L82-L98) are sequential. The chosen 100 µs reserve is two 20 kHz periods and requires measurement.
 
 ## Same inputs on two firmware builds
 
@@ -43,11 +45,11 @@ Five two-byte reads, a 12-byte servo update and 16 bytes of verification consume
 
 The delayed arm and drive sets each use seven transfer positions, 100 timer phases and four starting clocks including microsecond and millisecond wraps. The boundary set uses 201 pauses at 1 µs intervals on each of two paths. Checking only the final permission still left 21 late-write cases in an intermediate simulation. Reserving time before writing eliminated these in that sweep and accepted 88 of 402 updates. Interrupt masking during individual pin writes remains a risk. The timer can notice a deadline only when it executes. A high EN indicates permission and is also used for active braking. It does not identify shaft torque.
 
-The 10,418 checks per build include adverse controls. The separate interface uses 14 examples at 20 timer offsets. The additional offsets sample the same simulation model.
+The original 10,418 checks per build include adverse controls. AY adds 400 cases frozen after the update. The expanded interface uses 15 examples at 20 timer offsets. The additional offsets sample the same simulation model.
 
 ## Continuous operation
 
-[AX runs](../results/ax-run-compact.csv) · [Earlier runs](../results/ax-run-previous.csv) · [Single scans](../results/ax-compact.csv)
+[AX runs](../results/ax-run-software.csv) · [Earlier runs](../results/ax-run-previous.csv) · [Single scans](../results/ax-software.csv)
 
 The fixture invokes the outer loop consecutively, including its short waits. The actual code determines when to begin the next scan. Each run returns the newest clock echo on the next invocation. It requests a constant drive, then sends STOP. There are eight overhead levels, four timer offsets and two starting epochs including the millisecond wrap. Runs end at 60 seconds or when the controller leaves active drive. A long diagnostic transaction can lower the scan rate even when that scan issued the outputs on time.
 
@@ -75,4 +77,4 @@ A single-threaded fixture cannot bound Wi-Fi scheduling, actual ISR latency or p
 
 ## Reproduce
 
-From the V2 Python environment run `python timing_study.py` and `python -m unittest test_ax`. Use `python timing_study.py --previous` in the Git checkout with the pinned commit available to rebuild the comparison. The package carries its results. Windows uses the Visual Studio C++ tools. Other hosts need a C++17 compiler. The [browser check](timing.cjs) runs against the local lab with Playwright and Chromium. No build or test in this study uploads firmware.
+From the V2 Python environment run `python timing_study.py --software` to reproduce AX from Git and `python -m unittest test_ax` to check the live revision. Use `python timing_study.py --previous` in the Git checkout with the pinned commit available to rebuild the comparison. The package carries its results. Windows uses the Visual Studio C++ tools. Other hosts need a C++17 compiler. The [browser check](timing.cjs) runs against the local lab with Playwright and Chromium. No build or test in this study uploads firmware.

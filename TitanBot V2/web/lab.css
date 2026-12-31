@@ -889,6 +889,8 @@ article .row a {
 #axPanel{display:grid;gap:13px;min-width:0}
 #axPanel :is(select,input){min-width:0;max-width:100%;width:100%;accent-color:var(--green)}
 #axPanel output{float:right}
+#axFirmware{display:grid;gap:9px}
+#axPanel button[aria-pressed=true]{background:#274e4e;border-color:#75debd;color:#bcffe8}
 #axBefore,#axAfter{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:5px;color:#c2d3df;font-size:13px}
 #axBefore b{color:#bdceef}
 #axAfter b{color:var(--green)}
