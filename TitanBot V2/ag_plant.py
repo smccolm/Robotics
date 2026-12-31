@@ -21,8 +21,11 @@ class Cooler(NamedTuple):
     exchange:float=.75        # fraction of external area seeing h
     card:float=.70            # remaining top convection on the logic PCB
 
+    interface:float=3.2/.18 # interface thermal resistance at full contact, K/W
+    dual:bool=False          # second independent sink on the servo module
+
     def conductance(self):
-        return self.contact/(self.contact*self.top+3.2/.18)
+        return self.contact/(self.contact*self.top+self.interface)
 
 # 10 square base, 2 mm sides, less tape, plus 9 round pins. Pin tips
 # replace the same area of the base, which therefore needs no correction.
@@ -46,9 +49,10 @@ def system(layout,h,package,spread,cooler=None):
     """
     base,air,port,read,g=reduced(layout)
     n=len(base)
-    N=2*n+3+int(cooler is not None)
+    sinks=0 if cooler is None else 1+int(cooler.dual)
+    N=2*n+3+sinks
     mat=np.zeros((N,N))
-    sense=np.zeros((9+int(cooler is not None),N))
+    sense=np.zeros((9+sinks,N))
     cap=np.ones(N)
     cap[-3:]=(MODULE_C,MODULE_C,DECK_C*spread)
     mat[-1,-1]=2*g+AREA*spread*(10+h)
@@ -56,7 +60,7 @@ def system(layout,h,package,spread,cooler=None):
     sense[:3,-3:]=np.eye(3)
     for k in range(2):
         sub=slice(n*k,n*k+n)
-        flow=cooler.card if k==0 and cooler is not None else 1.
+        flow=cooler.card if k<sinks else 1.
         mat[sub,sub]=base+h*flow*air
         mat[sub,-1]=mat[-1,sub]=-link
         # One module junction, distributing heat over all four PGND lands.
@@ -68,14 +72,17 @@ def system(layout,h,package,spread,cooler=None):
         sense[5+2*k:7+2*k,sub]=read[2*k:2*k+2]
     if cooler is not None:
         assert min(cooler.top,cooler.exchange)>0 and 0<=cooler.contact<=1 and 0<=cooler.card<=1
-        cap[-4]=SINK_C
-        sense[9,-4]=1.
-        mat[-4,-4]=h*cooler.exchange*EXPOSED
-        # The interface links the junction and the aluminum mass, in
-        # parallel to the existing path through the four ground lands.
-        v=np.zeros(N)
-        v[-4:-2]=(-1.,1.)
-        mat+=cooler.conductance()*np.outer(v,v)
+        for k in range(sinks):
+            location=-4-k
+            cap[location]=SINK_C
+            sense[9+k,location]=1.
+            mat[location,location]=h*cooler.exchange*EXPOSED
+            # The interface links the junction and the aluminum mass, in
+            # parallel to the existing path through the four ground lands.
+            v=np.zeros(N)
+            v[location]=-1.
+            v[-3+k]=1.
+            mat+=cooler.conductance()*np.outer(v,v)
     mat/=np.sqrt(np.outer(cap,cap))
     sense/=np.sqrt(cap)
     rates,modes=np.linalg.eigh((mat+mat.T)*.5)
@@ -103,7 +110,7 @@ class Pair:
         self.ambient=float(ambient)
         self.design=(layout,package,spread,cooler)
         self.z=np.zeros(len(system(layout,40,package,spread,cooler)[0]))
-        self.temps=np.full(len(LABELS)+int(cooler is not None),float(ambient))
+        self.temps=np.full(len(LABELS)+(0 if cooler is None else 1+int(cooler.dual)),float(ambient))
 
     def advance(self,heat,h,dt=.01):
         a,b,c=transition(h,dt,*self.design)

@@ -1,0 +1,26 @@
+{
+  "FL": {
+    "bridge_joint_mm3": 85.469,
+    "head_gap_mm": 0.65,
+    "mount_to_sleeve_mm": 0.59,
+    "board_to_mount_mm": 0.1
+  },
+  "FR": {
+    "bridge_joint_mm3": 85.469,
+    "head_gap_mm": 0.65,
+    "mount_to_sleeve_mm": 0.59,
+    "board_to_mount_mm": 0.1
+  },
+  "RL": {
+    "bridge_joint_mm3": 85.469,
+    "head_gap_mm": 0.65,
+    "mount_to_sleeve_mm": 0.59,
+    "board_to_mount_mm": 0.1
+  },
+  "RR": {
+    "bridge_joint_mm3": 85.469,
+    "head_gap_mm": 0.65,
+    "mount_to_sleeve_mm": 0.59,
+    "board_to_mount_mm": 0.1
+  }
+}

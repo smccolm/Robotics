@@ -99,7 +99,7 @@
     "exports/cam/monitor/Monitor-job.gbrjob": "a9701437eaf6dd31c727640bb4ea5ba3ceddc895b6aeb73b7b7840c65f6d72c3",
     "monitor_load.py": "b0d2e6e38e213aa6a55aec0f41bcf7813808ff06049699986558b6eddef7020c",
     "monitor_board.py": "b19b30120eba91652c13a5fc9dd6fa57d331469cf0f44adca7564182aa468c7d",
-    "monitor_copper.py": "4a87dcc8876a096109696dcd443155d3ef688dd3f0f2a04630b147b672093529",
+    "monitor_copper.py": "e1300bd00758f70e91c238a7f6f9c717cf48680db971b511b0af5ec439dd1eb8",
     "compact_bus.py": "24307ba449fff47f14bc6faa1a4183129731040133164d1948108e1b23bd8975",
     "compact_power.py": "d439824d8591ff45bd4effbde1c194793a1d6754ae779d9680d3167dd57a10e4",
     "ag_power.py": "065e9c7cc1271177b49807a86f4bbd2271a223c0c82790949fc4569a912b473d",

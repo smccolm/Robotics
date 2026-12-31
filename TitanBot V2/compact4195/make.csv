@@ -1,0 +1,92 @@
+id,item,quantity,material,route,x_mm,y_mm,z_mm,volume_mm3,flat_area_mm2,solid,additional,supplier
+D003,Pillar40,8,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,40.0,1043.5756,,D003_Pillar40.step,,PCBWay RFQ
+D009,Fork support,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after machining datums",10.2,27.6,8.5,2314.596,,D009_Fork_support.step,,Custom per drawing
+D016,End stop,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,2.0,24.0,2400.0,,D016_End_stop.step,D016_End_stop.stl,Custom per drawing
+D017,Quick keeper,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,5.0,21.0,4810.9551,,D017_Quick_keeper.step,D017_Quick_keeper.stl,Custom per drawing
+D019,Detent pin,2,303 stainless,Swiss turn with retaining groove,8.0,8.0,30.0,339.6847,,D019_Detent_pin.step,,Custom per drawing
+D023,Permit pillar15,2,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,15.0,342.9599,,D023_Permit_pillar15.step,,PCBWay RFQ
+D025,Sonar base,1,PA12,"SLS or MJF, dye, finish bores after cooling",4.0,38.0,12.0,1824.0,,D025_Sonar_base.step,D025_Sonar_base.stl,Custom per drawing
+D028,ACM column,2,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,23.0,562.912,,D028_ACM_column.step,,PCBWay RFQ
+D029,Outlet loft,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg,43.0,16.0,17.85,2644.0369,,D029_Outlet_loft.step,D029_Outlet_loft.stl,Custom per drawing
+D030,BLE rail 1,0,PA12,Reference only. Integral to AU01. Do not buy or print separately,33.0,3.3,4.0,328.35,,D030_BLE_rail_1.step,D030_BLE_rail_1.stl,Custom per drawing
+D031,BLE rail 2,0,PA12,Reference only. Integral to AU01. Do not buy or print separately,33.0,3.3,4.0,328.35,,D031_BLE_rail_2.step,D031_BLE_rail_2.stl,Custom per drawing
+D032,HM10 cassette,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg,32.0,25.0,3.6,1617.229,,D032_HM10_cassette.step,D032_HM10_cassette.stl,Custom per drawing
+D033,Friction washer,2 fitted + 4 spare,silicone rubber,"Die cut or cast to thickness, measure hardness. Gauge up to three matched pairs before motion",11.6,11.6,1.0,62.6748,62.6748,D033_Friction_washer.step,D033_Friction_washer.dxf,Custom per drawing
+D034,Tool bridge,1,G10,Route 3 mm laminate from STEP. Confirm stiffness.,54.0,80.0,3.0,12416.3491,,D034_Tool_bridge.step,,PCBWay RFQ
+D035,Tool column,4,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,27.0,676.0093,,D035_Tool_column.step,,PCBWay RFQ
+D036,Servo bond,2,insulating adhesive laminate,"Kiss cut, confirm cured thickness",20.0,11.0,0.1,22.0,220.0,D036_Servo_bond.step,D036_Servo_bond.dxf,Custom per drawing
+D039,Jaw grip right,1,silicone rubber,"Die cut or cast to thickness, measure hardness",14.0,3.0,6.0,252.0,84.0,D039_Jaw_grip_right.step,D039_Jaw_grip_right.dxf,Custom per drawing
+D043,Jaw grip left,1,silicone rubber,"Die cut or cast to thickness, measure hardness",14.0,3.0,6.0,252.0,84.0,D043_Jaw_grip_left.step,D043_Jaw_grip_left.dxf,Custom per drawing
+D045,Pan bond,1,insulating adhesive laminate,"Kiss cut, confirm cured thickness",20.0,11.0,0.1,22.0,220.0,D045_Pan_bond.step,D045_Pan_bond.dxf,Custom per drawing
+D049,ACM column20,2,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,20.0,478.089,,D049_ACM_column20.step,,PCBWay RFQ
+D050,BLE keeper,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg,6.0,22.0,4.2,302.0266,,D050_BLE_keeper.step,D050_BLE_keeper.stl,Custom per drawing
+D051,Fork spacer,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after machining datums",3.75,26.8,6.0,571.8393,,D051_Fork_spacer.step,,Custom per drawing
+D057,Axle cap,4,PEEK candidate,"Keep original wheel CAD. Finish-machine bearing and axle fits. Pending fit, overmould and load validation.",6.0,6.0,11.2,74.3106,,D057_Axle_cap.step,,PCBWay RFQ
+DW1,Washer backing 1,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.025,1.5669,62.6748,DW1_Washer_backing_1.step,DW1_Washer_backing_1.dxf,Custom per drawing
+DW2,Washer backing 2,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.05,3.1337,62.6748,DW2_Washer_backing_2.step,DW2_Washer_backing_2.dxf,Custom per drawing
+DW3,Washer backing 3,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.075,4.7006,62.6748,DW3_Washer_backing_3.step,DW3_Washer_backing_3.dxf,Custom per drawing
+DW4,Washer backing 4,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.1,6.2675,62.6748,DW4_Washer_backing_4.step,DW4_Washer_backing_4.dxf,Custom per drawing
+DW5,Washer backing 5,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.125,7.8343,62.6748,DW5_Washer_backing_5.step,DW5_Washer_backing_5.dxf,Custom per drawing
+DW6,Washer backing 6,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.15,9.4012,62.6748,DW6_Washer_backing_6.step,DW6_Washer_backing_6.dxf,Custom per drawing
+DW7,Washer backing 7,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.175,10.9681,62.6748,DW7_Washer_backing_7.step,DW7_Washer_backing_7.dxf,Custom per drawing
+D063,Short guide cup,as fitted,PEEK candidate,"Keep original wheel CAD. Finish-machine bearing and axle fits. Pending fit, overmould and load validation.",5.6,5.6,5.39,60.1417,,D063_Short_cup.step,,PCBWay RFQ
+D062,Axle cushion,4,Solid silicone,Custom cut ring. Free 2.00. Screen 44 to 46 N/mm at service temperature and rate. Verify damping.,9.9,9.9,2.0,47.0414,,D062_Cushion.step,,Custom per drawing
+D059,Axle cup,as fitted,PEEK candidate,"Keep original wheel CAD. Finish-machine bearing and axle fits. Pending fit, overmould and load validation.",5.6,5.6,5.51,61.1888,,D059_Cup.step,,PCBWay RFQ
+K01-cap,White turbine hubcap,4,PA12,Compact V2 spline pockets. Print white PA12 or fit-test in resin. Gauge the bore and thrust land.,29.6,29.6,4.22,1631.6991,,Compact-cap.step,Compact-cap.stl,Custom per drawing
+L08-screw,Cross drive M2 screw,20,Stainless steel,Swiss turn and roll or chase M2 x 0.4. Inspect drive recess.,3.72,3.72,17.42,56.478559,,L08-screw.step,L08-screw.stl,Custom per drawing
+O01-FL-RR,Inner rim FL-RR,2,PA12,Spline posts with R0.60 root blends. MJF PA12 candidate. Condition and finish pilot and blind seat in matched pair. Gauge all nine bores.,58.2194,58.0683,17.71,9356.3422,,Rim-Inner-FL-RR.step,,Custom per drawing
+O01-FR-RL,Inner rim FR-RL,2,PA12,Spline posts with R0.60 root blends. MJF PA12 candidate. Condition and finish pilot and blind seat in matched pair. Gauge all nine bores.,58.2194,58.0683,17.71,9356.3422,,Rim-Inner-FR-RL.step,,Custom per drawing
+O02-FL-RR,Outer rim FL-RR,2,PA12,Spline posts with R0.60 root blends. MJF PA12 candidate. Finish matching register and faces. Bore in assembly. Cut right-hand M2.5 and gauge thread alignment.,58.1731,58.118,15.31,8598.1549,,Rim-Outer-FL-RR.step,,Custom per drawing
+O02-FR-RL,Outer rim FR-RL,2,PA12,Spline posts with R0.60 root blends. MJF PA12 candidate. Finish matching register and faces. Bore in assembly. Cut right-hand M2.5 and gauge thread alignment.,58.1731,58.118,15.31,8598.1548,,Rim-Outer-FR-RL.step,,Custom per drawing
+O03,Screw axle,36,17-4 PH H900,"Matched Compact axle only. Turn, age, finish grind. M2.5 x 0.45, 5 turns, 1.36 AF socket. Seat head 0.22 below lip. Gauge drive torque.",3.06,3.06,33.6,106.7831,,O03.step,,Custom per drawing
+O04,Bearing core,36,Tough SLA resin candidate,Print six keyways. Clean and post-cure before finishing both seats from one bore datum. Gauge after casting. See O04.svg and Wheels.md.,6.2,6.2,27.6,532.4006,,O04.step,O04.stl,In house
+O05,Tread,36,Cast silicone candidate,Test resin compatibility. Seal both seats. Fill all six closed-ended keys before bearing installation. See Wheels.md.,10.4,10.4,27.6,1140.0227,,O05.step,,In house
+O06,Alignment gauge,1,Gauge steel,Grind and calibrate diameter 2.016 and shoulder to tip 33.55. Bench tool.,6.2,6.2,51.75,468.702,,O06-mandrel.step,,Custom per drawing
+O07,Outer race press tool,2,Tool steel,Turn and grind annular press tips. Check outer-ring contact and shield clearance. Bench tool.,4.9,4.9,12.0,26.8606,,O07-pusher.step,,Custom per drawing
+O08,Extra short guide cup,as fitted,PEEK candidate,"Keep original wheel CAD. Finish-machine bearing and axle fits. Pending fit, overmould and load validation.",5.6,5.6,5.29,59.2691,,O08-Cup.step,,PCBWay RFQ
+Y01,Drilled keel,1,G10,Route 3 mm laminate from STEP. Confirm stiffness.,264.0,86.0,3.0,,,Y01.step,,PCBWay RFQ
+Y12,Guide,2,PA12,"MJF then finish contact faces, taps and bores. Repeat leveling and hot creep checks.",14.5,56.0,26.7,,,Y12.step,,PCBWay RFQ
+Y11,Skid,1,G10,Cut 1.20 sheet. Radius and seal edges,59.0,75.0,1.2,,,Y11.step,,PCBWay
+Y13,Side pad,2,silicone,0.50 closed-cell installed thickness including backing,0.5,64.0,20.0,,,Y13.step,,Die cut
+Y14,End pad,2,silicone,2.50 closed-cell installed thickness including backing,50.0,2.5,20.0,,,Y14.step,,Die cut
+Y16,Crown,2,silicone,1.00 closed-cell installed thickness including backing,3.0,54.0,1.0,,,Y16.step,,Die cut
+AB01,Left finger with tapered support,1,PA12,MJF PA12 per AB01.step. Finish ream and gauge,64.5,18.1,20.75,,,AB01.step,AB01.stl,Protolabs
+AB02,Right finger with tapered support,1,PA12,MJF PA12 per AB02.step. Finish ream and gauge,64.5,18.1,20.75,,,AB02.step,AB02.stl,Protolabs
+AB03,Two-pin servo horn,2,POM-C,Machine only after spline and bushing coupon. Test slip at peak jaw load.,12.0,12.0,10.12,,,AB03.step,AB03.stl,PCBWay RFQ
+AB04,Flanged sleeve,2,POM-C,Machine only after spline and bushing coupon. Test slip at peak jaw load.,5.0,5.0,3.0,,,AB04.step,AB04.stl,PCBWay RFQ
+AA01,Edge board,1,FR4,"Check stack, netlist, hole plating and placement against KiCad.",25.4,62.23,1.57,,,Edge.kicad_pcb,Edge.kicad_sch,PCBWay
+Q01,Paired board,1,FR4,"Check stack, netlist, hole plating and placement against KiCad.",32,16,1.6,,,Paired.kicad_pcb,Paired.kicad_sch,PCBWay
+U02,AA01 spacer,2,PA12,Finish both faces. Fit U03 each side.,9.0,4.0,11.736,,,U02.step,,PCBWay
+Q02,Probe tile,2,96% alumina,Measure flatness and bond thickness.,14.0,7.0,0.76,,,Q02.step,Q02.dxf,CERcuits
+AK01,Servo tap board,3,FR4,Panelize 5.4 x 6.2 x 0.8 mm. Two 35 um layers. AK01.step shows three installed assemblies. See electronics/ak.,,,,,,AK01.step,,PCBWay RFQ
+AF02,Control guard,1,Blu Lava Black,Print AF02.stl. Post-cure per supplier and gauge bores.,,,,,,AF02.step,,In house
+AF05,Rear stiffener,1,G10,Route from 1.4 mm sheet. Assemble dry.,,,,,,AF05.step,,PCBWay RFQ
+AF06,Seat,16,G10,Nest in same 1.4 mm sheet. Cut ID first.,,,,,,AF06.step,,PCBWay RFQ
+AF08,Monitor support,1,PEEK,Mill. STL for trial fit only.,,,,,,AF08.step,,PCBWay RFQ
+AF09,Support bond,1,Adhesive film,Die-cut to STEP. Keep solder and screw access clear.,,,,,,AF09.step,,PCBWay RFQ
+AH02-G2,Motor seat,2,G10,"Route, lap to selected thickness",30.0,16.8,0.9,453.1056,,AH02-G2.step,AH02-G2.dxf,PCBWay RFQ
+AH02-G6,Motor seat,2,G10,"Route, lap to selected thickness",30.0,16.8,1.0,503.4506,,AH02-G6.step,AH02-G6.dxf,PCBWay RFQ
+AH05-G2,Bench nut holder,1,Blu Lava Black,Print once per grade. Finish AH05-G2-blank.stl on both soles to drawing. Check 2 holes. Bench only.,10.0,24.8,34.93,3062.0481,,AH05-G2.step,AH05-G2.stl,In house
+AH05-G6,Bench nut holder,1,Blu Lava Black,Print once per grade. Finish AH05-G6-blank.stl on both soles to drawing. Check 6 holes. Bench only.,10.0,24.8,34.73,2978.4859,,AH05-G6.step,AH05-G6.stl,In house
+AH06,Optional gearbox centering fork,1,Blu Lava Black,Print once for all four stations. Check the V and dry slide in each slot. Withdraw before fitting nuts. Bench only.,16.0,4.9,32.453,1273.9143,,AH06.step,AH06.stl,In house
+BD02,Five-wire forming gauge (bench),1,Blu Lava Black,"Print one. Verify 10 mm span, 1.68 and 1.42 mm channels after cure. See Host.md.",40.0,23.0,3.5,3037.4623,,BD02.step,BD02.stl,In house
+BA04,Servo pair forming gauge (bench),1,Blu Lava Black,"Print and post-cure. Check 10 mm span, 1.82 channel, two finished 1.10 bores at 3.50 pitch. See PowerEntry.md.",24.0,29.0,3.8,2516.7559,,BA04.step,BA04.stl,In house
+AM01,Camera carrier,1,Blu Lava Black,Gauge the cured spline before printing. Confirm both catch releases. AM02.step shows B14 fitted.,21.959,31.8,47.545,2583.2316,,AM01.step,AM01.stl,In house
+AM03,Pan spline gauge,1,Blu Lava Black,Print adjacent to carrier trial in matching orientation. Check the three fits and record the selected profile.,31.917,12.0,4.02,1104.5172,,AM03.step,AM03.stl,In house
+H4195,Blind socket spindle,4,17-4 PH H1150,Check double flat and gauge M1.6 x 0.35,,,,,,cad/DriveStud.step,,PCBWay RFQ
+R4195,Hub multipole ring,4,Bonded magnetic composite,ID 13 OD 20.5 depth 1.6 including bond. 16 axial pole pairs,,,,,,cad/FL-Station.step,,Mainrich Magnets RFQ
+AH-FL,FL mount,1,Tough resin,Print and gauge,,,,,,cad/FL-Cradle.step,,In house
+AH-FR,FR mount,1,Tough resin,Print and gauge,,,,,,cad/FR-Cradle.step,,In house
+AH-RL,RL mount,1,Tough resin,Print and gauge,,,,,,cad/RL-Cradle.step,,In house
+AH-RR,RR mount,1,Tough resin,Print and gauge,,,,,,cad/RR-Cradle.step,,In house
+CoolingTray,CoolingTray,1,Tough resin,Print and gauge,,,,,,cad/CoolingTray.step,,In house
+SocketCarrier,SocketCarrier,1,Tough resin,Print and gauge,,,,,,cad/SocketCarrier.step,,In house
+Dock,Dock,10,Tough resin,Print and gauge,,,,,,cad/Dock.step,,In house
+BridgeShim,BridgeShim,2,Tough resin,Print and gauge,,,,,,cad/BridgeShim.step,,In house
+ImuSpacer,ImuSpacer,1,Tough resin,Print and gauge,,,,,,cad/ImuSpacer.step,,In house
+AG01,AG01,2,FR4,4 layers 35 um each. Fill and cap thermal vias. Mark L or S,,,,,,boards/AG01/AG01.kicad_pcb,,PCBWay RFQ
+AF01,Deck,1,FR4,4 layers 35 um each,,,,,,boards/Deck/Deck.kicad_pcb,,PCBWay RFQ
+N01,Monitor,1,FR4,2 layers 35 um each,,,,,,boards/Monitor/Monitor.kicad_pcb,,PCBWay RFQ
+Z02,Return,1,FR4,2 layers 35 um each,19.5,58,1.6,,,boards/Return/Return.kicad_pcb,,PCBWay RFQ
+AX,Axle,2,FR4,2 layers 35 um each,,,,,,boards/Axle/Axle.kicad_pcb,,PCBWay RFQ
+HA,Hub,4,FR4,2 layers 35 um each,,,,,,boards/Hub/Hub.kicad_pcb,,PCBWay RFQ

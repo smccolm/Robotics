@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shaft and hub motion · Compact V2</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#68e6cb;--amber:#ffc172;--soft:#adc0d0;--line:#344653}
+body{margin:0;background:#0c131b;color:#eff6fc;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:32px 26px}
+header,.controls,.stats,.line,.legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+small,label{color:var(--soft);font-size:13px}
+header strong{font:600 12px monospace;letter-spacing:2px;color:var(--mint)}
+h1{font-weight:550;letter-spacing:-.04em;line-height:1.2;font-size:clamp(26px,4vw,38px);margin:18px 0 5px}
+p{color:var(--soft);margin:8px 0 18px}
+section{background:#121f2b;border:1px solid var(--line);border-radius:16px;padding:22px}
+button,select{color:inherit;background:#203241;border:1px solid #415365;border-radius:7px;font:inherit;padding:7px 10px;cursor:pointer}
+button{margin-left:auto;font-size:14px;background:#163b39;color:var(--mint);border-color:#30776e}
+button:hover,select:hover{border-color:var(--mint)}
+select{margin-left:5px;color:white}
+.stats{gap:0;padding:20px 0 12px}
+.stats div{flex:1;min-width:130px}
+b,output{display:block;font:500 23px/1.5 ui-monospace,monospace;letter-spacing:-.04em}
+.shaft{color:var(--amber)}.hub{color:var(--mint)}
+svg{width:100%;display:block}
+input{width:100%;accent-color:var(--mint);margin:18px 0 8px;cursor:ew-resize}
+output{font-size:15px}
+.legend{gap:18px;font-size:13px}
+.legend span:before{content:"";display:inline-block;vertical-align:middle;margin-right:6px;width:19px;border-top:3px solid currentColor}
+p.note{font-size:14px;margin-top:16px}em{color:#efeff2;font-style:normal}
+details{border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);padding:8px 4px;text-align:right}
+td:first-child,th:first-child{text-align:left}
+@media(max-width:600px){main{padding:18px 12px}section{padding:14px}.stats div{min-width:50%}b{font-size:18px}
+.controls{gap:8px}button{margin-left:0}table{font-size:12px}output{font-size:13px}}
+</style>
+<main>
+<header><strong>TITANBOT &nbsp;/&nbsp; COMPACT V2</strong><small>Simulated drive · 10 ms samples</small></header>
+<h1>Where does the wheel motion go?</h1>
+<p>Watch the gearbox output turn while the hub takes up clearance. Both traces show signed rotation converted to millimetres at the wheel rim.</p>
+<section>
+<div class="controls">
+<label>Wheel <select id="wheel"><option>FL</option><option selected>FR</option><option>RL</option><option>RR</option></select></label>
+<label>Window <select id="window"><option value="100">100 ms</option><option value="500">500 ms</option><option value="1000">1 s</option></select></label>
+<button id="jump">Largest difference ↗</button>
+</div>
+<div class="stats">
+<div><small>Output shaft</small><b id="shaft" class="shaft"></b></div>
+<div><small>Wheel hub</small><b id="hub" class="hub"></b></div>
+<div><small>Difference</small><b id="diff"></b></div>
+<div><small>Optical pulses</small><b id="ticks"></b></div>
+</div>
+<svg id="plot" role="img" aria-label="Signed shaft and wheel travel in millimetres over the selected interval"></svg>
+<div class="line"><div class="legend"><span class="shaft">Shaft</span><span class="hub">Hub</span></div><small id="phase"></small></div>
+<input type="range" min="0" id="time" aria-label="Start of measurement window">
+<div class="line"><output id="clock" for="time"></output><small>Drag to scrub the drive</small></div>
+</section>
+<p class="note"><em>The optical fork watches the shaft.</em> The filled area shows movement a shaft sensor would misattribute to the hub. Each window starts at zero. Neither trace measures ground travel. Internal gear clearance is unknown and excluded.</p>
+<details open>
+<summary>How does feedback resolution affect error?</summary>
+<p class="note">RMS error in signed rim travel across all four wheels and all overlapping windows, in mm. Lower is better. These estimates use the existing drive trajectory, ideal pulse timing and zero extra gearbox play for proposed sensors. The optical baseline gets the sign of shaft movement from the simulation.</p>
+<table><thead><tr><th>Measurement</th><th>Counts/turn</th><th>100 ms</th><th>1 s</th></tr></thead><tbody id="compare"></tbody></table>
+<p class="note">The 64-count ring is a packaging proposal. The 256-count row is a resolution target. 576 counts models a 48∶1 drive with three cycles per motor turn decoded on all four edges. The pictured motor's ratio and counts are unverified.</p>
+</details>
+</main>
+<script>
+const data=__DRIVE_DATA__;
+const el=id=>document.getElementById(id);
+const names=['FL','FR','RL','RR'], wheel=el('wheel'),span=el('window'),time=el('time');
+const mm=n=>(Math.abs(n)<.005?0:n).toFixed(2)+' mm';
+const len=()=>Number(span.value)/data.dt;
+function jump(){
+  const n=len();
+  time.max=data.frames.length-1-n;
+  let best=-1,start=0,corner=0;
+  for(let i=0;i<=Number(time.max);i++)for(let w=0;w<4;w++){
+    const a=data.frames[i][w],b=data.frames[i+n][w];
+    const diff=Math.abs(b[0]-a[0]-b[1]+a[1]);
+    if(diff>best){best=diff;start=i;corner=w}
+  }
+  wheel.selectedIndex=corner; time.value=start; draw();
+}
+function draw(){
+  const i=Number(time.value),w=wheel.selectedIndex,n=len(),first=data.frames[i][w];
+  const view=data.frames.slice(i,i+n+1).map(r=>r[w].map((v,k)=>v-first[k]));
+  const [s,h,t]=view.at(-1);
+  el('shaft').textContent=mm(s);el('hub').textContent=mm(h);el('diff').textContent=mm(Math.abs(s-h));el('ticks').textContent=t;
+  el('clock').textContent=names[w]+'   '+(i*data.dt/1000).toFixed(2)+' – '+((i+n)*data.dt/1000).toFixed(2)+' s';
+  el('phase').textContent=data.phases.filter(([a])=>a<=i).at(-1)[1];
+  const plot=el('plot'),W=Math.max(240,plot.clientWidth),H=W<500?220:270;
+  plot.setAttribute('viewBox','0 0 '+W+' '+H);
+  const values=view.flatMap(v=>v.slice(0,2)),lo=Math.min(...values),hi=Math.max(...values);
+  const step=Math.max(.05,(hi-lo)/4),y=v=>18+(hi-v)*(H-54)/(4*step),x=j=>54+(W-72)*j/n;
+  const path=k=>view.map((r,j)=>x(j)+','+y(r[k]));
+  let html='';
+  for(let m=0;m<=4;m++){
+    const v=hi-step*m;
+    html+='<path stroke="#324555" d="M54 '+y(v)+'H'+(W-18)+'"/><text x="45" y="'+(y(v)+4)+'" text-anchor="end">'+v.toFixed(step<1?2:1)+'</text>';
+    if(W>420||m%2===0)html+='<text x="'+x(n*m/4)+'" y="'+(H-10)+'" text-anchor="middle">'+(m*n*data.dt/4)+'</text>';
+  }
+  html+='<text x="4" y="12">mm</text><text x="18" y="'+(H-10)+'">ms</text>';
+  html+='<polygon fill="#73958b" opacity=".23" points="'+path(0).concat(path(1).reverse()).join(' ')+'"/>';
+  for(const k of [0,1])html+='<polyline fill="none" stroke="'+(k?'#68e6cb':'#ffc172')+'" stroke-width="3" stroke-linejoin="round" points="'+path(k).join(' ')+'"/>';
+  plot.innerHTML='<g fill="#b7c7d2" font-family="system-ui" font-size="11">'+html+'</g>';
+}
+for(const [title,n,a,b] of data.cases){
+ const row=el('compare').insertRow();
+ for(const v of [title,n,a.toFixed(3),b.toFixed(3)])row.insertCell().textContent=v;
+}
+el('jump').onclick=jump;span.onchange=jump;wheel.onchange=time.oninput=draw;window.onresize=draw;jump();
+</script>
+</html>

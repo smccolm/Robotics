@@ -1,0 +1,35 @@
+reviewed,board,x_mm,y_mm,lot_qty,unit,designs,x_out,fr4_option,thickness_mm,layers,outer_oz,inner_oz,line_space_mil,hole_class_mm,via_in_pad,build_time,lot_usd,assessment
+2026-12-31,AA01,25.4,62.23,5,piece,1,,S1000H TG150,1.6,2,1,,5/5,0.3,no,24hours,5.00,reroute and qualify
+2026-12-31,AA01,25.4,62.23,10,piece,1,,S1000H TG150,1.6,2,1,,5/5,0.3,no,24hours,19.22,reroute and qualify
+2026-12-31,AA01,25.4,62.23,5,piece,1,,S1000H TG150,1.6,4,1,1,5/5,0.3,no,4-5 days,32.20,confirm 1.57 vs 1.60 mm
+2026-12-31,AA01,25.4,62.23,10,piece,1,,S1000H TG150,1.6,4,1,1,5/5,0.3,no,4-5 days,56.95,confirm 1.57 vs 1.60 mm
+2026-12-31,AF01,285,86,5,piece,1,,S1000H TG150,1.6,2,1,,6/6,0.3,no,24hours,56.70,reroute and qualify
+2026-12-31,AF01,285,86,10,piece,1,,S1000H TG150,1.6,2,1,,6/6,0.3,no,24hours,75.76,reroute and qualify
+2026-12-31,AF01,285,86,5,piece,1,,S1000H TG150,1.6,2,2,,6/6,0.3,no,8-9 days,203.57,reroute and qualify
+2026-12-31,AF01,285,86,10,piece,1,,S1000H TG150,1.6,2,2,,6/6,0.3,no,8-9 days,239.78,reroute and qualify
+2026-12-31,AF01,285,86,5,piece,1,,S1000H TG150,1.6,4,1,1,6/6,0.3,no,4-5 days,112.22,qualify thinner faces
+2026-12-31,AF01,285,86,10,piece,1,,S1000H TG150,1.6,4,1,1,6/6,0.3,no,4-5 days,141.44,qualify thinner faces
+2026-12-31,AF01,285,86,5,piece,1,,S1000H TG150,1.6,4,2,1,6/6,0.3,no,9-10 days,334.41,nominal
+2026-12-31,AF01,285,86,10,piece,1,,S1000H TG150,1.6,4,2,1,6/6,0.3,no,9-10 days,394.97,nominal
+2026-12-31,AG01,20.32,17.78,5,piece,1,,S1000H TG150,1.6,2,1,,5/5,0.2,yes,24hours,112.98,reroute and qualify
+2026-12-31,AG01,20.32,17.78,10,piece,1,,S1000H TG150,1.6,2,1,,5/5,0.2,yes,24hours,117.45,reroute and qualify
+2026-12-31,AG01,20.32,17.78,5,piece,1,,S1000H TG150,1.6,4,1,1,5/5,0.2,yes,4-5 days,130.39,qualify thinner planes
+2026-12-31,AG01,20.32,17.78,10,piece,1,,S1000H TG150,1.6,4,1,1,5/5,0.2,yes,4-5 days,151.90,qualify thinner planes
+2026-12-31,AG01,20.32,17.78,10,piece,1,,S1000H TG150,1.6,4,1,2,6/6,0.2,no,8-9 days,276.90,exclude - lacks filled capped vias and gap review
+2026-12-31,AG01,20.32,17.78,5,piece,1,,S1000H TG150,1.6,4,1,2,6/6,0.2,yes,8-9 days,427.42,proxy only - top gap below 6 mil
+2026-12-31,AG01,20.32,17.78,10,piece,1,,S1000H TG150,1.6,4,1,2,6/6,0.2,yes,8-9 days,428.85,proxy only - top gap below 6 mil
+2026-12-31,AK01,50,50,5,panel,1,accept,TG 150-160,0.8,2,1,,6/6,0.3,no,24hours,23.11,panel size assumption
+2026-12-31,AK01,50,50,5,panel,1,reject,S1000H TG150,0.8,2,1,,6/6,0.3,no,24hours,30.89,panel size assumption
+2026-12-31,ENC,27.8,30,5,piece,1,,TG 150-160,1.6,2,1,,6/6,0.3,no,24hours,5.00,nominal
+2026-12-31,ENC,27.8,30,10,piece,1,,TG 150-160,1.6,2,1,,6/6,0.3,no,24hours,18.69,nominal
+2026-12-31,N01,20,20,5,piece,1,,TG 150-160,1.6,2,1,,6/6,0.3,no,24hours,5.00,exclude - fails resistance budget
+2026-12-31,N01,20,20,5,piece,1,,TG 150-160,1.6,2,2,,6/6,0.3,no,8-9 days,137.85,nominal
+2026-12-31,N01,20,20,10,piece,1,,TG 150-160,1.6,2,2,,6/6,0.3,no,8-9 days,138.45,nominal
+2026-12-31,Q01,32,16,5,piece,1,,TG 150-160,1.6,2,1,,6/6,0.3,no,24hours,5.00,nominal
+2026-12-31,Q01+Z02+ENC,100,100,5,panel,3,accept,TG 150-160,1.6,2,1,,6/6,0.3,no,24hours,59.75,panel size assumption
+2026-12-31,Q01+Z02+ENC,100,100,5,panel,3,reject,S1000H TG150,1.6,2,1,,6/6,0.3,no,24hours,67.38,panel size assumption
+2026-12-31,Z02,23,58,5,piece,1,,TG 150-160,1.6,2,1,,6/6,0.3,no,24hours,5.00,nominal
+2026-12-31,benchmark,100,100,5,piece,1,,TG 150-160,1.6,2,1,,6/6,0.3,no,24hours,5.00,benchmark only
+2026-12-31,benchmark,100,100,10,piece,1,,S1000H TG150,1.6,2,1,,6/6,0.3,no,24hours,19.22,benchmark only
+2026-12-31,benchmark,100,100,5,piece,1,,S1000H TG150,1.6,4,1,1,6/6,0.3,no,4-5 days,32.20,benchmark only
+2026-12-31,benchmark,100,100,10,piece,1,,S1000H TG150,1.6,4,1,1,6/6,0.3,no,4-5 days,56.95,benchmark only

@@ -91,7 +91,13 @@ struct SonarProgress {
         unsigned lo=255,hi=0,total=0;
         for(int i=0;i<4;i++){
             const uint32_t d=ticks[i]-p.counts[i];
+#ifdef LEE4195
+            // Hub counts are signed modulo 2^32. Only net forward progress
+            // enters the legacy fit in 20-slot units, including across wrap.
+            const unsigned n=d>0x7fffffffU?0:d>816?255:(d*20+32)/64;
+#else
             const unsigned n=d<255?d:255;
+#endif
             if(n<lo)lo=n;
             if(n>hi)hi=n;
             total+=n;

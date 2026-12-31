@@ -1,0 +1,76 @@
+{
+  "monitor": [
+    {
+      "layout": "reference",
+      "grid_mm": 0.0125,
+      "nominal_um": 35,
+      "C": 70,
+      "squares": 1.847271,
+      "path_mOhm": 6.861,
+      "pass_6p5": 0
+    },
+    {
+      "layout": "reference",
+      "grid_mm": 0.0125,
+      "nominal_um": 35,
+      "C": 85,
+      "squares": 1.847271,
+      "path_mOhm": 6.92805,
+      "pass_6p5": 0
+    },
+    {
+      "layout": "4195",
+      "grid_mm": 0.0125,
+      "nominal_um": 35,
+      "C": 70,
+      "squares": 1.235007,
+      "path_mOhm": 6.4099,
+      "pass_6p5": 1
+    },
+    {
+      "layout": "4195",
+      "grid_mm": 0.0125,
+      "nominal_um": 35,
+      "C": 85,
+      "squares": 1.235007,
+      "path_mOhm": 6.45473,
+      "pass_6p5": 1
+    }
+  ],
+  "prior_feedback": [
+    {
+      "contact_mOhm": 5,
+      "n": 54,
+      "failed": 18,
+      "min_servo": 4.77081,
+      "min_logic": 4.84031,
+      "max_pack_A": 4.10249
+    },
+    {
+      "contact_mOhm": 10,
+      "n": 54,
+      "failed": 18,
+      "min_servo": 4.72442,
+      "min_logic": 4.82801,
+      "max_pack_A": 4.10553
+    }
+  ],
+  "full_load": [
+    {
+      "contact_mOhm": 5,
+      "n": 54,
+      "failed": 0,
+      "min_servo": 4.87308,
+      "min_logic": 4.84032,
+      "max_pack_A": 4.14868
+    },
+    {
+      "contact_mOhm": 10,
+      "n": 54,
+      "failed": 0,
+      "min_servo": 4.8267,
+      "min_logic": 4.82801,
+      "max_pack_A": 4.15219
+    }
+  ]
+}

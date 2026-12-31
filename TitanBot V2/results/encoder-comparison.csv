@@ -1,0 +1,33 @@
+source,interval_ms,samples,counts_per_rev,pitch_mm,rms_hub_error_mm
+"Installed optical, simulated sign",10,14864,20,9.42478,3.0028
+hypothetical second optical phase,10,14864,80,2.35619,1.04778
+"Lee 4195, assumed zero gear lash",10,14864,576,0.32725,0.12956
+"Pololu 5135, assumed zero gear lash",10,14864,617.4,0.30531,0.12838
+"FIT0450, published pulse convention, zero gear lash",10,14864,960,0.19635,0.08934
+"Nulllab 90:1, x4, assumed zero gear lash",10,14864,4320,0.04363,0.04283
+32-pole Hall ring x4,10,14864,64,2.94524,1.32538
+higher resolution target,10,14864,256,0.73631,0.27656
+"Installed optical, simulated sign",100,14828,20,9.42478,4.09548
+hypothetical second optical phase,100,14828,80,2.35619,1.02463
+"Lee 4195, assumed zero gear lash",100,14828,576,0.32725,0.34806
+"Pololu 5135, assumed zero gear lash",100,14828,617.4,0.30531,0.34492
+"FIT0450, published pulse convention, zero gear lash",100,14828,960,0.19635,0.33178
+"Nulllab 90:1, x4, assumed zero gear lash",100,14828,4320,0.04363,0.32263
+32-pole Hall ring x4,100,14828,64,2.94524,1.21275
+higher resolution target,100,14828,256,0.73631,0.29739
+"Installed optical, simulated sign",500,14668,20,9.42478,3.96287
+hypothetical second optical phase,500,14668,80,2.35619,1.40302
+"Lee 4195, assumed zero gear lash",500,14668,576,0.32725,1.03758
+"Pololu 5135, assumed zero gear lash",500,14668,617.4,0.30531,1.03643
+"FIT0450, published pulse convention, zero gear lash",500,14668,960,0.19635,1.03211
+"Nulllab 90:1, x4, assumed zero gear lash",500,14668,4320,0.04363,1.02914
+32-pole Hall ring x4,500,14668,64,2.94524,1.20332
+higher resolution target,500,14668,256,0.73631,0.30087
+"Installed optical, simulated sign",1000,14468,20,9.42478,4.69359
+hypothetical second optical phase,1000,14468,80,2.35619,1.75895
+"Lee 4195, assumed zero gear lash",1000,14468,576,0.32725,1.48099
+"Pololu 5135, assumed zero gear lash",1000,14468,617.4,0.30531,1.48019
+"FIT0450, published pulse convention, zero gear lash",1000,14468,960,0.19635,1.47711
+"Nulllab 90:1, x4, assumed zero gear lash",1000,14468,4320,0.04363,1.47504
+32-pole Hall ring x4,1000,14468,64,2.94524,1.19112
+higher resolution target,1000,14468,256,0.73631,0.30205

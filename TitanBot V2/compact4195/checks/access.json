@@ -1,0 +1,239 @@
+{
+  "source_step": "69a520d2de41ac66922160ab9ca0e626a04b2e282cd85ec1fb67d759146b0a8d",
+  "trials": [
+    {
+      "path": "FL pickup",
+      "compared": 2,
+      "gap_mm": 0.825,
+      "overlaps": []
+    },
+    {
+      "path": "FL pickup wing",
+      "compared": 2,
+      "gap_mm": 0.4409,
+      "overlaps": []
+    },
+    {
+      "path": "FL PH pull",
+      "compared": 3,
+      "gap_mm": 0.5742,
+      "overlaps": []
+    },
+    {
+      "path": "FL tail",
+      "compared": 1,
+      "gap_mm": 0.0,
+      "overlaps": []
+    },
+    {
+      "path": "FR pickup",
+      "compared": 2,
+      "gap_mm": 0.825,
+      "overlaps": []
+    },
+    {
+      "path": "FR pickup wing",
+      "compared": 2,
+      "gap_mm": 0.4409,
+      "overlaps": []
+    },
+    {
+      "path": "FR PH pull",
+      "compared": 3,
+      "gap_mm": 0.5742,
+      "overlaps": []
+    },
+    {
+      "path": "FR tail",
+      "compared": 1,
+      "gap_mm": 0.0,
+      "overlaps": []
+    },
+    {
+      "path": "RL pickup",
+      "compared": 2,
+      "gap_mm": 0.825,
+      "overlaps": []
+    },
+    {
+      "path": "RL pickup wing",
+      "compared": 2,
+      "gap_mm": 0.4409,
+      "overlaps": []
+    },
+    {
+      "path": "RL PH pull",
+      "compared": 3,
+      "gap_mm": 1.7381,
+      "overlaps": []
+    },
+    {
+      "path": "RL tail",
+      "compared": 1,
+      "gap_mm": 0.0,
+      "overlaps": []
+    },
+    {
+      "path": "RR pickup",
+      "compared": 2,
+      "gap_mm": 0.825,
+      "overlaps": []
+    },
+    {
+      "path": "RR pickup wing",
+      "compared": 2,
+      "gap_mm": 0.4409,
+      "overlaps": []
+    },
+    {
+      "path": "RR PH pull",
+      "compared": 3,
+      "gap_mm": 1.7381,
+      "overlaps": []
+    },
+    {
+      "path": "RR tail",
+      "compared": 1,
+      "gap_mm": 0.0,
+      "overlaps": []
+    },
+    {
+      "path": "F axle board",
+      "compared": 1,
+      "gap_mm": 0.0,
+      "overlaps": []
+    },
+    {
+      "path": "F0 ZH",
+      "compared": 1,
+      "gap_mm": 1.9793,
+      "overlaps": []
+    },
+    {
+      "path": "F1 ZH",
+      "compared": 2,
+      "gap_mm": 1.9793,
+      "overlaps": []
+    },
+    {
+      "path": "R axle board",
+      "compared": 1,
+      "gap_mm": 0.0,
+      "overlaps": []
+    },
+    {
+      "path": "R0 ZH",
+      "compared": 1,
+      "gap_mm": 1.9793,
+      "overlaps": []
+    },
+    {
+      "path": "R1 ZH",
+      "compared": 2,
+      "gap_mm": 1.9793,
+      "overlaps": []
+    },
+    {
+      "path": "FL XH tool",
+      "compared": 1,
+      "gap_mm": 7.4111,
+      "overlaps": []
+    },
+    {
+      "path": "FR XH tool",
+      "compared": 1,
+      "gap_mm": 6.3712,
+      "overlaps": []
+    },
+    {
+      "path": "RL XH tool",
+      "compared": 1,
+      "gap_mm": null,
+      "overlaps": []
+    },
+    {
+      "path": "RR XH tool",
+      "compared": 1,
+      "gap_mm": null,
+      "overlaps": []
+    },
+    {
+      "path": "ENCF XH tool",
+      "compared": 1,
+      "gap_mm": null,
+      "overlaps": []
+    },
+    {
+      "path": "ENCR XH tool",
+      "compared": 1,
+      "gap_mm": null,
+      "overlaps": []
+    },
+    {
+      "path": "PING XH tool",
+      "compared": 1,
+      "gap_mm": 6.3712,
+      "overlaps": []
+    },
+    {
+      "path": "L bridge lift",
+      "compared": 1,
+      "gap_mm": 3.55,
+      "overlaps": []
+    },
+    {
+      "path": "R bridge lift",
+      "compared": 1,
+      "gap_mm": 3.55,
+      "overlaps": []
+    },
+    {
+      "path": "AGL lift",
+      "compared": 1,
+      "gap_mm": 4.47,
+      "overlaps": []
+    },
+    {
+      "path": "VM lift",
+      "compared": 2,
+      "gap_mm": 4.47,
+      "overlaps": []
+    },
+    {
+      "path": "AGS lift",
+      "compared": 1,
+      "gap_mm": 4.47,
+      "overlaps": []
+    },
+    {
+      "path": "N01 lift",
+      "compared": 1,
+      "gap_mm": 0.8,
+      "overlaps": []
+    },
+    {
+      "path": "Pan lift",
+      "compared": 2,
+      "gap_mm": null,
+      "overlaps": []
+    },
+    {
+      "path": "Q01 lift",
+      "compared": 3,
+      "gap_mm": 2.6,
+      "overlaps": []
+    },
+    {
+      "path": "Z02 lift",
+      "compared": 2,
+      "gap_mm": 0.5,
+      "overlaps": []
+    },
+    {
+      "path": "IMU lift",
+      "compared": 1,
+      "gap_mm": 0.965,
+      "overlaps": []
+    }
+  ]
+}

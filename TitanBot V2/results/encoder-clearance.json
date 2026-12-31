@@ -1,0 +1,304 @@
+{
+  "step_sha256": "69a520d2de41ac66922160ab9ca0e626a04b2e282cd85ec1fb67d759146b0a8d",
+  "dimensions_mm": {
+    "ID": 13.0,
+    "OD": 20.5,
+    "face": 51.2,
+    "thickness": 1.5,
+    "bond": 0.1,
+    "head": [
+      3.2,
+      3.2,
+      1.5
+    ],
+    "card": [
+      6.0,
+      4.0,
+      0.8
+    ],
+    "gap": 0.65,
+    "track": 8.375
+  },
+  "corners": {
+    "FL": {
+      "ring": {
+        "checked": 14,
+        "nearest": [
+          [
+            1.44309,
+            "FL/Axle_sleeve_4"
+          ],
+          [
+            1.49,
+            "FL/Wheel_screw_FL_1"
+          ],
+          [
+            1.49,
+            "FL/Wheel_screw_FL_2"
+          ],
+          [
+            1.49,
+            "FL/Wheel_screw_FL_3"
+          ]
+        ],
+        "overlap_mm3": []
+      },
+      "head": {
+        "checked": 15,
+        "nearest": [
+          [
+            1.675,
+            "FL/Axle_sleeve_4"
+          ],
+          [
+            1.83519,
+            "FL/Axle_cushion_4"
+          ],
+          [
+            2.06305,
+            "FL/Wheel_screw_FL_1"
+          ],
+          [
+            2.06305,
+            "FL/Wheel_screw_FL_2"
+          ]
+        ],
+        "overlap_mm3": []
+      },
+      "board": {
+        "checked": 21,
+        "nearest": [
+          [
+            1.275,
+            "FL/Axle_sleeve_4"
+          ],
+          [
+            2.38843,
+            "FL/Axle_cushion_4"
+          ],
+          [
+            2.71707,
+            "FL/Wheel_screw_FL_1"
+          ],
+          [
+            2.71707,
+            "FL/Wheel_screw_FL_2"
+          ]
+        ],
+        "overlap_mm3": []
+      },
+      "land_fraction": 1.0,
+      "ring_head_gap_mm": 0.65
+    },
+    "FR": {
+      "ring": {
+        "checked": 14,
+        "nearest": [
+          [
+            1.44309,
+            "FR/Axle_sleeve_3"
+          ],
+          [
+            1.49,
+            "FR/Wheel_screw_FR_1"
+          ],
+          [
+            1.49,
+            "FR/Wheel_screw_FR_2"
+          ],
+          [
+            1.49,
+            "FR/Wheel_screw_FR_3"
+          ]
+        ],
+        "overlap_mm3": []
+      },
+      "head": {
+        "checked": 15,
+        "nearest": [
+          [
+            1.675,
+            "FR/Axle_sleeve_3"
+          ],
+          [
+            1.83519,
+            "FR/Axle_cushion_3"
+          ],
+          [
+            2.06305,
+            "FR/Wheel_screw_FR_1"
+          ],
+          [
+            2.06305,
+            "FR/Wheel_screw_FR_2"
+          ]
+        ],
+        "overlap_mm3": []
+      },
+      "board": {
+        "checked": 21,
+        "nearest": [
+          [
+            1.275,
+            "FR/Axle_sleeve_3"
+          ],
+          [
+            2.38843,
+            "FR/Axle_cushion_3"
+          ],
+          [
+            2.71707,
+            "FR/Wheel_screw_FR_1"
+          ],
+          [
+            2.71707,
+            "FR/Wheel_screw_FR_2"
+          ]
+        ],
+        "overlap_mm3": []
+      },
+      "land_fraction": 1.0,
+      "ring_head_gap_mm": 0.65
+    },
+    "RL": {
+      "ring": {
+        "checked": 14,
+        "nearest": [
+          [
+            1.44309,
+            "RL/Axle_sleeve_2"
+          ],
+          [
+            1.49,
+            "RL/Wheel_screw_RL_1"
+          ],
+          [
+            1.49,
+            "RL/Wheel_screw_RL_2"
+          ],
+          [
+            1.49,
+            "RL/Wheel_screw_RL_3"
+          ]
+        ],
+        "overlap_mm3": []
+      },
+      "head": {
+        "checked": 15,
+        "nearest": [
+          [
+            1.675,
+            "RL/Axle_sleeve_2"
+          ],
+          [
+            1.83519,
+            "RL/Axle_cushion_2"
+          ],
+          [
+            2.06305,
+            "RL/Wheel_screw_RL_1"
+          ],
+          [
+            2.06305,
+            "RL/Wheel_screw_RL_2"
+          ]
+        ],
+        "overlap_mm3": []
+      },
+      "board": {
+        "checked": 21,
+        "nearest": [
+          [
+            1.275,
+            "RL/Axle_sleeve_2"
+          ],
+          [
+            2.38843,
+            "RL/Axle_cushion_2"
+          ],
+          [
+            2.71707,
+            "RL/Wheel_screw_RL_1"
+          ],
+          [
+            2.71707,
+            "RL/Wheel_screw_RL_2"
+          ]
+        ],
+        "overlap_mm3": []
+      },
+      "land_fraction": 1.0,
+      "ring_head_gap_mm": 0.65
+    },
+    "RR": {
+      "ring": {
+        "checked": 14,
+        "nearest": [
+          [
+            1.44309,
+            "RR/Axle_sleeve_1"
+          ],
+          [
+            1.49,
+            "RR/Wheel_screw_RR_1"
+          ],
+          [
+            1.49,
+            "RR/Wheel_screw_RR_2"
+          ],
+          [
+            1.49,
+            "RR/Wheel_screw_RR_3"
+          ]
+        ],
+        "overlap_mm3": []
+      },
+      "head": {
+        "checked": 15,
+        "nearest": [
+          [
+            1.675,
+            "RR/Axle_sleeve_1"
+          ],
+          [
+            1.83519,
+            "RR/Axle_cushion_1"
+          ],
+          [
+            2.06305,
+            "RR/Wheel_screw_RR_1"
+          ],
+          [
+            2.06305,
+            "RR/Wheel_screw_RR_2"
+          ]
+        ],
+        "overlap_mm3": []
+      },
+      "board": {
+        "checked": 21,
+        "nearest": [
+          [
+            1.275,
+            "RR/Axle_sleeve_1"
+          ],
+          [
+            2.38843,
+            "RR/Axle_cushion_1"
+          ],
+          [
+            2.71707,
+            "RR/Wheel_screw_RR_1"
+          ],
+          [
+            2.71707,
+            "RR/Wheel_screw_RR_2"
+          ]
+        ],
+        "overlap_mm3": []
+      },
+      "land_fraction": 1.0,
+      "ring_head_gap_mm": 0.65
+    }
+  }
+}

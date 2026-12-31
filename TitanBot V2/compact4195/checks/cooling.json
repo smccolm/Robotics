@@ -1,0 +1,14 @@
+[
+  {
+    "rail": "L",
+    "min_wall_mm": 1.4,
+    "roof_mm": 3.5852,
+    "root_mm2": 76.876
+  },
+  {
+    "rail": "S",
+    "min_wall_mm": 1.4,
+    "roof_mm": 3.5852,
+    "root_mm2": 44.364
+  }
+]

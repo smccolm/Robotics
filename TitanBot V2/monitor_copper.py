@@ -19,9 +19,9 @@ def field(entry, key):
 
 
 @lru_cache(None)
-def artwork():
-    pcb = sexpdata.loads((DIR / "Monitor.kicad_pcb").read_text())
-    nets = {p[1]: p[2] for p in pcb[1:] if str(p[0]) == "net"}
+def artwork(directory=DIR):
+    pcb = sexpdata.loads((directory / "Monitor.kicad_pcb").read_text())
+    nets = {p[1]: p[2].removeprefix("/") for p in pcb[1:] if str(p[0]) == "net"}
     traces = defaultdict(list)
     holes = {}
     pads = {}
@@ -54,7 +54,7 @@ def artwork():
             for p in entry:
                 if not isinstance(p, list) or str(p[0]) != "pad" or not p[1]:
                     continue
-                net = field(p, "net")[1]
+                net = field(p, "net")[1].removeprefix("/")
                 w, h = field(p, "size")
                 dx, dy = field(p, "at")
                 x, y = round(x0 + dx, 6), round(y0 + dy, 6)
@@ -84,14 +84,14 @@ def artwork():
     return copper, holes, pads
 
 
-def path(net, step, *, thermal=None):
+def path(net, step, *, thermal=None, directory=DIR):
     """Sheet squares from J1 barrel to three equipotential U1 lead footprints."""
     import numpy as np
     from shapely import contains_xy
     from scipy.sparse import coo_matrix
     from scipy.sparse.linalg import spsolve
 
-    copper, holes, pads = artwork()
+    copper, holes, pads = artwork(directory)
     _, x0, y0, _ = pads["J1", 1 if net == "SW" else 2]
     r = holes[x0, y0][0]
     region = copper[net, "F"]

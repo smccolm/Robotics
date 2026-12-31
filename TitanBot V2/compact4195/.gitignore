@@ -1,0 +1,5 @@
+# Temporary symbol library emitted by deck_board.schematic before TB generation.
+boards/*/AF.kicad_sym
+firmware/.pio/
+!cad/*.step
+!cad/*.stl

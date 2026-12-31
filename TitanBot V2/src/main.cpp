@@ -1,6 +1,21 @@
 // Titan V2 bench firmware for ESP32-S3-DevKitC-1U-N16R8. Boots inhibited.
 // No movement unless the lid interlock, monitor, fresh neutral arm and drive frames agree.
 #include "control.h"
+#ifdef LEE4195
+#include <Arduino.h>
+#include "../compact4195/firmware/dual.h"
+q4195::Link axles[2];
+static q4195::Wheel &loadWheel(int i){return axles[i/2].wheel[i%2];}
+static void drainAxles(uint32_t now,bool enabled){
+    for(int i=0;i<2;++i){
+        HardwareSerial &uart=i?Serial2:Serial;
+        auto &link=axles[i];
+        if(enabled && !link.ready(now))link.failed=true;
+        for(int n=0;n<64 && uart.available();++n)
+            link.feed(uint8_t(uart.read()),i?'R':'F',now,enabled);
+    }
+}
+#endif
 #ifdef COMMAND_FEEDBACK
 #include "telemetry.h"
 #include "sonar.h"
@@ -28,7 +43,7 @@ bool failedBank=false;
 #endif
 #include "monitor.h"
 #include "bridge.h"
-#ifdef EXTERNAL_MOTOR_3V3
+#if defined(EXTERNAL_MOTOR_3V3) || defined(LEE4195)
 constexpr bool slowDecay=true;
 #else
 constexpr bool slowDecay=false;
@@ -541,7 +556,7 @@ void apply(){
     if(!requested && millis()-disabledAt<250u){ctl.stop(INTERLOCK);inhibit();return;}
 #endif
 #endif
-#ifdef EXTERNAL_MOTOR_3V3
+#if defined(EXTERNAL_MOTOR_3V3) || defined(LEE4195)
     const int width=ctl.jawWidth(true);
 #else
     const int width=ctl.jawWidth(false);
@@ -580,7 +595,11 @@ void apply(){
     }else if(ctl.brake){
         for(int i=0;i<8;i++)ledcWrite(i,ctl.shorted()?1023:0);
     } else for(int i=0;i<4;i++){
+#ifdef LEE4195
+        const int p=lroundf(loadWheel(i).duty()*1023);
+#else
         const int p=lroundf(ctl.pwm[i]*1023);
+#endif
         const auto ports=bridgePWM(p,slowDecay);
         // Two non-atomic writes. Check phase alignment and commutation on
         // isolated dummy loads before considering the external VM variant.
@@ -612,8 +631,8 @@ void setup(){
     ctl.useBufferedDrive(monitor.integrated);
 #endif
 #ifdef THREE_SERIES
-#if !defined(N_MONITOR) || !defined(VERIFIED_PWM) || !defined(EXTERNAL_MOTOR_3V3) || defined(K_HIGH_DRAIN)
-#error Y requires the metered 3.3 V drive and verified PWM without pulse boost
+#if !defined(N_MONITOR) || !defined(VERIFIED_PWM) || (!defined(EXTERNAL_MOTOR_3V3) && !defined(LEE4195)) || defined(K_HIGH_DRAIN)
+#error Y requires the metered external drive and verified PWM without pulse boost
 #endif
     ctl.useThreeSeries();
 #ifdef RUN_RETURN
@@ -623,8 +642,10 @@ void setup(){
 #ifdef K_HIGH_DRAIN
     ctl.highDrain=true;
 #endif
-#ifdef EXTERNAL_MOTOR_3V3
+#if defined(EXTERNAL_MOTOR_3V3) || defined(LEE4195)
+#ifndef LEE4195
     ctl.strafeReserve=.16f; // Dedicated 3.3 V motor supply only
+#endif
 #ifdef SPRING_TRANSITIONS
     ctl.transitions=SPRING_TRANSITIONS;
 #endif
@@ -638,7 +659,17 @@ void setup(){
     pinMode(PIN_ENABLE,OUTPUT);digitalWrite(PIN_ENABLE,LOW);
     pinMode(PIN_SERVO_OE,OUTPUT);digitalWrite(PIN_SERVO_OE,HIGH);
     Serial.setTxBufferSize(1024);
-    Serial.begin(115200);Serial1.begin(9600,SERIAL_8N1,PIN_BLE_RX,PIN_BLE_TX);
+#ifdef LEE4195
+    // X51 pin 1 -> GPIO10/UART0 RX. Keep diagnostics on U0TXD, never
+    // drive the on-board USB bridge TX. X52 pin 1 -> GPIO11/UART2 RX.
+    pinMode(PIN_ENC_FL,OUTPUT); digitalWrite(PIN_ENC_FL,HIGH);
+    pinMode(PIN_ENC_RR,OUTPUT); digitalWrite(PIN_ENC_RR,LOW);
+    Serial.begin(115200,SERIAL_8N1,PIN_ENC_FR,43);
+    Serial2.begin(115200,SERIAL_8N1,PIN_ENC_RL,-1);
+#else
+    Serial.begin(115200);
+#endif
+    Serial1.begin(9600,SERIAL_8N1,PIN_BLE_RX,PIN_BLE_TX);
     pinMode(PIN_RUN_OK,INPUT);pinMode(PIN_FAULT_N,INPUT);
     attachInterrupt(PIN_RUN_OK,opened,FALLING);
 #ifdef COMMAND_FEEDBACK
@@ -647,10 +678,12 @@ void setup(){
     pinMode(PIN_TRIG,OUTPUT);digitalWrite(PIN_TRIG,LOW);
     pinMode(PIN_ECHO3,INPUT);attachInterrupt(PIN_ECHO3,ping,CHANGE);
     pinMode(PIN_FAN_TACH,INPUT);attachInterrupt(PIN_FAN_TACH,fan,FALLING);
+#ifndef LEE4195
     for(int i=0;i<4;i++){
         // Local SN74LVC2G17 push-pull output. A disconnected pigtail rests low.
         pinMode(enc[i],INPUT_PULLDOWN);attachInterruptArg(enc[i],edge,(void*)uintptr_t(i),RISING);
     }
+#endif
     bool pwmOK=true;
     for(int i=0;i<8;i++){
         pwmOK &= ledcSetup(i,PWM_HZ,10)>0;
@@ -783,6 +816,10 @@ void loop(){
         lastPing=now;digitalWrite(PIN_TRIG,HIGH);delayMicroseconds(12);digitalWrite(PIN_TRIG,LOW);
     }
 #endif
+#ifdef LEE4195
+    drainAxles(now,ctl.active());
+    for(int i=0;i<4;++i)counts[i]=loadWheel(i).hub;
+#endif
     if(now-prev<10){delay(1);return;}
     if(ctl.active() && now-prev>30)ctl.stop(LOST,now);
     prev=now;
@@ -820,14 +857,35 @@ void loop(){
 #endif
     Inputs in{monitor.volts(bus),monitor.amperes(shunt),raw/256.f,cm,bool(digitalRead(PIN_RUN_OK)),bool(readBridgeLevel()),ok,{}};
     for(int i=0;i<4;i++)in.ticks[i]=counts[i];
-    ctl.tick(now,in);apply();
+#ifdef LEE4195
+    in.bus &= axles[0].ready(now) && axles[1].ready(now);
+    // The default bench image stays inhibited until the hardware tests pass.
+#ifndef LEE4195_BENCH_VALIDATED
+    in.bus=false;
+#endif
+#endif
+    ctl.tick(now,in);
+#ifdef LEE4195
+    float peak4195=0;
+    for(float p:ctl.pwm)peak4195=fmaxf(peak4195,fabsf(p));
+    float factor4195=fminf(1.f,q4195::allowance(in.volts,in.amps)/fmaxf(peak4195,.001f));
+    for(int i=0;i<4;++i)
+        loadWheel(i).drive(ctl.active()&&!ctl.brake&&!ctl.opening()?factor4195*ctl.pwm[i]:0,now);
+#endif
+    apply();
 #ifdef COMMAND_FEEDBACK
     // Preserve the trip across STOP packets. AP03 fault_n is still the
     // sampled electrical level and can be high after the chip retries.
     if(bridgeLatched() && !ctl.returnLock){ctl.stop(BRIDGE,now);inhibit();}
     fullStatus=!fullStatus;
     if(port){
-        if(fullStatus)sendFeedback(snapshot(ctl,in,motion.current(now),fanEdges,feedback,now));
+        if(fullStatus){
+            auto status=snapshot(ctl,in,motion.current(now),fanEdges,feedback,now);
+#ifdef LEE4195
+            for(int i=0;i<4;++i)status.ticks[i]=loadWheel(i).legacy;
+#endif
+            sendFeedback(status);
+        }
         else sendFeedback(feedback.issue(ctl,now));
     }
     motion.tick(motionBus,now);
@@ -846,7 +904,7 @@ void loop(){
 #ifdef RUN_RETURN
         char msg[896];
 #else
-        char msg[680];
+        char msg[900];
 #endif
         int n=snprintf(msg,sizeof(msg),"{\"session\":%u,\"seq\":%u,\"trip\":%d,\"V\":%.3f,\"A\":%.3f,\"C\":%.2f,\"cm\":%.1f,\"ticks\":[%u,%u,%u,%u],\"fan\":%u,\"gyro_ok\":%d,\"gz_raw\":%d,\"mag_ok\":%d,\"mag_xy\":[%d,%d],\"ms\":%u,\"age\":%u,\"brake\":%d,\"run_ok\":%d,\"fault_n\":%d,\"bus_ok\":%d,\"cool_req\":%d,\"rpm\":%u,\"cool_ok\":%d,\"temp_ok\":%d,\"rise_C\":%.2f}",
           ctl.session,ctl.sequence,int(ctl.state),in.volts,in.amps,in.temp,cm,counts[0],counts[1],counts[2],counts[3],fanEdges,gyro,gz,compass,mx,my,
@@ -887,6 +945,16 @@ void loop(){
         int linkBytes=snprintf(msg+n-1,sizeof(msg)-n+1,",\"wire\":3,\"late\":%u}",feedback.rejected);
         if(linkBytes<=0 || linkBytes>=int(sizeof(msg))-n+1)return;
         n+=linkBytes-1;
+#endif
+#ifdef LEE4195
+        int extra4195=snprintf(msg+n-1,sizeof(msg)-n+1,
+            ",\"hub64\":[%ld,%ld,%ld,%ld],\"motor576\":[%ld,%ld,%ld,%ld],\"axles\":[%d,%d]}",
+            long(int32_t(counts[0])),long(int32_t(counts[1])),long(int32_t(counts[2])),long(int32_t(counts[3])),
+            long(int32_t(loadWheel(0).motor)),long(int32_t(loadWheel(1).motor)),
+            long(int32_t(loadWheel(2).motor)),long(int32_t(loadWheel(3).motor)),
+            int(axles[0].ready(now)),int(axles[1].ready(now)));
+        if(extra4195<=0 || extra4195>=int(sizeof(msg))-n+1)return;
+        n+=extra4195-1;
 #endif
         // Discard a diagnostic line rather than blocking the control task.
         if(Serial.availableForWrite()>=n+2)Serial.println(msg);

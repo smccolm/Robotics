@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="564" viewBox="0 0 1200 564">
+<title>4195 service map viewed from above, front rightward</title>
+<rect width="1200" height="564" fill="#102030"/>
+<g font-family="sans-serif" fill="#f4f7f9">
+<text x="37" y="46" font-size="24" font-weight="bold">Compact V2   /   4195 service ports</text>
+<text x="1155" y="46" text-anchor="end" font-size="15">TOP VIEW   ·   FRONT  →</text>
+<rect x="84" y="134" width="1026" height="310" rx="14" fill="#203a4d" stroke="#6793ac"/>
+<rect x="245.6" y="176.0" width="73.152" height="64.00800000000001" rx="4" fill="#102b39" stroke="#7297aa"/>
+<text x="282.2" y="213.0" font-size="15" text-anchor="middle">S</text>
+<rect x="250.2" y="257.0" width="64.00800000000001" height="64.00800000000001" rx="4" fill="#102b39" stroke="#7297aa"/>
+<text x="282.2" y="294.0" font-size="15" text-anchor="middle">VM</text>
+<rect x="245.6" y="338.0" width="73.152" height="64.00800000000001" rx="4" fill="#102b39" stroke="#7297aa"/>
+<text x="282.2" y="375.0" font-size="15" text-anchor="middle">L</text>
+<rect x="365.0" y="173.8" width="72.0" height="72.0" rx="4" fill="#102b39" stroke="#7297aa"/>
+<text x="401.0" y="214.8" font-size="15" text-anchor="middle">N01</text>
+<rect x="485.6" y="181.0" width="46.800000000000004" height="72.0" rx="4" fill="#102b39" stroke="#7297aa"/>
+<text x="509.0" y="222.0" font-size="15" text-anchor="middle">IMU</text>
+<rect x="823.3" y="177.0" width="91.44" height="224.028" rx="4" fill="#102b39" stroke="#7297aa"/>
+<text x="869.0" y="294.0" font-size="15" text-anchor="middle">AA01</text>
+<rect x="905.0" y="184.6" width="70.2" height="208.8" rx="4" fill="#102b39" stroke="#7297aa"/>
+<text x="940.1" y="294.0" font-size="15" text-anchor="middle">Z02</text>
+<rect x="975.2" y="260.2" width="75.60000000000001" height="57.6" rx="4" fill="#102b39" stroke="#7297aa"/>
+<text x="1013.0" y="294.0" font-size="15" text-anchor="middle">Q01*</text>
+<rect x="525.2" y="245.8" width="219.6" height="86.4" rx="4" fill="#102b39" stroke="#7297aa"/>
+<text x="635.0" y="294.0" font-size="15" text-anchor="middle">Controller</text>
+<rect x="174.2" y="455.6" width="93.60000000000001" height="34" rx="6" fill="#75dfcb"/>
+<text x="221.0" y="477.6" text-anchor="middle" font-size="15" font-weight="bold" fill="#102030">NT2 · 4</text>
+<rect x="314.6" y="455.6" width="93.60000000000001" height="34" rx="6" fill="#75dfcb"/>
+<text x="361.4" y="477.6" text-anchor="middle" font-size="15" font-weight="bold" fill="#102030">NT4 · 4</text>
+<rect x="458.6" y="455.6" width="93.60000000000001" height="34" rx="6" fill="#75dfcb"/>
+<text x="505.4" y="477.6" text-anchor="middle" font-size="15" font-weight="bold" fill="#102030">NT3 · 4</text>
+<rect x="613.4" y="455.6" width="93.60000000000001" height="34" rx="6" fill="#75dfcb"/>
+<text x="660.2" y="477.6" text-anchor="middle" font-size="15" font-weight="bold" fill="#102030">NT0 · 4</text>
+<rect x="811.4" y="455.6" width="93.60000000000001" height="34" rx="6" fill="#75dfcb"/>
+<text x="858.2" y="477.6" text-anchor="middle" font-size="15" font-weight="bold" fill="#102030">EDGE · 7</text>
+<rect x="955.4" y="455.6" width="93.60000000000001" height="34" rx="6" fill="#75dfcb"/>
+<text x="1002.2" y="477.6" text-anchor="middle" font-size="15" font-weight="bold" fill="#102030">TEMP · 5</text>
+<rect x="458.6" y="88.4" width="129.6" height="34" rx="6" fill="#ffbd63"/>
+<text x="523.4" y="110.4" text-anchor="middle" font-size="15" font-weight="bold" fill="#102030">MON · 4</text>
+<rect x="613.4" y="88.4" width="93.60000000000001" height="34" rx="6" fill="#75dfcb"/>
+<text x="660.2" y="110.4" text-anchor="middle" font-size="15" font-weight="bold" fill="#102030">SENSE · 6</text>
+<rect x="901.4" y="88.4" width="93.60000000000001" height="34" rx="6" fill="#75dfcb"/>
+<text x="948.2" y="110.4" text-anchor="middle" font-size="15" font-weight="bold" fill="#102030">NT1 · 4</text>
+<rect x="739.4" y="88.4" width="129.6" height="34" rx="6" fill="#ffbd63"/>
+<text x="804.2" y="110.4" text-anchor="middle" font-size="15" font-weight="bold" fill="#102030">VS · 2</text>
+<text x="40" y="110" font-size="14">LEFT</text>
+<text x="40" y="478" font-size="14">RIGHT</text>
+<text x="40" y="530" font-size="15" fill="#75dfcb">JST SM   ·   signal</text>
+<text x="245" y="530" font-size="15" fill="#ffbd63">Micro-Fit   ·   power</text>
+<text x="1158" y="530" font-size="15" text-anchor="end">Numbers show housing positions.   * Q01 extends below Z02.</text>
+</g></svg>

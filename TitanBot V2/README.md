@@ -1,5 +1,10 @@
 # TitanBot V2 engineering lab
 
+**Compact V2 · [4195 engineering build](compact4195/README.md)**
+[Service connections](compact4195/connections.csv) · [Hardware](compact4195/buy.csv) · [Custom parts](compact4195/make.csv) · [Validation](compact4195/checks) · [First-article record](compact4195/first-article.csv)
+
+The 4195 build has two feedback channels per wheel, detachable modules and a separate PCB release. Use its build lists and firmware together. The interactive studio and the studies below still describe the 3777 reference machine. The 4195 build is awaiting physical qualification.
+
 **Compact V2 · Wheel assemblies and drive demo · 31 December 2026 · Unbuilt**
 
 [Studio](http://127.0.0.1:8790/) · [Wheel assemblies](http://127.0.0.1:8790/#wheel-assembled) · [Drive demo](http://127.0.0.1:8790/#drive-demo) · [Live drive](http://127.0.0.1:8790/#live-drive) · [Complete STEP](fabrication/compact/TitanBot-AF.zip) · [Build and service notes](fabrication/compact/README.md) · [Buy](fabrication/compact/buy.csv) · [Make](fabrication/compact/make.csv) · [Wiring](fabrication/compact/harness.csv) · [KiCad](electronics/deck/Deck.kicad_pro)

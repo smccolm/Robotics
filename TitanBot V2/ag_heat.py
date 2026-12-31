@@ -28,7 +28,7 @@ def path(v):
 def digest(p):
     return sha256(p.read_bytes().replace(b"\r\n",b"\n")).hexdigest()
 
-def layout(p):
+def layout(p,*,standard=False):
     """Copper, pads and drills including rotated component instances."""
     b=loads(p.read_text(encoding="utf-8"))
     nets={q[1]:q[2].removeprefix("/") for q in fields(b,"net")}
@@ -90,7 +90,10 @@ def layout(p):
         layers=fields(fields(fields(b,"setup")[0],"stackup")[0],"layer")
         thick=[field(f,"thickness")[0] for f in layers if f[1] in SIDES]
         fr=[field(f,"thickness")[0] for f in layers if str(f[1])=="dielectric"]
-        assert thick==[.035,.07,.07,.035] and fr==[.16,1.0048,.16]
+        if standard:
+            assert thick==[.035]*4 and fr==[.16,1.0748,.16]
+        else:
+            assert thick==[.035,.07,.07,.035] and fr==[.16,1.0048,.16]
     return foils,ground,pins,drills,np.array(thick),np.array(fr)
 
 
@@ -141,12 +144,12 @@ class Mesh:
     xy:tuple
     source:np.ndarray
 
-def grid(p,h,plating=.0175,light=False,diameter=None):
+def grid(p,h,plating=.0175,light=False,diameter=None,*,standard=False):
     """Four cell-centered sheets, distributed FR4 and explicit via bridges.
     Each cell gets half the adjacent laminate on either side. Skip the
     substrate in open drills. A filled via gets resin and its copper wall.
     """
-    foils,_,pins,drills,thick,fr=layout(p)
+    foils,_,pins,drills,thick,fr=layout(p,standard=standard)
     if light:thick[:]=.035
     nx,ny=round(W/h),round(H/h)
     dx,dy=W/nx,H/ny
