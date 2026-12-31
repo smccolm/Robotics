@@ -8,6 +8,8 @@
 
 [Check the motor holes](http://127.0.0.1:8790/#motor-fit) with **At slot edge → Reseat gearbox**. Both M2.5 screws use the original Adafruit 3777 mounting holes. Try the same screw position before and after centering the locating boss. See [the four exported cradles and dry fit procedure](fabrication/compact/Cradle.md#check-the-locating-boss-before-reaching-for-a-tool).
 
+[Inspect the deck connectors](http://127.0.0.1:8790/#connectors) to trace each of 29 terminals or watch a plug withdraw. **Rear pockets** shows the clearance added for the rear motor pins. Check [pin order, housing access and solder height](fabrication/compact/Connectors.md) before fitting the carrier.
+
 [Front sonar](http://127.0.0.1:8790/#sonar) compares the two receivers at marker 01. Select a pulse fault, scrub the approach or choose **Try in Drive → Jaws checked → Run sonar**. The guarded receiver passed [36 of 36 simulated approaches](results/ar-stop.csv). Extreme timing noise still caused nuisance stops and missed faults in [separate trials](bench/Sonar.md). The compiled S3 firmware has not been run on a board.
 
 Open [Antenna](http://127.0.0.1:8790/#antenna) to inspect the U.FL connection on the 1U controller. Change cable length, lift the supported plug or check a tool against the shield. The [fit notes](fabrication/compact/Antenna.md) explain the [41 lengths](results/aq-length.csv) and [147 lift positions](results/aq-lift.csv). Verify the sleeve first. It ends only 0.05 mm before the modeled bend.

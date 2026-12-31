@@ -1,5 +1,11 @@
 {
-  "pcb": "e1f7fb5cd2e14a45b0c5d6757119b4f0bdf0dfe8a7b46d743a61497f620f65b9",
+  "pcb": "3f768d218f6d32ada92ea1608c0766a326648df0d059b1c1adcad2ca16361a0c",
+  "copper_mm": {
+    "F.Cu": 0.07,
+    "In1.Cu": 0.035,
+    "In2.Cu": 0.035,
+    "B.Cu": 0.07
+  },
   "sheets": {
     "V5": {
       "ports": [

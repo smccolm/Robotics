@@ -2,6 +2,7 @@
 import uuid
 import json
 import math
+from xh import XH,TOP,station,ports
 from deck import PADS, PARTS, MECH, ELEC, OUT, LAYERS, layout, todo, table
 
 def uid(name):
@@ -15,11 +16,31 @@ def groups():
         yield name,ref,value,pins
 
 
+def stackup():
+    # Nominal 1.60 mm RFQ stack. Specify finished copper explicitly. The
+    # electrical plane model uses 70 um outer layers and 35 um inner layers.
+    layers=[
+        ("F.SilkS","Top Silk Screen",0),("F.Mask","Top Solder Mask",.020),
+        ("F.Cu","copper",.070),("dielectric 1","prepreg",.200),
+        ("In1.Cu","copper",.035),("dielectric 2","core",.950),
+        ("In2.Cu","copper",.035),("dielectric 3","prepreg",.200),
+        ("B.Cu","copper",.070),("B.Mask","Bottom Solder Mask",.020),
+        ("B.SilkS","Bottom Silk Screen",0)]
+    assert abs(sum(t for _,_,t in layers)-1.6)<1.e-8
+    data=[]
+    for name,kind,t in layers:
+        key=name if name.startswith("dielectric") else f'"{name}"'
+        mat='(material "FR4")' if name.startswith("dielectric") else ''
+        height=f'(thickness {t})' if t else ''
+        data.append(f'(layer {key}(type "{kind}"){height}{mat})')
+    return '(stackup'+"".join(data)+')'
+
+
 def board(runs):
     num=todo()[1]
     a=['(kicad_pcb(version 20240108)(generator "pcbnew")(general(thickness 1.6))(paper "A3")',
        '(layers (0 "F.Cu" signal)(1 "In1.Cu" power)(2 "In2.Cu" signal)(31 "B.Cu" signal)(38 "B.Mask" user)(39 "F.Mask" user)(36 "B.SilkS" user)(37 "F.SilkS" user)(44 "Edge.Cuts" user)(49 "F.Fab" user))',
-       '(setup(pad_to_mask_clearance 0))(net 0 "")']
+       f'(setup{stackup()}(pad_to_mask_clearance 0))(net 0 "")']
     for n,i in num.items():a.append(f'(net {i} "/{n}")')
     nc={}
     for name,ref,label,pins in groups():
@@ -54,10 +75,25 @@ def board(runs):
         a.append(f'(zone(net {num[n]})(net_name "/{n}")(layer "{layer}")(hatch edge .5)(connect_pads yes(clearance .25))(min_thickness .25)(filled_areas_thickness no)(fill yes(thermal_gap .3)(thermal_bridge_width .3))(polygon(pts(xy 27.5 72.5)(xy 311.5 72.5)(xy 311.5 157.5)(xy 27.5 157.5))))')
     # Labels are offset from the drill field to keep solder access clear.
     labels=[(-142.5,28,"CUT"),(-142.5,-28,"MAIN"),(-142.5,0,"AF01"),(9,39,"TITANBOT    /    AF01"),(-65,-15,"F1"),(-55,-32,"BAT +"),(-51,-21,"-")]
-    for n in ("FL","FR","RL","RR","CAM","BLE","FAN","MAG","PING","TEMP","IMU","ENCF","ENCR","AA1","AA2","AA3"):
+    # Print the keyed edge and a pin 1 pointer on the header mounting
+    # face. A lower header is viewed through a flip about the chassis X axis.
+    for n in XH:
+        (x,y,_),theta=station(n)
+        points=ports(n)
+        layer="F.SilkS" if n in TOP else "B.SilkS"
+        mirror="" if n in TOP else "(justify mirror)"
+        ux,uy=round(math.cos(math.radians(theta))),round(math.sin(math.radians(theta)))
+        s=1 if n in TOP else -1
+        def xy(u,v):return pos(x+u*ux+s*v*uy,y+u*uy-s*v*ux)
+        span=(len(points)-1)*1.25
+        a.append(f'(gr_line(start {xy(-span-.95,2.65)})(end {xy(span+.95,2.65)})(stroke(width .18)(type default))(layer "{layer}"))')
+        # Keep the pin-one triangle visible after fitting the 2.35 mm deep wall.
+        a.append(f'(gr_poly(pts(xy {xy(span+1.60,2.65)})(xy {xy(span+1.12,3.47)})(xy {xy(span+2.08,3.47)}))(stroke(width .12)(type default))(fill yes)(layer "{layer}"))')
+        angle=0 if ux else 90
+        a.append(f'(gr_text "{n}"(at {xy(0,-4.75 if n=="ENCF" else 3.88)} {angle})(layer "{layer}")(effects(font(size .86 .86)(thickness .15)){mirror}))')
+    for n in ("MAG","TEMP","IMU","AA1","AA2","AA3"):
         _,x,y,*_=PADS[n+".1"]
-        labels.append((x+3.5 if n=="MAG" else x+4.2 if n=="AA2" else x+5 if n in ("RR","FR","RL","FL") else x-4.5 if n in ("ENCF","ENCR","AA2","PING") else x,
-                       y if n in ("ENCF","ENCR","AA2","PING") else y-3.,n))
+        labels.append((x+3.5 if n=="MAG" else x+4.2 if n=="AA2" else x,y if n=="AA2" else y-3.,n))
     for ref in ("C4","C5"):
         _,x,y,*_=PADS[ref+".1"]
         a.append(f'(gr_circle(center {pos(x+1.25,y)})(end {pos(x+4.80,y)})(stroke(width .14)(type default))(fill none)(layer "B.SilkS"))')

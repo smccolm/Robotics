@@ -27,7 +27,7 @@ def lead(awg,mm):
 
 @lru_cache(maxsize=12)
 def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
-            servo_contact=.010, foil=1., camera_axis=False):
+            servo_contact=.010, foil=1., camera_axis=False, outer=1.):
     data=json.loads((OUT/"af-plane.json").read_bytes())
     edges=[]
     motor=dict.fromkeys(NAMES,0.)
@@ -35,6 +35,7 @@ def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
         edges.append((a,b,r,emf))
     for net,a,b,r,layer in data["tracks"]:
         r/=foil
+        if layer in (0,1):r/=outer
         # The pour contains its own layer's original tracks. Do not put
         # those tracks in parallel with themselves. AJ keeps both rails in their pours.
         if reinforced and (net,layer) in (("VS",0),("V5",1)):
@@ -83,6 +84,7 @@ def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
     idx,A,rhs=stamp(edges)
     for sheet in sheets:
         z=np.array(sheet["levels"][level]["impedance"])/foil
+        if sheet is not data["sheets"]["GND"]:z/=outer
         ids=[idx["Cu:"+p] for p in sheet["ports"]]
         D=np.c_[-np.ones(len(z)),np.eye(len(z))]
         A[np.ix_(ids,ids)]+=D.T@np.linalg.solve(z,D)
@@ -145,18 +147,19 @@ def install(r):
 
 def solve(ocv,logic,vm,branches,bleed,opto,*,drive=3.3,servo=5.06,logic_v=5.,
           eta_vm=.86,eff=.90,xh=XH,contact=SWITCH,pack=PACK,level=-1,split=.5,reinforced=True,
-          servo_contact=.010,foil=1.,reservoir_A=None,camera_A=None):
+          servo_contact=.010,foil=1.,reservoir_A=None,camera_A=None,outer=1.):
+    if not np.isfinite(outer) or outer<=0:raise ValueError('Invalid outer copper ratio')
     if len(branches)!=3 or len(bleed)!=3 or not 0<=split<=1 or opto is None:
         raise ValueError("AF requires three servo loads, discharge branches and the AA01 LED load")
     # The reference group includes 28% for CAM. Replace only its share,
     # retaining all other logic currents and both endpoints of the CAM pair.
     delta=0.
     if camera_A is None:
-        a=network(xh,contact,pack,level,reinforced,servo_contact,foil)[0]
+        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,outer=outer)[0]
     else:
         if not np.isfinite(camera_A) or camera_A<0:raise ValueError("Invalid camera current")
         delta=camera_A-.28*logic
-        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,camera_axis=True)[0]
+        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,camera_axis=True,outer=outer)[0]
     load=sum(branches)+sum(bleed)+opto
     leak=(LEAK if load else 0.) if reservoir_A is None else reservoir_A
     watts=np.array([(logic+delta)*logic_v/eff,vm*drive/eta_vm,(load+2*leak)*servo/eff])

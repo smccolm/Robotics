@@ -24,7 +24,13 @@ class PanAssembly(unittest.TestCase):
         radio={k for k in ids if k.startswith("AQ_")}
         self.assertFalse(ids&{"Base/WROOM_shield_1","UFL_end"})
         self.assertEqual(len(radio),11)
-        self.assertEqual(installed["items"],1911-4-2+len(parts)+len(radio))
+        # A crimp, conductor and jacket now accompany each of the 29 XH posts.
+        leads={p["start"] for p in report("af-wires") if "Pin_"+p["start"] in ids}
+        self.assertEqual(len(leads),29)
+        terminations={prefix+lead for prefix in ("Terminal_","Core_","Sleeve_") for lead in leads}
+        self.assertTrue(terminations<=ids)
+        self.assertEqual(installed["groups"]["Deck"],334+len(terminations))
+        self.assertEqual(installed["items"],1911-4-2+len(parts)+len(radio)+len(terminations))
         self.assertEqual(installed["items"],len(ids)+len(report("af-wires")))
         make={p["id"]:p for p in read(FAB/"make.csv")}
         self.assertFalse({"D046","D047"}&make.keys())

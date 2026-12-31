@@ -47,6 +47,9 @@ ASSETS = {
     "/ah-setter-limits.csv": OUT/"ah-setter-limits.csv",
     "/ah-tools.csv": OUT/"ah-tools.csv",
     "/ah-start.csv": OUT/"ah-start.csv",
+    "/xh.js": ROOT/"web/xh.js",
+    "/as-fit.json": OUT/"as-fit.json",
+    **{f"/as-{n}.csv": OUT/f"as-{n}.csv" for n in ("access","contact","relief","plugs","tolerance","copper","drills")},
     "/ah-register.csv": OUT/"ah-register.csv",
     "/ah-hand.csv": OUT/"ah-hand.csv",
     "/ah-sequence.csv": OUT/"ah-sequence.csv",
@@ -55,7 +58,7 @@ ASSETS = {
     **{f"/af-{n}.json": OUT/f"af-{n}.json" for n in ("wires","routes","model")},
     **{f"/af-{n}.csv": OUT/f"af-{n}.csv" for n in ("fit","fea")},
     **{f"/compact/{n}": ROOT/"fabrication/compact"/n for n in
-       ("compact.bin","harness.csv","migration.csv","AF02.stl","AF07.stl","AF08.stl","Deck.step",
+       ("compact.bin","harness.csv","migration.csv","AF02.stl","AF07.stl","AF07.step","Connectors.md","AF08.stl","Deck.step",
         "make.csv","buy.csv","service.csv","Pinout.pdf","TitanBot-AF.zip","README.md",
         "AH01-FL-G2.stl","AH05-G2.stl","AH05-G6.stl","Cradle.md","AG01.step","Motor-fit.pdf","Motor-kit.zip","AK01.step","AM01.stl","AM03.stl","AM02.step","Camera.md","Antenna.md")},
     "/Deck.pdf": ROOT/"exports/Deck.pdf",

@@ -9,7 +9,7 @@ from mechanics import slab,ring
 from design import finish_step, save
 from deck import layout, MECH, PADS
 
-XH=["FL","FR","RL","RR","ENCF","ENCR","PING","CAM","BLE","FAN"]
+from xh import XH,parts as connector_parts,relief
 METAL="#b2bcc3"
 MASK="#085954"
 DARK="#242c38"
@@ -27,7 +27,7 @@ def solid(name):
     return cq.importers.importStep(str(next((ROOT/"fabrication/parts").glob(name+"_*.step")))).val()
 
 
-def stock():
+def stock(*,pockets=True):
     # The six rear screws share a stiffening strip. No solder tails bear on it.
     back=[(x,y,d) for x,y,d,_ in MECH if x<=-126]
     strip=slab(29,82,1.4,r=3).translate((-137.5,0,43)).val()
@@ -41,6 +41,7 @@ def stock():
     for ref in ("L","M","S"):
         x,y=PADS[ref+".2"][1:3]
         tray=tray.cut(slab(2.25,10.4,10,r=.65).translate((x,y+3.81,45)).val())
+    if pockets:tray=relief(tray)
     yield "AF07",tray,"#b6976c"
     support=cq.importers.importStep(str(ROOT/"fabrication/monitor/N01-support.step")).val()
     pad=slab(18,18,.2).val().translate((-65,22,46))
@@ -130,19 +131,7 @@ def additions():
                 yield "Bend_"+k,cq.Solid.makeCylinder(.27,1.5,(x,y,47.1),(dx,direction,0)),METAL
             if ref=="F1":
                 yield "Leg_"+i,cq.Solid.makeCylinder(.32,3,(x,y,50),(-1 if i=="1" else 1,0,0)),METAL
-        if ref in XH:
-            bottom=ref not in ("CAM","BLE","FAN")
-            yield "Pin_"+k,slab(.62,.62,6).val().translate((x,y,41.2 if bottom else 43.2)),METAL
-    # XH installed access envelopes (header and mated housing), 9.8 mm tall.
-    for ref in XH:
-        a=np.array([p[1:3] for k,p in PADS.items() if k.split(".")[0]==ref])
-        x,y=a.mean(axis=0)
-        w,d=np.ptp(a,axis=0)+[4.9,4.9]
-        if w<5:w=5.75
-        if d<5:d=5.75
-        up=ref in ("CAM","BLE","FAN")
-        yield "Header_"+ref,slab(w,d,6.1,r=.42).val().translate((x,y,46 if up else 38.3)),"#cfcbc0"
-        yield "Plug_"+ref,slab(w-.6,d-.6,3.7,r=.3).val().translate((x,y,52.1 if up else 34.6)),"#f2ede2"
+    yield from connector_parts()
 
 def generate():
     layout()

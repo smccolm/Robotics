@@ -211,14 +211,18 @@ def build():
             text(left+6,top+76,"Pull both back 4 mm. Start each nut one turn. Remove the holder each time.",9,ink)
         pdf.savefig(fig)
     plt.close(fig)
-    files=[FAB/"Cradle.md",FAB/"Motor-fit.pdf",*sorted(FAB.glob("AH01-*.stl")),
+    kit()
+
+
+def kit():
+    files=[FAB/"Cradle.md",FAB/"Connectors.md",FAB/"harness.csv",FAB/"Motor-fit.pdf",*sorted(FAB.glob("AH01-*.stl")),
            *sorted(FAB.glob("AH0?-*.step")),*sorted(FAB.glob("AH02-*.dxf"))]
     files.extend(sorted(FAB.glob("AH05-*.stl")))
-    assert len(files)==22
+    assert len(files)==24
     with ZipFile(FAB/"Motor-kit.zip","w") as out:
         for f in files:
             data=f.read_bytes()
-            if f.suffix in {".md",".dxf",".step"}:
+            if f.suffix in {".md",".dxf",".step",".csv"}:
                 data=data.replace(b"\r\n",b"\n")
             out.writestr(ZipInfo(f.name),data,compress_type=ZIP_DEFLATED)
 

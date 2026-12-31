@@ -20,8 +20,14 @@ PORTS = ("BAT.2 L.3 L.4 M.3 M.4 S.3 S.4 SENSE.2 AA1.1 AA2.2 DRVL.8 DRVL.16 "
          "DRVR.8 DRVR.16 J1.22 J3.1 J3.21 J3.22 CAM.2 PING.4 FAN.1 U5.7 Z1.1 Z2.2 Z2.3 C4.2 C5.2").split()
 
 
-def artwork():
+def thickness(board):
+    layers=fields(fields(fields(board,"setup")[0],"stackup")[0],"layer")
+    return {p[1]:float(field(p,"thickness")[0]) for p in layers if field(p,"type")[0]=="copper"}
+
+
+def artwork(*,with_foil=False):
     board = loads(PCB.read_text(encoding="utf8"))
+    gauges=thickness(board)
     nets = {p[1]: p[2].lstrip("/") for p in fields(board,"net")}
     with CONTACTS.open() as f:
         pins = {r["ref"]+"."+r["pin"]:r for r in csv.DictReader(f)}
@@ -59,7 +65,7 @@ def artwork():
                 expected[r["net"],r["width"],("F.Cu","B.Cu","In2.Cu")[l],(x,y),(u,v)] += 1
         if r["width"] >= .85:
             assert len({p[2] for p in path}) == 1
-            foil = .035 if path[0][2] == 2 else .070
+            foil = gauges[("F.Cu","B.Cu","In2.Cu")[path[0][2]]]
             length = np.linalg.norm(np.diff(path,axis=0),axis=1).sum()
             routed.append([r["net"],r["a"],r["b"],RHO*length/(foil*r["width"]),path[0][2]])
     assert expected == copper
@@ -83,6 +89,7 @@ def artwork():
                for p in fields(zones[net],"filled_polygon")]
         regions[net]=sh.union_all(fills)
         assert all(regions[net].covers(sh.Point(xy)) for n,xy,_ in pads.values() if n==net)
+    if with_foil:return regions,pads,routed,gauges
     return regions,pads,routed
 
 
@@ -126,19 +133,22 @@ def reduce_plane(region,pads,h,ports,foil):
 
 
 def build():
-    regions,pads,routed = artwork()
+    before=hashlib.sha256(PCB.read_bytes().replace(b"\r\n",b"\n")).hexdigest()
+    regions,pads,routed,gauges = artwork(with_foil=True)
     results={}
     for net,steps in (("V5",(.24,.20,.17)),("VS",(.30,.20,.14)),("GND",(.50,.32,.22))):
         ports=PORTS if net=="GND" else [k for k,v in pads.items() if v[0]==net]
         levels=[]
         for h in steps:
-            level=reduce_plane(regions[net],pads,h,ports,.035 if net=="GND" else .070)
+            layer={"VS":"F.Cu","V5":"B.Cu","GND":"In1.Cu"}[net]
+            level=reduce_plane(regions[net],pads,h,ports,gauges[layer])
             print(net,h,level["cells"],level["residual_A"],flush=True)
             levels.append(level)
         delta = abs(np.array(levels[-1]["impedance"])-levels[-2]["impedance"]).max()
         results[net]=dict(ports=ports,levels=levels,max_change_mOhm=1000*delta)
         print("Largest final change in mOhm",delta*1000,flush=True)
-    save("af-plane.json",dict(pcb=hashlib.sha256(PCB.read_bytes().replace(b"\r\n",b"\n")).hexdigest(),
+    assert before==hashlib.sha256(PCB.read_bytes().replace(b"\r\n",b"\n")).hexdigest()
+    save("af-plane.json",dict(pcb=before,copper_mm=gauges,
          sheets=results,tracks=routed))
 
 

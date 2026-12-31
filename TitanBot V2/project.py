@@ -333,7 +333,7 @@ def regression():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene", "servo", "saddle", "compact", "compact_drive","sonar","coax","cradle","cradle_motion","pan","aj_scope"):
+    for js in ("lab", "scene", "servo", "saddle", "compact", "compact_drive","xh","sonar","coax","cradle","cradle_motion","pan","aj_scope"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -418,7 +418,7 @@ def pack():
             if root == "bench" and p.relative_to(BASE / "bench").as_posix() not in (
                 "README.md",
                 "Feedback.md",
-                "camera.cjs","setter.cjs","video.cjs","Video.md","radio.cjs","antenna.cjs","sonar.cjs","Sonar.md","CompactRadio.md",
+                "camera.cjs","setter.cjs","video.cjs","Video.md","radio.cjs","antenna.cjs","xh.cjs","sonar.cjs","Sonar.md","CompactRadio.md",
                 "units.csv",
                 "motor-template.csv",
                 "axle-template.csv",
@@ -572,6 +572,10 @@ def pack():
             *(f"results/am-{n}.json" for n in ("fit","motion","parts")),
             *(f"results/am-{n}.csv" for n in ("contact","sweep","view","fea")),
             *(f"fabrication/compact/{n}" for n in ("AM01.step","AM01.stl","AM02.step","AM03.step","AM03.stl")),
+            "xh.py","xh_fit.py","test_xh.py","as_copper.py","bench/xh.cjs","web/xh.js",
+            "fabrication/compact/Connectors.md","results/as-fit.json","renders/contactsAS.png",
+            *(f"results/as-{n}.csv" for n in ("relief","tolerance","contact","plugs","access","copper","drills","motors")),
+            "exports/cam/Deck/Deck-job.gbrjob","exports/cam/Deck/Deck.drl",
             "src/sonar.h","sonar.py","sonar_trials.py","sonar_study.py","test_sonar.py","web/sonar.js",
             "bench/Sonar.md","bench/sonar.cjs","results/ar-stop.csv","results/ar-trials.csv","results/ar-window.csv",
             "results/ar-holdout.csv","results/ar-drive.json",
@@ -1138,11 +1142,12 @@ def main():
         call("docker","run","--rm","--network","none","--mount",
              f"type=bind,source={BASE},target=/work","titan-v2-tools:local","sh","toolchain/ak.sh")
         for part in ("compact_source","compact_controls","motor_cradle","cradle_setter","cradle_card","cradle_check","cradle_access","cradle_sequence","cradle_register","cradle_fea","compact_parts","ak_cad","pan_cad","compact_model",
-                     "compact_wires","pan_fit","pan_vision","pan_fea","pan_pickup","ak_fit","ak_loops","compact_fit","coax_fit","compact_fea","deck_flex","compact_report","compact_assembly"):
+                     "compact_wires","pan_fit","pan_vision","pan_fea","pan_pickup","ak_fit","ak_loops","compact_fit","coax_fit","xh_fit","compact_fea","deck_flex","compact_report","compact_assembly"):
             call(PY,part+".py")
         call(PY,"guard_trials.py","compact")
         call(PY,"compact_mount.py")
         call(PY,"compact_plane.py")
+        call(PY,"as_copper.py")
         call(PY,"guard_trials.py","live")
         call(PY,"compact_power.py","--report")
         call(PY,"video_study.py")
@@ -1155,7 +1160,7 @@ def main():
         feedback_trials()
         call(PY,"sonar_trials.py")
         call(PY,"sonar_study.py")
-        call(PY,"-m","unittest","-v","test_compact","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
+        call(PY,"-m","unittest","-v","test_compact","test_xh","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
     if q.action in ("test", "rebuild"):
         verify()
 

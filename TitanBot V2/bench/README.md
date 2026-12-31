@@ -1,5 +1,7 @@
 # Physical qualification plan
 
+Check [all 29 deck terminals](../fabrication/compact/Connectors.md) with the pack disconnected. Match each motor lead to the cradle corner. Inspect the two blind pockets in AF07, dry-fit the carrier over the rear solder joints and verify unpowered removal before final installation.
+
 Follow the [B15 bench sequence](Sonar.md) before any powered approach. The current compact range reading is a conservative control input. A zero reading blocks forward requests.
 
 Before seating the antenna plug, [measure the B12 sleeve, cable length and connector access](../fabrication/compact/Antenna.md). Record the relaxed route and any witness marks after a cover removal. An interference or a connector under side load stops the trial.

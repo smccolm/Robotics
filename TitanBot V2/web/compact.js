@@ -1,3 +1,4 @@
+import {connectorView} from '/xh.js';
 import {sonarView} from '/sonar.js';
 import {servoScope} from '/aj_scope.js';
 import * as T from 'three';
@@ -10,6 +11,8 @@ import {panView} from '/pan.js';
 const $=id=>document.getElementById(id);
 const all=query=>Array.from(document.querySelectorAll(query));
 const views={
+  plugs:['Deck connectors','Inspect the mating face and pin order. Each header is shown upright on a small board section. The robot uses seven below the deck and three above.',
+    [0,-55,31],[0,0,8],37,[]],
   sonar:['Front sonar','Compare two simulated approaches to marker 01. Zero forward reading means the receiver cannot confirm a clear path.',
     [0,0,100],[0,0,0],140,[]],
   feed:['Antenna cable','B12 runs from the controller socket to the rear antenna mount. The top plate, aerial and other leads are hidden.',
@@ -98,6 +101,7 @@ async function mount(){
     geo.computeVertexNormals();
     const item=new T.Mesh(geo,mat(color,/lever|nut|Pillar|M[1-4]x|bolt|screw|washer|bushing|Axle|Post/.test(name)));
     if(/^AQ_(lands|toes|headers|shield|socket|pin|plug|crimp|ferrule)$/.test(name))item.material=mat(color,true);
+    if(/^(Pin_|Terminal_|Core_)/.test(name))item.material=mat(color,true);
     if(name.includes('/TT_housing'))item.material=mat('#efb41f');
     if(name.includes('/TT_motor_can')||name.startsWith('AH_'))item.material=mat('#bfc4ca',true);
     item.name=name;
@@ -174,6 +178,10 @@ async function mount(){
     orbit.target.set(...(reverse?[101,-6,122]:views.camera[3]));
     cam.zoom=1;orbit.update();resize();
   });
+  const plugs=connectorView(scene,parts,leads,await read('as-fit.json'),draw,(position,target,span)=>{
+    width=span;cam.position.set(...position);orbit.target.set(...target);
+    cam.zoom=1;orbit.update();resize();
+  });
   const feed=antennaView(chassis,leads,groups.roof,await read('aq-feed.json'),draw,(position,target,span)=>{
     width=span;cam.position.set(...position);orbit.target.set(...target);
     cam.zoom=1;orbit.update();resize();
@@ -210,7 +218,7 @@ async function mount(){
   function show(key){
     if(id==='drive') run.close();
     if(id==='feed')feed.close();
-    if(key==='feed')select.value='';
+    if(key==='feed'||key==='plugs')select.value='';
     id=key;
     pan.open(id);run.preview(id==='camera');
     const tap=id==='tap';
@@ -220,13 +228,13 @@ async function mount(){
     for(const m of parts)m.visible=!tap||((m.name.startsWith('AK_JAW_R_')||/^Base\/MG90D_.*_1$/.test(m.name))&&!(underside&&m.name.endsWith('_seal')));
     const live=id==='drive';
     const scope=id==='scope'||id==='sonar';
-    chassis.visible=!scope&&id!=='mount';
+    chassis.visible=!scope&&id!=='mount'&&id!=='plugs';
     view.hidden=scope;displayScope(id==='scope');displayRange(id==='sonar');
     mountView(id==='mount');
     const [title,desc,position,target,span,metrics]=views[id];
     $('afDrive').hidden=!live;
-    $('afNet').hidden=$('afNetLabel').hidden=tap||live||scope||id==='feed'||id==='mount'||id==='camera'||id==='power'||id==='reservoir';
-    $('afLinks').hidden=tap||live||scope||id==='feed'||id==='mount'||id==='camera';
+    $('afNet').hidden=$('afNetLabel').hidden=tap||live||scope||id==='plugs'||id==='feed'||id==='mount'||id==='camera'||id==='power'||id==='reservoir';
+    $('afLinks').hidden=tap||live||scope||id==='plugs'||id==='feed'||id==='mount'||id==='camera';
     $('afSwitch').hidden=id!=='guard';
     $('afTitle').textContent=title;$('afDesc').textContent=desc;
     $('afFacts').replaceChildren(...metrics.map(([k,v])=>{
@@ -239,6 +247,7 @@ async function mount(){
     width=span;
     cam.zoom=1;cam.position.set(...(tap&&underside?[144,-40,22]:position));orbit.target.set(...target);
     orbit.update();resize();trace();
+    plugs(id==='plugs');
     if(id==='feed')feed.open();
     if(scope)$('afHint').textContent='Move the cursor to read both traces   ·   Simulation';
     if(id==='sonar')$('afHint').textContent='Drag to read both runs   ·   Simulation';
@@ -247,6 +256,16 @@ async function mount(){
       run.open();
     }else switches();
   }
+  $('ahPlug').onclick=()=>{
+    $('asPort').value=$('ahStation').value;
+    show('plugs');
+    $('asPanel').querySelector('[data-as="housing"]').click();
+  };
+  $('asMount').onclick=()=>{
+    const s=$('ahStation'),k=$('asPort').value;
+    if(s.value!==k){s.value=k;s.dispatchEvent(new Event('change'))}
+    inspectMount();
+  };
   $('akFace').onclick=()=>{underside=!underside;show('tap')};
   all('[data-af]').forEach(b=>b.onclick=()=>{select.value='';show(b.dataset.af)});
   window.addEventListener('leave-compact',()=>{if(id==='drive') show('built')});
@@ -263,6 +282,7 @@ async function mount(){
       show('mount');
       $('ahIdentify').open=true;
     }else if(location.hash==='#sonar')show('sonar');
+    else if(location.hash==='#connectors')show('plugs');
     else if(location.hash==='#antenna')show('feed');
     else if(location.hash==='#pan')show('camera');
     else if(initial)show('built');

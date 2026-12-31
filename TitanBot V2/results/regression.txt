@@ -197,7 +197,8 @@ test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequenc
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
-test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
+test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... Executing <Task pending name='Task-91' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1467> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.219 seconds
+ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
 test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
 test_adapter_first_contact (test_lab.WheelTests.test_adapter_first_contact) ... ok
@@ -359,8 +360,13 @@ test_cam_matches_drill_centres (test_window_layout.ServoBoard.test_cam_matches_d
 test_installation_and_failed_exit (test_window_layout.ServoBoard.test_installation_and_failed_exit) ... ok
 test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay) ... ok
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
+test_access_and_swaps (test_xh.Headers.test_access_and_swaps) ... ok
+test_carrier (test_xh.Headers.test_carrier) ... ok
+test_manufacturing (test_xh.Headers.test_manufacturing) ... ok
+test_registration (test_xh.Headers.test_registration) ... ok
+test_springs (test_xh.Headers.test_springs) ... ok
 
 ----------------------------------------------------------------------
-Ran 350 tests in 229.667s
+Ran 355 tests in 240.046s
 
 OK

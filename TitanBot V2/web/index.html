@@ -83,6 +83,7 @@
             <button data-af="tap">Servo tap</button>
             <button data-af="scope">Servo scope</button>
             <button data-af="service">Wiring</button>
+            <button data-af="plugs">Connectors</button>
             <button data-af="feed">Antenna</button>
             <button data-af="under">Underside</button>
             <button data-af="deck">PCB</button>
@@ -116,6 +117,36 @@
             <button id="arTry">Try in Drive</button>
             <p>Simulated at 20 °C. Drive uses the guarded receiver and a live radio simulation. Reset before repeating.</p>
             <div class="afActions"><a href="/ar-stop.csv" download>Drives ↓</a><a href="/ar-window.csv" download>Windows ↓</a><a href="/ar-holdout.csv" download>Noise ↓</a></div>
+          </div>
+          <div id="asPanel" hidden>
+            <label for="asPort">JST XH connector</label>
+            <select id="asPort"></select>
+            <strong id="asSide"></strong>
+            <button id="asMount" hidden>Inspect motor mount</button>
+            <output id="asWrong" role="status" hidden></output>
+            <div class="afActions">
+              <button data-as="housing">Plug</button><button data-as="contacts">Contacts</button>
+              <button data-as="pockets" title="Rear motor pins and regulator carrier">Rear pockets</button>
+            </div>
+            <div id="asTerminal">
+              <label for="asPin">Trace a terminal</label>
+              <select id="asPin"></select>
+              <output id="asWire"></output>
+              <span id="asTab" hidden></span>
+            </div>
+            <div id="asAction">
+              <label for="asTravel">Withdrawal <output id="asPosition"></output></label>
+              <input id="asTravel" type="range" min="0" max="550" step="1" value="0">
+              <button id="asPlay">Withdraw</button>
+            </div>
+            <strong id="asProgress" role="status"></strong>
+            <p id="asGuide"></p>
+            <div id="asLimit">Nearest obstruction during withdrawal<b id="asNear"></b></div>
+            <div class="afActions">
+              <a href="/compact/Connectors.md" download>Notes ↓</a>
+              <a href="/as-access.csv" download>Access ↓</a>
+              <a href="/compact/AF07.step" download>Carrier ↓</a>
+            </div>
           </div>
           <div id="aqPanel" hidden>
             <div class="afActions">
@@ -234,6 +265,7 @@
               <button id="ahPark">Clear nut seats</button>
               <button id="ahLow">Start roof nut</button>
               <button id="ahHigh">Start foot nut</button>
+              <button id="ahPlug">Trace motor plug</button>
             </div>
             <p id="ahGrade">Match the tool holes to the cradle grade. Remove the tool after one turn.</p>
             <details id="ahGauge">

@@ -44,6 +44,12 @@ These grades reproduce the displayed build. Grade spacing is 0.025. Select from 
 
 ![Light behind the inboard cheek shows two clear bores on FL](../../renders/boresAH.png)
 
+Choose **Trace motor plug** to follow the selected corner to the underside of the deck. Verify that pin 1 goes to that motor’s A tab and pin 2 goes to B. Use **Inspect motor mount** to return to the same station. [Check the label and pin order](Connectors.md) even when the plug fits. For example, both the front right and camera leads may reach the front left header.
+
+With the **robot upright**, A is the upper tab for FL and RL and the lower tab for FR and RR. These positions reverse while the cradle is upside down on the bench. A and B are names in this design. Mark and meter the actual leads and verify motor direction separately.
+
+The [installed model check](../../results/as-motors.csv) fits circles to the exported screw heads, both walls and the gearbox bores at each corner. It checks all eight axes against the corresponding nut centers and verifies an 18.6 mm case span. The columns at the right identify the nearby tab at that height. The conductors terminate on the motor tabs. The mounting bolts have no electrical function. Small offsets in this table reflect mesh precision. Check the physical fits below.
+
 ## Check the fit before threading
 
 | Both screws passed by hand | Both retracted for nut insertion |

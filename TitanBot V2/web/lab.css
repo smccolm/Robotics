@@ -885,3 +885,18 @@ article .row a {
 #arValue {font:13px Consolas,monospace;color:var(--green)}
 #afStage:has(#arChart:not([hidden])) {min-height:525px}
 @media(max-width:600px){#arChart{padding:0 3px 44px}}
+
+#asPanel,#asTerminal,#asAction {display:grid;gap:10px;font-size:13px}
+#asPanel {gap:14px}
+#asPanel .afActions {gap:5px;flex-wrap:wrap}
+#asPanel .afActions>* {flex:auto;min-height:32px;font-size:12px;padding:5px 7px}
+#asPanel :is(input,select){width:100%;min-width:0;accent-color:var(--green)}
+#asSide,#asProgress,#asPosition {color:var(--green)}
+#asPanel output {font:13px Consolas,monospace}
+#asPanel #asWrong {color:#ffd080;font:inherit;line-height:1.5}
+#asMount {color:var(--green);padding:7px}
+#asPanel button[aria-pressed=true] {background:#75e4d1;color:#142337}
+#asPosition {float:right}
+#asLimit {display:grid;gap:6px;padding:10px 0;border-block:1px solid var(--line);color:#a3bbcc}
+#asLimit b {color:#e6eff6}
+#afInfo #asGuide {font-size:13px}

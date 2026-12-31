@@ -119,9 +119,14 @@ class Compact(unittest.TestCase):
         boxes={n:(np.array(lo),np.array(lo)+np.array(scale)*65535)
                for n,g,c,nv,nt,lo,scale,off,idx in report("model")["parts"]}
         for n,(lo,hi) in boxes.items():
-            if not n.startswith(("Header_","Plug_")):continue
+            features=("Header_","Plug_","Pin_","Terminal_","Core_","Sleeve_")
+            if not n.startswith(features):continue
+            ref=n.split("_")[1].split(".")[0]
             for other,(a,b) in boxes.items():
-                if n==other or other.startswith("Pin_"):continue
+                # Mating parts share their bounding boxes. Their solid fits
+                # and board bores are checked separately in test_xh.
+                if other.startswith(features) and other.split("_")[1].split(".")[0]==ref:continue
+                if n.startswith("Pin_") and (other=="AF01" or other=="AF07" and ref in ("RL","RR")):continue
                 overlap=np.minimum(hi,b)-np.maximum(lo,a)
                 self.assertLessEqual(float(min(overlap)),.005,(n,other))
         self.assertGreater(boxes["Base/MPU6500_1"][0][0]-boxes["Header_FAN"][1][0],1.5)

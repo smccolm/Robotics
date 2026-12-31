@@ -1,0 +1,342 @@
+{
+  "travel": 5.5,
+  "ports": {
+    "FL": {
+      "origin": [
+        107.0,
+        11.75,
+        44.4
+      ],
+      "angle": -90.0,
+      "side": -1,
+      "pins": [
+        {
+          "wire": "FL1",
+          "net": "FL_OUTA",
+          "end": "FL.A",
+          "awg": 22,
+          "installed_tab": "upper"
+        },
+        {
+          "wire": "FL2",
+          "net": "FL_OUTB",
+          "end": "FL.B",
+          "awg": 22,
+          "installed_tab": "lower"
+        }
+      ],
+      "gap": 3.725,
+      "nearest": "AH01-FL-G2",
+      "other_plugs": [
+        "FR",
+        "CAM"
+      ]
+    },
+    "FR": {
+      "origin": [
+        107.0,
+        -11.75,
+        44.4
+      ],
+      "angle": 90.0,
+      "side": -1,
+      "pins": [
+        {
+          "wire": "FR1",
+          "net": "FR_OUTA",
+          "end": "FR.A",
+          "awg": 22,
+          "installed_tab": "lower"
+        },
+        {
+          "wire": "FR2",
+          "net": "FR_OUTB",
+          "end": "FR.B",
+          "awg": 22,
+          "installed_tab": "upper"
+        }
+      ],
+      "gap": 3.859,
+      "nearest": "PING4",
+      "other_plugs": [
+        "CAM"
+      ]
+    },
+    "RL": {
+      "origin": [
+        -106.0,
+        11.75,
+        44.4
+      ],
+      "angle": -90.0,
+      "side": -1,
+      "pins": [
+        {
+          "wire": "RL1",
+          "net": "RL_OUTA",
+          "end": "RL.A",
+          "awg": 22,
+          "installed_tab": "upper"
+        },
+        {
+          "wire": "RL2",
+          "net": "RL_OUTB",
+          "end": "RL.B",
+          "awg": 22,
+          "installed_tab": "lower"
+        }
+      ],
+      "gap": 3.775,
+      "nearest": "AH01-RL-G6",
+      "other_plugs": [
+        "RR"
+      ]
+    },
+    "RR": {
+      "origin": [
+        -106.0,
+        -11.75,
+        44.4
+      ],
+      "angle": 90.0,
+      "side": -1,
+      "pins": [
+        {
+          "wire": "RR1",
+          "net": "RR_OUTA",
+          "end": "RR.A",
+          "awg": 22,
+          "installed_tab": "lower"
+        },
+        {
+          "wire": "RR2",
+          "net": "RR_OUTB",
+          "end": "RR.B",
+          "awg": 22,
+          "installed_tab": "upper"
+        }
+      ],
+      "gap": 2.725,
+      "nearest": "AH01-RR-G2",
+      "other_plugs": []
+    },
+    "ENCF": {
+      "origin": [
+        37.0,
+        0.0,
+        44.4
+      ],
+      "angle": -90.0,
+      "side": -1,
+      "pins": [
+        {
+          "wire": "ENCF1",
+          "net": "ENC_FR",
+          "end": "Sensor/ENCF.1",
+          "awg": 26
+        },
+        {
+          "wire": "ENCF2",
+          "net": "GND",
+          "end": "Sensor/ENCF.2",
+          "awg": 26
+        },
+        {
+          "wire": "ENCF3",
+          "net": "V33",
+          "end": "Sensor/ENCF.3",
+          "awg": 26
+        },
+        {
+          "wire": "ENCF4",
+          "net": "ENC_FL",
+          "end": "Sensor/ENCF.4",
+          "awg": 26
+        }
+      ],
+      "gap": 1.425,
+      "nearest": "Bay/Y12_Guide_1",
+      "other_plugs": []
+    },
+    "ENCR": {
+      "origin": [
+        -37.0,
+        0.0,
+        44.4
+      ],
+      "angle": 90.0,
+      "side": -1,
+      "pins": [
+        {
+          "wire": "ENCR1",
+          "net": "ENC_RL",
+          "end": "Sensor/ENCR.1",
+          "awg": 26
+        },
+        {
+          "wire": "ENCR2",
+          "net": "GND",
+          "end": "Sensor/ENCR.2",
+          "awg": 26
+        },
+        {
+          "wire": "ENCR3",
+          "net": "V33",
+          "end": "Sensor/ENCR.3",
+          "awg": 26
+        },
+        {
+          "wire": "ENCR4",
+          "net": "ENC_RR",
+          "end": "Sensor/ENCR.4",
+          "awg": 26
+        }
+      ],
+      "gap": 1.425,
+      "nearest": "Bay/Y12_Guide_2",
+      "other_plugs": [
+        "BLE"
+      ]
+    },
+    "PING": {
+      "origin": [
+        120.0,
+        0.0,
+        44.4
+      ],
+      "angle": 90.0,
+      "side": -1,
+      "pins": [
+        {
+          "wire": "PING1",
+          "net": "V5",
+          "end": "PING.V5",
+          "awg": 26
+        },
+        {
+          "wire": "PING2",
+          "net": "TRIG5",
+          "end": "PING.TRIG5",
+          "awg": 26
+        },
+        {
+          "wire": "PING3",
+          "net": "ECHO5",
+          "end": "PING.ECHO5",
+          "awg": 26
+        },
+        {
+          "wire": "PING4",
+          "net": "GND",
+          "end": "PING.GND",
+          "awg": 26
+        }
+      ],
+      "gap": 3.855,
+      "nearest": "FR1",
+      "other_plugs": []
+    },
+    "CAM": {
+      "origin": [
+        98.25,
+        -33.0,
+        46.0
+      ],
+      "angle": 180.0,
+      "side": 1,
+      "pins": [
+        {
+          "wire": "CAM1",
+          "net": "V5",
+          "end": "CAM.V5",
+          "awg": 26
+        },
+        {
+          "wire": "CAM2",
+          "net": "GND",
+          "end": "CAM.GND",
+          "awg": 26
+        }
+      ],
+      "gap": 1.675,
+      "nearest": "Permit/Permit_PCB_1",
+      "other_plugs": []
+    },
+    "BLE": {
+      "origin": [
+        -73.25,
+        -31.0,
+        46.0
+      ],
+      "angle": 180.0,
+      "side": 1,
+      "pins": [
+        {
+          "wire": "BLE1",
+          "net": "V33",
+          "end": "BLE.VCC",
+          "awg": 26
+        },
+        {
+          "wire": "BLE2",
+          "net": "GND",
+          "end": "BLE.GND",
+          "awg": 26
+        },
+        {
+          "wire": "BLE3",
+          "net": "BLE_RX",
+          "end": "BLE.TX",
+          "awg": 26
+        },
+        {
+          "wire": "BLE4",
+          "net": "BLE_TX",
+          "end": "BLE.RX",
+          "awg": 26
+        }
+      ],
+      "gap": 4.6,
+      "nearest": "AF07",
+      "other_plugs": []
+    },
+    "FAN": {
+      "origin": [
+        -49.0,
+        22.0,
+        46.0
+      ],
+      "angle": 180.0,
+      "side": 1,
+      "pins": [
+        {
+          "wire": "FAN1",
+          "net": "GND",
+          "end": "FAN.GND",
+          "awg": 26
+        },
+        {
+          "wire": "FAN2",
+          "net": "V5",
+          "end": "FAN.V5",
+          "awg": 26
+        },
+        {
+          "wire": "FAN3",
+          "net": "FAN_TACH",
+          "end": "FAN.FAN_TACH",
+          "awg": 26
+        }
+      ],
+      "gap": 1.1,
+      "nearest": "Base/Monitor_PCB_1",
+      "other_plugs": []
+    }
+  },
+  "pockets": {
+    "width": 2.8,
+    "depth": 2.3,
+    "joint_gap": 0.3,
+    "web": 0.588
+  }
+}

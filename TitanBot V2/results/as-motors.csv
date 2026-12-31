@@ -1,0 +1,9 @@
+station,screw,axis_x,axis_z,case_span,bore_offset,wall_offset,nut_offset,deck_pin,motor_tab,installed_tab,tab_z
+FL,foot,80.999996,6.3,18.59988,4.3e-05,1.9e-05,4e-06,FL.2,FL.B,lower,8.55
+FL,roof,80.999996,23.9,18.59988,5.4e-05,2.3e-05,4e-06,FL.1,FL.A,upper,21.65
+FR,foot,80.999996,6.4,18.59988,4.3e-05,1.4e-05,4e-06,FR.1,FR.A,lower,8.65
+FR,roof,80.999996,24.0,18.59988,5.4e-05,2.1e-05,4e-06,FR.2,FR.B,upper,21.75
+RL,foot,-81.000004,6.4,18.59988,4.7e-05,1.8e-05,4e-06,RL.2,RL.B,lower,8.65
+RL,roof,-81.000004,24.0,18.59988,3.4e-05,2.9e-05,4e-06,RL.1,RL.A,upper,21.75
+RR,foot,-81.000004,6.3,18.59988,4.7e-05,2.5e-05,4e-06,RR.1,RR.A,lower,8.55
+RR,roof,-81.000004,23.9,18.59988,3.4e-05,2.7e-05,4e-06,RR.2,RR.B,upper,21.65
