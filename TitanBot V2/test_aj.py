@@ -54,6 +54,12 @@ class Assembly(unittest.TestCase):
         subprocess.run(["node","--input-type=module"],check=True,input=motion+r"""
 import assert from 'node:assert/strict';
 const close=(a,b)=>assert(Math.abs(a-b)<1e-8,[a,b]);
+assert.match(checkHeight(2,NaN,27.175,.005),/Enter both/);
+assert.match(checkHeight(6,9.475,27.075,.020),/in range/);
+assert.match(checkHeight(2,9.575,27.175,.021),/exceeds/);
+assert.match(checkHeight(6,9.475,27.094,.005),/too close/);
+assert.match(checkHeight(2,9.475,27.075,.005),/below/);
+assert.match(checkHeight(6,9.575,27.175,.005),/above/);
 for(const j of [0,1]){
   const at=t=>crossPose(t,j);
   assert(at(35).visible&&!at(35).nutVisible);
@@ -66,6 +72,15 @@ for(const j of [0,1]){
   for(let k=1;k<=10000;k++){
     const t=k/100,p=at(t),q=at(t-.01);
     assert(!(p.tool&&crossPose(t,1-j).tool));
+    assert(!(p.holder&&crossPose(t,1-j).holder));
+    if(p.holder){
+      assert(p.nutVisible && p.headGap>=2.55-1e-9);
+      if(p.headGap>2.55)close(p.holderTravel,p.nutTravel);
+      if(p.holderTravel>p.nutTravel)close(p.headGap,2.55);
+    }
+    if(p.nutTravel>0&&p.nutVisible)assert(p.holder);
+    if(p.headGap>2.55&&p.headGap<4&&p.nutVisible)assert(p.holder);
+    if(p.headGap<2.55&&p.nutVisible)assert(!p.holder);
     assert(p.headGap>=-1e-9);
     if(p.nutVisible&&p.nutTravel>0)close(p.headGap,4);
     if(p.turns!==q.turns){
@@ -77,6 +92,54 @@ for(const j of [0,1]){
   }
 }
 """,text=True)
+
+    def test_holder(self):
+        from compact_controls import inspect_stl
+        paths=read(OUT/"ah-setter.csv")
+        self.assertEqual({(p["station"],p["bolt"],float(p["nut_mm"])) for p in paths},
+                         set(product(("FL","FR","RL","RR"),"01",(1.75,2.))))
+        for p in paths:
+            self.assertGreaterEqual(float(p["sweep_gap_mm"]),.4)
+            self.assertAlmostEqual(float(p["radial_gap_mm"]),.0315)
+            self.assertAlmostEqual(float(p["one_turn_mm"]),float(p["nut_mm"])-.8-.45)
+            self.assertLess(float(p["three_turn_mm"]),0)
+            height=(8.6 if p["bolt"]=="1" else 26.2) - (.1 if p["station"] in ("RL","FR") else 0)
+            self.assertAlmostEqual(float(p["pilot_height_mm"]),height+.065)
+        make={r["id"]:r for r in read(FAB/"make.csv")}
+        with ZipFile(FAB/"Motor-kit.zip") as kit:
+            for g in ("G2","G6"):
+                code="AH05-"+g
+                vol=float(make[code]["volume_mm3"])
+                for suffix,v in (("",vol),("-blank",vol+2*8*12*.15)):
+                    name=code+suffix
+                    self.assertIn(name+".stl",kit.namelist())
+                    self.assertIn(name+".step",kit.namelist())
+                    inspect_stl(FAB/(name+".stl"),v)
+        self.assertFalse(any(name.startswith("AH05") for name,*_ in report("af-model")["parts"]))
+
+    def test_setter_tolerances(self):
+        grid=read(OUT/"ah-setter-limits.csv")
+        self.assertEqual(len(grid),216)
+        matched=[r for r in grid if r["grade"]==r["setter"]]
+        shared=[r for r in grid if r["setter"]=="shared"]
+        def passes(points,ideal=False):
+            return sum(int(r["clear"]) for r in points if not ideal or
+                       float(r["height_error_mm"])==float(r["diameter_error_mm"])==0)
+        self.assertEqual((passes(shared,True),passes(matched,True)),(5,8))
+        self.assertEqual((passes(shared),passes(matched)),(42,58))
+        finished=read(OUT/"ah-setter-finish.csv")
+        self.assertEqual(len(finished),144)
+        for r in finished:
+            amount=float(r["lap_mm"])
+            self.assertTrue(.059<amount<.241)
+            pin=1.82+float(r["diameter_error_mm"])
+            offset=.065+.15+float(r["height_error_mm"])-amount
+            top=offset+pin/2
+            self.assertAlmostEqual(top,.975+float(r["top_residual_mm"]))
+            dropped=top-float(r["minor_mm"])/2
+            self.assertAlmostEqual(float(r["entry_mm"]),(5.24-float(r["flat_mm"]))/2-abs(dropped))
+            self.assertAlmostEqual(float(r["center_mm"]),float(r["minor_mm"])/2-pin/2-abs(offset))
+            self.assertGreaterEqual(min(float(r["entry_mm"]),float(r["center_mm"])),.006)
 
     def test_misalignment(self):
         rows={(float(r["case_offset_mm"]),float(r["screw_tilt_deg"])):r for r in read(OUT/"ah-start.csv")}

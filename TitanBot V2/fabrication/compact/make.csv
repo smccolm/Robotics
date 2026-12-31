@@ -85,5 +85,7 @@ AH01-FR-G6,Motor cradle,1,Blu Lava Black,"Print, post-cure, finish flats and gau
 AH02-G6,Motor seat,2,G10,"Route, lap to selected thickness",30.0,16.8,1.0,503.4506,,AH02-G6.step,AH02-G6.dxf,PCBWay RFQ
 AH01-RL-G6,Motor cradle,1,Blu Lava Black,"Print, post-cure, finish flats and gauge both bores",45.9018,36.8015,29.5018,11570.9115,,AH01-RL-G6.step,AH01-RL-G6.stl,In house
 AH01-RR-G2,Motor cradle,1,Blu Lava Black,"Print, post-cure, finish flats and gauge both bores",45.9018,36.8015,29.5018,11646.3626,,AH01-RR-G2.step,AH01-RR-G2.stl,In house
+AH05-G2,Bench nut holder,1,Blu Lava Black,Print once per grade. Finish AH05-G2-blank.stl on both soles to drawing. Check 2 holes. Bench only.,10.0,24.8,34.93,3062.0481,,AH05-G2.step,AH05-G2.stl,In house
+AH05-G6,Bench nut holder,1,Blu Lava Black,Print once per grade. Finish AH05-G6-blank.stl on both soles to drawing. Check 6 holes. Bench only.,10.0,24.8,34.73,2978.4859,,AH05-G6.step,AH05-G6.stl,In house
 AM01,Camera carrier,1,Blu Lava Black,Gauge the cured spline before printing. Confirm both catch releases. AM02.step shows B14 fitted.,12.0,31.8,49.32,2495.2997,,AM01.step,AM01.stl,In house
 AM03,Pan spline gauge,1,Blu Lava Black,Print adjacent to carrier trial in matching orientation. Check the three fits and record the selected profile.,31.917,12.0,4.02,1104.5172,,AM03.step,AM03.stl,In house

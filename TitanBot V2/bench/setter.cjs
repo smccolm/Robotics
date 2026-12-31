@@ -1,0 +1,75 @@
+// Optional physical assembly viewer check with lab.py on localhost.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+fs.mkdirSync('.cache',{recursive:true});
+
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,
+    headless:true,args:['--enable-unsafe-swiftshader']});
+  try{
+    const p=await browser.newPage({viewport:{width:1440,height:990}});
+    const errors=[],tools=new Set();
+    p.on('pageerror',e=>errors.push(e.message));
+    p.on('response',r=>{
+      if(/AH05-G[26]\.stl$/.test(r.url())&&r.ok())tools.add(r.url());
+    });
+    await p.goto('http://127.0.0.1:8790/#motor-fit');
+    const click=id=>p.locator('#ah'+id).click();
+    const screen=async n=>{
+      await p.waitForTimeout(230);
+      await p.screenshot({path:'.cache/ag-setter-'+n+'.png'});
+    };
+    await p.waitForFunction(()=>document.querySelector('#afFacts b')||document.querySelector('#afHint').textContent.includes('Unable'));
+    console.log(await p.locator('#afHint').textContent(),errors);
+    await click('Catch');
+    assert.match(await p.locator('#ahVerdict').innerText(),/Stop/);
+    await click('Clear');
+    assert.match(await p.locator('#ahVerdict').innerText(),/Clear/);
+    for(const tag of ['FL','FR','RL','RR']){
+      await p.locator('#ahStation').selectOption(tag);
+      assert.equal(await p.locator('#ahLowReading').inputValue(),'');
+      for(const side of ['Low','High']){
+        await click(side);
+        const grade=tag==='FL'||tag==='RR'?2:6;
+        await p.waitForFunction(g=>document.querySelector('#ahGrade').textContent.startsWith('G'+g),grade);
+        assert.match(await p.locator('#ahStep').innerText(),side==='Low'?/Pilot low/:/Pilot high/);
+        await screen(tag+side);
+        const pixels=await p.locator('#afView > canvas').evaluate(el=>{
+          const c=document.createElement('canvas');
+          c.width=el.width;c.height=el.height;
+          const context=c.getContext('2d');
+          return new Promise(resolve=>{
+            document.querySelector('#ahTime').dispatchEvent(new Event('input'));
+            context.drawImage(el,0,0);
+            const img=context.getImageData(0,0,c.width,c.height).data;
+            let count=0;
+            for(let i=0;i<img.length;i+=4){
+              const [r,g,b]=img.subarray(i,i+3);
+              if(g>95&&g>1.7*r&&b>1.4*r&&b>.6*g)count++;
+            }
+            resolve(count);
+          });
+        });
+        console.log(tag,side,pixels);
+        assert(pixels>300);
+        const h=(side==='Low'?9.575:27.175)-(grade===2?0:.1);
+        assert((await p.locator('#ahGrade').innerText()).includes(h.toFixed(3)));
+      }
+      await p.locator('#ahGauge summary').click();
+      const g2=tag==='FL'||tag==='RR';
+      await p.fill('#ahLowReading',g2?'9.575':'9.475');
+      await p.fill('#ahHighReading',g2?'27.175':'27.075');
+      await p.fill('#ahUncertainty','0.01');
+      assert.match(await p.locator('#ahAdvice').innerText(),/in range/);
+      await p.fill('#ahLowReading',g2?'9.475':'9.575');
+      assert.match(await p.locator('#ahAdvice').innerText(),/Check the grade/);
+      await p.locator('#ahGauge summary').click();
+    }
+    assert.equal(tools.size,2);
+    await p.setViewportSize({width:393,height:852});
+    await click('Low');await screen('mobile');
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

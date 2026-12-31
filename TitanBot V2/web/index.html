@@ -146,11 +146,22 @@
               <button id="ahHandle">Tool access</button>
               <button id="ahPass">Check both tips</button>
               <button id="ahPark">Clear nut seats</button>
+              <button id="ahLow">Start roof nut</button>
+              <button id="ahHigh">Start foot nut</button>
             </div>
-            <p>Roof down, heads toward you. The motor boss faces robot right. Verify the shim under load.</p>
+            <p id="ahGrade">Match the tool holes to the cradle grade. Remove the tool after one turn.</p>
+            <details id="ahGauge">
+              <summary>Check the holder height</summary>
+              <p>Measure from the bench to the top of the bare pin behind its chamfer. Flip for the high reading.</p>
+              <label>Low · <span id="ahLowTarget"></span><input id="ahLowReading" type="number" step="0.001" min="0" placeholder="Measured mm"></label>
+              <label>High · <span id="ahHighTarget"></span><input id="ahHighReading" type="number" step="0.001" min="0" placeholder="Measured mm"></label>
+              <label>Uncertainty ± mm<input id="ahUncertainty" type="number" step="0.001" min="0" placeholder="Include setup"></label>
+              <output id="ahAdvice" aria-live="polite"></output>
+            </details>
             <a href="/compact/Motor-kit.zip" download>All files ↓</a>
             <a href="/compact/Motor-fit.pdf" target="_blank">A4 sheet ↗</a>
             <a href="/compact/Cradle.md" download>Fit notes ↓</a>
+            <a href="/ah-setter-limits.csv" download>Holder fit ↓</a>
             <a href="/ah-tools.csv" download>Tool check ↓</a>
             <a href="/ah-start.csv" download>Alignment ↓</a>
             <a href="/ah-sequence.csv" download>Fit order ↓</a>

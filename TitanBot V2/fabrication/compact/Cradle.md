@@ -8,7 +8,7 @@ The [Adafruit 3777](https://www.adafruit.com/product/3777) is purchased. AH01 co
 
 ## Sort before washing the prints
 
-[Print the two-page guide](Motor-fit.pdf) at actual size. Use page one to sort parts and page two to check screw positions. The four hole patterns and shaft centerlines are dimensioned from the chassis datum. Verify the 50 mm bar before use.
+[Print the three-page guide](Motor-fit.pdf) at actual size. Page one sorts the parts, page two shows where to stop the screws and page three covers the optional AH05 holder. The four hole patterns and shaft centerlines are dimensioned from the chassis datum. Verify the 50 mm bar before use.
 
 Keep each part in its named tray through washing, curing and inspection. Mark the corner and grade on the roof with a paint pen before mixing trays. Left and right are the robot's own, with the gripper at the front. The black disk faces inward and the two socket heads face the wheel. Check both conditions. The model assumes that the locating boss faces the robot's right on every gearbox.
 
@@ -27,7 +27,7 @@ These grades reproduce the displayed build. Grade spacing is 0.025. Select from 
 2. Place AH01 **flat roof down** with both socket heads facing the bench edge. Put the entire roof on the bench, with the edge parallel to the side of the cradle about 20 mm from the motor centerline. Hold it steady using the roof and fixed sidewalls. Keep the shaft and terminals free. Match the round Ø4 boss to the single flared channel. Lower the motor vertically, with the shaft under the short overhang and the terminals toward the diagonal braces. The guide has 0.20 nominal radial allowance. Check the flat case sits against the roof and verify daylight through both bores. **Sight bores** demonstrates this with a light behind the inboard cheek. If it jams, back out. Do not pull a misaligned case in with a screw.
 3. Leave all nuts out. Slide the two [M2.5 × 30 screws](https://www.accu.co.uk/metric-cap-head-screws/642004-SSCF-M2-5-30-A2) in from the wheel side by hand, starting nearest the roof. Leave the first in while checking the second. Both tips should emerge without turning the screws or moving the case. **Check both tips** shows the inboard view. If either binds, remove both and reseat the motor.
 4. Select **Clear nut seats**. Pull each screw back until there is about 4 mm under its head. The shanks still pass through both walls and the motor. Check both nut seats are clear. The nominal tip is now 1 mm short of the nut. Use the position of the actual tip as the deciding check.
-5. Seat one [5 AF M2.5 nut](https://www.accu.co.uk/hexagon-nuts/7886-HPN-M2-5-A2) in the recess nearest the roof. Use a small strip of removable tape as a handle on its outer face. Leave a tail to lift or center the nut while the other hand operates the driver. Push the screw forward gently to contact. With a hand-held 2 mm hex driver, start just one turn, leaving about 2.55 mm under the head. Repeat with the other nut. If either catches, stop and reseat. Remove the tape before either tip protrudes. The pockets resist rotation but do not retain loose nuts.
+5. Seat one [5 AF M2.5 nut](https://www.accu.co.uk/hexagon-nuts/7886-HPN-M2-5-A2) in the recess nearest the roof. Use a small strip of removable tape on its outer face, leaving a tail to center the nut. Alternatively use the [AH05 holder](#holding-the-nut-during-the-first-turn) shown in the animation. Leave the other hand free for the driver. Push the screw forward gently to contact. With a hand-held 2 mm hex driver, start just one turn, leaving about 2.55 mm under the head. Repeat with the other nut. If either catches, stop and reseat. Remove the holder immediately after each first turn. Remove any tape before either tip protrudes. The pockets resist rotation but do not retain loose nuts.
 6. Bring the two heads into contact by hand. A 3 mm advance from first engagement represents 6⅔ turns. The model allows 1 mm beyond the M2.5 nut. Check the case for distortion and the shaft for free rotation. Establish a torque limit on a spare assembly and check for loosening under vibration.
 7. Slide the four B62 M3 nuts into the feet one at a time, with the flats parallel to the slot walls. Use removable tape over each opening until all four keel screws have started. Remove the tape before fitting the disk and wheel. Center the matched AH02 seat on the case while inverted. Offer up the keel, use the four existing holes and start all four retained M3 × 8 screws from beneath. Seat progressively in a cross pattern with a 2.5 mm hex key. Fit the disk and wheel last. Repeat the loaded corner-height check after final assembly and a hot dwell. Inspect for cracking, fastener relaxation, disk runout, side play and shifted wheel contact. Service one corner at a time.
 
@@ -50,6 +50,44 @@ The [assembly sequence check](../../results/ah-sequence.csv) places the purchase
 ### When the screws pass but a thread will not start
 
 The [AH04 nut specification](https://www.accu.co.uk/hexagon-nuts/7886-HPN-M2-5-A2) checked 30 December 2026 gives 4.82–5.00 mm across the flats and 1.75–2.00 mm thickness. In a nominal 5.24 mm pocket, a centered nut can move 0.12–0.21 mm toward a supporting flat before contact. Gravity can put it off center even when the motor is seated perfectly. Use the tape tail to nudge it back toward the screw axis. A dry pass checks the bores only. Stop if the first turn needs force. Check the loose nut on the matching screw away from the motor, then inspect the pocket for debris and shrinkage. The one-turn starting gap assumes a nominal 30 mm screw and a seated nut. Head contact and thread feel take precedence over a ruler reading.
+
+## Holding the nut during the first turn
+
+![Low pilot supporting a nut before the first turn](../../renders/setterAH.png)
+
+AH05 is an **optional bench tool**. Two holes in its grip identify G2 and six identify G6. Each tool serves two motors. Neither travels on the robot. The grip rests on the same surface as the inverted motor cradle so the hand can slide the nut toward the screw. The operator still has to line up the flats and correct lateral error.
+
+| Stations | Print with finishing stock | Finished reference | Height to top of bare pilot, low | Height, high |
+| --- | --- | --- | ---: | ---: |
+| FL and RR | [G2 blank](AH05-G2-blank.stl) | [G2 STEP](AH05-G2.step) | 9.575 | 27.175 |
+| FR and RL | [G6 blank](AH05-G6-blank.stl) | [G6 STEP](AH05-G6.step) | 9.475 | 27.075 |
+
+Select **Check the holder height** in the [live motor view](http://127.0.0.1:8790/#motor-fit). Enter both heights and your measurement uncertainty in millimeters. Switching corners clears those readings. Use the [bench trial record](../../bench/motor-template.csv) to compare this method with the tape tab under the [same conditions](../../bench/README.md#ah-motor-mounting-and-assembly-access).
+
+1. Print one blank for each grade used. Use an open side for supports, clear the marker holes and leave the pilot and flats undamaged. Cure before fitting. The blank adds 0.15 to each bearing surface. The finished STL is a reference. Measure the pilot, nominally Ø1.82 with 0.80 projection and a 0.12 lead chamfer. Reject a bent or chipped tip.
+2. On a flat reference surface measure to the **top of the cylindrical part** of the bare pin, behind its chamfer. Finish each bearing face flat until the corresponding reading is within ±0.020 of the table value. Include instrument uncertainty. Check both orientations again for rocking. If that cannot be verified, use the tape tab directly.
+3. With both screws retracted to the 4 mm stop, choose **Start roof nut**. Set a nut on the low pilot, one flat down. Keep the tool level and slide it toward the seat. If the nut catches or slips, withdraw it. Check the actual pilot, the seat and orientation. Never drive the holder in with the screw.
+4. Keep light pressure on the holder while starting the screw one turn. **Withdraw the tool straight back before continuing.** Choose **Start foot nut**, flip the empty holder onto its opposite face, reload and repeat. Check the pilot is intact. Only then bring the two heads to contact.
+
+### Why the two heights matter
+
+The two cradle grades change the screw heights by 0.10. The nominal diametral play inside a nut lets its center settle below the pin. AH05 places the pilot axis 0.065 above the bolt axis to compensate. The [Accu nut limits](https://www.accu.co.uk/hexagon-nuts/7886-HPN-M2-5-A2) and the [EMUGE 6H table](https://clinetool.com/wp-content/uploads/2020/02/ISO-Metric-Threads.pdf) give the dimensional cases used here, checked 30 December 2026. The 2.013–2.138 minor diameter is a 6H assumption. Verify the actual nut and any thread-entry chamfer.
+
+For a horizontal, settled nut the vertical center error is the height of the pilot top above the screw axis minus half the nut minor diameter. Compare that displacement with half the difference between the 5.24 pocket and the nut across flats. Also require the pin to clear the inside diameter when the screw centers the nut.
+
+| Case | Positive vertical entry and centering margins |
+| --- | ---: |
+| Shared height, nominal print, both grades and both extremes of each nut dimension | 5 of 8 |
+| Grade matched, nominal print | 8 of 8 |
+| Shared tool, ±0.05 height and ±0.04 diameter including zero | 42 of 72 |
+| Grade matched, same print error grid | 58 of 72 |
+| Grade matched, finished, both signs of 0.020 residual height error at each grid point | 144 of 144 |
+
+[Unfinished comparison](../../results/ah-setter-limits.csv) · [Finishing sensitivity](../../results/ah-setter-finish.csv) · [Insertion envelopes](../../results/ah-setter.csv)
+
+The finishing study needs 0.06–0.24 total removal on each bearing face. The smallest calculated pocket margin is only 0.006. Cured pocket dimensions, burrs, tilted nuts, damaged threads, loose grip, bench debris and lateral placement can consume that. These are geometry cases. They do not establish assembly yield or a person's ability to start threads. Test both nuts with the actual hardware before relying on the tool.
+
+With centered nuts, the [CAD check](../../cradle_setter.py) sweeps the grip, neck and pilot through 11 mm of travel at each corner. It checks the second insertion with the first nut and screw engaged. The minimum modeled clearance to the surrounding parts is 0.405. One turn leaves 0.50–0.75 between screw and pilot. A third turn with the holder still inserted would overlap by 0.15–0.40. The animation uses the finished printable geometry, aligned nuts and a nominal 2 mm nut thickness. It omits handling the loose nut and flipping the withdrawn holder.
 
 ## Getting the tool square
 

@@ -407,8 +407,9 @@ def pack():
             if root == "bench" and p.relative_to(BASE / "bench").as_posix() not in (
                 "README.md",
                 "Feedback.md",
-                "camera.cjs",
+                "camera.cjs","setter.cjs",
                 "units.csv",
+                "motor-template.csv",
                 "axle-template.csv",
                 "fork-template.csv",
                 "lot-template.csv",
@@ -552,12 +553,14 @@ def pack():
             "compact_plane.py","compact_bus.py","compact_power.py","web/compact_drive.js","results/af-plane.json",
             "fabrication/compact/compact.bin", "fabrication/compact/TitanBot-AF.zip",
             "pan_cad.py","pan_route.py","pan_fit.py","pan_vision.py","pan_fea.py","test_pan.py","web/pan.js",
-            "bench/camera.cjs","renders/viewAM.png","renders/cameraAM.png","renders/terminalsAM.png","fabrication/compact/Camera.md",
+            "bench/camera.cjs","bench/setter.cjs","renders/viewAM.png","renders/cameraAM.png","renders/terminalsAM.png","fabrication/compact/Camera.md",
             *(f"results/am-{n}.json" for n in ("fit","motion","parts")),
             *(f"results/am-{n}.csv" for n in ("contact","sweep","view","fea")),
             *(f"fabrication/compact/{n}" for n in ("AM01.step","AM01.stl","AM02.step","AM03.step","AM03.stl")),
             "web/cradle.js","web/cradle_motion.js","ag_profile.py","ag_parts.py","ag_board.py","ag_power.py","motor_cradle.py",
             "renders/boresAH.png","renders/dryFitAH.png","renders/tipsAH.png","renders/parkAH.png","renders/toolAH.png","renders/servoAJ.png",
+            "cradle_setter.py","results/ah-setter.csv","results/ah-setter-limits.csv","results/ah-setter-finish.csv",
+            "fabrication/compact/AH05-G2.stl","fabrication/compact/AH05-G6.stl",
             "cradle_sequence.py","results/ah-sequence.csv","cradle_access.py","results/ah-tools.csv","results/ah-start.csv","aj_scope.py","aj_transient.py",
             "web/aj_scope.js","test_aj.py","results/aj-step.csv","results/aj-power.json","results/aj-spice.csv",
             "results/aj-fit.csv","results/aj-scope.json","electronics/ag/AJ.cir","electronics/ag/AJ.md",
@@ -1107,7 +1110,7 @@ def main():
         call(PY,"ak_board.py")
         call("docker","run","--rm","--network","none","--mount",
              f"type=bind,source={BASE},target=/work","titan-v2-tools:local","sh","toolchain/ak.sh")
-        for part in ("compact_source","compact_controls","motor_cradle","cradle_card","cradle_check","cradle_access","cradle_sequence","cradle_fea","compact_parts","ak_cad","pan_cad","compact_model",
+        for part in ("compact_source","compact_controls","motor_cradle","cradle_setter","cradle_card","cradle_check","cradle_access","cradle_sequence","cradle_fea","compact_parts","ak_cad","pan_cad","compact_model",
                      "compact_wires","pan_fit","pan_vision","pan_fea","ak_fit","ak_loops","compact_fit","compact_fea","deck_flex","compact_report","compact_assembly"):
             call(PY,part+".py")
         call(PY,"guard_trials.py","compact")

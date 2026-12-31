@@ -109,6 +109,7 @@ def making():
         result.append(r)
     import cadquery as cq
     for k,label,method in [
+        *((f"AH05-G{g}","Bench nut holder",f"Print once per grade. Finish AH05-G{g}-blank.stl on both soles to drawing. Check {g} holes. Bench only.") for g in (2,6)),
         ("AM01","Camera carrier","Gauge the cured spline before printing. Confirm both catch releases. AM02.step shows B14 fitted."),
         ("AM03","Pan spline gauge","Print adjacent to carrier trial in matching orientation. Check the three fits and record the selected profile.")]:
         body=cq.importers.importStep(str(FAB/(k+".step"))).val()

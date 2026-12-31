@@ -14,6 +14,8 @@ Open [Compact V2 → Camera](http://127.0.0.1:8790/#pan) to inspect the printed 
 
 Open **Compact V2 → Motor mount** to seat a 3777 gearbox in a printed AH01 cradle, run both cross-bolts through the factory holes and check the shim. Select any corner. **Show key** turns the camera toward the locating boss. **Sight bores** shines light through the seated motor. Use **Try a bind** to see how a small tilt can stop both screws. **Check both tips** shows both screws through the gearbox before the nuts go on. **Clear nut seats** shows how far to pull them back while keeping the holes aligned. **Tool access** shows the handle clearing the bench edge. All four wheel assemblies retain their original geometry. The AF deck keeps the rear extension at 21 mm and reduces the harness to 3.51 m including service loops.
 
+**Start roof nut** and **Start foot nut** show the optional AH05 printed holder in its two orientations. Match the holes in the grip to the cradle grade and withdraw the tool after one turn. The [motor kit](fabrication/compact/Motor-kit.zip) contains the two bench tools, print blanks and a three-page assembly guide. The [fit study](fabrication/compact/Cradle.md#holding-the-nut-during-the-first-turn) includes misaligned and undersized cases.
+
 [Motor assembly and individual STLs](fabrication/compact/Cradle.md) · [A4 bench sheet](fabrication/compact/Motor-fit.pdf) · [Insertion and driver checks](results/ah-fit.csv) · [Assembly order](results/ah-sequence.csv) · [Resin stress study](results/ah-fea.csv)
 
 ![Front left motor and keyed printed cradle](renders/cradleAH.png)

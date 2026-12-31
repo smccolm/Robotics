@@ -37,6 +37,8 @@ ASSETS = {
     "/aj-scope.json": OUT/"aj-scope.json",
     "/aj-step.csv": OUT/"aj-step.csv",
     "/aj-spice.csv": OUT/"aj-spice.csv",
+    "/ah-setter.csv": OUT/"ah-setter.csv",
+    "/ah-setter-limits.csv": OUT/"ah-setter-limits.csv",
     "/ah-tools.csv": OUT/"ah-tools.csv",
     "/ah-start.csv": OUT/"ah-start.csv",
     "/ah-sequence.csv": OUT/"ah-sequence.csv",
@@ -47,7 +49,7 @@ ASSETS = {
     **{f"/compact/{n}": ROOT/"fabrication/compact"/n for n in
        ("compact.bin","harness.csv","migration.csv","AF02.stl","AF07.stl","AF08.stl","Deck.step",
         "make.csv","buy.csv","service.csv","Pinout.pdf","TitanBot-AF.zip","README.md",
-        "AH01-FL-G2.stl","Cradle.md","AG01.step","Motor-fit.pdf","Motor-kit.zip","AK01.step","AM01.stl","AM03.stl","AM02.step","Camera.md")},
+        "AH01-FL-G2.stl","AH05-G2.stl","AH05-G6.stl","Cradle.md","AG01.step","Motor-fit.pdf","Motor-kit.zip","AK01.step","AM01.stl","AM03.stl","AM02.step","Camera.md")},
     "/Deck.pdf": ROOT/"exports/Deck.pdf",
     "/Deck.kicad_pcb": ROOT/"electronics/deck/Deck.kicad_pcb",
     "/roller-template.csv": ROOT/"bench/roller-template.csv",
@@ -102,6 +104,7 @@ ASSETS = {
     "/scene.js": ROOT / "web/scene.js",
     "/three.js": THREE / "build/three.module.min.js",
     "/three.core.min.js": THREE / "build/three.core.min.js",
+    "/STLLoader.js": THREE / "examples/jsm/loaders/STLLoader.js",
     "/OrbitControls.js": THREE / "examples/jsm/controls/OrbitControls.js",
     "/RoomEnvironment.js": THREE / "examples/jsm/environments/RoomEnvironment.js",
 }

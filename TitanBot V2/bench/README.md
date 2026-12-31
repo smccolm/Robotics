@@ -2,6 +2,16 @@
 
 **No physical trial has been claimed.** Keep the [unit ledger](units.csv) separate from generated results. The estimand is the chance that an independently fabricated unit of one frozen revision can be assembled without unplanned rework, powered, controlled and stopped on one predeclared mission. A different environment, duty cycle or process requires a new qualification. Do not treat repeat drives on one robot as independent builds.
 
+## AH motor mounting and assembly access
+
+Use the [motor bench guide](../fabrication/compact/Motor-fit.pdf) and keep one [trial record](motor-template.csv) for every attempt, including abandoned attempts. The [printed holder](../fabrication/compact/Cradle.md#holding-the-nut-during-the-first-turn) is optional. Keep the pack disconnected. Leave the encoder disk and wheel off for the screw checks.
+
+- Compare a tape tab and a finished AH05 with the same parts, light, bench edge and driver. Use both grades, front and rear stations, left and right sides, and people with different hand preferences. Alternate which method goes first. Record the initial attempt separately from practiced repeats.
+- Have the installer pick the part, orient the boss and bring both screws through by hand using the sheet alone. Watch for wrong grades, a blocked sight line, needing an extra hand, tipping the print, loose nuts, tool interference and a forced thread start. Stop at resistance. Log all corrections and any prompting.
+- For the holder record both bare pilot heights including uncertainty. Record if the nut slips off, if the jig leaves the bench or if a pilot is left in after the first turn. Check the pin for damage and the shaft for free motion. Check final height under load on the same build. Use first-pass success, rework and damage before comparing times.
+
+A simulation cannot tell whether the printed tool actually makes assembly easier. Keep observations and supporting photos with the physical build. Repeated attempts on one corner do not count as independent robot builds.
+
 ## AE guard and installed example
 
 Keep the [AE example](../fabrication/current/README.md) separate from earlier builds. Obtain an independent machining review. Check the finished rocker coupon, both end positions, gloved access to CUT, terminal insulation and the extraction stroke. Record post span, deck gap, thread gauge results, actual engagement and full screw seating on both sides. Check assembly on an unpowered fixture supporting both decks. Do not force a tight post into place.

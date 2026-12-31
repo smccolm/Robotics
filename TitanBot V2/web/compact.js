@@ -140,6 +140,10 @@ async function mount(){
       width=58;cam.position.set(81,240,17.4);
       orbit.target.set(81,25.5,17.4);cam.zoom=1;orbit.update();resize();return;
     }
+    if(inboard==='holder'){
+      width=90;cam.position.set(-103,-81,85);
+      orbit.target.set(81,2,17.4);cam.zoom=1;orbit.update();resize();return;
+    }
     if(inboard==='nuts'){
       width=55;cam.position.set(150,-183,55);
       orbit.target.set(81,11,17.4);cam.zoom=1;orbit.update();resize();return;

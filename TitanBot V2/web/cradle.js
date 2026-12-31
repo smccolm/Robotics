@@ -1,12 +1,28 @@
 import * as T from 'three';
+import {STLLoader} from '/STLLoader.js';
 
-import {ramp,crossPose} from '/cradle_motion.js';
+import {ramp,crossPose,heights,checkHeight} from '/cradle_motion.js';
 
 // Clone the four stationary STEP assemblies before the
 // rolling joints are created. The installed motor datum is the slider end.
 export function cradleView(scene,chassis,draw,mat,look){
   const $=id=>document.getElementById(id);
   const slider=$('ahTime'),play=$('ahPlay'),station=$('ahStation');
+  // Only the bench view needs the printable tools. Share each actual STL
+  // between the two matching stations and both orientations.
+  const geometry=new Map();
+  function loadHolder(holder,grade){
+    if(!geometry.has(grade))geometry.set(grade,new STLLoader().loadAsync('/compact/AH05-G'+grade+'.stl'));
+    geometry.get(grade).then(g=>{
+      holder.geometry=g;
+      holder.userData.ready=true;
+      if(holder===current.holder&&current.fixture.visible&&!current.light.visible)update();
+    }).catch(e=>{
+      console.error(e);
+      holder.userData.failed=true;
+      if(holder===current.holder&&current.fixture.visible&&!current.light.visible)update();
+    });
+  }
   function build(tag){
     const sx=tag[0]==='F'?1:-1,hand=tag[1]==='L'?1:-1,dz=sx===hand?0:.10;
     const fixture=new T.Group(),pieces=[],tools=[];
@@ -49,17 +65,32 @@ export function cradleView(scene,chassis,draw,mat,look){
       }
     });
     if(!tools[0]||!tools[1]||!pieces.some(p=>p.name.includes('/TT_housing')))throw Error('Incomplete station '+tag);
-    return {fixture,light,tools,pieces,hand};
+    const holder=new T.Mesh(new T.BufferGeometry(),mat('#35c9b3'));
+    holder.visible=false;
+    fixture.add(holder);
+    return {fixture,light,tools,pieces,hand,sx,holder,grade:dz?6:2};
   }
   const stations=Object.fromEntries(['FL','FR','RL','RR'].map(tag=>[tag,build(tag)]));
-  let {fixture,light,tools,pieces,hand}=stations.FL;
+  let current=stations.FL;
+  let {fixture,light,tools,pieces,hand}=current;
+  const readings=['ahLowReading','ahHighReading','ahUncertainty'].map($);
+  function gauge(){
+    const [low,high]=heights(current.grade);
+    $('ahLowTarget').textContent=low.toFixed(3)+' mm';
+    $('ahHighTarget').textContent=high.toFixed(3)+' mm';
+    $('ahAdvice').textContent=checkHeight(current.grade,...readings.map(el=>el.valueAsNumber));
+  }
+  for(const input of readings)input.oninput=gauge;
+  gauge();
   const guide=[
     [0,'01   ·   Find the key','Rest the roof near the bench edge with screw heads facing out. Align the round motor boss with the flared slot.'],
     [4,'02   ·   Seat the gearbox','Lower the gearbox onto the flat seat. Sight both holes. If the case rocks or the boss catches, lift it out and reseat it.'],
     [22,'03   ·   Check both screws','Leave the nuts out. Slide the screw nearest the roof through by hand, then the second. Both tips should emerge freely. If either binds, stop and reseat.'],
     [36,'04   ·   Keep both holes aligned','Pull each screw back 4 mm. Keep both shanks through the motor. Check the tips have cleared the nut pockets.'],
-    [43,'05   ·   Start near the roof','Use a tape tab to center one M2.5 nut. Slide the screw to contact. Start one easy turn with a 2 mm driver. Stop at resistance.'],
-    [54,'06   ·   Start the other nut','Leave the first head loose. Offer the second nut and start it one turn. If it catches, back out and check both holes again.'],
+    [43,'05   ·   Pilot low','Set the nut on the short pin, one flat down. Slide the holder on the bench. Center the flats and start one easy turn.'],
+    [52,'05   ·   Withdraw the pilot','Slide the holder straight back. Keep the first screw loose. Flip the empty tool upside down.'],
+    [54,'06   ·   Pilot high','Load the other nut and start one easy turn. If it catches, stop and check both holes again.'],
+    [63,'06   ·   Remove the holder','Withdraw the tool. Check both nuts are seated squarely before turning either screw again.'],
     [65,'07   ·   Seat the heads','Both threads have started. Seat the heads gently by hand. Verify that the case stays square and the shaft still turns freely.'],
     [89,'08   ·   Load the feet','Slide four M3 nuts into the feet one at a time. Cover the openings with removable tape to prevent dropped nuts.'],
     [96,'09   ·   Check the shim','Center the matched shim. Next, lower the keel and start all four M3 screws from underneath. Remove the tape. Fit the disk and wheel last.']
@@ -112,6 +143,18 @@ export function cradleView(scene,chassis,draw,mat,look){
     $('ahStep').textContent=title;$('ahHelp').textContent=help;
     slider.setAttribute('aria-valuetext',title);
     const poses=[crossPose(t,0),crossPose(t,1)];
+    const {holder,grade,sx}=current;
+    const j=poses.findIndex(p=>p.holder);
+    holder.visible=j>=0&&!!holder.userData.ready;
+    $('ahGrade').textContent='G'+grade+'   ·   '+grade+' holes in the grip. Stop after one turn and withdraw the pilot.';
+    if(j>=0){
+      $('ahGrade').textContent='G'+grade+'   ·   '+grade+' holes. Bare pilot top '+heights(grade)[1-j].toFixed(3)+' ±0.020 mm. Withdraw after one turn.';
+      if(!holder.visible)$('ahGrade').textContent=holder.userData.failed?'Tool unavailable. See the A4 sheet.':'Loading printed holder…';
+      // STL axes: nose to handle +Y, bench normal +Z. Flip without
+      // reflecting the tool. Both soles stay on the same plane as AH01.
+      holder.rotation.set(Math.PI,j?0:Math.PI,hand<0?Math.PI:0,'XZY');
+      holder.position.set(sx*81,hand*(25.5-14.35-poses[j].holderTravel),32.5-(j?0:grade===2?34.93:34.73));
+    }
     const gap=pose=>pose.visible?pose.headGap.toFixed(2):'–';
     $('afHint').textContent=t>=22&&t<89
       ? 'Under head (mm)   ·   Roof '+gap(poses[1])+'   ·   Foot '+gap(poses[0])
@@ -158,7 +201,11 @@ export function cradleView(scene,chassis,draw,mat,look){
   }
   station.onchange=()=>{
     stop();fixture.visible=false;light.visible=false;
-    ({fixture,light,tools,pieces,hand}=stations[station.value]);
+    current=stations[station.value];
+    for(const input of readings)input.value='';
+    gauge();
+    ({fixture,light,tools,pieces,hand}=current);
+    if(!current.holder.userData.ready)loadHolder(current.holder,current.grade);
     fixture.visible=true;
     look(false);update();
   };
@@ -178,6 +225,11 @@ export function cradleView(scene,chassis,draw,mat,look){
   };
   $('ahPass').onclick=()=>{stop();slider.value=35.5;look('nuts');update()};
   $('ahPark').onclick=()=>{stop();slider.value=42.5;look('nuts');update()};
+  $('ahLow').onclick=()=>{stop();slider.value=45;look('holder');update()};
+  $('ahHigh').onclick=()=>{stop();slider.value=56;look('holder');update()};
   $('ahHandle').onclick=()=>{stop();slider.value=68;look('tool');update()};
-  return active=>{stop();light.visible=false;fit.hidden=true;fixture.visible=active;$('ahPanel').hidden=!active;if(active)update()};
+  return active=>{stop();light.visible=false;fit.hidden=true;fixture.visible=active;$('ahPanel').hidden=!active;if(active){
+    if(!current.holder.userData.ready)loadHolder(current.holder,current.grade);
+    update();
+  }};
 }

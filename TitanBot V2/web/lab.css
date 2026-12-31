@@ -770,6 +770,11 @@ article .row a {
 @media(max-width:600px){#ajChart{padding:138px 1px 44px}#afBar{right:9px;left:9px;top:9px}#afStage:has(#ajChart:not([hidden])){min-height:455px}}
 
 #ahStation {margin-bottom:13px}
+#ahGauge {border-block:1px solid var(--line);margin:6px 0;padding:8px 0}
+#ahGauge summary {color:var(--green);cursor:pointer;font-size:13px}
+#afInfo #ahGauge label {display:flex;justify-content:space-between;align-items:center;margin:5px 0}
+#ahGauge input {width:42%;min-width:0;padding:5px;font:12px Consolas,monospace;border:1px solid #536a79;border-radius:6px;background:#15212d;color:#fff}
+#ahAdvice {display:block;line-height:1.5;font-size:13px;color:#f3cb84}
 #afStage:has([data-af="mount"][aria-pressed="true"]) #afHint {
   padding:6px 10px;background:#10202ded;border-radius:6px;
   color:#cfefe9;font-variant-numeric:tabular-nums;left:10px;bottom:10px

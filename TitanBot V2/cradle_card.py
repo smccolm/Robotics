@@ -81,7 +81,7 @@ def build():
         for k,(gap,title,detail,action) in enumerate([
             (0,"01    Pass both by hand","Nuts out   /   Tips visible","Stop if either screw needs force or shifts the case."),
             (4,"02    Clear both pockets","4 mm under head   /   1 mm to seat","Check the tips sit inside the holes. Keep the screws in."),
-            (2.55,"03    Start one turn each","2.55 mm under head   /   0.45 mm advance","Center one nut with a tape tab. Start one turn. Repeat."),
+            (2.55,"03    Start one turn each","2.55 mm under head   /   0.45 mm advance","Withdraw the pilot after one turn. Repeat with tool inverted."),
             (0,"04    Bring heads to contact","1 mm beyond nut   /   Nominal fit","Check for binding, free shaft rotation and case distortion.")
         ]):
             left=12+140*(k%2)
@@ -117,10 +117,62 @@ def build():
         text(12,190,"M2.5 × 30    /    2 mm hex driver    /    Green shows the nut. Threads are simplified. Check actual parts before tightening.",10,ink,True)
         text(12,198,"If either thread catches, back out and check both holes. Never use the screw to pull the motor into alignment.",10,gray)
         pdf.savefig(fig)
+        ax.clear()
+        ax.set(xlim=(0,297),ylim=(210,0))
+        ax.axis("off")
+        text(12,13,"TITANBOT   /   HOLD THE NUT SQUARE",17,ink,True)
+        text(285,13,"AH05     •     OPTIONAL BENCH TOOL     /     mm",9,teal,True,"right")
+        text(12,24,"Use the same flat bench for the inverted roof and the holder. Keep the wheel off. Disconnect the pack.",11,gray)
+        line(12,30,285,30)
+        for j,(x,title,info) in enumerate([(12,"01    Pilot low","Start nearest the roof."),(152,"02    Pilot high","Flip the tool for the other nut.")]):
+            text(x,40,title,12,teal,True)
+            text(x,48,info,10,gray)
+            y=111
+            base=x+71
+            h=26.2 if j else 8.6
+            center=y-1.55*h
+            # Side elevation. Pin enlarged for clarity. Measure before loading.
+            line(x,y,x+131,y,ink,1.1)
+            block(base+14,y-27,28,54,"#d7f1ec",teal,3)
+            block(base+14,y-27,18,44,"#ffffff",teal,2)
+            for off in (-3,3):
+                ax.add_patch(Circle((base+25.5,y-27+off),1.2,ec=teal,fc="white"))
+            block(base-6,center,12,8,"#d7f1ec",teal,.4)
+            block(base-13.5,center,3,3,teal,teal,.1)
+            line(x+20,center-1.5,base-13.5,center-1.5,orange)
+            ax.annotate("",xy=(x+29,center-1.5),xytext=(x+29,y),
+                        arrowprops=dict(arrowstyle="<->",color=orange,shrinkA=0,shrinkB=0))
+            text(x+20,center-5,"Top of bare pilot",9,orange,True)
+            text(x+33,(center-1.5+y)/2,"Height",9,orange,True)
+            text(x,119,"G2    FL + RR    /    2 holes",9,ink,True)
+            text(x+128,119,f"{h+.975:.3f} mm",10,teal,True,"right")
+            text(x,127,"G6    FR + RL    /    6 holes",9,ink,True)
+            text(x+128,127,f"{h-.1+.975:.3f} mm",10,teal,True,"right")
+        line(12,134,285,134)
+        text(12,143,"Before use",11,teal,True)
+        text(151,143,"For each nut",11,teal,True)
+        for x,lines in [(12,[
+                "Print one blank per grade. Cure fully. Keep both soles flat.",
+                "Finish each sole to the height above, measured from bench",
+                "to top of the Ø1.82 pin. Target ±0.02 after finishing.",
+                "Reject a damaged pin, a rocking tool or a nut that catches.",
+                "If you cannot verify the fit, use a removable tape tab."]),
+                (151,[
+                "Keep both screws through the motor, 4 mm under head.",
+                "Place a nut on the pin with a flat down. Slide it into its seat.",
+                "Start one easy turn with a 2 mm hex driver. Stop at resistance.",
+                "Slide the holder out before any further turns. Repeat.",
+                "Check both nuts before bringing the heads into contact."])]:
+            for k,s in enumerate(lines):text(x,151+6*k,s,9)
+        line(12,182,285,182)
+        text(12,191,"The holder supports the nut during thread start. Leaving the pilot in can break it inside the nut.",10,orange,True)
+        text(12,199,"Illustrations are schematic. Confirm the actual nut, cured print and height match on a spare motor before repeating the build.",9,gray)
+        pdf.savefig(fig)
     plt.close(fig)
     files=[FAB/"Cradle.md",FAB/"Motor-fit.pdf",*sorted(FAB.glob("AH01-*.stl")),
            *sorted(FAB.glob("AH0?-*.step")),*sorted(FAB.glob("AH02-*.dxf"))]
-    assert len(files)==14
+    files.extend(sorted(FAB.glob("AH05-*.stl")))
+    assert len(files)==22
     with ZipFile(FAB/"Motor-kit.zip","w") as out:
         for f in files:
             data=f.read_bytes()
