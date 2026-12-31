@@ -26,22 +26,48 @@ fs.mkdirSync('.cache',{recursive:true});
     const proof2=JSON.parse(fs.readFileSync('results/ba-solids.json'));
     assert.equal(proof2.step,proof.step);
     const buttons=p.locator('#azList button');
-    assert.equal(await buttons.count(),12);
+    assert.equal(await buttons.count(),13);
     const names=new Set();
-    for(let i=0;i<12;i++){
+    for(let i=0;i<13;i++){
       await buttons.nth(i).click();
       const info=await el('azPhoto').evaluate(async im=>{await im.decode();return [im.src,im.naturalWidth,im.naturalHeight]});
       assert.deepEqual(info.slice(1),[2400,1600]);
       names.add(info[0]);
       if(i===0)await snap('az-studio');
     }
-    assert.equal(names.size,12);
+    assert.equal(names.size,13);
     await el('azNext').click();
     assert.match(await el('azIndex').textContent(),/^01/);
     await el('azCanvas').press('ArrowRight');
     await el('azIn').click();
     assert.equal(await el('azFit').textContent(),'150%');
     await el('azFit').click();
+    await buttons.nth(4).click();
+    assert.match(await el('azPhoto').getAttribute('src'),/hostBD/);
+    await el('azInspect').click();
+    await el('bdFit').waitFor();
+    assert.equal(await el('azLead').inputValue(),'AA1.1');
+    assert.ok((await el('bdPhase').boundingBox()).width>=115);
+    await snap('bd-host');
+    const access=JSON.parse(fs.readFileSync('results/bd-access.json'));
+    for(const phase of ['before plugs','after plugs','loose deck','on chassis']){
+      await el('bdPhase').selectOption(phase);
+      for(const d of [2,3,5.5]){
+        await el('bdDiameter').selectOption(String(d));
+        for(let i=1;i<=5;i++){
+          await el('bdPins').locator('button').nth(i-1).click();
+          const name='AA1.'+i;
+          const row=access.tools.find(r=>r[0]===name&&r[1]===phase&&r[2]===d);
+          assert.equal(await el('azLead').inputValue(),name);
+          assert.equal((await el('bdVerdict').textContent()).startsWith('Clear'),Boolean(row[3]));
+        }
+        if(d===2)await snap('bd-'+phase.replace(' ','-'));
+      }
+    }
+    await el('bdShow').click();
+    assert.equal(await el('bdFit').isVisible(),false);
+    assert.equal(await el('azLead').inputValue(),'AA1.5');
+    await tab('studio');
     await buttons.nth(2).click();
     await el('azInspect').click();
     assert.equal(await el('azLead').inputValue(),'FL1');
@@ -84,7 +110,7 @@ fs.mkdirSync('.cache',{recursive:true});
       }
       if(key==='AA2.2 open')await snap('bc-returns');
     }
-    for(const path of ['bc-worksheet.csv','Harness.md','bc-current.csv','bc-kelvin.csv','bc-hidden.csv']){
+    for(const path of ['bc-worksheet.csv','Harness.md','bc-current.csv','bc-kelvin.csv','bc-hidden.csv','bd-access.json','bd-heat.csv','bd-bores.csv','bd-lap.csv','bd-seat.csv','bd-tool.csv','bd-form.csv','compact/host-leads.csv','compact/BD02.stl','compact/BD02.step','compact/Host.md']){
       const response=await p.request.get(url+path);
       assert.equal(response.status(),200);
     }
@@ -118,7 +144,21 @@ fs.mkdirSync('.cache',{recursive:true});
     await el('bcLogic').click();
     await el('bcCheck').screenshot({path:'.cache/bc-mobile.png'});
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await p.goto(url+'#host-leads');
+    await el('bdFit').waitFor();
+    await el('bdHeat').locator('summary').click();
+    const peaks=el('bdPeaks').locator('strong');
+    assert.deepEqual(await peaks.allTextContents(),['72.8 °C','67.9 °C']);
+    await el('bdSink').selectOption('400');
+    await el('bdPad').selectOption('25');
+    assert.equal(await peaks.nth(1).textContent(),'Over 105 °C');
+    await el('bdHeat').screenshot({path:'.cache/bd-heat.png'});
+    await el('bdDuration').selectOption('1s');
+    assert.equal(await peaks.nth(1).textContent(),'84.2 °C');
+    await el('bdStart').selectOption('25');
+    assert.equal(await peaks.nth(1).textContent(),'44.1 °C');
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.deepEqual(errors,[]);
-    console.log(names.size,'renders,',proof.endpoints,'terminal selections, 72 closest jacket views, 73 paths, five return conditions, 3 viewport sizes');
+    console.log(names.size,'renders,',proof.endpoints,'terminal selections, 72 closest jacket views, 73 paths, five return conditions, 60 tool approaches, return heating, 3 viewport sizes');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

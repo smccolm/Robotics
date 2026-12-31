@@ -5,6 +5,7 @@ const frames=[
   ['wiringAF','Deck','Deck wiring','The roof and its leads are lifted away. Follow the motor pairs below the deck and the three servo runs at the front.','AA2.1'],
   ['motorAZ','Motor tabs','Motor terminations','Front left motor, seen from the terminal side. The wheel and deck are hidden to show both soldered tabs.','FL1'],
   ['servoAZ','Servo board','Servo distribution','The red and black pair enters J3. The output switch feeds the three servo plugs on J4, J5 and J6.','W043'],
+  ['hostBD','Host leads','Servo return and signals','The black return is 22 AWG. The four signal and supply leads are 26 AWG. Each stripped end sits flat on its own pad.','AA1.1'],
   ['tapAK','Jaw lead','Right jaw bypass','The blue signal wire passes beside the local capacitor. Power and return continue underneath the board.','W049'],
   ['jointAK','Solder side','Bypass solder joints','Underside with the seal removed. Each window exposes a short length of the uncut conductor.','W050'],
   ['terminalsAM','Camera leads','Camera feed','Power and return at the back of the moving camera head. Inspect the loop in the Camera tab.','CAM1'],

@@ -36,9 +36,9 @@ The 1,296 rows each take the worst of four splits. The low limit is 4.8 V at the
 
 | Per servo | Inductance | Bare board | Minimum pair | Minimum pair voltage range across screened extremes |
 | --- | --- | ---: | ---: | --- |
-| 1 µF | Doubled | 18/54 | 18/54 | 4.341–5.825 V |
-| 10 µF | Doubled | 45/54 | 54/54 | 4.830–5.336 V |
-| 47 µF | Doubled | 54/54 | 54/54 | 4.917–5.310 V |
+| 1 µF | Doubled | 18/54 | 18/54 | 4.341–5.827 V |
+| 10 µF | Doubled | 45/54 | 54/54 | 4.830–5.338 V |
+| 47 µF | Doubled | 54/54 | 54/54 | 4.918–5.311 V |
 
 **The 1 µF cases fail even with both parts.** The pair improves loaded margin for the 10 µF assumption. With 47 µF per servo the bare board also passes these sampled cases. Treat C4/C5 as a population option pending tests with the actual servos. A cable-end voltage collapse calls for local bypass or changes to the cable and load dynamics. Simply increasing host capacitance did not fix it. There is no measured probability of success.
 

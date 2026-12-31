@@ -1,0 +1,76 @@
+lead,phase,diameter_mm,clear,blocked_by,x_mm,y_mm,z_mm,direction_z
+AA1.1,loose deck,2.0,1,,54.525,-36,43.98,-1
+AA1.1,loose deck,3.0,1,,54.525,-36,43.98,-1
+AA1.1,loose deck,5.5,0,AZ_AA1.2_A,54.525,-36,43.98,-1
+AA1.1,on chassis,2.0,0,AH01-FR-G6,54.525,-36,43.98,-1
+AA1.1,on chassis,3.0,0,AH01-FR-G6|FR/TT_housing_3,54.525,-36,43.98,-1
+AA1.1,on chassis,5.5,0,AH01-FR-G6|AZ_AA1.2_A|FR/TT_housing_3,54.525,-36,43.98,-1
+AA1.1,before plugs,2.0,1,,54.525,-29.21,60.48,1
+AA1.1,before plugs,3.0,1,,54.525,-29.21,60.48,1
+AA1.1,before plugs,5.5,1,,54.525,-29.21,60.48,1
+AA1.1,after plugs,2.0,1,,54.525,-29.21,60.48,1
+AA1.1,after plugs,3.0,1,,54.525,-29.21,60.48,1
+AA1.1,after plugs,5.5,1,,54.525,-29.21,60.48,1
+AA1.1,built,2.0,1,,54.525,-29.21,60.48,1
+AA1.1,built,3.0,1,,54.525,-29.21,60.48,1
+AA1.1,built,5.5,1,,54.525,-29.21,60.48,1
+AA1.2,loose deck,2.0,1,,57.065,-36,43.98,-1
+AA1.2,loose deck,3.0,1,,57.065,-36,43.98,-1
+AA1.2,loose deck,5.5,0,AZ_AA1.1_A|AZ_AA1.3_A,57.065,-36,43.98,-1
+AA1.2,on chassis,2.0,0,AH01-FR-G6,57.065,-36,43.98,-1
+AA1.2,on chassis,3.0,0,AH01-FR-G6|FR/TT_housing_3,57.065,-36,43.98,-1
+AA1.2,on chassis,5.5,0,AH01-FR-G6|AZ_AA1.1_A|AZ_AA1.3_A|FR/Axle_sleeve_3|FR/TT_housing_3,57.065,-36,43.98,-1
+AA1.2,before plugs,2.0,1,,57.065,-29.21,60.18,1
+AA1.2,before plugs,3.0,1,,57.065,-29.21,60.18,1
+AA1.2,before plugs,5.5,0,AZ_AA1.1_B|AZ_AA1.3_B,57.065,-29.21,60.18,1
+AA1.2,after plugs,2.0,1,,57.065,-29.21,60.18,1
+AA1.2,after plugs,3.0,1,,57.065,-29.21,60.18,1
+AA1.2,after plugs,5.5,0,AZ_AA1.1_B|AZ_AA1.3_B,57.065,-29.21,60.18,1
+AA1.2,built,2.0,1,,57.065,-29.21,60.18,1
+AA1.2,built,3.0,1,,57.065,-29.21,60.18,1
+AA1.2,built,5.5,0,AZ_AA1.1_B|AZ_AA1.3_B,57.065,-29.21,60.18,1
+AA1.3,loose deck,2.0,1,,59.605,-36,43.98,-1
+AA1.3,loose deck,3.0,1,,59.605,-36,43.98,-1
+AA1.3,loose deck,5.5,0,AZ_AA1.2_A|AZ_AA1.4_A,59.605,-36,43.98,-1
+AA1.3,on chassis,2.0,0,AH01-FR-G6|FR/Axle_sleeve_3,59.605,-36,43.98,-1
+AA1.3,on chassis,3.0,0,AH01-FR-G6|FR/Axle_sleeve_3|FR/TT_housing_3,59.605,-36,43.98,-1
+AA1.3,on chassis,5.5,0,AH01-FR-G6|AZ_AA1.2_A|AZ_AA1.4_A|FR/Axle_sleeve_3|FR/TT_housing_3,59.605,-36,43.98,-1
+AA1.3,before plugs,2.0,1,,59.605,-29.21,60.18,1
+AA1.3,before plugs,3.0,1,,59.605,-29.21,60.18,1
+AA1.3,before plugs,5.5,0,AZ_AA1.2_B|AZ_AA1.4_B,59.605,-29.21,60.18,1
+AA1.3,after plugs,2.0,1,,59.605,-29.21,60.18,1
+AA1.3,after plugs,3.0,1,,59.605,-29.21,60.18,1
+AA1.3,after plugs,5.5,0,AZ_AA1.2_B|AZ_AA1.4_B,59.605,-29.21,60.18,1
+AA1.3,built,2.0,1,,59.605,-29.21,60.18,1
+AA1.3,built,3.0,1,,59.605,-29.21,60.18,1
+AA1.3,built,5.5,0,AZ_AA1.2_B|AZ_AA1.4_B,59.605,-29.21,60.18,1
+AA1.4,loose deck,2.0,1,,62.145,-36,43.98,-1
+AA1.4,loose deck,3.0,1,,62.145,-36,43.98,-1
+AA1.4,loose deck,5.5,0,AZ_AA1.3_A|AZ_AA1.5_A,62.145,-36,43.98,-1
+AA1.4,on chassis,2.0,0,AH01-FR-G6|FR/Axle_sleeve_3,62.145,-36,43.98,-1
+AA1.4,on chassis,3.0,0,AH01-FR-G6|FR/Axle_sleeve_3|FR/TT_housing_3,62.145,-36,43.98,-1
+AA1.4,on chassis,5.5,0,AH01-FR-G6|AZ_AA1.3_A|AZ_AA1.5_A|FR/Axle_sleeve_3|FR/TT_housing_3,62.145,-36,43.98,-1
+AA1.4,before plugs,2.0,1,,62.145,-29.21,60.18,1
+AA1.4,before plugs,3.0,1,,62.145,-29.21,60.18,1
+AA1.4,before plugs,5.5,0,AZ_AA1.3_B|AZ_AA1.5_B,62.145,-29.21,60.18,1
+AA1.4,after plugs,2.0,1,,62.145,-29.21,60.18,1
+AA1.4,after plugs,3.0,1,,62.145,-29.21,60.18,1
+AA1.4,after plugs,5.5,0,AZ_AA1.3_B|AZ_AA1.5_B|Leads/W043|Leads/W044,62.145,-29.21,60.18,1
+AA1.4,built,2.0,1,,62.145,-29.21,60.18,1
+AA1.4,built,3.0,1,,62.145,-29.21,60.18,1
+AA1.4,built,5.5,0,AZ_AA1.3_B|AZ_AA1.5_B|Leads/W043|Leads/W044,62.145,-29.21,60.18,1
+AA1.5,loose deck,2.0,1,,64.685,-36,43.98,-1
+AA1.5,loose deck,3.0,1,,64.685,-36,43.98,-1
+AA1.5,loose deck,5.5,0,AZ_AA1.4_A,64.685,-36,43.98,-1
+AA1.5,on chassis,2.0,0,AH01-FR-G6,64.685,-36,43.98,-1
+AA1.5,on chassis,3.0,0,AH01-FR-G6|FR/TT_housing_3,64.685,-36,43.98,-1
+AA1.5,on chassis,5.5,0,AH01-FR-G6|AZ_AA1.4_A|FR/Axle_sleeve_3|FR/TT_housing_3,64.685,-36,43.98,-1
+AA1.5,before plugs,2.0,1,,64.685,-29.21,60.18,1
+AA1.5,before plugs,3.0,1,,64.685,-29.21,60.18,1
+AA1.5,before plugs,5.5,0,AZ_AA1.4_B,64.685,-29.21,60.18,1
+AA1.5,after plugs,2.0,0,Leads/W044,64.685,-29.21,60.18,1
+AA1.5,after plugs,3.0,0,Leads/W044,64.685,-29.21,60.18,1
+AA1.5,after plugs,5.5,0,AZ_AA1.4_B|Leads/W043|Leads/W044,64.685,-29.21,60.18,1
+AA1.5,built,2.0,0,Leads/W044,64.685,-29.21,60.18,1
+AA1.5,built,3.0,0,Leads/W044,64.685,-29.21,60.18,1
+AA1.5,built,5.5,0,AZ_AA1.4_B|Leads/W043|Leads/W044,64.685,-29.21,60.18,1

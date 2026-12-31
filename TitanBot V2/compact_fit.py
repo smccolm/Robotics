@@ -27,9 +27,10 @@ def screen():
     # Each overmould/solder joint owns the last 1.5 mm of cable.
     pts=[]
     for w in runs:
-        a=np.array(w.get("jacket",w["points"]))
+        host=w["name"].startswith("AA1.")
+        a=np.array(w["insulation"] if host else w.get("jacket",w["points"]))
         s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(a,axis=0),axis=1))]
-        r=0. if "jacket" in w else 1.5 if w["awg"]!=38 else .7
+        r=0. if host or "jacket" in w else 1.5 if w["awg"]!=38 else .7
         q=np.linspace(r,s[-1]-r,int((s[-1]-2*r)/.16)+2)
         pts.append(np.stack([np.interp(q,s,k) for k in a.T],axis=1))
     p=np.vstack(pts)

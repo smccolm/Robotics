@@ -1,12 +1,14 @@
 # TitanBot V2 engineering lab
 
-**BC · Compact Studio and end-to-end electrical inspection · 31 December 2026 · Unbuilt**
+**BD · Compact Studio, servo lead assembly and return heating · 31 December 2026 · Unbuilt**
 
 [Interactive model](http://127.0.0.1:8790/) · [Complete STEP](fabrication/compact/TitanBot-AF.zip) · [Build and service notes](fabrication/compact/README.md) · [Buy](fabrication/compact/buy.csv) · [Make](fabrication/compact/make.csv) · [Wiring](fabrication/compact/harness.csv) · [KiCad](electronics/deck/Deck.kicad_pro)
 
-[Compact V2 → Studio](http://127.0.0.1:8790/#compact-studio) opens twelve full-resolution renders. Select a view and choose **Trace in 3D** to inspect the matching lead. In [Wiring](http://127.0.0.1:8790/#compact-wiring), choose any of 72 leads and switch between **A**, **Full route** and **B**. The [144-end schedule](fabrication/compact/terminations.csv) records each mating sequence in the installed STEP. Choose **Closest jacket** to see the nearest other wire and their [surface separation](results/ba-spacing.csv). The [clearance ledger](results/ba-solids.csv) covers full wire jackets. See [test scope and first-article checks](fabrication/compact/README.md#installed-wire-inspection) before making a harness.
+[Compact V2 → Studio](http://127.0.0.1:8790/#compact-studio) opens thirteen full-resolution renders. Select a view and choose **Trace in 3D** to inspect the matching lead. In [Wiring](http://127.0.0.1:8790/#compact-wiring), choose any of 72 leads and switch between **A**, **Full route** and **B**. The [144-end schedule](fabrication/compact/terminations.csv) records each mating sequence in the installed STEP. Choose **Closest jacket** to see the nearest other wire and their [surface separation](results/ba-spacing.csv). The [clearance ledger](results/ba-solids.csv) covers full wire jackets. See [test scope and first-article checks](fabrication/compact/README.md#installed-wire-inspection) before making a harness.
 
-[Compare servo returns](http://127.0.0.1:8790/#servo-returns) shows why a continuity beep can hide a broken wire. Opening AA2.2 sends the full modeled peak return through the 26 AWG AA1.1 logic lead. Verify the two paths separately before joining the boards. The [73-path worksheet](results/bc-worksheet.csv) separates the coax centre and shield. [Inspection sequence and simulated faults](bench/Harness.md).
+[Inspect the five servo leads](http://127.0.0.1:8790/#host-leads) shows where the pan harness and front-right motor cradle obstruct soldering. Select the pin, assembly stage and tool width. Compare the prior and fitted wire under **Heat if AA2.2 fails open**. [Gauge, cut list, studies and installation order](fabrication/compact/Host.md).
+
+[Compare servo returns](http://127.0.0.1:8790/#servo-returns) shows why a continuity beep can hide a broken wire. Opening AA2.2 sends the full modeled peak return through the 22 AWG AA1.1 lead. Verify the two paths separately before joining the boards. The [73-path worksheet](results/bc-worksheet.csv) separates the coax centre and shield. [Inspection sequence and simulated faults](bench/Harness.md).
 
 [Servo input](http://127.0.0.1:8790/#servo-input) shows the formed pair entering the loose terminal block, both screws turning and the deck seating. Try **Bridge first** to see the interference. See [the lead gauge, assembly sequence and limits](fabrication/compact/PowerEntry.md).
 

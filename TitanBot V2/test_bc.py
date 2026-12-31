@@ -84,7 +84,7 @@ class Ends(unittest.TestCase):
             self.assertEqual(row,[raw["fault"]]+list(map(float,list(raw.values())[1:])))
             k,ta,tb,fa,fb,loop,x,y,cross=row
             u,v=RETURNS[k]
-            ra=math.inf if u is None else (lead(26,26.05)+u)*1000+ta
+            ra=math.inf if u is None else (lead(22,20.59)+u)*1000+ta
             rb=math.inf if v is None else (lead(20,23.73)+v)*1000+tb
             self.assertAlmostEqual(x,1/(1/ra+1/(loop+rb)),places=5)
             self.assertAlmostEqual(y,1/(1/rb+1/(loop+ra)),places=5)

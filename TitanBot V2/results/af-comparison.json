@@ -1,7 +1,7 @@
 {
   "legacy_mm": 14063.122,
-  "compact_mm": 3514.549,
-  "reduction_pct": 75.00875694600388,
+  "compact_mm": 3486.369,
+  "reduction_pct": 75.20913919398552,
   "routes": {
     "external": 12,
     "pigtail + PCB": 40,

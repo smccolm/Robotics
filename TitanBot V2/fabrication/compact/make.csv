@@ -87,6 +87,7 @@ AH01-RR-G2,Motor cradle,1,Blu Lava Black,"Print, post-cure, finish flats and gau
 AH05-G2,Bench nut holder,1,Blu Lava Black,Print once per grade. Finish AH05-G2-blank.stl on both soles to drawing. Check 2 holes. Bench only.,10.0,24.8,34.93,3062.0481,,AH05-G2.step,AH05-G2.stl,In house
 AH05-G6,Bench nut holder,1,Blu Lava Black,Print once per grade. Finish AH05-G6-blank.stl on both soles to drawing. Check 6 holes. Bench only.,10.0,24.8,34.73,2978.4859,,AH05-G6.step,AH05-G6.stl,In house
 AH06,Optional gearbox centering fork,1,Blu Lava Black,Print once for all four stations. Check the V and dry slide in each slot. Withdraw before fitting nuts. Bench only.,16.0,4.9,32.453,1273.9143,,AH06.step,AH06.stl,In house
+BD02,Five-wire forming gauge (bench),1,Blu Lava Black,"Print one. Verify 10 mm span, 1.68 and 1.42 mm channels after cure. See Host.md.",40.0,23.0,3.5,3037.4623,,BD02.step,BD02.stl,In house
 BA04,Servo pair forming gauge (bench),1,Blu Lava Black,"Print and post-cure. Check 10 mm span, 1.82 channel, two finished 1.10 bores at 3.50 pitch. See PowerEntry.md.",24.0,29.0,3.8,2516.7559,,BA04.step,BA04.stl,In house
 AV01,MinIMU spacer,1,Blu Lava Black,Print and post-cure. Gauge 2.50 thickness and flatness. Align H23 and four X53 bores before soldering.,10.4,20.135,2.5,240.2634,,AV01.step,AV01.stl,In house
 AM01,Camera carrier,1,Blu Lava Black,Gauge the cured spline before printing. Confirm both catch releases. AM02.step shows B14 fitted.,21.959,31.8,47.545,2583.2316,,AM01.step,AM01.stl,In house

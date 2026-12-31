@@ -27,6 +27,11 @@ ASSETS = {
        ("entry.json","tools.json","seat.csv","jaws.csv","alignment.csv","solids.json","solids.csv","spacing.json","spacing.csv")},
     **{f"/compact/{n}": ROOT/"fabrication/compact"/n for n in
        ("power-entry.csv","BA04.step","BA04.stl","PowerEntry.md")},
+    "/host.js": ROOT/"web/host.js",
+    **{f"/bd-{n}": OUT/("bd-"+n) for n in
+       ("access.json","heat.csv","lap.csv","bores.csv","form.csv","seat.csv","tool.csv")},
+    **{f"/compact/{n}": ROOT/"fabrication/compact"/n for n in
+       ("host-leads.csv","BD02.step","BD02.stl","Host.md")},
     "/continuity.js": ROOT/"web/continuity.js",
     "/Harness.md": ROOT/"bench/Harness.md",
     **{f"/bc-{n}": OUT/("bc-"+n) for n in ("paths.json","worksheet.csv","current.csv","hidden.csv","kelvin.csv")},
@@ -34,7 +39,7 @@ ASSETS = {
     "/az-check.json": OUT/"az-check.json",
     "/compact/terminations.csv": ROOT/"fabrication/compact/terminations.csv",
     **{f"/studio/{n}.png": ROOT/"renders"/(n+".png") for n in
-       ("compactAF","wiringAF","controlsAF","motorAZ","servoAZ","powerBA","tapAK","jointAK",
+       ("compactAF","wiringAF","controlsAF","motorAZ","servoAZ","hostBD","powerBA","tapAK","jointAK",
         "socketAQ","coaxAQ","cameraAM","terminalsAM")},
     "/compact_drive.js": ROOT/"web/compact_drive.js",
     "/pan.js": ROOT/"web/pan.js",

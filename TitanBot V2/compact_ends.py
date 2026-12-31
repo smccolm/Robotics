@@ -16,7 +16,10 @@ def allowance(w):
     a={"BAT":.85,"Edge":.7,"PAN":.83,"JAW_L":.83,"JAW_R":1.24}.get(g,0.)
     if "outer" in w:return a,w.get("strip_mm",6.6)
     if g=="Edge":
-        return a,{"AA1":1.2,"AA2":0.,"AA3":1.2,"AA4":2.45}[w["name"].split(".")[0]]
+        if w["name"].startswith("AA1."):
+            from host_leads import ROOT_CUT,BARE
+            return ROOT_CUT,BARE
+        return a,{"AA2":0.,"AA3":1.2,"AA4":2.45}[w["name"].split(".")[0]]
     if g=="NTC":return a,.34
     if g=="BAT":return a,0.
     return a,{"FAN":1.2,"BLE":2.1,"PING":1.25,"ENCF":1.13,"ENCR":1.13,
@@ -110,6 +113,9 @@ def ends(w):
     start,end=[np.array(w["control"][i],float) for i in (0,-1)]
     a,_,b=spans(w)
     r={20:.48,22:.36,26:.225,38:.05}.get(w["awg"])
+    if n.startswith("AA1."):
+        from host_leads import spec
+        r=spec(n)[2]
     if g in ("Edge","BAT"):
         d=Z if g=="BAT" else -Z
         yield "A",through(swept(a,r),start,d,r,1.6,.93 if r>.4 else .71),TIN
@@ -136,6 +142,9 @@ def ends(w):
         p=end-.005*d
         tip=cyl(end,d,r,2.06)
         yield "B",swept(b,r).fuse(tip,bulb(p,-d,.76)).clean(),TIN
+    elif n.startswith("AA1."):
+        from host_leads import lap
+        yield "B",lap(swept(b,r),end,r),TIN
     elif n.startswith("AA2"):
         from power_entry import strand
         yield "B",strand(end[1]),TIN

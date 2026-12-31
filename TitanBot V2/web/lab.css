@@ -750,6 +750,25 @@ article .row a {
 #azEnds {display:grid;gap:5px}
 #azEnds button {font-size:13px;gap:8px}
 #azJoint {color:var(--green)}
+#bdPanel,#bdFit,#bdPeaks {display:grid;gap:9px;font-size:12px;min-width:0}
+#bdPanel {padding:10px 0;border-top:1px solid var(--line)}
+#bdPanel summary {cursor:pointer;color:var(--green);font-size:13px}
+#bdPanel details[open]> *+* {margin-top:10px}
+#bdPanel details a {display:block}
+#bdFit:not([hidden]) {display:grid;gap:10px;padding-top:4px}
+#bdPanel .bdGrid {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#afInfo #bdPanel label {display:block;margin:0;min-width:0;text-transform:none;letter-spacing:normal}
+#afInfo #bdPanel select {width:100%;max-width:none;padding:6px;margin-top:4px;font-size:12px}
+#bdPins {display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#bdPins button {font-size:12px;padding:3px;min-width:0}
+#bdPanel [aria-pressed=true] {background:#1d383b;color:var(--green);border-color:var(--green)}
+#bdVerdict,#bdPeaks strong {color:var(--green);overflow-wrap:anywhere}
+#bdPanel .blocked,#bdPeaks .blocked strong {color:#ffaf81}
+#bdPeaks div {display:flex;justify-content:space-between;color:var(--dim);border-bottom:3px solid #34424f;padding-bottom:5px;position:relative}
+#bdPeaks div::after {content:"";position:absolute;bottom:-3px;left:0;height:3px;width:var(--peak);background:var(--green)}
+#bdPeaks div.blocked::after {background:#ffaf81}
+#azDetails:has(#bdFit:not([hidden])) #bdPanel {grid-row:1}
+#azDetails:has(#bdFit:not([hidden])) #bcCheck {grid-row:auto}
 #bcCheck,#bcReturn {display:grid;gap:8px;min-width:0;font-size:12px}
 #bcCheck {padding:12px 0;border-block:1px solid var(--line)}
 #bcCheck h4 {margin:0;font-size:12px}

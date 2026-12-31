@@ -72,7 +72,7 @@ class CompactInspection(unittest.TestCase):
 
     def test_gallery(self):
         pictures={k:v for k,v in ASSETS.items() if k.startswith("/studio/")}
-        self.assertEqual(len(pictures),12)
+        self.assertEqual(len(pictures),13)
         for path in pictures.values():
             with path.open("rb") as f:
                 self.assertEqual(struct.unpack(">II",f.read(24)[16:]),(2400,1600))

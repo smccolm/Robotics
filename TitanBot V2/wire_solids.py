@@ -95,14 +95,16 @@ def run(fitted=None):
 
 
 def complete():
-    # Validate one import of the actual installed STEP for all three studies.
+    # Validate one import of the actual installed STEP for all studies.
     import compact_audit
     import power_fit
     import wire_spacing
+    import host_access
     fitted=installed()
     compact_audit.run(fitted)
     power_fit.run(fitted)
     run(fitted)
+    host_access.run(fitted)
     wire_spacing.run(fitted)
 
 

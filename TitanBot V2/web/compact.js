@@ -1,6 +1,7 @@
 import {insulated} from '/lead.js';
 import {entryView} from '/power_entry.js';
 import {continuity} from '/continuity.js';
+import {hostView} from '/host.js';
 import {studio} from '/studio.js';
 import {heatView} from '/heat.js';
 import {connectorView} from '/xh.js';
@@ -283,7 +284,18 @@ async function mount(){
   for(const w of catalog)lead.add(new Option(w.name+'   ·   '+w.net+'   ·   '+w.end,w.name));
   const pickLead=name=>{lead.value=name;inspect('route')};
   const checkPins=continuity(await read('bc-paths.json'),review,pickLead);
-  const gallery=studio(name=>{show('service');pickLead(name)});
+  const host=hostView(await read('bd-access.json'),await read('bd-heat.csv','text'),review,scene,
+    (name,all)=>{lead.value=name;inspect(all?'host':'route')});
+  function showHost(){
+    show('service');
+    $('bdPhase').value='before plugs';
+    $('bdDiameter').value='2';
+    lead.value='AA1.1';inspect('host');
+  }
+  const gallery=studio(name=>{
+    if(name==='AA1.1')return showHost();
+    show('service');pickLead(name);
+  });
   $('bcJump').onclick=()=>{
     pickLead('AA2.2');
     $('afInfo').scrollTop=0;
@@ -351,7 +363,8 @@ async function mount(){
     if(!w){show('service');return}
     const spec=review.wires[w.name];
     checkPins(w.name);
-    const near=which==='near',route=which==='route'||near,a=which==='A';
+    const access=host.select(w.name,which==='host');
+    const near=which==='near',route=which==='route'||near||which==='host',a=which==='A';
     $('baNear').hidden=!current;
     $('baNear').setAttribute('aria-pressed',String(near));
     $('baNear').textContent=near?'Back to lead':'Closest jacket · '+spacing.nearest[w.name].other;
@@ -382,6 +395,22 @@ async function mount(){
     for(const [m,v] of leads)m.visible=v===w||v.name===mate;
     for(const m of pads)m.visible=false;
     if(near)return compareJackets(w,spacing.nearest[w.name]);
+    if(access){
+      const {phase,sign,blocks}=access;
+      const plugs=phase==='after plugs',under=sign<0;
+      $('afTitle').textContent=(under?w.name:'J1.'+w.name.at(-1))+'  /  '+w.net;
+      $('afDesc').textContent='Five formed leads between AF01 and the servo board. Pick a pin to move the tool.';
+      $('afHint').textContent='Tool access · '+phase+' · other components hidden';
+      for(const [m,v] of leads)m.visible=v.name.startsWith('AA1.')||(plugs&&v.group==='PAN');
+      for(const m of pads)m.visible=true;
+      for(const m of parts)m.visible=m.name==='AF01'||m.name.startsWith('Servo/AA01_')||
+          m.name.startsWith('AZ_AA1.')||blocks.includes(m.name)||
+          (plugs&&(m.name==='ServoPlug_0'||/^AZ_W04[234]_/.test(m.name)));
+      width=under?54:48;
+      cam.zoom=1;cam.position.set(31,-119,under?5:109);
+      orbit.target.set(59.6,under?-36:-33,under?32:57);orbit.update();resize();draw();
+      return;
+    }
     const names=new Set([...spec.from_parts,...spec.to_parts,'AZ_'+w.name+'_sleeve']);
     if(w.window_mm){
       const base='AK_'+w.group+'_',rail=w.end.split('.')[1];
@@ -513,6 +542,7 @@ async function mount(){
   $('auRemove').onclick=()=>lift(true);
   $('auCompare').onclick=()=>{$('atDesign').value='fitted';show('heat')};
   function show(key){
+    host.hide();
     gaugeLine.visible=false;
     if(id==='drive') run.close();
     lead.value='';
@@ -607,6 +637,7 @@ async function mount(){
     if(location.hash==='#compact-studio')show('studio');
     else if(location.hash==='#servo-input')show('entry');
     else if(location.hash==='#compact-wiring')show('service');
+    else if(location.hash==='#host-leads')showHost();
     else if(location.hash==='#servo-returns'){show('service');pickLead('AA2.2')}
     else if(location.hash==='#motor-fit')inspectMount();
     else if(['#control-timing','#clock-loss'].includes(location.hash))show('timing');

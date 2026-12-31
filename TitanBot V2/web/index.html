@@ -212,6 +212,50 @@
               <p id="azJoint"></p>
               <button id="baNear" aria-pressed="false">Closest jacket</button>
               <p id="baLeadCheck"></p>
+              <section id="bdPanel" hidden aria-label="Servo board installation">
+                <button id="bdShow" aria-pressed="false">Inspect all five leads</button>
+                <div id="bdFit" hidden>
+                  <div class="bdGrid">
+                    <label>Tool access<select id="bdPhase">
+                      <option value="before plugs">Before plugs</option>
+                      <option value="after plugs">After plugs</option>
+                      <option value="loose deck">Loose deck</option>
+                      <option value="on chassis">On chassis</option>
+                    </select></label>
+                    <label>Tool width<select id="bdDiameter">
+                      <option value="2">2 mm</option><option value="3">3 mm</option><option value="5.5">5.5 mm</option>
+                    </select></label>
+                  </div>
+                  <div id="bdPins" aria-label="Choose a joint"></div>
+                  <strong id="bdVerdict" aria-live="polite"></strong>
+                  <p id="bdInstruction"></p>
+                  <p>24 mm vertical cylinder touching the wire. Check the actual tip, handle and working angle on a loose sample.</p>
+                </div>
+                <details id="bdHeat">
+                  <summary>Heat if AA2.2 fails open</summary>
+                  <p id="bdLoad"></p>
+                  <div class="bdGrid">
+                    <label>Start<select id="bdStart"><option value="25">25 °C</option><option value="45">45 °C</option><option selected value="65">65 °C</option></select></label>
+                    <label>Each end<select id="bdSink"><option value="40">40 K/W</option><option value="160" selected>160 K/W</option><option value="400">400 K/W</option><option value="0">No cooling</option></select></label>
+                    <label>Pad joint<select id="bdPad"><option value="1">1 mΩ</option><option value="5">5 mΩ</option><option value="10">10 mΩ</option><option value="25">25 mΩ</option></select></label>
+                    <label>Duration<select id="bdDuration"><option value="100ms">100 ms</option><option value="1s">1 s</option><option value="5s">5 s</option><option value="10s">10 s</option><option value="30s">30 s</option><option value="60s" selected>60 s</option></select></label>
+                  </div>
+                  <div id="bdPeaks" aria-live="polite"></div>
+                  <p>Peak copper temperature. Higher K/W means less cooling. The 105 °C insulation rating is a screening limit. Never run a damaged return.</p>
+                  <a href="/bd-heat.csv" download>All 96 heat cases ↓</a>
+                </details>
+                <details><summary>Gauge and assembly data</summary>
+                  <a href="/compact/Host.md">Assembly order and limits</a>
+                  <a href="/compact/host-leads.csv" download>Cut lengths ↓</a>
+                  <a href="/compact/BD02.step" download>Gauge STEP ↓</a>
+                  <a href="/compact/BD02.stl" download>Gauge STL ↓</a>
+                  <a href="/bd-form.csv" download>Gauge check ↓</a>
+                  <a href="/bd-seat.csv" download>Insertion sweep ↓</a>
+                  <a href="/bd-tool.csv" download>Tool access ↓</a>
+                  <a href="/bd-lap.csv" download>Pad coverage ↓</a>
+                  <a href="/bd-bores.csv" download>Tail fit ↓</a>
+                </details>
+              </section>
               <section id="bcCheck" aria-label="Electrical inspection">
                 <h4>Pin check · power disconnected</h4>
                 <div id="bcPath"></div>
@@ -220,7 +264,7 @@
                   <label for="bcCase">Simulated servo returns</label>
                   <select id="bcCase"></select>
                   <div id="bcPair">
-                    <button id="bcLogic">AA1.1 · 26 AWG<strong></strong><small></small></button>
+                    <button id="bcLogic">AA1.1 · 22 AWG<strong></strong><small></small></button>
                     <button id="bcPower">AA2.2 · 20 AWG<strong></strong><small></small></button>
                   </div>
                   <p id="bcAdvice" aria-live="polite"></p>

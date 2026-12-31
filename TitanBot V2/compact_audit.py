@@ -131,6 +131,11 @@ def verify(runs):
                 c=deck[k]
                 z=46 if g in ("Edge","NTC") else 44.4 if g=="BAT" else 55.8 if g in ("BLE","FAN") else 34.6
                 target=[float(c["x_mm"]),float(c["y_mm"]),z]
+            elif tag.startswith("AA1."):
+                # The bend finishes on a surface land, with an extended
+                # horizontal end above the solder bed. Verify against the pad.
+                x,y,z=pins[k]["point"]
+                target=[x,y+.78,z+(.40 if tag=="AA1.1" else .25)+.11]
             elif k=="ROE.1":target=[52,29.21,61]
             else:target=pins[k]["point"]
             assert np.linalg.norm(np.subtract(p,target))<.0001,(tag,k,target,p)

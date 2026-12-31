@@ -263,6 +263,7 @@ bpy.context.object.data.materials.append(mat("#424d59",.2,.54,"floor"))
 fill=softbox((160,-23,22),(128,-22,48),34,19,95,(.85,.92,1))
 for key,pos,target,lens in (("motorAZ",(74,91,27),(108,31,16),59),
                              ("powerBA",(5,-38,89),(47.4,0,56.8),51),
+                             ("hostBD",(43,-62,72),(59.4,-32.6,55.6),61),
                              ("servoAZ",(35,-85,118),(58,-19,60),65),
                              ("compactAF",(-457,-678,412),(5,0,69),73),
                              ("cameraAM",(265,-87,157),(104,-3,123.5),69),
@@ -281,6 +282,8 @@ for key,pos,target,lens in (("motorAZ",(74,91,27),(108,31,16),59),
     if key in ("wiringAF","coaxAQ","socketAQ","servoAZ"):
         for o in board_omit:
             o.hide_render=key in ("wiringAF","servoAZ") or not o.name.startswith(("AQ_","RF","Base/UFL_mast"))
+    if key=="hostBD":
+        for o in board_omit:o.hide_render=True
     if key=="powerBA":
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue

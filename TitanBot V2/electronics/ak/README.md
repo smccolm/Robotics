@@ -30,8 +30,8 @@ The [edge sweep](../../results/ak-edges.csv) uses the same AJ pair in both popul
 
 | Configuration | Within 4.8–5.5 V | Lowest terminal | Highest node |
 | --- | ---: | ---: | ---: |
-| AJ only | 756 / 864 | 4.376 V | 5.789 V |
-| AJ and AK | 6,912 / 6,912 | 4.877 V | 5.316 V |
+| AJ only | 756 / 864 | 4.376 V | 5.792 V |
+| AJ and AK | 6,912 / 6,912 | 4.877 V | 5.319 V |
 
 All 108 AJ failures occur at the smallest assumed internal capacitance. **Servo scope** displays the PAN-heavy 3 A waveform at 8 µs delay with the smallest host pair, 25 µF source, doubled cable inductance, 17.6 µF bypass, 70 mΩ and 12/8 nH. The [ngspice circuit](AK.cir) and state transition agree within 1 µV over 2,001 samples at nine nodes for the 1 µF internal case. The [SPICE CSV](../../results/ak-spice.csv) gives incremental volts. This compares two integrations of a forced current response. It cannot predict regulator stability, actual current edges or probability of hardware success.
 

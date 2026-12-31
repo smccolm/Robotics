@@ -63,7 +63,20 @@ def buying():
     dk("AFT","Crimp terminal",sum(i*q for i,q in pin_count.items()),"SXH-001T-P0.6",
        "Inspect bellmouth and pull force. Crimp barrel must match jacket diameter.")
     dk("AFW1","Motor pair wire","by schedule","30-02569","22 AWG. Confirm OD <=1.48 mm. Mark both ends.")
+    buy("BD01","Servo board redundant ground","1 cut","39122 010100","DigiKey",
+        "https://www.digikey.com/en/products/detail/belden-inc/39122-010100/8122390",
+        "Belden 22 AWG stranded black. AA1.1 only. See host-leads.csv. Check OD <=1.44 and formed radius.")
+    from host_leads import TAGS,spec
+    for i,(tag,color,supplier,url) in enumerate(zip(TAGS[1:],("white","green","blue","yellow"),
+            ("DigiKey","Newark","DigiKey","Newark"),(
+            "https://www.digikey.com/en/products/detail/belden-inc/39126-009100/8122408",
+            "https://www.newark.com/belden/39126-005100/hook-up-wire-100ft-26awg-copper/dp/52T2841",
+            "https://www.digikey.com/en/products/detail/belden-inc/39126-013100/8122410",
+            "https://canada.newark.com/belden/39126-004100/hook-up-wire-26awg-ylw-30-5m/dp/52T2839")),2):
+        buy("BD0"+str(i+1),tag+" "+color+" wire","1 cut",spec(tag)[4],supplier,url,
+            "26 AWG Belden. Colour option for AA01 J1."+str(i)+". Alternative AFW2 with both ends identified. See host-leads.csv.")
     dk("AFW2","Accessory wire","by schedule","39126 0101000","26 AWG. Confirm OD <=1.10 mm, sample flexibility and crimp.")
+    items["AFW2"]["url"]="https://www.digikey.com/en/products/detail/belden-inc/39126-0101000/8122693"
     for ref,sign in (("J01","positive"),("J02","return")):
         items[ref].update(evidence="Belden 83008 and BA power routing",model_groups="AA2 and BAT",
             verification=f"20 AWG {sign}. Use power-entry.csv. Verify OD and 6.1 mm minimum inside radius. Use AFW1 for motors.")
@@ -172,6 +185,7 @@ def making():
     for k,label,method in [
         *((f"AH05-G{g}","Bench nut holder",f"Print once per grade. Finish AH05-G{g}-blank.stl on both soles to drawing. Check {g} holes. Bench only.") for g in (2,6)),
         ("AH06","Optional gearbox centering fork","Print once for all four stations. Check the V and dry slide in each slot. Withdraw before fitting nuts. Bench only."),
+        ("BD02","Five-wire forming gauge (bench)","Print one. Verify 10 mm span, 1.68 and 1.42 mm channels after cure. See Host.md."),
         ("BA04","Servo pair forming gauge (bench)","Print and post-cure. Check 10 mm span, 1.82 channel, two finished 1.10 bores at 3.50 pitch. See PowerEntry.md."),
         ("AV01","MinIMU spacer","Print and post-cure. Gauge 2.50 thickness and flatness. Align H23 and four X53 bores before soldering."),
         ("AM01","Camera carrier","Gauge the cured spline before printing. Confirm both catch releases. AM02.step shows B14 fitted."),

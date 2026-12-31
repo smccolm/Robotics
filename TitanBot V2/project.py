@@ -334,7 +334,7 @@ def regression():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene", "studio", "continuity", "power_entry", "lead", "servo", "saddle", "compact", "compact_drive","xh","heat","sonar","coax","imu","drivers","timing","rtc","cradle","cradle_motion","pan","aj_scope"):
+    for js in ("lab", "scene", "studio", "continuity", "host", "power_entry", "lead", "servo", "saddle", "compact", "compact_drive","xh","heat","sonar","coax","imu","drivers","timing","rtc","cradle","cradle_motion","pan","aj_scope"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -561,6 +561,9 @@ def pack():
             "edge_study.py",
             "rear_mount.py", "rear_cad.py", "rear_study.py", "balance_study.py",
             "foot_trials.py", "support_foot.py", "foot_cad.py", "mounted_fea.py", "mounted_report.py",
+            "host_access.py","host_study.py","test_bd.py","web/host.js",
+            "results/bd-access.json","results/bd-heat.csv","results/bd-lap.csv","results/bd-bores.csv","results/bd-form.csv","results/bd-seat.csv","results/bd-tool.csv",
+            "host_form.py","host_leads.py","renders/hostBD.png","fabrication/compact/host-leads.csv","fabrication/compact/BD02.step","fabrication/compact/BD02.stl","fabrication/compact/Host.md",
             "compact_paths.py","test_bc.py","bench/Harness.md","web/continuity.js",
             "results/bc-paths.json","results/bc-worksheet.csv","results/bc-hidden.csv","results/bc-current.csv","results/bc-kelvin.csv",
             "wire_solids.py","wire_spacing.py","power_entry.py","power_form.py","power_fit.py","web/power_entry.js","bench/power_entry.cjs","test_ba.py",
@@ -1176,7 +1179,7 @@ def main():
         call(PY,"ak_board.py")
         call("docker","run","--rm","--network","none","--mount",
              f"type=bind,source={BASE},target=/work","titan-v2-tools:local","sh","toolchain/ak.sh")
-        for part in ("compact_source","compact_controls","motor_cradle","cradle_setter","cradle_fork","cradle_check","cradle_access","cradle_sequence","cradle_register","cradle_fea","imu_mount","bridge_card","compact_parts","ak_cad","pan_cad","compact_wires","compact_model",
+        for part in ("compact_source","compact_controls","motor_cradle","cradle_setter","cradle_fork","cradle_check","cradle_access","cradle_sequence","cradle_register","cradle_fea","imu_mount","bridge_card","compact_parts","ak_cad","pan_cad","compact_wires","host_form","compact_model",
                      "pan_fit","pan_vision","pan_fea","pan_pickup","ak_fit","ak_loops","compact_fit","coax_fit","xh_fit","compact_fea","deck_flex","compact_assembly","wire_solids","compact_report","cradle_card","ag_heat","ag_links","ag_study","au_fit","au_study","au_direct"):
             if part=="wire_solids":call(PY,"wire_solids.py","--all")
             else:call(PY,part+".py")
@@ -1184,6 +1187,7 @@ def main():
         call(PY,"compact_mount.py")
         call(PY,"compact_plane.py")
         call(PY,"compact_paths.py")
+        call(PY,"host_study.py")
         call(PY,"imu_fit.py")
         call(PY,"imu_trials.py")
         call(PY,"bridge_fit.py")
@@ -1205,7 +1209,7 @@ def main():
         feedback_trials()
         call(PY,"sonar_trials.py")
         call(PY,"sonar_study.py")
-        call(PY,"-m","unittest","-v","test_compact","test_aw","test_ax","test_ay","test_az","test_ba","test_bb","test_bc","test_imu","test_xh","test_at","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
+        call(PY,"-m","unittest","-v","test_compact","test_aw","test_ax","test_ay","test_az","test_ba","test_bb","test_bc","test_bd","test_imu","test_xh","test_at","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
     if q.action in ("test", "rebuild"):
         verify()
 

@@ -130,7 +130,10 @@ def harness():
         if not k.startswith("AA"):continue
         ref,i=k.split(".")
         target=[52.,29.21,61] if ref=="AA4" else terminals[end]
-        if ref=="AA1":p=[(x,y,64),(x,-32,64)]
+        if ref=="AA1":
+            from host_leads import route as host_route
+            wire(k,"Edge",net,k,end,*host_route(k,x,y,target))
+            continue
         elif ref=="AA2":
             from power_entry import elbow
             p,cuts=elbow(x,y,target)

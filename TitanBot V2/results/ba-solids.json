@@ -1,8 +1,8 @@
 {
-  "step": "fa856c63c56887e2cdfb9f4a0e2fcd44d9ad874eb766cd680adf266d5dee5057",
-  "source": "5b82d088f8327f0e8b4b9723e7150cdb09c07723aa5f4d20d69f22933c4b63c2",
+  "step": "33aa22003d1da778dc7190f0d1bc54d1009898739d4dc3bbb129846fa0790503",
+  "source": "87caa87084f82a0d8c95dc5c7b951704801c963180c581656e33ffc9723ebcdc",
   "pairs": 162252,
-  "measured": 2161,
+  "measured": 2143,
   "lead_pairs": 114,
   "counts": {
     "FL1": 7,
@@ -48,11 +48,11 @@
     "PING4": 3,
     "W001": 4,
     "W002": 3,
-    "AA1.1": 4,
-    "AA1.2": 6,
-    "AA1.3": 6,
-    "AA1.4": 6,
-    "AA1.5": 6,
+    "AA1.1": 2,
+    "AA1.2": 2,
+    "AA1.3": 2,
+    "AA1.4": 2,
+    "AA1.5": 2,
     "AA2.1": 4,
     "AA2.2": 4,
     "AA3.1": 4,
@@ -78,5 +78,5 @@
     "Q3B": 7,
     "Q4B": 8
   },
-  "csv": "33c3f0ee4f2ac9fa6ef37f5dac74db635d27dcd69d3461ee3cfabae5b3aa9eb0"
+  "csv": "f30db6a25028eb2a077d7d3f88f88708d4172aed14bdd20252f8b9cafbe1d65c"
 }
