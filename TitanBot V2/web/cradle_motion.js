@@ -34,6 +34,29 @@ export function dryPass(roof,spacing,tilt,slip=0,shift=0){
   });
 }
 
+// First contact of either screw under the same adverse direction bounds.
+// Each limiting gap decreases strictly as tilt increases from zero.
+export function contactAngle(roof,spacing,slip,shift){
+  const free=a=>dryPass(roof,spacing,a,slip,shift).every(q=>q.clear);
+  if(!free(0))return 0;
+  let lo=0,hi=1; // even a centered screw hits the far wall by 1 degree
+  for(let i=0;i<32;i++){
+    const mid=(lo+hi)/2;
+    if(free(mid))lo=mid;
+    else hi=mid;
+  }
+  return hi;
+}
+
+// The uncertainty bound applies to each width individually. Include variation
+// over the engaged length. Straight parallel walls, square blade, nominal boss.
+export function forkFit(slot,blade,u){
+  if(![slot,blade,u].every(Number.isFinite)||u<0||Math.min(slot,blade)<=u)return null;
+  const minGap=slot-blade-2*u,play=(slot-blade)/2+u;
+  if(slot-u<=4||minGap<=1e-9)return {stop:true};
+  return {stop:false,play,angle:contactAngle(0,0,.06,play)};
+}
+
 // AH06 moves along the open slot with the roof flat on the bench.
 // From first contact the free case slides along a 30 degree V face.
 // If stuck, stop at contact. No screws arrive during a jam.

@@ -99,7 +99,8 @@ class Compact(unittest.TestCase):
         for r in read(FAB/"make.csv"):
             self.assertFalse(r["material"].startswith(("6061","7075")))
         layout()
-        self.assertEqual(sum(x>-126 for x,y,d,r in MECH),16)
+        self.assertEqual(sum(x>-126 and d>=3 for x,y,d,r in MECH),16)
+        self.assertEqual([(x,y,d) for x,y,d,r in MECH if d<3],[(-31.90,12.99,2.5)])
 
     def test_installed(self):
         model=report("model")
@@ -129,7 +130,7 @@ class Compact(unittest.TestCase):
                 if n.startswith("Pin_") and (other=="AF01" or other=="AF07" and ref in ("RL","RR")):continue
                 overlap=np.minimum(hi,b)-np.maximum(lo,a)
                 self.assertLessEqual(float(min(overlap)),.005,(n,other))
-        self.assertGreater(boxes["Base/MPU6500_1"][0][0]-boxes["Header_FAN"][1][0],1.5)
+        self.assertGreater(boxes["AV_board"][0][0]-boxes["Header_FAN"][1][0],1.5)
 
     def test_motion(self):
         for key,count in (("new",640),("reaction",320),("resistive",128)):

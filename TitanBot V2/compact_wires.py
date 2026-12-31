@@ -212,7 +212,9 @@ def migration(runs):
             endmap[f"DRV{s}.CAP{i}"]=f"DRV{s}.{15+i}"
     for k,(net,*_) in PADS.items():
         ref,i=k.split(".")
-        if ref in ("IMU","TEMP","MAG"):endmap[ref+"."+net]=k
+        if ref in ("IMU","TEMP"):
+            endmap[ref+"."+net]=k
+            if ref=="IMU":endmap["MAG."+net]=k
         elif ref in ("J1","J3"):endmap[("J2" if ref=="J1" else "J4")+"."+i]=k
     # The old cable landed at the input side of the carrier divider.
     endmap["J4.7"]="R9.1"

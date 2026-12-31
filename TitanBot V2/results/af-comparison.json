@@ -10,9 +10,9 @@
   },
   "parts_mass": {
     "old_upper_g": 176.53332834000003,
-    "new_laminate_g": 77.8023119451467,
+    "new_laminate_g": 77.78778207912384,
     "unetched_foil_g": 46.118016,
-    "new_upper_bound_model_g": 123.9203279451467,
+    "new_upper_bound_model_g": 123.90579807912384,
     "old_guard_g": 126.64,
     "new_guard_g": 10.476205455340132
   }

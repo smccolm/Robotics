@@ -76,7 +76,7 @@ def board(runs):
     for layer,n in (("F.Cu","VS"),("B.Cu","V5")):
         a.append(f'(zone(net {num[n]})(net_name "/{n}")(layer "{layer}")(hatch edge .5)(connect_pads yes(clearance .25))(min_thickness .25)(filled_areas_thickness no)(fill yes(thermal_gap .3)(thermal_bridge_width .3))(polygon(pts(xy 27.5 72.5)(xy 311.5 72.5)(xy 311.5 157.5)(xy 27.5 157.5))))')
     # Labels are offset from the drill field to keep solder access clear.
-    labels=[(-142.5,28,"CUT"),(-142.5,-28,"MAIN"),(-142.5,0,"AF01"),(9,39,"TITANBOT    /    AF01"),(-65,-15,"F1"),(-55,-32,"BAT +"),(-51,-21,"-")]
+    labels=[(-142.5,28,"CUT"),(-142.5,-28,"MAIN"),(-142.5,0,"AF01"),(9,39,"TITANBOT    /    AF01 AV"),(-65,-15,"F1"),(-55,-32,"BAT +"),(-51,-21,"-")]
     # Print the keyed edge and a pin 1 pointer on the header mounting
     # face. A lower header is viewed through a flip about the chassis X axis.
     for n in XH:
@@ -93,9 +93,12 @@ def board(runs):
         a.append(f'(gr_poly(pts(xy {xy(span+1.60,2.65)})(xy {xy(span+1.12,3.47)})(xy {xy(span+2.08,3.47)}))(stroke(width .12)(type default))(fill yes)(layer "{layer}"))')
         angle=0 if ux else 90
         a.append(f'(gr_text "{n}"(at {xy(0,-4.75 if n=="ENCF" else 3.88)} {angle})(layer "{layer}")(effects(font(size .86 .86)(thickness .15)){mirror}))')
-    for n in ("MAG","TEMP","IMU","AA1","AA2","AA3"):
+    labels.extend([(-36.5,22,"2862"),(33.5,-23,"TEST")])
+    for j,name in enumerate(("CL","DA","G","+","NC")):
+        a.append(f'(gr_text "{name}"(at {pos(-30.63-2.54*j,31.5)})(layer "F.SilkS")(effects(font(size .80 .80)(thickness .13))))')
+    for n in ("TEMP","AA1","AA2","AA3"):
         _,x,y,*_=PADS[n+".1"]
-        labels.append((x+3.5 if n=="MAG" else x+4.2 if n=="AA2" else x,y if n=="AA2" else y-3.,n))
+        labels.append((x+4.2 if n=="AA2" else x,y if n=="AA2" else y-3.,n))
     for ref in ("C4","C5"):
         _,x,y,*_=PADS[ref+".1"]
         a.append(f'(gr_circle(center {pos(x+1.25,y)})(end {pos(x+4.80,y)})(stroke(width .14)(type default))(fill none)(layer "B.SilkS"))')
@@ -187,7 +190,7 @@ if __name__=="__main__":
     runs=json.loads((OUT/"af-routes.json").read_bytes())
     assert all(r["path"] for r in runs)
     board(runs)
-    schematic()
+    schematic(revision="AF01 AV",note="AF01 AV    /    X53 Pololu 2862    1 SCL    2 SDA    3 GND    4 VIN    /    Leave VDD and SA0 open    /    X55 test pads only")
     library()
     table(ELEC/"contacts.csv","group ref value pin net x_mm y_mm pad_mm hole_mm terminal".split(),
         [[k,r,label,*p] for k,r,label,pins in groups() for p in pins])

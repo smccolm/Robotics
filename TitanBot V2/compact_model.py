@@ -30,9 +30,7 @@ def placement(path):
         if re.fullmatch(r"(M3x8_(49|50|51|52)|M3x6_[1-4]|22_way_[12]|Socket_tails_[12])",n):return
         if n.startswith(("22_way","Socket_tails","DevKit_","ESP32_S3","USB","WROOM","Axial_R","Lead_R","Bypass_")):
             return "electronics",(17.93 if "_R9_" in n else 0,0,-15.6)
-        if n=="MPU6500_1":return "electronics",(-30,23,0)
-        if n=="QMC5883_1":return "electronics",(4,0,-15.6)
-        if n=="Compass_riser_1":return "electronics",(4,0,-15.6)
+        if n in {"MPU6500_1","QMC5883_1","Compass_riser_1"}:return
         if n=="Fused_input_1":return "electronics",(.5,1,0)
         if n in {f"M3x8_{i}" for i in (55,57,58,60,61,62,64,66,68,70)} or n.startswith(("M2x12","M2_nut","M3_nut")):return "roof",ZERO
         if n.startswith(("ACM_plate","Blower","UFL","RF_","2G4","Impeller","Outlet","BLE","HM10","Tool_bridge",

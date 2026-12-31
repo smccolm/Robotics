@@ -36,9 +36,15 @@ class PanAssembly(unittest.TestCase):
         cooler={k for k in ids if k.startswith("AU")}
         self.assertEqual(cooler,{"AU01","AU02","AU03"})
         self.assertEqual(installed["groups"]["Base"],len({k for k in ids if k.startswith("Base/")}))
-        self.assertEqual(installed["groups"]["Deck"],334+len(terminations)+len(cooler))
+        # AV removes two unbored carriers, the compass riser and eight
+        # straight pins. The new assembly includes the actual 19 packages.
+        retired.update({"Base/MPU6500_1","Base/Compass_riser_1","Base/QMC5883_1"})
+        self.assertFalse(retired&ids)
+        sensor={n for n in ids if n.startswith("AV_") or n=="AV01"}
+        self.assertEqual(len(sensor),41)
+        self.assertEqual(installed["groups"]["Deck"],334+len(terminations)+len(cooler)-8+len(sensor))
         self.assertEqual(installed["items"],1911-4-2+len(parts)+len(radio)+len(terminations)
-                         -len(retired)+len(cooler))
+                         -len(retired)+len(cooler)-8+len(sensor))
         self.assertEqual(installed["items"],len(ids)+len(report("af-wires")))
         make={p["id"]:p for p in read(FAB/"make.csv")}
         self.assertFalse({"D046","D047"}&make.keys())

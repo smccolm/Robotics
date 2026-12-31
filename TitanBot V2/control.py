@@ -12,7 +12,7 @@ from design import ROOT
 from protocol import TRIPS as TRIPS
 from protocol import frame as frame
 
-SOURCES = (ROOT / "native.cpp", ROOT / "src/control.h", ROOT / "src/pins.h", ROOT / "src/axial.h", ROOT / "src/monitor.h", ROOT / "src/cooling.h", ROOT / "src/local.h", ROOT / "src/response.h", ROOT / "src/window.h", ROOT / "src/verified.h", ROOT / "src/edge.h", ROOT / "src/feedback.h", ROOT / "src/telemetry.h", ROOT / "src/sonar.h", ROOT / "src/b14/frame.h")
+SOURCES = (ROOT / "native.cpp", ROOT / "src/control.h", ROOT / "src/pins.h", ROOT / "src/axial.h", ROOT / "src/monitor.h", ROOT / "src/cooling.h", ROOT / "src/local.h", ROOT / "src/response.h", ROOT / "src/window.h", ROOT / "src/verified.h", ROOT / "src/edge.h", ROOT / "src/feedback.h", ROOT / "src/telemetry.h", ROOT / "src/sonar.h", ROOT / "src/motion.h", ROOT / "src/b14/frame.h")
 revision = hashlib.sha256(b"".join(p.read_bytes() for p in SOURCES)).hexdigest()[:16]
 DLL = ROOT / "exports" / ("controller-" + revision + (".dll" if os.name == "nt" else ".so"))
 
@@ -80,6 +80,10 @@ def load():
     compile_lib()
     api = CDLL(str(DLL))
     for fn, result, params in [
+        ("make_motion",c_void_p,[c_void_p]),
+        ("free_motion",None,[c_void_p]),
+        ("motion_tick",None,[c_void_p,c_uint32,c_void_p]),
+        ("motion_report",None,[c_void_p,c_void_p,c_uint32,c_void_p]),
         ("make_sonar",c_void_p,[]),
         ("sonar_span",None,[c_void_p,c_uint32]),
         ("free_sonar",None,[c_void_p]),

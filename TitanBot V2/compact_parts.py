@@ -35,7 +35,7 @@ def stock(*,pockets=True):
     yield "AF05",strip,"#30515c"
     # Nest the remaining seats in the same G10 sheet as the rear stiffener.
     for i,(x,y,d,_) in enumerate(MECH):
-        if x>-126:
+        if x>-126 and d>=3:
             yield "AF06_"+str(i),ring(3.35,1.4,d/2).val().translate((x,y,43)),"#30515c"
     tray=solid("D048").translate((-102,0,46))
     for ref in ("L","M","S"):
@@ -76,6 +76,8 @@ def reservoir():
 
 def additions():
     import ag_parts,motor_cradle,ag_cooler
+    import imu_mount
+    yield from imu_mount.parts()
     yield from ag_cooler.parts()
     yield from ag_parts.installed()
     yield from motor_cradle.installed()
@@ -118,8 +120,6 @@ def additions():
         if ref in ("MON","SENSE"):zmax=51.55
         if ref in ("Z1","Z2"):zmax=62.6
         if ref in ("CL","CR"):zmax=46.1
-        if ref=="IMU":zmax=50.
-        if ref=="MAG":zmax=67.8
         if ref=="TEMP" or ref.startswith("QT"):zmax=49.1
         if ref in ("PDL","PDR","U5","C3"):zmax=47.1
         if ref=="F1":zmax=50.

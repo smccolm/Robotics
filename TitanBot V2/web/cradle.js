@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {STLLoader} from '/STLLoader.js';
 
-import {ramp,crossPose,forkPose,heights,checkHeight,dryPass} from '/cradle_motion.js';
+import {ramp,crossPose,forkPose,heights,checkHeight,dryPass,contactAngle,forkFit} from '/cradle_motion.js';
 
 // Clone the four stationary STEP assemblies before the
 // rolling joints are created. The installed motor datum is the slider end.
@@ -221,6 +221,8 @@ export function cradleView(scene,chassis,draw,mat,look){
     $('ahOffsetVal').value=offset.toFixed(2)+' mm';
     $('ahPitchVal').value=spacing.toFixed(2)+' mm';
     $('ahTiltVal').value=tilt.toFixed(1)+'°';
+    const angle=contactAngle(offset,spacing,slip,shift);
+    $('ahAngle').textContent=angle?'Ø2.50 · Contact at ≈ '+angle.toFixed(3)+'°':'Ø2.50 · Binds even at 0°';
     const [roof,foot]=dryPass(offset,spacing,tilt,slip,shift);
     [roof,foot].forEach((result,i)=>light.children[i].material.color.set(result.clear?0x85ffea:0xff7056));
     const worst=foot.minimum<roof.minimum?foot:roof;
@@ -269,6 +271,17 @@ export function cradleView(scene,chassis,draw,mat,look){
         :'Back out and center the screw in the near wall. Support the head and sight straight through both walls. Leave the driver off until both screws pass by hand.';
     draw();
   }
+  const widths=['ahSlotWidth','ahBladeWidth','ahWidthError'].map($);
+  function bladeFit(){
+    const result=forkFit(...widths.map(el=>el.valueAsNumber)),out=$('ahBladeFit');
+    if(!result){out.textContent='Enter all three measurements.';return}
+    if(result.stop){out.textContent='Stop. The slot may bind the fork or the boss. Check the cured print.';return}
+    out.textContent='Possible offset up to '+(Math.ceil(result.play*1000-1e-9)/1000).toFixed(3)+' mm. '+
+      (result.angle?'First screw contact at roughly '+result.angle.toFixed(3)+'° of tilt.':
+        'Either screw can bind even when straight. Sight both holes by hand.');
+  }
+  for(const el of widths)el.oninput=bladeFit;
+  bladeFit();
   const controls=[$('ahOffset'),$('ahPitch'),$('ahTilt'),$('ahSlip'),$('ahShift')];
   for(const el of controls)el.oninput=dryFit;
   function setFit(...values){controls.forEach((el,i)=>el.value=values[i]??0);dryFit()}
@@ -383,6 +396,7 @@ export function cradleView(scene,chassis,draw,mat,look){
     stop();fixture.visible=false;light.visible=false;
     current=stations[station.value];
     for(const input of readings)input.value='';
+    widths[0].value='';bladeFit();
     for(const el of controls)el.value=0;
     ({fixture,light,tools,pieces,hand}=current);
     tongue.value=slot.value='';

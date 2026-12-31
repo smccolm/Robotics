@@ -17,7 +17,7 @@ Two [Panasonic 6SEPC560MW](https://na.industrial.panasonic.com/products/capacito
 
 ## Paired experiment
 
-The first capacitor layout left 7.328 mΩ in the hot servo plane from S.5 to AA2.1. Favoring the inner signal layer and keeping VS and V5 tracks in their respective outer pours reduced this to 4.195 mΩ. An intermediate routing split the back plane into separate regions. The [connectivity check](../../compact_plane.py) rejected it. The revised [KiCad DRC](../../results/af-drc.txt) and [ERC](../../results/af-erc.txt) are clean. All modeled ports are connected in every retained mesh. The maximum change between the two finest VS meshes is 0.089 mΩ. This is a numerical convergence measure.
+The first capacitor layout left 7.328 mΩ in the hot servo plane from S.5 to AA2.1. Favoring the inner signal layer and keeping VS and V5 tracks in their respective outer pours reduced this to 4.195 mΩ on the earlier routing. The AF01 AV reroute gives 3.900 mΩ on its finest VS mesh. An intermediate routing split the back plane into separate regions. The [connectivity check](../../compact_plane.py) rejected it. The revised [KiCad DRC](../../results/af-drc.txt) and [ERC](../../results/af-erc.txt) are clean. All modeled ports are connected in every retained mesh. The maximum change between the two finest VS meshes is 0.094 mΩ. This is a numerical convergence measure.
 
 [AJ sweep](../../results/aj-step.csv) · [Grouped results](../../results/aj-power.json) · [Solver](../../aj_transient.py) · [Pulse circuit](AJ.cir) · [ngspice samples](../../results/aj-spice.csv)
 

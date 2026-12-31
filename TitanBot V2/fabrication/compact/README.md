@@ -2,11 +2,13 @@
 
 31 December 2026 · Digital design review · No physical build qualified
 
-**Current build** · [AU01 cooling tray and logic sink](../../electronics/ag/Cooler.md) · [Tray STEP](AU01.step) · [Tray STL](AU01.stl) · [Regulator heat and link fit](../../electronics/ag/Heat.md) · [Connector fit and polarity](Connectors.md) · [AH01 motor cradles and assembly](Cradle.md) · [Download all four mounts](Motor-kit.zip) · [Print the A4 bench sheet](Motor-fit.pdf) · [AG01 power boards](../../electronics/ag/README.md) · [Live drive results](../../results/ag.json)
+**Current build** · [AV sensors and assembly](Motion.md) · [AU01 cooling tray and logic sink](../../electronics/ag/Cooler.md) · [Tray STEP](AU01.step) · [Tray STL](AU01.stl) · [Regulator heat and link fit](../../electronics/ag/Heat.md) · [Connector fit and polarity](Connectors.md) · [AH01 motor cradles and assembly](Cradle.md) · [Download all four mounts](Motor-kit.zip) · [Print the A4 bench sheet](Motor-fit.pdf) · [AG01 power boards](../../electronics/ag/README.md) · [Live drive results](../../results/ag.json)
+
+Use the deck marked **AF01 AV**. X53 has changed pin order. [Motion sensors](http://127.0.0.1:8790/#motion-sensors) shows the four connections, exploded stack and simulated register faults. Fit the screw, spacer and four links on the loose deck. Leave VDD, SA0 and X55 open.
 
 In **Compact V2** open **Cooler** to lift the vented walls above the logic board. AU01 includes the upper plate and guides. Remove D027 from this build. The 1 g AU02 heat sink is purchased. The [thermal comparison](http://127.0.0.1:8790/#heat) includes loss of contact and restricted airflow.
 
-In **Motor mount**, [identify the two holes](http://127.0.0.1:8790/#motor-holes) and try [centering the gearbox](http://127.0.0.1:8790/#motor-center) with the [optional reusable fork](AH06.stl). Remove the fork before fitting nuts. **Sight bores** checks the chosen station before adding nuts. **Tool access** places the handle beyond the edge of the workbench. **Power** exposes the two revised regulators on the same mounting pattern. **C4 + C5** shows the [AJ01 capacitor pair](../../electronics/ag/AJ.md). **Servo tap** and **Servo scope** show the [AK bypass boards and simulated load edges](../../electronics/ak/README.md). **Drive** uses AG01 and a 12 g added mass allowance per corner. The rigid drive replay passed 640/640 fit and stress runs, 704/704 ordinary missions and 320/320 reaction cases. All 96 injected faults latched with drive disabled. The 960 interruptions gave at most 2.652 mm of modeled token drop. The [previous power study](Drive.md) and original AF motion results below document the comparison build. These motion campaigns predate the two-way radio. The separate [AL tests](../../bench/Feedback.md) evaluate the compact firmware, delayed drive commands, return feedback and host timing.
+In **Motor mount**, [identify the two holes](http://127.0.0.1:8790/#motor-holes) and try [centering the gearbox](http://127.0.0.1:8790/#motor-center) with the [optional reusable fork](AH06.stl). Remove the fork before fitting nuts. **Sight bores** checks the chosen station before adding nuts. **Tool access** places the handle beyond the edge of the workbench. **Power** exposes the two revised regulators on the same mounting pattern. **C4 + C5** shows the [AJ01 capacitor pair](../../electronics/ag/AJ.md). **Servo tap** and **Servo scope** show the [AK bypass boards and simulated load edges](../../electronics/ak/README.md). **Drive** uses AG01 and a 12 g added mass allowance per corner. The rigid drive replay passed 640/640 fit and stress runs, 704/704 ordinary missions and 320/320 reaction cases. All 96 injected faults latched with drive disabled. The 960 interruptions gave at most 2.637 mm of modeled token drop. The [previous power study](Drive.md) and original AF motion results below document the comparison build. These motion campaigns predate the two-way radio. The separate [AL tests](../../bench/Feedback.md) evaluate the compact firmware, delayed drive commands, return feedback and host timing.
 
 [Full assembly STEP, zipped](TitanBot-AF.zip) · [Control deck subassembly](Deck.step) · [KiCad project](../../electronics/deck/Deck.kicad_pro) · [Schematic](../../exports/Deck.pdf) · [Procurement](buy.csv) · [Fabrication](make.csv)
 
@@ -22,10 +24,10 @@ The AN camera revision changes the AM01 print, its installed angle and both CAM 
 | --- | ---: | ---: |
 | Projection behind the 264 mm keel | 90 mm | 21 mm |
 | Switch guard body | 126.64 g | 10.48 g |
-| Upper plate or PCB with stiffener and seats | 176.53 g | 123.92 g estimated with unetched foils |
+| Upper plate or PCB with stiffener and seats | 176.53 g | 123.91 g estimated with unetched foils |
 | Conductor paths including probes and coax | 14.063 m | 3.513 m |
 | Separate bridge, controller, distribution and sonar interface pieces | 6 | 1 PCB |
-| Named items in STEP | 1,992 | 2,084 |
+| Named items in STEP | 1,992 | 2,114 |
 
 [Mass assumptions and routing totals](../../results/af-comparison.json) cover only the indicated parts. The mass arithmetic uses 1.85 g/cm³ for the board and G10, charges the full area of two 70 µm and two 35 µm copper sheets, and uses 1.15 g/cm³ for cured guard resin. No complete robot mass has been measured. The count includes CAD subparts such as leads and seals. Use the procurement list for purchase quantities. The larger four-layer PCB saves assembly work but increases replacement cost if damaged. Obtain a panel quote before committing to a batch.
 

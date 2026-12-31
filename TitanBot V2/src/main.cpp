@@ -4,6 +4,7 @@
 #ifdef COMMAND_FEEDBACK
 #include "telemetry.h"
 #include "sonar.h"
+#include "motion.h"
 #endif
 #ifdef FRAME_WINDOW
 #include "window.h"
@@ -41,7 +42,6 @@ WiFiUDP udp;
 IPAddress peer; uint16_t port=0;
 #ifdef COMMAND_FEEDBACK
 Feedback feedback;
-CompassSample sensors={};
 bool fullStatus=false;
 template<class T> void sendFeedback(const T &packet){
     if(udp.beginPacket(peer,port)){
@@ -65,7 +65,10 @@ constexpr Monitor monitor{true};
 #else
 constexpr Monitor monitor{false};
 #endif
-constexpr uint8_t INA=monitor.address(), TEMP=0x49, IMU=0x68, MAG=0x0d;
+constexpr uint8_t INA=monitor.address(), TEMP=0x49;
+#ifndef COMMAND_FEEDBACK
+constexpr uint8_t IMU=0x68, MAG=0x0d;
+#endif
 #ifdef JAW_EDGE
 #ifndef RUN_RETURN
 #error AA01 requires Z02 and return monitoring
@@ -116,6 +119,23 @@ void IRAM_ATTR ping(){
 bool write8(uint8_t addr,uint8_t reg,uint8_t value) {
     Wire.beginTransmission(addr);Wire.write(reg);Wire.write(value);return Wire.endTransmission()==0;
 }
+#ifdef COMMAND_FEEDBACK
+Motion motion;
+struct MotionBus {
+    bool write(uint8_t address,uint8_t reg,uint8_t value){return write8(address,reg,value);}
+    bool read(uint8_t address,uint8_t reg,uint8_t *data,uint8_t n){
+        Wire.beginTransmission(address);
+        const bool queued=Wire.write(reg)==1;
+        if(Wire.endTransmission(false)!=0 || !queued || Wire.requestFrom(address,n)!=n)return false;
+        for(uint8_t k=0;k<n;k++){
+            const int value=Wire.read();
+            if(value<0)return false;
+            data[k]=uint8_t(value);
+        }
+        return true;
+    }
+} motionBus;
+#endif
 bool read16(uint8_t addr,uint8_t reg,int16_t &out,bool le=false){
     Wire.beginTransmission(addr);Wire.write(reg);
     if(Wire.endTransmission(false) || Wire.requestFrom(addr,uint8_t(2))!=2)return false;
@@ -478,7 +498,11 @@ void setup(){
         ready=ready && thermometer.write(Thermometer::SHUTDOWN_CFG);
         delay(20); // Finish any existing conversion while outputs are inhibited.
     }
+#ifdef COMMAND_FEEDBACK
+    motion.begin(motionBus);
+#else
     write8(IMU,0x6b,1);write8(MAG,0x0b,1);write8(MAG,9,0x1d);
+#endif
     WiFi.mode(WIFI_AP);
     char pass[25];snprintf(pass,sizeof(pass),"%08lx%08lx%08lx",(long)esp_random(),(long)esp_random(),(long)esp_random());
     if(!WiFi.softAP("Titan-V2-Bench",pass,6,false,1) || !udp.begin(4242))ready=false;
@@ -584,21 +608,23 @@ void loop(){
     for(int i=0;i<4;i++)in.ticks[i]=counts[i];
     ctl.tick(now,in);apply();
 #ifdef COMMAND_FEEDBACK
-    // Exactly one datagram per subscribed control tick. Slow sensor
-    // conversions stay on the original 50 ms schedule.
     fullStatus=!fullStatus;
     if(port){
-        if(fullStatus)sendFeedback(snapshot(ctl,in,sensors,fanEdges,feedback,now));
+        if(fullStatus)sendFeedback(snapshot(ctl,in,motion.current(now),fanEdges,feedback,now));
         else sendFeedback(feedback.issue(ctl,now));
     }
+    motion.tick(motionBus,now);
 #endif
     if(now-lastReport>=50){
         lastReport=now;
+#ifdef COMMAND_FEEDBACK
+        const auto sensors=motion.current(now);
+        const int16_t gz=sensors.gz,mx=sensors.mx,my=sensors.my;
+        const bool gyro=sensors.gyro, compass=sensors.compass;
+#else
         int16_t gz=0,mx=0,my=0;
         bool gyro=read16(IMU,0x47,gz);
         bool compass=read16(MAG,0,mx,true)&&read16(MAG,2,my,true);
-#ifdef COMMAND_FEEDBACK
-        sensors={now,gz,mx,my,gyro,compass};
 #endif
 #ifdef RUN_RETURN
         char msg[896];

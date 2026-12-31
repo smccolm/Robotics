@@ -779,11 +779,11 @@ article .row a {
 #ahSection output {color:#f7cf70;font:13px Consolas,monospace}
 @media(max-width:600px){#ahSection{left:6px;bottom:55px;width:94px;padding:6px;font-size:11px}
 #ahSection output{font-size:11px}}
-#ahGauge {border-block:1px solid var(--line);margin:6px 0;padding:8px 0}
-#ahGauge summary {color:var(--green);cursor:pointer;font-size:13px}
-#afInfo #ahGauge label {display:flex;justify-content:space-between;align-items:center;margin:5px 0}
-#ahGauge input {width:42%;min-width:0;padding:5px;font:12px Consolas,monospace;border:1px solid #536a79;border-radius:6px;background:#15212d;color:#fff}
-#ahAdvice {display:block;line-height:1.5;font-size:13px;color:#f3cb84}
+:is(#ahGauge,#ahBlade) {border-block:1px solid var(--line);margin:6px 0;padding:8px 0}
+:is(#ahGauge,#ahBlade) summary {color:var(--green);cursor:pointer;font-size:13px}
+#afInfo :is(#ahGauge,#ahBlade) label {display:flex;justify-content:space-between;align-items:center;margin:5px 0}
+:is(#ahGauge,#ahBlade) input {width:42%;min-width:0;padding:5px;font:12px Consolas,monospace;border:1px solid #536a79;border-radius:6px;background:#15212d;color:#fff}
+#ahAdvice,#ahBladeFit {display:block;line-height:1.5;font-size:13px;color:#f3cb84}
 #afStage:has([data-af="mount"][aria-pressed="true"]) #afHint {
   padding:6px 10px;background:#10202ded;border-radius:6px;
   color:#cfefe9;font-variant-numeric:tabular-nums;left:10px;bottom:10px
@@ -946,4 +946,26 @@ article .row a {
   #afStage:has(#atChart:not([hidden])){min-height:690px}
   #atTiles{grid-template-columns:1fr 1fr;gap:6px}
   #atEvent{font-size:13px}
+}
+
+#avPanel{display:grid;gap:12px;min-width:0}
+#avPanel div{display:flex;gap:4px;flex-wrap:wrap}
+#avPanel a,#avPanel button{font-size:12px;padding:0 7px;min-height:31px}
+#avPanel button[aria-pressed=true]{background:var(--green);color:#142530}
+#avPanel #avRoute{color:var(--green);font-size:13px}
+#avRaw{font:13px/1.7 Consolas,monospace;white-space:pre-line;color:#bfcedd}
+#afStage:has(#avScope:not([hidden])) #afView{top:90px;bottom:212px}
+#afStage:has(#avScope:not([hidden])){min-height:620px}
+#avScope{position:absolute;bottom:42px;left:16px;right:16px;border-radius:12px;background:#101a23f5;padding:12px 16px;font-size:13px}
+#avScope div,#avScope label{display:flex;align-items:center;gap:18px;justify-content:space-between}
+#avScope b{color:#c6d4e1;font-size:11px;letter-spacing:.8px}
+#avPlot{display:block;width:100%;height:90px;cursor:crosshair;touch-action:none;margin:6px auto}
+#avTime{flex:1;margin:0;accent-color:var(--green)}
+#avStamp{min-width:55px}
+@media(max-width:600px){
+  #afStage:has(#avScope:not([hidden])) #afView{top:172px;bottom:195px}
+  #afStage:has(#avScope:not([hidden])) #afHint{left:10px;font-size:11px}
+  #avScope{left:8px;right:8px;padding:10px;font-size:12px}
+  #avScope div{gap:4px}
+  #avScope b{display:none}
 }

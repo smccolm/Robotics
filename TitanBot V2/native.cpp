@@ -12,6 +12,7 @@
 #include "src/edge.h"
 #include "src/b14/frame.h"
 #include "src/sonar.h"
+#include "src/motion.h"
 
 struct SonarBench : titan::Sonar {titan::SonarProgress progress;};
 API SonarBench* make_sonar(){return new SonarBench;}
@@ -102,6 +103,30 @@ API int frame_window(uint8_t* buf,int pan,int offset,int opening){
     return titan::window::prescale;
 }
 using namespace titan;
+// Exercise the compact sensor scheduler and status serializer against a
+// host-supplied register bus. No Wire, UDP or I/O on the hardware here.
+struct MotionPort {
+    int (*transfer)(int,int,int,uint8_t*,int);
+    bool write(uint8_t a,uint8_t r,uint8_t v){return transfer(1,a,r,&v,1)==1;}
+    bool read(uint8_t a,uint8_t r,uint8_t* p,uint8_t n){return transfer(0,a,r,p,n)==n;}
+};
+API Motion* make_motion(decltype(MotionPort::transfer) fn){
+    auto *m=new Motion;
+    MotionPort bus{fn};
+    m->begin(bus);
+    return m;
+}
+API void free_motion(Motion* m){delete m;}
+API void motion_tick(Motion* m,uint32_t now,decltype(MotionPort::transfer) fn){
+    MotionPort bus{fn};
+    m->tick(bus,now);
+}
+API void motion_report(Motion* m,Controller* c,uint32_t now,void* out){
+    Feedback rx;
+    const Inputs in={11.625f,.375f,31.5f,72.25f,true,true,true,{}};
+    const auto report=snapshot(*c,in,m->current(now),901,rx,now);
+    memcpy(out,&report,sizeof(report));
+}
 API Feedback* make_feedback(uint32_t limit){return limit ? new Feedback(limit) : new Feedback;}
 API void free_feedback(Feedback* f){delete f;}
 API void issue_feedback(Feedback* f,Controller* c,uint32_t now,Beacon* out){*out=f->issue(*c,now);}

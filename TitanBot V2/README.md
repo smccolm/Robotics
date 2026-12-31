@@ -1,14 +1,16 @@
 # TitanBot V2 engineering lab
 
-**AU · Compact control deck · 31 December 2026 · Unbuilt**
+**AV · Compact control deck · 31 December 2026 · Unbuilt**
 
 [Interactive model](http://127.0.0.1:8790/) · [Complete STEP](fabrication/compact/TitanBot-AF.zip) · [Build and service notes](fabrication/compact/README.md) · [Buy](fabrication/compact/buy.csv) · [Make](fabrication/compact/make.csv) · [Wiring](fabrication/compact/harness.csv) · [KiCad](electronics/deck/Deck.kicad_pro)
 
 ![Compact upper deck and printed switch guard](renders/compactAF.png)
 
+[Motion sensors](http://127.0.0.1:8790/#motion-sensors) shows the four links to a Pololu #2862, the one-piece spacer and both ends of the M2 fastener. Use **Layers** for a dry fit and compare eight simulated inputs on the packet display. [AF01 AV is required](fabrication/compact/Motion.md). Earlier X53 contacts are incompatible. [Firmware](src/motion.h) uses these readings for diagnostics only.
+
 [Cooler](http://127.0.0.1:8790/#cooler) shows the guarded 5 V heat sink. Lift the tray section to see the two screw heads. [Heat](http://127.0.0.1:8790/#heat) compares the fitted build, weak or detached bonds and the previous bare boards. The [AU installation and test report](electronics/ag/Cooler.md) covers the assembly and cases that still exceed 125 °C. Try **First minute** to inspect the 4.27 s energy stop. In **Full run** compare leaving logic at 1.54 A with dropping to 0.944 A. A stop can leave the regulator hot. The [thermal and assembly study](electronics/ag/Heat.md) includes conditions that exceed the operating screen.
 
-[Identify the motor holes](http://127.0.0.1:8790/#motor-holes). Each 3777 uses the two holes through the full gearbox. The small tab beyond the shaft stays free. [Play alignment](http://127.0.0.1:8790/#motor-center) to see the optional AH06 fork center the locating boss. Choose **Stuck** to see when to stop. Compare **Test fork play** with **At slot edge** at the same screw position. [Print and check one bench tool for all four corners](fabrication/compact/Cradle.md#using-the-optional-centering-fork).
+[Identify the motor holes](http://127.0.0.1:8790/#motor-holes). Each 3777 uses the two holes through the full gearbox. The small tab beyond the shaft stays free. [Play alignment](http://127.0.0.1:8790/#motor-center) to see the optional AH06 fork center the locating boss. Choose **Stuck** to see when to stop. **Check the printed fork** uses measured widths and their uncertainty to estimate play and the angle where a screw could catch. Compare **Test fork play** with **At slot edge** at the same screw position. [Print and check one bench tool for all four corners](fabrication/compact/Cradle.md#using-the-optional-centering-fork).
 
 [Inspect the deck connectors](http://127.0.0.1:8790/#connectors) to trace each of 29 terminals or watch a plug withdraw. **Rear pockets** shows the clearance added for the rear motor pins. Check [pin order, housing access and solder height](fabrication/compact/Connectors.md) before fitting the carrier.
 

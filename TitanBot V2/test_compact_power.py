@@ -67,14 +67,14 @@ class CompactPower(unittest.TestCase):
         self.assertIn("servo",case(11.4,5.,5.)[-1])
         self.assertIn("logic",case(11.4,5.08,4.8)[-1])
         self.assertIn("trip",case(10.5,5.08,5.08)[-1])
-        # Longer tap routes put a 5.04 V supply back below the 10 mOhm limit.
+        # AF01 AV. The 5.04 V source still misses the 4.8 V floor with 10 mOhm contacts.
         mild=case(11.1,5.04,5.,foil=.8,pack=.15,contact=.02)
         self.assertEqual(mild[-1],"servo")
-        self.assertAlmostEqual(mild[3],4.79859,places=4)
+        self.assertAlmostEqual(mild[3],4.799697,places=4)
         self.assertIn("servo",case(11.1,5.04,5.,foil=.8,pack=.15,contact=.02,servo_contact=.02)[-1])
         corner=case(11.1,5.08,5.,foil=.8,pack=.15,contact=.02,servo_contact=.02)
         self.assertGreater(corner[3],4.80)
-        self.assertAlmostEqual(corner[3],4.80860,places=4)
+        self.assertAlmostEqual(corner[3],4.809702,places=4)
         for i in range(3):
             stressed=case(11.1,5.08,5.08,pack=.15,contact=.02,level=i)
             self.assertEqual(stressed[-1],"")

@@ -104,6 +104,25 @@ for(let k=0;k<=10000;k++){
 close(forkPose(0).lift,17);
 close(forkPose(100).lift,17);
 assert(dryPass(0,0,0,.06,.10).every(p=>p.clear&&Math.abs(p.minimum-.09)<1e-8));
+const nominal=forkFit(4.40,4.20,0);
+close(nominal.play,.10);
+assert(nominal.angle>.190&&nominal.angle<.192);
+close(forkFit(4.4,4.2,.02).play,.12);
+assert.equal(forkFit(4.45,4.15,.04).angle,0);
+assert(forkFit(4.40,4.20,.10).stop);
+assert(forkFit(4.01,3.8,.02).stop);
+assert.equal(forkFit(NaN,4.2,.02),null);
+assert.equal(forkFit(4.4,4.2,-.01),null);
+for(const s of [0,.04,.09,.12,.15])for(const h of [0,.10,.14,.19,.20]){
+  for(const d of [-.12,0,.16]){
+    const a=contactAngle(0,d,s,h);
+    if(!a)assert(dryPass(0,d,0,s,h).some(q=>!q.clear));
+    else{
+      assert(dryPass(0,d,a-1e-5,s,h).every(q=>q.clear));
+      assert(dryPass(0,d,a+1e-5,s,h).some(q=>!q.clear));
+    }
+  }
+}
 """,text=True)
 
     def test_screws_before_nuts(self):

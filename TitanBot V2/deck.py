@@ -102,8 +102,13 @@ def layout():
     for end,s in (("F",1),("R",-1)):
         row("ENC"+end,"Encoder "+end,["ENC_"+end+"R","GND","V33","ENC_"+end+"L"] if s==1
             else ["ENC_RL","GND","V33","ENC_RR"],37*s,-3.75*s,0,2.5*s,1.75,.95)
-    for ref,x,y in (("IMU",-40,28),("TEMP",87,-5),("MAG",30,-20)):
-        row(ref,"I2C "+ref,"V33 GND SCL SDA",x,y,2.54)
+    # AF01 AV. Pololu #2862, component side up. X53 follows pins 1..4
+    # in the vendor schematic. No post under VDD (pin 5) or SA0.
+    row("IMU","MinIMU-9 v6","SCL SDA GND V33",-30.63,29.50,-2.54,
+        names=["2862.SCL","2862.SDA","2862.GND","2862.VIN"])
+    MECH.append((-31.90,12.99,2.50,2.55))  # Insulating M2 clamp
+    row("TEMP","I2C TEMP","V33 GND SCL SDA",87,-5)
+    row("MAG","I2C test DNP","V33 GND SCL SDA",30,-20)
     row("BLE","Radio","V33 GND BLE_RX BLE_TX",-77,-31,2.5,0,1.75,.95)
     row("FAN","Cooling","GND V5 FAN_TACH",-51.5,22,2.5,0,1.75,.95)
     row("CAM","Camera","V5 GND",97,-33,2.5,0,1.85,1.)

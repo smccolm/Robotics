@@ -63,6 +63,7 @@ bench/captures/
 !exports/Friction_washer.step
 !exports/Horn_*.step
 !vendor/adafruit/*.step
+!vendor/pololu/*.step
 !fabrication/**/*.step
 !fabrication/**/*.stl
 !exports/M2x4.step

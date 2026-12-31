@@ -2,13 +2,13 @@
 <export version="E">
   <design>
     <source>/work/electronics/deck/Deck.kicad_sch</source>
-    <date>2026-12-31T01:32:22+0000</date>
+    <date>2026-12-31T07:59:55+0000</date>
     <tool>Eeschema 9.0.2+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
         <title>Compact control deck</title>
         <company/>
-        <rev>AF01</rev>
+        <rev>AF01 AV</rev>
         <date/>
         <source>Deck.kicad_sch</source>
         <comment number="1" value=""/>
@@ -907,7 +907,7 @@
       <tstamps>09df40ef-87b6-5df2-9ad6-2685d979443d</tstamps>
     </comp>
     <comp ref="X53">
-      <value>I2C IMU</value>
+      <value>MinIMU-9 v6</value>
       <footprint>AF:X53</footprint>
       <fields>
         <field name="Footprint">AF:X53</field>
@@ -935,7 +935,7 @@
       <tstamps>e11c9b35-2eb1-58ab-9c93-6e2a18857795</tstamps>
     </comp>
     <comp ref="X55">
-      <value>I2C MAG</value>
+      <value>I2C test DNP</value>
       <footprint>AF:X55</footprint>
       <fields>
         <field name="Footprint">AF:X55</field>
@@ -1948,16 +1948,16 @@
     <libpart lib="AF" part="X53">
       <fields>
         <field name="Reference">X53</field>
-        <field name="Value">I2C IMU</field>
+        <field name="Value">MinIMU-9 v6</field>
         <field name="Footprint">AF:X53</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <pins>
-        <pin num="1" name="V33" type="passive"/>
-        <pin num="2" name="GND" type="passive"/>
-        <pin num="3" name="SCL" type="passive"/>
-        <pin num="4" name="SDA" type="passive"/>
+        <pin num="1" name="SCL" type="passive"/>
+        <pin num="2" name="SDA" type="passive"/>
+        <pin num="3" name="GND" type="passive"/>
+        <pin num="4" name="V33" type="passive"/>
       </pins>
     </libpart>
     <libpart lib="AF" part="X54">
@@ -1978,7 +1978,7 @@
     <libpart lib="AF" part="X55">
       <fields>
         <field name="Reference">X55</field>
-        <field name="Value">I2C MAG</field>
+        <field name="Value">I2C test DNP</field>
         <field name="Footprint">AF:X55</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -2221,7 +2221,7 @@
       <node ref="X50" pin="4" pinfunction="GND" pintype="passive"/>
       <node ref="X51" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="X52" pin="2" pinfunction="GND" pintype="passive"/>
-      <node ref="X53" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="X53" pin="3" pinfunction="GND" pintype="passive"/>
       <node ref="X54" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="X55" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="X56" pin="2" pinfunction="GND" pintype="passive"/>
@@ -2292,7 +2292,7 @@
       <node ref="J1" pin="20" pinfunction="SCL" pintype="passive"/>
       <node ref="R7" pin="1" pinfunction="SCL" pintype="passive"/>
       <node ref="X31" pin="4" pinfunction="SCL" pintype="passive"/>
-      <node ref="X53" pin="3" pinfunction="SCL" pintype="passive"/>
+      <node ref="X53" pin="1" pinfunction="SCL" pintype="passive"/>
       <node ref="X54" pin="3" pinfunction="SCL" pintype="passive"/>
       <node ref="X55" pin="3" pinfunction="SCL" pintype="passive"/>
     </net>
@@ -2301,7 +2301,7 @@
       <node ref="J1" pin="19" pinfunction="SDA" pintype="passive"/>
       <node ref="R6" pin="1" pinfunction="SDA" pintype="passive"/>
       <node ref="X31" pin="3" pinfunction="SDA" pintype="passive"/>
-      <node ref="X53" pin="4" pinfunction="SDA" pintype="passive"/>
+      <node ref="X53" pin="2" pinfunction="SDA" pintype="passive"/>
       <node ref="X54" pin="4" pinfunction="SDA" pintype="passive"/>
       <node ref="X55" pin="4" pinfunction="SDA" pintype="passive"/>
     </net>
@@ -2397,7 +2397,7 @@
       <node ref="X31" pin="1" pinfunction="V33" pintype="passive"/>
       <node ref="X51" pin="3" pinfunction="V33" pintype="passive"/>
       <node ref="X52" pin="3" pinfunction="V33" pintype="passive"/>
-      <node ref="X53" pin="1" pinfunction="V33" pintype="passive"/>
+      <node ref="X53" pin="4" pinfunction="V33" pintype="passive"/>
       <node ref="X54" pin="1" pinfunction="V33" pintype="passive"/>
       <node ref="X55" pin="1" pinfunction="V33" pintype="passive"/>
       <node ref="X56" pin="1" pinfunction="V33" pintype="passive"/>

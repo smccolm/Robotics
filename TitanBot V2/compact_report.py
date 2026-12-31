@@ -7,7 +7,7 @@ from compact_parts import XH
 
 def buying():
     old=read("fabrication/current/buy.csv")
-    items={r["id"]:r for r in old if r["id"] not in ("AC03","AC04","B37","B21","AD03-stock")}
+    items={r["id"]:r for r in old if r["id"] not in ("AC03","AC04","B37","B21","AD03-stock","B16","B17")}
     for k,qty,why in [
         ("B06",54,"Keep the sixteen keel screws. Delete the sixteen top tie screws and four controller screws."),
         ("B07",2,"Retain only the Z02 pair."),("B24",2,"S3 mating rows only."),
@@ -34,6 +34,17 @@ def buying():
         verification="TinyTronics 002132. Check batch, headerless board, guide clearance, OV2640 flex, 5V/GND legends and card access.")
     items["B15"].update(evidence="Adafruit 3942 and AR pulse study",
         verification="HC-SR04. Check 5 V rail, X50 order, trigger delay, echo amplitude, no-return response and beam. See bench/Sonar.md.")
+    buy("AV02","MinIMU-9 v6",1,"2862","Pololu","https://www.pololu.com/product/2862",
+        "Use X53 on AF01 AV. SCL SDA GND VIN. VDD and SA0 open. X55 test pads only. Check identities before use.")
+    items["AV02"].update(evidence="Pololu 0J1976 / 0J1977 / 0J1978",model_groups="AV_board and packages")
+    buy("AV03","Sensor screw",1,"SFE-M2-8-N","Accu",
+        "https://www.accu.co.uk/slotted-cheese-head-screws/427411-SFE-M2-8-N",
+        "M2 x 8 slotted nylon. Verify slot fit and avoid stressing the carrier.")
+    buy("AV04","Sensor nut",1,"HPN-M2-N","Accu","https://www.accu.co.uk/hexagon-nuts/422468-HPN-M2-N",
+        "M2 nylon, 4 mm AF. Fit beneath the deck before fitting the chassis.")
+    buy("AV05","Sensor links","4 cuts","8021 000100","Belden via DigiKey",
+        "https://www.digikey.com/en/products/detail/belden-inc/8021-000100/7006801",
+        "22 AWG solid tinned copper. Trim to 6.60 mm after fitting both boards. Inspect both ends.")
     items["B41"].update(evidence="AF01 U5 and TI SN74AHCT125N",model_groups="U5",
         verification="U5 on deck. Confirm TRIG5 on pin 3 and ECHO3 at R9/R5 before attaching B10. Count U5 once.")
     items["U03"].update(quantity=5,verification="Four 9 x 4 cuts plus one 10 x 7.2 under OV2640 on SD shell. Nominal 0.132 mm. Check adhesion.")
@@ -83,7 +94,7 @@ def buying():
 def making():
     import cadquery as cq
     old=read("fabrication/current/make.csv")
-    retired="D002 D020 D026 D046 D047 D048 D027 N01-support Titan J03 J04 J05 J06 AE01".split()
+    retired="D002 D020 D024 D026 D046 D047 D048 D027 N01-support Titan J03 J04 J05 J06 AE01".split()
     retired.extend(("D004","AD01-G2","AD01-G6","AD02-G2","AD02-G6","AD03"))
     table(FAB/"retired.csv",["id","item"],[[r["id"],r["item"]] for r in old if r["id"] in retired])
     result=[]
@@ -115,7 +126,7 @@ def making():
     for k,label,q,m,process in [
         ("AK01","Servo tap board",3,"FR4","Panelize 5.4 x 6.2 x 0.8 mm. Two 35 um layers. AK01.step shows three installed assemblies. See electronics/ak."),
         ("AG01","Power PCB",2,"FR4","One each L and S. Four layers, 35/70/70/35 um. Filled capped thermal vias. See electronics/ag."),
-        ("AF01","Control deck",1,"FR4","4 layer, 1.6 mm. DFM for 70 um outer copper. Use electronics/deck."),
+        ("AF01","Control deck",1,"FR4","AV layout with H23 sensor hole. 4 layer, 1.6 mm. DFM for 70 um outer copper. Use electronics/deck."),
         ("AF02","Control guard",1,"Blu Lava Black","Print AF02.stl. Post-cure per supplier and gauge bores."),
         ("AF05","Rear stiffener",1,"G10","Route from 1.4 mm sheet. Assemble dry."),
         ("AF06","Seat",16,"G10","Nest in same 1.4 mm sheet. Cut ID first."),
@@ -139,6 +150,7 @@ def making():
     for k,label,method in [
         *((f"AH05-G{g}","Bench nut holder",f"Print once per grade. Finish AH05-G{g}-blank.stl on both soles to drawing. Check {g} holes. Bench only.") for g in (2,6)),
         ("AH06","Optional gearbox centering fork","Print once for all four stations. Check the V and dry slide in each slot. Withdraw before fitting nuts. Bench only."),
+        ("AV01","MinIMU spacer","Print and post-cure. Gauge 2.50 thickness and flatness. Align H23 and four X53 bores before soldering."),
         ("AM01","Camera carrier","Gauge the cured spline before printing. Confirm both catch releases. AM02.step shows B14 fitted."),
         ("AM03","Pan spline gauge","Print adjacent to carrier trial in matching orientation. Check the three fits and record the selected profile.")]:
         body=cq.importers.importStep(str(FAB/(k+".step"))).val()
@@ -252,7 +264,7 @@ def pinout():
                 weight="bold" if bold else "normal")
     def line(x,y,u,v,c=grey,w=.65):
         ax.plot([x,u],[y,v],color=c,lw=w)
-    text(13,14,"TitanBot  /  AF01",20,navy,True)
+    text(13,14,"TitanBot  /  AF01 AV",18,navy,True)
     text(85,14,"Connector and service map",16,teal,True)
     text(407,14,"A3  ·  1:1 at 100%  ·  PROTOTYPE",10,grey,True,"right")
     line(13,23,407,23)

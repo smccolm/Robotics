@@ -99,6 +99,23 @@ One [AH06 print](AH06.stl) serves both grades and all four cradles. [STEP](AH06.
 
 [The CAD study](../../cradle_fork.py) checks the actual AH06 export, the four AH01 exports and the [3777 supplier model](../../vendor/adafruit/3777.step). The 100 rows comprise 16 travel checks, 20 sampled contacts, eight forced jams, 16 blade offsets, eight displaced contacts and 32 screw checks. Both screws clear the swept tool by at least 5.19. A 0.11 blade offset intersects the wall at all four stations. Pushing to full depth with the case stuck at either edge intersects the boss by about 0.111 mm³. A real operator should stop well before that. The model assumes rigid parts, square insertion and frictionless sliding. It cannot establish whether a person can hold alignment, how much force a real part needs or whether the V will chip. Inspect the actual fit before relying on the tool.
 
+### Checking a cured fork and screw angle
+
+In [Motor mount](http://127.0.0.1:8790/#motor-center) open **Check the printed fork**. Measure the straight part of this slot and the same blade at several heights. Use the midpoint of each observed range and one common uncertainty **u** that covers the larger half-range plus measurement error. Changing corners clears the slot measurement. Verify the uncertainty still covers the new measurements. If the smallest plausible slot could touch the largest blade or a nominal Ø4 boss, stop and investigate the fit.
+
+For straight parallel walls and a square tool touching both sides of the boss, the remaining lateral play per side can reach **(slot − blade) / 2 + u**. The width check assumes the fork holds this position, correct bore spacing and a 0.06 mm sideways entry error in the opposite direction. The [calculator](../../web/cradle_motion.js) finds the tilt at which the worst radial gap first closes on either screw. It includes both the lateral drift and the enlarged projected screw radius. **Sight bores** updates this angle for the selected errors. The plotted part stays at nominal geometry.
+
+| Slot / blade | ± bound on each | Offset bound | First contact |
+| --- | ---: | ---: | --- |
+| 4.40 / 4.20 | 0 | 0.100 | 0.191° at far wall |
+| 4.40 / 4.20 | 0.02 | 0.120 | 0.167° at motor |
+| 4.40 / 4.20 | 0.09 | 0.190 | Possible contact even straight |
+| 4.40 / 4.20 | 0.10 | — | Blade itself may bind |
+
+The [browser test](../../bench/centering.cjs) checks the first-contact calculation against an independent expression. For radial play C, screw radius r, depth L and tilt a, contact occurs when (C + r) cos(a) − L sin(a) = r. Use the smaller angle for the wall at 27 mm and both bores at 23.95 mm. The 31 December 2026 comparison covered 16,464 combinations with maximum numerical disagreement below 0.000000003°. This checks the solver on the same ideal geometry.
+
+These are simulated sensitivity examples. The angles explain why hand pressure can hide a bind. Do not try to hold a fraction of a degree by eye. Rest the roof on the bench, use backlight and let both screws slide with fingertip pressure before applying a tool. The calculation excludes wear, jaw asymmetry, tilted blade, actual boss variation and hand forces. Record a real dry fit separately for each corner.
+
 ### Telling a crooked start from a bad fit
 
 Select **Side slip** in **Sight bores**. Even if the gearbox is square, a screw can start against one side of the entrance and hit the opposite cheek of the cradle before the tip emerges. Take the driver away. Support the head loosely, look along the bore, re-center and slide the screw in without turning. Try the roof screw first, leave it loose and repeat on the foot side. If the second screw still catches, recheck the locating boss, flat seat and both hole centers before trying to thread anything.

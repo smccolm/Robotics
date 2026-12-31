@@ -135,6 +135,13 @@ test_pulse_budget (test_harness.InstallationTests.test_pulse_budget) ... ok
 test_stressed_supply_limits (test_harness.InstallationTests.test_stressed_supply_limits) ... ok
 test_web_has_no_open_pockets (test_harness.InstallationTests.test_web_has_no_open_pockets) ... ok
 test_wheel_exports (test_harness.InstallationTests.test_wheel_exports) ... ok
+test_configuration_and_decode (test_imu.MotionBus.test_configuration_and_decode) ... ok
+test_identity_and_each_failed_write (test_imu.MotionBus.test_identity_and_each_failed_write) ... ok
+test_lab_traces (test_imu.MotionBus.test_lab_traces) ... ok
+test_short_transfers_and_resynchronization (test_imu.MotionBus.test_short_transfers_and_resynchronization) ... ok
+test_status_range_and_rollover (test_imu.MotionBus.test_status_range_and_rollover) ... ok
+test_deck_and_purchase (test_imu.MotionHardware.test_deck_and_purchase) ... ok
+test_mount (test_imu.MotionHardware.test_mount) ... ok
 test_axle_movie (test_integration.IntegratedTests.test_axle_movie) ... ok
 test_catalog (test_integration.IntegratedTests.test_catalog) ... ok
 test_collision_report_and_meshes (test_integration.IntegratedTests.test_collision_report_and_meshes) ... ok
@@ -207,15 +214,16 @@ test_sourcing_and_prints (test_lab.EngineeringTests.test_sourcing_and_prints) ..
 test_spice_and_power (test_lab.EngineeringTests.test_spice_and_power) ... ok
 test_stalled_motion (test_lab.EngineeringTests.test_stalled_motion) ... ok
 test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and_nut_bores) ... ok
-test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
+test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... Executing <Task pending name='Task-24' coro=<RequestHandler._handle_request() running at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:577> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:449> cb=[Task.task_wakeup()] created at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:682> took 0.141 seconds
+ok
 test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
-test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... Executing <Task pending name='Task-91' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1467> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.219 seconds
-ok
+test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
-test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
+test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... Executing <Task pending name='Task-122' coro=<RequestHandler._handle_request() running at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:577> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:449> cb=[Task.task_wakeup()] created at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:682> took 0.188 seconds
+ok
 test_adapter_first_contact (test_lab.WheelTests.test_adapter_first_contact) ... ok
 test_depth_selected_population (test_lab.WheelTests.test_depth_selected_population) ... ok
 test_drive_population (test_lab.WheelTests.test_drive_population) ... ok
@@ -382,6 +390,6 @@ test_registration (test_xh.Headers.test_registration) ... ok
 test_springs (test_xh.Headers.test_springs) ... ok
 
 ----------------------------------------------------------------------
-Ran 370 tests in 223.933s
+Ran 377 tests in 242.181s
 
 OK

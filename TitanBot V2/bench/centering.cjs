@@ -32,6 +32,33 @@ require('node:fs').mkdirSync('.cache',{recursive:true});
     };
     await p.goto('http://127.0.0.1:'+(process.env.TITAN_PORT||8790)+'/#motor-center');
     await el('Section').waitFor();
+    // Compare the running lab with a closed-form solution at both limiting
+    // depths. A gap C closes at (C + r) cos(a) - depth sin(a) = r.
+    const check=await p.evaluate(async()=>{
+      const {contactAngle}=await import('/cradle_motion.js');
+      function angle(clear,depth){
+        if(clear<=1e-9)return 0;
+        const c=1.25+clear;
+        return (Math.acos(1.25/Math.hypot(c,depth))-Math.atan2(depth,c))*180/Math.PI;
+      }
+      let count=0,maxError=0;
+      for(const roof of [-.2,-.1,-.05,0,.05,.1,.2]){
+        for(const spacing of [-.3,-.18,-.07,0,.07,.18,.3]){
+          for(let i=0;i<=15;i++)for(let j=0;j<=20;j++){
+            const slip=i/100,shift=j/100;
+            const bores=[roof,roof+spacing].map(v=>angle(.25-Math.hypot(v,slip+shift),23.95));
+            const expected=Math.min(angle(.15-slip,27),...bores);
+            const result=contactAngle(roof,spacing,slip,shift);
+            maxError=Math.max(maxError,Math.abs(result-expected));
+            count++;
+          }
+        }
+      }
+      return {count,maxError};
+    });
+    assert.equal(check.count,16464);
+    assert.ok(check.maxError<1e-7);
+    console.log('First contact angle comparison',check);
     await p.waitForFunction(()=>document.querySelector('#ahGrade').innerText.includes('One removable fork'));
     await click('Play');
     await p.waitForFunction(()=>document.querySelector('#ahStep').innerText==='Lower the fork');
@@ -74,11 +101,25 @@ require('node:fs').mkdirSync('.cache',{recursive:true});
       assert.equal(await read('FootGap'),'Foot 0.090 mm');
       assert.equal(await read('RoofGap'),'Roof 0.090 mm');
       assert.equal(await el('Shift').inputValue(),'10');
+      assert.match(await read('Angle'),/0.191°/);
       await click('PlaySlot');
+      assert.match(await read('Angle'),/even at 0°/);
       assert.equal(await read('FootGap'),'Foot -0.010 mm');
       await click('Fork');
     }
     assert.deepEqual(loaded,[200]);
+    await el('Blade').locator('summary').click();
+    await el('SlotWidth').fill('4.40');
+    await el('BladeWidth').fill('4.20');
+    await el('WidthError').fill('0.02');
+    assert.match(await read('BladeFit'),/0.120 mm.*0.167°/);
+    await el('WidthError').fill('0.10');
+    assert.match(await read('BladeFit'),/Stop/);
+    await el('WidthError').fill('0.09');
+    assert.match(await read('BladeFit'),/even when straight/);
+    await el('Station').selectOption('FL');
+    assert.equal(await el('SlotWidth').inputValue(),'');
+    assert.equal(await el('BladeWidth').inputValue(),'4.20');
     await p.goto('http://127.0.0.1:'+(process.env.TITAN_PORT||8790)+'/#motor-holes');
     await p.reload();
     await p.waitForFunction(()=>document.querySelector('#ahStep').innerText.includes('full-width'));
