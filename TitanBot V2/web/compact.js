@@ -313,12 +313,12 @@ async function mount(){
     imu:/^(AV_|IMU |Post\/IMU|AF01)/,
     entry:/^(Servo\/|Dock\/(VS|EDGE)|AF01|C[45]_)/,
     feed:/^(AQ_|Base\/(ESP32|B10_|UFL|RF_|2G4_)|AF01)/,
-    plugs:/^(Dock\/|Post\/|AF01|Header_|Plug_|Pin_|Sleeve_|Terminal_|Core_|[FR][LR]\/PH|Axle\/|Decoder\/|Hall\/|Pickup\/)/,
+    plugs:/^(ServoPlug_|Servo\/AA01_(J[456]|contact_J)|AQ_|PackLeads\/|Dock\/|Post\/|AF01|Header_|Plug_|Pin_|Sleeve_|Terminal_|Core_|[FR][LR]\/PH|Axle\/|Decoder\/|Hall\/|Pickup\/)/,
     reservoir:/^(AF01|C4_|C5_|Servo\/AA01_J3)/,
   };
   const visibleLeads={
     mount:['FL','FL-M'],feedback:['FL','FL-M','FL-H','ENCF'],tap:['JAW_R'],entry:['VS','EDGE'],
-    drivers:['NT0','NT1'],power:['MON','SENSE'],feed:['RF'],under:['FL','FR','RL','RR','BAT','PING','ENCF','ENCR']
+    cooler:['BLE','RF','FAN','NT2','NT3','NT4'],drivers:['NT0','NT1'],power:['MON','SENSE','NT2','NT3','NT4'],feed:['RF'],under:['FL','FR','RL','RR','BAT','PING','ENCF','ENCR']
   };
   function trace(){
     const net=select.value,service=id==='service';
@@ -329,7 +329,7 @@ async function mount(){
     if(id==='deck')pcb.highlight(net);
     for(const [m,w] of leads){
       m.visible=service?match(schedule[w.circuit-1],w.circuit-1):visibleLeads[id]?.includes(w.group)??(!filters[id]&&id!=='deck');
-      if(id==='plugs')m.visible=false;
+      if(id==='plugs')m.visible=true;
       // Route highlighting leaves the physical curve and its endpoints intact.
       if(!m.userData.jacket)m.userData.jacket=m.material;
       if(picked&&m.visible){
@@ -387,13 +387,25 @@ async function mount(){
     history.replaceState(null,'','#compact-wiring');
     show('service');port.value=wire.group;options();lead.value=wire.circuit;trace();focus();
   },boards);
-  const install=installation(parts,leads,groups,offset=>{
-    renderer.shadowMap.needsUpdate=true;
-    width=views[id][4]+offset;
-    const target=views[id][3];
-    cam.position.z+=target[2]+offset*.20-orbit.target.z;
-    orbit.target.z=target[2]+offset*.20;
-    orbit.update();resize();
+  function frame(center,span,position,zoom=1){
+    width=span;
+    if(position)cam.position.copy(position);
+    else cam.position.sub(orbit.target).normalize().multiplyScalar(510).add(center);
+    cam.zoom=zoom;orbit.target.copy(center);orbit.update();resize(true);
+  }
+  let lift=0;
+  const install=await installation(parts,leads,{
+    read,scene,chassis,cam,orbit,frame,getWidth:()=>width,
+    draw(f=0){
+      renderer.shadowMap.needsUpdate=true;
+      // Only track the overall stack in the full view. Preserve manual pans,
+      // macro camera framing and user zoom while scrubbing an insertion.
+      if(id==='built'&&width===views.built[4]+lift&&cam.zoom===1){
+        const grow=66*f,dz=(grow-lift)*.69;
+        orbit.target.z+=dz;cam.position.z+=dz;lift=grow;
+        width=views.built[4]+grow;orbit.update();resize(true);
+      }else draw();
+    }
   });
   const related={
     power:['AGL','AGS','B56','N01'],cooler:['AGL','AGS'],heat:['AGL','AGS','B56','Q01'],
@@ -446,7 +458,7 @@ async function mount(){
     renderer.setPixelRatio(Math.min(2.5,Math.max(devicePixelRatio,simulation?1:2)));
     pan.open(id);run.preview(id==='camera');
     orbit.maxZoom=deck?140:100;
-    width=span;
+    width=span;lift=0;
     cam.zoom=1;cam.position.set(...(id==='tap'&&underside?[144,-40,22]:position));orbit.target.set(...target);
     orbit.update();pcb.show(deck);resize();trace();
     install.open(id);
@@ -463,10 +475,12 @@ async function mount(){
   for(const b of all('#builtViews button'))b.onclick=()=>{
     const full=b.value==='full',top=b.value==='top';
     const [,,position,target,span]=views.built;
-    width=full?span:top?121:120;
+    lift=full?66*install.extent:0;
+    width=full?span+lift:top?121:120;
     cam.zoom=1;
     cam.position.set(...(full?position:top?[-32,-190,550]:[-483,-222,-187]));
     orbit.target.set(...(full?target:top?[3,0,51]:[-108,-18,44]));
+    if(full){cam.position.z+=lift*.69;orbit.target.z+=lift*.69}
     orbit.update();resize();
   };
 

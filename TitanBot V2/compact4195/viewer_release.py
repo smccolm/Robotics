@@ -44,6 +44,10 @@ def assets(reference):
     paths={url:reference[url] for url in common.split()}
     paths.update({k:v for k,v in reference.items() if k.startswith('/compact/Rim-')})
     paths["/service4195.js"]=ROOT/"web/service4195.js"
+    paths["/flex4195.js"]=ROOT/"web/flex4195.js"
+    paths["/compact/service.bin"]=FAB/"service.bin"
+    paths["/service.json"]=FAB/"service.json"
+    paths["/gravity.json"]=FAB/"gravity.json"
     for name in ("compact","pcb","wheels","cards"):
         paths["/compact/"+name+".bin"]=FAB/(name+".bin")
     for name in ("af-model","af-wires","compact-display","compact-wheels","compact-pcb","compact-cards","compact-demo","connections","studies"):
@@ -69,7 +73,7 @@ def digest(p):
 def sources():
     # Check the authored design and the immutable reference components used
     # to build it. Hardware measurements remain a separate qualification.
-    tracked={HERE/p for p in ("docks.csv","connections.csv","viewer_build.py",
+    tracked={HERE/p for p in ("docks.csv","connections.csv","viewer_build.py","service_motion.py","dress.py",
         "buy.csv","make.csv","checks/converters.csv","checks/power.csv")}
     for name in ("compact-pcb","compact-cards"):
         for key,value in read(name)["sources"].items():
@@ -119,7 +123,7 @@ def inventory(paths):
     tracked=set(paths.values())|{FAB/"compact-studio.json",FAB/"inputs.json",HERE/"viewer_release.py"}|sources()
     for folder,pattern in (("boards","*/*.kicad_pcb"),("cam","*/*"),("cad","*.step")):
         tracked.update(p for p in (HERE/folder).glob(pattern) if p.is_file())
-    tracked.update(HERE/p for p in ("firmware/dual.h","vehicle.py","viewer_build.py"))
+    tracked.update(HERE/p for p in ("firmware/dual.h","vehicle.py","viewer_build.py","check_service.py","flex.py","service_check.cpp","dock_gravity.py","service_cad.py","docks.py"))
     tracked.update(ROOT/p for p in ("studio/installed.py","studio/compact.py","compact_demo.py",
         "rig.py","compact_cards.py","compact_pcb.py","lab.py"))
     return keyset(tracked)
@@ -132,6 +136,13 @@ def validate(paths):
     if demo["model"]!=d["model"] or demo["sources"]!=vehicle_sources():raise ValueError("Stale course")
     if read("inputs")!=keyset(sources()):raise ValueError("Rebuild the 4195 assembly")
     check_links()
+    from .check_service import inputs
+    from .dock_gravity import sources as support_inputs
+    motion=read("service")
+    if motion["inputs"]!=inputs() or motion["digest"]!=digest(FAB/"service.bin"):
+        raise ValueError("Rebuild cable motion and rerun the assembly sweep")
+    if read("gravity")["inputs"]!=support_inputs():
+        raise ValueError("Rebuild edge support gravity tests")
     stills=read("compact-studio")
     keys={"card"+n for n in read("compact-cards")["boards"]}
     keys.update("""pcbAF wheelRoot wheelDome wheelCompact motorAZ feedback service powerBA probeBE hostBD

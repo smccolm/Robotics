@@ -157,6 +157,7 @@ def chassis():
             f=np.frombuffer(source,"<u2" if nv<65536 else "<u4",size,idx).reshape(-1,3)
             parts.append([n,g,c,*pack(v,f)[:6]])
             continue
+        if n in ("AWL_bias","AWR_bias"):low[2]-=.65
         if n.startswith("AV_") and not n.startswith(("AV_bottom","AV_nut")):low[2]+=4.61
         if n.startswith(("AWL_","AWR_","Thermal/Q02-1-","Thermal/Q02-2-")) and "_back_" not in n:low[2]+=6.11
         if re.match(r"Thermal/(Bead|Bond)-",n):low[2]+=6.11 if n.split("-")[1] in ("0","1","5","6") else .11
@@ -179,6 +180,16 @@ def chassis():
         return pack(*triangles(a.val(),.35))[:6]
     def cube(n,g,c,p,d,r=.12):
         shape=block(d,r).copy()
+        shape[2]=np.add(shape[2],p).tolist()
+        parts.append([n,g,c,*shape])
+    @lru_cache(None)
+    def receptacle(d, holes):
+        a=cq.Workplane().box(*d).edges().fillet(.12)
+        for size,center in holes:
+            a=a.cut(cq.Workplane().box(*size).translate(center))
+        return pack(*triangles(a.val(),.25))[:6]
+    def socket(n,g,c,p,d,holes):
+        shape=receptacle(d,tuple(holes)).copy()
         shape[2]=np.add(shape[2],p).tolist()
         parts.append([n,g,c,*shape])
     def card(n,g,p,d):
@@ -226,10 +237,12 @@ def chassis():
                 terminals[f"{k}.Hub.J1.{i+1}"]=(x-t*u,t*47.85,z+11.775)
             cube(k+"/TT_4195","motor",ice,(s*119,t*25,15.1),(8,15,18),.8)
             cube(k+"/PH header","motor",white,(119*s,t*25,25.7),(5,14,3.2),.24)
-            cube(k+"/PH plug","motor","#e4dfcc",(119*s,t*25,29.45),(4.8,13.6,4.3),.18)
+            socket(k+"/PH plug","motor","#e4dfcc",(119*s,t*25,29.45),(4.8,13.6,4.3),
+                   [((.92,.92,3.1),(0,j,-.85)) for j in range(-5,6,2)])
             cube(k+"/PH lock","motor",white,(s*121.5,t*25,28.5),(1,7,2))
             for i in range(6):
                 y=t*(20+2*i)
+                cube(k+"/PH blade"+str(i),"motor",gold,(119*s,y,28.45),(.54,.54,2.30),.04)
                 cube(k+"/PH pin_"+str(i),"motor",dark,(119*s,y,31.56),(1.5,1.48,.19))
                 cube(k+"/PH crimp"+str(i),"motor",silver,(119*s,y,31.64),(1.23,1.18,.11))
                 terminals[f"{k}.PH.{i+1}"]=(119*s,y,31.61)
@@ -240,8 +253,11 @@ def chassis():
                 y=-t*10.6
                 top=30.2-8.5*j
                 chip("J"+str(no),(46.25,y,top-2.25),(3.1,4,6.8),white)
-                chip("ZH"+str(no),(49.9,y,top-2.25),(4.2,3.65,6.4),"#d6d5c5")
-                chip("Latch"+str(no),(49.3,y+1.89,top-2.25),(4.3,.6,3),white)
+                socket("Decoder/"+a+"/ZH"+str(no),"feedback","#d6d5c5",(49.9*s,s*y,top-2.25),(4.2,3.65,6.4),
+                       [((2.8,.8,.8),(-s*.96,0,2.25-1.5*i)) for i in range(4)])
+                for i in range(4):
+                    chip("blade"+str(no)+"."+str(i),(48.77,y,top-i*1.5),(2.1,.46,.46),gold)
+                chip("Latch"+str(no),(49.8,y+1.89,top-2.25),(3.45,.6,3),white)
                 chip("R"+str(no),(45,-t*(8-1.3*j),15.3),(.6,.75,1.7))
                 for i in range(4):
                     chip(f"J{no}.{i}",(51.95,y,top-i*1.5),(.18,1.12,1.1))
@@ -257,10 +273,20 @@ def chassis():
         add(prefix+"seat","service",body,saddle.translate((x,t*43,46)))
         mf=d["family"]=="MicroFit"
         height=8.5 if mf else 2.5*q+3
+        keeper=step("Keeper"+str(int(height*10)))
+        if t<0:keeper=keeper.rotate((0,0,0),(0,0,1),180)
+        add(prefix+"keeper","service","#299b99",keeper.translate((x,t*43,46)))
         for j in (-1,1):
-            cube(prefix+str(j),"service",dark if j<0 else "#343941",(x+j*5.85,y,49+height/2),(11.55,8.3,height),.38)
-        cube(prefix+"latch","service",ice if mf else "#677481",(x+1,y+t*4.43,49+height/2),(12,1.2,4),.35)
-        cube(prefix+"stop","service",dark,(x-3,y+t*5,49+height/2),(2,1.4,4))
+            center=(x+j*5.85,y,49+height/2)
+            if j<0:
+                socket(prefix+str(j),"service",dark,center,(11.55,8.3,height),
+                       [((4.6,5.4,height-2.6),(3.7,0,0))])
+            else:
+                cube(prefix+str(j),"service","#343941",center,(11.55,8.3,height),.38)
+                cube(prefix+"pilot","service","#414d58",(x-1.8,y,49+height/2),(3.8,5,height-3),.22)
+        cube(prefix+"latch","service",ice if mf else "#677481",(x+1,y+t*4.95,49+height/2),(12,1.2,4),.35)
+        cube(prefix+"hinge","service",dark,(x+5,y+t*4.31,49+height/2),(3,1,3))
+        cube(prefix+"stop","service",dark,(x-6.5,y+t*4.82,49+height/2),(2,1.65,4))
         for i in range(q):
             u=y+(1.5*(2*(i//2)-1) if mf and q>2 else 0)
             z=49+(2.75+3*(i%2) if mf else 2.75+i*2.5)
@@ -289,7 +315,9 @@ def chassis():
         if awg=="post":
             _,x,y,*_=pads[g+"."+pin]
             z=61 if g in ("Z1","Z2") else 53.11
-            for label,lo,hi,d,c in [("socket",46,50.57,2.48,dark),("shoulder",z-2.54,z,2.48,body),("pin",43.5,z+2.3,.64,gold)]:
+            socket(f"Post/{g}/{pin}/socket","service",dark,(x,y,48.285),(2.48,2.48,4.57),
+                   [((.90,.90,4.10),(0,0,.60))])
+            for label,lo,hi,d,c in [("tail",43.5,46.95,.64,gold),("shoulder",z-2.54,z,2.48,body),("pin",47,z+2.3,.64,gold)]:
                 cube(f"Post/{g}/{pin}/{label}","service",c,(x,y,(lo+hi)/2),(d,d,hi-lo),.06)
             continue
         k=g+pin
@@ -308,7 +336,7 @@ def chassis():
             height=34.0+1.04*(i+4*(s*t>0))
             xx=s*((55 if hub else 66)+i*1.25)
             if hub:
-                path=[a,(x,y,33.5),(x,t*43,height),(xx,t*38,height)]
+                path=[a,(x,t*45,28.6),(x,t*43,33.5),(xx,t*38,height)]
             else:
                 path=[a,(x,y,height),(s*101,t*(19+i*1.45),height),(xx,t*(19+i*1.45),height)]
             lane=math.copysign((1.15 if hub else 5.9)-.87*(i if not hub else -i),b[1])
@@ -316,7 +344,11 @@ def chassis():
         elif g.startswith("ENC"):
             a=terminals[start]
             b=leads[k]["points"][0]
-            lead(k,[a,(b[0],a[1],a[2]),b])
+            # Fold back inside the free strip between the battery crown and AF01.
+            # Keep the four tracks parallel. The 25 mm deck lift consumes the loop.
+            s=math.copysign(1,a[0])
+            lead(k,[a,*[(s*x,a[1],z) for x,z in (
+                (37,30.7),(19,30.7),(19,41.8),(31.6,41.8),(31.6,33.1),(37,33.1))],b])
         elif g in ("FL","FR","RL","RR"):
             a=leads[k]["points"][0]
             b=terminals[end]
@@ -344,7 +376,10 @@ def chassis():
             r=.91 if awg=="20" else .68 if awg=="22" else .48
             for j,p in enumerate([a,b]):
                 # Terminate each lead at its own contact on the two mating shells.
-                side=(-1 if a[0]<b[0] else 1)*(1-2*j)
+                # Whole housings disconnect. LOOP and V5 must leave the same
+                # half of EDGE as the other five deck conductors.
+                from compact4195.service_motion import FEED_RIGHT
+                side=(1 if g in FEED_RIGHT else -1)*(1-2*j)
                 channel=s*(38.7+1.18*(circuit%7))
                 level=50+(circuit//7%5)*1.36
                 if g in ("EDGE","VS","MON","SENSE"):level=64.5+1.4*i
@@ -358,7 +393,7 @@ def chassis():
                     lane=-38.0-i*.94
                     route=[p,(p[0],p[1],level)]
                     if i>=5:
-                        route.extend([(44.0-(i-5)*1.4,p[1]-3,level),(44.0-(i-5)*1.4,lane,level)])
+                        route.extend([(44.0-(i-5)*1.4,p[1]-3,level),(44.0-(i-5)*1.4,-18,level)])
                     route.extend([(entry,lane,level),(entry,y,z),(x+side*11.84,y,z)])
                 if g=="EDGE" and j and i>=5:
                     route=[p,(p[0],p[1],67+(i-5)*1.45),(entry,-36+(i-5)*1.5,68),
@@ -366,6 +401,59 @@ def chassis():
                 if g=="VS" and not j:
                     level=49.8+i*2.1
                     route=[p,(p[0],p[1],level),(entry,12,level),(entry,y,z),(x+side*11.84,y,z)]
+                # Rear probe ribbons. Reserve individual vertical lanes clear of
+                # the tray posts (outer tangent y=-40) and saddle lips.
+                if g in ("NT2","NT3","NT4"):
+                    contact=(x+side*11.84,y,z)
+                    if j:
+                        lane={"NT2":-41.6,"NT4":-43.1,"NT3":-44.6}[g]
+                        rise=54.3+1.47*i
+                        turn=x+16.7
+                        # Enter Q01 from the sides, avoiding its two component rows.
+                        aisle={"NT2":90.52,"NT4":91.98,"NT3":93.44}[g]
+                        route=[p,(p[0],p[1],rise),(aisle,p[1],rise),
+                               (aisle,lane,rise),(turn+10,lane,z),(turn,lane,z),(turn,y,z),contact]
+                    elif g=="NT2":
+                        # Take the high pair past the same side of the standoff.
+                        u=-85.8+1.24*i
+                        route=[p,(-95+i*1.35,-26.5-i*1.34,52.00),(-86,-26.5-i*1.34,52.0),
+                               (u,-26.5-i*1.34,54.6+i*1.42),(u,-35,54.6+i*1.42),
+                               (-100,-43,z+2),(-132,-43,z+2),(-132,y,z),contact]
+                    else:
+                        # The two returns fly over the longitudinal runs. Give
+                        # the last turn a clear vertical drop outside the trunk.
+                        u=(-83 if g=="NT4" else -77)+i*1.32
+                        level=61.6+1.48*i
+                        turn=x-17.2
+                        pass_y=(-3.5 if g=='NT4' else 18.8)-i*1.35
+                        pass_z=50.8 if g=='NT4' else 52.0
+                        route=[p,(-95+i*1.35,pass_y,pass_z),(-86,pass_y,pass_z),
+                               (u,pass_y,level),(u,-32,level),
+                               (turn,-42.25,level),(turn,-48,level),
+                               (turn,y,z),contact]
+                if g=="SENSE":
+                    lane=41.8+i*1.21
+                    h=55.2+1.75*i
+                    route=[p,(p[0],33,50 if not j else h),(-67.5+1.5*i,33.6,h),(-67.5+1.5*i,lane,h),
+                           (entry,lane,h),(entry,y,z),(x+side*11.84,y,z)]
+                if g in ("NT0","NT1") and j:
+                    h=53.45+i*1.54
+                    aisle=89.2+(1 if g=="NT1" else 0)*1.55
+                    if g=="NT1":aisle+=2.25
+                    route=[p,(p[0],p[1],h),(aisle,p[1],h),(aisle,s*40,h),
+                           (entry,s*40,h),(entry,y,z),(x+side*11.84,y,z)]
+                if g=="MON":
+                    if j:
+                        route=[p,(p[0],p[1],58),(p[0],42,58+i*2.25),
+                               (entry,42,58+i*2.25),(entry,y,z),(x+side*11.84,y,z)]
+                    else:
+                        route=[p,(p[0],p[1],48.5),(-78-i*2.5,p[1],48.5),
+                               (-78-i*2.5,41,60+i*2.3),(entry,42,60+i*2.3),(entry,y,z),(x+side*11.84,y,z)]
+                if g=="VS" and j:
+                    route=[p,(44.5-2.3*i,p[1],64),(44.5-2.3*i,31,64),
+                           (entry,44,64),(entry,y,z),(x+side*11.84,y,z)]
+                if g=="TEMP" and j:
+                    route.insert(2,(p[0]-10+i*1.3,-19,level+4))
                 lead(k+(".plug" if j else ".feed"),route[::-1] if j else route,r)
         else:
             wires.append(endpoints[end].copy())
@@ -376,6 +464,8 @@ def chassis():
     assert len(set(t["name"] for t in wires))==len(wires)
     assert len(set(p[0] for p in parts))==len(parts)
     assert cards["mounts"].keys()<={p[0] for p in parts}
+    from compact4195.dress import dress
+    dress(wires,parts)
     b=packed
     model.update(parts=parts,sha256=sha256(b).hexdigest(),variant="4195",drives={c:sum(p[0].startswith(c+"/") for p in parts) for c in model["drives"]})
     (OUT/"compact.bin").write_bytes(b)

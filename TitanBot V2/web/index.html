@@ -141,11 +141,30 @@
 
           <section id="qService" hidden>
             <label for="qStep">Installation <output id="qPercent">100%</output></label>
-            <input type="range" id="qStep" min="0" max="1000" value="1000">
+            <div class="qRow"><select id="qChapter" aria-label="Service operation"></select>
+              <select id="qRate" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+            <input type="range" id="qStep" min="0" max="1000" step=".01" value="1000">
             <div class="afActions"><button class="primary" id="qPlay">Assemble</button>
             <button id="qReverse">Separate</button><button id="qHome">Reset</button></div>
             <p id="qStage"></p>
-            <small>Service sequence schematic. Leads appear when connected. Travel is illustrative.</small>
+            <div class="afActions"><button id="qBefore" title="Previous assembly operation">←</button>
+              <button id="qServiceFocus">Frame operation</button><button id="qAfter" title="Next assembly operation">→</button></div>
+            <small>Supported service sequence · handlers and fixtures omitted. Drag to inspect each mate.</small>
+            <details id="qChecks"><summary>Clearance review</summary>
+              <small id="qReport"></small>
+              <select id="qIssues" aria-label="Inspect clearance findings"></select>
+              <button id="qLocate">Show contact</button>
+              <small>Includes mating surfaces. Cable gaps use jacket radii and exclude 1.5 mm at terminations. Bends are design screens.</small>
+              <a download href="/service.json">Full motion and checks ↓</a>
+            </details>
+            <details id="qGravity"><summary>Gravity bench · edge supports</summary>
+              <small>Isolated dock with a 6 g dummy load. No adhesive or cable tension. Select a case to inspect the fall.</small>
+              <div class="qRow"><select id="qDock" aria-label="Service dock"></select>
+              <select id="qCase" aria-label="Edge engagement"><option value="hook">Hook engaged</option><option value="free">Hook clear</option></select></div>
+              <div class="afActions"><button id="qDrop">Run gravity test</button><button id="qReturn">Exit bench</button></div>
+              <input type="range" id="qTime" min="0" max="120" value="0" aria-label="Gravity time">
+              <small id="qResult"></small>
+            </details>
           </section>
           <section id="qHarness" hidden>
             <label for="qPort">Disconnect</label><select id="qPort"></select>

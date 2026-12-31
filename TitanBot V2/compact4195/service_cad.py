@@ -72,15 +72,26 @@ def cooling():
     finish_step(out/"CoolingPositions.step")
     put(HERE/"checks/cooling.json",json.dumps(rows,indent=2)+"\n")
 
-def accessories():
-    # Origin on deck edge. Bond a 2mm saddle to the unobstructed strip
-    # and thread a releasable strap under the port through a radiused slot.
-    shelf=block(0,6.25,1.50,19,16.5,3,.45)
-    # Shallow face step clears the board edge. Thread from outside.
-    slot=block(0,7.9,1.45,3.6,17,1.65,.32)
-    shelf=shelf.cut(slot).clean()
-    # The slot stops inside the deck lip to leave a continuous web.
+def retention():
+    # Positive Y points outboard. Slide onto the bare edge before fitting the loom.
+    # 1.70 throat around 1.60 FR4. Bond the top land to resist lateral creep.
+    def rounded(profile,width,r):
+        return (cq.Workplane("YZ").polyline(profile).close().extrude(width/2,both=True)
+                .edges("|X").fillet(r).edges("not |X").fillet(.12).val())
+    shelf=rounded([(-2,0),(-2,3),(14.5,3),(14.5,0),(2.2,0),(2.2,-3.55),
+                   (-2,-3.55),(-2,-1.70),(.55,-1.70),(.55,0)],19,.30)
+    shelf=shelf.cut(block(0,7.9,1.45,3.6,17,1.65,.28)).clean()
     made("Dock",shelf,True)
+    # A side-withdrawn keeper traps the housing even when inverted. Its lower
+    # tongue keys into the shelf. Retention force remains a coupon-test item.
+    for h in (8.5,13,15.5,18,20.5):
+        z=3+h+.15
+        clip=rounded([(3,.8),(17,.8),(17,z+1.55),(4.5,z+1.55),(4.5,z),
+                      (15.45,z),(15.45,2.1),(3,2.1)],3.2,.40)
+        made("Keeper"+str(int(10*h)),clip,True)
+
+def accessories():
+    retention()
     # Q02 follows the bridge. Leave the probe and its leads free on one end.
     shoe=block(0,0,3.055,14,6.8,6.11,.35).cut(block(1,0,3.055,13,4.3,8)).clean()
     made("BridgeShim",shoe,True)

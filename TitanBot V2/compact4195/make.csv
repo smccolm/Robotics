@@ -82,6 +82,11 @@ AH-RR,RR mount,1,Tough resin,Print and gauge,,,,,,cad/RR-Cradle.step,,In house
 CoolingTray,CoolingTray,1,Tough resin,Print and gauge,,,,,,cad/CoolingTray.step,,In house
 SocketCarrier,SocketCarrier,1,Tough resin,Print and gauge,,,,,,cad/SocketCarrier.step,,In house
 Dock,Dock,10,Tough resin,Print and gauge,,,,,,cad/Dock.step,,In house
+Keeper85,Keeper85,2,Tough resin,Print and gauge,,,,,,cad/Keeper85.step,,In house
+Keeper130,Keeper130,5,Tough resin,Print and gauge,,,,,,cad/Keeper130.step,,In house
+Keeper155,Keeper155,1,Tough resin,Print and gauge,,,,,,cad/Keeper155.step,,In house
+Keeper180,Keeper180,1,Tough resin,Print and gauge,,,,,,cad/Keeper180.step,,In house
+Keeper205,Keeper205,1,Tough resin,Print and gauge,,,,,,cad/Keeper205.step,,In house
 BridgeShim,BridgeShim,2,Tough resin,Print and gauge,,,,,,cad/BridgeShim.step,,In house
 ImuSpacer,ImuSpacer,1,Tough resin,Print and gauge,,,,,,cad/ImuSpacer.step,,In house
 AG01,AG01,2,FR4,4 layers 35 um each. Fill and cap thermal vias. Mark L or S,,,,,,boards/AG01/AG01.kicad_pcb,,PCBWay RFQ

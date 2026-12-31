@@ -1,93 +1,263 @@
-const $=id=>document.getElementById(id);
+import * as T from 'three';
+import {verifyBinary} from '/installed.js';
+import {flexible} from '/flex4195.js';
 
-// Always return to the installed pose before handing the scene to drive,
-// camera or another service chapter. Wheel motion belongs to runningGear.
-export function installation(parts,leads,groups,frameCamera){
-  const slider=$('qStep'),panel=$('qService');
-  let moves=[],connected=[],frame,steps,span;
+const $=id=>document.getElementById(id);
+const names=['built','cooler','power','drivers','feedback','plugs','entry','imu','mount'];
+const zero=[0,0,0];
+const ease=x=>x*x*(3-2*x);
+
+export async function installation(parts,leads,viewer){
+  const {read,chassis,frame,draw}=viewer;
+  const [plan,binary,gravity]=await Promise.all([read('service.json'),read('compact/service.bin','arrayBuffer'),read('gravity.json')]);
+  await verifyBinary(binary,plan.digest,'Service motion');
+  const table=new Float32Array(binary),{report,steps}=plan;
+  const slider=$('qStep'),chapter=$('qChapter'),issues=$('qIssues'),panel=$('qService');
+  const owner=new Map(),objects=new Map(),clips=new Map();
+  for(const [key,members] of Object.entries(plan.groups))for(const n of members)owner.set(n,key);
+  for(const m of parts){
+    if(!owner.has(m.name))throw Error('Unassigned assembly part '+m.name);
+    objects.set(m.name,m);
+  }
+  for(const [m,w] of leads){
+    clips.set(w.name,{mesh:m,anchors:plan.anchors[w.name],wire:w});
+    objects.set(w.name,m);
+  }
+  if(clips.size!==report.segments)throw Error('Service harness mismatch');
+  // Random access. Cache completed stages once, so dragging backward never
+  // accumulates transforms or leaves a moving part behind.
+  const poses=[{offsets:{},curves:{}}];
+  for(const step of steps){
+    const prev=poses.at(-1),offsets={...prev.offsets},curves={...prev.curves};
+    for(const [k,d] of Object.entries(step.move))
+      offsets[k]=d.map((v,i)=>v+(prev.offsets[k]||zero)[i]);
+    for(const [name,track] of Object.entries(step.curves))curves[name]=track.at(-1)[1];
+    poses.push({offsets,curves});
+  }
+  let id='',raf=0,dir=0,active=-1,range=[],base=[],progress=0;
+  const bench=gravityBench(viewer,parts,gravity,()=>jump(0));
+  function pause(){
+    cancelAnimationFrame(raf);raf=0;dir=0;
+    $('qPlay').textContent='Assemble';$('qReverse').textContent='Separate';
+  }
   function stop(){
-    cancelAnimationFrame(frame);frame=0;
-    $('qPlay').textContent='Assemble';
-    for(const [m,base] of moves)m.position.copy(base);
-    for(const m of connected)m.visible=true;
-    moves=[];connected=[];
-  }
-  function pose(t){
-    slider.value=Math.round(t*1000);
-    const ease=u=>u<=0?1:u>=1?0:1-u*u*(3-2*u);
-    for(const [m,base,index,x,y,z,split] of moves){
-      const f=ease(steps.length*t-index);
-      m.position.copy(base);
-      m.position.x+=x*f+split*ease(steps.length*t-index+1);
-      m.position.y+=y*f;m.position.z+=z*f;
+    pause();bench.exit(false);
+    for(const [m,p] of base)m.position.copy(p);
+    for(const c of clips.values())if(c.home){
+      c.mesh.geometry=c.home;c.mesh.position.set(0,0,0);c.home=null;
     }
-    for(const m of connected)m.visible=t>=.999;
-    $('qPercent').textContent=Math.round(100*t)+'%';
-    $('qStage').textContent=t>=.999?'Installed · 4195':steps[Math.floor(t*steps.length)];
-    frameCamera(span*ease(t));
+    base=[];active=-1;
   }
-  function open(id){
-    panel.hidden=!['built','cooler','power','drivers','feedback','plugs','entry','imu','mount'].includes(id);
+  function open(view){
+    id=view;panel.hidden=!names.includes(id);
     if(panel.hidden)return;
-    const phases=new Map();
-    for(const m of parts){
-      if(!m.visible)continue;
-      const n=m.name;
-      const move=(order,label,z,x=0,y=0,split=0)=>{
-        phases.set(order,label);
-        moves.push([m,m.position.clone(),order,x,y,z,split]);
-      };
-      const wheel=/^([FR][LR])\/(.*)$/.exec(n);
-      if(n.startsWith('Dock/')){
-        const tag=n.split('/')[2];
-        if(tag==='seat')continue;
-        phases.set(6,'Mate the released connector housings');
-        const direction=tag==='-1'||tag.endsWith('.-1')||tag==='stop'?-1:1;
-        const side=Math.sign(m.geometry.attributes.position.getY(0));
-        move(7,'Return the latches to their edge saddles',0,0,35*side,direction*5);
-      }else if(/^Decoder\/|^Axle\//.test(n))move(2,'Lower the two axle cards onto the support holes',21);
-      else if(/^Pickup\/|^Hall\//.test(n))move(0,'Locate the stationary Hall pickups',0,0,n.split('/')[1][1]==='L'?9:-9);
-      else if(wheel){
-        const [,station,tag]=wheel;
-        if(/^PH (?!header)/.test(tag))move(1,'Seat the six-way PH motor plugs',8);
-        else if(!/^(TT_|Axle_(stud|shaft))/.test(tag)&&id!=='feedback')
-          move(3,'Fit wheel units onto the drive studs',0,0,station[1]==='L'?38:-38);
-      }else if(n==='AV_screw')move(5,'Secure the IMU with the 12 mm screw',35);
-      else if(n==='AU01'||m.parent===groups.roof||/^AM_|^AK_PAN/.test(n))move(8,'Fit the cooling tray and camera bridge',74);
-      else if(/^AG_|^AU0[23]|^Base\/(R2850|Monitor)|^AW[LR]_(?!back)|^AV_(?!nut|bottom)|^Thermal\/(Q02|Bead|Bond)/.test(n))
-        move(4,'Seat the removable modules on the sockets',20);
-      else if(/^Servo\/|^Permit\/|^ServoPlug_/.test(n))move(5,'Install the permit and servo modules',44);
-    }
-    const order=[...phases.keys()].sort((a,b)=>a-b);
-    steps=order.map(k=>phases.get(k));
-    for(const m of moves)m[2]=order.indexOf(m[2]);
-    span=id==='built'?117:id==='cooler'?174:id==='plugs'?115:id==='mount'?18:70;
-    connected=leads.map(([m])=>m).filter(m=>m.visible);
-    if(connected.length)steps.push('Reconnect leads and verify contact order');
-    pose(1);
+    base=parts.map(m=>[m,m.position.clone(),owner.get(m.name)]);
+    for(const c of clips.values())c.home=c.mesh.geometry;
+    const shown=new Set(base.filter(([m])=>m.visible).map(x=>x[2]));
+    range=steps.map((s,i)=>i).filter(i=>id==='built'||Object.keys(steps[i].move).some(g=>shown.has(g)));
+    if(!range.length){panel.hidden=true;return}
+    chapter.replaceChildren(new Option('Installed · 4195','-1'));
+    range.forEach((k,i)=>chapter.add(new Option((i+1)+' · '+steps[k].label,i)));
+    $('qGravity').hidden=$('qChecks').hidden=id!=='built';
+    pose(0);
   }
-  function play(dir){
-    if(frame){
-      cancelAnimationFrame(frame);frame=0;$('qPlay').textContent='Assemble';return;
+  const extent=()=>ease(Math.min(1,progress/11))*.6+ease(T.MathUtils.clamp((progress-55)/13,0,1))*.4;
+  function pose(u){
+    if(bench.on)bench.exit(true);
+    progress=u;
+    slider.value=(1-u/range.length)*1000;
+    const i=Math.min(range.length-1,Math.floor(u)),k=range[i],t=ease(u-i);
+    const {offsets,curves}=poses[k],step=steps[k];
+    const current={...offsets};
+    for(const [key,d] of Object.entries(step.move))
+      current[key]=d.map((v,j)=>v*t+(offsets[key]||zero)[j]);
+    for(const [m,p,key] of base){
+      const d=current[key]||zero;
+      m.position.set(p.x+d[0],p.y+d[1],p.z+d[2]);
     }
-    const now=performance.now();
-    let start=slider.value/1000;
-    if(dir===1&&start===1)start=0;
-    if(dir===-1&&!start)start=1;
-    $('qPlay').textContent='Pause';
+    for(const [name,c] of clips){
+      const mesh=c.mesh;
+      mesh.position.fromArray(current[c.anchors[0]]||zero);
+      const track=step.curves[name];
+      if((!track&&curves[name]===undefined)||u===0){
+        mesh.geometry=c.home;
+        continue;
+      }
+      let a=curves[name],b=a,f=0;
+      if(track){
+        let j=1;
+        while(j<track.length-1&&track[j][0]<t)j++;
+        const [x,start]=track[j-1],[y,end]=track[j];
+        a=start;b=end;f=(t-x)/(y-x);
+      }
+      c.flex??=flexible(c.wire);
+      mesh.geometry=c.flex.update(table,a,b,f);
+    }
+    active=u===0?-1:i;
+    chapter.value=String(active);
+    $('qPercent').textContent=(100-100*u/range.length).toFixed(1)+'%';
+    $('qStage').textContent=active===-1?'Installed · 4195':
+      u===range.length?'Separated · supported parts':(dir<0?'Fit · ':dir>0?'Release · ':'')+step.label;
+    slider.setAttribute('aria-valuetext',$('qStage').textContent);
+    $('qBefore').disabled=u===range.length;
+    $('qAfter').disabled=!u;
+    if(id==='built')review(active===-1?0:k+1);
+    draw(extent());
+  }
+  function play(direction){
+    if(dir===direction){pause();return}
+    pause();dir=direction;
+    if(dir>0&&progress>=range.length)pose(0);
+    if(dir<0&&progress<=0)pose(range.length);
+    $(dir<0?'qPlay':'qReverse').textContent='Pause';
+    let last=performance.now();
     function tick(time){
-      const t=Math.max(0,Math.min(1,start+dir*(time-now)/7200));
-      pose(t);
-      if(dir>0?t<1:t>0)frame=requestAnimationFrame(tick);
-      else {frame=0;$('qPlay').textContent='Assemble'}
+      // Cap frame advances on slow GPUs. Never skip a short insertion.
+      const span=Math.min(125,Math.max(0,time-last))*Number($('qRate').value)/1300;
+      last=time;
+      pose(T.MathUtils.clamp(progress+span*dir,0,range.length));
+      if(progress>0&&progress<range.length||!span)raf=requestAnimationFrame(tick);
+      else pause();
     }
-    tick(now);
+    raf=requestAnimationFrame(tick);
   }
-  slider.oninput=()=>{if(frame)play(1);pose(slider.value/1000)};
-  $('qHome').onclick=()=>{if(frame)play(1);pose(1)};
-  $('qPlay').onclick=()=>play(1);
-  $('qReverse').onclick=()=>play(-1);
-  return {open,stop};
+  function jump(x){
+    pause();pose(T.MathUtils.clamp(x,0,range.length));
+  }
+  slider.oninput=()=>jump((1-Number(slider.value)/1000)*range.length);
+  chapter.onchange=()=>jump(+chapter.value<0?0:+chapter.value+.5);
+  $('qHome').onclick=()=>jump(0);
+  $('qPlay').onclick=()=>play(-1);
+  $('qReverse').onclick=()=>play(1);
+  $('qBefore').onclick=()=>jump(active+1.5);
+  $('qAfter').onclick=()=>jump(active-.5);
+  function focus(items){
+    chassis.updateMatrixWorld(true);
+    const box=new T.Box3();
+    for(const obj of items)if(obj?.visible)box.expandByObject(obj,true);
+    if(box.isEmpty())return;
+    const center=box.getCenter(new T.Vector3());
+    frame(center,Math.max(56,box.getSize(new T.Vector3()).length()*1.55));
+  }
+  $('qServiceFocus').onclick=()=>{
+    if(bench.on)bench.exit(true);
+    const keys=Object.keys(steps[range[Math.max(0,active)]].move);
+    focus(base.filter(([,p,k])=>keys.includes(k)).map(([m])=>m));
+  };
+  let stage=-1;
+  function review(index){
+    if(index===stage)return;
+    stage=index;
+    const r=report.stages[index];
+    const counts={},order=['crossing','overlap','tight','close','interface','review'];
+    const pending=r.issues.map(i=>report.findings[i]).sort((a,b)=>order.indexOf(a[6])-order.indexOf(b[6]));
+    for(const row of pending)counts[row[6]]=(counts[row[6]]||0)+1;
+    const prefix=index?'New or worse than seated':'Installed';
+    $('qReport').textContent=prefix+' · '+r.frames+' poses · '+((counts.overlap||0)+(counts.crossing||0))+
+      ' overlap flags · '+(counts.tight||0)+' tight bends. Full run '+report.frames+' poses.';
+    issues.replaceChildren();
+    for(const [n,row] of pending.entries()){
+      const [,,type,a,b,value,status]=row;
+      issues.add(new Option(status+' · '+a+(b?' / '+b:'')+(type==='solid'?'':' · '+value.toFixed(2)+' mm'),n));
+    }
+    issues.hidden=$('qLocate').disabled=!pending.length;
+    $('qLocate').onclick=()=>{
+      const [,fraction,,a,b]=pending[+issues.value];
+      // Invert smoothstep so review opens precisely at the sampled position.
+      const t=.5-Math.sin(Math.asin(1-2*fraction)/3);
+      jump(index?index-1+T.MathUtils.clamp(t,.00001,.99999):0);
+      focus([objects.get(a),objects.get(b)]);
+    };
+  }
+  $('qGravity').ontoggle=()=>{
+    if(!$('qGravity').open)bench.exit(true);
+    else if(!bench.on)bench.enter();
+  };
+  return {open,stop,get extent(){return extent()}};
+}
+
+function gravityBench({scene,chassis,frame,draw,cam,orbit,getWidth},parts,gravity,prepare){
+  const root=new T.Group(),dock=$('qDock'),which=$('qCase'),slider=$('qTime');
+  let saved=null,raf=0,groups,caseData;
+  scene.add(root);
+  for(const key of Object.keys(gravity.tests))dock.add(new Option(key,key));
+  dock.value='EDGE';
+  function halt(){
+    cancelAnimationFrame(raf);raf=0;$('qDrop').textContent='Run gravity test';
+  }
+  function exit(restore){
+    halt();
+    if(!saved)return;
+    root.clear();chassis.visible=true;
+    if(restore)frame(saved.target,saved.width,saved.position,saved.zoom);
+    saved=null;$('qGravity').open=false;
+  }
+  function enter(){
+    halt();
+    if(!saved){
+      prepare();
+      saved={target:orbit.target.clone(),width:getWidth(),position:cam.position.clone(),zoom:cam.zoom};
+      chassis.updateMatrixWorld(true);
+      chassis.visible=false;
+    }
+    root.clear();
+    const key=dock.value,trial=gravity.tests[key];
+    caseData=trial[which.value];
+    const {x,side}=trial;
+    groups=Array.from({length:3},()=>{
+      const g=new T.Group();
+      g.matrixAutoUpdate=false;root.add(g);
+      return g;
+    });
+    for(const m of parts){
+      const selected=m.name.startsWith('Dock/'+key+'/');
+      if(!selected&&m.name!=='AF01'&&!/^[FR][LR]\/(Hub|Roller|Rim|Wheel_|Spider|Axle|Core|Outer|Blind)/.test(m.name))continue;
+      const clone=m.clone();
+      clone.matrixAutoUpdate=false;
+      clone.matrix.copy(m.matrixWorld);clone.visible=true;
+      const parent=selected?groups[m.name.endsWith('seat')?0:m.name.endsWith('keeper')?2:1]:root;
+      parent.add(clone);
+    }
+    const free=which.value==='free',target=new T.Vector3(x,side*49,free?26:51);
+    frame(target,free?160:64,target.clone().add(new T.Vector3(83,side*39,16)));
+    show(0);
+  }
+  function show(i){
+    slider.value=i;
+    const {x,side,heavy}=gravity.tests[dock.value];
+    for(const [j,[dx,dy,dz,w,a,b,c]] of caseData.frames[i].entries()){
+      const g=groups[j];
+      g.matrix.makeRotationFromQuaternion(new T.Quaternion(a*side,b,c*side,w));
+      g.matrix.multiply(new T.Matrix4().makeTranslation(-x,-side*43,-46));
+      g.matrix.premultiply(new T.Matrix4().makeTranslation(x+dx,side*(43+dy),46+dz));
+      g.matrixWorldNeedsUpdate=true;
+    }
+    const t=i/gravity.rate;
+    const contacts=Object.entries(caseData.contacts).filter(([,time])=>time<=t)
+      .map(([s])=>s.replace(/wheel-?1/,'wheel')).join(' · ');
+    $('qResult').textContent=t.toFixed(2)+' s · final drop '+caseData.drop.toFixed(2)+' mm. '+
+      (which.value==='hook'?'12 g check '+heavy.drop.toFixed(2)+' mm. ':'')+
+      'Contacts so far · '+(contacts||'none')+'. MuJoCo · simplified contact shapes.';
+    draw();
+  }
+  function play(){
+    if(raf){halt();return}
+    if(!saved)enter();
+    const start=performance.now(),from=slider.value>=120?0:+slider.value;
+    $('qDrop').textContent='Pause';
+    function loop(now){
+      const i=Math.min(120,from+Math.floor((now-start)*gravity.rate/4000));
+      show(i);
+      if(i===120)halt();
+      else raf=requestAnimationFrame(loop);
+    }
+    raf=requestAnimationFrame(loop);
+  }
+  dock.onchange=which.onchange=enter;
+  $('qDrop').onclick=play;
+  $('qReturn').onclick=()=>exit(true);
+  slider.oninput=()=>{halt();show(+slider.value)};
+  return {enter,exit,get on(){return !!saved}};
 }
 
 export async function studies(demo,read){

@@ -1284,7 +1284,19 @@ article .row a {
 #demoWheels div {grid-template-columns:22px 1fr 48px 103px}
 #qPlot input {width:100%}
 
-#qService small {text-transform:none}
+#qService small {display:block;text-transform:none;margin:8px 0}
+#qService select {width:100%;min-width:0;text-overflow:ellipsis;font-size:12px}
+#qService details {margin-top:14px;padding-top:12px;border-top:1px solid #334657;font-size:13px}
+#qService summary {cursor:pointer;color:#d3e4ef}
+#qService summary::marker {color:#76e3ca}
+#qService .qRow {display:flex;gap:6px}
+#qRate {flex:0 0 64px}
+#qDock {flex:0 0 88px}
+#qService button {min-width:0;font-size:12px}
+#qStage {font-size:13px;color:#99ebd9;margin:12px 0}
+#qChecks select {margin-bottom:8px}
+#qChecks small:first-of-type {color:#ffc57a}
+#qChecks a {font-size:12px;color:#75ead3}
 #qStage {margin:12px 0 6px}
 #qPercent {color:var(--green)}
 #qPath {max-height:155px}

@@ -22,9 +22,20 @@ def run():
         body=block(x,(44+d/2)*s,49+h/2,w,d,h,.3)
         lift=block(x,(44+(d+35)/2)*s,49+h/2,w,d+35,h)
         a.add(holder,name=key+" saddle",color=cq.Color(.13,.26,.34))
+        keeper=cq.importers.importStep(str(out/("Keeper"+str(85 if power else 30+25*n)+".step"))).val()
+        if s<0:keeper=keeper.rotate((0,0,0),(0,0,1),180)
+        a.add(keeper.translate((x,43*s,46)),name=key+" keeper",color=cq.Color(.15,.63,.64))
         a.add(body,name=key+" envelope",color=cq.Color(.85,.43,.1) if power else cq.Color(.3,.33,.34))
         sweep,foot=bounds(lift),bounds(holder)
-        hits=[k for k,b in obstacles.items() if overlap(b,sweep) or overlap(b,foot)]
+        # One bounding box would fill the edge clip's throat and extend the
+        # thin underside lip into the wheel. Intersect candidate boxes with
+        # the actual open C-profile, including AF01.
+        def clash(b):
+            if overlap(b,sweep):return True
+            if not overlap(b,foot):return False
+            gauge=cq.Solid.makeBox(*[max(.0001,b[i+3]-b[i]) for i in range(3)],cq.Vector(*b[:3]))
+            return holder.intersect(gauge).Volume() > 1e-5
+        hits=[k for k,b in obstacles.items() if clash(b)]
         row.append(dict(path=key,compared=len(obstacles),overlaps=hits))
         obstacles[key]=bounds(body)
         obstacles[key+" holder"]=bounds(holder)

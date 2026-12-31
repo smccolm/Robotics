@@ -187,7 +187,7 @@ def procurement():
     new("R4195","Hub multipole ring",4,"Bonded magnetic composite","ID 13 OD 20.5 depth 1.6 including bond. 16 axial pole pairs","cad/FL-Station.step","Mainrich Magnets RFQ")
     for k in ["FL","FR","RL","RR"]:
         new("AH-"+k,k+" mount",1,"Tough resin","Print and gauge",f"cad/{k}-Cradle.step","In house")
-    for k,n in [("CoolingTray",1),("SocketCarrier",1),("Dock",10),("BridgeShim",2),("ImuSpacer",1)]:
+    for k,n in [("CoolingTray",1),("SocketCarrier",1),("Dock",10),("Keeper85",2),("Keeper130",5),("Keeper155",1),("Keeper180",1),("Keeper205",1),("BridgeShim",2),("ImuSpacer",1)]:
         new(k,k,n,"Tough resin","Print and gauge",f"cad/{k}.step","In house")
     for name,k,n,layers in [("AG01","AG01",2,4),("AF01","Deck",1,4),("N01","Monitor",1,2),("Z02","Return",1,2),("AX","Axle",2,2),("HA","Hub",4,2)]:
         new(name,k,n,"FR4",f"{layers} layers 35 um each"+(". Fill and cap thermal vias. Mark L or S" if k=="AG01" else ""),
