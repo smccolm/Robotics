@@ -714,6 +714,33 @@ article .row a {
 #afLinks a,#afSwitch button {font-size:12px;min-height:31px;padding:0 10px}
 #afSwitch button {margin-right:8px;margin-bottom:10px}
 #afSwitch button[aria-pressed=true] {color:#122422;background:var(--green)}
+#afDrive {display:grid;gap:10px}
+#afDrive #afStatus {font-size:13px;line-height:1.4;min-height:37px;color:#d5e1eb}
+#afDrive button {font-size:12px;min-height:34px;padding:0 8px;touch-action:none;user-select:none}
+#afKeys,.afActions {display:flex;gap:6px}
+#afKeys {display:grid;grid-template-columns:repeat(3,1fr)}
+#afKeys button {font-size:15px;font-family:Consolas,monospace}
+#afKeys .held,#afArm:enabled {background:var(--green);color:#102932}
+.afActions button {flex:1}
+#afStop {color:#ffb2a4;border-color:#8c4942;background:#412629}
+#afTest {flex:1.6}
+#afScope {width:100%;height:88px;background:#0d151d;border-radius:6px}
+.afLegend {display:flex;justify-content:space-between;font-size:11px;gap:6px;color:var(--green)}
+.afLegend span+span {color:var(--amber)}
+#afInfo:has(#afDrive:not([hidden])) {gap:8px}
+#afInfo:has(#afDrive:not([hidden])) #afFacts div {padding:5px 0}
+#afInfo:has(#afDrive:not([hidden])) {padding:16px}
+#afInfo:has(#afDrive:not([hidden])) #afFacts {display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+#afInfo:has(#afDrive:not([hidden])) #afFacts div {display:grid;font-size:12px}
+#afInfo:has(#afDrive:not([hidden])) #afFacts b {font-size:13px;white-space:nowrap}
+#afInfo:has(#afDrive:not([hidden])) #afDesc {font-size:13px}
+#afInfo:has(#afDrive:not([hidden])) #afStatus {min-height:19px}
+#afInfo:has(#afDrive:not([hidden])) .afLegend {flex-wrap:wrap}
+@media(max-height:850px) and (min-width:861px) {
+  #afInfo:has(#afDrive:not([hidden])) #afDesc {display:none}
+  #afInfo:has(#afDrive:not([hidden])) {gap:6px}
+  #afDrive {gap:8px}
+}
 @media(max-width:860px){#compact{grid-template-columns:1fr}#afStage{height:58vh;min-height:375px}#afBar button{padding:0 7px}}
 
 #afFiles {display:flex;margin-left:auto;gap:10px}

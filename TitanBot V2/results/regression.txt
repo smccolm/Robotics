@@ -20,6 +20,12 @@ test_logic (test_compact.Compact.test_logic) ... ok
 test_motion (test_compact.Compact.test_motion) ... ok
 test_print_and_structure (test_compact.Compact.test_print_and_structure) ... ok
 test_schematic_netlist (test_compact.Compact.test_schematic_netlist) ... ok
+test_copper_release (test_compact_power.CompactPower.test_copper_release) ... ok
+test_fixture (test_compact_power.CompactPower.test_fixture) ... ok
+test_motion_results (test_compact_power.CompactPower.test_motion_results) ... ok
+test_paired_load (test_compact_power.CompactPower.test_paired_load) ... ok
+test_solve (test_compact_power.CompactPower.test_solve) ... ok
+test_two_clients (test_compact_power.CompactSocket.test_two_clients) ... ok
 test_fault_sweep_and_weak_response (test_cooling.BlowerTests.test_fault_sweep_and_weak_response) ... ok
 test_live_fault_injection (test_cooling.BlowerTests.test_live_fault_injection) ... ok
 test_no_hot_rearm_after_stop (test_cooling.BlowerTests.test_no_hot_rearm_after_stop) ... ok
@@ -287,6 +293,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 276 tests in 210.336s
+Ran 282 tests in 242.271s
 
 OK

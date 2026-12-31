@@ -2,6 +2,8 @@
 
 30 December 2026 · Digital design review · No physical build qualified
 
+**Current drive and electrical revision** · [Drive the AF build and review the complete power path](Drive.md). The revised KiCad board includes VS and V5 fills. Use the [coupled study](../../results/af-live.json) and [peak-load comparisons](../../results/af-peak.csv) for this revision. The track-only voltage estimates and initial motion runs below are retained for comparison. Screen both fixed-output modules under load before any build decision.
+
 [Full assembly STEP, zipped](TitanBot-AF.zip) · [Control deck subassembly](Deck.step) · [KiCad project](../../electronics/deck/Deck.kicad_pro) · [Schematic](../../exports/Deck.pdf) · [Procurement](buy.csv) · [Fabrication](make.csv)
 
 ![Compact chassis](../../renders/compactAF.png)

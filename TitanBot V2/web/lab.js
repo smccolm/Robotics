@@ -2066,6 +2066,7 @@ async function assemblyStudy(id=filmId) {
   update();
 }
 function select(id) {
+  if (id !== 'compact') window.dispatchEvent(new Event('leave-compact'));
   if (id !== 'twin' && sim?.owner) neutral('stop');
   tab = id;
   option = id === 'validation' ? -18 : 0;

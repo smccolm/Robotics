@@ -152,18 +152,27 @@ def update(r, vm):
     opto = getattr(getattr(r, "gate", None), "led_A", None)
     load = sum(b) + sum(bleed) + (opto or 0.0)
     triple = getattr(supply,"three_series",False)
-    v, i, vs, logic, vl, supply.vin, servo_in = sample(
-        ocv(r.soc)*(1.5 if triple else 1),
-        (0.90 if r.fan else 0.69) + getattr(supply, "extra_logic_A", 0.0),
-        vm,
-        b,
-        drive=supply.setpoint,
-        eta_vm=supply.eff,
-        servo=getattr(supply, "servo_setting", 5.0),
-        window=getattr(supply, "window_board", False),
-        bleed=bleed, opto=opto, source=TRIPLE if triple else PAIR,
-        loop="edge" if getattr(getattr(r,"gate",None),"paired_jaws",False) else getattr(getattr(r,"gate",None),"loop",False),
-    )
+    source_v = ocv(r.soc)*(1.5 if triple else 1)
+    load5 = (0.90 if r.fan else 0.69) + getattr(supply, "extra_logic_A", 0.0)
+    switch = {}
+    if getattr(r,"compact",False):
+        from compact_bus import solve
+        af = solve(source_v,load5,vm,b,bleed,opto,drive=supply.setpoint,
+                   eta_vm=supply.eff,servo=supply.servo_setting)
+        v, i = af["bus"], af["pack_A"]
+        vs,logic = min(af["servos"]),min(af["logic"])
+        vl, supply.vin, servo_in = af["inputs"]
+        switch = dict(ocv_V=source_v, act_A=af["act_A"], source_loss_W=af["source_loss_W"],
+                      return_mV=af["return_mV"], pack_drop_V=source_v-v,
+                      servos_V=af["servos"], logic_nodes_V=af["logic"])
+    else:
+        v, i, vs, logic, vl, supply.vin, servo_in = sample(
+            source_v,load5,vm,b,drive=supply.setpoint,eta_vm=supply.eff,
+            servo=getattr(supply, "servo_setting", 5.0),
+            window=getattr(supply, "window_board", False),
+            bleed=bleed, opto=opto, source=TRIPLE if triple else PAIR,
+            loop="edge" if getattr(getattr(r,"gate",None),"paired_jaws",False) else getattr(getattr(r,"gate",None),"loop",False),
+        )
     r.volts, r.amps = quantize(v), quantize(i)
     if r.tool:
         r.tool.rail = vs
@@ -175,7 +184,7 @@ def update(r, vm):
     margin = min(vl - 6.0, supply.vin - 4.5, servo_margin)
     r.power_sample = dict(servo_V=vs, logic_V=logic, servo_input_V=servo_in,
                           servo_margin_V=servo_margin, servo_A=load, margin_V=margin,
-                          contact_solver=bool(r.tool))
+                          contact_solver=bool(r.tool), **switch)
     supply.minima = [
         min(x, y) for x, y in zip(supply.minima, (v, vs, logic, margin), strict=True)
     ]

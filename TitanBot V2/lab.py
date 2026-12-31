@@ -21,11 +21,12 @@ THREE = ROOT.parent / "Simulation/node_modules/three"
 ASSETS = {
     "/": ROOT / "web/index.html",
     "/compact.js": ROOT/"web/compact.js",
+    "/compact_drive.js": ROOT/"web/compact_drive.js",
     **{f"/af-{n}.json": OUT/f"af-{n}.json" for n in ("wires","routes","model")},
     **{f"/af-{n}.csv": OUT/f"af-{n}.csv" for n in ("fit","fea")},
     **{f"/compact/{n}": ROOT/"fabrication/compact"/n for n in
        ("compact.bin","harness.csv","migration.csv","AF02.stl","AF07.stl","AF08.stl","Deck.step",
-        "make.csv","buy.csv","service.csv","TitanBot-AF.zip","README.md")},
+        "make.csv","buy.csv","service.csv","Pinout.pdf","TitanBot-AF.zip","README.md")},
     "/Deck.pdf": ROOT/"exports/Deck.pdf",
     "/Deck.kicad_pcb": ROOT/"electronics/deck/Deck.kicad_pcb",
     "/roller-template.csv": ROOT/"bench/roller-template.csv",
@@ -439,10 +440,11 @@ ASSETS["/Thermal.pdf"]=ROOT/"exports/Thermal.pdf"
 
 
 class Bench:
-    def __init__(self):
-        self.mobile=False
-        self.levelled=False
-        self.rail = "rolling"
+    def __init__(self, *, compact=False):
+        self.compact=compact
+        self.rear="af_live" if compact else "guard"
+        self.mobile=self.levelled=compact
+        self.rail = "edge" if compact else "rolling"
         self.r = self.unloaded()
         self.opening = None
         self.fit_supply(5)
@@ -456,7 +458,7 @@ class Bench:
     def unloaded(self):
         from design import MASS
         drive=self.wheelset()
-        return Rig(drive=drive,mass=MASS+drive.added_kg,rear='guard')
+        return Rig(drive=drive,mass=MASS+drive.added_kg,rear=self.rear)
 
     def wheelset(self):
         if self.rail in O_RAILS:
@@ -520,6 +522,8 @@ class Bench:
         if self.owner is not None and socket != self.owner:
             return
         if action == "supply":
+            if self.compact:
+                return
             if self.r.armed or self.r.ctrl.brake or self.r.tool or self.fault != "clear":
                 return
             if m.get("mode") not in ("pack", "fast", "slow", "low", "installed", "seated", "keyed", "mobile", "levelled", *O_RAILS):
@@ -555,7 +559,7 @@ class Bench:
             if action == "payload":
                 self.opening = None
                 from support_foot import AB
-                self.r = plant(42004, "washer", drive=self.wheelset(),foot=AB if self.mobile else None,rear='guard')
+                self.r = plant(42004, "washer", drive=self.wheelset(),foot=AB if self.mobile else None,rear=self.rear)
                 self.fit_supply(42004)
                 if self.rail in JAW_RAILS:
                     # The support tray is in place and inspection was confirmed
@@ -735,6 +739,7 @@ class Bench:
                         continue
                 if not continue_after_step:
                     state = self.r.state()
+                    state["compact"] = self.compact
                     state["rail"] = self.rail
                     state["mobile"] = self.mobile
                     state["level"] = None
@@ -816,6 +821,7 @@ class Bench:
 
 def app(port):
     bench = Bench()
+    compact = Bench(compact=True)
 
     @web.middleware
     async def local(req, handler):
@@ -839,10 +845,11 @@ def app(port):
         return web.json_response(dict(blocks=base.BLOCKS))
 
     async def context(_):
-        task = asyncio.create_task(bench.loop())
+        tasks = [asyncio.create_task(b.loop()) for b in (bench,compact)]
         yield
-        task.cancel()
-        await asyncio.gather(task, return_exceptions=True)
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
 
     application = web.Application(middlewares=[local])
     for path in ASSETS:
@@ -854,6 +861,7 @@ def app(port):
     application.router.add_get("/catalog.json", catalogue)
     application.router.add_get("/world", config)
     application.router.add_get("/sim", bench.stream)
+    application.router.add_get("/af-sim", compact.stream)
     application.cleanup_ctx.append(context)
     return application
 

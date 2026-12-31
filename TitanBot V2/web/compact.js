@@ -1,9 +1,12 @@
 import * as T from 'three';
 import {OrbitControls} from '/OrbitControls.js';
+import {driveView} from '/compact_drive.js';
 
 const $=id=>document.getElementById(id);
 const all=query=>Array.from(document.querySelectorAll(query));
 const views={
+  drive:['Drive simulation','Escape stops the drive. The test interrupts the radio after three moves.',
+    [-410,-610,475],[0,0,53],630,[]],
   built:['Compact chassis','The controller plugs directly into the upper deck. One printed guard protects both switches. All four wheel assemblies retain their AE geometry.',
     [-285,-480,263],[6,0,67],405,[['Rear extension','90 → 21 mm'],['Controller height','−15.6 mm'],['Upper deck','285 × 86 mm'],['Conductor length','14.06 → 3.43 m']]],
   guard:['Rear controls','Four through-bolts clamp the guard to a local stiffener. Toggle the levers to inspect the nominal power path.',
@@ -12,7 +15,7 @@ const views={
     [-56,-155,515],[-9,0,48],350,[['Old routes mapped','144 / 144'],['Mating XH ports','10'],['Local sensor pairs','10']]],
   under:['Lower connections','Deck viewed from below with the lower chassis removed. The motor pairs, encoders and sonar unplug from this side.',
     [-30,-158,-440],[-7,0,44],345,[['Motor ports','4 × 2 pins'],['Encoder ports','2 × 4 pins'],['Sonar','4 pins']]],
-  deck:['Control deck','Projected copper by net. Top tracks are amber, bottom tracks cyan, inner signals violet. The GND plane is represented by its contacts.',
+  deck:['Control deck','Top tracks are amber, bottom tracks cyan, inner signals violet. Open KiCad to see the filled VS, V5 and ground planes.',
     [-10.5,-.01,500],[-10.5,0,46],324,[['PCB thickness','1.6 mm'],['Copper layers','4'],['Plated contact pads','260']]]
 };
 let init;
@@ -49,7 +52,9 @@ async function mount(){
   async function read(path,kind='json'){
     const r=await fetch('/'+path);if(!r.ok)throw Error(path);return r[kind]();
   }
-  const [data,buf,wires,routes]=await Promise.all([read('af-model.json'),read('compact/compact.bin','arrayBuffer'),read('af-wires.json'),read('af-routes.json')]);
+  const [data,buf,wires,routes,world]=await Promise.all([read('af-model.json'),read('compact/compact.bin','arrayBuffer'),read('af-wires.json'),read('af-routes.json'),read('world')]);
+  const chassis=new T.Group();
+  scene.add(chassis);
   const groups={},levers={},leads=[],traces=[],mats=new Map();
   function mat(color,metal=false){
     const key=color+metal;
@@ -65,7 +70,7 @@ async function mount(){
     geo.computeVertexNormals();
     const item=new T.Mesh(geo,mat(color,/lever|nut|Pillar|M[1-4]x|bolt|screw|washer|bushing|Axle|Post/.test(name)));
     item.name=name;
-    if(!groups[group]){groups[group]=new T.Group();scene.add(groups[group])}
+    if(!groups[group]){groups[group]=new T.Group();chassis.add(groups[group])}
     if(name.endsWith('_lever')){
       const sw=name.split('_')[0],pivot=new T.Group();
       pivot.position.set(-142.5,sw==='MAIN'?-19:19,65.39);
@@ -81,7 +86,7 @@ async function mount(){
     const path=new T.CurvePath();
     pts.slice(1).forEach((p,i)=>path.add(new T.LineCurve3(pts[i],p)));
     const mesh=new T.Mesh(new T.TubeGeometry(path,Math.max(24,Math.ceil(w.mm*3)),w.r,9,false),mat(w.color));
-    scene.add(mesh);leads.push([mesh,w]);
+    chassis.add(mesh);leads.push([mesh,w]);
   }
   const select=$('afNet'), contacts={};
   function conductor(net,geom,color,order=1){
@@ -107,13 +112,19 @@ async function mount(){
     }
   }
   for(const net of [...new Set([...Object.keys(contacts),...wires.map(w=>w.net)])].sort())select.add(new Option(net,net));
+  const run=driveView(scene,chassis,groups.drive,world,draw,(wide)=>{
+    width=wide?3160:630;
+    cam.zoom=1;cam.position.set(-410,-610,wide?1590:475);
+    orbit.target.set(0,0,wide?0:53);
+    orbit.update();resize();
+  });
   let main=false,drive=false;
   function switches(){
     for(const [button,state,name,l,r] of [['afMain',main,'MAIN','Main on','Main off'],['afCut',drive,'CUT','Drive on','Drive cut']]){
       $(button).setAttribute('aria-pressed',String(state));$(button).textContent=state?l:r;
       levers[name].rotation.y=state?0:-25*Math.PI/180;
     }
-    $('afState').textContent=main?(drive?'Actuator supply requested. Permissive logic still applies.':'Logic powered. Motor and servo supply open.'):'Main open. Downstream supplies off.';
+    $('afState').textContent='Switch preview only. '+(main?(drive?'Actuator supply requested. Permissive logic still applies.':'Logic powered. Motor and servo supply open.'):'Main open. Downstream supplies off.');
     draw();
   }
   $('afMain').onclick=()=>{main=!main;switches()};
@@ -131,8 +142,12 @@ async function mount(){
     draw();
   }
   function show(key){
+    if(id==='drive') run.close();
     id=key;
+    const live=id==='drive';
     const [title,desc,position,target,span,metrics]=views[id];
+    $('afDrive').hidden=!live;
+    $('afNet').hidden=$('afNetLabel').hidden=$('afLinks').hidden=live;
     $('afSwitch').hidden=id!=='guard';
     $('afTitle').textContent=title;$('afDesc').textContent=desc;
     $('afFacts').replaceChildren(...metrics.map(([k,v])=>{
@@ -145,8 +160,13 @@ async function mount(){
     width=span;
     cam.zoom=1;cam.position.set(...position);orbit.target.set(...target);
     orbit.update();resize();trace();
+    if(live){
+      levers.MAIN.rotation.y=levers.CUT.rotation.y=0;
+      run.open();
+    }else switches();
   }
   all('[data-af]').forEach(b=>b.onclick=()=>{select.value='';show(b.dataset.af)});
+  window.addEventListener('leave-compact',()=>{if(id==='drive') show('built')});
   select.onchange=()=>{if(select.value&&['built','guard'].includes(id))show('service');else trace()};
   switches();show('built');
 }

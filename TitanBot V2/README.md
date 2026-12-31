@@ -6,7 +6,11 @@
 
 ![Compact upper deck and printed switch guard](renders/compactAF.png)
 
-The AF upper deck combines the bridge, controller carrier, three distribution boards and sonar buffer. The rear extension is 21 mm and the harness totals 3.43 m including service loops. All four drive groups retain their AE geometry. Start with **Compact V2** and use **Wiring** or **PCB** to trace a net. The **AE twin** and its older studies are preserved for comparison.
+The AF upper deck combines the bridge, controller carrier, three distribution boards and sonar buffer. The rear extension is 21 mm and the harness totals 3.43 m including service loops. All four drive groups retain their AE geometry. Start with **Compact V2 → Drive** to drive the compact build. Use **Wiring** or **PCB** to trace a net. The **AE twin** and its older studies are preserved for comparison.
+
+[Compact drive and power evidence](fabrication/compact/Drive.md) · [Worst loads](results/af-peak.csv) · [Tolerance sweep](results/af-tolerance.csv) · [Motion results](results/af-live.json)
+
+The live AF simulation now uses the routed deck and harness, including the return plane, motor leads and connector losses. The 5 V module choice still depends on screening at the loads. A nominal 5 V servo source fails the 3 A peak case.
 
 ## AE rear switch guard and installed example
 

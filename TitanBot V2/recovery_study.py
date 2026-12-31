@@ -109,7 +109,7 @@ def run_one(args, *, window=None, timing=None, interrupt=None, three_series=Fals
                     r.ctrl.use_mobile_panel(False,*rear)
                 elif rear in ("tuned","final"):
                     r.ctrl.use_mobile_panel(rear=="tuned",0.,80)
-                elif rear in ("balanced","guard"):
+                elif rear in ("balanced","guard","af_live"):
                     r.ctrl.use_mobile_panel()
             assert r.ctrl.send(0, INSPECTED)
         else:

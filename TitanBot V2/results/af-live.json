@@ -1,0 +1,48 @@
+{
+  "new": {
+    "cases": 640,
+    "passed": 640,
+    "issues": {},
+    "injected": 0,
+    "stopped": 0,
+    "minima": {
+      "min_vm_V": 3.027184,
+      "min_bus_V": 10.670308,
+      "min_logic_V": 4.9587,
+      "min_servo_V": 4.93551,
+      "min_input_margin_V": 4.619321
+    },
+    "maxima": {
+      "peak_pack_A": 1.616625,
+      "peak_servo_A": 1.45,
+      "peak_surface_C": 41.475797
+    }
+  },
+  "plan": {
+    "cases": 704,
+    "passed": 704,
+    "issues": {},
+    "injected": 96,
+    "stopped": 96,
+    "minima": {
+      "min_vm_V": 3.027025,
+      "min_bus_V": 10.677946,
+      "min_logic_V": 4.958632,
+      "min_servo_V": 4.935458,
+      "min_input_margin_V": 4.614637
+    },
+    "maxima": {
+      "peak_pack_A": 1.598747,
+      "peak_servo_A": 1.45,
+      "peak_surface_C": 41.446902
+    }
+  },
+  "reaction": {
+    "cases": 320,
+    "passed": 320
+  },
+  "cuts": {
+    "cases": 960,
+    "max_drop": 2.6266881379875358
+  }
+}

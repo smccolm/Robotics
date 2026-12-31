@@ -45,6 +45,7 @@
           <div id="afView"></div>
           <div id="afBar" aria-label="Compact assembly viewpoints">
             <button data-af="built" aria-pressed="true">Assembly</button>
+            <button data-af="drive">Drive</button>
             <button data-af="guard">Switches</button>
             <button data-af="service">Wiring</button>
             <button data-af="under">Underside</button>
@@ -57,7 +58,29 @@
           <h2 id="afTitle">Compact chassis</h2>
           <p id="afDesc">The control board doubles as the upper deck. Both switches sit under a single printed guard.</p>
           <div id="afFacts"></div>
-          <label for="afNet">Trace a connection</label>
+          <div id="afDrive" hidden>
+            <p id="afStatus" role="status">Connecting to the simulator…</p>
+            <div class="afActions">
+              <button id="afArm" disabled>Check jaws</button>
+              <button id="afStop">Stop</button>
+              <button id="afReset">Reset</button>
+            </div>
+            <div id="afKeys" aria-label="Hold a key or button to drive">
+              <button data-axis="q" aria-label="Turn left">Q ↶</button>
+              <button data-axis="w" aria-label="Forward">W ↑</button>
+              <button data-axis="e" aria-label="Turn right">E ↷</button>
+              <button data-axis="a" aria-label="Strafe left">A ←</button>
+              <button data-axis="s" aria-label="Reverse">S ↓</button>
+              <button data-axis="d" aria-label="Strafe right">D →</button>
+            </div>
+            <div class="afActions">
+              <button id="afTest" disabled>Run link-loss test</button>
+              <button id="afCamera">Wide view</button>
+            </div>
+            <canvas id="afScope" role="img" aria-label="Last six seconds of simulated pack current and voltage drop"></canvas>
+            <div class="afLegend"><span>● Main current · 0–5 A</span><span>● Pack drop · 0–1 V</span></div>
+          </div>
+          <label id="afNetLabel" for="afNet">Trace a connection</label>
           <select id="afNet"><option value="">All wiring</option></select>
           <p id="afPins"></p>
           <div id="afSwitch" hidden>
@@ -68,6 +91,7 @@
             <a href="/compact/README.md" download>Build notes</a>
             <a href="/compact/harness.csv" download>Harness</a>
             <a href="/compact/service.csv" download>Pinout</a>
+            <a href="/compact/Pinout.pdf" target="_blank">A3 map ↗</a>
             <a href="/compact/migration.csv" download>Wire map</a>
             <a href="/Deck.pdf" target="_blank">Schematic ↗</a>
             <a href="/Deck.kicad_pcb" download>KiCad</a>

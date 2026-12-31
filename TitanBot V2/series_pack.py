@@ -18,6 +18,9 @@ def install(r, *, baseline=False, loop=False):
         r.gate.loop = True
         r.drive_supply.extra_logic_A += .004 if r.gate.paired_jaws else .003
     r.volts = r.low = 1.5 * ocv(r.soc)
+    if getattr(r,"compact",False):
+        from compact_bus import install as install_deck
+        install_deck(r)
 
 
 def measure(point, source=TRIPLE, *, drive=3.432, eta=.85, amps=3, setting=5.08):

@@ -49,6 +49,9 @@ def board(runs):
                 a.append(f'(segment(start {pos(x,y)})(end {pos(u,v)})(width {r["width"]})(layer "{LAYERS[l]}")(net {net}))')
     a.extend(['(gr_rect(start 27 72)(end 312 158)(stroke(width .05)(type default))(fill none)(layer "Edge.Cuts"))',
               f'(zone(net {num["GND"]})(net_name "/GND")(layer "In1.Cu")(hatch edge .5)(connect_pads yes(clearance .25))(min_thickness .20)(filled_areas_thickness no)(fill yes(thermal_gap .3)(thermal_bridge_width .3))(polygon(pts(xy 27.5 72.5)(xy 311.5 72.5)(xy 311.5 157.5)(xy 27.5 157.5))))'])
+    # Keep point-to-point routes and reinforce on the two outer layers.
+    for layer,n in (("F.Cu","VS"),("B.Cu","V5")):
+        a.append(f'(zone(net {num[n]})(net_name "/{n}")(layer "{layer}")(hatch edge .5)(connect_pads yes(clearance .25))(min_thickness .25)(filled_areas_thickness no)(fill yes(thermal_gap .3)(thermal_bridge_width .3))(polygon(pts(xy 27.5 72.5)(xy 311.5 72.5)(xy 311.5 157.5)(xy 27.5 157.5))))')
     # Labels are offset from the drill field to keep solder access clear.
     labels=[(-142.5,28,"CUT"),(-142.5,-28,"MAIN"),(-142.5,0,"AF01"),(9,39,"TITANBOT    /    AF01"),(-65,-15,"F1"),(-55,-32,"BAT +"),(-51,-21,"-")]
     for n in ("FL","FR","RL","RR","CAM","BLE","FAN","MAG","PING","TEMP","IMU","ENCF","ENCR","AA1","AA2","AA3"):

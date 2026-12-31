@@ -326,7 +326,7 @@ def regression():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene", "servo", "saddle", "compact"):
+    for js in ("lab", "scene", "servo", "saddle", "compact", "compact_drive"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -545,6 +545,7 @@ def pack():
             "rear_mount.py", "rear_cad.py", "rear_study.py", "balance_study.py",
             "foot_trials.py", "support_foot.py", "foot_cad.py", "mounted_fea.py", "mounted_report.py",
             "compact_parts.py", "compact_fit.py", "deck.py", "deck_router.cpp", "web/compact.js",
+            "compact_plane.py","compact_bus.py","compact_power.py","web/compact_drive.js","results/af-plane.json",
             "fabrication/compact/compact.bin", "fabrication/compact/TitanBot-AF.zip",
             "exports/Deck.pdf", "electronics/deck/Deck.kicad_pcb", "electronics/deck/Deck.kicad_sch",
             "guard.py", "guard_cad.py", "guard_fea.py", "guard_study.py", "guard_trials.py",
@@ -1068,7 +1069,10 @@ def main():
             call(PY,part+".py")
         call(PY,"guard_trials.py","compact")
         call(PY,"compact_mount.py")
-        call(PY,"-m","unittest","-v","test_compact")
+        call(PY,"compact_plane.py")
+        call(PY,"guard_trials.py","live")
+        call(PY,"compact_power.py","--report")
+        call(PY,"-m","unittest","-v","test_compact","test_compact_power")
     if q.action in ("test", "rebuild"):
         verify()
 
