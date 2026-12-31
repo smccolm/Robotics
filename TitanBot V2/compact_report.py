@@ -24,6 +24,9 @@ def buying():
         "Include mounting hardware. Check pin order, DC inrush and low-current wetting before selection.")
     def dk(k,name,q,p,check):
         buy(k,name,q,p,"DigiKey","https://www.digikey.com/en/products/result?keywords="+p,check)
+    items["B14"].update(evidence="C277946 footprint and envelope",model_groups="AM02 except carrier",
+        verification="TinyTronics 002132. Check batch, headerless board, guide clearance, OV2640 flex, 5V/GND legends and card access.")
+    items["U03"].update(quantity=5,verification="Four 9 x 4 cuts plus one 10 x 7.2 under OV2640 on SD shell. Nominal 0.132 mm. Check adhesion.")
     pin_count=Counter(sum(k.split(".")[0]==ref for k in PADS) for ref in XH)
     for i,q in sorted(pin_count.items()):
         dk(f"AFH{i}","Straight header",q,f"B{i}B-XH-A(LF)(SN)","JST XH. Check keyed side and hole fit against coupon.")
@@ -33,7 +36,7 @@ def buying():
     dk("AFW1","Motor pair wire","by schedule","30-02569","22 AWG. Confirm OD <=1.48 mm. Mark both ends.")
     dk("AFW2","Accessory wire","by schedule","39126 0101000","26 AWG. Confirm OD <=1.10 mm, sample flexibility and crimp.")
     buy("AFR","Resin","by volume","Blu Lava Black","Siraya Tech",
-        "https://siraya.tech/products/blu-lava-pclike-tough-resin","Guard and four cradles. Cure coupons before dimensional checks.")
+        "https://siraya.tech/products/blu-lava-pclike-tough-resin","Guard, motor cradles, camera carrier and gauge. Measure cured coupons.")
     buy("AH03","Motor cross screw",8,"SSCF-M2.5-30-A2","Accu",
         "https://www.accu.co.uk/metric-cap-head-screws/642004-SSCF-M2-5-30-A2","2 mm key. Fit before wheels.")
     buy("AH04","Motor cross nut",8,"HPN-M2.5-A2","Accu",
@@ -46,7 +49,7 @@ def buying():
         "22 uF 10 V. Bar is positive. One on each AK01. Verify leakage, pulse current and capacitance.")
     buy("AK03","Cable joint insulation and relief","1 tube","3145 90ML CLR MIL-A-46146","DigiKey",
         "https://www.digikey.com/en/products/detail/dow/3145-90ML-CLR-MIL-A-46146/11494999",
-        "DOWSIL 3145 clear. Test adhesion, cure through section, pull and bend before use on a servo lead.")
+        "DOWSIL 3145 clear. Test adhesion, cure through section, pull and bend before use on servo and camera leads.")
     stations={}
     for var in "LS":
         for row in read(f"electronics/ag/{var}/parts.csv"):
@@ -60,7 +63,7 @@ def buying():
 
 def making():
     old=read("fabrication/current/make.csv")
-    retired="D002 D020 D026 D048 N01-support Titan J03 J04 J05 J06 AE01".split()
+    retired="D002 D020 D026 D046 D047 D048 N01-support Titan J03 J04 J05 J06 AE01".split()
     retired.extend(("D004","AD01-G2","AD01-G6","AD02-G2","AD02-G6","AD03"))
     table(FAB/"retired.csv",["id","item"],[[r["id"],r["item"]] for r in old if r["id"] in retired])
     result=[]
@@ -74,7 +77,7 @@ def making():
             if n in ("D034","Y01"):material,method="G10","Route 3 mm laminate from STEP. Confirm stiffness."
             if n.startswith("AD0") or n=="Y12":
                 material,method="PA12","MJF then finish contact faces, taps and bores. Repeat leveling and hot creep checks."
-            if n in ("D046","AB03","AB04"):
+            if n in ("AB03","AB04"):
                 material,method="POM-C","Machine only after spline and bushing coupon. Test slip at peak jaw load."
             if n in ("D057","D059","D061","D063","O08","O04"):
                 material,method="PEEK candidate","Keep original wheel CAD. Finish-machine bearing and axle fits. Pending fit, overmould and load validation."
@@ -103,6 +106,17 @@ def making():
                  route="Print, post-cure, finish flats and gauge both bores" if printed else "Route, lap to selected thickness",
                  solid=k+".step",additional=k+(".stl" if printed else ".dxf"),x_mm=x,y_mm=y,z_mm=z,
                  volume_mm3=round(info["volume"],4),supplier="In house" if printed else "PCBWay RFQ")
+        result.append(r)
+    import cadquery as cq
+    for k,label,method in [
+        ("AM01","Camera carrier","Gauge the cured spline before printing. Confirm both catch releases. AM02.step shows B14 fitted."),
+        ("AM03","Pan spline gauge","Print adjacent to carrier trial in matching orientation. Check the three fits and record the selected profile.")]:
+        body=cq.importers.importStep(str(FAB/(k+".step"))).val()
+        b=body.BoundingBox()
+        r=dict.fromkeys(old[0],"")
+        r.update(id=k,item=label,quantity=1,material="Blu Lava Black",route=method,
+                 solid=k+".step",additional=k+".stl",x_mm=round(b.xlen,3),y_mm=round(b.ylen,3),
+                 z_mm=round(b.zlen,3),volume_mm3=round(body.Volume(),4),supplier="In house")
         result.append(r)
     table(FAB/"make.csv",list(old[0]),[list(r.values()) for r in result])
 

@@ -9,7 +9,7 @@ B10,Controller,1,ESP32-S3-DevKitC-1U-N16R8,Mouser,https://www.mouser.com/en/Prod
 B11,2.4 GHz dipole,1,944,Adafruit,https://www.adafruit.com/product/944,outline,"100 long 2 dBi RP-SMA. Diameter, joint and bend sweep approximate",2G4 whip
 B12,U.FL to RP-SMA,1,852,Adafruit,https://www.adafruit.com/product/852,drawing,Adafruit C933 drawing. RG178 150 cable with 1/4-36 UNS bulkhead. Verify flat and strain relief,UFL mast|RF washer|RF nut
 B13,BLE core,1,580012548,e-Gizmo,https://e-gizmo.net/gizmoshop/index.php?page=11&product_id=1199&route=product%2Fproduct,outline,HM-10 26.9 x 13 x 2.2. Confirm bare 3.3 V module and radio keep-out,BLE module
-B14,Camera board and OV2640,1,ESP32CAM,TinyTronics,https://www.tinytronics.nl/en/development-boards/microcontroller-boards/with-wi-fi/esp32-cam-wifi-and-bluetooth-board-with-ov2640-camera,outline,"27 x 40.5 x 4.5 body. Measure FPC and lens stack, remove headers for fit",Camera ESP32|Lens
+B14,Camera board and OV2640,1,ESP32CAM,TinyTronics,https://www.tinytronics.nl/en/development-boards/microcontroller-boards/with-wi-fi/esp32-cam-wifi-and-bluetooth-board-with-ov2640-camera,C277946 footprint and envelope,"TinyTronics 002132. Check batch, headerless board, guide clearance, OV2640 flex, 5V/GND legends and card access.",AM02 except carrier
 B15,Sonar,1,3942,Adafruit,https://www.adafruit.com/product/3942,outline,HC-SR04 45.5 x 20 x 15.5 without header. Verify 5 V interface,Sonar board|Sonar can
 B16,IMU,1,OTH40336030165,Open Impulse,https://www.openimpulse.com/blog/products-page/sensors/mpu6500-accelerometer-and-giroscope-module/,outline,"GY-6500 25 x 15. Verify chip, height, axes and I2C ID",MPU6500
 B17,Compass,1,GY-271,QQ Trading,https://qqtrading.com.my/sensors/3-axis-magnetic-field-sensor-module-gy-271-hmc5883l,outline,QMC5883L 14.35 x 13.16 x 3.4. Reject HMC substitution,QMC5883
@@ -61,7 +61,7 @@ B74,Shielded miniature radial bearing,72,MR52ZZ,Wych Bearings,https://www.wychbe
 B25,Schmitt permit NAND,1,SN74AHCT132N,Texas Instruments,https://www.ti.com/product/SN74AHCT132/part-details/SN74AHCT132N,loop,Schmitt NAND PDIP-14 replaces AHCT00,
 Y22,Protected 3S pack RFQ,1,TB-Y22 protected 3S1P assembly,SIMPOWER,https://www.simpower.co.nz/custom-designed-built-battery-packs/,series,Factory only. 58 x 70 x 22.5 mm envelope including protection. 100 mOhm factory limit at BAT. No supplier acceptance,
 Y50,Off-board matching charger RFQ,1,TB-Y50 matched isolated charger,SIMPOWER,https://www.simpower.co.nz/,series,Off board. Custom companion requirement pending supplier approval. Do not substitute B50,
-U03,Adhesive film cuts,4,9472LE,3M,https://www.3m.com/3M/en_US/p/dc/v000233777/,window,9 by 4 mm transfer film per face nominal 0.132 mm,
+U03,Adhesive film cuts,5,9472LE,3M,https://www.3m.com/3M/en_US/p/dc/v000233777/,window,Four 9 x 4 cuts plus one 10 x 7.2 under OV2640 on SD shell. Nominal 0.132 mm. Check adhesion.,
 AA-J3,Servo control J3,1,5442248,DigiKey,https://www.digikey.com/en/products/detail/phoenix-contact/5442248/4390268,AA01,3.5 mm horizontal,
 AA-J4,Servo control J4,1,TSW-103-07-G-S,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/TSW-103-07-G-S/1101324,AA01,2.54 mm single row,
 AA-J5,Servo control J5,1,TSW-103-07-G-S,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/TSW-103-07-G-S/1101324,AA01,2.54 mm single row,
@@ -133,12 +133,12 @@ AFP4,Cable housing,4,XHP-4,DigiKey,https://www.digikey.com/en/products/result?ke
 AFT,Crimp terminal,29,SXH-001T-P0.6,DigiKey,https://www.digikey.com/en/products/result?keywords=SXH-001T-P0.6,AF candidate,Inspect bellmouth and pull force. Crimp barrel must match jacket diameter.,AF
 AFW1,Motor pair wire,by schedule,30-02569,DigiKey,https://www.digikey.com/en/products/result?keywords=30-02569,AF candidate,22 AWG. Confirm OD <=1.48 mm. Mark both ends.,AF
 AFW2,Accessory wire,by schedule,39126 0101000,DigiKey,https://www.digikey.com/en/products/result?keywords=39126 0101000,AF candidate,"26 AWG. Confirm OD <=1.10 mm, sample flexibility and crimp.",AF
-AFR,Resin,by volume,Blu Lava Black,Siraya Tech,https://siraya.tech/products/blu-lava-pclike-tough-resin,AF candidate,Guard and four cradles. Cure coupons before dimensional checks.,AF
+AFR,Resin,by volume,Blu Lava Black,Siraya Tech,https://siraya.tech/products/blu-lava-pclike-tough-resin,AF candidate,"Guard, motor cradles, camera carrier and gauge. Measure cured coupons.",AF
 AH03,Motor cross screw,8,SSCF-M2.5-30-A2,Accu,https://www.accu.co.uk/metric-cap-head-screws/642004-SSCF-M2-5-30-A2,AF candidate,2 mm key. Fit before wheels.,AF
 AH04,Motor cross nut,8,HPN-M2.5-A2,Accu,https://www.accu.co.uk/hexagon-nuts/7886-HPN-M2-5-A2,AF candidate,5 mm AF x 2 mm thick. Test hex coupons.,AF
 AJ01,C4 and C5 servo input reservoir,2,6SEPC560MW,DigiKey,https://www.digikey.com/en/products/detail/panasonic-industry/6SEPC560MW/4204202,AF candidate,"Panasonic OS-CON 560 uF 6.3 V. Underside of deck. Positive to VS. Check startup surge, leakage and stability.",AF
 AK02,Local servo bypass C1,3,T598B226M010ATE070,DigiKey,https://www.digikey.com/en/products/detail/kemet/T598B226M010ATE070/16672628,AF candidate,"22 uF 10 V. Bar is positive. One on each AK01. Verify leakage, pulse current and capacitance.",AF
-AK03,Cable joint insulation and relief,1 tube,3145 90ML CLR MIL-A-46146,DigiKey,https://www.digikey.com/en/products/detail/dow/3145-90ML-CLR-MIL-A-46146/11494999,AF candidate,"DOWSIL 3145 clear. Test adhesion, cure through section, pull and bend before use on a servo lead.",AF
+AK03,Cable joint insulation and relief,1 tube,3145 90ML CLR MIL-A-46146,DigiKey,https://www.digikey.com/en/products/detail/dow/3145-90ML-CLR-MIL-A-46146/11494999,AF candidate,"DOWSIL 3145 clear. Test adhesion, cure through section, pull and bend before use on servo and camera leads.",AF
 AGB1,"AG01 L.U1, S.U1",2,TPSM63606RDLR,Texas Instruments,https://www.ti.com/product/TPSM63606/part-details/TPSM63606RDLR,AF candidate,"Assembly lot. Confirm value, orientation, bias derating and effective capacitance.",AF
 AGB2,"AG01 L.C1, L.C2, S.C1, S.C2",4,GRM32ER71H106KA12L,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM32ER71H106KA12L/2548481,AF candidate,"Assembly lot. Confirm value, orientation, bias derating and effective capacitance.",AF
 AGB3,"AG01 L.C3, L.C4, S.C3, S.C4",4,GRM32ER71A476KE15L,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM32ER71A476KE15L/2039091,AF candidate,"Assembly lot. Confirm value, orientation, bias derating and effective capacitance.",AF

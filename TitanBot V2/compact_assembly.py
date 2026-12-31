@@ -25,7 +25,7 @@ def jacket(w):
     if "outer" in w:
         seat=cq.Vector(*w["outer"][-1])
         trim=(seat-edges[-1].endPoint()).Length
-        assert abs(trim-6.6)<1e-5 and edges[-1].Length()>trim
+        assert abs(trim-w.get("strip_mm",6.6))<1e-5 and edges[-1].Length()>trim
         edges[-1]=cq.Edge.makeLine(edges[-1].startPoint(),seat)
     path=cq.Wire.assembleEdges(edges)
     start=edges[0]
@@ -49,6 +49,7 @@ def build():
     for group in groups.values():robot.add(group)
     robot.add(cq.Assembly.load(str(FAB/"Deck.step")),name="Deck")
     robot.add(cq.Assembly.load(str(FAB/"AK01.step")),name="Bypass")
+    robot.add(cq.Assembly.load(str(FAB/"AM02.step")),name="PanHead")
     leads=cq.Assembly(name="Leads")
     for w in json.loads((OUT/"af-wires.json").read_bytes()):
         print("Wire",w["name"],flush=True)
@@ -67,7 +68,7 @@ def check():
     valid={}
     for p,path,loc,c in cq.Assembly.load(str(STEP)):
         n=path.split("/",1)[1]
-        expected.remove(n.removeprefix("Deck/").removeprefix("Bypass/"))
+        expected.remove(n.removeprefix("Deck/").removeprefix("Bypass/").removeprefix("PanHead/"))
         if p.wrapped not in valid:
             assert p.isValid(),n
             valid[p.wrapped]=len(p.Solids())

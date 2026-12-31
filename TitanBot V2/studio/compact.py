@@ -191,6 +191,13 @@ for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
     if "/TT_motor_can" in n:m=steel
     if "/TT_terminal" in n:m=brass
     if "/TT_end_cap" in n:m=black
+    if n.startswith("AM_"):
+        if n=="AM_01":m=mat(c,.04,.43,"polymer")
+        if n.startswith(("AM_pad_","AM_FPC_contact","AM_antenna")):m=gold
+        if n.startswith(("AM_microSD","AM_shield","AM_reg_pin","AM_solder","AM_reset")):m=steel
+        if n=="AM_optics":m=mat("#0f2037",.54,.08)
+        if n.startswith(("AM_relief_",)):m=mat(c,.04,.41,"silicone")
+        if n in ("AM_flex","AM_sensor_flex"):m=mat(c,.28,.33,"epoxy")
     if n.startswith("AK_"):
         if "_J1_" in n or "_C1_" in n:m=gold
         if any(q in n for q in ("_joint_","_tab_","_fillet_","_barrel")):m=steel
@@ -224,10 +231,19 @@ for text,x,y,z,h in (("CUT",-142,7,59.11,3.45),("MAIN",-142,-7,59.15,3.45),("TIT
     f.align_y="CENTER"
     f.size=h*S
     setup(text,f,ink,(x,y,z))
+for i,pins in enumerate((("5V","G","12","13","15","14","2","4"),("3V","16","0","G","V","RX","TX","G"))):
+    for j,legend in enumerate(pins):
+        f=bpy.data.curves.new("B14 mark","FONT")
+        f.body=legend
+        f.align_x=f.align_y="CENTER"
+        f.size=.91*S
+        setup("B14 mark",f,ink,(103.993,(-1 if not i else 1)*9.67,115.31+j*2.54),(90,0,-90),omit=True)
 bpy.ops.mesh.primitive_plane_add(size=50000,location=(0,0,(base-.02)*S))
 ground=bpy.context.object
 bpy.context.object.data.materials.append(mat("#424d59",.2,.54,"floor"))
 for key,pos,target,lens in (("compactAF",(-457,-678,412),(5,0,69),73),
+                             ("cameraAM",(265,-87,157),(104,-3,123.5),69),
+                             ("terminalsAM",(-39,-74,150),(100,-6,125),62),
                              ("controlsAF",(-222,-79,305),(-124,0,62),79),
                              ("wiringAF",(-45,-131,605),(-4,0,48),54),
                              ("cradleAH",(163,166,90),(79,26,16),68),

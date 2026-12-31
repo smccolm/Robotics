@@ -60,6 +60,11 @@ def screen():
                 # Screen the rest of the lead even against its own board.
                 x=x[np.linalg.norm(x-runs[i]["points"][-1],axis=1)>6.6+rr[i]]
                 if not len(x):continue
+            if runs[i]["group"]=="CAM" and n in ("AM_relief_"+runs[i]["net"],"AM_strand_"+runs[i]["net"]):
+                # The silicone relief is moulded onto this jacket. Its bore
+                # and the full jacket are checked by solid intersection in pan_fit.
+                x=x[np.linalg.norm(x-runs[i]["points"][-1],axis=1)>2.5]
+                if not len(x):continue
             if n=="UFL_end" and runs[i]["name"]=="RF":
                 # The manufactured coax exits through its own plug body.
                 # Only this specific termination owns its OD + the jacket radius.

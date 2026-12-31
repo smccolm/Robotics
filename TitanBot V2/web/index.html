@@ -61,6 +61,7 @@
           <div id="afBar" aria-label="Compact assembly viewpoints">
             <button data-af="built" aria-pressed="true">Assembly</button>
             <button data-af="drive">Drive</button>
+            <button data-af="camera">Camera</button>
             <button data-af="mount">Motor mount</button>
             <button data-af="guard">Switches</button>
             <button data-af="power">Power</button>
@@ -71,6 +72,10 @@
             <button data-af="under">Underside</button>
             <button data-af="deck">PCB</button>
           </div>
+          <figure id="amLens" hidden>
+            <canvas id="amImage" width="320" height="240" aria-label="Simulated view through the pan camera"></canvas>
+            <figcaption><span id="amMode"></span><b id="amReported"></b><button id="amExpand" aria-pressed="false" aria-label="Enlarge simulated lens view">⤢</button></figcaption>
+          </figure>
           <div id="afHint" role="status">Loading the assembled model…</div>
         </div>
         <aside id="afInfo">
@@ -109,6 +114,20 @@
             <p>25 µF at source, twice the estimated inductance, 8 µs delay. The 4.8–5.5 V band is a design screen. Actual load dynamics remain unknown.</p>
             <a id="ajTable" href="/ak-edges.csv" download>All splits ↓</a>
             <a id="ajSpice" href="/ak-spice.csv" download>ngspice ΔV ↓</a>
+          </div>
+          <div id="amPanel" hidden>
+            <label for="amAngle">Bench angle <output id="amReading">0°</output></label>
+            <input id="amAngle" type="range" min="-36" max="36" step=".1" value="0">
+            <div class="afActions"><button id="amSweep">Sweep</button><button id="amCenter">Center</button></div>
+            <button id="amReverse">See terminals</button>
+            <p>Red goes to 5 V. Black goes to the ground pad directly above it. The curves hold their lengths at 289 sampled angles.</p>
+            <p>Simulated 62° horizontal field. The level lens misses the jaws. Use Drive for controller commands.</p>
+            <a href="/compact/Camera.md" download>Assembly</a>
+            <a href="/compact/AM02.step" download>STEP</a>
+            <a href="/compact/AM01.stl" download>Carrier</a>
+            <a href="/compact/AM03.stl" download>Gauge</a>
+            <a href="/am-sweep.csv" download>Sweep</a>
+            <a href="/am-fit.json" download>Fit</a>
           </div>
           <div id="ahPanel" hidden>
             <select id="ahStation" aria-label="Motor position, grade and shim">
@@ -154,6 +173,10 @@
             <div class="afActions">
               <button id="afTest" disabled>Run link-loss test</button>
               <button id="afCamera">Wide view</button>
+            </div>
+            <div id="amControl"><label for="amCommand">Pan</label>
+              <input id="amCommand" type="range" min="-36" max="36" step="1" value="0" disabled>
+              <button id="amZero" disabled>Center</button>
             </div>
             <button id="afQueue" disabled>Test a 120 ms delay</button>
             <output id="afFeedback"></output>

@@ -20,7 +20,7 @@ def placement(path):
         if n.startswith("Permit_lead_") and (7<=int(n.split("_")[-1])<=20 or int(n.split("_")[-1])>=25):return "electronics",ZERO
         return
     if g=="Base":
-        if n.startswith(("R2851_","Saddle_pillar24_")):return
+        if n.startswith(("R2851_","Saddle_pillar24_","Pan_hub_","Camera_mount_","Camera_ESP32_","Lens_")):return
         if n.startswith("M3x8_") and int(n[5:]) in range(18,49,2):return
         if re.fullmatch(r"M1\.6x5_[1256]",n):return "electronics",(0,0,-.014)
         if n.startswith(("Bridge_1","Controller_carrier","Logic_pillar14","Cable_","Power_tails",
@@ -48,6 +48,9 @@ def objects():
         if not move:continue
         group,offset=move
         yield n,group,r["color"],CACHE/(str(r['i'])+".npz"),np.array(offset),r
+    from pan_cad import CACHE as am
+    for n,r in json.loads((OUT/"am-parts.json").read_bytes()).items():
+        yield n,"roof",r["color"],am/(n+".npz"),np.zeros(3),r
     from ak_cad import CACHE as ak
     for n,r in json.loads((OUT/"ak-parts.json").read_bytes()).items():
         group="roof" if n.startswith("AK_PAN") else "frame"

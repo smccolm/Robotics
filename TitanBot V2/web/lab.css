@@ -797,3 +797,30 @@ article .row a {
 #alControls select {padding:5px 10px}
 #afQueue {width:100%;font-size:12px}
 #afFeedback {display:block;color:#a8c7d9;font:12px Consolas,monospace}
+
+#amLens {position:absolute;right:14px;bottom:44px;width:clamp(152px,24%,305px);margin:0;border:1px solid #528084;background:#101b27;border-radius:10px;overflow:hidden;box-shadow:0 6px 25px #0710185c;pointer-events:none}
+#amLens canvas {display:block;width:100%;height:auto}
+#amLens figcaption {font:12px Consolas,monospace;padding:7px 10px;display:flex;justify-content:space-between;color:#bcd1db}
+#amLens b,#amReading {color:var(--green)}
+#amLens figcaption {align-items:center;gap:5px}
+#amLens b {margin-left:auto}
+#amExpand {pointer-events:auto;display:grid;place-items:center;font-size:18px;padding:0;width:25px;min-height:24px;border-radius:6px}
+#amLens.expanded {inset:80px 12px 44px;width:auto;background:#0e1823;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:stretch}
+#amLens.expanded canvas {width:100%;height:100%;object-fit:contain}
+@media(max-width:620px){
+  #amLens.expanded {top:125px;bottom:36px}
+  #amLens:not(.expanded) #amMode {font-size:0}
+  #amLens:not(.expanded) #amMode::after {content:"Lens";font-size:11px}
+}
+#amControl {display:flex;align-items:center;gap:10px}
+#amControl label {margin:0}
+#amControl input,#amAngle {min-width:0;flex:1;accent-color:var(--green)}
+#amControl button {font-size:12px;min-height:28px}
+#amPanel input,#amReverse {width:100%;margin:12px 0 7px}
+#amPanel p {font-size:13px}
+#amPanel a {font-size:12px;display:inline-block;padding:5px;margin-right:4px}
+#amReading {float:right;font:14px Consolas,monospace}
+@media(max-width:620px){
+  #amLens {width:129px;bottom:54px;right:7px}
+  #amLens figcaption {font-size:10px;padding:5px}
+}

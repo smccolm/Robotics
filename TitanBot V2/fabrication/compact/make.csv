@@ -21,8 +21,6 @@ D036,Servo bond,2,insulating adhesive laminate,"Kiss cut, confirm cured thicknes
 D039,Jaw grip right,1,silicone rubber,"Die cut or cast to thickness, measure hardness",14.0,3.0,6.0,252.0,84.0,D039_Jaw_grip_right.step,D039_Jaw_grip_right.dxf,Custom per drawing
 D043,Jaw grip left,1,silicone rubber,"Die cut or cast to thickness, measure hardness",14.0,3.0,6.0,252.0,84.0,D043_Jaw_grip_left.step,D043_Jaw_grip_left.dxf,Custom per drawing
 D045,Pan bond,1,insulating adhesive laminate,"Kiss cut, confirm cured thickness",20.0,11.0,0.1,22.0,220.0,D045_Pan_bond.step,D045_Pan_bond.dxf,Custom per drawing
-D046,Pan hub,1,POM-C,Machine only after spline and bushing coupon. Test slip at peak jaw load.,12.0,12.0,4.42,434.5072,,D046_Pan_hub.step,,PCBWay RFQ
-D047,Camera mount,1,PA12,"SLS or MJF, dye, finish bores after cooling",17.0,31.0,3.0,1523.005,,D047_Camera_mount.step,D047_Camera_mount.stl,Custom per drawing
 D049,ACM column20,2,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,20.0,478.089,,D049_ACM_column20.step,,PCBWay RFQ
 D050,BLE keeper,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg,6.0,22.0,4.2,302.0266,,D050_BLE_keeper.step,D050_BLE_keeper.stl,Custom per drawing
 D051,Fork spacer,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after machining datums",3.75,26.8,6.0,571.8393,,D051_Fork_spacer.step,,Custom per drawing
@@ -87,3 +85,5 @@ AH01-FR-G6,Motor cradle,1,Blu Lava Black,"Print, post-cure, finish flats and gau
 AH02-G6,Motor seat,2,G10,"Route, lap to selected thickness",30.0,16.8,1.0,503.4506,,AH02-G6.step,AH02-G6.dxf,PCBWay RFQ
 AH01-RL-G6,Motor cradle,1,Blu Lava Black,"Print, post-cure, finish flats and gauge both bores",45.9018,36.8015,29.5018,11570.9115,,AH01-RL-G6.step,AH01-RL-G6.stl,In house
 AH01-RR-G2,Motor cradle,1,Blu Lava Black,"Print, post-cure, finish flats and gauge both bores",45.9018,36.8015,29.5018,11646.3626,,AH01-RR-G2.step,AH01-RR-G2.stl,In house
+AM01,Camera carrier,1,Blu Lava Black,Gauge the cured spline before printing. Confirm both catch releases. AM02.step shows B14 fitted.,12.0,31.8,49.32,2495.2997,,AM01.step,AM01.stl,In house
+AM03,Pan spline gauge,1,Blu Lava Black,Print adjacent to carrier trial in matching orientation. Check the three fits and record the selected profile.,31.917,12.0,4.02,1104.5172,,AM03.step,AM03.stl,In house

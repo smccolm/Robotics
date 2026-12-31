@@ -10,6 +10,8 @@ In **Compact V2** use **Motor mount** to rehearse fitting the gearbox. **Sight b
 
 ![Compact chassis](../../renders/compactAF.png)
 
+[Camera head and installation](Camera.md) · [AM02 installed STEP](AM02.step) · [AM01 print](AM01.stl) · [AM03 gauge](AM03.stl)
+
 ## What changed
 
 | Measure | AE | AF |
@@ -19,7 +21,7 @@ In **Compact V2** use **Motor mount** to rehearse fitting the gearbox. **Sight b
 | Upper plate or PCB with stiffener and seats | 176.53 g | 123.93 g estimated with unetched foils |
 | Conductor paths including probes and coax | 14.063 m | 3.512 m |
 | Separate bridge, controller, distribution and sonar interface pieces | 6 | 1 PCB |
-| Named items in STEP | 1,992 | 1,911 |
+| Named items in STEP | 1,992 | 1,988 |
 
 [Mass assumptions and routing totals](../../results/af-comparison.json) cover only the indicated parts. The mass arithmetic uses 1.85 g/cm³ for the board and G10, charges the full area of two 70 µm and two 35 µm copper sheets, and uses 1.15 g/cm³ for cured guard resin. No complete robot mass has been measured. The count includes CAD subparts such as leads and seals. Use the procurement list for purchase quantities. The larger four-layer PCB saves assembly work but increases replacement cost if damaged. Obtain a panel quote before committing to a batch.
 
@@ -73,7 +75,7 @@ After replacing the sixteen AD clamp, shoe and pad instances, the remaining 268 
 - The printable parts passed closed-edge, orientation, single connected component and volume checks. The [switch exercise](../../results/af-controls.json) samples each lever in half-degree steps from −12.5° through +12.5°. The guard clears the lever and static switch hardware in the nominal model.
 - The [guard FEA](../../results/af-fea.csv) uses linear tetrahedra with clamped feet, E = 2,500 MPa and assumed ν = 0.35. The finest mesh gives 0.355 mm maximum movement under a 15 N sideways fence load and 0.028 mm at a 10 N downward switch load. The last refinement still shifts the lateral result about 8%. The [deck study](../../results/af-flex.csv) uses a separate 1.6 mm unperforated plate with E = 18 GPa, ν = 0.18, four pillar patches and no stiffener. Peak displacement is 0.216 mm under the fence load. These are separate static estimates. Neither resolves bolt preload, impact, material ageing or the coupled assembly.
 - [DRC and schematic parity](../../results/af-drc.txt) and [ERC](../../results/af-erc.txt) report zero violations in KiCad. Symbols describe passive pin maps. These checks cannot verify component internals or actual module orientation. [Copper estimates](../../results/af-copper.csv) use 70 °C copper. The [positive supply screen](../../results/af-drop.csv) adds 10 mΩ per new switch and puts the same current through every supply segment. At 4.5 A it estimates 0.408 V of loss across those traces and contacts alone. Test batteries, return paths, terminals, switch DC inrush, dry contacts, shunt, transients and fuse behaviour before energising. A 5 A resistive rating does not qualify a 7 A fused assembly.
-- The [clearance scan](../../results/af-fit.csv) compares finite jacket radii with STEP tessellations and other jackets sampled every 0.16 mm or closer. It found no negative sampled gaps. The closest pair is P0A/P0B at 0.117 mm. The screen excludes 1.5 mm at termination centres, 0.7 mm at probe tails, and the coax exit through its own fitting. This is a nominal static check. Tiny probe separations, tight radii near crimps, plug access and pan movement need physical testing. The 150 mm coax route uses 149.96 mm with a 10.89 mm minimum radius and effectively no spare length. Check the supplier's length datum.
+- The [clearance scan](../../results/af-fit.csv) compares finite jacket radii with STEP tessellations and other jackets sampled every 0.16 mm or closer. It found no negative sampled gaps. The closest listed gap is 0.103 mm at the W050 servo tail. The screen excludes 1.5 mm at termination centres, 0.7 mm at probe tails, and the coax exit through its own fitting. This is a nominal static check. The camera also has a [moving cable study](Camera.md). Tiny probe separations, tight radii near crimps, plug access and pan movement need physical testing. The 150 mm coax route uses 149.96 mm with a 10.89 mm minimum radius and effectively no spare length. Check the supplier's length datum.
 - The [paired fit and stress replay](../../results/af-new.csv) passed 640/640 runs. The [test plan](../../results/af-plan.csv) completed 704/704 ordinary cases. All 96 injected failures stopped with a latched fault, power off and torque disabled. Those cases did not complete their missions. [960 interrupted-grip calculations](../../results/af-cuts.csv) reached 2.62 mm maximum drop in the model window. A separate [128-run motor resistance sensitivity](../../results/af-resistive.csv) passed with 0.053, 0.050, 0.252 and 0.188 Ω added respectively to FL, FR, RL and RR. The motion model substitutes a 60 g rear module for AE's 190 g one and keeps the remaining inertial assumptions. It does not model all revised material choices, copper losses, switching, RF or thermal changes together. No physical success probability follows from these counts.
 
 ## Reproduction and sources

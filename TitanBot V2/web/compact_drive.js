@@ -46,6 +46,29 @@ function runningGear(group){
   });
 }
 
+// Print the same 50 mm reference bars on each obstacle face in the world
+// and the lens view. Material only, no change to the collision envelopes.
+function target(id,width,height){
+  const c=document.createElement('canvas'),g=c.getContext('2d');
+  c.width=width*2;c.height=height*2;g.scale(2,2);
+  g.fillStyle='#203343';g.fillRect(0,0,width,height);
+  g.fillStyle='#304757';g.fillRect(5,5,width-10,height-10);
+  const color=['#f1b050','#49dccc','#cf8c76','#6ec0f7'][id%4];
+  g.fillStyle=color;
+  g.fillRect(0,0,width,6);
+  g.fillRect(0,height-6,width,6);
+  for(let x=width/2;x<width;x+=50){
+    for(const u of [x,width-x])g.fillRect(u-1,height-16,2,10);
+  }
+  g.translate(width/2,height/2);
+  g.strokeStyle='#c4dbe0';g.lineWidth=1.6;
+  g.beginPath();g.arc(0,0,Math.min(height*.31,width*.29),0,Math.PI*2);g.stroke();
+  g.font='bold 28px monospace';g.textBaseline='middle';g.textAlign='center';
+  g.fillText(String(id+1).padStart(2,'0'),0,1);
+  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+  return new T.MeshStandardMaterial({map,roughness:.86});
+}
+
 function room(scene,world){
   const arena=new T.Group();
   arena.visible=false;
@@ -55,8 +78,25 @@ function room(scene,world){
   floor.position.z=-.5;arena.add(floor);
   const grid=new T.GridHelper(2600,52,0x58818f,0x31495a);
   grid.rotation.x=Math.PI/2;arena.add(grid);
-  for(const [x,y,w,d,h] of world.blocks){
-    const box=new T.Mesh(new T.BoxGeometry(w*1000,d*1000,h*1000),mat);
+  for(const [i,[x,y,w,d,h]] of world.blocks.entries()){
+    let material=mat;
+    if(i>=4){
+      const a=target(i-4,d*1000,h*1000),b=target(i-4,w*1000,h*1000);
+      material=[a,a,b,b,mat,mat];
+    }
+    const geometry=new T.BoxGeometry(w*1000,d*1000,h*1000);
+    if(i>=4){
+      // BoxGeometry lays out ±X with Z across the face. The room is Z up.
+      // Rotate the face UVs so the 50 mm marks run along each bottom edge.
+      const uv=geometry.getAttribute('uv');
+      for(let k=0;k<12;k++){
+        const u=uv.getX(k),v=uv.getY(k);
+        if(k<4)uv.setXY(k,v,1-u);
+        else if(k<8)uv.setXY(k,1-v,u);
+        else uv.setXY(k,1-u,1-v);
+      }
+    }
+    const box=new T.Mesh(geometry,material);
     box.position.set(x*1000,y*1000,h*500);arena.add(box);
     const edge=new T.LineSegments(new T.EdgesGeometry(box.geometry),new T.LineBasicMaterial({color:0x7896a9}));
     box.add(edge);
@@ -84,7 +124,7 @@ function plot(history){
   }
 }
 
-export function driveView(scene,chassis,parts,world,draw,frame){
+export function driveView(scene,chassis,parts,world,draw,pan,frame){
   const arena=room(scene,world),spin=runningGear(parts),keys=new Set(),history=[];
   let socket=null,latest=null,wide=false,values=[],pulse=null,raf=null;
   const send=(op,extra={})=>{
@@ -92,8 +132,11 @@ export function driveView(scene,chassis,parts,world,draw,frame){
   };
   const manual=()=>latest?.owner && !latest.demo && latest.trip==='armed';
   const pressed=k=>Number(keys.has(k));
+  const command=$('amCommand');
+  command.oninput=control;
+  $('amZero').onclick=()=>{command.value=0;control()};
   function control(){
-    if(latest?.owner) send('axes',{axes:[pressed('w')-pressed('s'),pressed('a')-pressed('d'),pressed('q')-pressed('e'),0,0]});
+    if(latest?.owner) send('axes',{axes:[pressed('w')-pressed('s'),pressed('a')-pressed('d'),pressed('q')-pressed('e'),Number(command.value)/36,0]});
   }
   function key(k,down){
     if(down && manual())keys.add(k);else keys.delete(k);
@@ -101,10 +144,12 @@ export function driveView(scene,chassis,parts,world,draw,frame){
     control();
   }
   function clear(){
+    command.value=0;
     keys.clear();buttons.forEach(b=>b.classList.remove('held'));
   }
   function stop(){clear();send('stop')}
   function disable(){
+    command.disabled=$('amZero').disabled=true;
     $('afQueue').disabled=true;$('afFeedback').textContent='';
     for(const b of [...buttons,$('afArm'),$('afReset'),$('afTest')])b.disabled=true;
   }
@@ -143,6 +188,8 @@ export function driveView(scene,chassis,parts,world,draw,frame){
     chassis.quaternion.set(qx,qy,qz,qw);
     chassis.position.set(wide?1000*x:0,wide?1000*y:0,z*1000).add(vec(0,0,-15.15).applyQuaternion(chassis.quaternion));
     spin(s);
+    pan.set(36*(s.pan_position??0));
+    command.disabled=$('amZero').disabled=!manual();
     const p=s.power;
     const sv=s.gate.power?fmt(Math.min(s.gate.voltage,p.servo_V),3)+' V':'Gated off';
     [fmt(s.speed,3)+' m/s',fmt(s.V)+' V · '+fmt(s.A)+' A',fmt(p.logic_V,3)+' V',sv,fmt(s.VM,3)+' V',
@@ -201,5 +248,5 @@ export function driveView(scene,chassis,parts,world,draw,frame){
     cancelAnimationFrame(raf);raf=null;history.length=0;arena.visible=false;
     chassis.position.set(0,0,0);chassis.quaternion.identity();spin(null);
   }
-  return {open,close};
+  return {open,close,preview:on=>{arena.visible=on}};
 }

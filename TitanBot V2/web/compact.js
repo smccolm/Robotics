@@ -3,10 +3,13 @@ import * as T from 'three';
 import {OrbitControls} from '/OrbitControls.js';
 import {driveView} from '/compact_drive.js';
 import {cradleView} from '/cradle.js';
+import {panView} from '/pan.js';
 
 const $=id=>document.getElementById(id);
 const all=query=>Array.from(document.querySelectorAll(query));
 const views={
+  camera:['Pan camera','The board slides into two printed guides after the hub screw is seated. Pan the head to see the moving pair from the lens or terminal side.',
+    [252,-84,156],[100,-5,121],119,[['Travel','±36°'],['Minimum bend','4.34 mm'],['Lead separation','0.59 mm'],['Surface gap','0.49 mm']]],
   scope:['Servo scope','Simulated voltage at the pan servo. The change splits 1.5 A to PAN and 0.75 A to each jaw. Compare the deck capacitors or the extra bypass at each servo.',
     [0,0,100],[0,0,0],140,[]],
   tap:['Servo tap','Right jaw · CH2. A small board bridges the existing red and black wires at the servo. The blue signal wire passes alongside.',
@@ -43,7 +46,8 @@ async function mount(){
   orbit.minZoom=.35;
   orbit.maxZoom=18;
   orbit.zoomToCursor=true;
-  const draw=()=>{if(!$('compact').hidden)renderer.render(scene,cam)};
+  let pan=null;
+  const draw=()=>{if(!$('compact').hidden){pan?.capture();renderer.render(scene,cam)}};
   orbit.addEventListener('change',draw);
   let width=405,id='built';
   function resize(){
@@ -64,7 +68,7 @@ async function mount(){
   async function read(path,kind='json'){
     const r=await fetch('/'+path);if(!r.ok)throw Error(path);return r[kind]();
   }
-  const [data,buf,wires,routes,world]=await Promise.all([read('af-model.json'),read('compact/compact.bin','arrayBuffer'),read('af-wires.json'),read('af-routes.json'),read('world')]);
+  const [data,buf,wires,routes,world,motion]=await Promise.all([read('af-model.json'),read('compact/compact.bin','arrayBuffer'),read('af-wires.json'),read('af-routes.json'),read('world'),read('am-motion.json')]);
   const displayScope=servoScope(await read('aj-scope.json'),await read('ak-scope.json'));
   const chassis=new T.Group();
   scene.add(chassis);
@@ -146,7 +150,13 @@ async function mount(){
     else cam.position.set(-15,inboard?-160:193,inboard?117:93);
     orbit.target.set(81,tool?86:30,tool?13:inboard?28:19);cam.zoom=1;orbit.update();resize();
   });
-  const run=driveView(scene,chassis,groups.drive,world,draw,(wide)=>{
+  pan=panView(scene,renderer,groups.roof,parts,leads,motion,draw,reverse=>{
+    width=reverse?99:119;
+    cam.position.set(...(reverse?[-42,-85,146]:views.camera[2]));
+    orbit.target.set(...(reverse?[101,-6,122]:views.camera[3]));
+    cam.zoom=1;orbit.update();resize();
+  });
+  const run=driveView(scene,chassis,groups.drive,world,draw,pan,(wide)=>{
     width=wide?3160:630;
     cam.zoom=1;cam.position.set(-410,-610,wide?1590:475);
     orbit.target.set(0,0,wide?0:53);
@@ -178,6 +188,7 @@ async function mount(){
   function show(key){
     if(id==='drive') run.close();
     id=key;
+    pan.open(id);run.preview(id==='camera');
     const tap=id==='tap';
     $('akPanel').hidden=!tap;
     $('akFace').textContent=underside?'See component side':'Inspect underside';
@@ -190,8 +201,8 @@ async function mount(){
     mountView(id==='mount');
     const [title,desc,position,target,span,metrics]=views[id];
     $('afDrive').hidden=!live;
-    $('afNet').hidden=$('afNetLabel').hidden=tap||live||scope||id==='mount'||id==='power'||id==='reservoir';
-    $('afLinks').hidden=tap||live||scope||id==='mount';
+    $('afNet').hidden=$('afNetLabel').hidden=tap||live||scope||id==='mount'||id==='camera'||id==='power'||id==='reservoir';
+    $('afLinks').hidden=tap||live||scope||id==='mount'||id==='camera';
     $('afSwitch').hidden=id!=='guard';
     $('afTitle').textContent=title;$('afDesc').textContent=desc;
     $('afFacts').replaceChildren(...metrics.map(([k,v])=>{
@@ -219,8 +230,9 @@ async function mount(){
     show('mount');
     $('ahSight').click();
   }
-  if(location.hash==='#motor-fit')inspectMount();else show('built');
+  if(location.hash==='#motor-fit')inspectMount();else show(location.hash==='#pan'?'camera':'built');
   window.addEventListener('hashchange',()=>{
     if(location.hash==='#motor-fit'&&!$('compact').hidden)inspectMount();
+    if(location.hash==='#pan'&&!$('compact').hidden)show('camera');
   });
 }

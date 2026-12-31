@@ -6,6 +6,12 @@
 
 ![Compact upper deck and printed switch guard](renders/compactAF.png)
 
+Open [Compact V2 → Camera](http://127.0.0.1:8790/#pan) to inspect the printed pan carrier and moving power pair. The lens inset can be enlarged. **Drive** also accepts pan commands. Its angle comes from the simulated PWM output. The level camera sees the arena but misses the gripper at the modeled field of view.
+
+[Camera fit and assembly](fabrication/compact/Camera.md) · [Carrier STL](fabrication/compact/AM01.stl) · [Spline gauge](fabrication/compact/AM03.stl) · [289-position sweep](results/am-sweep.csv) · [Field of view](results/am-view.csv)
+
+![Camera and lens in the new carrier](renders/cameraAM.png)
+
 Open **Compact V2 → Motor mount** to seat a 3777 gearbox in a printed AH01 cradle, run both cross-bolts through the factory holes and check the shim. Select any corner. **Show key** turns the camera toward the locating boss. **Sight bores** shines light through the seated motor. Use **Try a bind** to see how a small tilt can stop both screws. **Check both tips** shows both screws through the gearbox before the nuts go on. **Clear nut seats** shows how far to pull them back while keeping the holes aligned. **Tool access** shows the handle clearing the bench edge. All four wheel assemblies retain their original geometry. The AF deck keeps the rear extension at 21 mm and reduces the harness to 3.51 m including service loops.
 
 [Motor assembly and individual STLs](fabrication/compact/Cradle.md) · [A4 bench sheet](fabrication/compact/Motor-fit.pdf) · [Insertion and driver checks](results/ah-fit.csv) · [Assembly order](results/ah-sequence.csv) · [Resin stress study](results/ah-fea.csv)

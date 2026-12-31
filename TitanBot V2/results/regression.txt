@@ -185,7 +185,7 @@ test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ...
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
 test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
-test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... Executing <Task pending name='Task-122' coro=<RequestHandler._handle_request() running at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:577> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:449> cb=[Task.task_wakeup()] created at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:682> took 0.188 seconds
+test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... Executing <Task pending name='Task-122' coro=<RequestHandler._handle_request() running at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:577> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:449> cb=[Task.task_wakeup()] created at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:682> took 0.172 seconds
 ok
 test_adapter_first_contact (test_lab.WheelTests.test_adapter_first_contact) ... ok
 test_depth_selected_population (test_lab.WheelTests.test_depth_selected_population) ... ok
@@ -222,6 +222,10 @@ test_idle_and_faults (test_paired.PairedTests.test_idle_and_faults) ... ok
 test_paired_capture_transfer (test_paired.PairedTests.test_paired_capture_transfer) ... ok
 test_recovery_requires_full_scan_and_explicit_arm (test_paired.PairedTests.test_recovery_requires_full_scan_and_explicit_arm) ... ok
 test_simulation_evidence (test_paired.PairedTests.test_simulation_evidence) ... ok
+test_as_built (test_pan.PanAssembly.test_as_built) ... ok
+test_connections (test_pan.PanAssembly.test_connections) ... ok
+test_geometry_and_frames (test_pan.PanAssembly.test_geometry_and_frames) ... ok
+test_rail_sensitivity (test_pan.PanAssembly.test_rail_sensitivity) ... ok
 test_equilibrium_and_limits (test_preload.SpringTests.test_equilibrium_and_limits) ... ok
 test_holdout (test_preload.SpringTests.test_holdout) ... ok
 test_inspection (test_preload.SpringTests.test_inspection) ... ok
@@ -325,6 +329,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 313 tests in 197.914s
+Ran 317 tests in 228.290s
 
 OK

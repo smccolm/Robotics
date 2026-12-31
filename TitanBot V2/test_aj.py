@@ -102,7 +102,7 @@ for(const j of [0,1]){
             mark=next(r for r in model["parts"] if r[0]==ref+"_negative")
             self.assertGreater(mark[5][0],model["pads"][ref+".2"][1])
         self.assertGreater(fit()[-1],.7)
-        self.assertEqual(report("af-installed")["items"],1839+72)
+        self.assertEqual(report("af-installed")["groups"]["Bypass"],72)
         tracks=report("af-plane")["tracks"]
         for net,layer in (("VS",0),("V5",1)):
             self.assertEqual({q[-1] for q in tracks if q[0]==net},{layer})
