@@ -23,7 +23,7 @@ class CompactPower(unittest.TestCase):
         regions,pads,tracks=artwork()
         self.assertEqual(data["tracks"],tracks)
         self.assertEqual(set(regions),{"V5","VS","GND"})
-        self.assertEqual(len(pads),260)
+        self.assertEqual(len(pads),264)
         for name,sheet in data["sheets"].items():
             self.assertLess(sheet["max_change_mOhm"],dict(VS=.16,GND=.05,V5=.9)[name])
             self.assertEqual(len(sheet["levels"]),3)
@@ -67,10 +67,14 @@ class CompactPower(unittest.TestCase):
         self.assertIn("servo",case(11.4,5.,5.)[-1])
         self.assertIn("logic",case(11.4,5.08,4.8)[-1])
         self.assertIn("trip",case(10.5,5.08,5.08)[-1])
-        self.assertIn("servo",case(11.1,5.04,5.,foil=.8,pack=.15,contact=.02)[-1])
+        # AJ's uninterrupted VS pour now clears the former 10 mOhm boundary.
+        mild=case(11.1,5.04,5.,foil=.8,pack=.15,contact=.02)
+        self.assertEqual(mild[-1],"")
+        self.assertAlmostEqual(mild[3],4.80460,places=4)
+        self.assertIn("servo",case(11.1,5.04,5.,foil=.8,pack=.15,contact=.02,servo_contact=.02)[-1])
         corner=case(11.1,5.08,5.,foil=.8,pack=.15,contact=.02,servo_contact=.02)
         self.assertGreater(corner[3],4.80)
-        self.assertLess(corner[3],4.81)
+        self.assertAlmostEqual(corner[3],4.81461,places=4)
         for i in range(3):
             stressed=case(11.1,5.08,5.08,pack=.15,contact=.02,level=i)
             self.assertEqual(stressed[-1],"")

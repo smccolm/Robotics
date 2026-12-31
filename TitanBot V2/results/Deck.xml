@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>/work/electronics/deck/Deck.kicad_sch</source>
-    <date>2026-12-31T00:45:28+0000</date>
+    <date>2026-12-31T01:32:22+0000</date>
     <tool>Eeschema 9.0.2+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -121,6 +121,34 @@
       <property name="Sheetfile" value="Deck.kicad_sch"/>
       <sheetpath names="/" tstamps="/"/>
       <tstamps>f57796e3-15e4-524d-855d-14ff6eeac071</tstamps>
+    </comp>
+    <comp ref="C4">
+      <value>6SEPC560MW</value>
+      <footprint>AF:C4</footprint>
+      <fields>
+        <field name="Footprint">AF:C4</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="AF" part="C4" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="Deck.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8eeb06c6-09e5-5ddd-8cc8-767ebdc0eb0c</tstamps>
+    </comp>
+    <comp ref="C5">
+      <value>6SEPC560MW</value>
+      <footprint>AF:C5</footprint>
+      <fields>
+        <field name="Footprint">AF:C5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="AF" part="C5" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="Deck.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a72e3248-352d-5885-8fc4-90a4a83afbd8</tstamps>
     </comp>
     <comp ref="F1">
       <value>0251007.MXL</value>
@@ -1081,6 +1109,32 @@
       </fields>
       <pins>
         <pin num="1" name="V5" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="AF" part="C4">
+      <fields>
+        <field name="Reference">C4</field>
+        <field name="Value">6SEPC560MW</field>
+        <field name="Footprint">AF:C4</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VS" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="AF" part="C5">
+      <fields>
+        <field name="Reference">C5</field>
+        <field name="Value">6SEPC560MW</field>
+        <field name="Footprint">AF:C5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VS" type="passive"/>
         <pin num="2" name="GND" type="passive"/>
       </pins>
     </libpart>
@@ -2114,6 +2168,8 @@
       <node ref="C1" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="C2" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="C3" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="C4" pin="2" pinfunction="GND" pintype="passive"/>
+      <node ref="C5" pin="2" pinfunction="GND" pintype="passive"/>
       <node ref="J1" pin="22" pinfunction="GND" pintype="passive"/>
       <node ref="J3" pin="1" pinfunction="GND" pintype="passive"/>
       <node ref="J3" pin="21" pinfunction="GND" pintype="passive"/>
@@ -2356,6 +2412,8 @@
     </net>
     <net code="56" name="/VS" class="Default">
       <node ref="AA2" pin="1" pinfunction="VS" pintype="passive"/>
+      <node ref="C4" pin="1" pinfunction="VS" pintype="passive"/>
+      <node ref="C5" pin="1" pinfunction="VS" pintype="passive"/>
       <node ref="X27" pin="5" pinfunction="VS" pintype="passive"/>
     </net>
     <net code="57" name="unconnected-(J1-Pad3)" class="Default">

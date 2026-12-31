@@ -1,6 +1,6 @@
 # AF drive and power distribution
 
-**Fixed-module baseline** · The compact viewer now uses the [AG01 pair](../../electronics/ag/README.md) and [AH01 mounts](Cradle.md). The instructions for the drive controls still apply. Numerical AF results below preserve the earlier 5 V module study.
+**Fixed-module baseline** · The compact viewer now uses the [AG01 pair](../../electronics/ag/README.md) and [AH01 mounts](Cradle.md). The instructions for the drive controls still apply. The fixed-module comparison uses the revised AJ deck and the earlier source settings.
 
 30 December 2026 · Simulation only · No hardware trials
 
@@ -26,21 +26,21 @@ The common layout now includes a front VS pour, back V5 pour and inner ground pl
 
 | Board | Servo source | Lowest servo terminal | Lowest logic terminal |
 | --- | ---: | ---: | ---: |
-| Tracks only | 5.04 V | 4.747 V | 4.784 V |
-| Filled | 5.04 V | 4.803 V | 4.932 V |
-| Filled | 5.06 V | 4.823 V | 4.932 V |
-| Filled | 5.08 V | 4.843 V | 4.932 V |
+| Tracks only | 5.04 V | 4.747 V | 4.760 V |
+| Filled | 5.04 V | 4.809 V | 4.933 V |
+| Filled | 5.06 V | 4.829 V | 4.933 V |
+| Filled | 5.08 V | 4.849 V | 4.933 V |
 
 **Do not accept an unscreened 5 V regulator on the basis of this simulation.** [Pololu 2851](https://www.pololu.com/product/2851) specifies fixed 5 V with 4% accuracy. Its nominal maximum current depends on thermal conditions. The model's selected output bins are hypotheses. There is no adjustment screw. The [2849 motor module](https://www.pololu.com/product/2849) also needs a loaded thermal test. Neither board has been measured here.
 
 [Source sweep](../../results/af-threshold.csv) uses 5.08 V on both 5 V sources. At 25 mV increments, first passing open-circuit voltages were 10.850 V with 100 mΩ pack and 10 mΩ switches, 11.025 V with 150 mΩ and 10 mΩ, and 11.075 V with 150 mΩ and 20 mΩ. The controller pulse test combines worst voltage and current errors over 300 ms. These numbers are sensitivity results. They do not set protection thresholds or qualify the proposed battery.
 
-[Component sweep](../../results/af-tolerance.csv) repeats the peak case at 11.1 V, 150 mΩ source and 20 mΩ switches. At 80% of nominal deck foil thickness and 10 mΩ per servo plug contact, 5.04 V gives only 4.797 V. With a 5.08 V source the predicted minimum is 4.837 V, falling to 4.807 V at 20 mΩ contacts. At the 4.80 V source corner, the logic supply can fall below its 4.75 V floor. These are deterministic design corners. They carry no manufacturing-yield probability.
+[Component sweep](../../results/af-tolerance.csv) repeats the peak case at 11.1 V, 150 mΩ source and 20 mΩ switches. At 80% of nominal deck foil thickness and 10 mΩ per servo plug contact, 5.04 V gives only 4.805 V. With a 5.08 V source the predicted minimum is 4.845 V, falling to 4.815 V at 20 mΩ contacts. At the 4.80 V source corner, the logic supply can fall below its 4.75 V floor. These are deterministic design corners. They carry no manufacturing-yield probability.
 
 ## What the model solves
 
-- [Sheet results](../../results/af-plane.json) contain the normalized PCB hash, grid refinements, port ordering, resistance matrices and current residuals. The solver parses the filled KiCad polygons and confirms the route segments, layers and all 260 hole locations against the physical layout. Ground uses 25 ports, VS two and V5 fourteen. Terminal cells at the plated wall share a potential. Isolated raster fragments without contacts are dropped. All ports on a sheet must be connected. The final meshes use 472,416 ground, 851,160 VS and 708,320 V5 unknowns including ports. The final grid change shifts the VS result by 0.144 mΩ, about 0.44 mV at 3 A. The coarsest mesh fails the 5.04 V case. Resolution, pin and termination errors matter at that margin.
-- The [circuit solver](../../compact_bus.py) connects reduced sheets with finite barrel allowances to the 70 °C copper tracks, factory tails, XT30 pair, fuse, toggles, monitor, hot harness, AA01 impedances and separate converter inputs. Constant-power input loads iterate to a residual below 10 nW. Independent current checks cover the main switch, shunt and actuator switch. Logic draw is divided into six fixed fractions. Same-layer tracks covered by a pour are omitted from the branch model. The surviving front V5 routes are lumped by endpoint, including short shared sections. The projected PCB view omits copper fills for clarity. Inspect the KiCad file for fabrication.
+- [Sheet results](../../results/af-plane.json) contain the normalized PCB hash, grid refinements, port ordering, resistance matrices and current residuals. The solver parses the filled KiCad polygons and confirms the route segments, layers and all 264 contact locations against the physical layout. Ground uses 27 ports, VS four and V5 fourteen. Terminal cells at the plated wall share a potential. Isolated raster fragments without contacts are dropped. All ports on a sheet must be connected. The final meshes use 471,920 ground, 961,708 VS and 727,433 V5 unknowns including ports. The final grid change shifts the VS result by 0.089 mΩ, about 0.27 mV at 3 A. All three meshes now clear 4.8 V in the 5.04 V case with 10 mΩ servo contacts. Resolution, pin and termination errors matter at that margin.
+- The [circuit solver](../../compact_bus.py) connects reduced sheets with finite barrel allowances to the 70 °C copper tracks, factory tails, XT30 pair, fuse, toggles, monitor, hot harness, AA01 impedances and separate converter inputs. Constant-power input loads iterate to a residual below 10 nW. Independent current checks cover the main switch, shunt and actuator switch. Logic draw is divided into six fixed fractions. Same-layer tracks covered by a pour are omitted from the branch model. VS and V5 routes now stay in the front and back pours respectively. The projected PCB view omits copper fills for clarity. Inspect the KiCad file for fabrication.
 - The motor model replaces the old external loop allowance with 38.41 mΩ, the higher of two modeled unilateral VM feeds, plus individual traces, 22 AWG leads, joints and two contacts per motor. The [JST XH data sheet](https://www.jst-mfg.com/product/pdf/eng/eXH.pdf) lists 10 mΩ initially and 20 mΩ after environmental tests. The model uses 20 mΩ for XH. Servo plugs use a separate 10 mΩ assumption. The aggregate motor feed bounds the positive-current DC paths. It does not solve separate reservoir dynamics or simultaneous regeneration on opposite sides.
 - Firmware trials use the mobile-panel controller and gate interlocks. [Fit and stress](../../results/af-live-new.csv), [mission and fault plan](../../results/af-live-plan.csv), [wheel reactions](../../results/af-live-reaction.csv) and [interrupted grip](../../results/af-live-cuts.csv) retain the same test populations. The 640 fit and stress runs cover 320 specimens twice. The 704 ordinary missions are separate from the 96 injected interruptions. A fault counts as a shutdown only if it latched and ended with both power and torque disabled. It remains a failed mission. Motion peaked at 1.45 A servo demand. The 3 A electrical sweep is a separate load case.
 

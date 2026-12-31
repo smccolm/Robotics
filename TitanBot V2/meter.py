@@ -156,15 +156,18 @@ def update(r, vm):
     load5 = (0.90 if r.fan else 0.69) + getattr(supply, "extra_logic_A", 0.0)
     switch = {}
     if getattr(r,"compact",False):
-        from compact_bus import solve
+        from compact_bus import solve, LEAK
         af = solve(source_v,load5,vm,b,bleed,opto,drive=supply.setpoint,
-                   eta_vm=supply.eff,servo=supply.servo_setting,logic_v=r.gate.p.logic_v)
+                   eta_vm=supply.eff,servo=supply.servo_setting,logic_v=r.gate.p.logic_v,
+                   reservoir_A=LEAK)
+        load += af["reservoir_A"]
         v, i = af["bus"], af["pack_A"]
         vs,logic = min(af["servos"]),min(af["logic"])
         vl, supply.vin, servo_in = af["inputs"]
         switch = dict(ocv_V=source_v, act_A=af["act_A"], source_loss_W=af["source_loss_W"],
                       return_mV=af["return_mV"], pack_drop_V=source_v-v,
-                      servos_V=af["servos"], logic_nodes_V=af["logic"])
+                      servos_V=af["servos"], logic_nodes_V=af["logic"],
+                      reservoir_V=af["reservoir_V"], aa_input_V=af["aa_input_V"])
     else:
         v, i, vs, logic, vl, supply.vin, servo_in = sample(
             source_v,load5,vm,b,drive=supply.setpoint,eta_vm=supply.eff,

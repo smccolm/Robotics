@@ -117,6 +117,10 @@ def layout():
         side=-1 if i%5==0 else 1
         tx,ty=(52,side*14) if i%5<2 else (-81.5,{2:-21,3:23,4:0}[i%5])
         row("NT"+str(i),"Bead "+str(i),nets,tx,ty+(2.25 if i<5 else -.75),0,-1.5,1.10,.55)
+    # AJ revision. Keep the local reservoir upstream of the AA01 kill switch.
+    # Both cans load from below. Pad 1 is positive on the controller side.
+    for ref,y in (("C4",-4.25),("C5",4.25)):
+        row(ref,"6SEPC560MW","VS GND",47.25,y,2.5,0,1.95,1.)
     return PADS
 
 def executable():
@@ -164,7 +168,8 @@ def route():
             if math.hypot(x-u,y-v)<r+t+.20:
                 raise ValueError(i,j, list(PADS)[i] if i<len(PADS) else "hole",list(PADS)[j],x,y,u,v)
     request=[(len(objects),len(jobs)),*objects]
-    request.extend((num[n],*PADS[a][1:3],*PADS[b][1:3],w) for n,a,b,w,_ in jobs)
+    request.extend((num[n],*PADS[a][1:3],*PADS[b][1:3],w,
+                    {"VS":0,"V5":1}.get(n,-1)) for n,a,b,w,_ in jobs)
     response=subprocess.check_output([executable()],input="".join(" ".join(map(str,r))+"\n" for r in request),text=True)
     routes=[]
     for line in response.splitlines():

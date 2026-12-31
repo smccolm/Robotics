@@ -141,7 +141,10 @@ def build():
         if name not in info:
             s=shoe(i).translate((-69.5,0,-3))
             info[name]=export(s,name,False)
-            cq.exporters.export(cq.Workplane(obj=s).faces(">Z").wires(),str(FAB/(name+".dxf")))
+            drawing=FAB/(name+".dxf")
+            cq.exporters.export(cq.Workplane(obj=s).faces(">Z").wires(),str(drawing))
+            # Match the repository LF convention on both Windows and Linux.
+            drawing.write_bytes(drawing.read_bytes().replace(b"\r\n",b"\n"))
     save("ah-shapes.json",info)
 
 

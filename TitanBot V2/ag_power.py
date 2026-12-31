@@ -3,6 +3,7 @@ import sys
 from itertools import product
 from ag_profile import LOGIC,SERVO
 from compact_power import case,evidence
+from compact_bus import LEAK
 from design import OUT,table,save
 
 HEAD="ocv_V servo_setting_V logic_setting_V servo_min_V logic_min_V bus_V main_A actuator_A upstream_W trip ms failures".split()
@@ -18,9 +19,9 @@ def sweep():
     # Use an exact power balance in the defined 85% scenario. No transfer
     # of TI's larger test board thermal resistance to a smaller island.
     led=3*(max(SERVO)-.9)/489
-    amps=3+led+3*(max(SERVO)/9800+1e-6)
+    amps=3+led+3*(max(SERVO)/9800+1e-6)+2*LEAK
     loss=[]
-    for name,rail,current in (("logic",max(LOGIC),1.54),("servo",max(SERVO),amps),("mission",max(SERVO),1.45+led)):
+    for name,rail,current in (("logic",max(LOGIC),1.54),("servo",max(SERVO),amps),("mission",max(SERVO),1.45+led+2*LEAK)):
         for eff,ambient in product((.85,.9,.93),(25,45,60)):
             heat=rail*current*(1/eff-1)
             loss.append([name,current,6-current,eff,heat,ambient,(125-ambient)/heat])

@@ -58,6 +58,11 @@ def board(runs):
         _,x,y,*_=PADS[n+".1"]
         labels.append((x+3.5 if n=="MAG" else x+4.2 if n=="AA2" else x+5 if n in ("RR","FR","RL","FL") else x-4.5 if n in ("ENCF","ENCR","AA2","PING") else x,
                        y if n in ("ENCF","ENCR","AA2","PING") else y-3.,n))
+    for ref in ("C4","C5"):
+        _,x,y,*_=PADS[ref+".1"]
+        a.append(f'(gr_circle(center {pos(x+1.25,y)})(end {pos(x+4.80,y)})(stroke(width .14)(type default))(fill none)(layer "B.SilkS"))')
+        a.append(f'(gr_text "+"(at {pos(x-1.65,y)})(layer "B.SilkS")(effects(font(size .8 .8)(thickness .12))(justify mirror)))')
+        a.append(f'(gr_text "{ref}"(at {pos(x+1.25,y+2.12)})(layer "B.SilkS")(effects(font(size .8 .8)(thickness .13))(justify mirror)))')
     for x,y,name in labels:
         a.append(f'(gr_text "{name}"(at {pos(x,y)})(layer "F.SilkS")(effects(font(size 1 1)(thickness .18))))')
     a.append(")")

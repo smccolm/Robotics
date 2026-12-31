@@ -31,7 +31,7 @@ class Compact(unittest.TestCase):
         for key in ["DRC violations","unconnected pads","Footprint errors"]:
             self.assertIn("Found 0 "+key,drc)
         self.assertIn("ERC messages: 0",(OUT/"af-erc.txt").read_text())
-        self.assertEqual(len(report("routes")),108)
+        self.assertEqual(len(report("routes")),110)
         for path in report("routes"):
             for point,pin in [(path["path"][0],"a"),(path["path"][-1],"b")]:
                 net,x,y,*_=PADS[path[pin]]

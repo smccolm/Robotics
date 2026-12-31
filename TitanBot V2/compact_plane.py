@@ -17,7 +17,7 @@ PCB = ROOT / "electronics/deck/Deck.kicad_pcb"
 CONTACTS = PCB.with_name("contacts.csv")
 RHO = 1.724e-5 * (1 + .00393 * 50)   # ohm mm at 70 C
 PORTS = ("BAT.2 L.3 L.4 M.3 M.4 S.3 S.4 SENSE.2 AA1.1 AA2.2 DRVL.8 DRVL.16 "
-         "DRVR.8 DRVR.16 J1.22 J3.1 J3.21 J3.22 CAM.2 PING.4 FAN.1 U5.7 Z1.1 Z2.2 Z2.3").split()
+         "DRVR.8 DRVR.16 J1.22 J3.1 J3.21 J3.22 CAM.2 PING.4 FAN.1 U5.7 Z1.1 Z2.2 Z2.3 C4.2 C5.2").split()
 
 
 def artwork():

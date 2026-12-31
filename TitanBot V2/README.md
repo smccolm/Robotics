@@ -6,13 +6,15 @@
 
 ![Compact upper deck and printed switch guard](renders/compactAF.png)
 
-Open **Compact V2 → Motor mount** to seat a 3777 gearbox in a printed AH01 cradle, run both cross-bolts through the factory holes and check the shim. **Show key** turns the camera toward the locating boss. All four wheel assemblies retain their original geometry. The AF deck keeps the rear extension at 21 mm and reduces the harness to 3.43 m including service loops.
+Open **Compact V2 → Motor mount** to seat a 3777 gearbox in a printed AH01 cradle, run both cross-bolts through the factory holes and check the shim. Select any corner. **Show key** turns the camera toward the locating boss. **Sight bores** shines light through the seated motor. **Tool access** shows the handle clearing the bench edge. All four wheel assemblies retain their original geometry. The AF deck keeps the rear extension at 21 mm and reduces the harness to 3.43 m including service loops.
 
 [Motor assembly and individual STLs](fabrication/compact/Cradle.md) · [A4 bench sheet](fabrication/compact/Motor-fit.pdf) · [Insertion and driver checks](results/ah-fit.csv) · [Resin stress study](results/ah-fea.csv)
 
 ![Front left motor and keyed printed cradle](renders/cradleAH.png)
 
-The live **Drive** simulation uses two [AG01 power boards](electronics/ag/README.md) and the routed deck and harness. [Motion results](results/ag.json) · [Peak loads](results/ag-dc.csv) · [Transient sensitivity](results/ag-step.csv). Motor fits, regulator cooling, transient response and actual loaded alignment remain open. The paired study retains the earlier [AF drive](fabrication/compact/Drive.md) as a baseline.
+**Servo scope** compares the same [AJ deck](electronics/ag/AJ.md) with and without C4 and C5. At 10 µF assumed per servo the pair clears all 54 doubled-inductance steps. At 1 µF per servo only 18 clear. The actuator rail still needs a measured step response.
+
+The live **Drive** simulation uses two [AG01 power boards](electronics/ag/README.md) and the routed deck and harness. [Motion results](results/ag.json) · [Peak loads](results/ag-dc.csv) · [Transient comparisons](results/aj-step.csv). Motor fits, regulator cooling, transient response and actual loaded alignment remain open. The paired study retains the earlier [AF drive](fabrication/compact/Drive.md) as a baseline.
 
 ## AE rear switch guard and installed example
 

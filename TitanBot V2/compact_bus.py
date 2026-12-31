@@ -14,6 +14,8 @@ from window_copper import branches
 PACK = .100
 SWITCH = .010
 XH = .020
+LEAK = .000705  # per 6SEPC560MW at rated voltage, used as a sensitivity
+SOURCE_R = .014
 NAMES = "FL FR RL RR".split()
 POWER = ("PACK","FUSED","SW","RAW","ACT","VS","VM","V5")
 
@@ -34,7 +36,7 @@ def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
     for net,a,b,r,layer in data["tracks"]:
         r/=foil
         # The pour contains its own layer's original tracks. Do not put
-        # those tracks in parallel with themselves. Retain top V5 traces.
+        # those tracks in parallel with themselves. AJ keeps both rails in their pours.
         if reinforced and (net,layer) in (("VS",0),("V5",1)):
             continue
         if net in POWER:
@@ -71,7 +73,7 @@ def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
         add(k+".3",k+".4",.002)
         # A local reference for the floating output rail. The motor module's
         # source impedance is in Supply, not charged here a second time.
-        add(k+".5",k+".4",.014 if k!="M" else .00001)
+        add(k+".5",k+".4",SOURCE_R if k!="M" else .00001)
     edges.extend(branches("edge"))
     # Retain a finite pin-to-plane barrel and solder allowance.
     sheets=[s for net,s in data["sheets"].items() if net=="GND" or reinforced]
@@ -84,7 +86,7 @@ def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
         ids=[idx["Cu:"+p] for p in sheet["ports"]]
         D=np.c_[-np.ones(len(z)),np.eye(len(z))]
         A[np.ix_(ids,ids)]+=D.T@np.linalg.solve(z,D)
-    B=np.zeros((len(A),14))
+    B=np.zeros((len(A),16))
     B[:,0]=rhs
     def sink(i,p,n,f=1.):
         B[idx[p],i]-=f
@@ -103,6 +105,8 @@ def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
     for i in range(3):
         sink(10+i,f"R{i+3}.1",f"U{i+9}.3")
     sink(13,"PCA.VS","PCA.RET")
+    sink(14,"C4.1","C4.2")
+    sink(15,"C5.1","C5.2")
     X=np.linalg.solve(A,B)
     residual=float(abs(A@X-B).max())
     assert residual<1e-7
@@ -115,7 +119,9 @@ def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
                    diff("PING.V5","PING.GND"),diff("U5.14","U5.7"),diff("Z1.3","Z1.1"),
                    diff("DRVL.15","DRVL.16"),diff("DRVR.15","DRVR.16"),
                    diff("SW1.2","SW1.3")/contact,diff("SW2.2","SW2.3")/contact,
-                   diff("MON.1","MON.2")/N_PATH,diff("AA2.2","BAT.2")])
+                   diff("MON.1","MON.2")/N_PATH,diff("AA2.2","BAT.2"),
+                   diff("C4.1","C4.2"),diff("C5.1","C5.2"),
+                   diff("PCA.VS","PCA.RET"),diff("S.5","S.4")])
     # Reciprocal transfer from the two bridge loads, each referenced locally.
     vm=-rows[13:15,5:7]
     assert np.allclose(vm,vm.T) and np.min(np.linalg.eigvalsh(vm))>0
@@ -138,12 +144,14 @@ def install(r):
 
 def solve(ocv,logic,vm,branches,bleed,opto,*,drive=3.3,servo=5.06,logic_v=5.,
           eta_vm=.86,eff=.90,xh=XH,contact=SWITCH,pack=PACK,level=-1,split=.5,reinforced=True,
-          servo_contact=.010,foil=1.):
+          servo_contact=.010,foil=1.,reservoir_A=None):
     if len(branches)!=3 or len(bleed)!=3 or not 0<=split<=1 or opto is None:
         raise ValueError("AF requires three servo loads, discharge branches and the AA01 LED load")
     a=network(xh,contact,pack,level,reinforced,servo_contact,foil)[0]
-    watts=np.array([logic*logic_v/eff,vm*drive/eta_vm,(sum(branches)+sum(bleed)+opto)*servo/eff])
-    fixed=a[:,0]*ocv+a[:,4:]@np.array([logic,vm*split,vm*(1-split),*branches,*bleed,opto])
+    load=sum(branches)+sum(bleed)+opto
+    leak=(LEAK if load else 0.) if reservoir_A is None else reservoir_A
+    watts=np.array([logic*logic_v/eff,vm*drive/eta_vm,(load+2*leak)*servo/eff])
+    fixed=a[:,0]*ocv+a[:,4:]@np.array([logic,vm*split,vm*(1-split),*branches,*bleed,opto,leak,leak])
     vin=fixed[:3]
     z=a[:3,1:4]
     for _ in range(16):
@@ -159,5 +167,7 @@ def solve(ocv,logic,vm,branches,bleed,opto,*,drive=3.3,servo=5.06,logic_v=5.,
     return dict(bus=float(y[3]),pack_A=float(y[15]),act_A=float(y[16]),
                 inputs=tuple(map(float,vin)),servos=tuple(map(float,y[4:7]+servo)),
                 logic=tuple(map(float,y[7:13]+logic_v)),bridges=tuple(map(float,y[13:15]+drive)),
+                reservoir_V=tuple(map(float,y[19:21]+servo)),reservoir_A=2*leak,
+                aa_input_V=float(y[21]+servo),source_servo_V=float(y[22]+servo),
                 return_mV=float(y[18]*1000),rail_W=float(watts.sum()),
                 source_loss_W=float(ocv*y[15]-watts.sum()))

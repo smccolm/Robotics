@@ -48,7 +48,7 @@ void mask(int net,double w){
         if(edge<.5+w/2)blocked[p]=blocked[p+N]=blocked[p+2*N]=1;
     }
 }
-vector<int> path(int a,int b,int layers){
+vector<int> path(int a,int b,int layers,double w,int plane){
     fill(best,best+3*N,100000000);
     using Entry=tuple<int,int,int>;
     priority_queue<Entry,vector<Entry>,greater<Entry>> q;
@@ -58,7 +58,7 @@ vector<int> path(int a,int b,int layers){
         int dx=abs(X(b)-X(p)),dy=abs(Y(b)-Y(p));
         q.emplace(c+10*max(dx,dy)+4*min(dx,dy),c,p);
     };
-    for(int l=0;l<layers;l++)put(a+l*N,-1,0);
+    for(int l=0;l<layers;l++)if(plane<0 || l==plane)put(a+l*N,-1,0);
     while(!q.empty()){
         auto [key,c,p]=q.top();q.pop();
         if(c>best[p])continue;
@@ -70,7 +70,9 @@ vector<int> path(int a,int b,int layers){
         for(int d:{1,-1,W,-W,W+1,W-1,-W+1,-W-1}){
             int penalty=prev_node[p]>=0 && p-prev_node[p]!=d ? 19:0;
             bool diagonal=abs(d)!=1 && abs(d)!=W;
-            put(p+d,p,c+penalty+(diagonal?14:10)+cost[p+d]);
+            // Leave the outer power pours continuous where In2 can take a signal.
+            int split_plane = w < .4 && Z(p)!=2 ? 3 : 0;
+            put(p+d,p,c+penalty+(diagonal?14:10)+cost[p+d]+split_plane);
         }
         if(!bore[p%N] && layers==3)for(int l=0;l<layers;l++)
             if(l!=Z(p))put(p%N+l*N,p,c+420);
@@ -83,9 +85,9 @@ int main(){
         Disk d;d.layer=-1;cin>>d.net>>d.x>>d.y>>d.r;objects.push_back(d);
     }
     for(int j=0;j<ne;j++){
-        int net;double x,y,u,v,w;cin>>net>>x>>y>>u>>v>>w;
+        int net,plane;double x,y,u,v,w;cin>>net>>x>>y>>u>>v>>w>>plane;
         mask(net,w);
-        auto pts=path(point(x,y),point(u,v),w>=1.?2:3);
+        auto pts=path(point(x,y),point(u,v),w>=1.?2:3,w,plane);
         cout<<j;
         for(int i=0;i<int(pts.size());i++){
             int p=pts[i];double gx=xval(p),gy=yval(p);

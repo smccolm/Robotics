@@ -326,7 +326,7 @@ def regression():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene", "servo", "saddle", "compact", "compact_drive","cradle"):
+    for js in ("lab", "scene", "servo", "saddle", "compact", "compact_drive","cradle","aj_scope"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -549,6 +549,10 @@ def pack():
             "compact_plane.py","compact_bus.py","compact_power.py","web/compact_drive.js","results/af-plane.json",
             "fabrication/compact/compact.bin", "fabrication/compact/TitanBot-AF.zip",
             "web/cradle.js","ag_profile.py","ag_parts.py","ag_board.py","ag_power.py","motor_cradle.py",
+            "renders/boresAH.png","renders/toolAH.png","renders/servoAJ.png",
+            "cradle_access.py","results/ah-tools.csv","results/ah-start.csv","aj_scope.py","aj_transient.py",
+            "web/aj_scope.js","test_aj.py","results/aj-step.csv","results/aj-power.json","results/aj-spice.csv",
+            "results/aj-fit.csv","results/aj-scope.json","electronics/ag/AJ.cir","electronics/ag/AJ.md",
             "cradle_fea.py","cradle_check.py","exports/AGL.pdf","exports/AGS.pdf","test_ag.py",
             "fabrication/compact/Cradle.md","fabrication/compact/AH01-FL-G2.stl","results/ag.json",
             "results/ah-fit.csv","results/ah-fea.csv","electronics/ag/L/AGL.kicad_pcb","electronics/ag/S/AGS.kicad_pcb",
@@ -1074,7 +1078,7 @@ def main():
         call(PY,"ag_board.py")
         call("docker","run","--rm","--network","none","--mount",
              f"type=bind,source={BASE},target=/work","titan-v2-tools:local","sh","toolchain/ag.sh")
-        for part in ("compact_source","compact_controls","motor_cradle","cradle_card","cradle_check","cradle_fea","compact_parts","compact_model",
+        for part in ("compact_source","compact_controls","motor_cradle","cradle_card","cradle_check","cradle_access","cradle_fea","compact_parts","compact_model",
                      "compact_wires","compact_fit","compact_fea","deck_flex","compact_report","compact_assembly"):
             call(PY,part+".py")
         call(PY,"guard_trials.py","compact")
@@ -1084,7 +1088,9 @@ def main():
         call(PY,"compact_power.py","--report")
         call(PY,"guard_trials.py","ag")
         call(PY,"ag_power.py","--report")
-        call(PY,"-m","unittest","-v","test_compact","test_compact_power","test_ag")
+        call(PY,"aj_transient.py")
+        call(PY,"aj_scope.py","--spice")
+        call(PY,"-m","unittest","-v","test_compact","test_compact_power","test_ag","test_aj")
     if q.action in ("test", "rebuild"):
         verify()
 

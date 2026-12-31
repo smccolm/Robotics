@@ -6,16 +6,16 @@
     "injected": 0,
     "stopped": 0,
     "minima": {
-      "min_vm_V": 3.027184,
-      "min_bus_V": 10.670308,
-      "min_logic_V": 4.9587,
-      "min_servo_V": 4.93551,
-      "min_input_margin_V": 4.619321
+      "min_vm_V": 3.027369,
+      "min_bus_V": 10.670321,
+      "min_logic_V": 4.958975,
+      "min_servo_V": 4.938335,
+      "min_input_margin_V": 4.619342
     },
     "maxima": {
-      "peak_pack_A": 1.616625,
+      "peak_pack_A": 1.618701,
       "peak_servo_A": 1.45,
-      "peak_surface_C": 41.475797
+      "peak_surface_C": 41.47683
     }
   },
   "plan": {
@@ -25,16 +25,16 @@
     "injected": 96,
     "stopped": 96,
     "minima": {
-      "min_vm_V": 3.027025,
-      "min_bus_V": 10.677946,
-      "min_logic_V": 4.958632,
-      "min_servo_V": 4.935458,
-      "min_input_margin_V": 4.614637
+      "min_vm_V": 3.028445,
+      "min_bus_V": 10.677577,
+      "min_logic_V": 4.958908,
+      "min_servo_V": 4.938288,
+      "min_input_margin_V": 4.614235
     },
     "maxima": {
-      "peak_pack_A": 1.598747,
+      "peak_pack_A": 1.599367,
       "peak_servo_A": 1.45,
-      "peak_surface_C": 41.446902
+      "peak_surface_C": 41.447901
     }
   },
   "reaction": {
@@ -43,6 +43,6 @@
   },
   "cuts": {
     "cases": 960,
-    "max_drop": 2.6266881379875358
+    "max_drop": 2.6383391654579285
   }
 }

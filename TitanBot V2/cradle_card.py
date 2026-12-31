@@ -56,9 +56,9 @@ def build():
     text(X,105,"●   Boss side",9,orange,True,"center")
     text(X,112,"Always toward robot right",8,ink,False,"center")
     for x0,title,rows in [
-        (12,"01    LOCATE",["Lay the roof on the bench.","Guide the boss into its slot.","Sight through both mounting bores."]),
-        (106,"02    START BOTH",["Seat two M2.5 nuts on the inside.","Insert M2.5 × 30 from the wheel side.","Use a 2 mm hex bit. Check free rotation."]),
-        (200,"03    CLOSE",["Center the matched seat on the case.","Hold the four M3 nuts in their slots.","Start M3 × 8 from the keel. Fit wheels last."])]:
+        (12,"01    LOCATE",["Roof down. Heads toward bench edge.","Guide the boss into its slot.","Check both screws slide freely."]),
+        (106,"02    START BOTH",["Seat inboard nuts. Use a 2 mm driver.","Start both M2.5 × 30 by one turn each.","If either binds, back out and reseat."]),
+        (200,"03    CLOSE",["Seat heads. Check shaft. Center shim.","Hold the four M3 nuts in their slots.","Start M3 × 8 from the keel. Fit wheels last."])]:
         text(x0,154,title,10,teal,True)
         for k,t in enumerate(rows):text(x0,162+6*k,t,9)
     line(12,182,285,182)
@@ -73,7 +73,10 @@ def build():
     assert len(files)==14
     with ZipFile(FAB/"Motor-kit.zip","w") as out:
         for f in files:
-            out.writestr(ZipInfo(f.name),f.read_bytes(),compress_type=ZIP_DEFLATED)
+            data=f.read_bytes()
+            if f.suffix in {".md",".dxf",".step"}:
+                data=data.replace(b"\r\n",b"\n")
+            out.writestr(ZipInfo(f.name),data,compress_type=ZIP_DEFLATED)
 
 
 if __name__=="__main__":

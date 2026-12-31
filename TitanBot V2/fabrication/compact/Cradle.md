@@ -23,11 +23,21 @@ These grades reproduce the displayed build. Grade spacing is 0.025. Select from 
 
 ## Assembly order
 
-1. Disconnect the pack. Remove the wheel, shaft accessories and optical disk from the work area. Start with a bare gearbox. Open **Compact V2 → Motor mount → Play assembly** to rehearse the front left station.
-2. Place AH01 **flat roof down**. Match the round Ø4 boss to the single flared channel. Lower the motor vertically, with the shaft under the short overhang and the terminals toward the diagonal braces. The guide has 0.20 nominal radial allowance. Check the flat case sits against the roof and verify daylight through both bores. If it jams, back out. Do not pull a misaligned case in with a screw.
+1. Disconnect the pack. Remove the wheel, shaft accessories and optical disk from the work area. Start with a bare gearbox. Open **Compact V2 → Motor mount**, select your corner and choose **Play assembly**. The animation rotates each actual assembly to face the driver toward you. On the right pair the boss is on the screw head side. On the left pair it is on the nut side.
+2. Place AH01 **flat roof down** with both socket heads facing the bench edge. Put the entire roof on the bench, with the edge parallel to the side of the cradle about 20 mm from the motor centerline. Hold it steady using the roof and fixed sidewalls. Keep the shaft and terminals free. Match the round Ø4 boss to the single flared channel. Lower the motor vertically, with the shaft under the short overhang and the terminals toward the diagonal braces. The guide has 0.20 nominal radial allowance. Check the flat case sits against the roof and verify daylight through both bores. **Sight bores** demonstrates this with a light behind the inboard cheek. If it jams, back out. Do not pull a misaligned case in with a screw.
 3. Seat two [5 AF M2.5 nuts](https://www.accu.co.uk/hexagon-nuts/7886-HPN-M2-5-A2) in the inboard recesses. Slide four B62 nuts into the feet, parallel flats along the slot walls. Use temporary tape across the entries if needed. Remove the tape once the threads have started. Nut pockets resist rotation and can still drop loose hardware.
-4. From the wheel side insert both [M2.5 × 30 full-thread screws](https://www.accu.co.uk/metric-cap-head-screws/642004-SSCF-M2-5-30-A2). Start by hand. Seat alternately with a 2 mm hex bit. A 3 mm advance from first engagement represents 6⅔ turns. The model allows 1 mm beyond the M2.5 nut. Check that the plastic case has not distorted, the shaft turns freely and the nuts stay put under vibration. Establish a torque limit on a spare assembly.
+4. From the wheel side insert both [M2.5 × 30 full-thread screws](https://www.accu.co.uk/metric-cap-head-screws/642004-SSCF-M2-5-30-A2). Slide the screw nearest the roof through both cheeks without turning or pushing against resistance. Start it by one turn with a hand-held 2 mm hex driver. Leave 2.55 mm under its head. Start the other screw the same way before bringing either head into contact. If either catches, remove both and reseat the case. Snug alternately by hand. A 3 mm advance from first engagement represents 6⅔ turns. The model allows 1 mm beyond the M2.5 nut. Check that the plastic case has not distorted, the shaft turns freely and the nuts stay put under vibration. Establish a torque limit on a spare assembly.
 5. Center the matched AH02 seat on the case while inverted. Offer up the keel, use the four existing holes and start all four retained M3 × 8 screws from beneath. Seat progressively in a cross pattern with a 2.5 mm hex key. Fit the disk and wheel last. Repeat the loaded corner-height check after final assembly and a hot dwell. Inspect for cracking, fastener relaxation, disk runout, side play and shifted wheel contact. Service one corner at a time.
+
+![Light behind the inboard cheek shows two clear bores on FL](../../renders/boresAH.png)
+
+## Getting the tool square
+
+![Driver and bench clearance on FR](../../renders/toolAH.png)
+
+Open **Tool access** in the motor animation. The [Wiha PicoFinish 42424](https://digicat.wiha.com/tools/screwdrivers/precision-screwdrivers/picofinish/hexagon-socket/picofinish-fine-screwdriver/42424) is a 2 mm hex driver with a 50 mm blade, 18 mm handle diameter and 150 mm overall length. Its handle envelope intersects a continuous flat bench by 0.40–0.50 mm at the screw nearest the roof. Do not tilt the driver to clear the bench. With the handle beyond the edge, the [swept tool checks](../../results/ah-tools.csv) give at least 1.60 mm around a 5 mm shank envelope and 45.95 mm around the assumed 50 mm diameter grip envelope. The modeled grip covers only the handle length. Check your knuckles, the actual tool and any bench lip or apron.
+
+The [straight insertion study](../../results/ah-start.csv) assumes an axis centered at the entry and an adverse offset in the same plane as the tilt. At 0.20 mm motor offset the straight screw has only 0.05 mm left at the far end of the bore. At 0.20° of tilt it interferes by 0.034 mm. These are geometric limits before thread start. Check free passage through both holes on the cured print with the nuts removed before final assembly. Do not use screw torque to make the holes line up. A 0.30 mm offset is an out-of-tolerance test.
 
 ## Evidence and limits
 
@@ -37,7 +47,7 @@ The [structural study](../../results/ah-fea.csv) uses independent meshes of the 
 
 ## Load comparison
 
-The [320 motion histories](../../results/ag-reaction.csv) peak at 22.33 N vertical, 18.39 N lateral and 69.60 N estimated roof reaction with the old foam preload removed. The first 15 N side case underrepresented the lateral peak. The final study uses 25 N for both the bearing and lateral checks.
+The [320 motion histories](../../results/ag-reaction.csv) peak at 21.55 N vertical, 14.67 N lateral and 69.73 N estimated roof reaction with the old foam preload removed. The previous AG run reached 18.39 N laterally and ruled out relying on a 15 N side case. The final study uses 25 N for both the bearing and lateral checks.
 
 At the finest mesh and 2.5 GPa modulus the 75 N roof case reaches 0.221 mm maximum displacement and 21.70 MPa local peak stress. At 125 N the largest displacement is 0.368 mm and the highest local stress is 36.17 MPa. The 1.5 GPa overload reaches 0.613 mm. These values are larger than the grade spacing. Even the 25 N roof case moves the loaded area by up to 0.048 mm. Verify loaded ride height under real wheel loads before accepting the shim grades.
 

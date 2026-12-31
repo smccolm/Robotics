@@ -1,3 +1,4 @@
+import {servoScope} from '/aj_scope.js';
 import * as T from 'three';
 import {OrbitControls} from '/OrbitControls.js';
 import {driveView} from '/compact_drive.js';
@@ -6,6 +7,10 @@ import {cradleView} from '/cradle.js';
 const $=id=>document.getElementById(id);
 const all=query=>Array.from(document.querySelectorAll(query));
 const views={
+  scope:['Servo scope','Simulated voltage at the pan servo. The change splits 1.5 A to PAN and 0.75 A to each jaw. Compare the same board with C4 and C5 absent or fitted.',
+    [0,0,100],[0,0,0],140,[]],
+  reservoir:['Servo capacitors','C4 and C5 sit on the underside of the deck ahead of the servo cutoff. Silver marks the negative leads. Lower drive parts are hidden.',
+    [65,-51,-105],[48.5,0,42],44,[['Part','6SEPC560MW'],['Nominal','2 × 560 µF'],['Rated','6.3 V']]],
   mount:['Motor mount','A printed cradle locates the gearbox by its molded boss. Two screws pass through the original motor holes. Fit the wheel after securing the motor.',
     [-15,193,93],[81,30,19],132,[['Motor','Adafruit 3777'],['Bore spacing','17.6 mm'],['Fasteners','M2.5 × 30 mm']]],
   power:['Power converters','AG01-S and AG01-L share one PCB layout. The center board powers the motors. Voltage and temperature limits still need bench testing.',
@@ -21,7 +26,7 @@ const views={
   under:['Lower connections','Deck viewed from below with the lower chassis removed. The motor pairs, encoders and sonar unplug from this side.',
     [-30,-158,-440],[-7,0,44],345,[['Motor ports','4 × 2 pins'],['Encoder ports','2 × 4 pins'],['Sonar','4 pins']]],
   deck:['Control deck','Top tracks are amber, bottom tracks cyan, inner signals violet. Open KiCad to see the filled VS, V5 and ground planes.',
-    [-10.5,-.01,500],[-10.5,0,46],324,[['PCB thickness','1.6 mm'],['Copper layers','4'],['Plated contact pads','260']]]
+    [-10.5,-.01,500],[-10.5,0,46],324,[['PCB thickness','1.6 mm'],['Copper layers','4'],['Plated contact pads','264']]]
 };
 let init;
 export function start(){return init??=mount()}
@@ -58,6 +63,7 @@ async function mount(){
     const r=await fetch('/'+path);if(!r.ok)throw Error(path);return r[kind]();
   }
   const [data,buf,wires,routes,world]=await Promise.all([read('af-model.json'),read('compact/compact.bin','arrayBuffer'),read('af-wires.json'),read('af-routes.json'),read('world')]);
+  const displayScope=servoScope(await read('aj-scope.json'));
   const chassis=new T.Group();
   scene.add(chassis);
   const groups={},levers={},leads=[],traces=[],mats=new Map();
@@ -120,8 +126,15 @@ async function mount(){
   }
   for(const net of [...new Set([...Object.keys(contacts),...wires.map(w=>w.net)])].sort())select.add(new Option(net,net));
   const mountView=cradleView(scene,chassis,draw,mat,inboard=>{
-    cam.position.set(-15,inboard?-160:193,inboard?117:93);
-    orbit.target.set(81,30,inboard?28:19);cam.zoom=1;orbit.update();resize();
+    if(inboard==='bores'){
+      width=58;cam.position.set(81,240,17.4);
+      orbit.target.set(81,25.5,17.4);cam.zoom=1;orbit.update();resize();return;
+    }
+    const tool=inboard==='tool';
+    width=tool?270:132;
+    if(tool)cam.position.set(-215,143,99);
+    else cam.position.set(-15,inboard?-160:193,inboard?117:93);
+    orbit.target.set(81,tool?86:30,tool?13:inboard?28:19);cam.zoom=1;orbit.update();resize();
   });
   const run=driveView(scene,chassis,groups.drive,world,draw,(wide)=>{
     width=wide?3160:630;
@@ -143,7 +156,7 @@ async function mount(){
   function trace(){
     const net=select.value;
     for(const [m,n] of traces)m.visible=net?n===net:id==='deck';
-    for(const [m,w] of leads)m.visible=net?w.net===net:id!=='deck'&&id!=='power'&&
+    for(const [m,w] of leads)m.visible=net?w.net===net:id!=='deck'&&id!=='power'&&id!=='reservoir'&&
       (id!=='service'||!['RF','FAN','CAM','PAN','BLE'].includes(w.group))&&
       (id!=='under'||['FL','FR','RL','RR','BAT','PING','ENCF','ENCR'].includes(w.group));
     const paths=wires.filter(w=>w.net===net).map(w=>w.start+' → '+w.end);
@@ -156,12 +169,14 @@ async function mount(){
     if(id==='drive') run.close();
     id=key;
     const live=id==='drive';
-    chassis.visible=id!=='mount';
+    const scope=id==='scope';
+    chassis.visible=!scope&&id!=='mount';
+    view.hidden=scope;displayScope(scope);
     mountView(id==='mount');
     const [title,desc,position,target,span,metrics]=views[id];
     $('afDrive').hidden=!live;
-    $('afNet').hidden=$('afNetLabel').hidden=live||id==='mount'||id==='power';
-    $('afLinks').hidden=live||id==='mount';
+    $('afNet').hidden=$('afNetLabel').hidden=live||scope||id==='mount'||id==='power'||id==='reservoir';
+    $('afLinks').hidden=live||scope||id==='mount';
     $('afSwitch').hidden=id!=='guard';
     $('afTitle').textContent=title;$('afDesc').textContent=desc;
     $('afFacts').replaceChildren(...metrics.map(([k,v])=>{
@@ -169,11 +184,12 @@ async function mount(){
     }));
     all('[data-af]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.af===id)));
     for(const [k,g] of Object.entries(groups)){
-      g.visible=id==='deck'?k==='deck':['power','service'].includes(id)?k!=='roof':id==='under'?['deck','electronics','switch'].includes(k):true;
+      g.visible=id==='deck'?k==='deck':['power','service'].includes(id)?k!=='roof':['under','reservoir'].includes(id)?['deck','electronics','switch'].includes(k):true;
     }
     width=span;
     cam.zoom=1;cam.position.set(...position);orbit.target.set(...target);
     orbit.update();resize();trace();
+    if(scope)$('afHint').textContent='Move the cursor to read both traces   ·   Simulation';
     if(live){
       levers.MAIN.rotation.y=levers.CUT.rotation.y=0;
       run.open();

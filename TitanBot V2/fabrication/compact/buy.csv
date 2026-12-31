@@ -136,6 +136,7 @@ AFW2,Accessory wire,by schedule,39126 0101000,DigiKey,https://www.digikey.com/en
 AFR,Resin,by volume,Blu Lava Black,Siraya Tech,https://siraya.tech/products/blu-lava-pclike-tough-resin,AF candidate,Guard and four cradles. Cure coupons before dimensional checks.,AF
 AH03,Motor cross screw,8,SSCF-M2.5-30-A2,Accu,https://www.accu.co.uk/metric-cap-head-screws/642004-SSCF-M2-5-30-A2,AF candidate,2 mm key. Fit before wheels.,AF
 AH04,Motor cross nut,8,HPN-M2.5-A2,Accu,https://www.accu.co.uk/hexagon-nuts/7886-HPN-M2-5-A2,AF candidate,5 mm AF x 2 mm thick. Test hex coupons.,AF
+AJ01,C4 and C5 servo input reservoir,2,6SEPC560MW,DigiKey,https://www.digikey.com/en/products/detail/panasonic-industry/6SEPC560MW/4204202,AF candidate,"Panasonic OS-CON 560 uF 6.3 V. Underside of deck. Positive to VS. Check startup surge, leakage and stability.",AF
 AGB1,"AG01 L.U1, S.U1",2,TPSM63606RDLR,Texas Instruments,https://www.ti.com/product/TPSM63606/part-details/TPSM63606RDLR,AF candidate,"Assembly lot. Confirm value, orientation, bias derating and effective capacitance.",AF
 AGB2,"AG01 L.C1, L.C2, S.C1, S.C2",4,GRM32ER71H106KA12L,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM32ER71H106KA12L/2548481,AF candidate,"Assembly lot. Confirm value, orientation, bias derating and effective capacitance.",AF
 AGB3,"AG01 L.C3, L.C4, S.C3, S.C4",4,GRM32ER71A476KE15L,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM32ER71A476KE15L/2039091,AF candidate,"Assembly lot. Confirm value, orientation, bias derating and effective capacitance.",AF

@@ -55,10 +55,29 @@ def stock():
     yield "AF01",drill(slab(285,86,1.6).translate((-10.5,0,44.4)).val(),pattern()),MASK
 
 
+def reservoir():
+    # Panasonic C9 radial package, underside of AF01. Closed end faces down.
+    # The silver stripe faces the negative lead, toward increasing chassis X.
+    for ref in ("C4","C5"):
+        positive,negative=[PADS[f"{ref}.{j}"] for j in (1,2)]
+        x,y=positive[1]+1.25,positive[2]
+        assert negative[1:3]==(x+1.25,y)
+        origin=(x,y,35.4)
+        base=ring(3.15,8.55).edges("<Z").fillet(.16).val().translate(origin)
+        stripe=slab(1.2,6.4,.06).val().translate((x+2.30,y,35.4))
+        mark=base.intersect(stripe)
+        yield ref+"_can",base.cut(mark),"#725087"
+        yield ref+"_negative",mark,METAL
+        yield ref+"_seal",ring(3.,.45).val().translate((x,y,43.95)),DARK
+        for j,pin in enumerate((positive,negative),1):
+            yield f"{ref}_post{j}",ring(.30,2.35).val().translate((*pin[1:3],44.4)),METAL
+
+
 def additions():
     import ag_parts,motor_cradle
     yield from ag_parts.installed()
     yield from motor_cradle.installed()
+    yield from reservoir()
     for n,p,c in stock():
         assert p.isValid() and len(p.Solids())==1,n
         yield n,p,c

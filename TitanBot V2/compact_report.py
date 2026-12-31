@@ -38,6 +38,9 @@ def buying():
         "https://www.accu.co.uk/metric-cap-head-screws/642004-SSCF-M2-5-30-A2","2 mm key. Fit before wheels.")
     buy("AH04","Motor cross nut",8,"HPN-M2.5-A2","Accu",
         "https://www.accu.co.uk/hexagon-nuts/7886-HPN-M2-5-A2","5 mm AF x 2 mm thick. Test hex coupons.")
+    buy("AJ01","C4 and C5 servo input reservoir",2,"6SEPC560MW","DigiKey",
+        "https://www.digikey.com/en/products/detail/panasonic-industry/6SEPC560MW/4204202",
+        "Panasonic OS-CON 560 uF 6.3 V. Underside of deck. Positive to VS. Check startup surge, leakage and stability.")
     stations={}
     for var in "LS":
         for row in read(f"electronics/ag/{var}/parts.csv"):

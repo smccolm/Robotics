@@ -43,12 +43,17 @@
       <section id="compact">
         <div id="afStage">
           <div id="afView"></div>
+          <div id="ajChart" hidden>
+            <canvas id="ajPlot" role="img" aria-label="Simulated PAN voltage with and without the capacitor pair"></canvas>
+          </div>
           <div id="afBar" aria-label="Compact assembly viewpoints">
             <button data-af="built" aria-pressed="true">Assembly</button>
             <button data-af="drive">Drive</button>
             <button data-af="mount">Motor mount</button>
             <button data-af="guard">Switches</button>
             <button data-af="power">Power</button>
+            <button data-af="reservoir">C4 + C5</button>
+            <button data-af="scope">Servo scope</button>
             <button data-af="service">Wiring</button>
             <button data-af="under">Underside</button>
             <button data-af="deck">PCB</button>
@@ -60,18 +65,49 @@
           <h2 id="afTitle">Compact chassis</h2>
           <p id="afDesc">The control board doubles as the upper deck. Both switches sit under a single printed guard.</p>
           <div id="afFacts"></div>
+          <div id="ajPanel" hidden>
+            <div class="afActions">
+              <button id="ajapply" aria-pressed="true">Apply 3 A</button>
+              <button id="ajrelease" aria-pressed="false">Release 3 A</button>
+            </div>
+            <label for="ajLoad">Assumed capacitance per servo</label>
+            <select id="ajLoad">
+              <option value="3">1 µF · adverse</option>
+              <option value="30" selected>10 µF</option>
+              <option value="141">47 µF</option>
+              <option value="470">156.7 µF · prior estimate</option>
+            </select>
+            <strong id="ajKind"></strong>
+            <div>Bare deck <b id="ajBefore"></b></div>
+            <div>AJ · 896 µF <b id="ajAfter"></b></div>
+            <input id="ajAt" type="range" min="0" max="1000" value="100" aria-label="Scope cursor">
+            <output id="ajReading"></output>
+            <p>25 µF at source, twice the estimated inductance, 8 µs delay. The 4.8–5.5 V band is a design screen. Actual load dynamics remain unknown.</p>
+            <a href="/aj-step.csv" download>All splits ↓</a>
+            <a href="/aj-spice.csv" download>ngspice ΔV ↓</a>
+          </div>
           <div id="ahPanel" hidden>
+            <select id="ahStation" aria-label="Motor position, grade and shim">
+              <option value="FL">Front left · G2 · 0.90 mm</option>
+              <option value="FR">Front right · G6 · 1.00 mm</option>
+              <option value="RL">Rear left · G6 · 1.00 mm</option>
+              <option value="RR">Rear right · G2 · 0.90 mm</option>
+            </select>
             <strong id="ahStep"></strong>
             <p id="ahHelp"></p>
             <input id="ahTime" aria-label="Motor assembly progress" type="range" min="0" max="100" step="0.01" value="100">
             <div class="afActions">
               <button id="ahPlay">Play assembly</button>
               <button id="ahKey">Show key</button>
+              <button id="ahSight">Sight bores</button>
+              <button id="ahHandle">Tool access</button>
             </div>
-            <p>Front left, upside down on the bench. Orbit to see the inboard slot.</p>
+            <p>Roof down, heads toward you. The motor boss faces robot right. Verify the shim under load.</p>
             <a href="/compact/Motor-kit.zip" download>All files ↓</a>
             <a href="/compact/Motor-fit.pdf" target="_blank">A4 sheet ↗</a>
             <a href="/compact/Cradle.md" download>Fit notes ↓</a>
+            <a href="/ah-tools.csv" download>Tool check ↓</a>
+            <a href="/ah-start.csv" download>Alignment ↓</a>
           </div>
           <div id="afDrive" hidden>
             <p id="afStatus" role="status">Connecting to the simulator…</p>
