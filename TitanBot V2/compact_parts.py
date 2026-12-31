@@ -95,7 +95,8 @@ def additions():
         plug=slab(7.55,2.48,5.84,r=.18).val().translate((69.75,y,62.14))
         bores=[cq.Solid.makeCylinder(.48,6,(x,y,62.1)) for x in (67.21,69.75,72.29)]
         yield "ServoPlug_"+str(row),plug.cut(*bores),DARK
-    yield "UFL_end",ring(1.54,1.85).val().translate((-26.24,0,62.05)),"#d5b268"
+    from coax import parts as feed_parts
+    yield from feed_parts()
     # U5 with all four channels terminated. Local bypass and pull-downs.
     yield "Buffer",slab(19.2,6.35,4.2,r=.36).val().translate((-6.38,22.81,46.75)),DARK
     yield "Pin1",ring(.54,.04).val().translate((-14,21.25,50.95)),METAL

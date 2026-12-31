@@ -22,7 +22,13 @@ def fillets(points,cut):
         y/=m
         theta=math.acos(np.clip(-x@y,-1.,1.))
         if theta<1e-5:continue
-        t=min((.99 if i==0 else .49)*l,(.99 if i==len(p)-3 else .49)*m,cut)
+        if isinstance(cut,(list,tuple)):
+            # Per-corner tangent distances may share the span unequally.
+            t=cut[i]
+            if t<=0 or np.dot(start-b,x)<=t or t>=m:
+                raise ValueError("Overlapping tangent arcs")
+        else:
+            t=min((.99 if i==0 else .49)*l,(.99 if i==len(p)-3 else .49)*m,cut)
         r=t/math.tan(theta/2)
         low,high=b+t*x,b+t*y
         center=low+(y+math.cos(theta)*x)*r/math.sin(theta)
@@ -150,9 +156,13 @@ def harness():
                 path=[(x,-17.45-1.45*k,69.55-.5*k),(77-2.1*k,-17.45-1.45*k,69.55-.5*k),(85-2.1*k,-30,66-1.7*k),
                       (119,-30,66-1.7*k),(135.6-1.8*k,-30,57-1.8*k),(135.6-1.8*k,(-26.5 if k<0 else -22+2*k),47.1)]
             wire(f"W{42+3*servo+j:03}",key,net,start,end,[(x,y,z),*path,terminals[end]],.55,26,3 if servo==2 else 6)
-    wire("RF","RF","RF","S3.UFL","ANT.RPSMA",
-        [(-26.24,0,63.7),(-64,21.45,63.7),(-79,-31.65,64),(-119,-34,56),(-119,-6,56),(-119,-6,67)],
-        .95,"coax",21,"#283339")
+    import coax
+    path,cuts,spans,length=coax.route()
+    wire("RF","RF","RF","S3.UFL","ANT.RPSMA",path,coax.RADIUS,"coax",cuts,"#283339")
+    rf=runs[-1]
+    rf.update(mm=round(length,3),supplier_mm=coax.NOMINAL,
+              jacket=coax.jacket(path,rf["points"]).round(5).tolist(),
+              end_trims=[coax.CRIMP,coax.SLEEVE])
     for w in json.loads((OUT/"q-kit.json").read_bytes())["wires"]:
         tag=w["name"]
         i=int(tag[1])+(5 if tag[0]=="Q" else 0)

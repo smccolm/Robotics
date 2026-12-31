@@ -29,6 +29,8 @@ ASSETS = {
     "/am-motion.json": OUT/"am-motion.json",
     "/am-sweep.csv": OUT/"am-sweep.csv",
     "/am-fit.json": OUT/"am-fit.json",
+    "/coax.js": ROOT/"web/coax.js",
+    **{"/aq-"+n:OUT/("aq-"+n) for n in ("feed.json","length.csv","lift.csv")},
     "/cradle.js": ROOT/"web/cradle.js",
     "/cradle_motion.js": ROOT/"web/cradle_motion.js",
     "/aj_scope.js": ROOT/"web/aj_scope.js",
@@ -54,7 +56,7 @@ ASSETS = {
     **{f"/compact/{n}": ROOT/"fabrication/compact"/n for n in
        ("compact.bin","harness.csv","migration.csv","AF02.stl","AF07.stl","AF08.stl","Deck.step",
         "make.csv","buy.csv","service.csv","Pinout.pdf","TitanBot-AF.zip","README.md",
-        "AH01-FL-G2.stl","AH05-G2.stl","AH05-G6.stl","Cradle.md","AG01.step","Motor-fit.pdf","Motor-kit.zip","AK01.step","AM01.stl","AM03.stl","AM02.step","Camera.md")},
+        "AH01-FL-G2.stl","AH05-G2.stl","AH05-G6.stl","Cradle.md","AG01.step","Motor-fit.pdf","Motor-kit.zip","AK01.step","AM01.stl","AM03.stl","AM02.step","Camera.md","Antenna.md")},
     "/Deck.pdf": ROOT/"exports/Deck.pdf",
     "/Deck.kicad_pcb": ROOT/"electronics/deck/Deck.kicad_pcb",
     "/roller-template.csv": ROOT/"bench/roller-template.csv",

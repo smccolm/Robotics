@@ -67,7 +67,8 @@ class Compact(unittest.TestCase):
             self.assertGreater(wire["bend"],wire["r"])
             if wire["name"]=="RF":
                 self.assertGreater(wire["bend"],10.4)
-                self.assertAlmostEqual(wire["mm"],150,delta=.1)
+                self.assertAlmostEqual(wire["mm"]+2.69/2,150,places=5)
+                self.assertEqual(wire["supplier_mm"],150)
             for end,point in [("start",wire["points"][0]),("end",wire["points"][-1])]:
                 if wire[end] in p and (end=="start" or wire[end].startswith("NT")):
                     net,x,y,*_=p[wire[end]]

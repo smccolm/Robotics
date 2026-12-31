@@ -20,6 +20,7 @@ def placement(path):
         if n.startswith("Permit_lead_") and (7<=int(n.split("_")[-1])<=20 or int(n.split("_")[-1])>=25):return "electronics",ZERO
         return
     if g=="Base":
+        if n.startswith("WROOM_shield_"):return  # Replaced by the notched 1U in Deck.step.
         if n.startswith(("R2851_","Saddle_pillar24_","Pan_hub_","Camera_mount_","Camera_ESP32_","Lens_")):return
         if n.startswith("M3x8_") and int(n[5:]) in range(18,49,2):return
         if re.fullmatch(r"M1\.6x5_[1256]",n):return "electronics",(0,0,-.014)
@@ -60,6 +61,7 @@ def objects():
               "deck" if n=="AF01" else "frame" if n.startswith(("Post","AF05","AF06")) else "electronics")
         if n=="ServoPlug_0":group="roof"
         if n.startswith("AH"):group="frame"
+        if n in ("AQ_ferrule","AQ_plug","AQ_crimp"):group="roof"
         yield n,group,r["color"],PARTS/(n+".npz"),np.zeros(3),r
 
 def generate():

@@ -848,3 +848,22 @@ article .row a {
   #amLens {width:129px;bottom:54px;right:7px}
   #amLens figcaption {font-size:10px;padding:5px}
 }
+
+#afInfo:has(#aqPanel:not([hidden])) {padding:16px;gap:10px}
+#afInfo:has(#aqPanel:not([hidden])) p {font-size:13px;margin:5px 0 12px}
+#aqPanel .afActions {margin-bottom:18px}
+#aqPanel button {padding:0 4px;min-height:34px;font-size:13px}
+#aqPanel button[aria-pressed=true] {background:var(--green);color:#102932}
+#afInfo #aqPanel label {display:flex;justify-content:space-between;margin:0}
+#aqPanel input {width:100%;margin:8px 0 18px;accent-color:var(--green)}
+#aqPanel output {font:14px Consolas,monospace;color:white}
+#aqPanel a {font-size:12px;padding:6px}
+#aqRead {display:block;color:var(--green);font-size:16px}
+#aqRead.warning {color:#ffb587}
+
+#ahIdentify {margin:5px 0 10px;font-size:13px}
+#ahIdentify summary {cursor:pointer;color:var(--green);padding:6px 0}
+#afInfo #ahIdentify label {display:flex;justify-content:space-between;align-items:center;margin:5px 0}
+#ahIdentify select {width:46%;padding:6px;font-size:12px}
+#ahMatch {display:block;color:var(--green);line-height:1.45;padding:5px 0}
+#ahMatch.wrong {color:#ffb599}

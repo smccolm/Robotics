@@ -27,9 +27,9 @@ def screen():
     # Each overmould/solder joint owns the last 1.5 mm of cable.
     pts=[]
     for w in runs:
-        a=np.array(w["points"])
+        a=np.array(w.get("jacket",w["points"]))
         s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(a,axis=0),axis=1))]
-        r=1.5 if w["awg"]!=38 else .7
+        r=0. if "jacket" in w else 1.5 if w["awg"]!=38 else .7
         q=np.linspace(r,s[-1]-r,int((s[-1]-2*r)/.16)+2)
         pts.append(np.stack([np.interp(q,s,k) for k in a.T],axis=1))
     p=np.vstack(pts)
@@ -65,11 +65,9 @@ def screen():
                 # and the full jacket are checked by solid intersection in pan_fit.
                 x=x[np.linalg.norm(x-runs[i]["points"][-1],axis=1)>2.5]
                 if not len(x):continue
-            if n=="UFL_end" and runs[i]["name"]=="RF":
-                # The manufactured coax exits through its own plug body.
-                # Only this specific termination owns its OD + the jacket radius.
-                x=x[np.linalg.norm(x-runs[i]["points"][0],axis=1)>1.54+rr[i]]
-                if not len(x):continue
+            if runs[i]["name"]=="RF" and n in ("AQ_plug","AQ_crimp","AQ_ferrule"):
+                # Flat butt contacts are checked on the swept solid in coax_fit.
+                continue
             d=np.array([dist.EvaluateFunction(a) for a in x])-rr[i]
             a=d.argmin()
             rows.append((runs[i]["name"],n,d[a],*x[a]))

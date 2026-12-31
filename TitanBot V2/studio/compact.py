@@ -198,6 +198,10 @@ for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
         if n=="AM_optics":m=mat("#0f2037",.54,.08)
         if n.startswith(("AM_relief_",)):m=mat(c,.04,.41,"silicone")
         if n in ("AM_flex","AM_sensor_flex"):m=mat(c,.28,.33,"epoxy")
+    if n.startswith("AQ_"):
+        if n=="AQ_PCB":m=pcb
+        if n in ("AQ_shield","AQ_crimp","AQ_ferrule","AQ_toes","AQ_headers"):m=steel
+        if n in ("AQ_pin","AQ_socket","AQ_lands","AQ_plug"):m=gold
     if n.startswith("AK_"):
         if "_J1_" in n or "_C1_" in n:m=gold
         if any(q in n for q in ("_joint_","_tab_","_fillet_","_barrel")):m=steel
@@ -208,7 +212,7 @@ for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
         if n.endswith("Metallization"):m=steel
     setup(n,mesh,m,(0,0,0),omit=g=="roof")
 for w in json.loads((ROOT/"results/af-wires.json").read_bytes()):
-    cable(w["name"],w.get("outer",w["points"]),w["r"],mat(w["color"],.04,.43,"rubber"),w['group'] in ('BLE','FAN','CAM','PAN','RF'))
+    cable(w["name"],w.get("jacket",w.get("outer",w["points"])),w["r"],mat(w["color"],.04,.43,"rubber"),w['group'] in ('BLE','FAN','CAM','PAN','RF'))
 
 # Render the plated rings from the routed contact table.
 verts=[]; faces=[]
@@ -242,6 +246,13 @@ for i,pins in enumerate((("5V","G","12","13","15","14","2","4"),("3V","16","0","
         f.size=.91*S
         at=optical["eye"]-11.007*normal+(-8.39+j*2.54)*up+[0,(-1 if not i else 1)*9.67,0]
         setup("B14 mark",f,ink,at,(90-optical["pitch"],0,-90),omit=True)
+# The module ID is a placement aid. No serial or certification is implied.
+for name,x,size in (("ESP32-S3", -21.1, 1.65),("WROOM-1U",-18.7,1.65)):
+    f=bpy.data.curves.new("AQ mark","FONT")
+    f.body=name
+    f.align_x=f.align_y="CENTER"
+    f.size=size*S
+    setup("AQ mark",f,graphite,(x,0,61.855),(0,0,90))
 bpy.ops.mesh.primitive_plane_add(size=50000,location=(0,0,(base-.02)*S))
 ground=bpy.context.object
 bpy.context.object.data.materials.append(mat("#424d59",.2,.54,"floor"))
@@ -250,12 +261,15 @@ for key,pos,target,lens in (("compactAF",(-457,-678,412),(5,0,69),73),
                              ("terminalsAM",(-39,-74,150),(100,-6,125),62),
                              ("controlsAF",(-222,-79,305),(-124,0,62),79),
                              ("wiringAF",(-45,-131,605),(-4,0,48),54),
+                             ("coaxAQ",(-68,-84,288),(-74,1,59),59),
+                             ("socketAQ",(-44,-23,99),(-22,3,60.9),70),
                              ("cradleAH",(163,166,90),(79,26,16),68),
                              ("tapAK",(151,-38,70),(127.7,-21,48),82),
                              ("jointAK",(145,-33,30),(127.7,-21,47.5),68)):
     if args and key not in args and args!=["draft"]:continue
-    if key=="wiringAF":
-        for o in board_omit:o.hide_render=True
+    if key in ("wiringAF","coaxAQ","socketAQ"):
+        for o in board_omit:
+            o.hide_render=key=="wiringAF" or not o.name.startswith(("AQ_","RF","Base/UFL_mast"))
     if key=="cradleAH":
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue

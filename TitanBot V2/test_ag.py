@@ -31,6 +31,27 @@ class Installed(unittest.TestCase):
         self.assertEqual(sum(int(q) for k,q in buy.items() if k.startswith("AGB")),18)
         self.assertTrue(all((FAB/r["solid"]).exists() for r in read(FAB/"make.csv") if r["id"].startswith(("AH","AG"))))
 
+    def test_printed_motor_orientation(self):
+        # Read the actual printable STEP solids. Identify the long roof end,
+        # head wall and flared channel independently of the station mapping.
+        import cadquery as cq
+        observed={}
+        for path in sorted(FAB.glob("AH01-*.step")):
+            s=cq.importers.importStep(str(path)).val()
+            ends=[i for i in (-1,1) if s.isInside((18*i,0,27))]
+            self.assertEqual(len(ends),1)
+            end=ends[0]
+            # Probe beside the bore at the height of its nut pocket.
+            heads=[j for j in (-1,1) if s.isInside((-4.25*end,13.4*j,22.9))]
+            slots=[j for j in (-1,1) if not s.isInside((5.1*end,10.4*j,10))]
+            self.assertEqual(len(heads),1)
+            self.assertEqual(len(slots),1)
+            observed[path.stem.split("-")[1]]=(
+                "left" if heads[0]!=end else "right",
+                "near" if heads[0]==slots[0] else "far")
+        self.assertEqual(observed,{"FL":("left","far"),"FR":("right","near"),
+                                   "RL":("right","far"),"RR":("left","near")})
+
     def test_tool_access(self):
         cases=read(OUT/"ah-fit.csv")
         self.assertEqual(len(cases),72)

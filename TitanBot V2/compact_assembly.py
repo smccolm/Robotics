@@ -22,6 +22,14 @@ def jacket(w):
         else:
             edges.append(cq.Edge.makeLine(cq.Vector(*a),cq.Vector(*b)))
     trim=0.
+    if "jacket" in w:
+        head,tail=(cq.Vector(*w["jacket"][i]) for i in (0,-1))
+        a,b=w["end_trims"]
+        assert abs((head-edges[0].startPoint()).Length-a)<1e-5 and edges[0].Length()>a
+        assert abs((tail-edges[-1].endPoint()).Length-b)<1e-5 and edges[-1].Length()>b
+        edges[0]=cq.Edge.makeLine(head,edges[0].endPoint())
+        edges[-1]=cq.Edge.makeLine(edges[-1].startPoint(),tail)
+        trim=a+b
     if "outer" in w:
         seat=cq.Vector(*w["outer"][-1])
         trim=(seat-edges[-1].endPoint()).Length

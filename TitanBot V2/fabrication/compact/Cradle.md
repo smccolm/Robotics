@@ -10,6 +10,17 @@ The [Adafruit 3777](https://www.adafruit.com/product/3777) is purchased. AH01 co
 
 [Print the four-page guide](Motor-fit.pdf) at actual size. Page one sorts the parts, page two shows where to stop the screws and page three covers the optional AH05 holder. Cut out the page four cards and put one by each dry tray. With the roof down and heads toward you the shaft is on your left for FL and RR. The round locating boss is on the far side for FL and RL. Use both cues to distinguish the four positions. The four hole patterns and shaft centerlines are dimensioned from the chassis datum. Verify the 50 mm bar before use.
 
+If an unmarked part leaves its tray, use **Motor mount → Check a loose cradle**. Put the closed roof down and turn the round screw openings toward you. The hexagonal nut recesses should be on the far side. Find the long overhang above the shaft and look inside for the flared slot. Choose both sides in the checker. It flags a wrong corner while keeping the intended corner selected. The table follows the geometry of the four [exported solids](../../test_ag.py).
+
+| Long overhang | Flared slot | Corner |
+| --- | --- | --- |
+| Left | Far wall | Front left |
+| Right | Near wall | Front right |
+| Right | Far wall | Rear left |
+| Left | Near wall | Rear right |
+
+Check the part against its tray card and measure the grade separately. Two prints of the same corner at different heights would give the same answer here. If the slot is unclear, inspect the cured surface and compare it to the drawing before lowering the motor.
+
 Keep each part in its named tray through washing, curing and inspection. Mark the corner and grade on the roof with a paint pen before mixing trays. Left and right are the robot's own, with the gripper at the front. The black disk faces inward and the two socket heads face the wheel. Check both conditions. The model assumes that the locating boss faces the robot's right on every gearbox.
 
 | Station | Print | Dimensioned solid | Lower seat | Shaft height above keel underside |

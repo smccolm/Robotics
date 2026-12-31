@@ -24,6 +24,12 @@ def buying():
         "Include mounting hardware. Check pin order, DC inrush and low-current wetting before selection.")
     def dk(k,name,q,p,check):
         buy(k,name,q,p,"DigiKey","https://www.digikey.com/en/products/result?keywords="+p,check)
+    items["B10"].update(evidence="DevKitC-1 v1.1 DXF and WROOM-1U Fig 10-2",
+        model_groups="ESP32 S3 1U|USB|DevKit strip|DevKit pins|AQ module and socket",
+        verification="44 holes, 22.86 row spacing. Inspect installed header, USB reach, socket center and shield relief on the 1U revision.")
+    items["B12"].update(evidence="Adafruit C933 drawing and AQ fit study",
+        model_groups="UFL mast|RF washer|RF nut|AQ_plug|AQ_crimp|AQ_ferrule|RF",
+        verification="RG178. Check 150 to far plug edge, OD, seated height, sleeve length, 1/4-36 UNS bulkhead flat and extraction access. See Antenna.md.")
     items["B14"].update(evidence="C277946 footprint and envelope",model_groups="AM02 except carrier",
         verification="TinyTronics 002132. Check batch, headerless board, guide clearance, OV2640 flex, 5V/GND legends and card access.")
     items["U03"].update(quantity=5,verification="Four 9 x 4 cuts plus one 10 x 7.2 under OV2640 on SD shell. Nominal 0.132 mm. Check adhesion.")

@@ -14,7 +14,7 @@ fs.mkdirSync('.cache',{recursive:true});
     p.on('response',r=>{
       if(/AH05-G[26]\.stl$/.test(r.url())&&r.ok())tools.add(r.url());
     });
-    await p.goto('http://127.0.0.1:8790/#motor-fit');
+    await p.goto('http://127.0.0.1:'+(process.env.TITAN_PORT||8790)+'/#motor-fit');
     const click=id=>p.locator('#ah'+id).click();
     const screen=async n=>{
       await p.waitForTimeout(230);
@@ -59,6 +59,31 @@ fs.mkdirSync('.cache',{recursive:true});
       assert.equal(await p.locator('#ahPitch').inputValue(),'0');
       assert.match(await p.locator('#ahVerdict').innerText(),/Clear/);
     };
+    const cues={FL:['left','far'],FR:['right','near'],RL:['right','far'],RR:['left','near']};
+    await p.evaluate(()=>location.hash='loose-cradle');
+    await p.locator('#ahTongue').waitFor();
+    for(const tag of Object.keys(cues)){
+      await p.locator('#ahStation').selectOption(tag);
+      await p.waitForFunction(()=>document.querySelector('#ahStep').textContent==='Match the bare print');
+      await screen('sort'+tag);
+      assert.equal(await p.locator('#ahTongue').inputValue(),'');
+      assert.equal(await p.locator('#ahSlot').inputValue(),'');
+      assert.match(await p.locator('#ahMatch').innerText(),/both features/);
+      for(const [part,[tongue,slot]] of Object.entries(cues)){
+        await p.locator('#ahTongue').selectOption(tongue);
+        await p.locator('#ahSlot').selectOption(slot);
+        const message=await p.locator('#ahMatch').innerText();
+        assert(message.startsWith(tag===part?tag+' shape matches':'Stop · This shape fits '+part),message);
+        assert.equal(await p.locator('#ahStation').inputValue(),tag);
+      }
+    }
+    await screen('sort');
+    await p.setViewportSize({width:393,height:852});
+    await screen('sortMobile');
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await p.setViewportSize({width:1440,height:990});
+    await p.evaluate(()=>location.hash='loose-cradle');
+    await p.locator('#ahTongue').waitFor();
     for(const tag of ['FL','FR','RL','RR']){
       await p.locator('#ahStation').selectOption(tag);
       assert.equal(await p.locator('#ahLowReading').inputValue(),'');

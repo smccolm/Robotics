@@ -20,7 +20,12 @@ class PanAssembly(unittest.TestCase):
         self.assertTrue({"Base/M2x4_1","Base/MG90D_spline_3","AM_01","AM_optics"}<=ids)
         self.assertEqual(set(parts),{k for k in ids if k.startswith("AM_")})
         self.assertEqual(installed["groups"]["PanHead"],len(parts))
-        self.assertEqual(installed["items"],1911-4+len(parts))
+        # Four earlier camera solids and the two RF placeholders were replaced.
+        radio={k for k in ids if k.startswith("AQ_")}
+        self.assertFalse(ids&{"Base/WROOM_shield_1","UFL_end"})
+        self.assertEqual(len(radio),11)
+        self.assertEqual(installed["items"],1911-4-2+len(parts)+len(radio))
+        self.assertEqual(installed["items"],len(ids)+len(report("af-wires")))
         make={p["id"]:p for p in read(FAB/"make.csv")}
         self.assertFalse({"D046","D047"}&make.keys())
         for code in ("AM01","AM03"):

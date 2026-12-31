@@ -76,6 +76,7 @@
             <button data-af="tap">Servo tap</button>
             <button data-af="scope">Servo scope</button>
             <button data-af="service">Wiring</button>
+            <button data-af="feed">Antenna</button>
             <button data-af="under">Underside</button>
             <button data-af="deck">PCB</button>
           </div>
@@ -91,6 +92,28 @@
           <h2 id="afTitle">Compact chassis</h2>
           <p id="afDesc">The control board doubles as the upper deck. Both switches sit under a single printed guard.</p>
           <div id="afFacts"></div>
+          <div id="aqPanel" hidden>
+            <div class="afActions">
+              <button data-aq="path">Route</button>
+              <button data-aq="socket">Socket</button>
+              <button data-aq="tool">Tool fit</button>
+            </div>
+            <div id="aqCable">
+              <label for="aqLength">Cable length <output id="aqSize"></output></label>
+              <input id="aqLength" type="range" min="145" max="155" step=".25" value="150">
+              <label for="aqLift">Vertical lift <output id="aqHeight"></output></label>
+              <input id="aqLift" type="range" min="0" max="12" step=".25" value="0">
+            </div>
+            <div id="aqTool" hidden>
+              <label for="aqDiameter">Tool diameter <output id="aqWidth"></output></label>
+              <input id="aqDiameter" type="range" min="4" max="6" step=".5" value="4.5">
+            </div>
+            <strong id="aqRead" role="status"></strong>
+            <p id="aqNote"></p>
+            <a href="/aq-length.csv" download>Lengths ↓</a>
+            <a href="/aq-lift.csv" download>Lift ↓</a>
+            <a href="/compact/Antenna.md" download>Fit notes ↓</a>
+          </div>
           <div id="akPanel" hidden>
             <button id="akFace">Inspect underside</button>
             <p id="akNote"></p>
@@ -163,6 +186,17 @@
               <option value="RR">Rear right · G2 · 0.90 mm</option>
             </select>
             <output id="ahFacing"></output>
+            <details id="ahIdentify">
+              <summary>Check a loose cradle</summary>
+              <p>Place the flat roof down. Face the two round screw openings toward you. The hex pockets face away.</p>
+              <label>Long roof overhang<select id="ahTongue">
+                <option value="">Choose side</option><option value="left">Left</option><option value="right">Right</option>
+              </select></label>
+              <label>Flared slot inside<select id="ahSlot">
+                <option value="">Choose side</option><option value="near">Near wall</option><option value="far">Far wall</option>
+              </select></label>
+              <output id="ahMatch" role="status"></output>
+            </details>
             <strong id="ahStep"></strong>
             <p id="ahHelp"></p>
             <input id="ahTime" aria-label="Motor assembly progress" type="range" min="0" max="100" step="0.01" value="100">

@@ -1,4 +1,5 @@
 test_boards (test_ag.Installed.test_boards) ... ok
+test_printed_motor_orientation (test_ag.Installed.test_printed_motor_orientation) ... ok
 test_resin (test_ag.Installed.test_resin) ... ok
 test_source_limits (test_ag.Installed.test_source_limits) ... ok
 test_stations (test_ag.Installed.test_stations) ... ok
@@ -41,6 +42,10 @@ test_assembly (test_buffered.BufferedTests.test_assembly) ... ok
 test_corner_sweep (test_buffered.BufferedTests.test_corner_sweep) ... ok
 test_recovery (test_buffered.BufferedTests.test_recovery) ... ok
 test_supply_and_cooling (test_buffered.BufferedTests.test_supply_and_cooling) ... ok
+test_length_sweep (test_coax.Antenna.test_length_sweep) ... ok
+test_module_registration (test_coax.Antenna.test_module_registration) ... ok
+test_nominal_jacket (test_coax.Antenna.test_nominal_jacket) ... ok
+test_service (test_coax.Antenna.test_service) ... ok
 test_connector_envelopes (test_compact.Compact.test_connector_envelopes) ... ok
 test_harness (test_compact.Compact.test_harness) ... ok
 test_installed (test_compact.Compact.test_installed) ... ok
@@ -187,14 +192,14 @@ test_spice_and_power (test_lab.EngineeringTests.test_spice_and_power) ... ok
 test_stalled_motion (test_lab.EngineeringTests.test_stalled_motion) ... ok
 test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and_nut_bores) ... ok
 test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
-test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
+test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... Executing <Handle RequestHandler.connection_made(<_ProactorSoc...sport fd=1992>) created at C:\ProgramData\anaconda3\Lib\asyncio\proactor_events.py:67> took 0.157 seconds
+ok
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
 test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
-test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... Executing <Task pending name='Task-122' coro=<RequestHandler._handle_request() running at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:577> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:449> cb=[Task.task_wakeup()] created at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:682> took 0.172 seconds
-ok
+test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
 test_adapter_first_contact (test_lab.WheelTests.test_adapter_first_contact) ... ok
 test_depth_selected_population (test_lab.WheelTests.test_depth_selected_population) ... ok
 test_drive_population (test_lab.WheelTests.test_drive_population) ... ok
@@ -347,6 +352,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 335 tests in 225.867s
+Ran 340 tests in 227.248s
 
 OK
