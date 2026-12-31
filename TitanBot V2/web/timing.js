@@ -46,6 +46,17 @@ function summary(r){
   return (r.path==='arm'?'Enabled at ':'Renewed at ')+ms(r.last_on_us);
 }
 
+import {clockView} from '/rtc.js';
+const resetNotes={
+  release:'S3 pad drivers release at zero. The deck resistors pull EN down and OE up. Time here starts after the modeled reset delay.',
+  load:'The reset test with four times the assumed external capacitance. Both local motor receivers must reach the low threshold.',
+  weak:'Opposing 30 kΩ pulls challenge the deck biases at four times external capacitance. These pulls are assumed.',
+  oehighz:'GPIO8 stays driven high. Releasing GPIO47 alone cannot force either motor bridge into sleep.',
+  enhighz:'GPIO47 stays low. The shared SLEEP line can inhibit both motor and servo paths after GPIO8 releases.',
+  held:'Both pads remain driven despite the reset. The logic circuit cannot isolate power in this case.',
+  offset:'The local motor references are 450 mV below Z02. Both sleep inputs remain outside the guaranteed low range.',
+  broken:'The PWM_OE wire opens. The local AA01 pull-up charges the receiver input.'
+};
 const gateNotes={
   normal:'A falling enable request and rising inhibit request pass through Z02. Measurements are relative to the start of the simulated pin transition.',
   heavy:'Four times the assumed wiring and load capacitance slows both edges. The NAND output model has fixed resistance and no internal delay.',
@@ -118,13 +129,18 @@ export function timingView(read){
   const plot=$('Plot'),time=$('Time'),phase=$('Phase'),choice=$('Case');
   let files, loading, pair, limit, span, left, right, gates, analog=false;
   const variant=$('Variant'), gate=$('Gate');
+  let clock=false,loadedClock=false;
+  const bb=clockView(read,reset=>update(reset),key=>{
+    clock=false;analog=true;gate.value='reset_'+key;update(true);
+  });
   function redraw(){
     const w=plot.clientWidth,h=plot.clientHeight;
-    if(!w||!h||!pair||$('Chart').hidden)return;
+    if(!w||!h||(!pair&&!clock&&!analog)||$('Chart').hidden)return;
     const t=Number(time.value),ctx=plot.getContext('2d'),d=devicePixelRatio;
     plot.width=Math.round(w*d);plot.height=Math.round(h*d);ctx.scale(d,d);
     const small=w<550;
     left=small?62:92;right=w-(small?13:24);
+    if(clock)return bb.draw(ctx,w,h,left,right,t,small);
     if(analog)return receiverPlot(ctx,gates[gate.value],w,h,left,right,t,small);
     const X=us=>left+(right-left)*us/span;
     const pane=(h-46)/2;
@@ -201,10 +217,18 @@ export function timingView(read){
   function update(reset=false){
     if(!files)return;
     const k=choice.value;
-    $('Firmware').hidden=analog;gate.hidden=!analog;
-    $('Digital').setAttribute('aria-pressed',String(!analog));
+    $('Firmware').hidden=analog||clock;gate.hidden=!analog;
+    document.getElementById('bbChoices').hidden=!clock;
+    $('Clock').setAttribute('aria-pressed',String(clock));
+    const resetCase=analog&&gate.value.startsWith('reset_');
+    $('Study').href=clock||resetCase?'/Reset.md':'/Pulse.md';
+    $('Digital').setAttribute('aria-pressed',String(!analog&&!clock));
     $('Analog').setAttribute('aria-pressed',String(analog));
-    $('Data').href=analog?'/ay-gate.csv':'/ay-pulse.csv';
+    $('Data').href=clock?'/bb-watchdog.csv':resetCase?'/bb-receivers.csv':analog?'/ay-gate.csv':'/ay-pulse.csv';
+    if(clock){
+      if(!loadedClock)return;
+      span=bb.update(reset);redraw();return;
+    }
     $('Heading').textContent=analog?'RECEIVER VOLTAGE':'OUTPUT TIMING';
     $('Plot').setAttribute('aria-label',analog?'Controller and local receiver voltage versus nanoseconds':'Motor enable, servo inhibit and I²C traffic versus milliseconds');
     document.getElementById('afHint').textContent=analog?
@@ -214,7 +238,7 @@ export function timingView(read){
       span=gates[gate.value].ns.length-1;time.max=span;
       if(reset)time.value=Math.round(span*.26);
       $('Span').textContent='Z02 → drivers & AA01';
-      $('Note').textContent=gateNotes[gate.value];
+      $('Note').textContent=resetCase?resetNotes[gate.value.slice(6)]:gateNotes[gate.value];
       redraw();return;
     }
     pair=[files[+variant.value],files[2]].map(f=>f.examples[k][+phase.value]);
@@ -229,25 +253,35 @@ export function timingView(read){
     redraw();
   }
   function scrub(e){
-    if(!pair)return;
+    if(!pair&&!clock&&!analog)return;
     const x=e.clientX-plot.getBoundingClientRect().left;
     time.value=Math.round((x-left)*span/(right-left));redraw();
   }
   plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);scrub(e)};
   plot.onpointermove=e=>{if(plot.hasPointerCapture(e.pointerId))scrub(e)};
-  $('Digital').onclick=()=>{analog=false;update(true)};
-  $('Analog').onclick=()=>{analog=true;update(true)};
+  $('Digital').onclick=()=>{analog=clock=false;update(true)};
+  $('Analog').onclick=()=>{clock=false;analog=true;update(true)};
+  async function showClock(){
+    clock=true;analog=false;
+    if(!loadedClock){
+      try{await bb.load();loadedClock=true}
+      catch{$('Note').textContent='Clock trials unavailable. Choose Clock loss to retry.';return}
+    }
+    update(true);
+  }
+  $('Clock').onclick=showClock;
   variant.onchange=gate.onchange=choice.onchange=()=>update(true);
   phase.oninput=()=>update();
   time.oninput=redraw;
   new ResizeObserver(redraw).observe(plot);
-  return async visible=>{
+  return async (visible,openClock=false)=>{
     $('Chart').hidden=$('Panel').hidden=!visible;
     if(!visible)return;
     if(!files){
       try{
-        loading??=Promise.all([...['previous','software','compact'].map(k=>read('ax-'+k+'.json')),read('ay-scope.json')]);
+        loading??=Promise.all([...['previous','software','compact'].map(k=>read('ax-'+k+'.json')),read('ay-scope.json'),read('bb-scope.json')]);
         const loaded=await loading;files=loaded.slice(0,3);gates=loaded[3];
+        for(const [k,r] of Object.entries(loaded[4]))gates['reset_'+k]={...r,label:'Reset · '+r.label};
         gate.replaceChildren(...Object.entries(gates).map(([k,q])=>new Option(q.label,k)));
         choice.replaceChildren(...Object.entries(files[1].titles).map(([k,v])=>new Option(v,k)));
         choice.value='after';
@@ -256,5 +290,6 @@ export function timingView(read){
         loading=null;$('Note').textContent='Timing traces unavailable. Reopen Timing to retry.';
       }
     }else update();
+    if(openClock)await showClock();
   };
 }

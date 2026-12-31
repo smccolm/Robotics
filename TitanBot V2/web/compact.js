@@ -549,7 +549,7 @@ async function mount(){
     plugs(id==='plugs');
     sensors(id==='imu');
     drivers.show(id==='drivers');
-    displayTiming(id==='timing');
+    displayTiming(id==='timing',location.hash==='#clock-loss');
     if(id==='feed')feed.open();
     if(scope && id!=='timing')$('afHint').textContent='Move the cursor to read both traces   ·   Simulation';
     if(id==='heat')$('afHint').textContent='Drag to read temperatures   ·   Simulation';
@@ -598,7 +598,7 @@ async function mount(){
     else if(location.hash==='#servo-input')show('entry');
     else if(location.hash==='#compact-wiring')show('service');
     else if(location.hash==='#motor-fit')inspectMount();
-    else if(location.hash==='#control-timing')show('timing');
+    else if(['#control-timing','#clock-loss'].includes(location.hash))show('timing');
     else if(location.hash==='#motor-drivers')show('drivers');
     else if(location.hash==='#motion-sensors')show('imu');
     else if(location.hash==='#motor-holes'){

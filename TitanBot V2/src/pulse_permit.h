@@ -27,7 +27,7 @@ static inline __attribute__((always_inline)) void cut(){
     GPIO.func_out_sel_cfg[8].val=GPIO_FUNC8_OEN_SEL | SIG_GPIO_OUT_IDX;
     servoOff();
 }
-static bool pins(bool en,bool oe){
+static inline __attribute__((always_inline)) bool pins(bool en,bool oe){
     return bool(GPIO.in & (1u<<8))==en && bool(GPIO.in1.val & (1u<<15))==oe;
 }
 static uint32_t prepare(uint32_t duration){

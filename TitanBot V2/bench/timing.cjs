@@ -86,7 +86,63 @@ fs.mkdirSync('.cache',{recursive:true});
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await click('built');
     assert.ok(await el('Panel').isHidden());
+    await p.setViewportSize({width:1440,height:976});
+    await p.goto('http://127.0.0.1:'+(process.env.TITAN_PORT||8790)+'/#clock-loss');
+    const bb=id=>p.locator('#bb'+id);
+    await bb('Choices').waitFor();
+    assert.match(await el('Before').innerText(),/0.579 ms late/);
+    assert.match(await el('After').innerText(),/0.230 ms early/);
+    assert.equal(await el('Study').getAttribute('href'),'/Reset.md');
+    assert.equal(await el('Data').getAttribute('href'),'/bb-watchdog.csv');
+    await snap('bb-clock');
+    const datasets=['initial','watchdog'].map(name=>{
+      const [keys,...rows]=fs.readFileSync('results/bb-'+name+'.csv','utf8').trim().split(/\r?\n/);
+      const cols=keys.split(',');
+      return rows.map(line=>Object.fromEntries(line.split(',').map((v,i)=>[cols[i],i?Number(v):v])));
+    });
+    await bb('Rate').selectOption('136000');
+    await bb('Delay').selectOption('40');
+    for(const name of await bb('Case').locator('option').evaluateAll(options=>options.map(o=>o.value))){
+      await bb('Case').selectOption(name);
+      for(const t of [0,990]){
+        await bb('Phase').evaluate((s,n)=>{s.value=n;s.dispatchEvent(new Event('input'))},t);
+        assert.equal(await bb('Offset').innerText(),t+' µs');
+        for(const [i,id] of ['Before','After'].entries()){
+          const row=datasets[i].find(r=>!r.lag_us&&r.case===name&&r.phase_us===t&&r.rc_hz===136000&&r.pad_delay_us===40);
+          const panel=await el(id).innerText();
+          for(const [label,key,none] of [['Reset','reset_us','No reset'],['Off','release_us','No release']]){
+            const value=row[key];
+            assert.ok(panel.includes(value<0?none:label+' '+(value/1000).toFixed(3)+' ms'),name+' '+panel);
+          }
+        }
+      }
+    }
+    await bb('Case').selectOption('pads');
+    await bb('Volts').click();
+    assert.equal(await el('Gate').inputValue(),'reset_held');
+    assert.equal(await el('Data').getAttribute('href'),'/bb-receivers.csv');
+    for(const [name,v] of Object.entries(JSON.parse(fs.readFileSync('results/bb-scope.json')))){
+      await el('Gate').selectOption('reset_'+name);
+      for(const [id,key] of [['Before','sleep_ns'],['After','oe_ns']]){
+        const msg=v[key]==null?'Limit missed':v[key].toFixed(1)+' ns';
+        assert.ok((await el(id).innerText()).includes(msg));
+      }
+    }
+    await el('Gate').selectOption('reset_release');await move('Time',46);
+    await snap('bb-release');
+    await el('Clock').click();
+    await p.setViewportSize({width:390,height:844});
+    await bb('Case').selectOption('expiry');
+    await snap('bb-mobile');
+    assert.ok(await p.evaluate(()=>document.querySelector('#axHeading').getBoundingClientRect().top>
+      document.querySelector('#afBar').getBoundingClientRect().bottom));
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await bb('Volts').click();
+    assert.equal(await el('Gate').inputValue(),'reset_release');
+    await el('Digital').click();
+    assert.equal(await el('Study').getAttribute('href'),'/Pulse.md');
+    assert.ok(await bb('Choices').isHidden());
     assert.deepEqual(errors,[]);
-    console.log('Three builds, 15 timing scenarios, seven receiver tests, pin transitions at two offsets, deep link, switching and narrow view passed.');
+    console.log('Three builds, two RTC configurations, 15 timing scenarios, ten clock failures, 15 receiver tests, pin transitions at two offsets, deep link, switching and narrow view passed.');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -945,6 +945,13 @@ article .row a {
 #axPanel{display:grid;gap:13px;min-width:0}
 #axPanel :is(select,input){min-width:0;max-width:100%;width:100%;accent-color:var(--green)}
 #axPanel output{float:right}
+#bbChoices,#bbVariables {display:grid;gap:8px;min-width:0}
+#bbChoices label {font-size:12px}
+#bbChoices select {padding:7px 6px;font-size:12px}
+#axChart {padding-top:max(104px,var(--tab-end,104px))}
+#axPanel:has(#bbChoices:not([hidden])) {gap:10px}
+#axPanel #bbVolts {color:var(--green);border-color:#47766f}
+#axPanel .afActions:first-child button{padding:0 6px;font-size:11px}
 #axFirmware{display:grid;gap:9px}
 #axPanel button[aria-pressed=true]{background:#274e4e;border-color:#75debd;color:#bcffe8}
 #axBefore,#axAfter{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:5px;color:#c2d3df;font-size:13px}
@@ -952,14 +959,12 @@ article .row a {
 #axAfter b{color:var(--green)}
 #axPanel .afActions{flex-wrap:wrap}
 #axPanel .afActions :is(button,a){font-size:12px;padding:0 9px}
-@media(max-width:1090px){
-  #axChart{padding-top:137px}
-}
 @media(max-width:600px){
-  #axChart{padding:174px 8px 43px}
+  #axChart{padding-inline:8px;padding-bottom:43px}
   #afStage:has(#axChart:not([hidden])){min-height:705px}
 }
-@media(max-width:375px){#axChart{padding-top:210px}}
+#ajChart{padding-top:var(--tab-end,96px)}
+#afStage:has(#ajChart:not([hidden])){min-height:calc(var(--tab-end,96px) + 340px)}
 
 /* B15 sonar replay */
 #arChart {position:absolute;inset:0;background:linear-gradient(145deg,#162b38,#0c1723 85%);padding:0 12px 44px}

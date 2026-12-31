@@ -238,7 +238,7 @@ def electronics():
 
 
 def firmware(only=None):
-    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window"),("verified_3v3","firmware-verified"),("three_series_3v3","firmware-three-series"),("return_3v3","firmware-return"),("edge_3v3","firmware-edge"),("mobile_3v3","firmware-mobile"),("compact_3v3","firmware-compact"),("camera_b14","firmware-camera")):
+    for target, report in (("titan", "firmware"), ("motor_3v3", "firmware-3v3"), ("seated_3v3","firmware-seated"), ("rl809_3v3","firmware-rl809"), ("buffered_3v3","firmware-buffered"), ("sorted_3v3","firmware-sorted"), ("metered_3v3","firmware-metered"), ("rolling_3v3","firmware-rolling"),("thermal_3v3","firmware-thermal"),("paired_3v3","firmware-paired"),("response_3v3","firmware-response"),("recovery_3v3","firmware-recovery"),("quiet_3v3","firmware-quiet"),("window_3v3","firmware-window"),("verified_3v3","firmware-verified"),("three_series_3v3","firmware-three-series"),("return_3v3","firmware-return"),("edge_3v3","firmware-edge"),("mobile_3v3","firmware-mobile"),("compact_3v3","firmware-compact"),("compact_rtc_3v3","firmware-rtc"),("camera_b14","firmware-camera")):
         if only and only!=target:
             continue
         call(PY, "-m", "platformio", "run", "-e", target, "-j", "6")
@@ -255,6 +255,7 @@ def firmware(only=None):
                 raise RuntimeError("B14 binary does not contain the current video viewer")
             info["viewer_sha256"]=hashlib.sha256(page).hexdigest()
         (BASE / f"results/{report}.json").write_text(json.dumps(info, indent=2) + "\n")
+        if target=="compact_rtc_3v3":call(PY,"rtc_image.py")
 
 
 def verify():
@@ -333,7 +334,7 @@ def regression():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene", "studio", "power_entry", "lead", "servo", "saddle", "compact", "compact_drive","xh","heat","sonar","coax","imu","drivers","timing","cradle","cradle_motion","pan","aj_scope"):
+    for js in ("lab", "scene", "studio", "power_entry", "lead", "servo", "saddle", "compact", "compact_drive","xh","heat","sonar","coax","imu","drivers","timing","rtc","cradle","cradle_motion","pan","aj_scope"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -418,7 +419,7 @@ def pack():
             if root == "bench" and p.relative_to(BASE / "bench").as_posix() not in (
                 "README.md",
                 "Feedback.md",
-                "studio.cjs","power_entry.cjs","camera.cjs","setter.cjs","centering.cjs","imu.cjs","drivers.cjs","timing.cjs","Timing.md","Pulse.md","video.cjs","Video.md","radio.cjs","antenna.cjs","xh.cjs","heat.cjs","sonar.cjs","Sonar.md","CompactRadio.md",
+                "studio.cjs","power_entry.cjs","camera.cjs","setter.cjs","centering.cjs","imu.cjs","drivers.cjs","timing.cjs","Timing.md","Pulse.md","Reset.md","video.cjs","Video.md","radio.cjs","antenna.cjs","xh.cjs","heat.cjs","sonar.cjs","Sonar.md","CompactRadio.md",
                 "units.csv",
                 "motor-template.csv",
                 "axle-template.csv",
@@ -599,6 +600,8 @@ def pack():
             "cradle_setter.py","results/ah-setter.csv","results/ah-setter-limits.csv","results/ah-setter-finish.csv",
             "fabrication/compact/AH05-G2.stl","fabrication/compact/AH05-G6.stl",
             "renders/holesAH.png","renders/centerAH.png",
+            "rtc_board.h","rtc_trials.h","rtc_scope.py","rtc_study.py","rtc_image.py","src/rtc_guard.h","web/rtc.js","test_bb.py","bench/Reset.md",
+            "results/bb-scope.json","results/bb-receivers.csv","results/bb-watchdog.csv","results/bb-initial.csv","results/bb-scans.csv","results/bb-healthy.csv","results/bb-image.json","results/firmware-rtc.json","electronics/return/Reset.cir",
             "pulse_board.h","pulse_scope.py","src/pulse_permit.h","test_ay.py","bench/Pulse.md",
             "results/ay-pulse.csv","results/ay-early.csv","results/ay-resume.csv","results/ay-scope.json",
             "results/ay-gate.csv","electronics/return/Pulse.cir","renders/pulseAY.png","renders/gateAY.png",
@@ -1183,6 +1186,8 @@ def main():
         call(PY,"bridge_fit.py")
         call(PY,"bridge_trials.py")
         call(PY,"timing_study.py")
+        call(PY,"rtc_study.py")
+        call(PY,"rtc_scope.py","--spice")
         call(PY,"pulse_scope.py","--spice")
         call(PY,"as_copper.py")
         call(PY,"guard_trials.py","live")
@@ -1197,7 +1202,7 @@ def main():
         feedback_trials()
         call(PY,"sonar_trials.py")
         call(PY,"sonar_study.py")
-        call(PY,"-m","unittest","-v","test_compact","test_aw","test_ax","test_ay","test_az","test_ba","test_imu","test_xh","test_at","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
+        call(PY,"-m","unittest","-v","test_compact","test_aw","test_ax","test_ay","test_az","test_ba","test_bb","test_imu","test_xh","test_at","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
     if q.action in ("test", "rebuild"):
         verify()
 

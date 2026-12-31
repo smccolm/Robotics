@@ -117,7 +117,11 @@ inline void sim::Group::advance(uint64_t end){
         }
     }
 }
+#ifdef BB_FIXTURE
+#include "rtc_board.h"
+#else
 inline void sim::until(uint64_t end){MCPWM0.advance(end);}
+#endif
 inline void periph_module_enable(int k){assert(k==0);}
 namespace sim {inline int startupFault=0;}
 inline void periph_module_reset(int k){

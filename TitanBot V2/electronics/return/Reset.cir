@@ -1,0 +1,315 @@
+BB: High-impedance reset through Z02, local sleep and servo inhibit
+* Local edge at 100 ns. Behavioral thresholds and lumped RC. No chip macromodel.
+Vlogic v33 0 3.3
+Vbias v5 0 4.5
+Vclosed run_ok 0 3.2
+Vreset idle 0 PWL(0 3.3 100n 3.3 102n 0)
+.model pad SW(Ron=.05 Roff=1e12 Vt=1.65 Vh=.01)
+V8release on8release 0 3.3
+V47release on47release 0 0
+S8release on8release pad8release idle 0 pad
+S47release on47release pad47release idle 0 pad
+R8release pad8release enable_release 35
+R47release pad47release servo_oe_release 35
+R1drelease enable_release 0 1k
+R1zrelease enable_release 0 10k
+C8release enable_release 0 80p
+R2drelease servo_oe_release v33 4.7k
+R3zrelease servo_oe_release v33 10k
+C47release servo_oe_release 0 80p
+Binhibit_release drvinhibit_release 0 V=(v(enable_release)>0.5 && v(run_ok)>2.1)?0.08:4.4
+Rinhibit_release drvinhibit_release inhibit_release 65
+Cinhibit_release inhibit_release 0 40p
+Bsleep_release drvsleep_release 0 V=(v(inhibit_release)>2.1 && v(inhibit_release)>2.1)?0.08:4.4
+Rsleep_release drvsleep_release sleep_release 65
+Csleep_release sleep_release 0 40p
+Bpwm_oe_release drvpwm_oe_release 0 V=(v(sleep_release)>0.5 && v(servo_on_release)>0.5)?0.08:4.4
+Rpwm_oe_release drvpwm_oe_release pwm_oe_release 65
+Cpwm_oe_release pwm_oe_release 0 40p
+Bservo_on_release drvservo_on_release 0 V=(v(servo_oe_release)>2.1 && v(servo_oe_release)>2.1)?0.08:4.4
+Rservo_on_release drvservo_on_release servo_on_release 65
+Cservo_on_release servo_on_release 0 40p
+Vgrelease refrelease 0 0
+Vmrelease vmrelease refrelease 3.432
+Rwsl0release sleep_release sl0release .15
+Clsl0release sl0release refrelease 80p
+Rbsl0release sl0release refrelease 1818
+Rusl0release vmrelease sl0release 44650
+Rwsl1release sleep_release sl1release .15
+Clsl1release sl1release refrelease 120p
+Rbsl1release sl1release refrelease 1818
+Rusl1release vmrelease sl1release 44650
+Rlinkrelease pwm_oe_release urelease .2
+Rb31release urelease v5 10k
+Curelease urelease 0 120p
+V8load on8load 0 3.3
+V47load on47load 0 0
+S8load on8load pad8load idle 0 pad
+S47load on47load pad47load idle 0 pad
+R8load pad8load enable_load 35
+R47load pad47load servo_oe_load 35
+R1dload enable_load 0 1k
+R1zload enable_load 0 10k
+C8load enable_load 0 320p
+R2dload servo_oe_load v33 4.7k
+R3zload servo_oe_load v33 10k
+C47load servo_oe_load 0 320p
+Binhibit_load drvinhibit_load 0 V=(v(enable_load)>0.5 && v(run_ok)>2.1)?0.08:4.4
+Rinhibit_load drvinhibit_load inhibit_load 65
+Cinhibit_load inhibit_load 0 40p
+Bsleep_load drvsleep_load 0 V=(v(inhibit_load)>2.1 && v(inhibit_load)>2.1)?0.08:4.4
+Rsleep_load drvsleep_load sleep_load 65
+Csleep_load sleep_load 0 40p
+Bpwm_oe_load drvpwm_oe_load 0 V=(v(sleep_load)>0.5 && v(servo_on_load)>0.5)?0.08:4.4
+Rpwm_oe_load drvpwm_oe_load pwm_oe_load 65
+Cpwm_oe_load pwm_oe_load 0 40p
+Bservo_on_load drvservo_on_load 0 V=(v(servo_oe_load)>2.1 && v(servo_oe_load)>2.1)?0.08:4.4
+Rservo_on_load drvservo_on_load servo_on_load 65
+Cservo_on_load servo_on_load 0 40p
+Vgload refload 0 0
+Vmload vmload refload 3.432
+Rwsl0load sleep_load sl0load .15
+Clsl0load sl0load refload 320p
+Rbsl0load sl0load refload 1818
+Rusl0load vmload sl0load 44650
+Rwsl1load sleep_load sl1load .15
+Clsl1load sl1load refload 480p
+Rbsl1load sl1load refload 1818
+Rusl1load vmload sl1load 44650
+Rlinkload pwm_oe_load uload .2
+Rb31load uload v5 10k
+Cuload uload 0 480p
+V8weak on8weak 0 3.3
+V47weak on47weak 0 0
+S8weak on8weak pad8weak idle 0 pad
+S47weak on47weak pad47weak idle 0 pad
+Rupweak enable_weak v33 30k
+Rdnweak servo_oe_weak 0 30k
+R8weak pad8weak enable_weak 35
+R47weak pad47weak servo_oe_weak 35
+R1dweak enable_weak 0 1k
+R1zweak enable_weak 0 10k
+C8weak enable_weak 0 320p
+R2dweak servo_oe_weak v33 4.7k
+R3zweak servo_oe_weak v33 10k
+C47weak servo_oe_weak 0 320p
+Binhibit_weak drvinhibit_weak 0 V=(v(enable_weak)>0.5 && v(run_ok)>2.1)?0.08:4.4
+Rinhibit_weak drvinhibit_weak inhibit_weak 65
+Cinhibit_weak inhibit_weak 0 40p
+Bsleep_weak drvsleep_weak 0 V=(v(inhibit_weak)>2.1 && v(inhibit_weak)>2.1)?0.08:4.4
+Rsleep_weak drvsleep_weak sleep_weak 65
+Csleep_weak sleep_weak 0 40p
+Bpwm_oe_weak drvpwm_oe_weak 0 V=(v(sleep_weak)>0.5 && v(servo_on_weak)>0.5)?0.08:4.4
+Rpwm_oe_weak drvpwm_oe_weak pwm_oe_weak 65
+Cpwm_oe_weak pwm_oe_weak 0 40p
+Bservo_on_weak drvservo_on_weak 0 V=(v(servo_oe_weak)>2.1 && v(servo_oe_weak)>2.1)?0.08:4.4
+Rservo_on_weak drvservo_on_weak servo_on_weak 65
+Cservo_on_weak servo_on_weak 0 40p
+Vgweak refweak 0 0
+Vmweak vmweak refweak 3.432
+Rwsl0weak sleep_weak sl0weak .15
+Clsl0weak sl0weak refweak 320p
+Rbsl0weak sl0weak refweak 1818
+Rusl0weak vmweak sl0weak 44650
+Rwsl1weak sleep_weak sl1weak .15
+Clsl1weak sl1weak refweak 480p
+Rbsl1weak sl1weak refweak 1818
+Rusl1weak vmweak sl1weak 44650
+Rlinkweak pwm_oe_weak uweak .2
+Rb31weak uweak v5 10k
+Cuweak uweak 0 480p
+V8oehighz on8oehighz 0 3.3
+V47oehighz on47oehighz 0 0
+S8oehighz on8oehighz pad8oehighz v33 0 pad
+S47oehighz on47oehighz pad47oehighz idle 0 pad
+R8oehighz pad8oehighz enable_oehighz 35
+R47oehighz pad47oehighz servo_oe_oehighz 35
+R1doehighz enable_oehighz 0 1k
+R1zoehighz enable_oehighz 0 10k
+C8oehighz enable_oehighz 0 80p
+R2doehighz servo_oe_oehighz v33 4.7k
+R3zoehighz servo_oe_oehighz v33 10k
+C47oehighz servo_oe_oehighz 0 80p
+Binhibit_oehighz drvinhibit_oehighz 0 V=(v(enable_oehighz)>0.5 && v(run_ok)>2.1)?0.08:4.4
+Rinhibit_oehighz drvinhibit_oehighz inhibit_oehighz 65
+Cinhibit_oehighz inhibit_oehighz 0 40p
+Bsleep_oehighz drvsleep_oehighz 0 V=(v(inhibit_oehighz)>2.1 && v(inhibit_oehighz)>2.1)?0.08:4.4
+Rsleep_oehighz drvsleep_oehighz sleep_oehighz 65
+Csleep_oehighz sleep_oehighz 0 40p
+Bpwm_oe_oehighz drvpwm_oe_oehighz 0 V=(v(sleep_oehighz)>0.5 && v(servo_on_oehighz)>0.5)?0.08:4.4
+Rpwm_oe_oehighz drvpwm_oe_oehighz pwm_oe_oehighz 65
+Cpwm_oe_oehighz pwm_oe_oehighz 0 40p
+Bservo_on_oehighz drvservo_on_oehighz 0 V=(v(servo_oe_oehighz)>2.1 && v(servo_oe_oehighz)>2.1)?0.08:4.4
+Rservo_on_oehighz drvservo_on_oehighz servo_on_oehighz 65
+Cservo_on_oehighz servo_on_oehighz 0 40p
+Vgoehighz refoehighz 0 0
+Vmoehighz vmoehighz refoehighz 3.432
+Rwsl0oehighz sleep_oehighz sl0oehighz .15
+Clsl0oehighz sl0oehighz refoehighz 80p
+Rbsl0oehighz sl0oehighz refoehighz 1818
+Rusl0oehighz vmoehighz sl0oehighz 44650
+Rwsl1oehighz sleep_oehighz sl1oehighz .15
+Clsl1oehighz sl1oehighz refoehighz 120p
+Rbsl1oehighz sl1oehighz refoehighz 1818
+Rusl1oehighz vmoehighz sl1oehighz 44650
+Rlinkoehighz pwm_oe_oehighz uoehighz .2
+Rb31oehighz uoehighz v5 10k
+Cuoehighz uoehighz 0 120p
+V8enhighz on8enhighz 0 3.3
+V47enhighz on47enhighz 0 0
+S8enhighz on8enhighz pad8enhighz idle 0 pad
+S47enhighz on47enhighz pad47enhighz v33 0 pad
+R8enhighz pad8enhighz enable_enhighz 35
+R47enhighz pad47enhighz servo_oe_enhighz 35
+R1denhighz enable_enhighz 0 1k
+R1zenhighz enable_enhighz 0 10k
+C8enhighz enable_enhighz 0 80p
+R2denhighz servo_oe_enhighz v33 4.7k
+R3zenhighz servo_oe_enhighz v33 10k
+C47enhighz servo_oe_enhighz 0 80p
+Binhibit_enhighz drvinhibit_enhighz 0 V=(v(enable_enhighz)>0.5 && v(run_ok)>2.1)?0.08:4.4
+Rinhibit_enhighz drvinhibit_enhighz inhibit_enhighz 65
+Cinhibit_enhighz inhibit_enhighz 0 40p
+Bsleep_enhighz drvsleep_enhighz 0 V=(v(inhibit_enhighz)>2.1 && v(inhibit_enhighz)>2.1)?0.08:4.4
+Rsleep_enhighz drvsleep_enhighz sleep_enhighz 65
+Csleep_enhighz sleep_enhighz 0 40p
+Bpwm_oe_enhighz drvpwm_oe_enhighz 0 V=(v(sleep_enhighz)>0.5 && v(servo_on_enhighz)>0.5)?0.08:4.4
+Rpwm_oe_enhighz drvpwm_oe_enhighz pwm_oe_enhighz 65
+Cpwm_oe_enhighz pwm_oe_enhighz 0 40p
+Bservo_on_enhighz drvservo_on_enhighz 0 V=(v(servo_oe_enhighz)>2.1 && v(servo_oe_enhighz)>2.1)?0.08:4.4
+Rservo_on_enhighz drvservo_on_enhighz servo_on_enhighz 65
+Cservo_on_enhighz servo_on_enhighz 0 40p
+Vgenhighz refenhighz 0 0
+Vmenhighz vmenhighz refenhighz 3.432
+Rwsl0enhighz sleep_enhighz sl0enhighz .15
+Clsl0enhighz sl0enhighz refenhighz 80p
+Rbsl0enhighz sl0enhighz refenhighz 1818
+Rusl0enhighz vmenhighz sl0enhighz 44650
+Rwsl1enhighz sleep_enhighz sl1enhighz .15
+Clsl1enhighz sl1enhighz refenhighz 120p
+Rbsl1enhighz sl1enhighz refenhighz 1818
+Rusl1enhighz vmenhighz sl1enhighz 44650
+Rlinkenhighz pwm_oe_enhighz uenhighz .2
+Rb31enhighz uenhighz v5 10k
+Cuenhighz uenhighz 0 120p
+V8held on8held 0 3.3
+V47held on47held 0 0
+S8held on8held pad8held v33 0 pad
+S47held on47held pad47held v33 0 pad
+R8held pad8held enable_held 35
+R47held pad47held servo_oe_held 35
+R1dheld enable_held 0 1k
+R1zheld enable_held 0 10k
+C8held enable_held 0 80p
+R2dheld servo_oe_held v33 4.7k
+R3zheld servo_oe_held v33 10k
+C47held servo_oe_held 0 80p
+Binhibit_held drvinhibit_held 0 V=(v(enable_held)>0.5 && v(run_ok)>2.1)?0.08:4.4
+Rinhibit_held drvinhibit_held inhibit_held 65
+Cinhibit_held inhibit_held 0 40p
+Bsleep_held drvsleep_held 0 V=(v(inhibit_held)>2.1 && v(inhibit_held)>2.1)?0.08:4.4
+Rsleep_held drvsleep_held sleep_held 65
+Csleep_held sleep_held 0 40p
+Bpwm_oe_held drvpwm_oe_held 0 V=(v(sleep_held)>0.5 && v(servo_on_held)>0.5)?0.08:4.4
+Rpwm_oe_held drvpwm_oe_held pwm_oe_held 65
+Cpwm_oe_held pwm_oe_held 0 40p
+Bservo_on_held drvservo_on_held 0 V=(v(servo_oe_held)>2.1 && v(servo_oe_held)>2.1)?0.08:4.4
+Rservo_on_held drvservo_on_held servo_on_held 65
+Cservo_on_held servo_on_held 0 40p
+Vgheld refheld 0 0
+Vmheld vmheld refheld 3.432
+Rwsl0held sleep_held sl0held .15
+Clsl0held sl0held refheld 80p
+Rbsl0held sl0held refheld 1818
+Rusl0held vmheld sl0held 44650
+Rwsl1held sleep_held sl1held .15
+Clsl1held sl1held refheld 120p
+Rbsl1held sl1held refheld 1818
+Rusl1held vmheld sl1held 44650
+Rlinkheld pwm_oe_held uheld .2
+Rb31held uheld v5 10k
+Cuheld uheld 0 120p
+V8offset on8offset 0 3.3
+V47offset on47offset 0 0
+S8offset on8offset pad8offset idle 0 pad
+S47offset on47offset pad47offset idle 0 pad
+R8offset pad8offset enable_offset 35
+R47offset pad47offset servo_oe_offset 35
+R1doffset enable_offset 0 1k
+R1zoffset enable_offset 0 10k
+C8offset enable_offset 0 80p
+R2doffset servo_oe_offset v33 4.7k
+R3zoffset servo_oe_offset v33 10k
+C47offset servo_oe_offset 0 80p
+Binhibit_offset drvinhibit_offset 0 V=(v(enable_offset)>0.5 && v(run_ok)>2.1)?0.08:4.4
+Rinhibit_offset drvinhibit_offset inhibit_offset 65
+Cinhibit_offset inhibit_offset 0 40p
+Bsleep_offset drvsleep_offset 0 V=(v(inhibit_offset)>2.1 && v(inhibit_offset)>2.1)?0.08:4.4
+Rsleep_offset drvsleep_offset sleep_offset 65
+Csleep_offset sleep_offset 0 40p
+Bpwm_oe_offset drvpwm_oe_offset 0 V=(v(sleep_offset)>0.5 && v(servo_on_offset)>0.5)?0.08:4.4
+Rpwm_oe_offset drvpwm_oe_offset pwm_oe_offset 65
+Cpwm_oe_offset pwm_oe_offset 0 40p
+Bservo_on_offset drvservo_on_offset 0 V=(v(servo_oe_offset)>2.1 && v(servo_oe_offset)>2.1)?0.08:4.4
+Rservo_on_offset drvservo_on_offset servo_on_offset 65
+Cservo_on_offset servo_on_offset 0 40p
+Vgoffset refoffset 0 -0.45
+Vmoffset vmoffset refoffset 3.432
+Rwsl0offset sleep_offset sl0offset .15
+Clsl0offset sl0offset refoffset 80p
+Rbsl0offset sl0offset refoffset 1818
+Rusl0offset vmoffset sl0offset 44650
+Rwsl1offset sleep_offset sl1offset .15
+Clsl1offset sl1offset refoffset 120p
+Rbsl1offset sl1offset refoffset 1818
+Rusl1offset vmoffset sl1offset 44650
+Rlinkoffset pwm_oe_offset uoffset .2
+Rb31offset uoffset v5 10k
+Cuoffset uoffset 0 120p
+V8broken on8broken 0 3.3
+V47broken on47broken 0 0
+S8broken on8broken pad8broken idle 0 pad
+S47broken on47broken pad47broken idle 0 pad
+R8broken pad8broken enable_broken 35
+R47broken pad47broken servo_oe_broken 35
+R1dbroken enable_broken 0 1k
+R1zbroken enable_broken 0 10k
+C8broken enable_broken 0 80p
+R2dbroken servo_oe_broken v33 4.7k
+R3zbroken servo_oe_broken v33 10k
+C47broken servo_oe_broken 0 80p
+Binhibit_broken drvinhibit_broken 0 V=(v(enable_broken)>0.5 && v(run_ok)>2.1)?0.08:4.4
+Rinhibit_broken drvinhibit_broken inhibit_broken 65
+Cinhibit_broken inhibit_broken 0 40p
+Bsleep_broken drvsleep_broken 0 V=(v(inhibit_broken)>2.1 && v(inhibit_broken)>2.1)?0.08:4.4
+Rsleep_broken drvsleep_broken sleep_broken 65
+Csleep_broken sleep_broken 0 40p
+Bpwm_oe_broken drvpwm_oe_broken 0 V=(v(sleep_broken)>0.5 && v(servo_on_broken)>0.5)?0.08:4.4
+Rpwm_oe_broken drvpwm_oe_broken pwm_oe_broken 65
+Cpwm_oe_broken pwm_oe_broken 0 40p
+Bservo_on_broken drvservo_on_broken 0 V=(v(servo_oe_broken)>2.1 && v(servo_oe_broken)>2.1)?0.08:4.4
+Rservo_on_broken drvservo_on_broken servo_on_broken 65
+Cservo_on_broken servo_on_broken 0 40p
+Vgbroken refbroken 0 0
+Vmbroken vmbroken refbroken 3.432
+Rwsl0broken sleep_broken sl0broken .15
+Clsl0broken sl0broken refbroken 80p
+Rbsl0broken sl0broken refbroken 1818
+Rusl0broken vmbroken sl0broken 44650
+Rwsl1broken sleep_broken sl1broken .15
+Clsl1broken sl1broken refbroken 120p
+Rbsl1broken sl1broken refbroken 1818
+Rusl1broken vmbroken sl1broken 44650
+Vcable cable 0 PWL(0 3.3 99.9n 3.3 100n 0)
+.model link SW(Ron=.2 Roff=1e12 Vt=1.65 Vh=.05)
+Slinkbroken pwm_oe_broken ubroken cable 0 link
+Rb31broken ubroken v5 10k
+Cubroken ubroken 0 120p
+.control
+set wr_singlescale
+set numdgt=10
+tran .5n 12u 0 .5n
+wrdata .cache/bb-wave.txt v(enable_release) v(servo_oe_release) v(sl0release,refrelease) v(sl1release,refrelease) v(urelease) v(enable_load) v(servo_oe_load) v(sl0load,refload) v(sl1load,refload) v(uload) v(enable_weak) v(servo_oe_weak) v(sl0weak,refweak) v(sl1weak,refweak) v(uweak) v(enable_oehighz) v(servo_oe_oehighz) v(sl0oehighz,refoehighz) v(sl1oehighz,refoehighz) v(uoehighz) v(enable_enhighz) v(servo_oe_enhighz) v(sl0enhighz,refenhighz) v(sl1enhighz,refenhighz) v(uenhighz) v(enable_held) v(servo_oe_held) v(sl0held,refheld) v(sl1held,refheld) v(uheld) v(enable_offset) v(servo_oe_offset) v(sl0offset,refoffset) v(sl1offset,refoffset) v(uoffset) v(enable_broken) v(servo_oe_broken) v(sl0broken,refbroken) v(sl1broken,refbroken) v(ubroken)
+quit
+.endc
+.end

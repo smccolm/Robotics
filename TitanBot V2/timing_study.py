@@ -12,7 +12,7 @@ SRC=ROOT/"src"
 FIELDS="path point pause_us fault phase_us overhead_us masked start_us age_ms end_us renewals last_on_us first_off_us enabled inhibit trip brake watchdog bank late_pwm sequence scan_us remaining_us pwm".split()
 
 
-def flags():
+def flags(target="compact_3v3"):
     # PlatformIO's section references contain colons. Expand only the
     # build_flags chain inherited by the actual compact target.
     cfg=ConfigParser(interpolation=None,delimiters=("=",))
@@ -26,10 +26,10 @@ def flags():
             else:
                 assert item.startswith("-D")
                 yield item[2:].replace("="," ")
-    return list(follow("env:compact_3v3"))
+    return list(follow("env:"+target))
 
 
-def compile_board(folder,old,early=False):
+def compile_board(folder,old,early=False,rtc=False,prototype=False):
     if old:
         def source(p):
             ref=SOFTWARE if old=="software" else OLD
@@ -37,7 +37,7 @@ def compile_board(folder,old,early=False):
     else:
         def source(p):return p.read_bytes()
     for f in [SRC/"main.cpp",*sorted(SRC.glob("*.h"))]:
-        if old and (f.name=="pulse_permit.h" or (old!="software" and f.name=="drive_window.h")):continue
+        if old and (f.name in ("pulse_permit.h","rtc_guard.h") or (old!="software" and f.name=="drive_window.h")):continue
         (folder/f.name).write_bytes(source(f))
     if early:
         # Re-run the prototype margin with the same fixture and firmware.
@@ -51,9 +51,13 @@ def compile_board(folder,old,early=False):
         dst=folder/f
         dst.parent.mkdir(exist_ok=True)
         dst.write_text("")
-    (folder/"compact_flags.h").write_text("".join("#define "+k+"\n" for k in ["ARDUINO 10819",*flags(),*(["AX_WINDOW 1"] if old=="software" else [] if old else ["AX_WINDOW 1","AY_PULSE 1"])]))
+    extras=flags("compact_rtc_3v3")+["BB_FIXTURE 1"] if rtc else flags()
+    if prototype:extras.append("BB_INITIAL 1")
+    (folder/"compact_flags.h").write_text("".join("#define "+k+"\n" for k in ["ARDUINO 10819",*extras,*(["AX_WINDOW 1"] if old=="software" else [] if old else ["AX_WINDOW 1","AY_PULSE 1"])]))
     shutil.copyfile(FIXTURE,folder/FIXTURE.name)
     shutil.copyfile(ROOT/"pulse_board.h",folder/"pulse_board.h")
+    if rtc:
+        for h in ("rtc_board.h","rtc_trials.h"):shutil.copyfile(ROOT/h,folder/h)
     target=folder/("ax.exe" if os.name=="nt" else "ax")
     if os.name=="nt":
         vs=Path(os.environ["ProgramFiles(x86)"])/"Microsoft Visual Studio/Installer/vswhere.exe"

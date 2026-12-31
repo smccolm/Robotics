@@ -1,6 +1,6 @@
 # TitanBot V2 engineering lab
 
-**BA · Compact Studio and power lead assembly · 31 December 2026 · Unbuilt**
+**BB · Compact Studio, wiring and controller reset · 31 December 2026 · Unbuilt**
 
 [Interactive model](http://127.0.0.1:8790/) · [Complete STEP](fabrication/compact/TitanBot-AF.zip) · [Build and service notes](fabrication/compact/README.md) · [Buy](fabrication/compact/buy.csv) · [Make](fabrication/compact/make.csv) · [Wiring](fabrication/compact/harness.csv) · [KiCad](electronics/deck/Deck.kicad_pro)
 
@@ -9,6 +9,8 @@
 [Servo input](http://127.0.0.1:8790/#servo-input) shows the formed pair entering the loose terminal block, both screws turning and the deck seating. Try **Bridge first** to see the interference. See [the lead gauge, assembly sequence and limits](fabrication/compact/PowerEntry.md).
 
 ![Compact upper deck and printed switch guard](renders/compactAF.png)
+
+[Clock loss](http://127.0.0.1:8790/#clock-loss) compares two settings for an optional slow-clock watchdog. The revised controller released its requests on time in all 9,500 paired stall tests. Stopping both clocks or holding both pins active through reset defeats it. **Keep actuator power isolated.** The [reset study](bench/Reset.md) includes simulated receiver voltages, failure cases and measurements needed before use. No firmware was uploaded.
 
 [Control timing](http://127.0.0.1:8790/#control-timing) opens at **Freeze after update**. A hardware pulse now expires on the existing S3 controller even if the task and its interrupt stop. Compare the three firmware builds, then select **Receiver volts** for the [Z02 circuit and recovery study](bench/Pulse.md). If the MCPWM clock also stops, enable can remain high. Keep actuator power isolated during initial tests. [Earlier software timing study](bench/Timing.md).
 

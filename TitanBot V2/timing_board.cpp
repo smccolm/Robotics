@@ -80,7 +80,11 @@ void portEXIT_CRITICAL(int*){
 }
 void portENTER_CRITICAL_ISR(int*){}
 void portEXIT_CRITICAL_ISR(int*){}
+#ifdef BB_FIXTURE
+int64_t esp_timer_get_time();
+#else
 int64_t esp_timer_get_time(){return b.us;}
+#endif
 uint32_t millis(){return uint32_t(b.us/1000);}
 uint32_t micros(){return uint32_t(b.us);}
 uint32_t esp_random(){return 123;}
@@ -235,6 +239,9 @@ struct WirePort {
 } Wire;
 #ifdef AY_PULSE
 #include "pulse_board.h"
+#ifdef BB_FIXTURE
+int64_t esp_timer_get_time(){return slow.frozenTime<0?b.us:slow.frozenTime;}
+#endif
 #else
 void sim::until(uint64_t end){b.us=end;}
 #endif
@@ -242,6 +249,11 @@ void sim::until(uint64_t end){b.us=end;}
 
 namespace sim {
 void boot(uint64_t origin,unsigned phase){
+#ifdef BB_FIXTURE
+    guardRTC={};
+    slow.expiry=slow.fed=slow.event=slow.feeds=0;
+    slow.frozenTime=-1;
+#endif
     b=Bench{};b.origin=b.us=origin;b.phase=phase;
     GPIO={};
 #ifdef AY_PULSE
@@ -262,6 +274,9 @@ void boot(uint64_t origin,unsigned phase){
     driveWindow={};
 #endif
     setup();
+#ifdef BB_FIXTURE
+    if(!ready)return;
+#endif
 #ifdef AY_PULSE
     if(!startupFault)
 #endif
@@ -292,6 +307,10 @@ void send(uint8_t mode,int x=0){
 }
 void run(const std::string& path,const char *point,int us,int fault,int phase,
          unsigned overhead,int masked,uint64_t origin,bool trace){
+#ifdef BB_FIXTURE
+    slow=SlowClock{};
+    RTCCNTL=RtcRegs{};
+#endif
     boot(origin,phase);
     for(int i=0;i<55;i++)period();
     assert(ctl.blower.valid(millis()) && ctl.local.valid(millis()));
@@ -348,6 +367,10 @@ void run(const std::string& path,const char *point,int us,int fault,int phase,
 // Run the actual outer loop without assuming evenly spaced polls. A test
 // station returns the newest echo on the next invocation. No radio jitter.
 void train(unsigned overhead,unsigned phase,uint64_t origin){
+#ifdef BB_FIXTURE
+    slow=SlowClock{};
+    RTCCNTL=RtcRegs{};
+#endif
     boot(origin,phase);
     for(int i=0;i<55;i++)period();
     send(INSPECTED);period();
@@ -490,7 +513,13 @@ void challenge(const char* what,int rate,unsigned phase){
 }
 #endif
 }
+#ifdef BB_FIXTURE
+#include "rtc_trials.h"
+#endif
 int main(int argc,char **argv){
+#ifdef BB_FIXTURE
+    if(argc==2 && !std::strcmp(argv[1],"rtc"))return sim::rtcTrials();
+#endif
 #ifdef AY_PULSE
     if(argc==2 && !std::strcmp(argv[1],"resume")){
         for(unsigned pause:{4000u,6000u,10000u,14000u,16000u,18744u,19000u,21000u,30000u,40000u,180000u,250000u}){

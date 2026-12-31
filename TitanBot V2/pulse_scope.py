@@ -42,7 +42,7 @@ def gates():
     return [(pins[a],pins[b],pins[y]) for a,b,y in [(1,2,3),(4,5,6),(9,10,8),(12,13,11)]]
 
 
-def netlist():
+def netlist(cases=CASES,reset=False):
     # Inputs start in steady drive. Falling EN, rising SERVO_OE. Choose a
     # conservative trip point for the known direction at each NAND input.
     limits={"ENABLE":.5,"RUN_OK":2.1,"INHIBIT":2.1,"SLEEP":.5,"SERVO_OE":2.1,"SERVO_ON":.5}
@@ -51,13 +51,26 @@ def netlist():
           "* Local edge at 100 ns. Behavioral thresholds and lumped RC. No chip macromodel.",
           "Vlogic v33 0 3.3","Vbias v5 0 4.5","Vclosed run_ok 0 3.2"]
     columns=[]
-    for k,(shift,c,stuck,_) in CASES.items():
+    if reset:
+        rows[0]="BB: High-impedance reset through Z02, local sleep and servo inhibit"
+        rows.extend(["Vreset idle 0 PWL(0 3.3 100n 3.3 102n 0)",
+                     ".model pad SW(Ron=.05 Roff=1e12 Vt=1.65 Vh=.01)"])
+    for k,(shift,c,stuck,_) in cases.items():
         def n(x):return x.lower()+"_"+k if x!="RUN_OK" else "run_ok"
         a,o=n("ENABLE"),n("SERVO_OE")
         en="3.3" if stuck in ("EN","BOTH") else "PWL(0 3.3 100n 3.3 102n 0)"
         oe="0" if stuck in ("OE","BOTH") else "PWL(0 0 100n 0 102n 3.3)"
-        rows.extend([f"V8{k} pad8{k} 0 {en}",f"V47{k} pad47{k} 0 {oe}",
-                     f"R8{k} pad8{k} {a} 35",f"R47{k} pad47{k} {o} 35",
+        if reset:
+            # Keep initial drive values, disconnect the outputs on reset.
+            # A pin specified as held stays driven for the entire transient.
+            rows.extend([f"V8{k} on8{k} 0 3.3",f"V47{k} on47{k} 0 0",
+                       f"S8{k} on8{k} pad8{k} "+("v33" if stuck in ("EN","BOTH") else "idle")+" 0 pad",
+                       f"S47{k} on47{k} pad47{k} "+("v33" if stuck in ("OE","BOTH") else "idle")+" 0 pad"])
+            if stuck=="WEAK":
+                rows.extend([f"Rup{k} {a} v33 30k",f"Rdn{k} {o} 0 30k"])
+        else:
+            rows.extend([f"V8{k} pad8{k} 0 {en}",f"V47{k} pad47{k} 0 {oe}"])
+        rows.extend([f"R8{k} pad8{k} {a} 35",f"R47{k} pad47{k} {o} 35",
                      f"R1d{k} {a} 0 1k",f"R1z{k} {a} 0 10k",f"C8{k} {a} 0 {80*c}p",
                      f"R2d{k} {o} v33 4.7k",f"R3z{k} {o} v33 10k",f"C47{k} {o} 0 {80*c}p"])
         for p,q,y in nand:
@@ -80,6 +93,11 @@ def netlist():
         rows.extend([f"Rb31{k} u{k} v5 10k",
                      f"Cu{k} u{k} 0 {120*c}p"])
         columns.extend([f"v({a})",f"v({o})",f"v(sl0{k},ref{k})",f"v(sl1{k},ref{k})",f"v(u{k})"])
+    if reset:
+        rows.extend([".control","set wr_singlescale","set numdgt=10",
+                     "tran .5n 12u 0 .5n","wrdata .cache/bb-wave.txt "+" ".join(columns),
+                     "quit",".endc",".end"])
+        return "\n".join(rows)+"\n"
     rows.extend([".control","set wr_singlescale","set numdgt=10",
                  "tran .25n 2500n 0 .25n","wrdata .cache/ay-wave.txt "+" ".join(columns),
                  "quit",".endc",".end"])

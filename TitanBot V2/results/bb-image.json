@@ -1,0 +1,65 @@
+{
+  "firmware": {
+    "environment": "compact_rtc_3v3",
+    "bytes": 757568,
+    "sha256": "4f29e3578b342d73f44e829f5b9d610174b9409eacf347474f797ad2f3a4b47d",
+    "upload": false
+  },
+  "sections": {
+    "guardRTC": {
+      "address": "3fc9c290",
+      "section": ".dram0.bss",
+      "bytes": 16
+    },
+    "checkPermit(void*)": {
+      "address": "403755f0",
+      "section": ".iram0.text",
+      "bytes": 690
+    },
+    "xPortEnterCriticalTimeout": {
+      "address": "403808c4",
+      "section": ".iram0.text",
+      "bytes": 323
+    },
+    "bridgeFell()": {
+      "address": "403754ec",
+      "section": ".iram0.text",
+      "bytes": 82
+    },
+    "esp_timer_get_time": {
+      "address": "40379724",
+      "section": ".iram0.text",
+      "bytes": 25
+    },
+    "vPortExitCritical": {
+      "address": "40380a08",
+      "section": ".iram0.text",
+      "bytes": 139
+    },
+    "RTCCNTL": {
+      "address": "60008000",
+      "section": "*ABS*",
+      "bytes": 0
+    },
+    "opened()": {
+      "address": "40375494",
+      "section": ".iram0.text",
+      "bytes": 86
+    }
+  },
+  "direct_calls": {
+    "checkPermit(void*)": [
+      "xPortEnterCriticalTimeout",
+      "esp_timer_get_time",
+      "vPortExitCritical"
+    ],
+    "opened()": [
+      "xPortEnterCriticalTimeout",
+      "vPortExitCritical"
+    ],
+    "bridgeFell()": [
+      "xPortEnterCriticalTimeout",
+      "vPortExitCritical"
+    ]
+  }
+}

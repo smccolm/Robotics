@@ -296,7 +296,7 @@
             <a href="/compact/AK01.step" download>STEP ↓</a>
           </div>
           <section id="axPanel" hidden>
-            <div class="afActions"><button id="axDigital" aria-pressed="true">Firmware</button><button id="axAnalog" aria-pressed="false">Receiver volts</button></div>
+            <div class="afActions"><button id="axDigital" aria-pressed="true">Firmware</button><button id="axAnalog" aria-pressed="false">Receiver volts</button><button id="axClock" aria-pressed="false">Clock loss</button></div>
             <div id="axFirmware">
             <label for="axVariant">Compare with</label>
             <select id="axVariant"><option value="1">AX · Software timer</option><option value="0">AW · Original watchdog</option></select>
@@ -305,11 +305,41 @@
             <label for="axPhase">Timer offset <output id="axOffset"></output></label>
             <input id="axPhase" type="range" min="0" step="1" max="19" value="0">
             </div>
+            <div id="bbChoices" hidden>
+              <label for="bbCase">Failure and operating state</label>
+              <select id="bbCase">
+                <option value="expiry">Freeze near command expiry</option>
+                <option value="halt_all">Freeze during motion</option>
+                <option value="brake">Freeze during braking</option>
+                <option value="serviced">Interrupt still running</option>
+                <option value="no_rc">Both clock sources stopped</option>
+                <option value="only_rc">Only slow clock stopped</option>
+                <option value="frozen_time">System time also frozen</option>
+                <option value="pads">Pads held through reset</option>
+                <option value="stuck_cut">Static output latch failed</option>
+                <option value="stop">Operator stop</option>
+              </select>
+              <div id="bbVariables">
+                <label for="bbRate">Slow clock after calibration</label>
+                <select id="bbRate">
+                  <option value="108800">108.8 kHz · −20%</option>
+                  <option value="122400">122.4 kHz · −10%</option>
+                  <option value="136000">136.0 kHz · nominal</option>
+                  <option value="149600">149.6 kHz · +10%</option>
+                  <option value="163200">163.2 kHz · +20%</option>
+                </select>
+                <label for="bbDelay">Reset to pad release</label>
+                <select id="bbDelay"><option value="250">250 µs</option><option value="40">40 µs</option><option value="0">Immediate</option></select>
+              </div>
+              <label for="bbPhase">Timer offset <output id="bbOffset"></output></label>
+              <input id="bbPhase" type="range" min="0" max="990" value="750" step="10">
+              <button id="bbVolts">Inspect reset voltages</button>
+            </div>
             <select id="axGate" aria-label="Receiver test" hidden></select>
             <div id="axBefore"></div>
             <div id="axAfter"></div>
             <p id="axNote"></p>
-            <div class="afActions"><button id="axBack">Driver pins</button><a href="/Pulse.md">Study</a><a id="axData" href="/ay-pulse.csv">Trials</a></div>
+            <div class="afActions"><button id="axBack">Driver pins</button><a id="axStudy" href="/Pulse.md">Study</a><a id="axData" href="/ay-pulse.csv">Trials</a></div>
           </section>
           <section id="awPanel" hidden>
             <div role="group" aria-label="Motor driver"><button data-side="L">Left · X32</button><button data-side="R">Right · X37</button></div>

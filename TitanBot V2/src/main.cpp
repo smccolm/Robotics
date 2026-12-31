@@ -249,6 +249,10 @@ uint32_t disabledAt=0;
 #endif
 #ifdef COMMAND_FEEDBACK
 #include "pulse_permit.h"
+#ifdef RTC_BACKSTOP
+#include "rtc_guard.h"
+static RtcGuard guardRTC;
+#endif
 #endif
 void stopServos(){
 #ifdef COMMAND_FEEDBACK
@@ -270,6 +274,9 @@ static verified::PermitTimer permit;
 static inline __attribute__((always_inline)) void revoke(){
 #ifdef COMMAND_FEEDBACK
     pulse::cut();
+#ifdef RTC_BACKSTOP
+    guardRTC.retiring();
+#endif
 #else
     GPIO.out_w1tc=1u<<PIN_ENABLE;
     GPIO.out1_w1ts.data=1u<<(PIN_SERVO_OE-32);
@@ -332,6 +339,16 @@ static bool IRAM_ATTR checkPermit(void*){
     driveWindow.service=now;
     if(permit.expire(uint32_t(now)) || driveWindow.expired(now) ||
        (driveWindow.scanEnd && now>=driveWindow.scanEnd))revoke();
+#ifdef RTC_BACKSTOP
+    // Never feed the reset counter into the tail of a live command.
+    // During ordinary driving the next scan refreshes well before here.
+    if(RtcGuard::reserve && permit.armed && (uint32_t(now-permit.stamp)>=verified::PermitTimer::interval-RtcGuard::reserve ||
+       (driveWindow.liveEnd && now+RtcGuard::reserve>=driveWindow.liveEnd)))revoke();
+    if(!guardRTC.service(now,pulse::pins(false,true))){
+        permit.tripped=true;
+        revoke();
+    }
+#endif
 #else
     if(permit.expire(uint32_t(esp_timer_get_time())))revoke();
 #endif
@@ -370,6 +387,12 @@ static bool publish(bool servos){
 #endif
     bool on=healthy && !returnFell && !ctl.returnLock && permit.renew(stamp);
 #ifdef COMMAND_FEEDBACK
+#ifdef RTC_BACKSTOP
+    if(on && (driveWindow.candidate<=now+RtcGuard::reserve || !guardRTC.cover(now))){
+        permit.tripped=true;
+        on=false;
+    }
+#endif
     if(on && !pulse::issue(now,driveWindow.candidate,servos)){
         permit.tripped=true;
         on=false;
@@ -444,12 +467,30 @@ static bool outputsInTime(bool servos){
     portENTER_CRITICAL(&permitMux);
     const uint64_t now=esp_timer_get_time();
     const uint64_t until=now+DriveWindow::writeUs;
+#ifdef RTC_BACKSTOP
+    // Expiry inside the reset allowance is loss of the movement lease.
+    // Keep the normal, independently timed brake path for a healthy task.
+    const bool tail=servos && ctl.active() && driveWindow.attended(now) &&
+        driveWindow.allows(now,true) && !permit.tripped && !guardRTC.failed &&
+        !contactOpened && !returnFell && faultHigh() && returnOK() &&
+        driveWindow.candidate<=until+RtcGuard::reserve;
+#endif
     const bool ok=driveWindow.attended(now) && driveWindow.allows(until,servos)
+#ifdef RTC_BACKSTOP
+                  && driveWindow.candidate>until+RtcGuard::reserve
+#endif
                   && driveWindow.candidate>until+pulse::advance+pulse::guard
                   && (!servos || !permit.armed || pulse::pins(true,false))
                   && !permit.expire(uint32_t(now));
     if(!ok)revoke();
     portEXIT_CRITICAL(&permitMux);
+#ifdef RTC_BACKSTOP
+    if(!ok && tail){
+        ctl.stop(LOST,uint32_t(now/1000));
+        inhibit();
+        return false;
+    }
+#endif
     if(!ok)publicationFailed();
     return ok;
 }
@@ -622,6 +663,9 @@ void setup(){
     const bool pulser=pulse::configure();
     delay(pulser?240:250);
     pwmOK &= pulser;
+#ifdef RTC_BACKSTOP
+    pwmOK=pwmOK && guardRTC.configure();
+#endif
 #else
     delay(250);
 #endif
