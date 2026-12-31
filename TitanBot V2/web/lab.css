@@ -1269,3 +1269,31 @@ article .row a {
   #afFiles a:last-child {min-height:32px}
   #afBar {max-height:110px;overflow:auto}
 }
+
+#qService,#qHarness,#qStudy {margin:16px 0;border-top:1px solid #334657;padding-top:16px}
+#qService label,#qHarness label {display:flex;justify-content:space-between;color:#c3d4df;margin:7px 0}
+#qService input,#qHarness select {width:100%;min-width:0;margin:4px 0 10px}
+#qService small {font:12px/1.5 system-ui;color:#9cb3c7;letter-spacing:normal}
+#qPath {overflow:auto;max-height:220px}
+#qPath p {font:12px/1.5 Consolas,monospace;color:#bdcedd}
+#qStudy a,#qHarness a {color:#73e8d3;text-decoration:none}
+#qPlot {position:absolute;inset:var(--tab-end,94px) 4% 7%;padding:20px;background:#14202b;border-radius:10px}
+#qPlot:not([hidden]) {display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:12px}
+#qPlot canvas {width:100%;height:100%;min-height:0;min-width:0}
+#qPlot output,#dualLive {white-space:pre-line;font:12px/1.6 Consolas,monospace;color:#78ebd2}
+#demoWheels div {grid-template-columns:22px 1fr 48px 103px}
+#qPlot input {width:100%}
+
+#qService small {text-transform:none}
+#qStage {margin:12px 0 6px}
+#qPercent {color:var(--green)}
+#qPath {max-height:155px}
+#qPath p {font-size:12px;margin:12px 0}
+#azList {max-height:clamp(175px,calc(100vh - 540px),628px);overflow-y:auto;scrollbar-width:thin}
+#azList button {align-items:center}
+@media(min-width:981px){
+  #compact {height:clamp(565px,calc(100vh - 175px),1080px);grid-template-rows:minmax(0,1fr)}
+  #afInfo {overflow:auto;min-height:0;grid-auto-rows:max-content;scrollbar-width:thin}
+  #afStage:not(:has(#pcbControls:not([hidden]))) #afView {top:var(--tab-end,80px);bottom:29px}
+  #compact:has(#demoPanel:not([hidden])) #afStage #afView {top:0;bottom:0}
+}

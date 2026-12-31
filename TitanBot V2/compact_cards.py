@@ -156,7 +156,8 @@ class Library:
         for name,kind,d,geometry in layers:
             parts = [[profile,""]] if kind=="Dielectric" else [
                 [mesh(g),net] for net,g in sorted(geometry.items()) if not g.is_empty]
-            if parts:
+            # An untracked copper face can be entirely etched away (Hub).
+            if parts or (kind=="Copper" and d>0):
                 result.append(dict(name=name,type=kind,thickness=d,z=round(z-d/2,7),parts=parts))
             else:
                 assert d==0,(name,key)
@@ -165,12 +166,12 @@ class Library:
             holes=[[x,y,d,k] for (x,y),(d,k) in holes.items()],source=source,notes=notes,
             counts=Counter(k for d,k in holes.values()),color=color,custom=custom)
 
-    def cam(self,key,label,folder,notes,finish=0):
+    def cam(self,key,label,folder,notes,finish=0,*,pcb=None):
         root = CAM/folder
         jobpath = self.source(next(root.glob("*-job.gbrjob")))
         job = json.loads(jobpath.read_bytes())
         name = jobpath.stem.split("-")[0]
-        self.source(next((ROOT/"electronics").rglob(name+".kicad_pcb")))
+        self.source(pcb or next((ROOT/"electronics").rglob(name+".kicad_pcb")))
         origin,shape = outline(self.source(next(root.glob("*.gm1"))))
         holes = drill_file(self.source(root/(name+".drl")),origin)
         layers,coats,openings = [],{},{}
@@ -324,7 +325,7 @@ class Surface:
                                          finish+.012,self.t/2-.012]
 
 
-def purchased(lib):
+def purchased(lib, *, motor5=False):
     lib.source(ROOT/"vendor/pololu/2130.step")
     lib.source(ROOT/"vendor/pololu/2862.step")
     b = Surface(20.32,12.7,1.5748,.38)
@@ -362,11 +363,11 @@ def purchased(lib):
         b.hole(6.731*s,-6.731*s,2.1844,"mount")
     for x,y in ((5.817,1.168),(2.413,-3.429)):
         b.hole(x,y,.508,"via",.83)
-    b.label("D24V25F3",0,-8.15,.67)
+    b.label("D24V25F5" if motor5 else "D24V25F3",0,-8.15,.67)
     for face in ("F","B"):
         b.placement_marks(lib,"Base/R2849_contacts_1",(-98,0,53.7874),metals=True,face=face)
     b.placement_marks(lib,"Base/R2849_(choke|silicon|MLCC)_1",(-98,0,53.7874))
-    b.export(lib,"B56","Motor buck","Pololu 2849 · D24V25F3","#164a36",
+    b.export(lib,"B56","Motor buck","Pololu 2850 · D24V25F5" if motor5 else "Pololu 2849 · D24V25F3","#164a36",
              "Five header positions, two smaller bores and two mounting holes from the installed model.")
     lib.mount("B56","Base/R2849_PCB_1",(-98,0,53.7874))
 

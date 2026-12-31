@@ -284,7 +284,7 @@ async function build(){
   function finishes(id,kind){
     return id==='socket'?[socket,socket]:id==='Roller'?[rubber,section.tire]:id==='Hub'?[rim,section.hub]:id==='Rim'?[rim,section.outer]:
       id==='Spider'?[ivory,ivory]:id.includes('bearing')?[steel,internals[id.split('_').at(-1)]??section.bearing]:id==='Core'?[resin,section.core]:
-      /cushion|lock_ring|encoder/.test(id)?[rubber,rubber]:/^(hex|cross)1/.test(id)?[rim,rim]:
+      /cushion|lock_ring|Magnet/.test(id)?[rubber,rubber]:/^(hex|cross)1/.test(id)?[rim,rim]:
       kind==='tool'?[grip,grip]:[steel,section.shaft];
   }
   function add(key,id,idx=0,kind=''){
@@ -317,10 +317,7 @@ async function build(){
       for(let i=0;i<count;i++)add(key,id,i,kind);
     }
     if(mode==='animation'){
-      for(const k of ['cross0','cross1','hex0','hex1','socket','hold','press'])add(k,k,0,'tool');
-    }
-    if(mode==='animation'||(mode==='assembled'&&option==='complete')||mode==='exploded'){
-      for(const k of ['shaft','encoder'])add(station+'/'+k,k,0,'axle');
+      for(const k of ['cross0','cross1','hex0','hex1','socket','press'])add(k,k,0,'tool');
     }
     if(mode==='mesh'){
       let count=0;
@@ -432,7 +429,7 @@ async function build(){
     if(mode==='assembled'){
       if(option==='ear')labels('Roller support','A continuous spline wraps the post. The rounded lip surrounds the screw head on all sides. The hex socket stays accessible.',[['Head below lip','0.22 mm'],['Radial clearance','0.10 mm'],['Root fillet','R0.60 mm'],['Tread gap, centered',gaps.nominal_mm.toFixed(2)+' mm min'],['With ±0.08 mm play','≥ '+gaps.lower_bound_mm.toFixed(2)+' mm']]);
       else if(option==='dome')labels('Blind post','The crown meets the web tangentially. The web widens below the roller and blends into the rim.',[['Root fillet','R0.60 mm'],['Pin to blind bore',check.end[0].toFixed(3)+' mm']]);
-      else labels('Mecanum wheel','The nine rollers run on paired shielded bearings. The ivory insert seats on the outer rim. Drag to inspect the inboard screws.',[['Roller angle',(hand===1?'+':'−')+'45°'],['Rim screws','5 × M2'],['Bearings','18 × MR52ZZ'],['Parts shown',option==='complete'?63:53]]);
+      else labels('Mecanum wheel','The nine rollers run on paired shielded bearings. The ivory insert seats on the outer rim. Drag to inspect the inboard screws.',[['Roller angle',(hand===1?'+':'−')+'45°'],['Rim screws','5 × M2'],['Bearings','18 × MR52ZZ'],['Parts shown',option==='complete'?63:55]]);
     }else if(mode==='cutaway'){
       const root=sections[(hand===-1?'FL':'FR')+'/'+option];
       if(root)labels(option==='outer'?'Outer post root':'Inner post root',
@@ -447,7 +444,7 @@ async function build(){
       else if(['roller','blind'].includes(option))labels('Roller section','The blue resin core carries the outer rings. Each inner ring runs on the pin. The 0.20 mm recess clears the bearing face. Internal bearing profiles are estimates.',[
         ['Blind end',check.blind[0].toFixed(3)+' mm'],['Threaded end',check.outer[0].toFixed(3)+' mm'],['Pin to bearing',check.inBore[0].toFixed(3)+' mm'],['Core shoulder',check.shoulderIn[0]+' mm']]);
       else if(option==='seat')labels('Thrust seat','The blue rim extends to the ivory insert. The straight bore clears the thrust cap pilot. The ten pockets have curved walls and a continuous floor.',[['Bore','Ø3.44 mm'],['Pilot','Ø3.02 mm'],['Radial clearance','0.21 mm'],['Insert to rim',check.spider[0]+' mm']]);
-      else labels('Axial section','At zero the cut passes through the drawbar and one cross screw. Teal is the inner hub, blue the outer rim. The ivory insert sits against the rim and the thrust cap.',[['Split faces',check.rim[0]+' mm'],['Insert to rim',check.spider[0]+' mm'],['Cap to insert',check.cap[0]+' mm']]);
+      else labels('Axial section','At zero the cut passes through the keyed 4195 stud and one cross screw. Teal is the inner hub, blue the outer rim. The ivory insert sits against the rim and the thrust cap.',[['Split faces',check.rim[0]+' mm'],['Insert to rim',check.spider[0]+' mm'],['Cap to insert',check.cap[0]+' mm']]);
     }else if(mode==='mesh'){
       if(option==='stress'){
         labels('10 N · von Mises stress','The arrow marks a distributed load on the axle seat. The colors show averaged surface stress. Web values use individual elements. The rim base is fixed.',stress.update());
@@ -460,7 +457,7 @@ async function build(){
       const note={full:'The nut releases preload. All nine pins back out along their axes. The rollers lift clear before the rims split.',
         wheel:'The pins unthread before the rollers lift. Bearings leave their seats after the rollers clear both supports.',
         roller:'The pin slides out before the bearings separate. The overmould stays bonded to its core.',
-        stack:'The spring and cushion relax as the nut turns. The drawbar clears the shaft and the locking insert stays in the nut.'};
+        stack:'The spring and cushion relax as the nut turns. The stud clears the shaft and the locking insert stays in the nut.'};
       labels('Exploded assembly',note[option],[['Parts shown',counts[option]],['Slider','← Assemble · Separate →']]);
     }
   }
@@ -592,9 +589,9 @@ async function build(){
     $('Photo').hidden=cap||core||bearing||showStress||option==='gap';
     step.hidden=showStress;
     $('Provenance').textContent=showStress?'Linear elastic estimate · E = 1.6 GPa. No impacts, preload or fatigue.':'Nominal CAD dimensions. Verify bearing fits, preload and free rotation on hardware.';
-    step.href='/compact/'+(root?.file||(pinView?'O03.step':bearing?'MR52ZZ.step':core?'O04.step':cap?'Compact-cap.step':'TitanBot-AF.zip'));
-    step.textContent=root?(option==='inner'?'Inner':'Outer')+' STEP ↓':pinView?'Axle STEP ↓':bearing?'Bearing STEP ↓':core?'Core STEP ↓':cap?'Cap STEP ↓':'Assembly ↓';
-    step.title=root?root.file:pinView?'O03 · recessed screw axle':bearing?'MR52ZZ reconstruction':core?'O04 · one-piece roller core':cap?'Compact V2 turbine insert':'Complete Compact V2 STEP archive';
+    step.href='/compact/'+(root?.file||(pinView?'O03.step':bearing?'MR52ZZ.step':core?'O04.step':cap?'Compact-cap.step':'DriveStud.step'));
+    step.textContent=root?(option==='inner'?'Inner':'Outer')+' STEP ↓':pinView?'Axle STEP ↓':bearing?'Bearing STEP ↓':core?'Core STEP ↓':cap?'Cap STEP ↓':'Stud STEP ↓';
+    step.title=root?root.file:pinView?'O03 · recessed screw axle':bearing?'MR52ZZ reconstruction':core?'O04 · one-piece roller core':cap?'Compact V2 turbine insert':'4195 keyed drive stud';
     $('Heading').textContent=showStress?'FR / RL post':positions[station];
     $('Hint').textContent=showStress?'10 N load · Undeformed FE mesh · Drag to orbit':mode==='exploded'?'Drag to orbit · Scroll to zoom · Scrub in either direction':mode==='mesh'?'Tessellation · Drag to orbit · Scroll to magnify':
       mode==='cutaway'?'Section through installed solids · Dimensions in mm':'Drag to orbit · Scroll to zoom · Right-drag to pan';

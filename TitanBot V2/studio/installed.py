@@ -4,7 +4,7 @@ import numpy as np
 from hashlib import sha256
 import math
 from mathutils import Matrix
-from compact_display import FAB, read, verify
+from compact4195.viewer_release import FAB, read, verify
 
 
 def load(name, digest):
@@ -103,6 +103,7 @@ class Installed:
             layers.append(dict(name="Thermal fill",type="Finish",z=.0275,thickness=d+.055,
                                parts=[[info["caps"][0],""]]))
         for layer in layers:
+            if not layer["parts"]:continue
             typ, z = layer["type"],layer["z"]
             direction = 1 if z>0 else -1
             dz = layer["thickness"]/2

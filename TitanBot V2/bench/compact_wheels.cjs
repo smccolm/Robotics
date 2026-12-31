@@ -240,13 +240,13 @@ const fs=require('node:fs');
    return p.evaluate(()=>{
      const {body,T}=window.inspection;
      const part=id=>body.getObjectByName(id+'-0');
-     const tool=part('socket'),nut=part('Axle_locknut'),hold=part('hold');
-     if(!tool.visible||!nut.visible||!hold.visible||!tool.material.map||!tool.geometry.hasAttribute('uv'))
+     const tool=part('socket'),nut=part('Axle_locknut');
+     if(!tool.visible||!nut.visible||!tool.material.map||!tool.geometry.hasAttribute('uv'))
        throw Error('Missing socket rotation mark or hardware');
      if(tool.quaternion.angleTo(nut.quaternion)>1e-6||Math.abs(tool.position.z-nut.position.z-20.4)>1e-6)
        throw Error('Nut slipped inside socket');
-     if(hold.quaternion.angleTo(part('Axle_long_drawbar').quaternion)>1e-6)
-       throw Error('Drawbar counterhold moved');
+     if(!part('Axle_stud').visible||!part('Axle_shaft').visible||part('hold')||part('encoder'))
+       throw Error('Incorrect 4195 drive stack');
      return new T.Vector3(1,0,0).applyQuaternion(tool.quaternion).toArray();
    });
  };
@@ -274,7 +274,7 @@ const fs=require('node:fs');
  assert.ok(!before.equals(await canvas.screenshot()),'Drive demo canvas did not change');
  const last=Number(await el('demoAt').getAttribute('max'));
  assert.ok(last>=2500);
- const demo=JSON.parse(fs.readFileSync('results/compact-demo.json','utf8'));
+ const demo=JSON.parse(fs.readFileSync('compact4195/studio/compact-demo.json','utf8'));
  assert.equal(last,demo.frames.length-1);
  await set('demoAt',Math.round(last*.27));await shot('right');
  await el('demoPivot').click();
@@ -286,10 +286,12 @@ const fs=require('node:fs');
    assert.equal(await el('demoYaw').innerText(),(sample.yaw*180/Math.PI).toFixed(1)+'°');
    assert.equal(await el('demoRate').innerText(),(sample.motion[1]*.00875).toFixed(1)+'°/s');
    assert.equal(await el('demoRange').innerText(),sample.cm.toFixed(1)+' cm');
-   assert.deepEqual((await p.locator('#demoWheels output').allTextContents()).map(Number),sample.ticks);
+   assert.deepEqual(await p.locator('#demoWheels output').allTextContents(),sample.motor576.map((v,j)=>v+' / '+sample.hub64[j]));
    if(i===last/2)await shot('pivot');
  }
- assert.match(await el('demoPhase').innerText(),/360\.0°|359\.9°/);
+ const delta=(demo.frames[demo.pivot.end-1].yaw-demo.frames[demo.pivot.start].yaw)*180/Math.PI;
+ assert.equal(await el('demoPhase').innerText(),'Pivot · '+delta.toFixed(1)+'°');
+ assert.ok(Math.abs(demo.pivot.degrees-360)<.25);
  await p.locator('[data-demo="overhead"]').click();await set('demoAt',Math.round(last*.71));await shot('left');
  await p.locator('[data-demo="follow"]').click();await shot('follow');
  await el('demoSpeed').selectOption('.5');

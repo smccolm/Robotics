@@ -150,8 +150,11 @@ class CompactSocket(unittest.IsolatedAsyncioTestCase):
                     if condition(s):return s
         async with TestServer(app(port),host="127.0.0.1",port=port) as server,ClientSession() as http:
             async with http.get(origin+"/monitor-load.json") as response:
-                self.assertEqual((await response.json())["selected_um"],70)
-            for retired in ("/sim","/catalog.json"):
+                current=[row for row in (await response.json())["monitor"]
+                         if row["layout"]=="4195" and row["C"]==85]
+                self.assertEqual([row["nominal_um"] for row in current],[35])
+                self.assertLess(current[0]["path_mOhm"],6.5)
+            for retired in ("/sim","/catalog.json","/compact/TitanBot-AF.zip","/studio/cardENC.png","/ar-drive.json"):
                 async with http.get(origin+retired) as response:
                     self.assertEqual(response.status,404)
             url=origin+"/af-sim"
@@ -164,7 +167,9 @@ class CompactSocket(unittest.IsolatedAsyncioTestCase):
                 await until(first,lambda r:r["jaw_phase"]==2)
                 await first.send_json(dict(op="arm"))
                 await first.send_json(dict(op="axes",axes=[1,0,0,0,0]))
-                await until(first,lambda r:r["owner"] and r["speed"]>.005)
+                moving=await until(first,lambda r:r["owner"] and r["speed"]>.005 and any(r["hub64"]))
+                self.assertTrue(any(moving["motor576"]))
+                self.assertAlmostEqual(moving["VM"],5.,delta=.3)
                 await second.send_json(dict(op="reset"))
                 observer=await until(second,lambda r:r["busy"])
                 self.assertFalse(observer["owner"])

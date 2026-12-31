@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const read=name=>JSON.parse(fs.readFileSync('results/compact-'+name+'.json','utf8'));
+const read=name=>JSON.parse(fs.readFileSync('compact4195/studio/compact-'+name+'.json','utf8'));
 const cards=read('cards'),designs={AF01:read('pcb'),...cards.boards};
 const specs=Object.fromEntries(Object.entries(designs).map(([id,b])=>[id,b.layers.map(
   l=>({name:l.name,z:l.z,count:l.parts.length}))]));
@@ -36,10 +36,10 @@ fs.mkdirSync('.cache',{recursive:true});
       if(id==='N01'){
         await el('pcbMonitor').locator('summary').click();
         assert.deepEqual(await el('pcbCases').locator('.selected td').allTextContents(),
-          ['70 µm','6.18 mΩ','+0.32 mΩ']);
-        assert.match(await el('pcbLimits').textContent(),/1\.65 A.*3\.74 A.*4\.5 A/);
+          ['35 µm','6.455 mΩ','0.045 mΩ']);
+        assert.match(await el('pcbLimits').textContent(),/35 µm.*6\.5 mΩ.*85 °C/);
         for(const side of ['F.Cu','B.Cu'])
-          assert.match(await page.locator('[data-layer="'+side+'"]').textContent(),/0\.07 mm/);
+          assert.match(await page.locator('[data-layer="'+side+'"]').textContent(),/0\.035 mm/);
         await snap('N01');
         await el('pcbMonitor').locator('summary').click();
       }

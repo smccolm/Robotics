@@ -94,7 +94,7 @@ export function replayView(run,log,draw,aim){
     slider.value=Math.round(frame);
     $('afHint').textContent=(1000*a.speed).toFixed(0)+' mm/s   ·   '+a.V.toFixed(2)+' V   ·   '+a.A.toFixed(2)+' A';
     meters.forEach(({bar,value,encoder},j)=>{
-      encoder.textContent=a.ticks[j];
+      encoder.textContent=a.motor576[j]+' / '+a.hub64[j];
       const rpm=s.rpm[j];
       bar.style.setProperty('--size',Math.min(50,Math.abs(rpm)*.5)+'%');
       bar.classList.toggle('reverse',rpm<0);value.textContent=rpm.toFixed(1);

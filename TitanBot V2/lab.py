@@ -1085,10 +1085,13 @@ class Bench:
 
 
 def app(port):
-    return _bench_app(port, Bench(compact=True), COMPACT_ASSETS, "/af-sim")
+    from compact4195.viewer_release import checked
+    from compact4195.vehicle import StudioBench
+    resources=checked(COMPACT_ASSETS)
+    return _bench_app(port, StudioBench(compact=True), resources, "/af-sim", pinned=True)
 
 
-def _bench_app(port, bench, assets, endpoint):
+def _bench_app(port, bench, assets, endpoint, *, pinned=False):
     """Serve a single rig. Archived rig tests use their own loopback instance."""
 
     @web.middleware
@@ -1097,7 +1100,16 @@ def _bench_app(port, bench, assets, endpoint):
             raise web.HTTPForbidden()
         return await handler(req)
 
+    # A server already running during a rebuild must never mix a fresh
+    # manifest with its previous geometry, replay, Javascript or stills.
+    def identity(path):
+        st=path.stat()
+        return st.st_mtime_ns,st.st_size
+    versions={url:identity(p) for url,p in assets.items()} if pinned else {}
+
     async def asset(req):
+        if pinned and identity(assets[req.path])!=versions[req.path]:
+            raise web.HTTPServiceUnavailable(text="Studio release changed. Restart the verified 4195 lab.")
         res = web.FileResponse(
             assets[req.path],
             headers={
@@ -1140,12 +1152,6 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=8790)
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
-    for path in COMPACT_ASSETS.values():
-        if not path.is_file():
-            sys.exit(f"Missing {path}. Run the engineering build first.")
-
-    verify_compact()
-
     def show(*_):
         url = f"http://127.0.0.1:{args.port}/"
         print(url, flush=True)

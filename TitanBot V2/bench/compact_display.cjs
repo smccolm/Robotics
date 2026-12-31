@@ -1,9 +1,9 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const read=k=>JSON.parse(fs.readFileSync('results/compact-'+k+'.json','utf8'));
+const read=k=>JSON.parse(fs.readFileSync('compact4195/studio/compact-'+k+'.json','utf8'));
 const display=read('display'),pcb=read('pcb');
-const harness=JSON.parse(fs.readFileSync('results/af-wires.json','utf8')).map(w=>'Harness/'+w.name);
+const harness=JSON.parse(fs.readFileSync('compact4195/studio/af-wires.json','utf8')).map(w=>'Harness/'+w.name);
 harness.push('PackLeads/W001','PackLeads/W002');
 harness.sort();
 fs.mkdirSync('.cache',{recursive:true});
@@ -71,7 +71,7 @@ fs.mkdirSync('.cache',{recursive:true});
       const status=await inspect();
       assert(status.same);
       assert.deepEqual(status.leads,harness);
-      assert.equal(status.wheels,244);
+      assert.equal(status.wheels,252);
       return status;
     };
     const assembly=await check();
@@ -100,11 +100,10 @@ fs.mkdirSync('.cache',{recursive:true});
     assert.deepEqual(await check(),assembly);
     for(const name of ['service','cooler','entry','drivers','imu','under']){
       await tab(name);
-      // Servo input starts before the board enters the assembly.
-      if(name==='entry')await move('baStep',1000);
+      if(name==='entry')await move('qStep',1000);
       await inspect();
     }
     assert.deepEqual(errors,[]);
-    console.log('All 11 layers share inspector geometry. All 244 wheel placements and 72 leads remain on the moving chassis.');
+    console.log('Shared layers:',pcb.layers.length,'Wheel placements:',assembly.wheels,'Harness meshes:',assembly.leads.length);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

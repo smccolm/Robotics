@@ -36,7 +36,7 @@ function runningGear(group){
     if(/^(Roller|Core)_/.test(tag)){
       const {g}=rollers[Number(tag.split('_').at(-1))-1];
       part.position.sub(g.position);g.add(part);
-    }else if(/^(TT_shaft|Encoder|Axle_)/.test(tag))shaft.add(part);
+    }else if(/^Axle_/.test(tag))shaft.add(part);
     else hub.add(part);
   }
   return s=>pivots.forEach(({hub,shaft,rollers,origin},i)=>{
@@ -228,6 +228,7 @@ export function driveView(scene,chassis,parts,world,draw,pan,frame){
       token.quaternion.set(x,y,z,w);
     }
     command.disabled=$('amZero').disabled=grip.disabled=$('amRelease').disabled=!manual();
+    $('dualLive').textContent='Motor  '+s.motor576.join('  ·  ')+'\nHub     '+s.hub64.join('  ·  ');
     const p=s.power;
     $('atLive').hidden=!p.regulators;
     if(p.regulators){

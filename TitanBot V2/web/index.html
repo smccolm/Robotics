@@ -16,11 +16,11 @@
         <path d="M2 4h32v18h-7V11H9v11H2zM12 14h12v19H12z" />
       </svg>
       <h1>TitanBot <em>V2</em></h1>
-      <b class="subtitle">Compact studio</b>
+      <b class="subtitle">Compact studio · 4195</b>
       <div id="afFiles">
         <a href="/compact/buy.csv" download>Supplier BOM ↓</a>
         <a href="/compact/make.csv" download>Custom parts ↓</a>
-        <a href="/compact/TitanBot-AF.zip" download>Assembly STEP · ZIP ↓</a>
+        <a href="/compact/DriveStud.step" download>Drive stud STEP ↓</a>
       </div>
     </header>
     <nav aria-label="Compact V2">
@@ -48,69 +48,11 @@
               <a id="azOpen" target="_blank" rel="noopener" aria-label="Open full resolution render">2400 × 1600 ↗</a>
             </div>
           </section>
-          <section id="axChart" hidden aria-label="Simulated control timing comparison">
-            <div><strong id="axHeading">OUTPUT TIMING</strong><span id="axSpan"></span></div>
-            <canvas id="axPlot" role="img" aria-label="I²C work, motor enable and servo inhibit for Compact V2"></canvas>
-            <label>Cursor <input id="axTime" type="range" step="1" min="0" value="0"><output id="axStamp"></output></label>
-          </section>
-          <section id="awScope" hidden aria-label="Simulated driver fault timing">
-            <div><b>FAULT TEST · SIMULATION</b><output id="awResult"></output></div>
-            <canvas id="awPlot" role="img" aria-label="Active low fault and motor enable. Two vertical ticks mark foreground sampling."></canvas>
-            <label>Pulse start <input id="awTime" type="range" min="0" max="296" value="70" step="1"><output id="awStamp"></output></label>
-          </section>
-          <section id="avScope" hidden aria-label="Simulated motion sensor readout">
-            <div><b>AP03 · SIM</b><output id="avG"></output><output id="avX"></output><output id="avY"></output></div>
-            <canvas id="avPlot" role="img" aria-label="Gyro Z and compass X and Y from simulated packets. Gaps indicate invalid data."></canvas>
-            <label><output id="avStamp"></output><input id="avTime" aria-label="Packet time" type="range" min="0" step="1" value="25"></label>
-          </section>
-          <section id="atChart" aria-label="Simulated regulator temperatures" hidden>
-            <div id="atSheet">
-              <div id="atTiles">
-                <div>Logic junction<b></b></div><div>Servo junction<b></b></div>
-                <div>Hottest bond<b></b></div><div>Deck<b></b></div>
-              </div>
-              <canvas id="atPlot" role="img" aria-label="Temperatures over time. Use the time slider for exact samples."></canvas>
-              <div id="atEvent"><strong></strong><span></span></div>
-            </div>
-          </section>
-          <div id="arChart" hidden>
-            <canvas id="arPlot" role="img" aria-label="Example echo pulse and paired simulated approaches. Use the time slider to inspect each run."></canvas>
-          </div>
-          <div id="ajChart" hidden>
-            <canvas id="ajPlot" role="img" aria-label="Simulated PAN voltage for the two selected power networks"></canvas>
-          </div>
-          <section id="ahSection" hidden aria-label="Cross section through the gearbox locating boss">
-            <strong>Slot section</strong>
-            <svg viewBox="-3.5 -4.9 7 7.6" aria-label="Fork moving down onto the locating boss" role="img">
-              <path d="M-3.5 -5 H-2.2 V0 A2.2 2.2 0 0 0 2.2 0 V-5 H3.5 V3 H-3.5 Z" fill="#526576"/>
-              <circle id="ahPin" cx="0" cy="0" r="2" fill="#efb41f"/>
-              <path id="ahNose" fill="#61dfd0" d="M-2.1 -5 H2.1 V.95263 H1.65 L.2 .11547 A.4 .4 0 0 0 -.2 .11547 L-1.65 .95263 H-2.1 Z"/>
-              <path d="M0 -4.8 V2.5" stroke="white" stroke-width=".035" stroke-dasharray=".19 .14"/>
-              <path d="M-2.2 0 H2.2" stroke="#142532" stroke-width=".045"/>
-            </svg>
-            <output id="ahDrift"></output>
-          </section>
-          <section id="ahFit" aria-label="Dry fit before threading" hidden>
-            <div><strong>Dry fit</strong><span id="ahAngle"></span></div>
-            <label>Roof hole offset <output id="ahOffsetVal"></output>
-              <input id="ahOffset" type="range" min="-20" max="20" step="1" value="0">
-            </label>
-            <label>Spacing error <output id="ahPitchVal"></output>
-              <input id="ahPitch" type="range" min="-30" max="30" step="1" value="0">
-            </label>
-            <label>Gearbox shift in slot <output id="ahShiftVal"></output>
-              <input id="ahShift" type="range" min="0" max="20" step="1" value="0">
-            </label>
-            <label>Sideways error at entry <output id="ahSlipVal"></output>
-              <input id="ahSlip" type="range" min="0" max="15" step="1" value="0">
-            </label>
-            <label>Screw tilt <output id="ahTiltVal"></output>
-              <input id="ahTilt" type="range" min="0" max="5" step="1" value="0">
-            </label>
-            <div id="ahGaps"><output id="ahRoofGap"></output><output id="ahFootGap"></output></div>
-            <svg id="ahPlot" viewBox="0 0 288 124" role="img" aria-label="Remaining radial clearance through the near wall, motor and far wall"></svg>
-            <output id="ahVerdict" aria-live="polite"></output>
-            <div><button id="ahCatch">Try a bind</button><button id="ahSecond">Second binds</button><button id="ahMiss">Side slip</button><button id="ahPlaySlot">At slot edge</button><button id="ahReseat">Reseat gearbox</button><button id="ahClear">Center all</button></div>
+
+          <section id="qPlot" hidden>
+            <h2></h2><canvas aria-label="4195 study plot"></canvas>
+            <output></output>
+            <input type="range" aria-label="Study sample" min="0" step="1" value="0">
           </section>
           <div id="afBar" aria-label="Compact assembly viewpoints">
             <button data-af="studio">Studio</button>
@@ -119,6 +61,7 @@
             <button data-af="drive">Live drive</button>
             <button data-af="sonar">Sonar</button>
             <button data-af="camera">Camera</button>
+            <button data-af="feedback">Feedback</button>
             <button data-af="mount">Motor mount</button>
             <button data-af="drivers">Drivers</button>
             <button data-af="timing">Timing</button>
@@ -184,44 +127,10 @@
               <table><thead><tr><th>Foil</th><th>Path</th><th>Margin</th></tr></thead><tbody id="pcbCases"></tbody></table>
               <p id="pcbAssumptions"></p>
               <div><a href="/monitor-load.csv" download>Losses</a><a href="/monitor-corners.csv" download>DC sweep</a><a href="/monitor-pulse.csv" download>Heat</a></div>
-              <div><a href="/Monitor.kicad_pcb" download>KiCad</a><a href="/Monitor-job.gbrjob" download>CAM job</a><a href="/Monitor.pdf" target="_blank" rel="noopener">Schematic</a></div>
+              <div><a href="/Monitor.kicad_pcb" download>KiCad</a><a href="/Monitor-job.gbrjob" download>CAM job</a></div>
             </details>
             <a id="pcbPhoto" href="#compact-studio">Open Studio still →</a>
             <div id="pcbTrace"></div>
-          </section>
-          <section id="baPanel" hidden>
-            <div id="baViews" aria-label="Servo input views">
-              <button data-ba="pair">Lead pair</button>
-              <button data-ba="jaw">Clamp</button>
-              <button data-ba="form">Gauge</button>
-              <button data-ba="block">Bridge first</button>
-            </div>
-            <div id="baControls">
-              <div><button id="baPlay">Play</button><strong id="baStage"></strong></div>
-              <input id="baStep" type="range" aria-label="Assembly progress" min="0" max="1000" value="0">
-              <div id="baMarks">
-                <button data-pose="0">Feed</button><button data-pose="345">VS</button>
-                <button data-pose="595">GND</button><button data-pose="870">Seat</button>
-                <button data-pose="1000">Joint</button>
-              </div>
-              <button id="baShell" aria-pressed="false">Show housing</button>
-            </div>
-            <p id="baValues"></p>
-            <p id="baAdvice"></p>
-            <details>
-              <summary>Build notes &amp; downloads</summary>
-              <p>Nominal geometry only. Check strip length, screw travel, contact resistance and pull strength on actual parts.</p>
-              <div id="baLinks">
-                <a href="/compact/PowerEntry.md" download>Build notes</a>
-                <a href="/compact/power-entry.csv" download>Lead lengths</a>
-                <a href="/compact/BA04.step" download>Gauge STEP</a>
-                <a href="/compact/BA04.stl" download>Gauge STL</a>
-                <a href="/ba-alignment.csv" download>Fit trials</a>
-                <a href="/ba-jaws.csv" download>Clamp motion</a>
-                <a href="/ba-seat.csv" download>Deck clearance</a>
-              </div>
-            </details>
-            <button id="baTrace">Trace AA2.1 in Wiring</button>
           </section>
           <section id="azPanel" hidden>
             <select id="azBoard" aria-label="Studio PCB close-ups"></select>
@@ -229,298 +138,32 @@
             <button id="azInspect"></button>
             <p>Rendered from the installed CAD. Scroll to zoom and drag to pan.</p>
           </section>
-          <section id="azWirePanel" hidden>
-            <label for="azLead">Inspect one lead</label>
-            <select id="azLead"><option value="">Harness overview</option></select>
-            <div id="azDetails" hidden>
-              <div id="azEnds">
-                <button data-end="A"><small>A</small><span></span></button>
-                <button data-end="route">Full route</button>
-                <button data-end="B"><small>B</small><span></span></button>
-              </div>
-              <p id="azMeasure"></p>
-              <strong id="azContact" hidden></strong>
-              <p id="azJoint"></p>
-              <button id="baNear" aria-pressed="false">Closest jacket</button>
-              <p id="baLeadCheck"></p>
-              <section id="bdPanel" hidden aria-label="Servo board installation">
-                <button id="bdShow" aria-pressed="false">Inspect all five leads</button>
-                <div id="bdFit" hidden>
-                  <div class="bdGrid">
-                    <label>Tool access<select id="bdPhase">
-                      <option value="before plugs">Before plugs</option>
-                      <option value="after plugs">After plugs</option>
-                      <option value="loose deck">Loose deck</option>
-                      <option value="on chassis">On chassis</option>
-                    </select></label>
-                    <label>Tool width<select id="bdDiameter">
-                      <option value="2">2 mm</option><option value="3">3 mm</option><option value="5.5">5.5 mm</option>
-                    </select></label>
-                  </div>
-                  <div id="bdPins" aria-label="Choose a joint"></div>
-                  <strong id="bdVerdict" aria-live="polite"></strong>
-                  <p id="bdInstruction"></p>
-                  <p>24 mm vertical cylinder touching the wire. Check the actual tip, handle and working angle on a loose sample.</p>
-                </div>
-                <details id="bdHeat">
-                  <summary>Heat if AA2.2 fails open</summary>
-                  <p id="bdLoad"></p>
-                  <div class="bdGrid">
-                    <label>Start<select id="bdStart"><option value="25">25 °C</option><option value="45">45 °C</option><option selected value="65">65 °C</option></select></label>
-                    <label>Each end<select id="bdSink"><option value="40">40 K/W</option><option value="160" selected>160 K/W</option><option value="400">400 K/W</option><option value="0">No cooling</option></select></label>
-                    <label>Pad joint<select id="bdPad"><option value="1">1 mΩ</option><option value="5">5 mΩ</option><option value="10">10 mΩ</option><option value="25">25 mΩ</option></select></label>
-                    <label>Duration<select id="bdDuration"><option value="100ms">100 ms</option><option value="1s">1 s</option><option value="5s">5 s</option><option value="10s">10 s</option><option value="30s">30 s</option><option value="60s" selected>60 s</option></select></label>
-                  </div>
-                  <div id="bdPeaks" aria-live="polite"></div>
-                  <p>Peak copper temperature. Higher K/W means less cooling. The 105 °C insulation rating is a screening limit. Never run a damaged return.</p>
-                  <a href="/bd-heat.csv" download>All 96 heat cases ↓</a>
-                </details>
-                <details><summary>Gauge and assembly data</summary>
-                  <a href="/compact/Host.md">Assembly order and limits</a>
-                  <a href="/compact/host-leads.csv" download>Cut lengths ↓</a>
-                  <a href="/compact/BD02.step" download>Gauge STEP ↓</a>
-                  <a href="/compact/BD02.stl" download>Gauge STL ↓</a>
-                  <a href="/bd-form.csv" download>Gauge check ↓</a>
-                  <a href="/bd-seat.csv" download>Insertion sweep ↓</a>
-                  <a href="/bd-tool.csv" download>Tool access ↓</a>
-                  <a href="/bd-lap.csv" download>Pad coverage ↓</a>
-                  <a href="/bd-bores.csv" download>Tail fit ↓</a>
-                </details>
-              </section>
-              <section id="bcCheck" aria-label="Electrical inspection">
-                <h4>Pin check · power disconnected</h4>
-                <div id="bcPath"></div>
-                <p id="bcNote"></p>
-                <section id="bcReturn" hidden>
-                  <label for="bcCase">Simulated servo returns</label>
-                  <select id="bcCase"></select>
-                  <div id="bcPair">
-                    <button id="bcLogic">AA1.1 · 22 AWG<strong></strong><small></small></button>
-                    <button id="bcPower">AA2.2 · 20 AWG<strong></strong><small></small></button>
-                  </div>
-                  <p id="bcAdvice" aria-live="polite"></p>
-                  <p>Choose a wire to see its route. Current uses equal servo loads at a 5.22 V setting. Resistance is a separate four-wire simulation with power disconnected.</p>
-                  <a href="/Harness.md">Method and limits</a>
-                </section>
-                <details id="bcPeers" hidden><summary></summary><p></p></details>
-              </section>
-              <button id="azEntry" hidden>Assemble the servo input</button>
-              <button id="azReturn">Show harness</button>
-            </div>
-            <button id="bcJump">Compare servo returns</button>
-            <a href="/bc-worksheet.csv" download>Inspection sheet · 73 paths ↓</a>
-            <details id="bcFiles">
-              <summary>Electrical simulations</summary>
-              <a href="/bc-hidden.csv" download>Hidden faults ↓</a>
-              <a href="/bc-current.csv" download>Return currents ↓</a>
-              <a href="/bc-kelvin.csv" download>Four-wire readings ↓</a>
-            </details>
-            <a href="/compact/terminations.csv" download>All 144 terminals ↓</a>
-            <a href="/ba-spacing.csv" download>Closest jacket distances ↓</a>
-            <a id="baLedger" href="/ba-solids.csv" download>Full wire clearance checks ↓</a>
+
+          <section id="qService" hidden>
+            <label for="qStep">Installation <output id="qPercent">100%</output></label>
+            <input type="range" id="qStep" min="0" max="1000" value="1000">
+            <div class="afActions"><button class="primary" id="qPlay">Assemble</button>
+            <button id="qReverse">Separate</button><button id="qHome">Reset</button></div>
+            <p id="qStage"></p>
+            <small>Service sequence schematic. Leads appear when connected. Travel is illustrative.</small>
           </section>
-          <div id="arPanel" hidden>
-            <label for="arCase">Echo condition</label>
-            <select id="arCase"></select>
-            <p id="arNote"></p>
-            <label for="arField">Signal</label>
-            <select id="arField">
-              <option value="gap">Jaw clearance</option>
-              <option value="cm">Forward reading</option>
-              <option value="speed">Speed</option>
-            </select>
-            <label for="arAt">Run time <output id="arClock"></output></label>
-            <input id="arAt" type="range" step="10">
-            <section><strong>Guarded</strong><output id="arRead0"></output><div id="arResult0"></div></section>
-            <button id="arTry">Try in Drive</button>
-            <p>Simulated at 20 °C. Drive uses the guarded receiver and a live radio simulation. Reset before repeating.</p>
-            <div class="afActions"><a href="/ar-stop.csv" download>Drives ↓</a><a href="/ar-window.csv" download>Windows ↓</a><a href="/ar-holdout.csv" download>Noise ↓</a></div>
-          </div>
-          <div id="asPanel" hidden>
-            <label for="asPort">JST XH connector</label>
-            <select id="asPort"></select>
-            <strong id="asSide"></strong>
-            <button id="asMount" hidden>Inspect motor mount</button>
-            <output id="asWrong" role="status" hidden></output>
-            <div class="afActions">
-              <button data-as="housing">Plug</button><button data-as="contacts">Contacts</button>
-              <button data-as="pockets" title="Rear motor pins and regulator carrier">Rear pockets</button>
-            </div>
-            <div id="asTerminal">
-              <label for="asPin">Trace a terminal</label>
-              <select id="asPin"></select>
-              <output id="asWire"></output>
-              <span id="asTab" hidden></span>
-            </div>
-            <div id="asAction">
-              <label for="asTravel">Withdrawal <output id="asPosition"></output></label>
-              <input id="asTravel" type="range" min="0" max="550" step="1" value="0">
-              <button id="asPlay">Withdraw</button>
-            </div>
-            <strong id="asProgress" role="status"></strong>
-            <p id="asGuide"></p>
-            <div id="asLimit">Nearest obstruction during withdrawal<b id="asNear"></b></div>
-            <div class="afActions">
-              <a href="/compact/Connectors.md" download>Notes ↓</a>
-              <a href="/as-access.csv" download>Access ↓</a>
-              <a href="/compact/AF07.step" download>Carrier ↓</a>
-            </div>
-          </div>
-          <div id="aqPanel" hidden>
-            <div class="afActions">
-              <button data-aq="path">Route</button>
-              <button data-aq="socket">Socket</button>
-              <button data-aq="tool">Tool fit</button>
-            </div>
-            <div id="aqCable">
-              <label for="aqLength">Cable length <output id="aqSize"></output></label>
-              <input id="aqLength" type="range" min="145" max="155" step=".25" value="150">
-              <label for="aqLift">Vertical lift <output id="aqHeight"></output></label>
-              <input id="aqLift" type="range" min="0" max="12" step=".25" value="0">
-            </div>
-            <div id="aqTool" hidden>
-              <label for="aqDiameter">Tool diameter <output id="aqWidth"></output></label>
-              <input id="aqDiameter" type="range" min="4" max="6" step=".5" value="4.5">
-            </div>
-            <strong id="aqRead" role="status"></strong>
-            <p id="aqNote"></p>
-            <a href="/aq-length.csv" download>Lengths ↓</a>
-            <a href="/aq-lift.csv" download>Lift ↓</a>
-            <a href="/compact/Antenna.md" download>Fit notes ↓</a>
-          </div>
+          <section id="qHarness" hidden>
+            <label for="qPort">Disconnect</label><select id="qPort"></select>
+            <label for="qLead">Circuit</label><select id="qLead"></select>
+            <div id="qPath"></div>
+            <div class="afActions"><button id="qFocus">Frame circuit</button><button id="qAll">Show all</button></div>
+            <p>Routing preview. Confirm bend radii, harness lengths and access on the bench.</p>
+            <a href="/connections.csv" download>Connections ↓</a> · <a href="/ports.svg" target="_blank" rel="noopener">Port map ↗</a>
+          </section>
+          <section id="qStudy" hidden>
+            <div class="afActions"><button id="qRun">Play</button><a id="qCsv" download>Source data ↓</a></div>
+            <p id="qScale"></p>
+          </section>
           <div id="akPanel" hidden>
             <button id="akFace">Inspect underside</button>
             <p id="akNote"></p>
             <a href="/AK.pdf" target="_blank">Schematic ↗</a>
             <a href="/compact/AK01.step" download>STEP ↓</a>
-          </div>
-          <section id="axPanel" hidden>
-            <div class="afActions"><button id="axDigital" aria-pressed="true">Firmware</button><button id="axAnalog" aria-pressed="false">Receiver volts</button><button id="axClock" aria-pressed="false">Clock loss</button></div>
-            <div id="axFirmware">
-            <label for="axCase">Test case</label>
-            <select id="axCase"></select>
-            <label for="axPhase">Timer offset <output id="axOffset"></output></label>
-            <input id="axPhase" type="range" min="0" step="1" max="19" value="0">
-            </div>
-            <div id="bbChoices" hidden>
-              <label for="bbCase">Failure and operating state</label>
-              <select id="bbCase">
-                <option value="expiry">Freeze near command expiry</option>
-                <option value="halt_all">Freeze during motion</option>
-                <option value="brake">Freeze during braking</option>
-                <option value="serviced">Interrupt still running</option>
-                <option value="no_rc">Both clock sources stopped</option>
-                <option value="only_rc">Only slow clock stopped</option>
-                <option value="frozen_time">System time also frozen</option>
-                <option value="pads">Pads held through reset</option>
-                <option value="stuck_cut">Static output latch failed</option>
-                <option value="stop">Operator stop</option>
-              </select>
-              <div id="bbVariables">
-                <label for="bbRate">Slow clock after calibration</label>
-                <select id="bbRate">
-                  <option value="108800">108.8 kHz · −20%</option>
-                  <option value="122400">122.4 kHz · −10%</option>
-                  <option value="136000">136.0 kHz · nominal</option>
-                  <option value="149600">149.6 kHz · +10%</option>
-                  <option value="163200">163.2 kHz · +20%</option>
-                </select>
-                <label for="bbDelay">Reset to pad release</label>
-                <select id="bbDelay"><option value="250">250 µs</option><option value="40">40 µs</option><option value="0">Immediate</option></select>
-              </div>
-              <label for="bbPhase">Timer offset <output id="bbOffset"></output></label>
-              <input id="bbPhase" type="range" min="0" max="990" value="750" step="10">
-              <button id="bbVolts">Inspect reset voltages</button>
-            </div>
-            <select id="axGate" aria-label="Receiver test" hidden></select>
-            <div id="axBefore"></div>
-            <div id="axAfter"></div>
-            <p id="axNote"></p>
-            <div class="afActions"><button id="axBack">Driver pins</button><a id="axStudy" href="/Pulse.md">Study</a><a id="axData" href="/ay-pulse.csv">Trials</a></div>
-          </section>
-          <section id="awPanel" hidden>
-            <div role="group" aria-label="Motor driver"><button data-side="L">Left · X32</button><button data-side="R">Right · X37</button></div>
-            <div role="group" aria-label="View driver"><button data-aw="seated">Fitted</button><button data-aw="layers">Layers</button><button data-aw="below">Below</button><button id="awLabels" aria-pressed="true">Pin guide</button></div>
-            <select id="awPin" aria-label="Trace driver pin"></select>
-            <output id="awRoute"></output>
-            <button id="awMotor" hidden>Check motor alignment</button>
-            <p id="awStep"></p>
-            <label for="awCase">Simulated fault on GPIO40</label>
-            <select id="awCase"></select>
-            <p id="awNote"></p>
-            <button id="awTiming">Check control timing</button>
-            <div><a href="/compact/Drivers.md">Assembly</a><a href="/aw-pins.csv">Pin map</a><a href="/aw-phases.csv">Timing</a><a href="/aw-bias.csv">Sleep test</a></div>
-          </section>
-          <section id="avPanel" hidden>
-            <div aria-label="Mount" role="group"><button data-av="seated">Fitted</button><button data-av="pads">X53</button><button data-av="layers">Layers</button><button data-av="below">Below</button></div>
-            <div aria-label="X53 links" role="group" id="avPins"></div>
-            <p id="avRoute"></p>
-            <p id="avStep"></p>
-            <label for="avCase">Simulated register input</label>
-            <select id="avCase"></select>
-            <p id="avNote"></p>
-            <output id="avRaw"></output>
-            <div><a href="/compact/Motion.md">Build guide</a><a href="/av-pins.csv">Pin map</a><a href="/av-i2c.csv">Bus log</a><a href="/compact/AV01.stl">Spacer STL</a></div>
-          </section>
-          <section id="auPanel" hidden>
-            <label for="auHeight">Tray lift <output id="auZ">0 mm</output></label>
-            <input id="auHeight" aria-label="Tray lift in millimeters" type="range" min="0" max="12" value="0" step=".25">
-            <div class="afActions"><button id="auSeat">Seat tray</button><button id="auRemove">Remove tray</button></div>
-            <p id="auExplain"></p>
-            <button id="auCompare">Cooling →</button>
-            <div class="afActions"><a href="/compact/AU01.step" download>Tray STEP ↓</a><a href="/compact/AU01.stl" download>STL ↓</a>
-              <a href="/au-lift.csv" download>Fit ↓</a><a href="/au-notes.md" download>Notes ↓</a></div>
-          </section>
-          <section id="atPanel" hidden>
-            <label for="atTest">Load after startup</label>
-            <select id="atTest">
-              <option value="latched">Stop · logic stays at 1.54 A</option>
-              <option value="release">Stop · logic drops to 0.944 A</option>
-              <option value="peak">No stop · sustained overload</option>
-              <option value="idle">Logic only · 0.944 A</option>
-            </select>
-            <label for="atDesign">Regulator layout</label>
-            <select id="atDesign">
-              <option value="fitted">Logic heat sink</option>
-              <option value="weak">Poor contact and airflow</option>
-              <option value="lost">Detached heat sink</option>
-              <option value="small">Half deck area</option>
-              <option value="slow">Half area, higher resistance</option>
-            </select>
-            <label for="atAmbient">Ambient</label>
-            <select id="atAmbient"><option value="25">25 °C</option><option value="35">35 °C</option><option value="45" selected>45 °C</option></select>
-            <label for="atH">Top cooling coefficient</label>
-            <select id="atH">
-              <option value="10">10 W/m²K · still air</option>
-              <option value="20">20 W/m²K</option>
-              <option value="40">40 W/m²K · drive model</option>
-              <option value="80">80 W/m²K</option>
-            </select>
-            <div class="afActions"><button id="atEarly">First minute</button><button id="atAll">Full run</button></div>
-            <label for="atTime">Time <output id="atStamp"></output></label>
-            <input id="atTime" type="range" min="0" max="120" value="50" disabled>
-            <div id="atWarning" role="status">Loading thermal runs…</div>
-            <output id="auDelta"></output>
-            <p id="atCaveat">Simulated from a cold start. The bond is the surface under a sensor. Readings lag behind it. Check real cooling before use.</p>
-          </section>
-          <div id="ajPanel" hidden>
-            <div class="afActions">
-              <button id="ajapply" aria-pressed="true">Apply 3 A</button>
-              <button id="ajrelease" aria-pressed="false">Release 3 A</button>
-            </div>
-            <label for="ajLoad">Assumed capacitance per servo</label>
-            <select id="ajLoad">
-              <option value="3" selected>1 µF · adverse</option>
-              <option value="30">10 µF</option>
-              <option value="141">47 µF</option>
-            </select>
-            <strong id="ajKind"></strong>
-            <div><span id="ajRight"></span> <b id="ajAfter"></b></div>
-            <input id="ajAt" type="range" min="0" max="1000" value="100" aria-label="Scope cursor">
-            <output id="ajReading"></output>
-            <p>25 µF at source, twice the estimated inductance, 8 µs delay. The 4.8–5.5 V band is a design screen. Actual load dynamics remain unknown.</p>
-            <a id="ajTable" href="/ak-edges.csv" download>All splits ↓</a>
-            <a id="ajSpice" href="/ak-spice.csv" download>ngspice ΔV ↓</a>
           </div>
           <div id="amPanel" hidden>
             <label for="amAngle">Bench angle <output id="amReading">0°</output></label>
@@ -545,85 +188,12 @@
             <div class="afActions"><button id="amReverse">See terminals</button><button id="aoPreview" aria-pressed="false">Video link</button></div>
             <p>Red goes to 5 V. Black goes to the ground pad directly above it. The curves hold their lengths at 289 sampled angles.</p>
             <p id="amFraming"></p>
-            <a href="/an-sight.csv" download>Pad visibility</a>
-            <a href="/an-pitch.csv" download>Angles</a>
             <a href="/compact/Camera.md" download>Assembly</a>
             <a href="/compact/AM02.step" download>STEP</a>
             <a href="/compact/AM01.stl" download>Carrier</a>
             <a href="/compact/AM03.stl" download>Gauge</a>
             <a href="/am-sweep.csv" download>Sweep</a>
             <a href="/am-fit.json" download>Fit</a>
-          </div>
-          <div id="ahPanel" hidden>
-            <select id="ahStation" aria-label="Motor position, grade and shim">
-              <option value="FL">Front left · G2 · 0.90 mm</option>
-              <option value="FR">Front right · G6 · 1.00 mm</option>
-              <option value="RL">Rear left · G6 · 1.00 mm</option>
-              <option value="RR">Rear right · G2 · 0.90 mm</option>
-            </select>
-            <output id="ahFacing"></output>
-            <details id="ahIdentify">
-              <summary>Check a loose cradle</summary>
-              <p>Place the flat roof down. Face the two round screw openings toward you. The hex pockets face away.</p>
-              <label>Long roof overhang<select id="ahTongue">
-                <option value="">Choose side</option><option value="left">Left</option><option value="right">Right</option>
-              </select></label>
-              <label>Flared slot inside<select id="ahSlot">
-                <option value="">Choose side</option><option value="near">Near wall</option><option value="far">Far wall</option>
-              </select></label>
-              <output id="ahMatch" role="status"></output>
-            </details>
-            <strong id="ahStep"></strong>
-            <p id="ahHelp"></p>
-            <div id="ahForkMode" hidden>
-              <button id="ahLoose" aria-pressed="true">Free to slide</button>
-              <button id="ahJammed" aria-pressed="false">Stuck</button>
-              <button id="ahLimit">Test fork play</button>
-            </div>
-            <input id="ahTime" aria-label="Motor assembly progress" type="range" min="0" max="100" step="0.01" value="100">
-            <div class="afActions">
-              <button id="ahPlay">Play assembly</button>
-              <button id="ahMap">Identify holes</button>
-              <button id="ahKey">Show key</button>
-              <button id="ahFork">Centering fork</button>
-              <button id="ahSight">Sight bores</button>
-              <button id="ahHandle">Tool access</button>
-              <button id="ahPass">Check both tips</button>
-              <button id="ahPark">Clear nut seats</button>
-              <button id="ahLow">Start roof nut</button>
-              <button id="ahHigh">Start foot nut</button>
-              <button id="ahPlug">Trace motor plug</button>
-              <button id="ahDriver">Trace driver output</button>
-            </div>
-            <p id="ahGrade">Match the tool holes to the cradle grade. Remove the tool after one turn.</p>
-            <details id="ahBlade">
-              <summary>Check the printed fork</summary>
-              <p>Measure the straight slot and blade in several places. Enter midpoints and a ± bound per width that includes variation and measurement error.</p>
-              <label>Slot width, mm<input id="ahSlotWidth" type="number" step="0.001" min="0" placeholder="Design 4.40"></label>
-              <label>Blade width, mm<input id="ahBladeWidth" type="number" step="0.001" min="0" placeholder="Design 4.20"></label>
-              <label>Bound per width, mm<input id="ahWidthError" type="number" min="0" step="0.001" placeholder="Include variation"></label>
-              <output id="ahBladeFit" aria-live="polite"></output>
-              <p>Assumes square insertion, a nominal Ø4 boss, 0.06 mm sideways entry error and correct screw spacing. Clear both screws by hand.</p>
-            </details>
-            <details id="ahGauge">
-              <summary>Check the holder height</summary>
-              <p>Measure from the bench to the top of the bare pin behind its chamfer. Flip for the high reading.</p>
-              <label>Low · <span id="ahLowTarget"></span><input id="ahLowReading" type="number" step="0.001" min="0" placeholder="Measured mm"></label>
-              <label>High · <span id="ahHighTarget"></span><input id="ahHighReading" type="number" step="0.001" min="0" placeholder="Measured mm"></label>
-              <label>Uncertainty ± mm<input id="ahUncertainty" type="number" step="0.001" min="0" placeholder="Include setup"></label>
-              <output id="ahAdvice" aria-live="polite"></output>
-            </details>
-            <a href="/compact/Motor-kit.zip" download>All files ↓</a>
-            <a href="/compact/Motor-fit.pdf" target="_blank">A4 sheet ↗</a>
-            <a href="/compact/Cradle.md" download>Fit notes ↓</a>
-            <a href="/ah-setter-limits.csv" download>Holder fit ↓</a>
-            <a href="/ah-tools.csv" download>Tool check ↓</a>
-            <a href="/ah-start.csv" download>Alignment ↓</a>
-            <a href="/compact/AH06.stl" download>Fork STL ↓</a>
-            <a href="/ah-fork.csv" download>Fork fits ↓</a>
-            <a href="/ah-register.csv" download>Slot play ↓</a>
-            <a href="/ah-hand.csv" download>Side slip ↓</a>
-            <a href="/ah-sequence.csv" download>Fit order ↓</a>
           </div>
           <section id="demoPanel" hidden>
             <div class="afActions"><button id="demoPlay">Pause</button><button id="demoStart">Restart</button>
@@ -642,12 +212,13 @@
               <div>Gyro Z <output id="demoRate"></output></div>
               <div>Front sonar <output id="demoRange"></output></div>
             </div>
-            <div id="demoWheels"><div class="demoLegend"><span>ID</span><span>Shaft</span><span>rpm</span><span>Ticks</span></div></div>
+            <div id="demoWheels"><div class="demoLegend"><span>ID</span><span>Shaft</span><span>rpm</span><span>Motor / Hub</span></div></div>
             <div id="demoError">Tracking error <output id="demoOffset"></output></div>
             <button id="demoLive">Take live control →</button>
             <a href="/compact-demo.json" download>Simulation frames ↓</a>
           </section>
           <div id="afDrive" hidden>
+            <output id="dualLive"></output>
             <p id="afStatus" role="status">Connecting to the simulator…</p>
             <output id="atLive" hidden></output>
             <div class="afActions">
@@ -696,20 +267,10 @@
             <button id="afMain">Main off</button><button id="afCut">Drive cut</button>
             <p id="afState"></p>
           </div>
-          <div id="afLinks">
-            <a href="/compact/README.md" download>Build notes</a>
-            <a href="/compact/harness.csv" download>Harness</a>
-            <a href="/compact/service.csv" download>Pinout</a>
-            <a href="/compact/Pinout.pdf" target="_blank">A3 map ↗</a>
-            <a href="/Deck.pdf" target="_blank">Schematic ↗</a>
-            <a href="/Deck.kicad_pcb" download>KiCad</a>
-            <a href="/compact/Deck.step" download>Deck STEP</a>
-            <a href="/af-fit.csv" download>Clearances</a>
-            <a href="/af-fea.csv" download>Guard FEA</a>
-            <a href="/compact/AF02.stl" download>Guard STL</a>
-            <a href="/AGL.pdf" target="_blank">Logic ↗</a>
-            <a href="/AGS.pdf" target="_blank">Servo ↗</a>
-            <a href="/compact/AG01.step" download>Power STEP</a>
+
+          <div id="afLinks" hidden>
+            <a href="/Deck.kicad_pcb" download>Deck KiCad ↓</a>
+            <a href="/connections.csv" download>Pinout ↓</a>
           </div>
         </aside>
       </section>
@@ -763,7 +324,7 @@
             <a id="wheelDrawing" href="/compact/O04.svg" target="_blank" rel="noopener" hidden>Drawing ↗</a>
             <a id="wheelSeats" href="/compact-core.csv" download hidden>72 seats CSV ↓</a>
             <a id="wheelStl" href="/compact/Compact-cap.stl" download hidden>Cap STL ↓</a>
-            <a id="wheelStep" href="/compact/TitanBot-AF.zip" download>Assembly ↓</a>
+            <a id="wheelStep" href="/compact/DriveStud.step" download>Stud STEP ↓</a>
           </div>
           <p id="wheelProvenance">Nominal CAD dimensions. Verify bearing fits, preload and free rotation on hardware.</p>
         </aside>

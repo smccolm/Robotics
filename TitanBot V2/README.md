@@ -3,7 +3,11 @@
 **Compact V2 · [4195 engineering build](compact4195/README.md)**
 [Service connections](compact4195/connections.csv) · [Hardware](compact4195/buy.csv) · [Custom parts](compact4195/make.csv) · [Validation](compact4195/checks) · [First-article record](compact4195/first-article.csv)
 
-The 4195 build has two feedback channels per wheel, detachable modules and a separate PCB release. Use its build lists and firmware together. The interactive studio and the studies below still describe the 3777 reference machine. The 4195 build is awaiting physical qualification.
+The 4195 build has two feedback channels per wheel, detachable modules and a separate PCB release. Use its build lists and firmware together. The [local studio](http://127.0.0.1:8790/) now serves the [4195 release](compact4195/Studio.md). It uses the same installed assemblies in the gallery, live simulator, drive replay and PCB inspector. Run `python lab.py` in this folder. The 4195 build is awaiting physical qualification.
+
+## Archived 3777 engineering notes
+
+The following sections record earlier experiments, figures and UI instructions. Use the 4195 links above for the current model and build lists.
 
 **Compact V2 · Wheel assemblies and drive demo · 31 December 2026 · Unbuilt**
 

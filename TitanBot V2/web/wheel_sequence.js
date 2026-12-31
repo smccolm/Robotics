@@ -29,17 +29,15 @@ export function explodedPose(t){
   const cup=spring+10*move(.16,.48)+.7*unload;
   const nut=[cup+.35*nutTurns-.9*unload+7*move(.13,.42),tau*nutTurns];
   const pad=23*move(.48,.74);
-  const sleeve=-pad-18*move(.27,.52)-.2*unload;
-  const shaft=sleeve-14*move(.23,.48);
-  const encoder=shaft-11*move(.28,.58);
+  const stud=-pad-18*move(.27,.52)-.2*unload;
+  const shaft=stud-18*move(.23,.48);
   const stretch=1+.7*unload/4.8,relax=1+.2*unload/1.8;
   return {
     pin, pinAngle:tau*pinTurns, lift, bearing,
     bolt:bolt-split, boltAngle:-tau*boltTurns,
-    body:{Hub:-split,Rim:split,Spider:face},
+    body:{Hub:-split,Magnet:-split,Bond:-split,Rim:split,Spider:face},
     axle:{
-      Axle_long_drawbar:[encoder-85*move(.15,.72)],
-      encoder:[encoder],shaft:[shaft],Axle_sleeve:[sleeve],
+      Axle_shaft:[shaft],Axle_stud:[stud],
       Axle_cushion:[-pad+10.8*(relax-1),0,relax],
       Axle_cap:[cap],Axle_spring:[spring-14.6*(stretch-1),0,stretch],
       Axle_cup:[cup],Axle_locknut:nut,Axle_lock_ring:nut
@@ -50,7 +48,7 @@ export function explodedPose(t){
 export const chapters=[
   [0,'Seat both bearings'],[3,'Align the register'],[7,'Drive five rim screws'],
   [36,'Insert a roller'],[39,'Drive its axle'],[46,'Index eight rollers'],
-  [78,'Add the hubcap'],[81,'Fit the drawbar'],[85,'Key the sleeve'],
+  [78,'Add the hubcap'],[81,'Fit the drive stud'],[85,'Seat the cushion'],
   [88,'Slide on the wheel'],[91,'Seat cap and spring'],[94,'Set preload'],[97,'Complete']
 ];
 export function assemblyPose(t,hand){
@@ -76,11 +74,11 @@ export function assemblyPose(t,hand){
     'Slide the smooth journal through both bearings. Engage the hex drive and turn into the threaded support.',
     'Index 40° between rollers. Insert each unit before advancing and turning its screw axle.',
     'Seat the turbine insert against the outer rim. Check the central thrust recess.',
-    'With the gearbox omitted, slide the encoder onto the shaft and feed the long drawbar through from inboard.',
-    'Align the shaft flats. Slide the cushion over the sleeve key.',
+    'Align the 4195 double-flat shaft with the drive stud. Slide the keyed socket onto the shaft. The gearbox is hidden.',
+    'Slide the cushion over the stud key. The magnetic ring stays bonded to the inboard hub.',
     'Align the hub hex and slide the wheel up to the cushion.',
     'Install the thrust cap, spring and guide cup in order. The displayed compression is nominal.',
-    'The white index turns with the socket and locknut. The opposite tool holds the drawbar still. Check preload on the actual wheel.',
+    'The white index turns with the socket and locknut. Restrain the flat shaft. Check preload on the actual wheel.',
     'Check all nine rollers for binding, then verify retention and running clearance. This sequence models nominal motion.'
   ][chapter];
   pose.rim=20*(1-ramp(t,3.4,6.7));
@@ -131,10 +129,8 @@ export function assemblyPose(t,hand){
     return {visible:pose.body&&t>=start,pin:pose.body&&u>=0,phi,z,turns,r,blind:0,outer:0};
   });
   const parts=pose.axle;
-  if(t>=81)parts.shaft=[0];
-  if(t>=81.15)parts.encoder=[-10*(1-ramp(t,81.15,82.1))];
-  if(t>=82.15)parts.Axle_long_drawbar=[-83*(1-ramp(t,82.15,84.7))];
-  if(t>=85)parts.Axle_sleeve=[20*(1-ramp(t,85,86.45))];
+  if(t>=81)parts.Axle_shaft=[0];
+  if(t>=81.6)parts.Axle_stud=[20*(1-ramp(t,81.6,84.7))];
   if(t>=86.45){
     const stretch=1+shift/1.8;
     parts.Axle_cushion=[20*(1-ramp(t,86.45,87.9))+12.6*(stretch-1),0,stretch];
@@ -155,7 +151,6 @@ export function assemblyPose(t,hand){
     parts.Axle_locknut=parts.Axle_lock_ring=[lift,phi];
     if(t<97){
       tool('socket',zero,20.4+lift+19*ramp(t,96.75,97)-pose.hub,phi);
-      tool('hold',zero,-54.8-14*ramp(t,96.75,97)-pose.hub);
       pose.values=[['Nut turns',(8-turns).toFixed(2)+' / 8'],['Pitch','0.35 mm'],
         ['Spring length',(5.5-.7*preload).toFixed(2)+' mm']];
     }

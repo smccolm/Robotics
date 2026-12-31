@@ -367,6 +367,8 @@ class Rig:
         self.armed = c.state == 1
         if self.gate:
             self.gate.apply(self)
+        if hasattr(self, "quadrature"):
+            self.quadrature.control(self)
         brake = c.shorted
         # The optional payload model already includes pan current. An inhibited
         # PWM output cannot draw movement current from a stale drive request.
@@ -412,7 +414,7 @@ class Rig:
                     brake_r = self.drive_supply.brake_r if self.drive_supply else 0.36
                     current = -self.K * self.d.qvel[idx] / (series + brake_r)
                     peak = abs(current)
-                self.d.ctrl[i] = 0.0523 * current
+                self.d.ctrl[i] = getattr(self, "torque_per_amp", .0523) * current
                 heat += 0.48 * current**2
                 if record_loss is not None or self.sensors:
                     # Upper conduction estimate, max path resistance and
@@ -452,8 +454,11 @@ class Rig:
                 for _, q, v in self.play_indices:
                     self.d.qpos[q] = 0
                     self.d.qvel[v] = 0
-            for i, ch in enumerate(self.encoders):
-                ch.advance(float(self.d.qpos[self.q[i]]), self.encoder_mask & (1 << i))
+            if hasattr(self, "quadrature"):
+                self.quadrature.sample(self)
+            else:
+                for i, ch in enumerate(self.encoders):
+                    ch.advance(float(self.d.qpos[self.q[i]]), self.encoder_mask & (1 << i))
             if not self.collision:
                 self.collision = bool((self.m.geom_group[self.d.contact.geom] == 1).any())
         if self.metered:
@@ -538,6 +543,7 @@ class Rig:
         for i, q, _ in self.play_indices:
             lash[i] = self.d.qpos[q]
         return dict(
+            **(self.quadrature.report() if hasattr(self,"quadrature") else {}),
             power=self.power_sample,
             t=self.now / 1000,
             stray_uA=self.stray_uA,

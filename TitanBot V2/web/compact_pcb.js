@@ -179,20 +179,15 @@ export function pcbView(scene,cam,orbit,read,draw){
   }
 
   function monitorTable(report){
-    const {selected_um,budget_mOhm,ceiling_A,acceptance_model,hot_C,copper_ratio,package_typ_mOhm,joint_pair_assumed_mOhm}=report;
-    $('Limits').textContent='Peak current was '+report.missions.peak_A.toFixed(2)+' A in drive trials and '+
-      acceptance_model.highest_accepted_A.toFixed(2)+' A in passing DC cases. The 3S ceiling is '+
-      ceiling_A+' A. Hot path limit '+budget_mOhm+' mΩ.';
-    for(const [um,entry] of Object.entries(report.adverse)){
+    $('Limits').textContent='N01 · 35 µm selected. Path budget 6.5 mΩ at 85 °C, including package and joints.';
+    for(const entry of report.monitor.filter(r=>r.layout==='4195'&&r.C===85)){
       const row=$('Cases').insertRow();
-      if(+um===selected_um)row.className='selected';
-      row.insertCell().textContent=um+' µm';
-      row.insertCell().textContent=entry.path_mOhm.toFixed(2)+' mΩ';
-      row.insertCell().textContent=(entry.margin_mOhm>0?'+':'')+entry.margin_mOhm.toFixed(2)+' mΩ';
+      if(entry.nominal_um===35)row.className='selected';
+      row.insertCell().textContent=entry.nominal_um+' µm';
+      row.insertCell().textContent=entry.path_mOhm.toFixed(3)+' mΩ';
+      row.insertCell().textContent=(6.5-entry.path_mOhm).toFixed(3)+' mΩ';
     }
-    $('Assumptions').textContent='Modeled at '+hot_C+' °C and '+Math.round(100*copper_ratio)+
-      '% effective copper. Includes '+package_typ_mOhm+' mΩ typical package and '+joint_pair_assumed_mOhm+
-      ' mΩ assumed for both joints. Measure on hardware.';
+    $('Assumptions').textContent='Widened SW and RAW copper. Verify the hot resistance at J1 on a built board.';
   }
 
   async function mount(display){
@@ -257,7 +252,7 @@ export function pcbView(scene,cam,orbit,read,draw){
       const ref=document.createElement('span'),gauge=document.createElement('span');
       ref.textContent=layer.name.startsWith('FR4.')?'FR4':layer.name;
       gauge.textContent=!layer.thickness?'Ink':info.custom?mm(layer.thickness):'Model';
-      button.append(ref,labels[layer.name],gauge);
+      button.append(ref,layer.parts.length?labels[layer.name]:'Etched clear',gauge);
       button.onclick=()=>choose(mode===layer.name?'all':layer.name);
       layerButtons.append(button);
       const tag=document.createElement('span');

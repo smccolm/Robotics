@@ -2,7 +2,7 @@
 
 31 December 2026 · derived from `8d36bfa` · **bench prototype, powered drive inhibited**
 
-Use [buy.csv](buy.csv), [make.csv](make.csv) and [connections.csv](connections.csv) as a set. [Service order](Service.md) identifies the disconnects and parts to remove first. The original Compact harness, motor, N01, cooler and direct solder links are superseded for this build. The original wheel and roller geometry is retained. The parent web studio still depicts the earlier hardware.
+Use [buy.csv](buy.csv), [make.csv](make.csv) and [connections.csv](connections.csv) as a set. [Service order](Service.md) identifies the disconnects and parts to remove first. The original Compact harness, motor, N01, cooler and direct solder links are superseded for this build. The original wheel and roller geometry is retained. The [4195 studio](Studio.md) uses this assembly and harness for stills, interactive views and simulated driving.
 
 ## Drive and backlash
 

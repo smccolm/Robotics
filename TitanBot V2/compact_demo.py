@@ -114,8 +114,8 @@ def command(t, reference, xy, heading):
     return np.clip([forward,left,turn/1.52],-.92,.92).tolist()
 
 
-def simulate(device):
-    bench = Bench(compact=True)
+def simulate(device, factory=Bench, controller=command):
+    bench = factory(compact=True)
     rig = bench.r
     # Initial placement only. Keep the lower straight clear of the edge of
     # block 01 in the sonar cone. No range override or pose writes during motion.
@@ -139,7 +139,7 @@ def simulate(device):
         # Position is provided by the simulator. Never infer signed odometry
         # from single-channel encoder edges on a slipping mecanum wheel.
         xy = np.array(rig.pose()[:2])-origin
-        axes = command(t,ref,xy,heading) if t < END-20 else [0,0,0]
+        axes = controller(t,ref,xy,heading) if t < END-20 else [0,0,0]
         bench.command(operator,dict(op="axes",axes=[*axes,0,0]))
         step()
         s = rig.state()
@@ -153,7 +153,7 @@ def simulate(device):
                          yaw=heading.yaw,ms=rig.now,cm=round(s["cm"],2),age=s["sonar"]["age_us"],
                          echo=s["sonar"]["width_us"],axes=axes,
                          **{k:s[k] for k in ("pose","xyh","hubs","shafts","axial_mm",
-                         "rollers","rpm","V","A","speed","ticks")}))
+                         "rollers","rpm","V","A","speed","ticks", "motor576", "hub64", "VM") if k in s}))
     bench.command(operator,dict(op="stop"))
     return rows
 

@@ -1,16 +1,19 @@
 // The rendered and interactive views use the same installed geometry.
 const $=id=>document.getElementById('az'+id);
 const frames=[
-  ['compactAF','Full build','Compact V2','The complete chassis with the camera, jaws, controls and all four wheel assemblies fitted.','FL1'],
+  ['compactAF','Full build','Compact V2 · 4195','The complete chassis with the camera, jaws, controls and all four wheel assemblies fitted.','built'],
   ['wheelCompact','Wheel','Front left wheel','The inclined roller axles have recessed hex drives. Inspect the mating surfaces or play the assembly sequence.','wheel'],
   ['wheelDome','Blind post','Blind axle support','The post ends in a smooth dome. The web follows the silicone profile beneath the roller.','dome'],
   ['wheelRoot','Post root','Roller post and rim','The entire base blends into the rim wall. Open the longitudinal section to inspect the material under the post.','root'],
   ['wiringAF','Deck','Deck wiring','The roof and its leads are lifted away. Follow the motor pairs below the deck and the three servo runs at the front.','AA2.1'],
   ['pcbAF','PCB','AF01 control deck','The etched copper, plated bores and mask openings come from the installed four-layer deck. Separate the layers to follow an internal connection.','pcb'],
   ['controllerB10','Controller','ESP32-S3-DevKitC-1U','B10 · N16R8. The external antenna lead is unplugged here to expose the socket. Component placement follows Espressif’s v1.1 drawing.','controller'],
-  ['motorAZ','Motor tabs','Motor terminations','Front left motor, seen from the terminal side. The wheel and deck are hidden to show both soldered tabs.','FL1'],
+  ['motorAZ','4195','4195 motor and PH lead','Six positions carry motor power, 3.3 V, return and the two quadrature signals. Tail and plug dimensions are estimates.','mount'],
+  ['feedback','Feedback','Dual quadrature','The axle card compares motor edges against the hub pickup. The ring turns with the wheel.','feedback'],
+  ['service','Service','Side disconnects','Release the latch and lift the pair off the edge saddle before separating the housings.','plugs'],
+  ['cradleAH','Cradle','Pickup mount','A printed extension locates the Hall pickup on the stationary motor cradle.','mount'],
   ['servoAZ','Servo board','Servo distribution','The red and black pair enters J3. The output switch feeds the three servo plugs on J4, J5 and J6.','W043'],
-  ['hostBD','Host leads','Servo return and signals','The black return is 22 AWG. The four signal and supply leads are 26 AWG. Each stripped end sits flat on its own pad.','AA1.1'],
+  ['hostBD','Host leads','Servo return and signals','The black return is 22 AWG. The four signal and supply leads are 26 AWG. Seven positions separate at the EDGE dock.','AA1.1'],
   ['probeBE','Heat probes','Driver temperature probes','Two separate probes on the right motor driver. Follow each wire back to the deck.','Q0A'],
   ['tapAK','Jaw lead','Right jaw bypass','The blue signal wire passes beside the local capacitor. Power and return continue underneath the board.','W049'],
   ['jointAK','Solder side','Bypass solder joints','The red supply and black return run through two 2.6 mm insulation windows. The blue signal passes beside the board. Seal removed for inspection.','W050'],
@@ -19,7 +22,7 @@ const frames=[
   ['socketAQ','RF socket','Controller socket','The push-on coax connector seats on the controller module. Inspect the feed with the upper tray hidden.','RF'],
   ['coaxAQ','Antenna','Antenna feed','The coax follows the deck from the controller to the rear bulkhead. The roof and neighbouring leads are hidden.','RF'],
   ['controlsAF','Controls','Rear controls','The two recessed levers sit behind a single printed guard. The pack leads enter the deck from below.','BAT1'],
-  ['powerBA','Servo input','J3 cutaway','The two formed leads bring power and return from the deck. The terminal internals are an engineering estimate.','AA2.1']
+  ['powerBA','Servo input','J3 cutaway','The VS disconnect carries power and return between AA2 and J3. The terminal internals are an engineering estimate.','AA2.1']
 ];
 const url=key=>'/studio/'+key+'.png';
 
@@ -58,7 +61,7 @@ export function studio(inspect,boards){
       String(index+1).padStart(2,'0')+' / '+frames.length;
     if(series||location.hash.startsWith('#compact-studio?board='))
       history.replaceState(null,'',series?'#compact-studio?board='+card:'#compact-studio');
-    $('Inspect').textContent=lead==='pcb'?'Inspect PCB layers →':lead==='controller'?'Inspect controller in 3D →':lead==='dome'?'Inspect blind post →':lead==='root'?'Inspect post section →':lead==='wheel'?'Inspect wheel assembly →':'Trace '+lead+' in 3D →';
+    $('Inspect').textContent=lead==='pcb'?'Inspect PCB layers →':lead==='controller'?'Inspect controller in 3D →':lead==='dome'?'Inspect blind post →':lead==='root'?'Inspect post section →':lead==='wheel'?'Inspect wheel assembly →':['mount','feedback','built','plugs'].includes(lead)?'Inspect in 3D →':'Trace '+lead+' in 3D →';
     document.getElementById('afTitle').textContent=title;
     document.getElementById('afDesc').textContent=desc;
     photo.alt=title+'. '+desc;

@@ -12,11 +12,11 @@ from functools import lru_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "studio"),str(ROOT)]
-from compact_display import studio_revision
+from compact4195.viewer_release import FAB, studio_revision
 from installed import Installed, triangles
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 draft = "draft" in args
-out = ROOT / (".cache" if draft else "renders")
+out = ROOT/".cache" if draft else FAB/"renders"
 out.mkdir(exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -163,9 +163,9 @@ scene.camera = bpy.data.objects.new("Studio", cam)
 scene.collection.objects.link(scene.camera)
 cam.clip_end = 3000
 
-buf=(ROOT/"fabrication/compact/compact.bin").read_bytes()
-manifest=(ROOT/"results/af-model.json").read_bytes()
-harness=(ROOT/"results/af-wires.json").read_bytes()
+buf=(FAB/"compact.bin").read_bytes()
+manifest=(FAB/"af-model.json").read_bytes()
+harness=(FAB/"af-wires.json").read_bytes()
 data=json.loads(manifest)
 assert data["sha256"]==hashlib.sha256(buf).hexdigest()
 installed=Installed(S)
@@ -205,14 +205,14 @@ for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
     if n=="AF02":m=mat("#2e404c",.06,.32,"polymer")
     if n.startswith("AH_"):m=steel
     if n.startswith("AH01"):m=mat("#343d46",.035,.43,"polymer")
-    if "/TT_housing" in n:m=mat("#f7b818",.03,.39,"mould")
+    if "/TT_housing" in n or "/TT_4195" in n:m=mat(c,.03,.39,"mould")
     if "/TT_motor_can" in n:m=steel
     if "/TT_terminal" in n:m=brass
     if n.startswith(("Servo/BA_","Servo/AA01_J3_")) and n!="Servo/AA01_J3_1":m=steel
     if n.startswith("Servo/BA_bar_"):m=brass
     if n.startswith("AZ_"):m=black if c=="#30383e" else brass if c=="#cf9f51" else steel
     if n.startswith(("Pin_","Terminal_","Core_")):m=steel
-    if "/TT_end_cap" in n:m=black
+    if "/TT_end_cap" in n:m=mat(c,.05,.37,"mould")
     if n.startswith("AM_"):
         if n=="AM_01":m=mat(c,.04,.43,"polymer")
         if n.startswith(("AM_pad_","AM_FPC_contact","AM_antenna")):m=gold
@@ -271,10 +271,12 @@ views = (("pcbAF",(-12,-36,98),(6,0,45.2),61),
                              ("wheelRoot",(80,122,52),(62.1,73.25,37.6),76),
                              ("wheelDome",(42,8,64),(58.50,50.4,40.05),94),
                              ("wheelCompact",(149,201,68),(60.4,62,15.1),56),
-                             ("motorAZ",(74,91,27),(108,31,16),59),
+                             ("motorAZ",(150,78,62),(110,25,24),60),
+                             ("feedback",(109,106,80),(68,22,22),42),
+                             ("service",(148,-191,148),(50,-44,57),61),
                              ("powerBA",(5,-38,89),(47.4,0,56.8),51),
-                             ("probeBE",(43,-45,81),(60.1,-14.2,50.45),66),
-                             ("hostBD",(43,-62,72),(59.4,-32.6,55.6),61),
+                             ("probeBE",(43,-45,81),(60.1,-14.2,55.85),66),
+                             ("hostBD",(28,-112,108),(59.4,-44,55.6),61),
                              ("servoAZ",(35,-85,118),(58,-19,60),65),
                              ("compactAF",(-457,-678,412),(5,0,69),73),
                              ("cameraAM",(265,-87,157),(104,-3,123.5),69),
@@ -313,20 +315,24 @@ for key,pos,target,lens in [*views,*portraits]:
     if key=="powerBA":
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
-            o.hide_render=not o.name.startswith(("Servo/","AZ_AA2","AA2.","AF01/","C4_","C5_","Pin_ENCF","AWL_","AWR_"))
+            o.hide_render=not o.name.startswith(("Servo/","Dock/VS/","AZ_AA2","AA2.","AF01/","C4_","C5_","Pin_ENCF","AWL_","AWR_"))
     if key in ("wheelCompact","wheelRoot","wheelDome"):
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
             o.hide_render=not o.name.startswith("FL/") or o.name.startswith(("FL/TT_","FL/Encoder_"))
+    if key=="feedback":
+        for o in scene.objects:
+            if o.type in ("MESH","FONT","CURVE") and o!=ground:
+                o.hide_render=not o.name.startswith(("FL/TT_","FL/PH","FL-M","FL-H","ENCF","Header_ENCF","Plug_ENCF","Axle/F","Decoder/F","Hall/FL","Pickup/FL","FL/Magnet","FL/Axle_","AH01-FL"))
     if key=="motorAZ":
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
-            o.hide_render=not o.name.startswith(("FL/TT_","FL1","FL2","AZ_FL","AH01-FL","AH02-FL","AH_FL_","Plug_FL","Sleeve_FL","Terminal_FL","Core_FL","Pin_FL"))
+            o.hide_render=not o.name.startswith(("FL/TT_","FL/PH","FL-M","FL1","FL2","AZ_FL","AH01-FL","AH02-FL","AH_FL_","Plug_FL","Sleeve_FL","Terminal_FL","Core_FL","Pin_FL"))
         ground.location.z=2.99*S
     if key=="cradleAH":
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
-            o.hide_render=not o.name.startswith(("FL/TT_","AH01-FL","AH02-FL","AH_FL_"))
+            o.hide_render=not o.name.startswith(("FL/TT_","FL/PH","Hall/FL","Pickup/FL","AH01-FL","AH02-FL","AH_FL_"))
         ground.location.z=2.99*S
     if key=="controllerB10":
         for o in scene.objects:
@@ -363,7 +369,7 @@ for key,pos,target,lens in [*views,*portraits]:
     bpy.ops.render.render(write_still=True)
     if not draft:
         # A still is valid only for the exact installed display geometry and harness.
-        inventory=ROOT/"results/compact-studio.json"
+        inventory=FAB/"compact-studio.json"
         catalog=json.loads(inventory.read_bytes()) if inventory.is_file() else {}
         catalog[key]=dict(**revision,pcb=installed.info["pcb"],wheels=installed.info["wheels"],
             geometry=data["sha256"],
