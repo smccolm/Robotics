@@ -9,6 +9,7 @@ ZERO=(0,0,0)
 
 def placement(path):
     g,n=path.split("/")
+    if g=="Servo" and n.startswith("AA01_J3") and "_post_" not in n:return
     if g in WHEELS:
         if n.startswith(("AD01","AD02","AD03")):return
         return "drive",ZERO
@@ -67,6 +68,12 @@ def objects():
 
     from compact_ends import joints
     from compact_source import mesh
+    from power_entry import replacements
+    for n,(body,color) in replacements().items():
+        v,t=mesh(body)
+        path=PARTS/(n.split("/")[1]+".npz")
+        np.savez(path,v=v,t=t)
+        yield n,"electronics",color,path,np.zeros(3),{}
     for w in json.loads((OUT/"af-wires.json").read_bytes()):
         for n,body,color in joints(w):
             v,t=mesh(body)

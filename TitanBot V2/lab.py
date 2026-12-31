@@ -22,11 +22,16 @@ ASSETS = {
     "/": ROOT / "web/index.html",
     "/compact.js": ROOT/"web/compact.js",
     "/lead.js": ROOT/"web/lead.js",
+    "/power_entry.js": ROOT/"web/power_entry.js",
+    **{f"/ba-{n}": OUT/("ba-"+n) for n in
+       ("entry.json","tools.json","seat.csv","jaws.csv","alignment.csv","solids.json","solids.csv","spacing.json","spacing.csv")},
+    **{f"/compact/{n}": ROOT/"fabrication/compact"/n for n in
+       ("power-entry.csv","BA04.step","BA04.stl","PowerEntry.md")},
     "/studio.js": ROOT/"web/studio.js",
     "/az-check.json": OUT/"az-check.json",
     "/compact/terminations.csv": ROOT/"fabrication/compact/terminations.csv",
     **{f"/studio/{n}.png": ROOT/"renders"/(n+".png") for n in
-       ("compactAF","wiringAF","controlsAF","motorAZ","servoAZ","tapAK","jointAK",
+       ("compactAF","wiringAF","controlsAF","motorAZ","servoAZ","powerBA","tapAK","jointAK",
         "socketAQ","coaxAQ","cameraAM","terminalsAM")},
     "/compact_drive.js": ROOT/"web/compact_drive.js",
     "/pan.js": ROOT/"web/pan.js",

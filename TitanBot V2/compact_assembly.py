@@ -22,6 +22,9 @@ def build():
         if not pose or g in ("Rear","LoopLeads","Harness"):continue
         if g not in groups:groups[g]=cq.Assembly(name=g)
         groups[g].add(item,name=n,loc=cq.Location(pose[1])*loc,color=col)
+    from power_entry import replacements
+    for name,(body,color) in replacements().items():
+        groups["Servo"].add(body,name=name.split("/")[1],color=cq.Color(color))
     for group in groups.values():robot.add(group)
     robot.add(cq.Assembly.load(str(FAB/"Deck.step")),name="Deck")
     robot.add(cq.Assembly.load(str(FAB/"AK01.step")),name="Bypass")

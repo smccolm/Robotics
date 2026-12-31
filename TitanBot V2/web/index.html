@@ -135,6 +135,7 @@
             <button data-af="imu">Sensors</button>
             <button data-af="guard">Switches</button>
             <button data-af="power">Power</button>
+            <button data-af="entry">Servo input</button>
             <button data-af="cooler">Cooler</button>
             <button data-af="heat">Heat</button>
             <button data-af="reservoir">C4 + C5</button>
@@ -158,6 +159,40 @@
           <h2 id="afTitle">Compact chassis</h2>
           <p id="afDesc">The control board doubles as the upper deck. Both switches sit under a single printed guard.</p>
           <div id="afFacts"></div>
+          <section id="baPanel" hidden>
+            <div id="baViews" aria-label="Servo input views">
+              <button data-ba="pair">Lead pair</button>
+              <button data-ba="jaw">Clamp</button>
+              <button data-ba="form">Gauge</button>
+              <button data-ba="block">Bridge first</button>
+            </div>
+            <div id="baControls">
+              <div><button id="baPlay">Play</button><strong id="baStage"></strong></div>
+              <input id="baStep" type="range" aria-label="Assembly progress" min="0" max="1000" value="0">
+              <div id="baMarks">
+                <button data-pose="0">Feed</button><button data-pose="345">VS</button>
+                <button data-pose="595">GND</button><button data-pose="870">Seat</button>
+                <button data-pose="1000">Joint</button>
+              </div>
+              <button id="baShell" aria-pressed="false">Show housing</button>
+            </div>
+            <p id="baValues"></p>
+            <p id="baAdvice"></p>
+            <details>
+              <summary>Build notes &amp; downloads</summary>
+              <p>Nominal geometry only. Check strip length, screw travel, contact resistance and pull strength on actual parts.</p>
+              <div id="baLinks">
+                <a href="/compact/PowerEntry.md" download>Build notes</a>
+                <a href="/compact/power-entry.csv" download>Lead lengths</a>
+                <a href="/compact/BA04.step" download>Gauge STEP</a>
+                <a href="/compact/BA04.stl" download>Gauge STL</a>
+                <a href="/ba-alignment.csv" download>Fit trials</a>
+                <a href="/ba-jaws.csv" download>Clamp motion</a>
+                <a href="/ba-seat.csv" download>Deck clearance</a>
+              </div>
+            </details>
+            <button id="baTrace">Trace AA2.1 in Wiring</button>
+          </section>
           <section id="azPanel" hidden>
             <div id="azList" aria-label="Studio views"></div>
             <button id="azInspect"></button>
@@ -175,9 +210,14 @@
               <p id="azMeasure"></p>
               <strong id="azContact" hidden></strong>
               <p id="azJoint"></p>
+              <button id="baNear" aria-pressed="false">Closest jacket</button>
+              <p id="baLeadCheck"></p>
+              <button id="azEntry" hidden>Assemble the servo input</button>
               <button id="azReturn">Show harness</button>
             </div>
             <a href="/compact/terminations.csv" download>All 144 terminals ↓</a>
+            <a href="/ba-spacing.csv" download>Closest jacket distances ↓</a>
+            <a id="baLedger" href="/ba-solids.csv" download>Full wire clearance checks ↓</a>
           </section>
           <div id="arPanel" hidden>
             <label for="arCase">Echo condition</label>

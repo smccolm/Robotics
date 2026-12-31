@@ -70,12 +70,13 @@ def manifest():
                 jp=f"J{port}.{j}"
                 assert jp in edge[signal]
                 b="PCA."+("RET" if (port,j)==(3,2) else signal)
-                end="Servo/AA01_"+("J3_1" if port==3 else "land_"+jp+"_1")
+                end="Servo/AA01_land_"+jp+"_1"
             else:
                 # B31 is the external bias resistor. Its opposite lead is J2.
                 assert "J2.1" in edge["PWM_OE"]
                 b,end="ROE.1","ROE"
-            add(a,"Edge",a,b,signal,["AZ_"+a+"_A","AF01"],["AZ_"+a+"_B",end],a)
+            path=[f"Servo/BA_bar_{j}",f"Servo/AA01_J3_post_{j}_1",f"Servo/BA_joint_{j}",end] if port==3 else [end]
+            add(a,"Edge",a,b,signal,["AZ_"+a+"_A","AF01"],["AZ_"+a+"_B",*path],a)
     for i,g in enumerate(SERVOS):
         for j,signal in enumerate(("PWM"+str(i),"VOUT","GND")):
             tag=f"W{42+3*i+j:03}"
@@ -103,7 +104,6 @@ def verify(runs):
     pins=layout()[0]["terminals"]
     deck={r["group"]+"."+r["pin"]:r for r in read("electronics/deck/contacts.csv")}
     expected=manifest()
-    tips={k["name"]:k["points"][0] for k in json.loads((OUT/"q-kit.json").read_bytes())["wires"]}
     assert len(runs)==len(expected) and set(expected)=={w["name"] for w in runs}
     for w in runs:
         tag=w["name"]
@@ -116,15 +116,17 @@ def verify(runs):
             if g=="RF":target=coax()[0][j]
             elif g=="CAM":target=route(int(tag[-1])-1,0)[j]
             elif g=="NTC" and not j:
-                target=list(tips[tag])
-                if tag[1] in "01":
-                    # Independent end datum from the installed cylindrical bead.
-                    from thermal_install import POINTS,backup
-                    q=tag.startswith("Q")
-                    x,y,z=(backup.POINTS if q else POINTS)[int(tag[1])]
-                    target=[x+(.9 if q else 1.15),y+(.085 if q else .135)*(1 if tag[2]=="A" else -1),z-.0002]
-                    assert w["r"]==(.06 if q else .08)
-                else:target[2]+=.8 if tag[1] in "23" else 0
+                from thermal_install import POINTS,backup
+                from compact_model import placement
+                q=tag.startswith("Q")
+                ix=int(tag[1])
+                x,y,z=(backup.POINTS if q else POINTS)[ix]
+                half,radius=backup.tip(ix) if q else (1.15,.25)
+                dz=placement(f"Thermal/Bead-{ix+5*q}")[1][2]
+                pitch=.085 if radius==.15 else .135
+                target=[x+half,y+pitch*(1 if tag[2]=="A" else -1),z+dz]
+                assert w["r"]==(.06 if radius==.15 else .08)
+                assert pitch+w["r"]<radius
             elif (j==0 and g not in SERVOS) or k.startswith("NT"):
                 c=deck[k]
                 z=46 if g in ("Edge","NTC") else 44.4 if g=="BAT" else 55.8 if g in ("BLE","FAN") else 34.6
@@ -243,10 +245,10 @@ def route_hash():
     return sha256((OUT/"af-wires.json").read_bytes().replace(b"\r\n",b"\n")).hexdigest()
 
 
-def run():
+def run(fitted=None):
     runs=json.loads((OUT/"af-wires.json").read_bytes())
     rows=verify(runs)
-    record,shapes=installed()
+    record,shapes=fitted or installed()
     pack,extra=factory(shapes)
     count,faults=measure(runs,rows,shapes)
     rows.update(pack)

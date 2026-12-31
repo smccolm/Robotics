@@ -66,13 +66,13 @@ class CompactInspection(unittest.TestCase):
 
     def test_endpoint_separation(self):
         from compact_ends import jacket
-        for pair in ("P0","P1","Q0","Q1"):
+        for pair in (p+str(i) for p in "PQ" for i in range(5)):
             a,b=[jacket(next(w for w in self.runs if w["name"]==pair+k)) for k in "AB"]
             self.assertGreater(a.distance(b),.05,pair)
 
     def test_gallery(self):
         pictures={k:v for k,v in ASSETS.items() if k.startswith("/studio/")}
-        self.assertEqual(len(pictures),11)
+        self.assertEqual(len(pictures),12)
         for path in pictures.values():
             with path.open("rb") as f:
                 self.assertEqual(struct.unpack(">II",f.read(24)[16:]),(2400,1600))

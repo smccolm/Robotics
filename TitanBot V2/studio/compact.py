@@ -190,6 +190,8 @@ for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
     if "/TT_housing" in n:m=mat("#f7b818",.03,.39,"mould")
     if "/TT_motor_can" in n:m=steel
     if "/TT_terminal" in n:m=brass
+    if n.startswith(("Servo/BA_","Servo/AA01_J3_")) and n!="Servo/AA01_J3_1":m=steel
+    if n.startswith("Servo/BA_bar_"):m=brass
     if n.startswith("AZ_"):m=black if c=="#30383e" else brass if c=="#cf9f51" else steel
     if n.startswith(("Pin_","Terminal_","Core_")):m=steel
     if "/TT_end_cap" in n:m=black
@@ -260,6 +262,7 @@ ground=bpy.context.object
 bpy.context.object.data.materials.append(mat("#424d59",.2,.54,"floor"))
 fill=softbox((160,-23,22),(128,-22,48),34,19,95,(.85,.92,1))
 for key,pos,target,lens in (("motorAZ",(74,91,27),(108,31,16),59),
+                             ("powerBA",(5,-38,89),(47.4,0,56.8),51),
                              ("servoAZ",(35,-85,118),(58,-19,60),65),
                              ("compactAF",(-457,-678,412),(5,0,69),73),
                              ("cameraAM",(265,-87,157),(104,-3,123.5),69),
@@ -278,6 +281,10 @@ for key,pos,target,lens in (("motorAZ",(74,91,27),(108,31,16),59),
     if key in ("wiringAF","coaxAQ","socketAQ","servoAZ"):
         for o in board_omit:
             o.hide_render=key in ("wiringAF","servoAZ") or not o.name.startswith(("AQ_","RF","Base/UFL_mast"))
+    if key=="powerBA":
+        for o in scene.objects:
+            if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
+            o.hide_render=not o.name.startswith(("Servo/","AZ_AA2","AA2.","AF01","Plating","C4_","C5_","Pin_ENCF","AWL_","AWR_"))
     if key=="motorAZ":
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue

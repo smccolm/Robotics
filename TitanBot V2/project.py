@@ -333,7 +333,7 @@ def regression():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene", "studio", "lead", "servo", "saddle", "compact", "compact_drive","xh","heat","sonar","coax","imu","drivers","timing","cradle","cradle_motion","pan","aj_scope"):
+    for js in ("lab", "scene", "studio", "power_entry", "lead", "servo", "saddle", "compact", "compact_drive","xh","heat","sonar","coax","imu","drivers","timing","cradle","cradle_motion","pan","aj_scope"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -418,7 +418,7 @@ def pack():
             if root == "bench" and p.relative_to(BASE / "bench").as_posix() not in (
                 "README.md",
                 "Feedback.md",
-                "studio.cjs","camera.cjs","setter.cjs","centering.cjs","imu.cjs","drivers.cjs","timing.cjs","Timing.md","Pulse.md","video.cjs","Video.md","radio.cjs","antenna.cjs","xh.cjs","heat.cjs","sonar.cjs","Sonar.md","CompactRadio.md",
+                "studio.cjs","power_entry.cjs","camera.cjs","setter.cjs","centering.cjs","imu.cjs","drivers.cjs","timing.cjs","Timing.md","Pulse.md","video.cjs","Video.md","radio.cjs","antenna.cjs","xh.cjs","heat.cjs","sonar.cjs","Sonar.md","CompactRadio.md",
                 "units.csv",
                 "motor-template.csv",
                 "axle-template.csv",
@@ -560,7 +560,10 @@ def pack():
             "edge_study.py",
             "rear_mount.py", "rear_cad.py", "rear_study.py", "balance_study.py",
             "foot_trials.py", "support_foot.py", "foot_cad.py", "mounted_fea.py", "mounted_report.py",
+            "wire_solids.py","wire_spacing.py","power_entry.py","power_form.py","power_fit.py","web/power_entry.js","bench/power_entry.cjs","test_ba.py",
             "compact_audit.py","compact_ends.py","test_az.py","web/studio.js","bench/studio.cjs",
+            "results/ba-spacing.json","results/ba-spacing.csv","results/ba-solids.json","results/ba-solids.csv","results/ba-entry.json","results/ba-tools.json",
+            "fabrication/compact/BA04.step","fabrication/compact/BA04.stl","fabrication/compact/PowerEntry.md","renders/powerBA.png",
             "results/az-check.json","fabrication/compact/terminations.csv","renders/motorAZ.png","renders/servoAZ.png",
             "compact_parts.py", "compact_fit.py", "deck.py", "deck_router.cpp", "web/compact.js",
             "compact_plane.py","compact_bus.py","compact_power.py","web/compact_drive.js","results/af-plane.json",
@@ -1169,8 +1172,9 @@ def main():
         call("docker","run","--rm","--network","none","--mount",
              f"type=bind,source={BASE},target=/work","titan-v2-tools:local","sh","toolchain/ak.sh")
         for part in ("compact_source","compact_controls","motor_cradle","cradle_setter","cradle_fork","cradle_check","cradle_access","cradle_sequence","cradle_register","cradle_fea","imu_mount","bridge_card","compact_parts","ak_cad","pan_cad","compact_wires","compact_model",
-                     "pan_fit","pan_vision","pan_fea","pan_pickup","ak_fit","ak_loops","compact_fit","coax_fit","xh_fit","compact_fea","deck_flex","compact_report","cradle_card","compact_assembly","compact_audit","ag_heat","ag_links","ag_study","au_fit","au_study","au_direct"):
-            call(PY,part+".py")
+                     "pan_fit","pan_vision","pan_fea","pan_pickup","ak_fit","ak_loops","compact_fit","coax_fit","xh_fit","compact_fea","deck_flex","compact_assembly","wire_solids","compact_report","cradle_card","ag_heat","ag_links","ag_study","au_fit","au_study","au_direct"):
+            if part=="wire_solids":call(PY,"wire_solids.py","--all")
+            else:call(PY,part+".py")
         call(PY,"guard_trials.py","compact")
         call(PY,"compact_mount.py")
         call(PY,"compact_plane.py")
@@ -1193,7 +1197,7 @@ def main():
         feedback_trials()
         call(PY,"sonar_trials.py")
         call(PY,"sonar_study.py")
-        call(PY,"-m","unittest","-v","test_compact","test_aw","test_ax","test_ay","test_az","test_imu","test_xh","test_at","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
+        call(PY,"-m","unittest","-v","test_compact","test_aw","test_ax","test_ay","test_az","test_ba","test_imu","test_xh","test_at","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
     if q.action in ("test", "rebuild"):
         verify()
 

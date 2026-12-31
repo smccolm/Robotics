@@ -1,4 +1,5 @@
 import {insulated} from '/lead.js';
+import {entryView} from '/power_entry.js';
 import {studio} from '/studio.js';
 import {heatView} from '/heat.js';
 import {connectorView} from '/xh.js';
@@ -18,6 +19,8 @@ const $=id=>document.getElementById(id);
 const all=query=>Array.from(document.querySelectorAll(query));
 const views={
   studio:['Compact V2','',[0,0,100],[0,0,0],140,[]],
+  entry:['Servo input','AA2 → J3   /   20 AWG. Support the loose board while tightening. The clamp internals and screw travel are estimates.',
+    [-24,-130,92],[48,0,56],49,[]],
   timing:['Control timing','Compare firmware responses to the same fault, then check the voltages at both motor drivers and the servo board. All traces are simulated.',
     [0,0,100],[0,0,0],140,[]],
   drivers:['Motor drivers','Pololu 2130 · Select a pin to follow its connection. Other deck components are hidden. Both drivers share one fault line.',
@@ -49,7 +52,7 @@ const views={
   drive:['Drive simulation','Escape stops the drive. After checking the jaws, choose 50 g pickup to watch the loaded fingers. The test ends in link loss.',
     [-410,-610,475],[0,0,53],630,[]],
   built:['Compact chassis','The controller plugs directly into the upper deck. One printed guard protects both switches. All four wheel assemblies retain their AE geometry.',
-    [-285,-480,263],[6,0,67],405,[['Rear extension','90 → 21 mm'],['Controller height','−15.6 mm'],['Upper deck','285 × 86 mm'],['Conductor length','14.06 → 3.51 m']]],
+    [-285,-480,263],[6,0,67],405,[['Rear extension','90 → 21 mm'],['Controller height','−15.6 mm'],['Upper deck','285 × 86 mm'],['Conductor length','14.063 → 3.515 m']]],
   guard:['Rear controls','Four through-bolts clamp the guard to a local stiffener. Toggle the levers to inspect the nominal power path.',
     [-233,-77,188],[-132,0,60],110,[['Guard body','10.5 g estimate'],['Travel','25°'],['Guard width','78 mm']]],
   service:['Harness access','Upper modules and their leads hidden. Trace a net to see the board connections and the associated flying leads. Copper is projected onto the top face.',
@@ -72,8 +75,8 @@ async function mount(){
   orbit.minZoom=.35;
   orbit.maxZoom=18;
   orbit.zoomToCursor=true;
-  let pan=null;
-  const draw=()=>{if(!$('compact').hidden){pan?.capture();renderer.render(scene,cam)}};
+  let pan=null,placeMeasure;
+  const draw=()=>{if(!$('compact').hidden){pan?.capture();renderer.render(scene,cam);placeMeasure?.()}};
   orbit.addEventListener('change',draw);
   let width=405,id='built';
   function resize(){
@@ -222,6 +225,10 @@ async function mount(){
     width=span;cam.position.set(...position);orbit.target.set(...target);
     cam.zoom=1;orbit.update();resize();
   });
+  const entry=entryView(scene,parts,leads,mat,await read('ba-entry.json'),await read('ba-tools.json'),draw,(position,target,span)=>{
+    width=span;cam.position.set(...position);orbit.target.set(...target);
+    cam.zoom=1;orbit.update();resize();
+  });
   const feed=antennaView(chassis,leads,groups.roof,await read('aq-feed.json'),draw,(position,target,span)=>{
     width=span;cam.position.set(...position);orbit.target.set(...target);
     cam.zoom=1;orbit.update();resize();
@@ -243,7 +250,10 @@ async function mount(){
   }
   $('afMain').onclick=()=>{main=!main;switches()};
   $('afCut').onclick=()=>{drive=!drive;switches()};
-  const review=await read('az-check.json');
+  const [review,clearance,spacing]=await Promise.all([read('az-check.json'),read('ba-solids.json'),read('ba-spacing.json')]);
+  const current=[clearance,spacing].every(r=>review.step===r.step&&review.source===r.source);
+  $('baLedger').textContent=current?'Full wire checks · '+clearance.measured.toLocaleString()+' pairs ↓':'Clearance data out of date';
+  $('baLedger').hidden=!current;
   const catalog=[...wires,review.wires.W001,review.wires.W002];
   views.service[5]=[['Leads',String(catalog.length)],['Ends checked in STEP',String(review.endpoints)],['Mating XH ports','10']];
   function terminalLabel(w,side){
@@ -271,13 +281,74 @@ async function mount(){
   const byName=new Map(parts.map(m=>[m.name,m]));
   for(const w of catalog)lead.add(new Option(w.name+'   ·   '+w.net+'   ·   '+w.end,w.name));
   const gallery=studio(name=>{show('service');lead.value=name;inspect('route')});
+  const gaugeLine=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0x82ffdd,depthTest:false}));
+  gaugeLine.renderOrder=10;gaugeLine.visible=false;scene.add(gaugeLine);
+  const measure=document.createElement('div');
+  measure.id='baMeasure';measure.hidden=true;
+  const marks=['start','end','dimension'].map(name=>{
+    const tag=document.createElement('span');tag.className=name;measure.append(tag);return tag;
+  });
+  view.append(measure);
+  const projected=[new T.Vector3(),new T.Vector3()];
+  placeMeasure=()=>{
+    measure.hidden=!gaugeLine.visible;
+    if(measure.hidden)return;
+    const xy=projected.map((point,i)=>{
+      point.fromBufferAttribute(gaugeLine.geometry.attributes.position,i).project(cam);
+      return [(1+point.x)*view.clientWidth/2,(1-point.y)*view.clientHeight/2];
+    });
+    const [[x,y],[u,v]]=xy;
+    const side=Math.abs(v-y)>Math.abs(u-x);
+    xy.push([(x+u)/2+(side?60:0),(y+v)/2+(side?0:27)]);
+    xy.forEach(([left,top],i)=>{
+      marks[i].style.left=left+'px';marks[i].style.top=top+'px';
+    });
+  };
+  function compareJackets(w,gap){
+    const pair=[w.name,gap.other];
+    for(const [m,v] of leads)m.visible=pair.includes(v.name);
+    for(const m of parts)m.visible=pair.some(n=>m.name==='PackLeads/'+n);
+    const a=new T.Vector3(...gap.a),b=new T.Vector3(...gap.b);
+    const mid=new T.Vector3().lerpVectors(a,b,.5),axis=b.clone().sub(a).normalize();
+    // Look across the gap, perpendicular to the wire at the closest point.
+    const path=(w.insulation||w.jacket||w.points).map(p=>new T.Vector3(...p));
+    let closest=Infinity,dir;
+    for(let i=1;i<path.length;i++){
+      const d=new T.Line3(path[i-1],path[i]).closestPointToPoint(a,true,new T.Vector3()).distanceToSquared(a);
+      if(d<closest){
+        closest=d;dir=path[i].clone().sub(path[i-1]).cross(axis);
+      }
+    }
+    if(dir.lengthSq()<1e-8)dir=new T.Vector3(0,0,1).cross(axis);
+    if(dir.lengthSq()<1e-8)dir=new T.Vector3(1,0,0);
+    dir.normalize();
+    if(dir.z<0)dir.negate();
+    gaugeLine.geometry.setFromPoints([a,b]);gaugeLine.geometry.computeBoundingSphere();
+    marks[2].textContent=gap.gap_mm.toFixed(4)+' mm';
+    gaugeLine.visible=true;
+    const other=review.wires[gap.other];
+    $('afTitle').textContent=w.name+'  /  '+gap.other;
+    $('afDesc').textContent='Nearest jacket to '+w.name+'. The green line joins the closest points on the two installed surfaces.';
+    $('azJoint').textContent=gap.gap_mm.toFixed(4)+' mm   ·   '+w.net+' to '+other.net;
+    $('baLeadCheck').textContent='Nominal insulation gap only. Check for movement, chafing and variation in the finished wire diameter.';
+    $('afHint').textContent='Jacket spacing   /   '+gap.gap_mm.toFixed(4)+' mm';
+    width=Math.max(1.1,9*w.r||10,4.5*gap.gap_mm);
+    cam.zoom=1;cam.position.copy(mid).addScaledVector(dir,125);
+    orbit.target.copy(mid);orbit.update();resize();draw();
+  }
+  $('baNear').onclick=()=>inspect(gaugeLine.visible?'route':'near');
   function inspect(which){
+    gaugeLine.visible=false;
     const w=catalog.find(w=>w.name===lead.value);
     if(!w){show('service');return}
     const spec=review.wires[w.name];
-    const route=which==='route',a=which==='A';
+    const near=which==='near',route=which==='route'||near,a=which==='A';
+    $('baNear').hidden=!current;
+    $('baNear').setAttribute('aria-pressed',String(near));
+    $('baNear').textContent=near?'Back to lead':'Closest jacket · '+spacing.nearest[w.name].other;
     select.value='';
     $('azDetails').hidden=false;
+    $('azEntry').hidden=!w.start.startsWith('AA2.');
     $('afNetLabel').hidden=select.hidden=$('afPins').hidden=$('afLinks').hidden=true;
     $('afTitle').textContent=w.name+'  /  '+w.net;
     $('afDesc').textContent=w.net==='VOUT'?'Switched servo power. VS on the servo is the local pin name. The upstream supply enters J3.':
@@ -290,6 +361,8 @@ async function mount(){
     }
     $('azMeasure').textContent=(w.awg==='coax'?'RF coax':w.awg+' AWG')+'   ·   '+w.mm.toFixed(2)+' mm route   ·   '+(w.group==='pack'?'factory pigtail':w.bend.toFixed(2)+' mm minimum bend radius');
     const chain=a?spec.from_parts:spec.to_parts;
+    $('baLeadCheck').hidden=!route;
+    $('baLeadCheck').textContent=current?'Checked the entire jacket against '+clearance.counts[w.name]+' nearby parts. Static model, nominal dimensions.':'Clearance data out of date.';
     $('azContact').hidden=route;
     $('azContact').textContent=route?'':terminalLabel(w,which);
     $('azJoint').textContent=route?'Both ends meet in the nominal STEP model. Physical continuity still needs testing.':chain.join(' → ');
@@ -299,6 +372,7 @@ async function mount(){
     const mate=w.group==='pack'?'BAT'+w.name.at(-1):'';
     for(const [m,v] of leads)m.visible=v===w||v.name===mate;
     for(const m of pads)m.visible=false;
+    if(near)return compareJackets(w,spacing.nearest[w.name]);
     const names=new Set([...spec.from_parts,...spec.to_parts,'AZ_'+w.name+'_sleeve']);
     if(w.window_mm){
       const base='AK_'+w.group+'_',rail=w.end.split('.')[1];
@@ -338,6 +412,8 @@ async function mount(){
     cam.zoom=1;cam.position.copy(at).addScaledVector(new T.Vector3(...dir),100);
     orbit.target.copy(at);orbit.update();resize();draw();
   }
+  $('azEntry').onclick=()=>show('entry');
+  $('baTrace').onclick=()=>{show('service');lead.value='AA2.1';inspect('route')};
   lead.onchange=()=>inspect('route');
   $('azReturn').onclick=()=>show('service');
   for(const b of ends)b.onclick=()=>inspect(b.dataset.end);
@@ -428,12 +504,13 @@ async function mount(){
   $('auRemove').onclick=()=>lift(true);
   $('auCompare').onclick=()=>{$('atDesign').value='fitted';show('heat')};
   function show(key){
+    gaugeLine.visible=false;
     if(id==='drive') run.close();
     lead.value='';
     $('azDetails').hidden=true;
     $('azWirePanel').hidden=key!=='service';
     for(const m of pads)m.visible=true;
-    if(key==='studio')select.value='';
+    if(key==='studio'||key==='entry')select.value='';
     if(id==='feed')feed.close();
     if(key==='timing'||key==='drivers'||key==='imu'||key==='feed'||key==='plugs'||key==='cooler')select.value='';
     const cooling=key==='cooler';
@@ -449,13 +526,13 @@ async function mount(){
     const live=id==='drive';
     const scope=id==='studio'||id==='timing'||id==='scope'||id==='sonar'||id==='heat';
     displayHeat(id==='heat');
-    chassis.visible=!scope&&id!=='drivers'&&id!=='imu'&&id!=='mount'&&id!=='plugs';
+    chassis.visible=!scope&&id!=='entry'&&id!=='drivers'&&id!=='imu'&&id!=='mount'&&id!=='plugs';
     view.hidden=scope;displayScope(id==='scope');displayRange(id==='sonar');
     mountView(id==='mount');
     const [title,desc,position,target,span,metrics]=views[id];
     $('afDrive').hidden=!live;
-    $('afNet').hidden=$('afNetLabel').hidden=tap||cooling||live||scope||id==='drivers'||id==='imu'||id==='plugs'||id==='feed'||id==='mount'||id==='camera'||id==='power'||id==='reservoir';
-    $('afLinks').hidden=tap||cooling||live||scope||id==='drivers'||id==='imu'||id==='plugs'||id==='feed'||id==='mount'||id==='camera';
+    $('afNet').hidden=$('afNetLabel').hidden=tap||cooling||live||scope||id==='entry'||id==='drivers'||id==='imu'||id==='plugs'||id==='feed'||id==='mount'||id==='camera'||id==='power'||id==='reservoir';
+    $('afLinks').hidden=tap||cooling||live||scope||id==='entry'||id==='drivers'||id==='imu'||id==='plugs'||id==='feed'||id==='mount'||id==='camera';
     $('afSwitch').hidden=id!=='guard';
     $('afTitle').textContent=title;$('afDesc').textContent=desc;
     $('afFacts').replaceChildren(...metrics.map(([k,v])=>{
@@ -478,6 +555,7 @@ async function mount(){
     if(id==='heat')$('afHint').textContent='Drag to read temperatures   ·   Simulation';
     if(id==='sonar')$('afHint').textContent='Drag to read both runs   ·   Simulation';
     gallery(id==='studio');
+    entry(id==='entry');
     $('afHint').hidden=id==='studio';
     if(live){
       levers.MAIN.rotation.y=levers.CUT.rotation.y=0;
@@ -517,6 +595,7 @@ async function mount(){
   function byLink(initial=false){
     if($('compact').hidden&&!initial)return;
     if(location.hash==='#compact-studio')show('studio');
+    else if(location.hash==='#servo-input')show('entry');
     else if(location.hash==='#compact-wiring')show('service');
     else if(location.hash==='#motor-fit')inspectMount();
     else if(location.hash==='#control-timing')show('timing');

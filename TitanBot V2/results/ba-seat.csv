@@ -1,0 +1,9 @@
+moving,other,clearance_mm
+Servo/AA01_U02_0_1,AF01,0.132
+Servo/AA01_film_0_0_1,AF01,0.0
+Servo/AA01_U02_1_1,AF01,0.132
+Servo/AA01_film_1_0_1,AF01,0.0
+Leads/AA2.1,AF01,0.7
+Leads/AA2.2,AF01,0.7
+tail1,AF01,0.17
+tail2,AF01,0.17

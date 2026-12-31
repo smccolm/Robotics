@@ -1,6 +1,6 @@
 {
-  "step": "bcebc5bcac5b98982d91351ab7d2f0be46a66f40b8b9960013b9760d7b4742eb",
-  "checks": 1750,
+  "step": "fa856c63c56887e2cdfb9f4a0e2fcd44d9ad874eb766cd680adf266d5dee5057",
+  "checks": 1758,
   "endpoints": 144,
   "wires": {
     "FL1": {
@@ -648,7 +648,10 @@
       ],
       "to_parts": [
         "AZ_AA2.1_B",
-        "Servo/AA01_J3_1"
+        "Servo/BA_bar_1",
+        "Servo/AA01_J3_post_1_1",
+        "Servo/BA_joint_1",
+        "Servo/AA01_land_J3.1_1"
       ],
       "gap_A": 0.0,
       "gap_B": 0.0
@@ -664,7 +667,10 @@
       ],
       "to_parts": [
         "AZ_AA2.2_B",
-        "Servo/AA01_J3_1"
+        "Servo/BA_bar_2",
+        "Servo/AA01_J3_post_2_1",
+        "Servo/BA_joint_2",
+        "Servo/AA01_land_J3.2_1"
       ],
       "gap_A": 0.0,
       "gap_B": 0.0
@@ -934,7 +940,7 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0017437,
+      "embedded_mm3": 0.00137,
       "gap_B": 0.0
     },
     "P2B": {
@@ -950,7 +956,7 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0022893,
+      "embedded_mm3": 0.0025476,
       "gap_B": 0.0
     },
     "P3A": {
@@ -966,7 +972,7 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0014843,
+      "embedded_mm3": 0.00137,
       "gap_B": 0.0
     },
     "P3B": {
@@ -982,7 +988,7 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0030712,
+      "embedded_mm3": 0.0025476,
       "gap_B": 0.0
     },
     "P4A": {
@@ -998,7 +1004,7 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0010265,
+      "embedded_mm3": 0.0010448,
       "gap_B": 0.0
     },
     "P4B": {
@@ -1014,7 +1020,7 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0039654,
+      "embedded_mm3": 0.0027079,
       "gap_B": 0.0
     },
     "Q0A": {
@@ -1094,7 +1100,7 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0020258,
+      "embedded_mm3": 0.0015441,
       "gap_B": 0.0
     },
     "Q2B": {
@@ -1110,7 +1116,7 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0021861,
+      "embedded_mm3": 0.0024166,
       "gap_B": 0.0
     },
     "Q3A": {
@@ -1126,7 +1132,7 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0015817,
+      "embedded_mm3": 0.0015441,
       "gap_B": 0.0
     },
     "Q3B": {
@@ -1142,7 +1148,7 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0031666,
+      "embedded_mm3": 0.0024166,
       "gap_B": 0.0
     },
     "Q4A": {
@@ -1158,7 +1164,7 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0017049,
+      "embedded_mm3": 0.0013947,
       "gap_B": 0.0
     },
     "Q4B": {
@@ -1174,7 +1180,7 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0024667,
+      "embedded_mm3": 0.0025286,
       "gap_B": 0.0
     },
     "RF": {
@@ -1927,5 +1933,5 @@
       }
     }
   },
-  "source": "96c01da504341b9743ed99a234836c836ce7855031d9d4ea5a94838525b1b2ea"
+  "source": "5b82d088f8327f0e8b4b9723e7150cdb09c07723aa5f4d20d69f22933c4b63c2"
 }

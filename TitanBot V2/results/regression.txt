@@ -69,6 +69,15 @@ test_gallery (test_az.CompactInspection.test_gallery) ... ok
 test_miswires_rejected (test_az.CompactInspection.test_miswires_rejected) ... ok
 test_pinout (test_az.CompactInspection.test_pinout) ... ok
 test_review_links (test_az.CompactInspection.test_review_links) ... ok
+test_belden (test_ba.PowerEntry.test_belden) ... ok
+test_closest_jackets (test_ba.PowerEntry.test_closest_jackets) ... ok
+test_driver_and_clamp (test_ba.PowerEntry.test_driver_and_clamp) ... ok
+test_entire_harness (test_ba.PowerEntry.test_entire_harness) ... ok
+test_gauge_transfer (test_ba.PowerEntry.test_gauge_transfer) ... ok
+test_midspan_fault_detection (test_ba.PowerEntry.test_midspan_fault_detection) ... ok
+test_path_to_board (test_ba.PowerEntry.test_path_to_board) ... ok
+test_revisions (test_ba.PowerEntry.test_revisions) ... ok
+test_seat_and_bridge (test_ba.PowerEntry.test_seat_and_bridge) ... ok
 test_analog_capture (test_bleed.WBoard.test_analog_capture) ... ok
 test_connected_parts (test_bleed.WBoard.test_connected_parts) ... ok
 test_dashboard (test_bleed.WBoard.test_dashboard) ... ok
@@ -414,6 +423,6 @@ test_registration (test_xh.Headers.test_registration) ... ok
 test_springs (test_xh.Headers.test_springs) ... ok
 
 ----------------------------------------------------------------------
-Ran 401 tests in 181.632s
+Ran 410 tests in 184.000s
 
 OK

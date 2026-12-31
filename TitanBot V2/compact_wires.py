@@ -121,22 +121,24 @@ def harness():
         net=("PACK","GND")[j]
         k="BAT."+str(j+1)
         _,x,y,*_=PADS[k]
-        u=6+5*j
         end="XM."+net
         # Positive and return turn together under the board, above the battery.
-        wire("BAT"+str(j+1),"BAT",net,k,end,[(x,y,44.4),(x,y,36),(-25,y,36),
-            (-8-4*j,8+3*j,36),(u,8+3*j,36),terminals[end]],.9,20,9)
+        from power_entry import battery
+        path,cuts=battery(j,x,y,terminals[end])
+        wire("BAT"+str(j+1),"BAT",net,k,end,path,.9,20,cuts)
     for k,(net,x,y,_,_,end) in PADS.items():
         if not k.startswith("AA"):continue
         ref,i=k.split(".")
         target=[52.,29.21,61] if ref=="AA4" else terminals[end]
         if ref=="AA1":p=[(x,y,64),(x,-32,64)]
-        elif ref=="AA2":p=[(x,y,58),(x,y,64)]
+        elif ref=="AA2":
+            from power_entry import elbow
+            p,cuts=elbow(x,y,target)
         elif ref=="AA3":p=[(x,y,64),(50.35,y,64)]
         else:p=[(x,y,61)]
         power=ref=="AA2"
         wire(k,"Edge",net,k,"ROE.1" if ref=="AA4" else end,
-             [(x,y,46),*p,target],.82 if power else .43,20 if power else 26)
+             [(x,y,46),*p,target],.82 if power else .43,20 if power else 26,cuts if power else 4)
     # Each row leaves as a signal / power / return ribbon. The pan ribbon
     # steps outside the tool plate before it rises to the rotating stage.
     for servo,key in enumerate(("PAN","JAW_L","JAW_R")):
@@ -170,16 +172,15 @@ def harness():
         k=f"NT{i}.{channel}"
         net,x,y,*_=PADS[k]
         assert net==w["net"]
-        a=w["points"][0]
-        if i%5 in (2,3):a=[*a[:2],a[2]+.8]
+        # Register each pair horizontally on its installed end face. Preserve
+        # separation where both wires turn together towards the deck.
+        import paired_route as backup
+        from thermal_route import POINTS
+        cx,cy,cz=(POINTS if i<5 else backup.POINTS)[i%5]
+        half,spread=(.9,.085) if i in (5,6) else (1.15,.135)
+        shift=(-.0002,-.0002,.8,.8,0.)[i%5]
+        a=[cx+half,cy+(spread if channel==1 else -spread),cz+shift]
         if i%5 in (0,1):
-            # Clock both driver probes horizontally across the end face.
-            # The legacy rolled exit let leads cross immediately above the bead.
-            import paired_route as backup
-            from thermal_route import POINTS
-            cx,cy,cz=(POINTS if i<5 else backup.POINTS)[i%5]
-            half,pitch=(1.15,.135) if i<5 else (.9,.085)
-            a=[cx+half,cy+(pitch if channel==1 else -pitch),cz-.0002]
             h=53.8 if i<5 else 52.6
             pts=[(a[0]+(.65 if channel==1 else -.65),a[1]+(.35 if channel==1 else -.35),h),(61,y,h),(x,y,h)]
         else:

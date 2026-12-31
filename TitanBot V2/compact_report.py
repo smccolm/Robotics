@@ -64,6 +64,20 @@ def buying():
        "Inspect bellmouth and pull force. Crimp barrel must match jacket diameter.")
     dk("AFW1","Motor pair wire","by schedule","30-02569","22 AWG. Confirm OD <=1.48 mm. Mark both ends.")
     dk("AFW2","Accessory wire","by schedule","39126 0101000","26 AWG. Confirm OD <=1.10 mm, sample flexibility and crimp.")
+    for ref,sign in (("J01","positive"),("J02","return")):
+        items[ref].update(evidence="Belden 83008 and BA power routing",model_groups="AA2 and BAT",
+            verification=f"20 AWG {sign}. Use power-entry.csv. Verify OD and 6.1 mm minimum inside radius. Use AFW1 for motors.")
+    items["AA-J3"].update(evidence="Phoenix Contact 5442248",model_groups="BA and AA01 J3",
+        verification="5 mm strip, no ferrule modeled. Support the block. 0.22 to 0.25 Nm. See Compact power entry.")
+    buy("BA01","Torque driver (bench)",1,"RTD60CN","Tohnichi via Pemro",
+        "https://www.pemro.com/product/tohnichi/rtd60cn/TON-2495/",
+        "10 to 60 cNm. Verify calibration including the adapter at the point of use.")
+    buy("BA02","1/4 inch to 4 mm adapter (bench)",1,"75803","Wiha",
+        "https://www.wihatools.com/products/long-micro-bit-to-1-4-drive-insert-bit-adapter",
+        "38 mm long. Verify seating in the torque driver and retention of BA03.")
+    buy("BA03","Slotted bit (bench)",1,"05058101001","Wera via Farnell",
+        "https://cpc.farnell.com/wera/05058101001/micro-bit-30mm-slot-2-5mm/dp/TL24853",
+        "4 mm hex. Confirm 0.4 x 2.5 blade fits the actual screw and supports the specified torque.")
     buy("AU02","Logic heat sink",1,"ICK S 10 x 10 x 6,5","Fischer Elektronik via DigiKey",
         "https://www.digikey.com/en/products/detail/fischer-elektronik/ICK-S-10-x-10-x-6-5/26281711",
         "10 x 10 x 6.5 mm. Check pin geometry, mass, mold bond, thermal rise and AU01 clearance. Logic only.")
@@ -158,6 +172,7 @@ def making():
     for k,label,method in [
         *((f"AH05-G{g}","Bench nut holder",f"Print once per grade. Finish AH05-G{g}-blank.stl on both soles to drawing. Check {g} holes. Bench only.") for g in (2,6)),
         ("AH06","Optional gearbox centering fork","Print once for all four stations. Check the V and dry slide in each slot. Withdraw before fitting nuts. Bench only."),
+        ("BA04","Servo pair forming gauge (bench)","Print and post-cure. Check 10 mm span, 1.82 channel, two finished 1.10 bores at 3.50 pitch. See PowerEntry.md."),
         ("AV01","MinIMU spacer","Print and post-cure. Gauge 2.50 thickness and flatness. Align H23 and four X53 bores before soldering."),
         ("AM01","Camera carrier","Gauge the cured spline before printing. Confirm both catch releases. AM02.step shows B14 fitted."),
         ("AM03","Pan spline gauge","Print adjacent to carrier trial in matching orientation. Check the three fits and record the selected profile.")]:

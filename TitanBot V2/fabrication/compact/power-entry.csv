@@ -1,0 +1,5 @@
+id,signal,from,to,stock,route_mm,jacket_mm,deck_strip_mm,remote_strip_mm,finished_mm,rough_blank_mm,former_radius_mm,radius_mm,jacket_r_mm,inside_mm,margin_mm
+BAT1,PACK,BAT.1,XM.PACK,J01,90.21,89.36,2.87,measure cup,measure cup,105,6.86,7.4,0.9,6.5,0.4
+BAT2,GND,BAT.2,XM.GND,J02,96.04,95.188,2.87,measure cup,measure cup,115,8.316,7.4,0.9,6.5,0.4
+AA2.1,VS,AA2.1,PCA.VS,J01,23.73,23.03,2.72,5.0,30.75,35,2.94,7.32,0.82,6.5,0.4
+AA2.2,GND,AA2.2,PCA.RET,J02,23.73,23.03,2.72,5.0,30.75,35,2.94,7.32,0.82,6.5,0.4

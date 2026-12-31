@@ -723,9 +723,25 @@ article .row a {
 #azList {display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
 #azList button {display:grid;grid-template-columns:39px auto;gap:7px;justify-content:start;line-height:1.18;min-height:48px;padding:4px;text-align:left;font-size:12px}
 #azList img {width:39px;height:39px;object-fit:cover;border-radius:4px}
-#azList button[aria-pressed=true],#azEnds button[aria-pressed=true] {border-color:var(--green);background:#1d383b;color:var(--green)}
-#azList button:first-child {grid-column:1/-1;grid-template-columns:85px auto}
-#azList button:first-child img {width:85px}
+#baNear[aria-pressed=true],#azList button[aria-pressed=true],#azEnds button[aria-pressed=true] {border-color:var(--green);background:#1d383b;color:var(--green)}
+#baMeasure {position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#baMeasure span {position:absolute;transform:translate(-50%,-50%);background:#79f9dc;border:1px solid #17342e}
+#baMeasure .start,#baMeasure .end {border-radius:50%;width:8px;height:8px}
+#baMeasure .dimension {border-radius:6px;padding:5px 8px;font:600 12px Consolas,monospace;color:#10302b;white-space:nowrap}
+#baPanel,#baControls {display:grid;gap:10px;min-width:0}
+#baPanel p {font-size:13px;line-height:1.48}
+#baPanel details {font-size:12px;color:var(--dim)}
+#baPanel summary {cursor:pointer}
+#baLinks,#baViews {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#baControls>div {display:flex;align-items:center;gap:6px;font-size:13px}
+#baControls button {padding:0 8px;min-height:32px;font-size:12px}
+#baControls button[data-pose] {flex:1;padding:0 2px}
+#baStep {width:100%;margin:3px 0;accent-color:var(--green)}
+#baPanel [aria-pressed=true],#baPlay {background:#19433e;color:var(--green);border-color:var(--green)}
+#baValues {color:var(--green);font-variant-numeric:tabular-nums;border-top:1px solid var(--line);padding-top:10px}
+#baValues.warning {color:#ffb694}
+#baAdvice {color:var(--dim)}
+#afInfo:has(#baPanel:not([hidden])) #afFacts {display:none}
 #azInspect {background:var(--green);color:#142d2e}
 #azInspect:hover {background:#b1f9e5}
 #afInfo:has(#azPanel:not([hidden])) {gap:10px}
@@ -734,9 +750,9 @@ article .row a {
 #azEnds {display:grid;gap:5px}
 #azEnds button {font-size:13px;gap:8px}
 #azJoint {color:var(--green)}
-#afStage:has([data-af="service"][aria-pressed=true]) #afView {top:var(--tab-end,90px);bottom:35px}
+#afStage:has(:is([data-af="service"],[data-af="entry"])[aria-pressed=true]) #afView {top:var(--tab-end,90px);bottom:35px}
 @media(max-width:860px){
-  #afStage:has(#azStage:not([hidden])),#afStage:has([data-af="service"][aria-pressed=true]) {min-height:calc(295px + var(--tab-end,160px))}
+  #afStage:has(#azStage:not([hidden])),#afStage:has(:is([data-af="service"],[data-af="entry"])[aria-pressed=true]) {min-height:calc(295px + var(--tab-end,160px))}
   #azTools {gap:4px;padding:8px}
   #azTools a {font-size:0}
   #azTools a::after {content:'↗';font-size:16px}

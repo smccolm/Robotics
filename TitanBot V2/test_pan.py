@@ -59,7 +59,7 @@ class PanAssembly(unittest.TestCase):
         # Motor, encoder, sonar, BLE, blower, battery, edge links, servo and probe ends.
         term_count=8+8+4+4+3+2+18+12+9+20
         self.assertEqual(installed["groups"]["Terminations"],term_count)
-        self.assertEqual(installed["items"],term_count+1911-4-2+len(parts)+len(radio)+len(terminations)
+        self.assertEqual(installed["items"],term_count+6+1911-4-2+len(parts)+len(radio)+len(terminations)
                          -len(retired)+len(cooler)-8+len(sensor)+deck_delta)
         self.assertEqual(installed["items"],len(ids)+len(report("af-wires")))
         make={p["id"]:p for p in read(FAB/"make.csv")}

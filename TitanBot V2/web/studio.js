@@ -11,7 +11,8 @@ const frames=[
   ['cameraAM','Camera','Pan assembly','The front view shows the camera guides, tilted lens and pan servo.','CAM2'],
   ['socketAQ','RF socket','Controller socket','The push-on coax connector seats on the controller module. Inspect the feed with the upper tray hidden.','RF'],
   ['coaxAQ','Antenna','Antenna feed','The coax follows the deck from the controller to the rear bulkhead. The roof and neighbouring leads are hidden.','RF'],
-  ['controlsAF','Controls','Rear controls','The two recessed levers sit behind a single printed guard. The pack leads enter the deck from below.','BAT1']
+  ['controlsAF','Controls','Rear controls','The two recessed levers sit behind a single printed guard. The pack leads enter the deck from below.','BAT1'],
+  ['powerBA','Servo input','J3 cutaway','The two formed leads bring power and return from the deck. The terminal internals are an engineering estimate.','AA2.1']
 ];
 const url=key=>'/studio/'+key+'.png';
 

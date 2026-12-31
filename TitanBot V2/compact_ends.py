@@ -109,7 +109,7 @@ def ends(w):
     n,g=w["name"],w["group"]
     start,end=[np.array(w["control"][i],float) for i in (0,-1)]
     a,_,b=spans(w)
-    r={20:.45,22:.36,26:.225,38:.05}.get(w["awg"])
+    r={20:.48,22:.36,26:.225,38:.05}.get(w["awg"])
     if g in ("Edge","BAT"):
         d=Z if g=="BAT" else -Z
         yield "A",through(swept(a,r),start,d,r,1.6,.93 if r>.4 else .71),TIN
@@ -137,8 +137,8 @@ def ends(w):
         tip=cyl(end,d,r,2.06)
         yield "B",swept(b,r).fuse(tip,bulb(p,-d,.76)).clean(),TIN
     elif n.startswith("AA2"):
-        # J3 bore and cable stop. Contact barrel is an envelope.
-        yield "B",cyl(end,X,r,1.25).fuse(cyl(end+X,X,1.21,3.3)).clean(),BRASS
+        from power_entry import strand
+        yield "B",strand(end[1]),TIN
     elif n=="AA4.1":
         yield "B",swept(b,r).fuse(cyl(end,-X,.26,1.85),cyl(end-1.35*X,-X,.43,.61)).clean(),TIN
     elif g=="BLE":
