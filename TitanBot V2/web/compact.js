@@ -6,6 +6,7 @@ import * as T from 'three';
 import {OrbitControls} from '/OrbitControls.js';
 import {driveView} from '/compact_drive.js';
 import {cradleView} from '/cradle.js';
+import {timingView} from '/timing.js';
 import {driverView} from '/drivers.js';
 import {sensorView} from '/imu.js';
 import {antennaView} from '/coax.js';
@@ -14,6 +15,8 @@ import {panView} from '/pan.js';
 const $=id=>document.getElementById(id);
 const all=query=>Array.from(document.querySelectorAll(query));
 const views={
+  timing:['Control timing','Compare the two firmware builds with the same simulated inputs. The amber line marks the deadline. Times are relative to the start of one control scan.',
+    [0,0,100],[0,0,0],140,[]],
   drivers:['Motor drivers','Pololu 2130 · Select a pin to follow its connection. Other deck components are hidden. Both drivers share one fault line.',
     [85,-16,101],[65,14,48],38,[]],
   imu:['Motion sensors','Pololu MinIMU-9 v6 on the revised AF01 deck. Select a connection to follow it through the spacer. Nearby components are hidden.',
@@ -93,6 +96,7 @@ async function mount(){
   views.camera[5]=[['Travel','±'+motion.frames.at(-1).deg+'°'],['Pitch',motion.pitch+'° down'],
     ['Minimum bend',motion.metrics.bend_mm.toFixed(2)+' mm'],['Lead separation',motion.metrics.pair_mm.toFixed(2)+' mm']];
   const displayHeat=heatView();
+  const displayTiming=timingView(read);
   const displayRange=sonarView(await read('ar-drive.json'),()=>show('drive'));
   const displayScope=servoScope(await read('aj-scope.json'),await read('ak-scope.json'));
   const chassis=new T.Group();
@@ -308,7 +312,7 @@ async function mount(){
   function show(key){
     if(id==='drive') run.close();
     if(id==='feed')feed.close();
-    if(key==='drivers'||key==='imu'||key==='feed'||key==='plugs'||key==='cooler')select.value='';
+    if(key==='timing'||key==='drivers'||key==='imu'||key==='feed'||key==='plugs'||key==='cooler')select.value='';
     const cooling=key==='cooler';
     $('auPanel').hidden=!cooling;
 
@@ -320,7 +324,7 @@ async function mount(){
     $('akNote').textContent=underside?'Seal hidden. Two 2.6 mm insulation windows expose the uncut conductors. Inspect both solder joints before sealing.':'The stripe marks positive. Check polarity before sealing and test strain relief on a spare lead.';
     for(const m of parts)m.visible=!tap||((m.name.startsWith('AK_JAW_R_')||/^Base\/MG90D_.*_1$/.test(m.name))&&!(underside&&m.name.endsWith('_seal')));
     const live=id==='drive';
-    const scope=id==='scope'||id==='sonar'||id==='heat';
+    const scope=id==='timing'||id==='scope'||id==='sonar'||id==='heat';
     displayHeat(id==='heat');
     chassis.visible=!scope&&id!=='drivers'&&id!=='imu'&&id!=='mount'&&id!=='plugs';
     view.hidden=scope;displayScope(id==='scope');displayRange(id==='sonar');
@@ -345,8 +349,10 @@ async function mount(){
     plugs(id==='plugs');
     sensors(id==='imu');
     drivers.show(id==='drivers');
+    displayTiming(id==='timing');
     if(id==='feed')feed.open();
     if(scope)$('afHint').textContent='Move the cursor to read both traces   ·   Simulation';
+    if(id==='timing')$('afHint').textContent='EN high enables motors   ·   OE high inhibits servos   ·   Simulation';
     if(id==='heat')$('afHint').textContent='Drag to read temperatures   ·   Simulation';
     if(id==='sonar')$('afHint').textContent='Drag to read both runs   ·   Simulation';
     if(live){
@@ -354,6 +360,8 @@ async function mount(){
       run.open();
     }else switches();
   }
+  $('awTiming').onclick=()=>show('timing');
+  $('axBack').onclick=()=>show('drivers');
   $('ahDriver').onclick=()=>{
     show('drivers');
     drivers.station($('ahStation').value);
@@ -385,6 +393,7 @@ async function mount(){
   function byLink(initial=false){
     if($('compact').hidden&&!initial)return;
     if(location.hash==='#motor-fit')inspectMount();
+    else if(location.hash==='#control-timing')show('timing');
     else if(location.hash==='#motor-drivers')show('drivers');
     else if(location.hash==='#motion-sensors')show('imu');
     else if(location.hash==='#motor-holes'){

@@ -333,7 +333,7 @@ def regression():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene", "servo", "saddle", "compact", "compact_drive","xh","heat","sonar","coax","imu","drivers","cradle","cradle_motion","pan","aj_scope"):
+    for js in ("lab", "scene", "servo", "saddle", "compact", "compact_drive","xh","heat","sonar","coax","imu","drivers","timing","cradle","cradle_motion","pan","aj_scope"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -418,7 +418,7 @@ def pack():
             if root == "bench" and p.relative_to(BASE / "bench").as_posix() not in (
                 "README.md",
                 "Feedback.md",
-                "camera.cjs","setter.cjs","centering.cjs","imu.cjs","drivers.cjs","video.cjs","Video.md","radio.cjs","antenna.cjs","xh.cjs","heat.cjs","sonar.cjs","Sonar.md","CompactRadio.md",
+                "camera.cjs","setter.cjs","centering.cjs","imu.cjs","drivers.cjs","timing.cjs","Timing.md","video.cjs","Video.md","radio.cjs","antenna.cjs","xh.cjs","heat.cjs","sonar.cjs","Sonar.md","CompactRadio.md",
                 "units.csv",
                 "motor-template.csv",
                 "axle-template.csv",
@@ -594,6 +594,10 @@ def pack():
             "cradle_setter.py","results/ah-setter.csv","results/ah-setter-limits.csv","results/ah-setter-finish.csv",
             "fabrication/compact/AH05-G2.stl","fabrication/compact/AH05-G6.stl",
             "renders/holesAH.png","renders/centerAH.png",
+            "timing_study.py","timing_board.cpp","src/drive_window.h","test_ax.py","bench/Timing.md",
+            "bench/timing.cjs","web/timing.js","renders/timingAX.png","results/ax-compact.json",
+            "results/ax-previous.json","results/ax-compact.csv","results/ax-previous.csv",
+            "results/ax-run-compact.csv","results/ax-run-previous.csv",
             "vendor/pololu/2130.step","src/bridge_cut.h","bridge_card.py","bridge_fit.py","bridge_trials.py",
             "test_aw.py","web/drivers.js","bench/drivers.cjs","renders/driversAW.png","fabrication/compact/Drivers.md",
             "results/aw-pins.csv","results/aw-seats.csv","results/aw-form.csv","results/aw-scope.json",
@@ -1168,6 +1172,7 @@ def main():
         call(PY,"imu_trials.py")
         call(PY,"bridge_fit.py")
         call(PY,"bridge_trials.py")
+        call(PY,"timing_study.py")
         call(PY,"as_copper.py")
         call(PY,"guard_trials.py","live")
         call(PY,"compact_power.py","--report")
@@ -1181,7 +1186,7 @@ def main():
         feedback_trials()
         call(PY,"sonar_trials.py")
         call(PY,"sonar_study.py")
-        call(PY,"-m","unittest","-v","test_compact","test_aw","test_imu","test_xh","test_at","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
+        call(PY,"-m","unittest","-v","test_compact","test_aw","test_ax","test_imu","test_xh","test_at","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
     if q.action in ("test", "rebuild"):
         verify()
 

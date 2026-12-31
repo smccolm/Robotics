@@ -6,6 +6,7 @@
 #include "sonar.h"
 #include "motion.h"
 #include "bridge_cut.h"
+#include "drive_window.h"
 #endif
 #ifdef FRAME_WINDOW
 #include "window.h"
@@ -266,6 +267,7 @@ static inline __attribute__((always_inline)) void revoke(){
 #ifdef COMMAND_FEEDBACK
 static_assert(PIN_FAULT_N==40,"Recheck driver input bank");
 static BridgeCut bridgeCut;
+static DriveWindow driveWindow;
 static inline __attribute__((always_inline)) bool faultHigh(){
     return (GPIO.in1.val & (1u<<(PIN_FAULT_N-32)))!=0;
 }
@@ -312,8 +314,12 @@ static bool IRAM_ATTR checkPermit(void*){
 #ifdef COMMAND_FEEDBACK
     if(!faultHigh())bridgeCut.falling(permit.armed);
     if(bridgeCut.pending || bridgeCut.locked)revoke();
-#endif
+    const uint64_t now=esp_timer_get_time();
+    if(permit.expire(uint32_t(now)) || driveWindow.expired(now) ||
+       (driveWindow.scanEnd && now>=driveWindow.scanEnd))revoke();
+#else
     if(permit.expire(uint32_t(esp_timer_get_time())))revoke();
+#endif
     portEXIT_CRITICAL_ISR(&permitMux);
     return false;
 }
@@ -336,9 +342,10 @@ static bool publish(bool servos){
     portENTER_CRITICAL(&permitMux);
 #ifdef RUN_RETURN
     if(contactOpened || !returnOK())returnFell=true;
-    const uint32_t stamp=uint32_t(esp_timer_get_time());
+    const uint64_t now=esp_timer_get_time();
+    const uint32_t stamp=uint32_t(now);
 #ifdef COMMAND_FEEDBACK
-    const bool healthy=bridgeCut.check(stamp,faultHigh(),true);
+    const bool healthy=bridgeCut.check(stamp,faultHigh(),true) && driveWindow.allows(now,servos);
 #else
     const bool healthy=true;
 #endif
@@ -347,6 +354,9 @@ static bool publish(bool servos){
     const bool on=permit.renew(uint32_t(esp_timer_get_time()));
 #endif
     if(on){
+#ifdef COMMAND_FEEDBACK
+        driveWindow.confirm();
+#endif
         if(servos)GPIO.out1_w1tc.data=1u<<(PIN_SERVO_OE-32);
         else GPIO.out1_w1ts.data=1u<<(PIN_SERVO_OE-32);
         GPIO.out_w1ts=1u<<PIN_ENABLE;
@@ -382,6 +392,9 @@ void inhibit(){
     portENTER_CRITICAL(&permitMux);
     revoke();
     permit.disable();
+#ifdef COMMAND_FEEDBACK
+    driveWindow.disable();
+#endif
     portEXIT_CRITICAL(&permitMux);
 #else
     digitalWrite(PIN_ENABLE,LOW);
@@ -397,6 +410,18 @@ static void publicationFailed(){
     ctl.stop(reason);
     inhibit();
 }
+#ifdef COMMAND_FEEDBACK
+static bool outputsInTime(bool servos){
+    portENTER_CRITICAL(&permitMux);
+    const uint64_t now=esp_timer_get_time();
+    const bool ok=driveWindow.allows(now+DriveWindow::writeUs,servos)
+                  && !permit.expire(uint32_t(now));
+    if(!ok)revoke();
+    portEXIT_CRITICAL(&permitMux);
+    if(!ok)publicationFailed();
+    return ok;
+}
+#endif
 void apply(){
 #ifdef COMMAND_FEEDBACK
     if(!bridgeReady()){
@@ -416,6 +441,14 @@ void apply(){
         if(ctl.active()||ctl.brake)ctl.stop(!digitalRead(PIN_RUN_OK)?INTERLOCK:BRIDGE);
         inhibit();return;
     }
+#ifdef COMMAND_FEEDBACK
+    if(ctl.active() || ctl.brake){
+        const bool driving=ctl.active();
+        driveWindow.propose(esp_timer_get_time(),driving?ctl.last:ctl.brakeStart,
+                            driving?TIMEOUT_MS:250u);
+        if(!outputsInTime(driving))return;
+    }
+#endif
     if(ctl.brake && !ctl.active()){
         stopServos();
         for(int i=0;i<8;i++)ledcWrite(i,1023);
@@ -463,6 +496,11 @@ void apply(){
         ctl.stop(BUS);inhibit();return;
     }
     }
+#ifdef COMMAND_FEEDBACK
+    // Permission may already be live. Check again after the blocking PCA
+    // readback and before touching the individual motor duty registers.
+    if(!outputsInTime(true))return;
+#endif
     // Keep a commanded grip through direction changes, but release OE on faults.
     if(ctl.opening()){
         for(int i=0;i<8;i++)ledcWrite(i,0);
@@ -585,7 +623,13 @@ void setup(){
 uint32_t prev=0,lastPing=0,lastReport=0;
 void loop(){
     esp_task_wdt_reset();
+#ifdef COMMAND_FEEDBACK
+    const uint64_t started=esp_timer_get_time();
+    driveWindow.start(started);
+    uint32_t now=uint32_t(started/1000);
+#else
     const uint32_t now=millis();
+#endif
 #ifdef RUN_RETURN
     if(returnFell || ((ctl.active()||ctl.brake) && (contactOpened || !returnOK()))){
         if(!ctl.returnLock){ctl.loseReturn(now);inhibit();}
@@ -619,7 +663,11 @@ void loop(){
                     peer=udp.remoteIP();port=udp.remotePort();
                 }
             }else{
-                feedback.receive(ctl,&packet,len,now,same,driverReady && !returnFell && !contactOpened && returnOK());
+                const uint64_t arrived=esp_timer_get_time();
+                now=uint32_t(arrived/1000);
+                // STOP still passes the receiver even after a slow read.
+                feedback.receive(ctl,&packet,len,now,same,driverReady && driveWindow.fresh(arrived)
+                                 && !returnFell && !contactOpened && returnOK());
                 if(!ctl.active()&&!ctl.brake)inhibit();
             }
         }
@@ -656,6 +704,11 @@ void loop(){
     if(now-prev<10){delay(1);return;}
     if(ctl.active() && now-prev>30)ctl.stop(LOST,now);
     prev=now;
+#ifdef COMMAND_FEEDBACK
+    portENTER_CRITICAL(&permitMux);
+    driveWindow.scan();
+    portEXIT_CRITICAL(&permitMux);
+#endif
     int16_t bus=0,shunt=0,raw=0;
     // Reading Mask/Enable clears CVRF. A subsequent poll needs a new conversion.
     int16_t status=0;

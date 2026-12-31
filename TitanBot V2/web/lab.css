@@ -877,6 +877,32 @@ article .row a {
 #ahMatch {display:block;color:var(--green);line-height:1.45;padding:5px 0}
 #ahMatch.wrong {color:#ffb599}
 
+/* AX compact firmware timing */
+#afStage:has(#axChart:not([hidden])){min-height:664px}
+#axChart{position:absolute;inset:0;background:linear-gradient(130deg,#172937,#0d1721 85%);padding:104px 19px 42px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:9px}
+#axChart div,#axChart label{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#b6c8d9;font-size:13px}
+#axChart strong{letter-spacing:1.3px;color:#cae0ed;font-size:12px}
+#axSpan{color:#ffc079}
+#axPlot{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+#axTime{flex:1;min-width:60px;margin:0;accent-color:var(--green)}
+#axStamp{min-width:75px;color:white;text-align:right}
+#axPanel{display:grid;gap:13px;min-width:0}
+#axPanel :is(select,input){min-width:0;max-width:100%;width:100%;accent-color:var(--green)}
+#axPanel output{float:right}
+#axBefore,#axAfter{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:5px;color:#c2d3df;font-size:13px}
+#axBefore b{color:#bdceef}
+#axAfter b{color:var(--green)}
+#axPanel .afActions{flex-wrap:wrap}
+#axPanel .afActions :is(button,a){font-size:12px;padding:0 9px}
+@media(max-width:1090px){
+  #axChart{padding-top:137px}
+}
+@media(max-width:600px){
+  #axChart{padding:174px 8px 43px}
+  #afStage:has(#axChart:not([hidden])){min-height:705px}
+}
+@media(max-width:375px){#axChart{padding-top:210px}}
+
 /* B15 sonar replay */
 #arChart {position:absolute;inset:0;background:linear-gradient(145deg,#162b38,#0c1723 85%);padding:0 12px 44px}
 #arPlot {display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}

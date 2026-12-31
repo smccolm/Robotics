@@ -38,6 +38,8 @@ The [link sensitivity sweep](../../results/aw-links.csv) uses 70 °C copper and 
 
 ## Shutdown timing
 
+The [AX scan study](../../bench/Timing.md) adds delayed sensor reads and command expiry to these fault checks. [View both firmware builds](http://127.0.0.1:8790/#control-timing).
+
 The [compact firmware](../../src/main.cpp) shares one active-low GPIO40 fault input between both carriers. Its falling edge drops GPIO8 and inhibits servos via GPIO47. A 1 ms timer also checks the line. Foreground code checks it before renewing drive or brake permission. A fault with permission active latches through line recovery and STOP. Isolate power, diagnose the cause and reset before the normal jaw inspection and fresh neutral arm. A low line while idle restarts a required 250 ms high interval. Telemetry can report a high line and still show bridge trip 6. It cannot identify a specific motor.
 
 [Simulation](../../bridge_trials.py) · [Phase counts](../../results/aw-phases.csv) · [Interactive traces](../../results/aw-scope.json). The host exercises the compiled latch, controller and permit timer with synthetic events. The shaded 2.97 ms window represents 33 bytes at 100 kHz including ACK bits, with foreground checks at either end. TI lists a typical 1.35 ms overcurrent retry interval. We use that as a hypothetical low width. The physical pulse can differ. Each row samples 297 onset times and 20 timer phases. The graph uses a 500 µs timer offset. Delays are assumed. The counts describe this grid only.

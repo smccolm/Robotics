@@ -50,6 +50,12 @@ test_isolated_module (test_aw.DriverCut.test_isolated_module) ... ok
 test_pulse_during_i2c (test_aw.DriverCut.test_pulse_during_i2c) ... ok
 test_slow_decay (test_aw.DriverCut.test_slow_decay) ... ok
 test_timed_command_and_stop (test_aw.DriverCut.test_timed_command_and_stop) ... ok
+test_braking_and_stop (test_ax.Actuation.test_braking_and_stop) ... ok
+test_failure_controls (test_ax.Actuation.test_failure_controls) ... ok
+test_healthy_transactions (test_ax.Actuation.test_healthy_transactions) ... ok
+test_host_firmware (test_ax.Actuation.test_host_firmware) ... timing_board.cpp
+ok
+test_old_and_new_deadlines (test_ax.Actuation.test_old_and_new_deadlines) ... ok
 test_analog_capture (test_bleed.WBoard.test_analog_capture) ... ok
 test_connected_parts (test_bleed.WBoard.test_connected_parts) ... ok
 test_dashboard (test_bleed.WBoard.test_dashboard) ... ok
@@ -221,11 +227,11 @@ test_sourcing_and_prints (test_lab.EngineeringTests.test_sourcing_and_prints) ..
 test_spice_and_power (test_lab.EngineeringTests.test_spice_and_power) ... ok
 test_stalled_motion (test_lab.EngineeringTests.test_stalled_motion) ... ok
 test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and_nut_bores) ... ok
-test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
+test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... Executing <Task pending name='Task-17' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1467> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.187 seconds
+ok
 test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
-test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... Executing <Task pending name='Task-53' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1467> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.203 seconds
-ok
+test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
 test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
@@ -396,6 +402,6 @@ test_registration (test_xh.Headers.test_registration) ... ok
 test_springs (test_xh.Headers.test_springs) ... ok
 
 ----------------------------------------------------------------------
-Ran 384 tests in 228.601s
+Ran 389 tests in 227.537s
 
 OK
