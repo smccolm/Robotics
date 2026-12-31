@@ -35,6 +35,10 @@ class Installed:
         self.wheel = read("compact-wheels")
         self.buf = load("wheels.bin", self.info["wheels"])
         self.cache = {}
+        self.cards = read("compact-cards")
+        self.library = load("cards.bin",self.info["cards"])
+        self.samples = {}
+        self.masks = {}
 
     def wheel_part(self, name):
         key, pose = self.info["instances"][name]
@@ -51,14 +55,29 @@ class Installed:
         transform.translation *= self.scale
         return self.cache[key],transform
 
-    def board(self, setup, mat):
-        info = read("compact-pcb")
-        buf = load("pcb.bin",self.info["pcb"])
-        scale = self.scale
+    def board(self, name, group, setup, mat):
+        if name=="AF01":
+            info = read("compact-pcb")
+            buf = load("pcb.bin",self.info["pcb"])
+            transform = Matrix.Translation((0,0,self.info["deckZ"]*self.scale))
+        else:
+            key,pose = self.cards["mounts"][name]
+            info = self.cards["boards"][key]
+            buf = self.library
+            transform = Matrix([pose[:4],pose[4:8],pose[8:],(0,0,0,1)])
+            transform.translation *= self.scale
         # A thin transmitting outer coat lets the etched foil show through.
         # Only the exposed face and aperture walls shade the coat. Its inner
         # interface coincides with the foil, so a second skin would z-fight.
-        mask = mat("#054639",.06,.42,"mask")
+        color = info.get("color","#054639")
+        if color not in self.masks:
+            self.masks[color] = self.make_mask(mat,color)
+        mask = self.masks[color]
+        self.draw_layers(name,group,setup,mat,info,buf,mask,transform)
+
+    @staticmethod
+    def make_mask(mat,color):
+        mask = mat(color,.06,.42,"mask")
         nt = mask.node_tree
         mix = nt.nodes.new("ShaderNodeMixShader")
         clear = nt.nodes.new("ShaderNodeBsdfTransparent")
@@ -67,11 +86,23 @@ class Installed:
         nt.links.new(nt.nodes["Principled BSDF"].outputs[0],mix.inputs[1])
         nt.links.new(clear.outputs[0],mix.inputs[2])
         nt.links.new(mix.outputs[0],nt.nodes["Material Output"].inputs[0])
-        finishes = dict(Copper=mat("#e6a254",.78,.32,"foil"), SolderMask=mask,
+        return mask
+
+    def draw_layers(self, name, group, setup, mat, info, buf, mask, transform):
+        scale = self.scale
+        finishes = dict(Finish=mat("#dbab60",.76,.34,"foil"),Copper=mat("#e6a254",.78,.32,"foil"), SolderMask=mask,
                         Legend=mat("#f7f4dc",.02,.46), Dielectric=mat("#142b29",.04,.56,"glass"))
         plating = mat("#c47e47",.69,.33,"foil")
         edge = mat("#826d46",.05,.53,"glass")
-        for layer in info["layers"]:
+        layers = list(info["layers"])
+        if "finish" in info:
+            idx,d,start = info["finish"]
+            layers.append(dict(name="Contact",type="Finish",z=start+d/2,thickness=d,parts=[[idx,""]]))
+        if "caps" in info:
+            d = info["thickness"]
+            layers.append(dict(name="Thermal fill",type="Finish",z=.0275,thickness=d+.055,
+                               parts=[[info["caps"][0],""]]))
+        for layer in layers:
             typ, z = layer["type"],layer["z"]
             direction = 1 if z>0 else -1
             dz = layer["thickness"]/2
@@ -81,7 +112,7 @@ class Installed:
                 faces.append(t+offset)
                 materials.append(np.full(len(t),material,dtype=np.int32))
             for index,net in layer["parts"]:
-                profile = info["meshes"][index]
+                profile = (info["meshes"] if name=="AF01" else self.cards["meshes"])[index]
                 n, nt, off = (profile[k] for k in ("points","indices","offset"))
                 xy = np.frombuffer(buf,"<f4",2*n,off).reshape(-1,2)
                 t = np.frombuffer(buf,"<u4",nt,off+8*n).reshape(-1,3).astype(np.int32)
@@ -108,9 +139,15 @@ class Installed:
                 if typ=="Dielectric":
                     materials[-1] = np.repeat(np.where(sizes<0,1,2),2*np.abs(sizes))
                 offset += 2*n
-            name = "AF01/"+layer["name"]
-            mesh = triangles(name,np.vstack(points),np.vstack(faces),scale)
-            setup(name,mesh,finishes[typ],(0,0,self.info["deckZ"]+z))
+            label = name+"/"+layer["name"]
+            mesh = triangles(label,np.vstack(points),np.vstack(faces),scale)
+            obj = setup(label,mesh,finishes[typ],(0,0,0),omit=group=="roof")
+            obj.matrix_world = transform @ Matrix.Translation((0,0,z*scale))
+            if name!="AF01":
+                key = self.cards["mounts"][name][0]
+                owner,samples = self.samples.setdefault(key,(name,[]))
+                if owner==name:
+                    samples.append((obj,z))
             if typ=="Dielectric":
                 mesh.materials.append(plating)
                 mesh.materials.append(edge)

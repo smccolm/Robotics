@@ -46,6 +46,8 @@ class InstalledDisplay(unittest.TestCase):
         expected.update(pcb=self.layout["pcb"], wheels=self.layout["wheels"], geometry=self.layout["model"])
         catalog = display.read("compact-studio")
         self.assertTrue({"compactAF","wiringAF","pcbAF","wheelCompact"} <= catalog.keys())
+        for code in display.read("compact-cards")["boards"]:
+            self.assertIn("card"+code,catalog)
         for name,frame in catalog.items():
             with self.subTest(frame=name):
                 self.assertEqual({k:frame[k] for k in expected},expected)

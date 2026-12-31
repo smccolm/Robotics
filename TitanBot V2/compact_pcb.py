@@ -99,6 +99,42 @@ def artwork(path):
     return sh.union_all(pieces, grid_size=TOL)
 
 
+def mesh_writer(payload, meshes, holes):
+    """Write the same indexed contours for every installed circuit board."""
+    bores = sh.union_all([disk(c, d) for c,(d,_) in holes.items()], grid_size=TOL)
+    plated = {c for c,(_,kind) in holes.items() if kind != "mount"}
+
+    def mesh(shape, liner=False):
+        # Boolean operations run before triangulation. Even at a terminating
+        # track, every layer shares the Excellon bore, without an overlay disk.
+        shape = sh.difference(shape, bores, grid_size=TOL)
+        assert shape.is_valid and shape.area > 0
+        assert not holes or not sh.intersects_xy(shape, *np.array(list(holes)).T).any()
+        shape = sh.orient_polygons(shape)
+        triangles = sh.constrained_delaunay_triangles(shape)
+        assert abs(triangles.area-shape.area) < 1e-6
+        faces = sh.get_coordinates(sh.orient_polygons(triangles)).reshape(-1,4,2)[:,:3]
+        points, sizes = [], []
+        for ring in sh.get_rings(sh.get_parts(shape)):
+            pts = sh.get_coordinates(ring)[:-1]
+            center = tuple(((pts.min(0)+pts.max(0))/2).round(5))
+            sizes.append(-len(pts) if liner and center in plated else len(pts))
+            points.append(pts)
+        if liner:
+            assert sum(i < 0 for i in sizes) == len(plated)
+        vertices = np.vstack(points)
+        index = {tuple(p):i for i,p in enumerate(vertices)}
+        ids = np.fromiter((index[tuple(p)] for p in faces.reshape(-1,2)), dtype="<u4")
+        meshes.append(dict(offset=len(payload), points=len(vertices), indices=len(ids),
+                           rings=len(sizes), area=round(shape.area, 6)))
+        payload.extend(vertices.astype("<f4").tobytes())
+        payload.extend(ids.tobytes())
+        payload.extend(np.array(sizes, dtype="<i4").tobytes())
+        return len(meshes)-1
+
+    return mesh
+
+
 def build():
     board = loads(PCB.read_text())
     job = json.loads((CAM / "Deck-job.gbrjob").read_bytes())
@@ -160,38 +196,8 @@ def build():
             points = [xy(x,y) for _,x,y in field(fill, "pts")]
             copper[key].append(sh.Polygon(points).buffer(0))
 
-    bores = sh.union_all([disk(c, d) for c,(d,_) in holes.items()], grid_size=TOL)
-    plated = {c for c,(_,kind) in holes.items() if kind != "mount"}
     payload, meshes = bytearray(), []
-
-    def mesh(shape, liner=False):
-        # Boolean operations run before triangulation. Even at a terminating
-        # track, every layer shares the Excellon bore, without an overlay disk.
-        shape = sh.difference(shape, bores, grid_size=TOL)
-        assert shape.is_valid and shape.area > 0
-        assert not sh.intersects_xy(shape, *np.array(list(holes)).T).any()
-        shape = sh.orient_polygons(shape)
-        triangles = sh.constrained_delaunay_triangles(shape)
-        assert abs(triangles.area-shape.area) < 1e-6
-        faces = sh.get_coordinates(sh.orient_polygons(triangles)).reshape(-1,4,2)[:,:3]
-        points, sizes = [], []
-        for ring in sh.get_rings(sh.get_parts(shape)):
-            pts = sh.get_coordinates(ring)[:-1]
-            center = tuple(((pts.min(0)+pts.max(0))/2).round(5))
-            sizes.append(-len(pts) if liner and center in plated else len(pts))
-            points.append(pts)
-        if liner:
-            assert sum(i < 0 for i in sizes) == len(plated)
-        vertices = np.vstack(points)
-        index = {tuple(p):i for i,p in enumerate(vertices)}
-        ids = np.fromiter((index[tuple(p)] for p in faces.reshape(-1,2)), dtype="<u4")
-        meshes.append(dict(offset=len(payload), points=len(vertices), indices=len(ids),
-                           rings=len(sizes), area=round(shape.area, 6)))
-        payload.extend(vertices.astype("<f4").tobytes())
-        payload.extend(ids.tobytes())
-        payload.extend(np.array(sizes, dtype="<i4").tobytes())
-        return len(meshes)-1
-
+    mesh = mesh_writer(payload, meshes, holes)
     dielectric = mesh(outline, True)
     for layer in layers:
         if layer["type"] == "Dielectric":

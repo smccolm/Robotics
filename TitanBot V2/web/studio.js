@@ -23,7 +23,12 @@ const frames=[
 ];
 const url=key=>'/studio/'+key+'.png';
 
-export function studio(inspect){
+export function studio(inspect,boards){
+  const selector=$('Board');
+  const pcbIndex=frames.findIndex(row=>row[4]==='pcb');
+  selector.add(new Option('PCB close-ups…',''));
+  selector.add(new Option('AF01 · Control deck','AF01'));
+  for(const [id,board] of Object.entries(boards))selector.add(new Option(id+' · '+board.label,id));
   const photo=$('Photo'),canvas=$('Canvas'),list=$('List');
   let index=0,zoom=1,x=0,y=0,drag;
   const clamp=(a,b)=>Math.min(b,Math.max(-b,a));
@@ -41,10 +46,18 @@ export function studio(inspect){
     x=dx+(x-dx)*next/zoom;y=dy+(y-dy)*next/zoom;
     zoom=next;draw();
   }
-  function pick(i){
+  function pick(i,card){
     index=(i+frames.length)%frames.length;
-    const [key,label,title,desc,lead]=frames[index];
-    $('Index').textContent=String(index+1).padStart(2,'0')+' / '+frames.length;
+    const pcb=index===pcbIndex;
+    const info=pcb&&Object.hasOwn(boards,card)&&boards[card];
+    const [key,label,title,desc,lead]=info?['card'+card,info.label,card+' · '+info.label,
+      info.source+'. '+(info.custom?info.notes:'Exterior reconstruction. Internal artwork is unverified.'),'pcb']:frames[index];
+    selector.value=pcb?(info?card:'AF01'):'';
+    const series=pcb&&(info||card==='AF01');
+    $('Index').textContent=series?'PCB '+selector.selectedIndex+' / '+(selector.length-1):
+      String(index+1).padStart(2,'0')+' / '+frames.length;
+    if(series||location.hash.startsWith('#compact-studio?board='))
+      history.replaceState(null,'',series?'#compact-studio?board='+card:'#compact-studio');
     $('Inspect').textContent=lead==='pcb'?'Inspect PCB layers →':lead==='controller'?'Inspect controller in 3D →':lead==='dome'?'Inspect blind post →':lead==='root'?'Inspect post section →':lead==='wheel'?'Inspect wheel assembly →':'Trace '+lead+' in 3D →';
     document.getElementById('afTitle').textContent=title;
     document.getElementById('afDesc').textContent=desc;
@@ -56,11 +69,21 @@ export function studio(inspect){
     [...list.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===index)));
     scale(1);
   }
+  selector.onchange=()=>{
+    const code=selector.value;
+    pick(code?pcbIndex:0,code);
+  };
   photo.onload=()=>{$('Loading').textContent='';draw()};
   photo.onerror=()=>{$('Loading').textContent='Render unavailable'};
-  $('Inspect').onclick=()=>{const key=frames[index][4];if(key==='pcb')location.hash='view-deck';else if(key==='dome')location.hash='wheel-dome';else if(key==='root')location.hash='wheel-cutaway';else if(key==='wheel')location.hash='wheel-assembled';else inspect(key)};
-  $('Prev').onclick=()=>pick(index-1);
-  $('Next').onclick=()=>pick(index+1);
+  $('Inspect').onclick=()=>{const key=frames[index][4];if(key==='pcb')location.hash=selector.value==='AF01'?'view-deck':'view-deck?board='+selector.value;else if(key==='dome')location.hash='wheel-dome';else if(key==='root')location.hash='wheel-cutaway';else if(key==='wheel')location.hash='wheel-assembled';else inspect(key)};
+  function advance(delta){
+    if(index===pcbIndex&&location.hash.startsWith('#compact-studio?board=')){
+      const count=selector.length-1;
+      pick(index,selector.options[1+(selector.selectedIndex-1+delta+count)%count].value);
+    }else pick(index+delta);
+  }
+  $('Prev').onclick=()=>advance(-1);
+  $('Next').onclick=()=>advance(1);
   $('In').onclick=()=>scale(zoom*1.5);
   $('Out').onclick=()=>scale(zoom/1.5);
   $('Fit').onclick=()=>scale(1);
@@ -94,6 +117,8 @@ export function studio(inspect){
       b.append(img,name);b.onclick=()=>pick(i);
       list.append(b);
     });
+    const board=new URLSearchParams(location.hash.split('?')[1]).get('board');
+    if(board)return pick(pcbIndex,board);
     pick(location.hash==='#dome-still'?frames.findIndex(r=>r[0]==='wheelDome'):location.hash==='#root-still'?frames.findIndex(r=>r[0]==='wheelRoot'):location.hash==='#wheel-still'?frames.findIndex(r=>r[0]==='wheelCompact'):index);
   };
 }

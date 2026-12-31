@@ -18,7 +18,11 @@ from grasp import plant, command as payload_command
 from protocol import CHECK, NORMAL, HELD, WAIT, READY, OPENING, INSPECTED, OPEN_JAWS
 
 THREE = ROOT.parent / "Simulation/node_modules/three"
+CARD_IDS = ("AGL","AGS","AA01","AK01","N01","Q01","Z02","ENC","B09","AV02","B56","B10","AQ","B14","B14R","B15","B13")
 COMPACT_ASSETS = {
+    "/compact-cards.json": OUT/"compact-cards.json",
+    "/compact/cards.bin": ROOT/"fabrication/compact/cards.bin",
+    **{f"/studio/card{k}.png": ROOT/"renders"/f"card{k}.png" for k in CARD_IDS},
     "/": ROOT / "web/index.html",
     "/compact.js": ROOT/"web/compact.js",
     "/lead.js": ROOT/"web/lead.js",
@@ -586,6 +590,11 @@ def verify_compact():
     require(pcb["sha256"]==digest("/compact/pcb.bin"),"PCB inspection mesh")
     for path,expected in pcb["sources"].items():
         require(sha256((ROOT/path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()==expected,path)
+    cards=data("/compact-cards.json")
+    require(set(cards["boards"])==set(CARD_IDS),"Studio board inventory")
+    require(cards["sha256"]==digest("/compact/cards.bin") and cards["model"]==model,"installed PCB library")
+    for path,expected in cards["sources"].items():
+        require(sha256((ROOT/path).read_bytes().replace(b"\r\n",b"\n")).hexdigest()==expected,path)
     wheel=data("/compact-wheels.json")
     require(wheel["sha256"]==digest("/compact/wheels.bin") and wheel["step"]==installed["step"] and
             wheel["model"]==model,"wheels")

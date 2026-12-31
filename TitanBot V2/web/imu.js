@@ -51,7 +51,6 @@ export function sensorView(scene,parts,mat,pads,report,draw,frame){
       n.startsWith('AV_link_')?15:/^AV_(top|bottom)_/.test(n)?null:8;
     const m=part.clone();
     if(n==='AV_screw'||n==='AV_nut')m.material=mat('#ece4d5');
-    if(n==='AV_board')m.material=mat('#155433');
     if(/^AV_package/.test(n)){
       m.geometry.computeBoundingBox();
       const v=m.geometry.boundingBox.getSize(new T.Vector3());

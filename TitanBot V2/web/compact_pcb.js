@@ -110,73 +110,166 @@ export function pcbView(scene,cam,orbit,read,draw){
   const views=[...$('Views').querySelectorAll('button')];
   const modes=[...$('Modes').querySelectorAll('button')];
 
-  async function load(){
-    const [info,buf]=await Promise.all([read('compact-pcb.json'),read('compact/pcb.bin','arrayBuffer')]);
-    await verifyBinary(buf,info.sha256,'PCB');
-    const holes=info.holes.filter(h=>h[3]==='via');
-    // Use a populated region around the center of the board for inspection.
-    via=holes.reduce((a,b)=>Math.hypot(a[0],a[1])<Math.hypot(b[0],b[1])?a:b);
-    $('Counts').textContent=info.counts.pad+' pads · '+info.counts.via+' vias · '+info.counts.mount+' mounts';
-    for(const layer of info.layers){
+  const library=new Map(),mountedFoils=[],boardSelect=$('Board'),netSelect=$('Net');
+  let info,code,width,depth,center,spacing,mountedMask;
+  function decode(id,board,meshes,buffer){
+    const byLayer=board.layers.map(layer=>{
       const group=new T.Group();
-      group.name=layer.name;root.add(group);
-      for(const [id,connection] of layer.parts){
-        const key=id+'/'+layer.thickness;
-        if(!cache.has(key))cache.set(key,extrude(buf,info.meshes[id],layer.thickness));
+      group.name=layer.name;
+      for(const [index,connection] of layer.parts){
+        const key=id+'/'+index+'/'+layer.thickness;
+        if(!cache.has(key))cache.set(key,extrude(buffer,meshes[index],layer.thickness));
         const mesh=new T.Mesh(cache.get(key),coats[layer.type]);
         mesh.name=connection||layer.name;
         group.add(mesh);
-        if(layer.type==='Copper')foils.push(mesh);
       }
+      return {...layer,group};
+    });
+    library.set(id,{board,byLayer});
+  }
+
+  // Inspector and installed copies have independent transforms and finishes.
+  // Only the decoded, immutable geometry is shared across all instances.
+  function assemble(id,name,pose,buf,profiles){
+    const {board,byLayer}=library.get(id);
+    const result=new T.Group();
+    result.name=name;
+    result.userData.card=id;
+    const local=new T.Group();
+    local.applyMatrix4(new T.Matrix4().set(...pose,0,0,0,1));
+    result.add(local);
+    const coat=mask.clone(),base=glass.clone();
+    coat.color.set(board.color);coat.roughness=.85;coat.metalness=0;
+    if(!board.custom)coat.opacity=.48;
+    if(id==='AF01')mountedMask=coat;
+    for(const {group,z,type} of byLayer){
+      const layer=group.clone();
+      layer.position.z=z;
+      for(const m of layer.children){
+        if(m.material===mask)m.material=coat;
+        if(Array.isArray(m.material))m.material=[base,barrel];
+        if(id==='AF01'&&type==='Copper')mountedFoils.push(m);
+        m.receiveShadow=true;
+        m.castShadow=layer.name==='FR4.1'||layer.name==='Body';
+      }
+      local.add(layer);
+    }
+    // Installation-only contacts and capped thermal bores. Bare drills
+    // stay open in the layer inspector, as they do in the AF01 view.
+    const add=(label,index,d,z)=>{
+      const key=id+'/'+label;
+      if(!cache.has(key))cache.set(key,extrude(buf,profiles[index],d));
+      const extra=new T.Mesh(cache.get(key),copper);
+      extra.name=label;extra.position.z=z;extra.receiveShadow=true;local.add(extra);
+    };
+    if(board.finish){
+      const [i,d,base]=board.finish;
+      add('Contact',i,d,base+d/2);
+    }
+    if(board.caps)add('Thermal fill',board.caps[0],board.thickness+.055,.0275);
+    // Keep the original deck hierarchy for tools that measure in chassis Z.
+    if(id==='AF01'){
+      for(const layer of [...local.children]){
+        layer.position.z+=pose[11];result.add(layer);
+      }
+      result.remove(local);
+      result.userData.pcb=board.sha256;
+    }
+    return result;
+  }
+
+  async function mount(display){
+    const [deck,deckBin,cards,buf]=await Promise.all([
+      read('compact-pcb.json'),read('compact/pcb.bin','arrayBuffer'),
+      read('compact-cards.json'),read('compact/cards.bin','arrayBuffer')
+    ]);
+    await Promise.all([verifyBinary(deckBin,deck.sha256,'AF01'),verifyBinary(buf,cards.sha256,'PCB library')]);
+    if(display.pcb!==deck.sha256||display.cards!==cards.sha256||display.model!==cards.model)
+      throw Error('Assembly and PCB revisions differ.');
+    Object.assign(deck,{label:'Control deck',color:'#005560',custom:true,thickness:1.6,
+      source:'KiCad / Gerber / Excellon',notes:'Via centers are open for inspection. The fabrication masks cover them.'});
+    decode('AF01',deck,deck.meshes,deckBin);
+    for(const [key,board] of Object.entries(cards.boards))decode(key,board,cards.meshes,buf);
+    for(const [custom,title] of [[true,'Fabrication data'],[false,'Purchased · exterior only']]){
+      const section=document.createElement('optgroup');
+      section.label=title;
+      for(const [id,{board}] of library)if(board.custom===custom)
+        section.append(new Option(id+' · '+board.label,id));
+      boardSelect.append(section);
+    }
+    finish();
+    const assemblies=new Map();
+    assemblies.set('AF01',assemble('AF01','AF01',[1,0,0,0,0,1,0,0,0,0,1,display.deckZ],deckBin,deck.meshes));
+    for(const [name,[id,pose]] of Object.entries(cards.mounts))
+      assemblies.set(name,assemble(id,name,pose,buf,cards.meshes));
+    root.position.z=display.deckZ;
+    $('Panel').dataset.ready='true';
+    return {assemblies,replaced:cards.replaced,boards:cards.boards};
+  }
+
+  function chooseBoard(id){
+    stop();
+    code=library.has(id)?id:'AF01';
+    const deck=code==='AF01';
+    const model=library.get(code);
+    info=model.board;
+    for(const l of layers)root.remove(l.group);
+    layers.length=foils.length=0;
+    layerButtons.replaceChildren();$('Labels').replaceChildren();
+    root.name=code+' stack';boardSelect.value=code;
+    mask.color.set(info.color);
+    const [x0,y0,x1,y1]=info.outline;
+    width=x1-x0;depth=y1-y0;center=[(x0+x1)/2,(y0+y1)/2];
+    spacing=deck?19:Math.max(width,depth)*.88/(info.layers.length-1);
+    const wanted=info.holes.filter(h=>h[3]==='via');
+    const points=wanted.length?wanted:info.holes.filter(h=>h[3]==='pad');
+    via=points.slice().sort((a,b)=>Math.hypot(a[0],a[1])-Math.hypot(b[0],b[1]))[0];
+    views.find(b=>b.value==='via').hidden=!via;
+    views.find(b=>b.value==='via').textContent=wanted.length?'Via detail':'Hole detail';
+    const labels={...names,'F.Cu':deck?'Top · VS':info.custom?'Top copper':'Top contacts',
+      'B.Cu':deck?'Bottom · V5':info.custom?'Bottom copper':'Back contacts',
+      'In1.Cu':deck?'Ground · GND':'Inner copper 1','In2.Cu':deck?'Inner signals':'Inner copper 2',
+      'FR4.1':info.layers.some(l=>l.name==='FR4.2')?'Prepreg':'Core',Body:'Board body'};
+    for(const layer of model.byLayer){
+      const {group}=layer;
+      root.add(group);
+      if(layer.type==='Copper')foils.push(...group.children);
       const button=document.createElement('button');
       button.type='button';button.dataset.layer=layer.name;button.dataset.kind=layer.type;
-      const code=document.createElement('span'),gauge=document.createElement('span');
-      code.textContent=layer.name.startsWith('FR4.')?'FR4':layer.name;
-      gauge.textContent=layer.thickness?mm(layer.thickness):'Ink';
-      button.append(code,names[layer.name],gauge);
+      const ref=document.createElement('span'),gauge=document.createElement('span');
+      ref.textContent=layer.name.startsWith('FR4.')?'FR4':layer.name;
+      gauge.textContent=!layer.thickness?'Ink':info.custom?mm(layer.thickness):'Model';
+      button.append(ref,labels[layer.name],gauge);
       button.onclick=()=>choose(mode===layer.name?'all':layer.name);
       layerButtons.append(button);
       const tag=document.createElement('span');
       tag.textContent=layer.name;tag.dataset.kind=layer.type;
       $('Labels').append(tag);
-      layers.push({...layer,group,button,tag});
+      layers.push({...layer,button,tag});
     }
-    $('Panel').dataset.ready='true';
-    return info.sha256;
+    const nets=[...new Set(foils.map(m=>m.name))].filter(n=>!n.endsWith('.Cu')).sort();
+    netSelect.replaceChildren(new Option('All board nets',''),...nets.map(n=>new Option(n,n)));
+    netSelect.hidden=deck||!nets.length;
+    document.getElementById('afNet').value='';
+    for(const k of ['afNet','afNetLabel','afLinks'])document.getElementById(k).hidden=!deck;
+    document.getElementById('afTitle').textContent=code+' · '+info.label;
+    const copperCount=layers.filter(l=>l.type==='Copper').length;
+    document.getElementById('afDesc').textContent=info.custom?
+      copperCount+' copper layers · '+Number(info.thickness.toFixed(4))+' mm · '+info.source:
+      info.source+' · Exterior reconstruction. Internal routing and layer count unverified.';
+    $('Counts').textContent=info.holes.length?
+      [ ['pad','through pads'],['via','vias'],['mount','mounts'] ].filter(([k])=>info.counts[k])
+        .map(([k,label])=>info.counts[k]+' '+label).join(' · '):'Surface features only';
+    $('Notes').textContent=info.notes+(info.custom?'':' Film thickness and print are illustrative.');
+    $('Photo').href='#compact-studio?board='+code;
+    mode='all';preset='angle';manual=false;fraction=0;toward=1;net='';cam.zoom=1;stop();
+    highlight('');layout();
   }
-  // Clone only the transforms and installed finishes. All drawings share
-  // the decoded contour meshes, while the inspector can spread, isolate
-  // or recolor its own objects without moving the robot's board.
-  const mountedFoils=[];
-  let mountedMask;
-  async function mount(display){
-    const digest=await load();
-    if(display.pcb!==digest)throw Error('Assembly and PCB revisions differ.');
-    root.position.z=display.deckZ;
-    finish();
-    const assembly=new T.Group();
-    assembly.name='AF01';
-    assembly.userData.pcb=digest;
-    mountedMask=mask.clone();
-    // Broad, satin highlights keep the etched pattern legible in the
-    // grazing light used for the chassis and the moving follow camera.
-    mountedMask.roughness=.85;
-    mountedMask.metalness=0;
-    const mountedGlass=glass.clone();
-    for(const {group,z} of layers){
-      const foil=group.clone();
-      foil.position.z=display.deckZ+z;
-      for(const m of foil.children){
-        if(m.material===copper)mountedFoils.push(m);
-        if(m.material===mask)m.material=mountedMask;
-        if(Array.isArray(m.material))m.material=[mountedGlass,barrel];
-        m.receiveShadow=true;
-        m.castShadow=foil.name==='FR4.1';
-      }
-      assembly.add(foil);
-    }
-    return assembly;
-  }
+  boardSelect.onchange=()=>{
+    chooseBoard(boardSelect.value);
+    history.replaceState(null,'',code==='AF01'?'#view-deck':'#view-deck?board='+code);
+  };
+  netSelect.onchange=()=>{highlight(netSelect.value);draw()};
 
   function traceMounted(value){
     for(const mesh of mountedFoils)mesh.material=!value?copper:mesh.name===value?selected:muted;
@@ -197,7 +290,7 @@ export function pcbView(scene,cam,orbit,read,draw){
     mask.blending=net?T.NormalBlending:T.CustomBlending;
     mask.blendSrc=T.SrcAlphaFactor;mask.blendDst=T.SrcColorFactor;
     mask.blendSrcAlpha=T.OneFactor;mask.blendDstAlpha=T.OneMinusSrcAlphaFactor;
-    mask.opacity=net?.19:.87-.77*seated;
+    mask.opacity=net?.19:.87-(info && !info.custom ? .39 : .77)*seated;
     glass.color.set('#726541').lerp(new T.Color('#08171a'),seated);
   }
   function stop(){
@@ -228,7 +321,8 @@ export function pcbView(scene,cam,orbit,read,draw){
     finish();
     const solo=mode!=='all'&&mode!=='copper';
     const visible=layers.filter(l=>mode==='all'||l.name===mode||(mode==='copper'&&l.type==='Copper'));
-    const space=solo?0:fraction*(mode==='copper'?44:19);
+    const step=mode==='copper'?(code==='AF01'?44:Math.max(width,depth)*.82/Math.max(1,visible.length-1)):spacing;
+    const space=solo?0:fraction*step;
     for(const layer of layers){
       const idx=visible.indexOf(layer);
       layer.group.visible=idx>=0;
@@ -248,13 +342,13 @@ export function pcbView(scene,cam,orbit,read,draw){
       const u=solo?0:fraction;
       const elevation=close?84:flat?89.999:66-u*(mode==='copper'?43:56);
       const pitch=elevation*Math.PI/180,yaw=flat||close?0:(-9+u*6)*Math.PI/180;
-      const extent=1.6+space*(visible.length-1);
-      const sx=285*Math.cos(yaw)+86*Math.abs(Math.sin(yaw));
-      const sy=86*Math.cos(yaw)+285*Math.abs(Math.sin(yaw));
-      span=close?12:1.07*sx;
-      height=close?6:1.12*(sy*Math.sin(pitch)+extent*Math.cos(pitch));
+      const extent=info.thickness+space*(visible.length-1);
+      const sx=width*Math.cos(yaw)+depth*Math.abs(Math.sin(yaw));
+      const sy=depth*Math.cos(yaw)+width*Math.abs(Math.sin(yaw));
+      span=close?Math.min(12,width*.35):1.07*sx;
+      height=close?Math.min(6,depth*.45):1.12*(sy*Math.sin(pitch)+extent*Math.cos(pitch));
       movingCamera=true;
-      orbit.target.set(close?via[0]:-10.5,close?via[1]:0,root.position.z);
+      orbit.target.set(close?via[0]:center[0],close?via[1]:center[1],root.position.z);
       cam.position.set(Math.sin(yaw)*Math.cos(pitch),-Math.cos(yaw)*Math.cos(pitch),
         Math.sin(pitch)*(preset==='bottom'?-1:1)).multiplyScalar(510).add(orbit.target);
       orbit.update();movingCamera=false;
@@ -271,7 +365,7 @@ export function pcbView(scene,cam,orbit,read,draw){
     for(const {group,tag} of layers){
       tag.hidden=!group.visible;
       if(tag.hidden)continue;
-      const at=new T.Vector3(-153,0,root.position.z+group.position.z).project(cam);
+      const at=new T.Vector3(info.outline[0],center[1],root.position.z+group.position.z).project(cam);
       const edge=width*(1+at.x)/2;
       if(edge<83||height<295){labels.hidden=true;return}
       tag.style.top=(height*(1-at.y)/2)+'px';
@@ -309,8 +403,7 @@ export function pcbView(scene,cam,orbit,read,draw){
       active=on;stop();root.visible=on;$('Labels').hidden=true;
       $('Panel').hidden=controls.hidden=!on;
       if(!on)return;
-      mode='all';preset='angle';manual=false;fraction=0;toward=1;stop();
-      layout();
+      chooseBoard(new URLSearchParams(location.hash.split('?')[1]).get('board'));
     },
     mount,highlight,traceMounted,annotate,
     get framing(){return movingCamera},

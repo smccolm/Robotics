@@ -161,7 +161,9 @@
             <button value="bottom">PCB bottom</button>
           </div>
           <div id="afFacts"></div>
+          <nav id="pcbShortcuts" aria-label="Inspect related circuit boards" hidden></nav>
           <section id="pcbPanel" hidden>
+            <select id="pcbBoard" aria-label="Circuit board"></select>
             <div id="pcbViews" aria-label="Board camera">
               <button value="angle" title="Fit the board and follow layer spacing">Angle</button>
               <button value="top">Top</button>
@@ -172,9 +174,11 @@
               <button value="all">All layers</button>
               <button value="copper">Copper only</button>
             </div>
+            <select id="pcbNet" aria-label="Highlight a board net" hidden></select>
             <div id="pcbLayers" aria-label="Isolate a layer"></div>
             <div id="pcbCounts" role="status">Loading board geometry…</div>
-            <p>Via centers are open for inspection. The fabrication masks cover them.</p>
+            <p id="pcbNotes"></p>
+            <a id="pcbPhoto" href="#compact-studio">Open Studio still →</a>
             <div id="pcbTrace"></div>
           </section>
           <section id="baPanel" hidden>
@@ -212,6 +216,7 @@
             <button id="baTrace">Trace AA2.1 in Wiring</button>
           </section>
           <section id="azPanel" hidden>
+            <select id="azBoard" aria-label="Studio PCB close-ups"></select>
             <div id="azList" aria-label="Studio views"></div>
             <button id="azInspect"></button>
             <p>Rendered from the installed CAD. Scroll to zoom and drag to pan.</p>

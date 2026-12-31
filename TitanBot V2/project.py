@@ -128,10 +128,11 @@ def blender():
 
 def compact_display():
     call(PY, "compact_pcb.py")
+    call(PY, "compact_cards.py")
     call(PY, "compact_display.py")
     call(blender(), "--background", "--factory-startup", "--python-exit-code", "1",
          "--python", "studio/compact.py")
-    call(PY, "-m", "unittest", "-v", "test_compact_pcb", "test_compact_display")
+    call(PY, "-m", "unittest", "-v", "test_compact_pcb", "test_compact_cards", "test_compact_display")
 
 
 def render():
@@ -577,6 +578,9 @@ def pack():
             "compact_probes.py","be_probe_fit.py","probe_study.py","renders/probeBE.png",
             "compact_demo.py","compact_wheel.py","compact_explosion.py","compact_rims.py","compact_post.py","compact_post_fea.py","compact_clearance.py","web/post_stress.js","results/post-Outer.json","results/post-Inner.json","results/post-Inner.csv","results/post-Outer.csv","results/compact-clearance.json","results/compact-clearance.csv","fabrication/compact/O03.step","compact_core.py","compact_roller.py","compact_roller_verify.py","compact_bearing_view.py","compact_core_fit.py","fabrication/compact/O04.step","fabrication/compact/O04.svg","fabrication/compact/O04.stl","fabrication/compact/O05.step","fabrication/compact/MR52ZZ.step","compact_cap.py","fabrication/compact/Compact-cap.step","fabrication/compact/Compact-cap.stl","compact_rim_fit.py","compact_root_sections.py",
             "web/compact_lab.js","web/compact_replay.js","web/compact_wheels.js","web/compact_bearing.js","web/wheel_sequence.js","web/studio_light.js",
+            "compact_cards.py","test_compact_cards.py","bench/compact_cards.cjs","fabrication/compact/Boards.md",
+            "results/compact-cards.json","fabrication/compact/cards.bin",
+            *(f"renders/card{k}.png" for k in json.loads((BASE/"results/compact-cards.json").read_bytes())["boards"]),
             "compact_pcb.py","compact_display.py","test_compact_pcb.py","test_compact_display.py",
             "results/compact-pcb.json","results/compact-display.json","fabrication/compact/pcb.bin",
             "studio/compact.py","studio/installed.py","web/installed.js","web/compact_pcb.js",

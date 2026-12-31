@@ -7,7 +7,7 @@ import struct
 import sys
 import hashlib
 from pathlib import Path
-from mathutils import Vector, Euler
+from mathutils import Vector, Euler, Matrix
 from functools import lru_cache
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -177,8 +177,10 @@ def board_piece(name):
     return name.startswith(("Base/B10_","Base/ESP32_S3_1U_","Base/DevKit_","B10 mark")) or (
         name.startswith("AQ_") and name not in {"AQ_plug","AQ_crimp","AQ_ferrule"})
 for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
-    if n=="AF01":
-        installed.board(setup,mat)
+    if n in installed.cards["replaced"]:
+        continue
+    if n=="AF01" or n in installed.cards["mounts"]:
+        installed.board(n,g,setup,mat)
         continue
     transform=None
     if n in installed.info["instances"]:
@@ -227,21 +229,6 @@ for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
         if any(q in n for q in ("_joint_","_tab_","_fillet_","_barrel")):m=steel
         if n.endswith("_seal"):m=mat("#537d80",.04,.37,"rubber")
     if n.startswith("Base/DevKit_pins_"):m=mat("#c8bda6",.85,.27,"metal")
-    if n.startswith("Base/ESP32_S3_1U_"):
-        # The solder mask covers the faces. The routed edge exposes FR-4.
-        m=mat(c,.15,.36,"epoxy")
-        nt=m.node_tree
-        geo=nt.nodes.new("ShaderNodeNewGeometry")
-        split=nt.nodes.new("ShaderNodeSeparateXYZ")
-        angle=nt.nodes.new("ShaderNodeMath")
-        angle.operation="ABSOLUTE"
-        mask=nt.nodes.new("ShaderNodeMixRGB")
-        mask.inputs[1].default_value=rgb("#887452")
-        mask.inputs[2].default_value=rgb(c)
-        nt.links.new(geo.outputs["True Normal"],split.inputs[0])
-        nt.links.new(split.outputs["Z"],angle.inputs[0])
-        nt.links.new(angle.outputs[0],mask.inputs[0])
-        nt.links.new(mask.outputs[0],nt.nodes.get("Principled BSDF").inputs["Base Color"])
     if n.startswith("Base/B10_"):
         role=n.split("_")[-1]
         if role in ("pad","lead","tail","bezel","shell","tab"):m=mat(c,.84,.30,"metal")
@@ -268,24 +255,9 @@ for text,x,y,z,h in (("CUT",-142,7,59.11,3.45),("MAIN",-142,-7,59.15,3.45)):
     f.align_y="CENTER"
     f.size=h*S
     setup(text,f,ink,(x,y,z))
-optical=json.loads((ROOT/"results/am-motion.json").read_bytes())
-normal=np.array(optical["forward"])
-up=np.cross(normal,[0,1,0])
-for i,pins in enumerate((("5V","G","12","13","15","14","2","4"),("3V","16","0","G","V","RX","TX","G"))):
-    for j,legend in enumerate(pins):
-        f=bpy.data.curves.new("B14 mark","FONT")
-        f.body=legend
-        f.align_x=f.align_y="CENTER"
-        f.size=.91*S
-        at=optical["eye"]-11.007*normal+(-8.39+j*2.54)*up+[0,(-1 if not i else 1)*9.67,0]
-        setup("B14 mark",f,ink,at,(90-optical["pitch"],0,-90),omit=True)
-silk=bpy.data.meshes.new("B10 mark")
-silk.from_pydata([mm(p) for quad in data["screen"] for p in quad],[],
-                 [(i,i+1,i+2,i+3) for i in range(0,4*len(data["screen"]),4)])
-silk.update()
-setup("B10 mark",silk,mat("#c7c5bc",.05,.55),(0,0,0))
 finishes={"ink":ink,"etch":mat("#635f56",.4,.49),"laser":mat("#a4a198",.08,.56)}
 for name,u,v,z,size,finish in data["legends"]:
+    if finish=="ink" and z<58.7:continue  # printed in the shared B10 legend
     f=bpy.data.curves.new("B10 mark","FONT")
     f.body=name
     f.align_x=f.align_y="CENTER"
@@ -295,7 +267,7 @@ bpy.ops.mesh.primitive_plane_add(size=50000,location=(0,0,(base-.02)*S))
 ground=bpy.context.object
 bpy.context.object.data.materials.append(mat("#424d59",.2,.54,"floor"))
 fill=softbox((160,-23,22),(128,-22,48),34,19,95,(.85,.92,1))
-for key,pos,target,lens in (("pcbAF",(-12,-36,98),(6,0,45.2),61),
+views = (("pcbAF",(-12,-36,98),(6,0,45.2),61),
                              ("wheelRoot",(80,122,52),(62.1,73.25,37.6),76),
                              ("wheelDome",(42,8,64),(58.50,50.4,40.05),94),
                              ("wheelCompact",(149,201,68),(60.4,62,15.1),56),
@@ -314,7 +286,11 @@ for key,pos,target,lens in (("pcbAF",(-12,-36,98),(6,0,45.2),61),
                              ("socketAQ",(-44,-23,99),(-22,3,60.9),70),
                              ("cradleAH",(163,166,90),(79,26,16),68),
                              ("tapAK",(151,-38,70),(127.7,-21,48),82),
-                             ("jointAK",(145,-33,30),(127.7,-21,47.5),68)):
+                             ("jointAK",(145,-33,30),(127.7,-21,47.5),68))
+# The individual board portraits reuse the installed meshes, with the
+# other parts hidden. Keep them last so the robot pose stays intact.
+portraits = [("card"+k,(-25,-115,225),(0,0,0),65) for k in installed.samples]
+for key,pos,target,lens in [*views,*portraits]:
     if args and key not in args and args!=["draft"]:continue
     for o in scene.objects:o.hide_render=False
     ground.location.z=(base-.02)*S
@@ -365,6 +341,21 @@ for key,pos,target,lens in (("pcbAF",(-12,-36,98),(6,0,45.2),61),
             o.hide_render=not o.name.startswith(("AK_JAW_R_","Base/MG90D_shell_1","Base/MG90D_pigtail_1","W048","W049","W050","AZ_W048_B"))
             if key=="jointAK" and o.name.endswith("_seal"):o.hide_render=True
         ground.location.z=(45 if key=="tapAK" else 0)*S
+    if key.startswith("card"):
+        code = key[4:]
+        spec = installed.cards["boards"][code]
+        for o in scene.objects:
+            if o.type in ("MESH","FONT","CURVE") and o!=ground:o.hide_render=True
+        a,b,c,d = spec["outline"]
+        horizontal = c-a>=d-b
+        rotation = Matrix.Rotation(0 if horizontal else -math.pi/2,4,"Z")
+        for o,z in installed.samples[code][1]:
+            o.hide_render=False
+            o.matrix_world = Matrix.Translation((0,0,z*S)) @ rotation
+        ground.location.z = (-spec["thickness"]/2-.06)*S
+        w,h = sorted((c-a,d-b),reverse=True)
+        cam.type = "ORTHO"
+        cam.ortho_scale = max(w+.22*h,1.5*(h+.22*w))*S*1.12
     scene.camera.location=mm(pos)
     cam.lens=lens
     point(scene.camera,target)

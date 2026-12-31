@@ -60,7 +60,7 @@ const views={
   demo:['Drive demo','',[70,-1320,850],[-100,0,44],1430,[]],
   drive:['Live drive','Escape stops the drive. After checking the jaws, choose 50 g pickup to watch the loaded fingers. The test ends in link loss.',
     [-410,-610,475],[0,0,53],630,[]],
-  built:['Compact chassis','Zoom in to inspect the installed four-layer AF01 board, controller pins and wheel hardware. Open PCB to separate the layers.',
+  built:['Compact chassis','Inspect the mounted circuits, controller pins and wheel hardware. Open PCB to separate the layers of any board.',
     [-248,-480,355],[-10,0,65],391,[['Rear extension','21 mm'],['Rollers','9 per wheel'],['Upper deck','285 × 86 mm'],['Conductor length','3.508 m']]],
   guard:['Rear controls','Four through-bolts clamp the guard to a local stiffener. Toggle the levers to inspect the nominal power path.',
     [-233,-77,188],[-132,0,60],110,[['Guard body','10.5 g estimate'],['Travel','25°'],['Guard width','78 mm']]],
@@ -120,7 +120,7 @@ async function mount(){
   if(display.model!==data.sha256||display.wheels!==wheels.info.sha256)
     throw Error('Installed components and chassis revisions differ.');
   await verifyBinary(buf,data.sha256,'Chassis');
-  const mounted=await pcb.mount(display);
+  const {assemblies,replaced,boards}=await pcb.mount(display);
   views.camera[5]=[['Travel','±'+motion.frames.at(-1).deg+'°'],['Pitch',motion.pitch+'° down'],
     ['Minimum bend',motion.metrics.bend_mm.toFixed(2)+' mm'],['Lead separation',motion.metrics.pair_mm.toFixed(2)+' mm']];
   const displayHeat=heatView();
@@ -139,7 +139,9 @@ async function mount(){
   }
   for(const [name,group,color,count,size,lo,step,off,idx] of data.parts){
     if(!groups[group]){groups[group]=new T.Group();chassis.add(groups[group])}
-    if(name==='AF01'){
+    if(replaced[name])continue;
+    if(assemblies.has(name)){
+      const mounted=assemblies.get(name);
       groups[group].add(mounted);
       parts.push(mounted);
       continue;
@@ -150,13 +152,6 @@ async function mount(){
     if(/^AQ_(lands|toes|headers|shield|socket|pin|plug|crimp|ferrule)$/.test(name))item.material=mat(color,true);
     if(/^(Pin_|Terminal_|Core_)/.test(name)||(name.startsWith('AZ_')&&color!=='#30383e'&&!/^AZ_W04[258]_B$/.test(name)))item.material=mat(color,true);
     if(name.startsWith('Base/DevKit_pins_'))item.material=mat('#c8bda6',true);
-    if(name==='Base/ESP32_S3_1U_1'){
-      const normal=geo.getAttribute('normal'),colors=new Float32Array(3*count);
-      const mask=new T.Color(color),edge=new T.Color('#887452');
-      for(let i=0;i<count;i++)(Math.abs(normal.getZ(i))>.5?mask:edge).toArray(colors,i*3);
-      geo.setAttribute('color',new T.BufferAttribute(colors,3));
-      item.material=new T.MeshStandardMaterial({vertexColors:true,roughness:.52,metalness:.04});
-    }
     if(name.startsWith('Base/B10_')&&/_(pad|lead|tail|tab|shell|rivet|bezel|contact|die)$/.test(name))item.material=mat(color,true);
     if(/^Base\/B10_J[24]_shell$/.test(name)){
       // Reduce indirect light inside the stamped sleeve. The open mouth
@@ -207,10 +202,6 @@ async function mount(){
   }
   // Board markings share the same drawing coordinates with the studio camera.
   const board=parts.find(m=>m.name==='Base/ESP32_S3_1U_1');
-  const artwork=new T.BufferGeometry();
-  artwork.setAttribute('position',new T.Float32BufferAttribute(data.screen.flat(2),3));
-  artwork.setIndex(data.screen.flatMap((q,i)=>[4*i,4*i+1,4*i+2,4*i,4*i+2,4*i+3]));
-  board.add(new T.Mesh(artwork,new T.MeshBasicMaterial({color:'#c7c5bc'})));
   function marking(label,h,finish='ink'){
     const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
     const font='600 72px Arial, sans-serif';
@@ -228,6 +219,7 @@ async function mount(){
     return print;
   }
   for(const [label,x,y,z,h,finish] of data.legends){
+    if(finish==='ink'&&z<58.7)continue; // part of B10's shared legend
     const print=marking(label,h,finish);
     print.position.set(34.63-y,x-12.7,z);
     print.rotation.z=Math.PI/2;
@@ -238,17 +230,6 @@ async function mount(){
     const print=marking(label,3.45);
     print.position.set(-142,y,z);
     guard.add(print);
-  }
-  const cameraBoard=parts.find(m=>m.name==='AM_PCB');
-  const forward=new T.Vector3(...motion.forward),up=forward.clone().cross(new T.Vector3(0,1,0));
-  for(const [i,pins] of ['5V G 12 13 15 14 2 4','3V 16 0 G V RX TX G'].entries()){
-    for(const [j,label] of pins.split(' ').entries()){
-      const print=marking(label,.91);
-      print.position.fromArray(motion.eye).addScaledVector(forward,-11.007).addScaledVector(up,-8.39+j*2.54);
-      print.position.y+=(i?1:-1)*9.67;
-      print.rotation.set(T.MathUtils.degToRad(90-motion.pitch),0,-Math.PI/2,'ZYX');
-      cameraBoard.add(print);
-    }
   }
   // A rotation-minimising frame on the physical jacket centreline avoids
   // interpolation through nearby components on a tight bend.
@@ -392,7 +373,7 @@ async function mount(){
     if(name==='controller'){location.hash='view-controller';return}
     if(name==='AA1.1')return showHost();
     show('service');pickLead(name);
-  });
+  },boards);
   $('bcJump').onclick=()=>{
     pickLead('AA2.2');
     $('afInfo').scrollTop=0;
@@ -518,13 +499,16 @@ async function mount(){
       names.add('PackLeads/'+w.name);
       names.add('AZ_'+mate+'_A');
     }
+    // Old STEP land names in terminal schedules now resolve to a layer
+    // of the installed board. Preserve the original terminal documentation.
+    for(const name of [...names])if(replaced[name])names.add(replaced[name]);
     for(const m of parts)m.visible=names.has(m.name)&&m.name!=='AF01'&&(m.name!=='Bay/Y22_Factory_pack_1'||!route);
     // A small piece of context can be shown without hiding an underside lead.
     if(!route){
       if(a&&byName.has('Plug_'+w.group))byName.get('Plug_'+w.group).visible=true;
       if(a&&w.start.startsWith('CH'))byName.get('ServoPlug_'+w.start[2]).visible=true;
       if(!a&&w.window_mm)byName.get('AK_'+w.group+'_PCB').visible=true;
-      if(!a&&w.group==='CAM')byName.get('AM_pad_'+(w.name==='CAM1'?5:6)).visible=true;
+      if(!a&&w.group==='CAM')byName.get('AM_PCB').visible=true;
       if(chain.includes('AF01'))byName.get('AF01').visible=true;
     }
     const box=new T.Box3();
@@ -658,6 +642,25 @@ async function mount(){
   $('auSeat').onclick=()=>{$('auHeight').value=0;lift()};
   $('auRemove').onclick=()=>lift(true);
   $('auCompare').onclick=()=>{$('atDesign').value='fitted';show('heat')};
+  const related={
+    power:['AGL','AGS','B56','N01'],cooler:['AGL'],heat:['AGL','AGS','B56','Q01'],
+    controller:['B10','AQ'],feed:['AQ'],drivers:['B09','Z02'],camera:['B14','B14R'],
+    sonar:['B15'],imu:['AV02'],tap:['AK01'],entry:['AA01','AGS'],scope:['AA01','AK01'],
+    reservoir:['AF01','AGS'],under:['AF01','ENC']
+  };
+  function boardLinks(key){
+    const bar=$('pcbShortcuts'),ids=related[key]||[];
+    bar.hidden=!ids.length;
+    bar.replaceChildren('PCB layers');
+    for(const id of ids){
+      const a=document.createElement('a');
+      a.href='#view-deck?board='+id;
+      a.textContent=id;
+      a.title=id==='AF01'?'Control deck':boards[id].label;
+      a.setAttribute('aria-label',id+' · '+a.title+' layers');
+      bar.append(a);
+    }
+  }
   function show(key){
     host.hide();
     gaugeLine.visible=false;
@@ -677,7 +680,8 @@ async function mount(){
     $('auPanel').hidden=!cooling;
 
     id=key;
-    const density=['built','service','under'].includes(id)?2:1;
+    boardLinks(id);
+    const density=['built','service','under','deck','power','controller','tap','drivers','imu','entry','cooler'].includes(id)?2:1;
     renderer.setPixelRatio(Math.min(2.5,Math.max(devicePixelRatio,density)));
     pan.open(id);run.preview(id==='camera');
     const tap=id==='tap',controller=id==='controller';
@@ -774,8 +778,10 @@ async function mount(){
   $('akFace').onclick=()=>{underside=!underside;show('tap')};
   all('[data-af]').forEach(b=>b.onclick=()=>{
     if(id==='demo'){location.hash='view-'+b.dataset.af;return}
+    const board=['studio','deck'].includes(b.dataset.af)?new URLSearchParams(location.hash.split('?')[1]).get('board'):null;
+    const hash=b.dataset.af==='studio'?'#compact-studio':'#view-'+b.dataset.af;
+    history.replaceState(null,'',hash+(board?'?board='+encodeURIComponent(board):''));
     select.value='';show(b.dataset.af);
-    history.replaceState(null,'',b.dataset.af==='studio'?'#compact-studio':'#view-'+b.dataset.af);
   });
   window.addEventListener('leave-compact',()=>{pcb.pause();if(id==='drive'||id==='demo')show('built')});
   select.onchange=()=>{if(id==='deck')trace();else if(leads.some(([,w])=>w.name==='RF'&&w.net===select.value))show('feed');else if(select.value&&['built','guard'].includes(id))show('service');else trace()};
@@ -786,11 +792,11 @@ async function mount(){
   }
   function byLink(initial=false){
     if($('compact').hidden&&!initial)return;
-    const requested=location.hash.slice(6);
+    const requested=location.hash.slice(6).split('?')[0];
     if(location.hash==='#drive-demo')show('demo');
     else if(location.hash==='#live-drive')show('drive');
     else if(location.hash.startsWith('#view-')&&Object.hasOwn(views,requested)&&requested!=='demo')show(requested);
-    else if(location.hash==='#compact-studio')show('studio');
+    else if(location.hash.split('?')[0]==='#compact-studio')show('studio');
     else if(location.hash==='#servo-input')show('entry');
     else if(location.hash==='#compact-wiring')show('service');
     else if(location.hash==='#host-leads')showHost();

@@ -10,7 +10,7 @@ export function entryView(scene,parts,leads,mat,report,tools,draw,focus){
   assembly.visible=form.visible=false;
   const installed=new Map(parts.map(m=>[m.name,m]));
   function copy(parent,m,material=m.material){
-    const mesh=new T.Mesh(m.geometry,material);
+    const mesh=m.isGroup?m.clone():new T.Mesh(m.geometry,material);
     mesh.name=m.name;
     parent.add(mesh);
     return mesh;

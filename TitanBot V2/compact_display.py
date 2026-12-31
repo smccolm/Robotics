@@ -58,7 +58,11 @@ def layout():
         raise ValueError("Incomplete wheel set")
     if wheel["model"] != model["sha256"]:
         raise ValueError("Wheel and assembly revisions differ")
+    cards = read("compact-cards")
+    if cards["model"]!=model["sha256"]:
+        raise ValueError("Daughterboard and chassis revisions differ")
     return dict(model=model["sha256"], pcb=pcb["sha256"], wheels=wheel["sha256"],
+                cards=cards["sha256"], cardManifest=stamp(OUT/"compact-cards.json"),
                 pcbManifest=stamp(OUT/"compact-pcb.json"), wheelManifest=stamp(OUT/"compact-wheels.json"),
                 deckZ=round((low[2]+high[2])/2,5), instances=instances)
 
@@ -72,6 +76,7 @@ def verify():
 
 def studio_revision():
     return dict(display=stamp(DISPLAY), renderer=stamp(ROOT/"studio/compact.py"),
+                cards=read("compact-cards")["sha256"],
                 surfaces=stamp(ROOT/"studio/installed.py"))
 
 
