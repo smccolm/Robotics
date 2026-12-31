@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {wheelAssets} from '/installed.js';
 import {postStudy} from '/post_stress.js';
 import {openBearing} from '/compact_bearing.js';
 import {OrbitControls} from '/OrbitControls.js';
@@ -211,10 +212,9 @@ async function build(){
     if(!r.ok)throw Error(file);
     return r[type]();
   }
-  const [info,buffer,model,sections,fitReport]=await Promise.all([read('/compact-wheels.json'),read('/compact/wheels.bin','arrayBuffer'),read('/af-model.json'),read('/compact-sections.json'),read('/compact-rim-fit.json')]);
+  const [{info,load:wheelGeometry},model,sections,fitReport]=await Promise.all([wheelAssets(),read('/af-model.json'),read('/compact-sections.json'),read('/compact-rim-fit.json')]);
   for(const s of Object.values(sections))if(fitReport.rims[s.file]!==s.sha)throw Error('Regenerate the rim sections.');
-  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buffer)),x=>x.toString(16).padStart(2,'0')).join('');
-  if(digest!==info.sha256||model.sha256!==info.model)throw Error('Wheel and assembly files differ. Rebuild compact_wheel.py.');
+  if(model.sha256!==info.model)throw Error('Wheel and assembly files differ. Rebuild compact_wheel.py.');
   const [raceData,gaps,...studies]=await Promise.all(['/compact-bearing.json','/compact-clearance.json',
     '/post-Outer.json','/post-Inner.json'].map(file=>read(file)));
   if(studies.some(s=>s.sha256!==fitReport.rims[s.source])||
@@ -276,22 +276,8 @@ async function build(){
       const [v,t]=info.tools[key];
       geo.setAttribute('position',new T.Float32BufferAttribute(v.flat(),3));
       geo.setIndex(t.flat());
-    }else{
-      const [count,size,lo,step,off,idx,face]=info.geometry[key];
-      const p=new Float32Array(count*3),q=new Uint16Array(buffer,off,p.length);
-      for(let i=0;i<p.length;i++)p[i]=lo[i%3]+step[i%3]*q[i];
-      geo.setAttribute('position',new T.BufferAttribute(p,3));
-      geo.setIndex(new T.BufferAttribute(new (count<65536?Uint16Array:Uint32Array)(buffer,idx,size),1));
-      if(face<size){
-        geo.addGroup(0,face,0);
-        geo.addGroup(face,size-face,1);
-      }
-    }
-    const offset=info.normals?.[key];
-    if(offset!==undefined){
-      const normals=new Int16Array(buffer,offset,geo.attributes.position.count*3);
-      geo.setAttribute('normal',new T.BufferAttribute(normals,3,true));
-    }else geo.computeVertexNormals();
+    }else return wheelGeometry(key);
+    geo.computeVertexNormals();
     const surface=key==='socket'?socketUV(geo):geo;
     meshes.set(key,surface);return surface;
   }

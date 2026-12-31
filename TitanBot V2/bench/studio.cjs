@@ -26,16 +26,16 @@ fs.mkdirSync('.cache',{recursive:true});
     const proof2=JSON.parse(fs.readFileSync('results/ba-solids.json'));
     assert.equal(proof2.step,proof.step);
     const buttons=p.locator('#azList button');
-    assert.equal(await buttons.count(),18);
+    assert.equal(await buttons.count(),19);
     const names=new Set();
-    for(let i=0;i<18;i++){
+    for(let i=0;i<19;i++){
       await buttons.nth(i).click();
       const info=await el('azPhoto').evaluate(async im=>{await im.decode();return [im.src,im.naturalWidth,im.naturalHeight]});
       assert.deepEqual(info.slice(1),[2400,1600]);
       names.add(info[0]);
       if(i===0)await snap('az-studio');
     }
-    assert.equal(names.size,18);
+    assert.equal(names.size,19);
     await el('azNext').click();
     assert.match(await el('azIndex').textContent(),/^01/);
     await el('azCanvas').press('ArrowRight');

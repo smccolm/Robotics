@@ -24,27 +24,6 @@ export function sensorView(scene,parts,mat,pads,report,draw,frame){
   root.visible=false;
   let pin='SCL',mode='seated';
   const active=new T.MeshStandardMaterial({color:0x279888,toneMapped:false,emissive:0x49efce,side:T.DoubleSide,roughness:.27,metalness:.5});
-  // Show the deck legends from deck_board.py on the component side. Keep
-  // the clearance holes open, including the two unused carrier connections.
-  const label=document.createElement('canvas');
-  label.width=1024;label.height=96;
-  const ctx=label.getContext('2d');
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillStyle='#e6eee3';ctx.font='bold 78px Arial';
-  ['NC','+','G','DA','CL'].forEach((s,i)=>ctx.fillText(s,102.4+204.8*i,48));
-  const ink=new T.CanvasTexture(label);
-  ink.colorSpace=T.SRGBColorSpace;
-  const silk=new T.Mesh(new T.PlaneGeometry(12.7,1.19),
-    new T.MeshBasicMaterial({map:ink,transparent:true,depthWrite:false}));
-  silk.position.set(-35.71,31.5,46.022);
-  root.add(silk);
-  for(const [k,[,x,y,d,h]] of Object.entries(pads)){
-    if(k.startsWith('IMU.')||Math.abs(x+35.7)>65||!h||h>=d)continue;
-    for(const z of [46.01,44.39]){
-      const pad=new T.Mesh(new T.RingGeometry(h/2,d/2,32),mat('#ceac61',true));
-      pad.position.set(x,y,z);root.add(pad);
-    }
-  }
   // The STEP models a single envelope per passive. Differentiate the two
   // plated ends in the shader without changing fit or adding new geometry.
   function terminated(mesh){
@@ -99,7 +78,8 @@ export function sensorView(scene,parts,mat,pads,report,draw,frame){
     const exploded=mode==='layers';
     for(const {mesh,layer,key,base} of nodes){
       mesh.visible=mode==='pads'?layer===0:!exploded||layer!==null;
-      mesh.material=key===pin?active:base;
+      if(mesh.isMesh)mesh.material=key===pin?active:base;
+      if(mesh.geometry?.type==='RingGeometry')mesh.visible&&=key===pin;
       if(mesh.name)mesh.position.z=exploded&&layer?layer:0;
     }
     for(const b of buttons)b.setAttribute('aria-pressed',b.dataset.av===mode);

@@ -794,9 +794,9 @@ article .row a {
 #bcPair button[aria-pressed=true] {background:#183739;border-color:var(--green)}
 #bcPeers summary,#bcFiles summary {font-size:12px;color:#b9cfe4;cursor:pointer}
 #bcFiles a {display:block;margin-top:9px}
-#afStage:has(:is([data-af="service"],[data-af="entry"])[aria-pressed=true]) #afView {top:var(--tab-end,90px);bottom:35px}
+#afStage:has(:is([data-af="built"],[data-af="service"],[data-af="entry"])[aria-pressed=true]) #afView {top:var(--tab-end,90px);bottom:35px}
 @media(max-width:860px){
-  #afStage:has(#azStage:not([hidden])),#afStage:has(:is([data-af="service"],[data-af="entry"])[aria-pressed=true]) {min-height:calc(295px + var(--tab-end,160px))}
+  #afStage:has(#azStage:not([hidden])),#afStage:has(:is([data-af="built"],[data-af="service"],[data-af="entry"])[aria-pressed=true]) {min-height:calc(295px + var(--tab-end,160px))}
   #azTools {gap:4px;padding:8px}
   #azTools a {font-size:0}
   #azTools a::after {content:'↗';font-size:16px}
@@ -810,6 +810,8 @@ article .row a {
 #ahHelp {min-height:84px}
 #afInfo p {font-size:14px;line-height:1.53;color:#c3cfdb}
 #afInfo label {font-size:13px;margin:0 0 -6px}
+#builtViews:not([hidden]) {display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:5px}
+#builtViews button {padding:9px 4px;white-space:nowrap;font-size:12px}
 #afFacts {margin:2px 0}
 #afFacts div {padding:9px 0;display:flex;justify-content:space-between;color:#b8c7d3;font-size:13px;border-bottom:1px solid var(--line)}
 #afFacts b {color:white}

@@ -83,13 +83,6 @@ export function driverView(scene,parts,mat,pads,report,csv,draw,frame){
       guide(s,words,65,y+sign*7.23,sign>0?51.28:48.77,2.54);
       guide(s,words,65,y+sign*3.43,44.37,2.54,true);
     }
-    for(const i of [1,2]){
-      const [,x,py,d,h]=pads['PD'+s+'.'+i];
-      for(const z of [46.01,44.39]){
-        const pad=new T.Mesh(new T.RingGeometry(h/2,d/2,36),mat('#c4a35e',true));
-        pad.position.set(x,py,z);add(pad,s,null,0);
-      }
-    }
     guide(s,[(s==='L'?'X36':'X41')+' EMPTY'],61.825,y+8.08,44.37,5,true,true);
   }
   const current=()=>pins[side].find(p=>p.pin===key);
@@ -105,8 +98,9 @@ export function driverView(scene,parts,mat,pads,report,csv,draw,frame){
         continue;
       }
       item.visible=(!owner||owner===side)&&(!split||dz!==null);
-      if(item.geometry.type!=='RingGeometry')item.position.z=split?dz||0:0;
-      item.material=link===key?lit:base;
+      if(item.geometry?.type==='RingGeometry')item.visible&&=link===key;
+      else item.position.z=split?dz||0:0;
+      if(item.isMesh)item.material=link===key?lit:base;
     }
     const {ref,i,net,connection}=current();
     $('Pin').replaceChildren(...pins[side].map(p=>new Option(p.i+'  ·  '+p.pin+'   /   '+p.net,p.pin)));

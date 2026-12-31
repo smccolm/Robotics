@@ -29,6 +29,8 @@ COMPACT_ASSETS = {
        ("power-entry.csv","BA04.step","BA04.stl","PowerEntry.md")},
     **{f"/{module}.js": ROOT/"web"/(module+".js") for module in
        ("compact_lab","compact_wheels","post_stress","compact_bearing","compact_replay","studio_light","wheel_sequence")},
+    "/installed.js": ROOT/"web/installed.js",
+    "/compact-display.json": OUT/"compact-display.json",
     "/compact_pcb.js": ROOT/"web/compact_pcb.js",
     "/compact-pcb.json": OUT/"compact-pcb.json",
     "/compact/pcb.bin": ROOT/"fabrication/compact/pcb.bin",
@@ -61,7 +63,7 @@ COMPACT_ASSETS = {
     "/compact/terminations.csv": ROOT/"fabrication/compact/terminations.csv",
     **{f"/studio/{n}.png": ROOT/"renders"/(n+".png") for n in
        ("compactAF","wiringAF","controlsAF","motorAZ","servoAZ","hostBD","wheelCompact","wheelRoot","wheelDome","probeBE","powerBA","tapAK","jointAK",
-        "controllerB10","socketAQ","coaxAQ","cameraAM","terminalsAM")},
+        "controllerB10","pcbAF","socketAQ","coaxAQ","cameraAM","terminalsAM")},
     "/compact_drive.js": ROOT/"web/compact_drive.js",
     "/pan.js": ROOT/"web/pan.js",
     "/b14.html": ROOT/"web/b14.html",
@@ -617,11 +619,16 @@ def verify_compact():
         name=section["file"]
         require(rims[name]==section["sha"]==digest("/compact/"+name),name)
     manifest=text_hashes("/af-model.json")
+    from compact_display import verify, studio_revision
+    display=verify()
+    revision=studio_revision()
     gallery=data("/compact-studio.json")
     for url,path in COMPACT_ASSETS.items():
         if url.startswith("/studio/"):
             frame=gallery.get(path.stem,{})
-            require(frame.get("geometry")==model and frame.get("image")==digest(url) and
+            require(all(frame.get(k)==v for k,v in revision.items()) and
+                    frame.get("pcb")==display["pcb"] and frame.get("wheels")==display["wheels"] and
+                    frame.get("geometry")==model and frame.get("image")==digest(url) and
                     frame.get("manifest") in manifest and frame.get("harness") in wires,url)
 
 

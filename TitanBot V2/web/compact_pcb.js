@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {verifyBinary} from '/installed.js';
 
 const $=id=>document.getElementById('pcb'+id);
 const mm=n=>n.toFixed(3).replace(/0+$/,'').replace(/\.$/,'')+' mm';
@@ -84,7 +85,7 @@ function finishMap(woven){
 
 export function pcbView(scene,cam,orbit,read,draw){
   const root=new T.Group();
-  root.name='AF01 stack';root.visible=false;root.position.z=45.2;scene.add(root);
+  root.name='AF01 stack';root.visible=false;scene.add(root);
   const surface=(color,metalness,roughness,options={})=>
     new T.MeshStandardMaterial({color,metalness,roughness,...options});
   const satin=finishMap(false),woven=finishMap(true);
@@ -102,7 +103,7 @@ export function pcbView(scene,cam,orbit,read,draw){
   const muted=surface('#233235',.28,.55);
   const coats={Copper:copper,Dielectric:[glass,barrel],Legend:ink,SolderMask:mask};
   const layers=[],foils=[],cache=new Map();
-  let active=false,loading,mode='all',fraction=0,raf=0,toward=1,net='',preset='angle';
+  let active=false,mode='all',fraction=0,raf=0,toward=1,net='',preset='angle';
   let movingCamera=false,manual=false,span=315,height=142,via;
   const controls=$('Controls'),slider=$('Spread'),play=$('Play');
   const layerButtons=$('Layers');
@@ -111,9 +112,7 @@ export function pcbView(scene,cam,orbit,read,draw){
 
   async function load(){
     const [info,buf]=await Promise.all([read('compact-pcb.json'),read('compact/pcb.bin','arrayBuffer')]);
-    const digest=await crypto.subtle.digest('SHA-256',buf);
-    if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==info.sha256)
-      throw Error('The PCB mesh and stack do not match.');
+    await verifyBinary(buf,info.sha256,'PCB');
     const holes=info.holes.filter(h=>h[3]==='via');
     // Use a populated region around the center of the board for inspection.
     via=holes.reduce((a,b)=>Math.hypot(a[0],a[1])<Math.hypot(b[0],b[1])?a:b);
@@ -143,7 +142,46 @@ export function pcbView(scene,cam,orbit,read,draw){
       layers.push({...layer,group,button,tag});
     }
     $('Panel').dataset.ready='true';
-    if(active){highlight(net);layout()}
+    return info.sha256;
+  }
+  // Clone only the transforms and installed finishes. All drawings share
+  // the decoded contour meshes, while the inspector can spread, isolate
+  // or recolor its own objects without moving the robot's board.
+  const mountedFoils=[];
+  let mountedMask;
+  async function mount(display){
+    const digest=await load();
+    if(display.pcb!==digest)throw Error('Assembly and PCB revisions differ.');
+    root.position.z=display.deckZ;
+    finish();
+    const assembly=new T.Group();
+    assembly.name='AF01';
+    assembly.userData.pcb=digest;
+    mountedMask=mask.clone();
+    // Broad, satin highlights keep the etched pattern legible in the
+    // grazing light used for the chassis and the moving follow camera.
+    mountedMask.roughness=.85;
+    mountedMask.metalness=0;
+    const mountedGlass=glass.clone();
+    for(const {group,z} of layers){
+      const foil=group.clone();
+      foil.position.z=display.deckZ+z;
+      for(const m of foil.children){
+        if(m.material===copper)mountedFoils.push(m);
+        if(m.material===mask)m.material=mountedMask;
+        if(Array.isArray(m.material))m.material=[mountedGlass,barrel];
+        m.receiveShadow=true;
+        m.castShadow=foil.name==='FR4.1';
+      }
+      assembly.add(foil);
+    }
+    return assembly;
+  }
+
+  function traceMounted(value){
+    for(const mesh of mountedFoils)mesh.material=!value?copper:mesh.name===value?selected:muted;
+    mountedMask.opacity=value?.19:.10;
+    mountedMask.blending=value?T.NormalBlending:T.CustomBlending;
   }
 
   function highlight(value){
@@ -216,7 +254,7 @@ export function pcbView(scene,cam,orbit,read,draw){
       span=close?12:1.07*sx;
       height=close?6:1.12*(sy*Math.sin(pitch)+extent*Math.cos(pitch));
       movingCamera=true;
-      orbit.target.set(close?via[0]:-10.5,close?via[1]:0,45.2);
+      orbit.target.set(close?via[0]:-10.5,close?via[1]:0,root.position.z);
       cam.position.set(Math.sin(yaw)*Math.cos(pitch),-Math.cos(yaw)*Math.cos(pitch),
         Math.sin(pitch)*(preset==='bottom'?-1:1)).multiplyScalar(510).add(orbit.target);
       orbit.update();movingCamera=false;
@@ -272,12 +310,9 @@ export function pcbView(scene,cam,orbit,read,draw){
       $('Panel').hidden=controls.hidden=!on;
       if(!on)return;
       mode='all';preset='angle';manual=false;fraction=0;toward=1;stop();
-      if(layers.length)layout();
-      else loading??=load().catch(error=>{
-        $('Counts').textContent='Unable to load PCB. '+error.message;console.error(error);loading=null;
-      });
+      layout();
     },
-    highlight,annotate,
+    mount,highlight,traceMounted,annotate,
     get framing(){return movingCamera},
     frame:ratio=>Math.max(span,ratio*height),
     pause:stop

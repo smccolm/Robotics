@@ -111,13 +111,7 @@ def freecad():
     )
 
 
-def render():
-    call(PY, "rear_cad.py")
-    call(PY, "axle_section.py")
-    call(PY, "cushion_section.py")
-    call(PY, "registered_sections.py")
-    call(PY, "registered_sections.py","--rolling")
-    call(PY, "spring_cad.py","--mesh")
+def blender():
     exe = shutil.which("blender")
     if not exe and os.name == "nt":
         options = sorted(
@@ -129,6 +123,25 @@ def render():
             exe = options[-1]
     if not exe:
         raise SystemExit("Install Blender 5.x or put blender on PATH for studio rendering.")
+    return exe
+
+
+def compact_display():
+    call(PY, "compact_pcb.py")
+    call(PY, "compact_display.py")
+    call(blender(), "--background", "--factory-startup", "--python-exit-code", "1",
+         "--python", "studio/compact.py")
+    call(PY, "-m", "unittest", "-v", "test_compact_pcb", "test_compact_display")
+
+
+def render():
+    call(PY, "rear_cad.py")
+    call(PY, "axle_section.py")
+    call(PY, "cushion_section.py")
+    call(PY, "registered_sections.py")
+    call(PY, "registered_sections.py","--rolling")
+    call(PY, "spring_cad.py","--mesh")
+    exe = blender()
     call(
         exe,
         "--background",
@@ -334,7 +347,7 @@ def regression():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene", "studio", "continuity", "host", "probes", "power_entry", "lead", "servo", "saddle", "compact", "compact_drive","xh","heat","sonar","coax","imu","drivers","timing","rtc","cradle","cradle_motion","pan","aj_scope"):
+    for js in ("lab", "scene", "studio", "continuity", "host", "probes", "power_entry", "lead", "servo", "saddle", "compact", "compact_drive", "compact_pcb", "compact_wheels", "installed", "xh","heat","sonar","coax","imu","drivers","timing","rtc","cradle","cradle_motion","pan","aj_scope"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -564,6 +577,10 @@ def pack():
             "compact_probes.py","be_probe_fit.py","probe_study.py","renders/probeBE.png",
             "compact_demo.py","compact_wheel.py","compact_explosion.py","compact_rims.py","compact_post.py","compact_post_fea.py","compact_clearance.py","web/post_stress.js","results/post-Outer.json","results/post-Inner.json","results/post-Inner.csv","results/post-Outer.csv","results/compact-clearance.json","results/compact-clearance.csv","fabrication/compact/O03.step","compact_core.py","compact_roller.py","compact_roller_verify.py","compact_bearing_view.py","compact_core_fit.py","fabrication/compact/O04.step","fabrication/compact/O04.svg","fabrication/compact/O04.stl","fabrication/compact/O05.step","fabrication/compact/MR52ZZ.step","compact_cap.py","fabrication/compact/Compact-cap.step","fabrication/compact/Compact-cap.stl","compact_rim_fit.py","compact_root_sections.py",
             "web/compact_lab.js","web/compact_replay.js","web/compact_wheels.js","web/compact_bearing.js","web/wheel_sequence.js","web/studio_light.js",
+            "compact_pcb.py","compact_display.py","test_compact_pcb.py","test_compact_display.py",
+            "results/compact-pcb.json","results/compact-display.json","fabrication/compact/pcb.bin",
+            "studio/compact.py","studio/installed.py","web/installed.js","web/compact_pcb.js",
+            "bench/compact_pcb.cjs","bench/compact_display.cjs","renders/pcbAF.png",
             "bench/compact_wheels.cjs","test_compact_wheels.py","fabrication/compact/wheels.bin","fabrication/compact/Wheels.md",
             "renders/wheelCompact.png","renders/wheelRoot.png","renders/wheelDome.png",
             "devkit.py","servo_exits.py","sourcing/devkit-top.csv","sourcing/devkit-outline.csv","renders/controllerB10.png",
@@ -1067,6 +1084,7 @@ def main():
             "test",
             "rebuild",
             "compact",
+            "compact-display",
             "feedback",
             "pack",
         ],
@@ -1084,6 +1102,8 @@ def main():
         return pack()
     if not PY.is_file():
         sys.exit("Run python project.py install first.")
+    if q.action == "compact-display":
+        return compact_display()
     if q.action == "lab":
         if not (EXPORT / "assembly.bin").is_file():
             prepare()
@@ -1222,6 +1242,7 @@ def main():
         feedback_trials()
         call(PY,"sonar_trials.py")
         call(PY,"sonar_study.py")
+        compact_display()
         call(PY,"-m","unittest","-v","test_compact","test_aw","test_ax","test_ay","test_az","test_ba","test_bb","test_bc","test_bd","test_compact_wheels","test_imu","test_xh","test_at","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
     if q.action in ("test", "rebuild"):
         verify()

@@ -1,3 +1,4 @@
+import {unpack,verifyBinary,wheelAssets} from '/installed.js';
 import {pcbView} from '/compact_pcb.js';
 import {insulated} from '/lead.js';
 import {entryView} from '/power_entry.js';
@@ -59,11 +60,11 @@ const views={
   demo:['Drive demo','',[70,-1320,850],[-100,0,44],1430,[]],
   drive:['Live drive','Escape stops the drive. After checking the jaws, choose 50 g pickup to watch the loaded fingers. The test ends in link loss.',
     [-410,-610,475],[0,0,53],630,[]],
-  built:['Compact chassis','The controller plugs directly into the upper deck. One printed guard protects both switches. Inspect the roller and hub sections in Wheel assemblies.',
-    [-285,-480,263],[6,0,67],405,[['Rear extension','21 mm'],['Rollers','9 per wheel'],['Upper deck','285 × 86 mm'],['Conductor length','3.508 m']]],
+  built:['Compact chassis','Zoom in to inspect the installed four-layer AF01 board, controller pins and wheel hardware. Open PCB to separate the layers.',
+    [-248,-480,355],[-10,0,65],391,[['Rear extension','21 mm'],['Rollers','9 per wheel'],['Upper deck','285 × 86 mm'],['Conductor length','3.508 m']]],
   guard:['Rear controls','Four through-bolts clamp the guard to a local stiffener. Toggle the levers to inspect the nominal power path.',
     [-233,-77,188],[-132,0,60],110,[['Guard body','10.5 g estimate'],['Travel','25°'],['Guard width','78 mm']]],
-  service:['Harness access','Upper modules and their leads hidden. Trace a net to see the board connections and the associated flying leads. Copper is projected onto the top face.',
+  service:['Harness access','Upper modules and their leads hidden. Trace a net to see the board connections and the associated flying leads. Inspect inner copper in the PCB tab.',
     [-56,-155,515],[-9,0,48],350,[['Terminations','144'],['Mating XH ports','10'],['Local sensor pairs','10']]],
   under:['Lower connections','Deck viewed from below with the lower chassis removed. The motor pairs, encoders and sonar unplug from this side.',
     [-30,-158,-440],[-7,0,44],345,[['Motor ports','4 × 2 pins'],['Encoder ports','2 × 4 pins'],['Sonar','4 pins']]],
@@ -112,7 +113,14 @@ async function mount(){
   async function read(path,kind='json'){
     const r=await fetch('/'+path);if(!r.ok)throw Error(path);return r[kind]();
   }
-  const [data,buf,wires,routes,world,motion]=await Promise.all([read('af-model.json'),read('compact/compact.bin','arrayBuffer'),read('af-wires.json'),read('af-routes.json'),read('world'),read('am-motion.json')]);
+  const [data,buf,wires,world,motion,display,wheels]=await Promise.all([
+    read('af-model.json'),read('compact/compact.bin','arrayBuffer'),read('af-wires.json'),
+    read('world'),read('am-motion.json'),read('compact-display.json'),wheelAssets()
+  ]);
+  if(display.model!==data.sha256||display.wheels!==wheels.info.sha256)
+    throw Error('Installed components and chassis revisions differ.');
+  await verifyBinary(buf,data.sha256,'Chassis');
+  const mounted=await pcb.mount(display);
   views.camera[5]=[['Travel','±'+motion.frames.at(-1).deg+'°'],['Pitch',motion.pitch+'° down'],
     ['Minimum bend',motion.metrics.bend_mm.toFixed(2)+' mm'],['Lead separation',motion.metrics.pair_mm.toFixed(2)+' mm']];
   const displayHeat=heatView();
@@ -123,20 +131,22 @@ async function mount(){
   scene.add(chassis);
   const parts=[];
   let underside=false;
-  const groups={},levers={},pads=[],leads=[],traces=[],mats=new Map();
-  function mat(color,metal=false){
-    const key=color+metal;
-    if(!mats.has(key))mats.set(key,new T.MeshStandardMaterial({color,roughness:metal?.32:.54,metalness:metal?.41:.035,side:T.DoubleSide}));
+  const groups={},levers={},leads=[],mats=new Map();
+  function mat(color,metal=false,roughness=metal?.32:.49,metalness=metal?.55:.035){
+    const key=[color,roughness,metalness].join('/');
+    if(!mats.has(key))mats.set(key,new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide}));
     return mats.get(key);
   }
   for(const [name,group,color,count,size,lo,step,off,idx] of data.parts){
-    const p=new Float32Array(count*3),q=new Uint16Array(buf,off,p.length);
-    for(let i=0;i<p.length;i++)p[i]=lo[i%3]+q[i]*step[i%3];
-    const geo=new T.BufferGeometry();
-    geo.setAttribute('position',new T.BufferAttribute(p,3));
-    geo.setIndex(new T.BufferAttribute(new (count<65536?Uint16Array:Uint32Array)(buf,idx,size),1));
-    geo.computeVertexNormals();
-    const item=new T.Mesh(geo,mat(color,/lever|nut|Pillar|M[1-4]x|bolt|screw|washer|bushing|Axle|Post/.test(name)));
+    if(!groups[group]){groups[group]=new T.Group();chassis.add(groups[group])}
+    if(name==='AF01'){
+      groups[group].add(mounted);
+      parts.push(mounted);
+      continue;
+    }
+    const placement=display.instances[name];
+    const geo=placement?wheels.load(placement[0]):unpack(buf,[count,size,lo,step,off,idx]);
+    const item=new T.Mesh(geo,mat(color,/lever|nut|Pillar|M[1-4](\.6)?x|bolt|screw|washer|bushing|Axle|Post|bearing|Link_|AF0[34]|Servo\/(BA_|AA01_J3_(?!1$))|AM_(microSD|shield|reg_pin|solder|reset)/.test(name)));
     if(/^AQ_(lands|toes|headers|shield|socket|pin|plug|crimp|ferrule)$/.test(name))item.material=mat(color,true);
     if(/^(Pin_|Terminal_|Core_)/.test(name)||(name.startsWith('AZ_')&&color!=='#30383e'&&!/^AZ_W04[258]_B$/.test(name)))item.material=mat(color,true);
     if(name.startsWith('Base/DevKit_pins_'))item.material=mat('#c8bda6',true);
@@ -166,15 +176,27 @@ async function mount(){
     if(name.includes('/TT_terminal'))item.material=mat('#d09847',true);
     if(name.includes('/TT_housing'))item.material=mat('#efb41f');
     if(name.includes('/TT_motor_can')||name.startsWith('AH_'))item.material=mat('#bfc4ca',true);
-    if(name.includes('/Spider_'))item.material=mat('#f4f1e7');
+    if(name.includes('/Spider_'))item.material=mat('#fbfbf4',false,.23,.12);
+    if(name==='AF02')item.material=mat('#2e404c',false,.32,.06);
+    if(name.startsWith('AH01'))item.material=mat('#343d46',false,.43);
+    if(name.includes('PCB'))item.material=mat(color,false,.33,.12);
+    if(/^(AM_(pad_|FPC_contact|antenna)|AQ_(pin|socket|lands|plug)|Servo\/BA_bar_)/.test(name))item.material=mat('#d5a44f',true);
+    if(name.startsWith('AG_')&&name.endsWith('Lands'))item.material=mat('#d5a44f',true);
+    if(name.startsWith('AG_')&&name.endsWith('Metallization'))item.material=mat('#b5bfc9',true);
+    if(name==='AQ_shield')item.material=mat('#b9b4ab',true,.44,.76);
+    if(name==='AM_optics')item.material=mat('#0f2037',true,.08);
+    if(name.includes('/Axle_lock_ring_'))item.material=mat('#171c24',false,.43);
     if(/\/(Wheel_(pin|screw)|Axle_(?!cushion|lock_ring)|Blind_bearing|Outer_bearing)/.test(name))item.material=mat('#b5bfc9',true);
-    if(/\/(Hub|Rim)_/.test(name))item.material=mat('#34373c');
-    if(name.includes('/Roller_'))item.material=mat('#202228');
+    if(/\/(Hub|Rim)_/.test(name))item.material=mat('#34373c',false,.31,.08);
+    if(/\/(Roller|Axle_cushion)_/.test(name))item.material=mat('#202228',false,.61);
     if(name.includes('/Core_'))item.material=mat('#60869a');
+    if(placement){
+      item.applyMatrix4(new T.Matrix4().set(...placement[1],0,0,0,1));
+      item.userData.wheel=placement[0];
+    }
     item.name=name;
     parts.push(item);
     if(/^AK_.*_(tab_|joint_|fillet_|barrel|C1_|J1_|positive)/.test(name))item.material=mat(color,true);
-    if(!groups[group]){groups[group]=new T.Group();chassis.add(groups[group])}
     if(name.endsWith('_lever')){
       const sw=name.split('_')[0],pivot=new T.Group();
       pivot.position.set(-142.5,sw==='MAIN'?-19:19,65.39);
@@ -189,7 +211,7 @@ async function mount(){
   artwork.setAttribute('position',new T.Float32BufferAttribute(data.screen.flat(2),3));
   artwork.setIndex(data.screen.flatMap((q,i)=>[4*i,4*i+1,4*i+2,4*i,4*i+2,4*i+3]));
   board.add(new T.Mesh(artwork,new T.MeshBasicMaterial({color:'#c7c5bc'})));
-  for(const [label,x,y,z,h,finish] of data.legends){
+  function marking(label,h,finish='ink'){
     const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
     const font='600 72px Arial, sans-serif';
     ctx.font=font;
@@ -203,9 +225,30 @@ async function mount(){
     map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
     const print=new T.Mesh(new T.PlaneGeometry(canvas.width*h/72,canvas.height*h/72),
       new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}));
+    return print;
+  }
+  for(const [label,x,y,z,h,finish] of data.legends){
+    const print=marking(label,h,finish);
     print.position.set(34.63-y,x-12.7,z);
     print.rotation.z=Math.PI/2;
     board.add(print);
+  }
+  const guard=parts.find(m=>m.name==='AF02');
+  for(const [label,y,z] of [['CUT',7,59.11],['MAIN',-7,59.15]]){
+    const print=marking(label,3.45);
+    print.position.set(-142,y,z);
+    guard.add(print);
+  }
+  const cameraBoard=parts.find(m=>m.name==='AM_PCB');
+  const forward=new T.Vector3(...motion.forward),up=forward.clone().cross(new T.Vector3(0,1,0));
+  for(const [i,pins] of ['5V G 12 13 15 14 2 4','3V 16 0 G V RX TX G'].entries()){
+    for(const [j,label] of pins.split(' ').entries()){
+      const print=marking(label,.91);
+      print.position.fromArray(motion.eye).addScaledVector(forward,-11.007).addScaledVector(up,-8.39+j*2.54);
+      print.position.y+=(i?1:-1)*9.67;
+      print.rotation.set(T.MathUtils.degToRad(90-motion.pitch),0,-Math.PI/2,'ZYX');
+      cameraBoard.add(print);
+    }
   }
   // A rotation-minimising frame on the physical jacket centreline avoids
   // interpolation through nearby components on a tight bend.
@@ -213,32 +256,14 @@ async function mount(){
     const pts=(w.insulation||w.jacket||w.outer||w.points).map(p=>new T.Vector3(...p));
     const path=new T.CurvePath();
     pts.slice(1).forEach((p,i)=>path.add(new T.LineCurve3(pts[i],p)));
-    const sides=w.start.startsWith('CH')?48:16;
+    const sides=w.start.startsWith('CH')?48:32;
     const mesh=new T.Mesh(insulated(path,Math.max(24,Math.ceil(w.mm*5)),w.r,sides),mat(w.color));
+    mesh.name='Harness/'+w.name;
     chassis.add(mesh);leads.push([mesh,w]);
   }
   const select=$('afNet'), contacts={};
-  function conductor(net,geom,color,order=1){
-    const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({color,depthTest:false,depthWrite:false,transparent:true}));
-    mesh.renderOrder=order;
-    scene.add(mesh);traces.push([mesh,net]);return mesh;
-  }
-  for(const [k,[net,x,y,d,h]] of Object.entries(data.pads)){
+  for(const [k,[net]] of Object.entries(data.pads)){
     if(net)(contacts[net]??=[]).push(k);
-    const ring=new T.RingGeometry(h/2,d/2,24);
-    const pad=new T.Mesh(ring,mat('#e9b958',true));
-    pad.position.set(x,y,46.02);groups.deck.add(pad);pads.push(pad);
-    conductor(net,ring,0xffebbd,3).position.copy(pad.position);
-  }
-  for(const r of routes){
-    for(let i=1;i<r.path.length;i++){
-      const [x,y,l]=r.path[i-1],[u,v,m]=r.path[i];
-      if(l!==m){
-        conductor(r.net,new T.RingGeometry(.25,.51,16),0xfafafa,2).position.set(x,y,46.05);continue;
-      }
-      const t=conductor(r.net,new T.PlaneGeometry(Math.hypot(x-u,y-v)+r.width*.4,r.width),[0xfab059,0x55cfea,0xc791ff][l]);
-      t.position.set((x+u)/2,(y+v)/2,46.04);t.rotation.z=Math.atan2(v-y,u-x);
-    }
   }
   for(const net of [...new Set([...Object.keys(contacts),...wires.map(w=>w.net)])].sort())select.add(new Option(net,net));
   const mountView=cradleView(scene,chassis,draw,mat,inboard=>{
@@ -463,10 +488,9 @@ async function mount(){
     $('azJoint').textContent=route?'Both ends meet in the nominal STEP model. Physical continuity still needs testing.':chain.join(' → ');
     $('afHint').textContent=w.start+'   →   '+w.end;
     for(const g of Object.values(groups))g.visible=true;
-    for(const [m] of traces)m.visible=false;
+    pcb.traceMounted('');
     const mate=w.group==='pack'?'BAT'+w.name.at(-1):'';
     for(const [m,v] of leads)m.visible=v===w||v.name===mate;
-    for(const m of pads)m.visible=false;
     if(near)return compareJackets(w,spacing.nearest[w.name]);
     if(access){
       const {phase,sign,blocks}=access;
@@ -475,7 +499,6 @@ async function mount(){
       $('afDesc').textContent='Five formed leads between AF01 and the servo board. Pick a pin to move the tool.';
       $('afHint').textContent='Tool access · '+phase+' · other components hidden';
       for(const [m,v] of leads)m.visible=v.name.startsWith('AA1.')||(plugs&&v.group==='PAN');
-      for(const m of pads)m.visible=true;
       for(const m of parts)m.visible=m.name==='AF01'||m.name.startsWith('Servo/AA01_')||
           m.name.startsWith('AZ_AA1.')||blocks.includes(m.name)||
           (plugs&&(m.name==='ServoPlug_0'||/^AZ_W04[234]_/.test(m.name)));
@@ -502,10 +525,7 @@ async function mount(){
       if(a&&w.start.startsWith('CH'))byName.get('ServoPlug_'+w.start[2]).visible=true;
       if(!a&&w.window_mm)byName.get('AK_'+w.group+'_PCB').visible=true;
       if(!a&&w.group==='CAM')byName.get('AM_pad_'+(w.name==='CAM1'?5:6)).visible=true;
-      if(chain.includes('AF01')){
-        byName.get('AF01').visible=true;
-        for(const m of pads)m.visible=true;
-      }
+      if(chain.includes('AF01'))byName.get('AF01').visible=true;
     }
     const box=new T.Box3();
     for(const p of w.points)box.expandByPoint(new T.Vector3(...p));
@@ -536,9 +556,7 @@ async function mount(){
         m.visible=!net||/^(AM_|AQ_|AK_|Base\/(BLE_module|MG90D_pigtail|Blower5015)|ServoPlug_|(Sleeve|Core|Terminal|Pin)_)/.test(m.name);
       }
     }
-    // The schematic wire overlay belongs to service views. The PCB has
-    // its own drilled, depth-tested artwork for each net on each foil.
-    for(const [m,n] of traces)m.visible=id!=='deck'&&!!net&&n===net;
+    pcb.traceMounted(id==='deck'?'':net);
     if(id==='deck')pcb.highlight(net);
     for(const [m,w] of leads)m.visible=id==='controller'?false:id==='tap'?w.group==='JAW_R':net?w.net===net:id!=='deck'&&id!=='cooler'&&id!=='power'&&id!=='reservoir'&&
       (id!=='service'||!['RF','FAN','CAM','PAN','BLE'].includes(w.group))&&
@@ -563,16 +581,19 @@ async function mount(){
   chassis.add(cutaway);cutaway.visible=false;
   const sectionData=await read('au-section.json');
   for(const [name,{v,t}] of Object.entries(sectionData)){
+    if(name==='AF01')continue; // The real stack remains under the cooler.
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.Float32BufferAttribute(v,3));
     geo.setIndex(t);geo.computeVertexNormals();
-    const m=new T.Mesh(geo,mat({wall:'#df8322',AF07:'#b89f78',AF01:'#164f47'}[name]));
+    const m=new T.Mesh(geo,mat({wall:'#df8322',AF07:'#b89f78'}[name]));
     m.castShadow=m.receiveShadow=true;
     m.name=name;cutaway.add(m);
   }
   const tray=cutaway.getObjectByName('wall');
-  const focus=parts.filter(m=>/^(AU0[23]$|AG_L_|Link_L\.|Base\/M1\.6x5_[12]$)/.test(m.name));
+  const focus=parts.filter(m=>/^(AF01$|AU0[23]$|AG_L_|Link_L\.|Base\/M1\.6x5_[12]$)/.test(m.name));
   const sun=scene.children.find(o=>o.isDirectionalLight);
+  const fill=scene.children.filter(o=>o.isDirectionalLight)[1];
+  const fillHome=fill.position.clone();
   const sunHome=sun.position.clone(),targetHome=sun.target;
   const aim=new T.Object3D();
   scene.add(aim);
@@ -585,27 +606,35 @@ async function mount(){
   renderer.shadowMap.type=T.PCFSoftShadowMap;
   function isolate(active){
     cutaway.visible=active;
+    // Keep the grazing reflection off the copper and module shield.
+    if(['built','drive','demo','service','under'].includes(id))fill.position.set(5,2,1);
+    else fill.position.copy(fillHome);
     renderer.toneMapping=T.ACESFilmicToneMapping;
     renderer.toneMappingExposure=active?1.15:1.08;
-    const close=id==='controller'||id==='tap',lit=active||close;
-    for(const m of details)m.castShadow=m.receiveShadow=close;
-    const half=id==='controller'?36:id==='tap'?12:22;
-    aim.position.set(...(close?views[id][3]:[-99,-22,58]));
-    Object.assign(sun.shadow.camera,{left:-half,right:half,top:half,bottom:-half,near:4,far:145});
+    const close=id==='controller'||id==='tap',assembled=id==='built',lit=active||close||assembled;
+    for(const m of parts)if(m.isMesh)m.castShadow=m.receiveShadow=assembled;
+    for(const [m] of leads)m.castShadow=m.receiveShadow=assembled;
+    for(const m of details)m.castShadow=m.receiveShadow=assembled||close;
+    const half=assembled?196:id==='controller'?36:id==='tap'?12:22;
+    aim.position.set(...(close||assembled?views[id][3]:[-99,-22,58]));
+    Object.assign(sun.shadow.camera,{left:-half,right:half,top:half,bottom:-half,near:4,far:assembled?950:145});
     sun.shadow.camera.updateProjectionMatrix();
     sun.shadow.normalBias=close?.013:.055;
-    sun.shadow.bias=close?-.000065:-.00032;
+    sun.shadow.bias=assembled?-.00002:close?-.000065:-.00032;
+    // Assembly is static during orbit. Rebuild the depth map on entry
+    // and reuse it while zooming into the drilled deck and wheel hardware.
+    renderer.shadowMap.autoUpdate=!assembled;
+    renderer.shadowMap.needsUpdate=lit;
     renderer.shadowMap.enabled=sun.castShadow=lit;
     sun.target=lit?aim:targetHome;
     sun.position.copy(sunHome);
-    if(lit)sun.position.multiplyScalar(11).add(aim.position);
+    if(lit)sun.position.multiplyScalar(assembled?75:11).add(aim.position);
     if(id==='controller')sun.position.set(-43,21,125);
     if(id==='tap'&&underside)sun.position.set(163,-52,-19);
-    hemi.intensity=close?.78:1.5;
-    scene.environmentIntensity=close?.27:.43;
-    for(const m of focus)m.castShadow=m.receiveShadow=active;
+    hemi.intensity=assembled?.68:close?.78:id==='demo'||id==='drive'?.93:1.5;
+    scene.environmentIntensity=assembled?.38:close?.27:.43;
+    for(const m of focus)m.castShadow=m.receiveShadow=active||assembled;
     if(active){
-      groups.deck.visible=false;
       for(const m of parts)m.visible=focus.includes(m);
       $('auHeight').value=0;lift();
     }
@@ -640,14 +669,16 @@ async function mount(){
     $('azDetails').hidden=true;
     $('azWirePanel').hidden=key!=='service';
     $('afInfo').scrollTop=0;
-    for(const m of pads)m.visible=true;
-    if(key==='studio'||key==='entry')select.value='';
+    // Only a request from the harness selector carries a net across tabs.
+    // A hash change straight from the PCB inspector must restore every lead.
+    if(key!=='service'||!['built','guard'].includes(id))select.value='';
     if(id==='feed')feed.close();
-    if(key==='timing'||key==='drivers'||key==='imu'||key==='feed'||key==='plugs'||key==='cooler')select.value='';
     const cooling=key==='cooler';
     $('auPanel').hidden=!cooling;
 
     id=key;
+    const density=['built','service','under'].includes(id)?2:1;
+    renderer.setPixelRatio(Math.min(2.5,Math.max(devicePixelRatio,density)));
     pan.open(id);run.preview(id==='camera');
     const tap=id==='tap',controller=id==='controller';
     $('akPanel').hidden=!tap;
@@ -657,10 +688,6 @@ async function mount(){
       const n=m.name;
       if(controller)m.visible=/^Base\/(B10_|ESP32_S3_1U_|DevKit_)/.test(n)||(n.startsWith('AQ_')&&!['AQ_plug','AQ_crimp','AQ_ferrule'].includes(n));
       else m.visible=!tap||((n.startsWith('AK_JAW_R_')||/^Base\/MG90D_.*_1$/.test(n)||n.startsWith('Base/MG90D_pigtail_1_'))&&!(underside&&n.endsWith('_seal')));
-    }
-    if(controller){
-      select.value='';
-      for(const m of pads)m.visible=false;
     }
     const live=id==='drive',simulation=live||id==='demo';
     const scope=id==='studio'||id==='timing'||id==='scope'||id==='sonar'||id==='heat';
@@ -673,6 +700,7 @@ async function mount(){
     $('afNet').hidden=$('afNetLabel').hidden=controller||tap||cooling||simulation||scope||id==='entry'||id==='drivers'||id==='imu'||id==='plugs'||id==='feed'||id==='mount'||id==='camera'||id==='power'||id==='reservoir';
     $('afLinks').hidden=controller||tap||cooling||simulation||scope||id==='entry'||id==='drivers'||id==='imu'||id==='plugs'||id==='feed'||id==='mount'||id==='camera';
     $('afSwitch').hidden=id!=='guard';
+    $('builtViews').hidden=id!=='built';
     $('afTitle').textContent=title;$('afDesc').textContent=desc;
     $('afFacts').replaceChildren(...metrics.map(([k,v])=>{
       const d=document.createElement('div'),b=document.createElement('b');b.textContent=v;d.append(k,b);return d;
@@ -683,7 +711,7 @@ async function mount(){
     }
     isolate(cooling);
     const deck=id==='deck';
-    orbit.maxZoom=deck?140:18;
+    orbit.maxZoom=deck?140:['built','service','under','demo','drive'].includes(key)?100:18;
     select.options[0].textContent=deck?'All board nets':'All wiring';
     for(const o of select.options)o.hidden=deck&&!!o.value&&!contacts[o.value];
     width=span;
@@ -706,8 +734,22 @@ async function mount(){
     }else if(id==='demo'){
       levers.MAIN.rotation.y=levers.CUT.rotation.y=0;
       replay.open();
-    }else switches();
+    }else {
+      if(id==='built')renderer.shadowMap.needsUpdate=true;
+      switches();
+    }
   }
+  // Change only the camera. Keep the entire chassis, roof and wiring
+  // installed so that these macro views also reveal real obstructions.
+  for(const b of all('#builtViews button'))b.onclick=()=>{
+    const full=b.value==='full',top=b.value==='top';
+    const [,,position,target,span]=views.built;
+    width=full?span:top?121:120;
+    cam.zoom=1;
+    cam.position.set(...(full?position:top?[-32,-190,550]:[-483,-222,-187]));
+    orbit.target.set(...(full?target:top?[3,0,51]:[-108,-18,44]));
+    orbit.update();resize();
+  };
   $('awTiming').onclick=()=>show('timing');
   $('axBack').onclick=()=>show('drivers');
   $('ahDriver').onclick=()=>{

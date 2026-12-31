@@ -25,7 +25,8 @@ export function entryView(scene,parts,leads,mat,report,tools,draw,focus){
   }
   for(const m of parts){
     if(m.name.startsWith('Servo/')&&!m.name.includes('J3_screw_'))copy(board,m);
-    if(m.name==='AF01'||/^(AWR_|AWL_|Pin_ENCF|ROE)/.test(m.name))copy(deck,m);
+    if(m.name==='AF01')deck.add(m.clone());
+    else if(/^(AWR_|AWL_|Pin_ENCF|ROE)/.test(m.name))copy(deck,m);
   }
   const housing=board.getObjectByName('Servo/AA01_J3_1');
   const pin=board.getObjectByName('Servo/AA01_contact_J4.2_1'),normal=pin.material;
