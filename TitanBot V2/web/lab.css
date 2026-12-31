@@ -770,6 +770,15 @@ article .row a {
 @media(max-width:600px){#ajChart{padding:138px 1px 44px}#afBar{right:9px;left:9px;top:9px}#afStage:has(#ajChart:not([hidden])){min-height:455px}}
 
 #ahStation {margin-bottom:13px}
+#ahForkMode {display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+#ahForkMode button {flex:auto;font-size:12px;min-height:32px;padding:4px}
+#ahForkMode button[aria-pressed=true],#ahFork[aria-pressed=true] {color:#112536;background:#74e6cf}
+#ahSection {position:absolute;left:14px;bottom:58px;width:clamp(112px,21%,196px);background:#10202df7;
+  border:1px solid #516678;border-radius:12px;color:#f1f7fb;padding:10px;text-align:center;font-size:13px;pointer-events:none}
+#ahSection svg {display:block;width:100%;margin:8px auto}
+#ahSection output {color:#f7cf70;font:13px Consolas,monospace}
+@media(max-width:600px){#ahSection{left:6px;bottom:55px;width:94px;padding:6px;font-size:11px}
+#ahSection output{font-size:11px}}
 #ahGauge {border-block:1px solid var(--line);margin:6px 0;padding:8px 0}
 #ahGauge summary {color:var(--green);cursor:pointer;font-size:13px}
 #afInfo #ahGauge label {display:flex;justify-content:space-between;align-items:center;margin:5px 0}

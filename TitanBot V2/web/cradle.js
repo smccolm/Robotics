@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {STLLoader} from '/STLLoader.js';
 
-import {ramp,crossPose,heights,checkHeight,dryPass} from '/cradle_motion.js';
+import {ramp,crossPose,forkPose,heights,checkHeight,dryPass} from '/cradle_motion.js';
 
 // Clone the four stationary STEP assemblies before the
 // rolling joints are created. The installed motor datum is the slider end.
@@ -11,16 +11,32 @@ export function cradleView(scene,chassis,draw,mat,look){
   // Only the bench view needs the printable tools. Share each actual STL
   // between the two matching stations and both orientations.
   const geometry=new Map();
+  const fork=new T.Mesh(new T.BufferGeometry(),mat('#35c9b3'));
+  let usingFork=false,stuck=false,fromPreview=false;
+  function setFork(enabled){
+    usingFork=enabled;
+    fork.visible=false;
+    $('ahForkMode').hidden=$('ahSection').hidden=!enabled;
+    $('ahFork').setAttribute('aria-pressed',enabled);
+    slider.setAttribute('aria-label',enabled?'Centering fork progress':'Motor assembly progress');
+    if(enabled&&!geometry.has('fork')){
+      const pending=new STLLoader().loadAsync('/compact/AH06.stl');
+      geometry.set('fork',pending);
+      pending.then(g=>{fork.geometry=g;fork.userData.ready=true})
+        .catch(()=>{fork.userData.failed=true})
+        .finally(()=>{if(usingFork)update()});
+    }
+  }
   function loadHolder(holder,grade){
     if(!geometry.has(grade))geometry.set(grade,new STLLoader().loadAsync('/compact/AH05-G'+grade+'.stl'));
     geometry.get(grade).then(g=>{
       holder.geometry=g;
       holder.userData.ready=true;
-      if(holder===current.holder&&current.fixture.visible&&!current.light.visible&&!sorter.open)update();
+      if(holder===current.holder&&current.fixture.visible&&!current.light.visible&&!sorter.open&&!holes.visible)update();
     }).catch(e=>{
       console.error(e);
       holder.userData.failed=true;
-      if(holder===current.holder&&current.fixture.visible&&!current.light.visible&&!sorter.open)update();
+      if(holder===current.holder&&current.fixture.visible&&!current.light.visible&&!sorter.open&&!holes.visible)update();
     });
   }
   function build(tag){
@@ -83,7 +99,9 @@ export function cradleView(scene,chassis,draw,mat,look){
   const sorter=$('ahIdentify'),marks=new T.Group();
   scene.add(marks);
   marks.visible=false;
-  function leader(text,color){
+  const holes=new T.Group();
+  scene.add(holes);holes.visible=false;
+  function leader(text,color,group=marks){
     const canvas=document.createElement('canvas');
     canvas.width=512;canvas.height=112;
     const ctx=canvas.getContext('2d');
@@ -93,20 +111,44 @@ export function cradleView(scene,chassis,draw,mat,look){
     const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
     const label=new T.Sprite(new T.SpriteMaterial({map,depthTest:false,depthWrite:false}));
     label.scale.set(25,5.47,1);label.renderOrder=12;
-    const dot=new T.Mesh(new T.SphereGeometry(.94),new T.MeshBasicMaterial({color,depthTest:false}));
+    const dot=new T.Mesh(group===holes?new T.TorusGeometry(1.8,.2,8,40):new T.SphereGeometry(.94),new T.MeshBasicMaterial({color,depthTest:false}));
+    if(group===holes)dot.rotation.x=Math.PI/2;
     const line=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color,depthTest:false}));
     dot.renderOrder=line.renderOrder=11;
-    marks.add(label,line,dot);
-    return (x,y,z,u,v)=>{
+    group.add(label,line,dot);
+    return (x,y,z,u,v,w=15)=>{
       dot.position.set(81+x,25.5+y,z);
-      label.position.set(81+u,25.5+v,15);
+      label.position.set(81+u,25.5+v,w);
       line.geometry.setFromPoints([dot.position,label.position]);
       line.geometry.computeBoundingSphere();
     };
   }
   const endLabel=leader('Overhang','#80f6dc'),slotLabel=leader('Slot','#ffbc70');
-  function showLoose(){
+  const roofLabel=leader('1 · Roof','#80f6dc',holes),footLabel=leader('2 · Foot','#80f6dc',holes);
+  const tabLabel=leader('Tab · free','#ffbc70',holes);
+  function showHoles(){
     stop();slider.value=0;update();
+    for(const p of pieces){
+      p.visible=p.name.includes('/TT_');
+      if(p.visible)p.position.z=current.grade===2?6.2:6.1;
+    }
+    // Bare motor on the bench, viewed toward the screw heads. The third
+    // Ø3 hole passes through only 2.8 mm of the ear beyond the shaft.
+    const sign=current.sx*hand;
+    roofLabel(0,9.3,2.4,-23*sign,10,-5);
+    footLabel(0,9.3,20,-23*sign,10,32);
+    tabLabel(34.6*sign,1.4,11.2,33*sign,10,32);
+    holes.visible=true;
+    look('holes');
+    $('ahStep').textContent='Choose the two full-width holes';
+    $('ahHelp').textContent='Use the pair between the shaft and the metal motor can. They pass through 18.6 mm of case. The third hole goes through a 2.8 mm tab and stays empty.';
+    $('ahGrade').textContent='Choose Show key to fit the gearbox. Both screw tips must pass freely before starting either nut.';
+    $('afHint').textContent='Adafruit 3777   ·   Driver side   ·   Cradle removed';
+    slider.setAttribute('aria-valuetext','Bare motor');
+    draw();
+  }
+  function showLoose(){
+    setFork(false);stop();slider.value=0;update();
     for(const p of pieces)if(p.name.includes('/TT_'))p.visible=false;
     const sign=current.sx*hand;
     current.bench.material=mat('#152632');
@@ -137,10 +179,15 @@ export function cradleView(scene,chassis,draw,mat,look){
       station.value+' shape matches. Verify the grade separately, then seat the round boss in the slot.';
   }
   slot.onchange=tongue.onchange=identify;
+  function facing(){
+    $('ahFacing').textContent=usingFork?
+      'Roof down. View from the '+(hand>0?'nut':'screw head')+' side. Shaft on your '+(current.sx>0?'right.':'left.') :
+      'Roof down, heads toward you. Shaft on your '+(current.sx*hand>0?'left':'right')+
+      '. Boss on the '+(hand>0?'far side by the nuts.':'near side by the heads.');
+  }
   function gauge(){
     identify();
-    $('ahFacing').textContent='Roof down, heads toward you. Shaft on your '+(current.sx*hand>0?'left':'right')+
-      '. Boss on the '+(hand>0?'far side by the nuts.':'near side by the heads.');
+    facing();
     const [low,high]=heights(current.grade);
     $('ahLowTarget').textContent=low.toFixed(3)+' mm';
     $('ahHighTarget').textContent=high.toFixed(3)+' mm';
@@ -231,11 +278,39 @@ export function cradleView(scene,chassis,draw,mat,look){
   $('ahCatch').onclick=()=>setFit(20,0,2);
   $('ahSecond').onclick=()=>setFit(10,15,1);
   $('ahClear').onclick=()=>setFit(0,0,0);
+  function showFork(t,{lift,shift}){
+    const {sx,grade}=current;
+    if(fork.parent!==fixture)fixture.add(fork);
+    fork.position.set(71.65*sx,25.5*hand-10.45,(grade===2?15.1:15.2)-4/Math.sqrt(3)-lift);
+    fork.visible=!!fork.userData.ready;
+    $('ahLoose').setAttribute('aria-pressed',!stuck);
+    $('ahJammed').setAttribute('aria-pressed',stuck);
+    $('ahPin').setAttribute('cx',shift);
+    $('ahNose').setAttribute('transform','translate(0 '+(-4/Math.sqrt(3)-lift)+')');
+    $('ahDrift').value=shift.toFixed(3)+' mm off';
+    const [title,detail]=t<25?
+      ['Lower the fork','Disconnect power. With the roof flat, lower the V into the flared slot. Leave both screws out.']:
+      stuck?['Stop at first contact','The case cannot slide. Withdraw the fork. Clear the slot and check the roof seat. Never wedge the tool or force either screw.']:
+      t<42?['Center the boss','Steady the case and slide it gently until both faces touch. Stop if it sticks. The animation assumes free sliding.']:
+      t<82?['Check both screws','Keep the tool square. Slide the screw nearest the roof through by hand, then the other. Stop if either catches.']:
+      ['Lift the fork out','Leave both screws through the motor. Remove the fork before fitting nuts. Choose Clear nut seats to continue.'];
+    $('ahStep').textContent=title;
+    slider.setAttribute('aria-valuetext',title);
+    $('ahHelp').textContent=detail;
+    $('afHint').textContent=stuck&&t>=25?'Stop   ·   Boss stuck against one edge':
+      'AH06   ·   View from the '+(hand>0?'nut':'screw head')+' side';
+    $('ahGrade').textContent=fork.visible?
+      'One removable fork fits all four corners. Test fork play checks a 0.10 mm residual shift with the same 0.06 mm entry miss as At slot edge.':
+      fork.userData.failed?'Fork STL unavailable. Use the guide in the kit.':'Loading AH06…';
+  }
   let frame;
   function update(){
-    fit.hidden=true;light.visible=false;marks.visible=false;
+    fit.hidden=true;light.visible=false;marks.visible=false;holes.visible=false;
+    facing();
     current.bench.material=mat('#465969');
-    const t=Number(slider.value);
+    const progress=Number(slider.value);
+    const locator=usingFork?forkPose(progress,stuck):null;
+    const t=locator?.assembly??progress;
     const [,title,help]=guide.findLast(([at])=>at<=t);
     $('ahStep').textContent=title;$('ahHelp').textContent=help;
     slider.setAttribute('aria-valuetext',title);
@@ -258,7 +333,11 @@ export function cradleView(scene,chassis,draw,mat,look){
       : 'Drag to orbit   ·   Scroll to zoom   ·   Right-drag to pan';
     for(const p of pieces){
       const n=p.name;
-      if(n.includes('/TT_')){p.visible=true;p.position.z=-27*(1-ramp(t,3,21))}
+      if(n.startsWith('AH01-'))p.visible=true;
+      if(n.includes('/TT_')){
+        p.visible=true;p.position.z=-27*(1-ramp(t,3,21));
+        p.position.x=locator?-locator.shift:0;
+      }
       if(n.startsWith('AH02')){
         p.visible=t>=96;p.position.z=-11*(1-ramp(t,96,100));
       }
@@ -280,19 +359,23 @@ export function cradleView(scene,chassis,draw,mat,look){
       key.visible=pose.tool;
       key.position.y=hand*(16.1+8*pose.lift);
     });
+    if(locator)showFork(progress,locator);
     draw();
   }
-  function stop(){cancelAnimationFrame(frame);frame=null;play.textContent='Play assembly'}
+  function stop(){cancelAnimationFrame(frame);frame=null;play.textContent=usingFork?'Play alignment':'Play assembly'}
   function animate(){
     if(frame){stop();return}
-    if(Number(slider.value)>=100)slider.value=0;
-    if(Number(slider.value)===0||light.visible)look(false);
+    const end=usingFork&&stuck?25:100;
+    if(Number(slider.value)>=end||(usingFork&&fromPreview))slider.value=0;
+    fromPreview=false;
+    if(Number(slider.value)===0||light.visible)look(usingFork?'fork':false);
     play.textContent='Pause';
-    const start=performance.now()-Number(slider.value)*210;
+    const speed=usingFork?110:210;
+    const start=performance.now()-Number(slider.value)*speed;
     function tick(now){
-      slider.value=Math.min(100,(now-start)/210);
+      slider.value=Math.min(end,(now-start)/speed);
       update();
-      if(Number(slider.value)<100)frame=requestAnimationFrame(tick);else stop();
+      if(Number(slider.value)<end)frame=requestAnimationFrame(tick);else stop();
     }
     frame=requestAnimationFrame(tick);
   }
@@ -307,7 +390,8 @@ export function cradleView(scene,chassis,draw,mat,look){
     if(!current.holder.userData.ready)loadHolder(current.holder,current.grade);
     fixture.visible=true;
     if(sorter.open){showLoose();return}
-    look(false);update();
+    if(holes.visible){showHoles();return}
+    look(usingFork?'fork':false);update();
   };
   // The controls stack below the model on phones. Return the requested
   // inspection to view without moving the page during a slider drag.
@@ -315,11 +399,23 @@ export function cradleView(scene,chassis,draw,mat,look){
     if(e.target.closest('button')&&matchMedia('(max-width:860px)').matches)
       $('afView').scrollIntoView({block:'nearest'});
   });
-  $('ahPanel').querySelector('.afActions').addEventListener('click',()=>{
+  $('ahPanel').querySelector('.afActions').addEventListener('click',e=>{
+    if(usingFork&&e.target.closest('button:not(#ahPlay):not(#ahFork)'))setFork(false);
     if(sorter.open){sorter.open=false;look(false);update()}
   },true);
   play.onclick=animate;
-  slider.oninput=()=>{stop();if(light.visible||sorter.open)look(false);sorter.open=false;update()};
+  slider.oninput=()=>{fromPreview=false;stop();if(light.visible||sorter.open||holes.visible)look(false);sorter.open=false;update()};
+  function previewFork(jam){
+    setFork(true);stop();fromPreview=true;stuck=jam;slider.value=jam?25:42;look('fork');update();
+  }
+  $('ahFork').onclick=()=>{
+    if(usingFork){setFork(false);stop();slider.value=21;look(false);update()}
+    else previewFork(false);
+  };
+  $('ahLoose').onclick=()=>previewFork(false);
+  $('ahJammed').onclick=()=>previewFork(true);
+  $('ahLimit').onclick=()=>{$('ahSight').click();setFit(0,0,0,6,10)};
+  $('ahMap').onclick=showHoles;
   $('ahKey').onclick=()=>{stop();slider.value=0;look(hand>0);update()};
   $('ahSight').onclick=()=>{
     stop();slider.value=21;look('bores');update();light.visible=true;fit.hidden=false;dryFit();draw();
@@ -330,7 +426,7 @@ export function cradleView(scene,chassis,draw,mat,look){
   $('ahLow').onclick=()=>{stop();slider.value=45;look('holder');update()};
   $('ahHigh').onclick=()=>{stop();slider.value=56;look('holder');update()};
   $('ahHandle').onclick=()=>{stop();slider.value=68;look('tool');update()};
-  return active=>{stop();light.visible=false;fit.hidden=true;marks.visible=false;sorter.open=false;fixture.visible=active;$('ahPanel').hidden=!active;if(active){
+  return active=>{holes.visible=false;setFork(false);stop();light.visible=false;fit.hidden=true;marks.visible=false;sorter.open=false;fixture.visible=active;$('ahPanel').hidden=!active;if(active){
     if(!current.holder.userData.ready)loadHolder(current.holder,current.grade);
     update();
   }};

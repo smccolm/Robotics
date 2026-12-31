@@ -7,7 +7,10 @@ test_stations (test_ag.Installed.test_stations) ... ok
 test_tool_access (test_ag.Installed.test_tool_access) ... ok
 test_trials (test_ag.Installed.test_trials) ... ok
 test_assembly_motion (test_aj.Assembly.test_assembly_motion) ... ok
+test_centering_fork (test_aj.Assembly.test_centering_fork) ... ok
 test_edge (test_aj.Assembly.test_edge) ... ok
+test_factory_mounting_holes (test_aj.Assembly.test_factory_mounting_holes) ... ok
+test_fork_motion (test_aj.Assembly.test_fork_motion) ... ok
 test_holder (test_aj.Assembly.test_holder) ... ok
 test_misalignment (test_aj.Assembly.test_misalignment) ... ok
 test_off_center_hand (test_aj.Assembly.test_off_center_hand) ... ok
@@ -209,10 +212,10 @@ test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequenc
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
-test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
-test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
-test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... Executing <Task pending name='Task-122' coro=<RequestHandler._handle_request() running at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:577> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:449> cb=[Task.task_wakeup()] created at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:682> took 0.187 seconds
+test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... Executing <Task pending name='Task-91' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1467> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.219 seconds
 ok
+test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
+test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
 test_adapter_first_contact (test_lab.WheelTests.test_adapter_first_contact) ... ok
 test_depth_selected_population (test_lab.WheelTests.test_depth_selected_population) ... ok
 test_drive_population (test_lab.WheelTests.test_drive_population) ... ok
@@ -379,6 +382,6 @@ test_registration (test_xh.Headers.test_registration) ... ok
 test_springs (test_xh.Headers.test_springs) ... ok
 
 ----------------------------------------------------------------------
-Ran 367 tests in 234.329s
+Ran 370 tests in 223.933s
 
 OK

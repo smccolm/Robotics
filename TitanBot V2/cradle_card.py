@@ -210,6 +210,57 @@ def build():
             text(left+6,top+70,"Center boss. Sight both holes. Slide in M2.5 x 30 screws by hand. Stop if tight.",9,ink)
             text(left+6,top+76,"Pull both back 4 mm. Start each nut one turn. Remove the holder each time.",9,ink)
         pdf.savefig(fig)
+        ax.clear()
+        ax.set(xlim=(0,297),ylim=(210,0))
+        ax.axis("off")
+        text(12,13,"TITANBOT   /   FIND BOTH MOTOR HOLES",17,ink,True)
+        text(285,13,"3777    •    OPTIONAL AH06    /    mm",9,teal,True,"right")
+        text(12,24,"Keep the pack disconnected. Leave the wheel, disk and nuts off for this check.",11,gray)
+        line(12,30,285,30)
+        text(12,40,"01    Pick the pair",12,teal,True)
+        text(12,48,"Driver side   /   FL and RR shown. Mirror for FR and RL.",9,gray)
+        # Side view, 1.8x, coordinates referenced to shaft.
+        def bore(x,y,r,fc,ec):
+            ax.add_patch(Circle((x,y),r,fc=fc,ec=ec,lw=1.25))
+        s=1.8
+        block(49+45*s,82,17*s,19*s,"#bbc9d4",gray,2)
+        block(49+12.8*s,82,48*s,22.4*s,"#ffeac1","#c58a31",4)
+        block(49-13.5*s,82,5*s,5*s,"#ffeac1","#c58a31",.5)
+        bore(49,82,2.7*s,"white",ink)
+        bore(49-14*s,82,1.5*s,"white",orange)
+        line(49-14*s,87,49-14*s,109,orange)
+        text(17,114,"Leave free",9,orange,True)
+        text(49,94,"Shaft",9,ink,True,"center")
+        for j,y in enumerate((82+8.8*s,82-8.8*s)):
+            bore(49+20.6*s,y,1.5*s,"white",teal)
+            text(92,y,("1   Roof","2   Foot")[j],9,teal,True)
+        text(12,124,"Use both Ø3 holes through the 18.6 mm case.",10,ink,True)
+        text(12,131,"The hole beyond the shaft is in a 2.8 mm tab.",10,gray)
+        text(157,40,"02    Center the round boss",12,teal,True)
+        text(157,48,"Section through the slot   /   Enlarged",9,gray)
+        # Inverted Ø4 boss with the two 30 degree faces in contact.
+        from math import sqrt
+        x,y,r=188,102,10
+        a=y-4*r/sqrt(3)
+        for sign in (-1,1):
+            block(x+sign*27,y-12,10,63,"#dce4ea",gray,.3)
+        bore(x,y,2*r,"#ffcb61",orange)
+        pts=[(-2.1,-2),(2.1,-2),(2.1,.953),(1.65,.953),(0,0),(-1.65,.953),(-2.1,.953)]
+        ax.fill([x+u*r for u,v in pts],[a+v*r for u,v in pts],fc="#69daca",ec=teal)
+        for sign in (-1,1):bore(x+sign*r,y-r*sqrt(3),1.1,ink,ink)
+        for j,label in enumerate(("AH06 blade","4.20 × 1.60","120° V","4.40 slot","Ø4 boss")):
+            text(232,64+j*12,label,10,teal if j<3 else ink,True)
+        line(12,138,285,138)
+        for x,heading,rows in [
+            (12,"03    Lower by hand",["Seat the motor. Keep the roof flat.","Use the same fork for every grade.","Let the V touch both sides of the boss.","If the case sticks, lift out and inspect."]),
+            (106,"04    Check both tips",["Keep the fork square. Use no driver.","Pass the roof screw, then the foot screw.","Each tip must appear without force.","If either binds, withdraw both and retry."]),
+            (200,"05    Remove the fork",["Leave both screws through the motor.","Lift the fork straight out. Check the tip.","Clear both nut seats as on page two.","Start both nuts before seating heads."])]:
+            text(x,147,heading,10,teal,True)
+            for j,value in enumerate(rows):text(x,155+j*6,value,9)
+        line(12,182,285,182)
+        text(12,190,"AH06 is a bench aid. Try the cured tool in the empty slot first. Reject any chipped V, rocking fit or tight slide.",10,ink,True)
+        text(12,198,"If you need another hand, put the fork aside and use the backlight check. Diagrams are schematic. Verify actual dimensions.",9,gray)
+        pdf.savefig(fig)
     plt.close(fig)
     kit()
 
@@ -218,7 +269,8 @@ def kit():
     files=[FAB/"Cradle.md",FAB/"Connectors.md",FAB/"harness.csv",FAB/"Motor-fit.pdf",*sorted(FAB.glob("AH01-*.stl")),
            *sorted(FAB.glob("AH0?-*.step")),*sorted(FAB.glob("AH02-*.dxf"))]
     files.extend(sorted(FAB.glob("AH05-*.stl")))
-    assert len(files)==24
+    files.extend([FAB/"AH06.step",FAB/"AH06.stl"])
+    assert len(files)==26
     with ZipFile(FAB/"Motor-kit.zip","w") as out:
         for f in files:
             data=f.read_bytes()

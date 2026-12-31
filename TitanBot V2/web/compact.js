@@ -28,7 +28,7 @@ const views={
     [151,-38,70],[127.7,-21,48],21,[['Capacitor','T598B226M010ATE070'],['Rated','22 µF · 10 V'],['Board','5.4 × 6.2 × 0.8 mm']]],
   reservoir:['Servo capacitors','C4 and C5 sit on the underside of the deck ahead of the servo cutoff. Silver marks the negative leads. Lower drive parts are hidden.',
     [65,-51,-105],[48.5,0,42],44,[['Part','6SEPC560MW'],['Nominal','2 × 560 µF'],['Rated','6.3 V']]],
-  mount:['Motor mount','A printed cradle locates the gearbox by its molded boss. Two screws pass through the original motor holes. Fit the wheel after securing the motor.',
+  mount:['Motor mount','A printed cradle locates the gearbox by its molded boss. Use both full-width holes. Leave the thin tab beyond the shaft free. Fit the wheel after securing the motor.',
     [-15,193,93],[81,30,19],132,[['Motor','Adafruit 3777'],['Bore spacing','17.6 mm'],['Fasteners','M2.5 × 30 mm']]],
   cooler:['Logic cooler','One gram of aluminum above the 5 V regulator. The four vented walls print with the upper tray. Drag the slider to lift them clear.',
     [-124,-61,83],[-98.8,-22.15,59.5],60,[['Sink','10 × 10 × 6.5 mm'],['Side gap','1.40 mm'],['Overhead gap','3.65 mm']]],
@@ -158,6 +158,16 @@ async function mount(){
   }
   for(const net of [...new Set([...Object.keys(contacts),...wires.map(w=>w.net)])].sort())select.add(new Option(net,net));
   const mountView=cradleView(scene,chassis,draw,mat,inboard=>{
+    if(inboard==='holes'){
+      width=111;cam.position.set(81,240,13);
+      orbit.target.set(81,25.5,13);cam.zoom=1;orbit.update();resize();return;
+    }
+    if(inboard==='fork'){
+      const hand=$('ahStation').value.endsWith('L')?1:-1;
+      const sx=$('ahStation').value.startsWith('F')?1:-1;
+      width=111;cam.position.set(81+sx*hand*86,25.5-hand*174,103);
+      orbit.target.set(81+sx*hand*7,25.5,30);cam.zoom=1;orbit.update();resize();return;
+    }
     if(inboard==='sort'){
       width=110;cam.position.set(81,86,171);
       orbit.target.set(81,25.5,15);cam.zoom=1;orbit.update();resize();return;
@@ -350,7 +360,14 @@ async function mount(){
   function byLink(initial=false){
     if($('compact').hidden&&!initial)return;
     if(location.hash==='#motor-fit')inspectMount();
-    else if(location.hash==='#loose-cradle'){
+    else if(location.hash==='#motor-holes'){
+      show('mount');
+      $('ahMap').click();
+    }
+    else if(location.hash==='#motor-center'){
+      show('mount');
+      $('ahFork').click();
+    }else if(location.hash==='#loose-cradle'){
       show('mount');
       $('ahIdentify').open=true;
     }else if(location.hash==='#sonar')show('sonar');

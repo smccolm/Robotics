@@ -138,6 +138,7 @@ def making():
         result.append(r)
     for k,label,method in [
         *((f"AH05-G{g}","Bench nut holder",f"Print once per grade. Finish AH05-G{g}-blank.stl on both soles to drawing. Check {g} holes. Bench only.") for g in (2,6)),
+        ("AH06","Optional gearbox centering fork","Print once for all four stations. Check the V and dry slide in each slot. Withdraw before fitting nuts. Bench only."),
         ("AM01","Camera carrier","Gauge the cured spline before printing. Confirm both catch releases. AM02.step shows B14 fitted."),
         ("AM03","Pan spline gauge","Print adjacent to carrier trial in matching orientation. Check the three fits and record the selected profile.")]:
         body=cq.importers.importStep(str(FAB/(k+".step"))).val()

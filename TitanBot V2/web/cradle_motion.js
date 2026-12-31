@@ -34,6 +34,16 @@ export function dryPass(roof,spacing,tilt,slip=0,shift=0){
   });
 }
 
+// AH06 moves along the open slot with the roof flat on the bench.
+// From first contact the free case slides along a 30 degree V face.
+// If stuck, stop at contact. No screws arrive during a jam.
+export function forkPose(t,stuck=false){
+  const shift=.20*(1-ramp(stuck?0:t,25,42));
+  const lift=shift/Math.sqrt(3)+(17-.20/Math.sqrt(3))*(1-ramp(t,0,25))+
+    (stuck?0:17*ramp(t,82,100));
+  return {shift,lift,assembly:stuck?21:21+14*ramp(t,42,82)};
+}
+
 // Time is the assembly slider value. The dry pass and the 4 mm withdrawal
 // are unthreaded. Only the last 3 mm follow the nut at 0.45 mm per turn.
 export function crossPose(t,j){

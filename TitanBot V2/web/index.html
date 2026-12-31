@@ -59,6 +59,17 @@
           <div id="ajChart" hidden>
             <canvas id="ajPlot" role="img" aria-label="Simulated PAN voltage for the two selected power networks"></canvas>
           </div>
+          <section id="ahSection" hidden aria-label="Cross section through the gearbox locating boss">
+            <strong>Slot section</strong>
+            <svg viewBox="-3.5 -4.9 7 7.6" aria-label="Fork moving down onto the locating boss" role="img">
+              <path d="M-3.5 -5 H-2.2 V0 A2.2 2.2 0 0 0 2.2 0 V-5 H3.5 V3 H-3.5 Z" fill="#526576"/>
+              <circle id="ahPin" cx="0" cy="0" r="2" fill="#efb41f"/>
+              <path id="ahNose" fill="#61dfd0" d="M-2.1 -5 H2.1 V.95263 H1.65 L.2 .11547 A.4 .4 0 0 0 -.2 .11547 L-1.65 .95263 H-2.1 Z"/>
+              <path d="M0 -4.8 V2.5" stroke="white" stroke-width=".035" stroke-dasharray=".19 .14"/>
+              <path d="M-2.2 0 H2.2" stroke="#142532" stroke-width=".045"/>
+            </svg>
+            <output id="ahDrift"></output>
+          </section>
           <section id="ahFit" aria-label="Dry fit before threading" hidden>
             <div><strong>Dry fit</strong><span>Ø2.50 mm screw · worst tilt</span></div>
             <label>Roof hole offset <output id="ahOffsetVal"></output>
@@ -313,10 +324,17 @@
             </details>
             <strong id="ahStep"></strong>
             <p id="ahHelp"></p>
+            <div id="ahForkMode" hidden>
+              <button id="ahLoose" aria-pressed="true">Free to slide</button>
+              <button id="ahJammed" aria-pressed="false">Stuck</button>
+              <button id="ahLimit">Test fork play</button>
+            </div>
             <input id="ahTime" aria-label="Motor assembly progress" type="range" min="0" max="100" step="0.01" value="100">
             <div class="afActions">
               <button id="ahPlay">Play assembly</button>
+              <button id="ahMap">Identify holes</button>
               <button id="ahKey">Show key</button>
+              <button id="ahFork">Centering fork</button>
               <button id="ahSight">Sight bores</button>
               <button id="ahHandle">Tool access</button>
               <button id="ahPass">Check both tips</button>
@@ -340,6 +358,8 @@
             <a href="/ah-setter-limits.csv" download>Holder fit ↓</a>
             <a href="/ah-tools.csv" download>Tool check ↓</a>
             <a href="/ah-start.csv" download>Alignment ↓</a>
+            <a href="/compact/AH06.stl" download>Fork STL ↓</a>
+            <a href="/ah-fork.csv" download>Fork fits ↓</a>
             <a href="/ah-register.csv" download>Slot play ↓</a>
             <a href="/ah-hand.csv" download>Side slip ↓</a>
             <a href="/ah-sequence.csv" download>Fit order ↓</a>

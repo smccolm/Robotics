@@ -32,6 +32,80 @@ class Assembly(unittest.TestCase):
             for name in z.namelist():
                 self.assertEqual(z.read(name),(FAB/name).read_bytes())
 
+    def test_factory_mounting_holes(self):
+        from mechanics import oem
+        # Group the actual full Ø3 cylinder faces across the two case halves.
+        import math
+        holes={}
+        for solid in oem(3777):
+            for face in solid.Faces():
+                if face.geomType()!="CYLINDER":continue
+                cyl=face._geomAdaptor().Cylinder()
+                if abs(cyl.Radius()-1.5)>1e-6 or abs(cyl.Axis().Direction().Y())<.9999:continue
+                p=cyl.Location()
+                box=face.BoundingBox()
+                self.assertAlmostEqual(face.Area(),3*math.pi*box.ylen,places=4)
+                holes.setdefault((round(p.X(),4),round(p.Z(),4)),[]).append(
+                    (round(box.ymin,4),round(box.ymax,4)))
+        full=[(-9.3,0.),(0.,9.3)]
+        self.assertEqual({k:sorted(v) for k,v in holes.items()},
+                         {(-8.8,-20.6):full,(8.8,-20.6):full,(0.,14.):[(-1.4,0.),(0.,1.4)]})
+
+    def test_centering_fork(self):
+        from compact_controls import inspect_stl
+        make={r["id"]:r for r in read(FAB/"make.csv")}
+        inspect_stl(FAB/"AH06.stl",float(make["AH06"]["volume_mm3"]))
+        self.assertEqual(make["AH06"]["quantity"],"1")
+        self.assertFalse(any(n.startswith("AH06") for n,*_ in report("af-model")["parts"]))
+        with ZipFile(FAB/"Motor-kit.zip") as z:
+            for name in ("AH06.stl","AH06.step"):
+                self.assertEqual(z.read(name),(FAB/name).read_bytes())
+        rows=read(OUT/"ah-fork.csv")
+        self.assertEqual(len(rows),100)
+        for tag in ("FL","FR","RL","RR"):
+            cases={p["check"]:p for p in rows if p["station"]==tag}
+            self.assertEqual(len(cases),25)
+            self.assertEqual({k for k,p in cases.items() if float(p["clash_mm3"])>0},
+                             {"guide_-11","guide_11","jam_-2","jam_2"})
+            def gap(key):return float(cases[key]["gap_mm"])
+            self.assertEqual(gap("sweep_print"),.1)
+            self.assertEqual(gap("sweep_gearbox"),0)
+            for n in range(-2,3):
+                self.assertEqual(gap("slide_"+str(n)),0)
+            for side in ("1","-1"):
+                self.assertEqual(gap("both_faces_"+side),0)
+                self.assertEqual(gap("guide_"+side+"0"),0)
+                for screw in ("roof","foot"):
+                    self.assertGreater(gap(screw+"_sweep"),5.19)
+                    for surface in ("print","motor"):
+                        self.assertEqual(gap(screw+"_"+surface+"_"+side),.09)
+
+    def test_fork_motion(self):
+        motion=(ROOT/"web/cradle_motion.js").read_text(encoding="utf-8")
+        subprocess.run(["node","--input-type=module"],check=True,input=motion+r"""
+import assert from 'node:assert/strict';
+const close=(a,b)=>assert(Math.abs(a-b)<1e-8,[a,b]);
+for(let k=0;k<=10000;k++){
+  const t=k/100,q=forkPose(t),stuck=forkPose(t,true);
+  assert(stuck.assembly<22);
+  close(stuck.shift,.2);
+  if(t>=25)close(stuck.lift,.2/Math.sqrt(3));
+  // Minimum signed distance to either sloping face, minus boss radius.
+  const gap=(4/Math.sqrt(3)+q.lift)*Math.sqrt(3)/2-q.shift*.5-2;
+  assert(gap>=-1e-9);
+  if(t>=25&&t<=82)close(gap,0);
+  for(const j of [0,1]){
+    const screw=crossPose(q.assembly,j);
+    assert(!screw.holder&&!screw.tool&&!screw.nutVisible);
+    if(screw.visible)close(q.shift,0);
+    if(t>=82)close(screw.headGap,0);
+  }
+}
+close(forkPose(0).lift,17);
+close(forkPose(100).lift,17);
+assert(dryPass(0,0,0,.06,.10).every(p=>p.clear&&Math.abs(p.minimum-.09)<1e-8));
+""",text=True)
+
     def test_screws_before_nuts(self):
         rows=read(OUT/"ah-sequence.csv")
         for station in ("FL","FR","RL","RR"):
