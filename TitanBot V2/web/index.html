@@ -17,12 +17,18 @@
       </svg>
       <h1>TitanBot <em>V2</em></h1>
       <b class="subtitle">Engineering lab</b><span id="status">Starting</span>
+      <div id="afFiles">
+        <a href="/compact/buy.csv" download>AF supplier BOM ↓</a>
+        <a href="/compact/make.csv" download>AF custom parts ↓</a>
+        <a href="/compact/TitanBot-AF.zip" download>AF STEP · ZIP ↓</a>
+      </div>
       <a id="purchases" class="parts" href="/current/buy.csv" download>AE supplier BOM ↓</a>
       <a id="customs" class="parts" href="/current/make.csv" download>AE custom parts ↓</a>
       <a id="stepModel" href="/current/TitanBot-AE.zip" download>AE STEP · ZIP ↓</a>
     </header>
     <nav aria-label="Engineering views">
-      <button data-tab="twin">Digital twin</button>
+      <button data-tab="compact">Compact V2</button>
+      <button data-tab="twin">AE twin</button>
       <button data-tab="wheel">Wheel assembly</button>
       <button data-tab="catalog">Parts &amp; fabrication</button>
       <button data-tab="fea">Structure</button>
@@ -34,6 +40,44 @@
       <button data-tab="validation">Test results</button>
     </nav>
     <main>
+      <section id="compact">
+        <div id="afStage">
+          <div id="afView"></div>
+          <div id="afBar" aria-label="Compact assembly viewpoints">
+            <button data-af="built" aria-pressed="true">Assembly</button>
+            <button data-af="guard">Switches</button>
+            <button data-af="service">Wiring</button>
+            <button data-af="under">Underside</button>
+            <button data-af="deck">PCB</button>
+          </div>
+          <div id="afHint" role="status">Loading the assembled model…</div>
+        </div>
+        <aside id="afInfo">
+          <small>AF &nbsp; / &nbsp; DESIGN STUDY</small>
+          <h2 id="afTitle">Compact chassis</h2>
+          <p id="afDesc">The control board doubles as the upper deck. Both switches sit under a single printed guard.</p>
+          <div id="afFacts"></div>
+          <label for="afNet">Trace a connection</label>
+          <select id="afNet"><option value="">All wiring</option></select>
+          <p id="afPins"></p>
+          <div id="afSwitch" hidden>
+            <button id="afMain">Main off</button><button id="afCut">Drive cut</button>
+            <p id="afState"></p>
+          </div>
+          <div id="afLinks">
+            <a href="/compact/README.md" download>Build notes</a>
+            <a href="/compact/harness.csv" download>Harness</a>
+            <a href="/compact/service.csv" download>Pinout</a>
+            <a href="/compact/migration.csv" download>Wire map</a>
+            <a href="/Deck.pdf" target="_blank">Schematic ↗</a>
+            <a href="/Deck.kicad_pcb" download>KiCad</a>
+            <a href="/compact/Deck.step" download>Deck STEP</a>
+            <a href="/af-fit.csv" download>Clearances</a>
+            <a href="/af-fea.csv" download>Guard FEA</a>
+            <a href="/compact/AF02.stl" download>Guard STL</a>
+          </div>
+        </aside>
+      </section>
       <section id="wheel" hidden>
         <div>
           <div class="film-controls versions" aria-label="Wheel revision">

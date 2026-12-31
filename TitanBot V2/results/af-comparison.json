@@ -1,0 +1,19 @@
+{
+  "legacy_mm": 14063.122,
+  "compact_mm": 3425.704,
+  "reduction_pct": 75.64051566928026,
+  "routes": {
+    "external": 12,
+    "pigtail + PCB": 40,
+    "fixed": 72,
+    "local probe + PCB": 20
+  },
+  "parts_mass": {
+    "old_upper_g": 176.53332834000003,
+    "new_laminate_g": 77.81161105940129,
+    "unetched_foil_g": 46.118016,
+    "new_upper_bound_model_g": 123.92962705940128,
+    "old_guard_g": 126.64,
+    "new_guard_g": 10.476205455340132
+  }
+}

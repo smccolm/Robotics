@@ -1,0 +1,210 @@
+"""AF engineering ledger and nominal trace-drop screen, dimensions in mm."""
+import json, math
+from collections import Counter
+from deck import FAB,ROOT,OUT,read,save,table,layout,PADS,MECH
+from compact_parts import XH
+
+
+def buying():
+    old=read("fabrication/current/buy.csv")
+    items={r["id"]:r for r in old if r["id"] not in ("AC03","AC04","B37")}
+    for k,qty,why in [
+        ("B06",70,"Delete four controller carrier screws. Two rear posts use four of the remainder."),
+        ("B07",2,"Retain only the Z02 pair."),("B24",2,"S3 mating rows only."),
+        ("B62",6,"Two outlet nuts plus four AF02 guard nuts."),
+        ("B36",4,"Cut header stock for short links where the tail spans both boards. Check reach.")]:
+        items[k].update(quantity=str(qty),verification=why)
+    def buy(k,name,q,p,maker,link,check):
+        items[k]=dict(id=k,item=name,quantity=q,part_no=p,supplier=maker,url=link,
+                      evidence="AF candidate",verification=check,model_groups="AF")
+    buy("AF03","Canopy fastener",4,"CB3-20","MISUMI",
+        "https://us.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB3-20","M3 x 20. Retain B62 nuts.")
+    buy("AF10","Switch",2,"7201SYCQE","DigiKey",
+        "https://www.digikey.com/en/products/detail/c-k/SWITCH-7201SYCQE/13634",
+        "Include mounting hardware. Check pin order, DC inrush and low-current wetting before selection.")
+    def dk(k,name,q,p,check):
+        buy(k,name,q,p,"DigiKey","https://www.digikey.com/en/products/result?keywords="+p,check)
+    pin_count=Counter(sum(k.split(".")[0]==ref for k in PADS) for ref in XH)
+    for i,q in sorted(pin_count.items()):
+        dk(f"AFH{i}","Straight header",q,f"B{i}B-XH-A(LF)(SN)","JST XH. Check keyed side and hole fit against coupon.")
+        dk(f"AFP{i}","Cable housing",q,f"XHP-{i}","Pin 1 matches contacts.csv as mated.")
+    dk("AFT","Crimp terminal",sum(i*q for i,q in pin_count.items()),"SXH-001T-P0.6",
+       "Inspect bellmouth and pull force. Crimp barrel must match jacket diameter.")
+    dk("AFW1","Motor pair wire","by schedule","30-02569","22 AWG. Confirm OD <=1.48 mm. Mark both ends.")
+    dk("AFW2","Accessory wire","by schedule","39126 0101000","26 AWG. Confirm OD <=1.10 mm, sample flexibility and crimp.")
+    buy("AFR","Resin","by volume","Blu Lava Black","Siraya Tech",
+        "https://siraya.tech/products/blu-lava-pclike-tough-resin","Guard only. Cure coupons before dimensional checks.")
+    header=list(old[0])
+    table(FAB/"buy.csv",header,[[r[s] for s in header] for r in items.values()])
+
+def making():
+    old=read("fabrication/current/make.csv")
+    retired="D002 D020 D026 D048 N01-support Titan J03 J04 J05 J06 AE01".split()
+    table(FAB/"retired.csv",["id","item"],[[r["id"],r["item"]] for r in old if r["id"] in retired])
+    result=[]
+    for r in old:
+        n=r["id"]
+        if n in retired:continue
+        if n=="D003":r["quantity"]="8"
+        if r["material"].startswith(("6061","7075")):
+            material="POM-C"
+            method="Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload."
+            if n in ("D034","Y01"):material,method="G10","Route 3 mm laminate from STEP. Confirm stiffness."
+            if n.startswith("AD0") or n=="Y12":
+                material,method="PA12","MJF then finish contact faces, taps and bores. Repeat leveling and hot creep checks."
+            if n in ("D046","AB03","AB04"):
+                material,method="POM-C","Machine only after spline and bushing coupon. Test slip at peak jaw load."
+            if n in ("D057","D059","D061","D063","O08","O04"):
+                material,method="PEEK candidate","Keep original wheel CAD. Finish-machine bearing and axle fits. Pending fit, overmould and load validation."
+            r.update(material=material,route=method,supplier="PCBWay RFQ")
+        result.append(r)
+    for k,label,q,m,process in [
+        ("AF01","Control deck",1,"FR4","4 layer, 1.6 mm. DFM for 70 um outer copper. Use electronics/deck."),
+        ("AF02","Control guard",1,"Blu Lava Black","Print AF02.stl. Post-cure per supplier and gauge bores."),
+        ("AF05","Rear stiffener",1,"G10","Route from 1.4 mm sheet. Assemble dry."),
+        ("AF06","Seat",16,"G10","Nest in same 1.4 mm sheet. Cut ID first."),
+        ("AF07","Slotted regulator carrier",1,"PEEK","Mill, finish M1.6 threads. Resin STL for fit only."),
+        ("AF08","Monitor support",1,"PEEK","Mill. STL for trial fit only."),
+        ("AF09","Support bond",1,"Adhesive film","Die-cut to STEP. Keep solder and screw access clear.")]:
+        r=dict.fromkeys(old[0],"")
+        r.update(id=k,item=label,quantity=q,material=m,route=process,solid=k+".step",
+                 supplier="In house" if k=="AF02" else "PCBWay RFQ")
+        result.append(r)
+    table(FAB/"make.csv",list(old[0]),[list(r.values()) for r in result])
+
+
+def resistance():
+    rows=[]
+    # Treat routed segments in series. Ignore possible same-net shortcuts.
+    for r in json.loads((OUT/"af-routes.json").read_bytes()):
+        if r["width"]<.85:continue
+        foil=.035 if r["path"][0][2]==2 else .070
+        if foil<.07:assert "_OUT" in r["net"]
+        assert len(set(p[2] for p in r["path"]))==1
+        length=sum(math.dist(a,b) for a,b in zip(r["path"],r["path"][1:]))
+        ohms=1.724e-5*(1+.00393*50)*length/(foil*r["width"])
+        rows.append([r["net"],r["a"],r["b"],length,r["width"],foil,ohms*1000])
+    table(OUT/"af-copper.csv","net a b mm width_mm foil_mm mOhm_at70".split(),rows)
+    worst=sum(r[-1] for r in rows if r[0] in ("PACK","FUSED","SW","RAW","ACT"))
+    table(OUT/"af-drop.csv","amps track_mV two_contacts_mV watts".split(),
+        [[i,i*worst,20*i,(worst+20)*i*i*.001] for i in (1,1.52,3,4.5)])
+
+def service():
+    runs=json.loads((OUT/"af-wires.json").read_bytes())
+    access=[]
+    for w in runs:
+        if w["group"] not in XH:continue
+        a,b=w["points"][0],w["points"][-1]
+        on_top=a[2]>46
+        name=w["start"]
+        label="upper" if on_top else "lower"
+        margin=None
+        if not on_top:
+            # Necessary slack for an eight millimetre service opening.
+            # This ignores obstacles so still requires physical routing trials.
+            margin=min(w["mm"]-math.dist([a[0],a[1],a[2]+lift/4],b) for lift in range(33))
+            assert margin>=7,w["name"]
+        access.append([name,label,w["net"],w["end"],*a[:2],w["mm"],
+                       "" if margin is None else round(margin,3)])
+    table(FAB/"service.csv","deck_pin side net device x y wire_mm lift_reserve_mm".split(),access)
+    assert len(access)==29
+
+
+def compare():
+    old=read("fabrication/current/wires.csv")
+    wires=read(FAB/"harness.csv")
+    orig=sum(float(w["routed_mm"]) for w in old)
+    revised=sum(float(w["nominal_mm"]) for w in wires)+sum(float(w["routed_mm"]) for w in old if w["wire"] in ("W001","W002"))
+    parts=json.loads((OUT/"af-parts.json").read_bytes())
+    g10=1.85e-3
+    estimate=(parts["AF01"]["volume_mm3"]+parts["AF05"]["volume_mm3"]+16*parts["AF06_0"]["volume_mm3"])*g10
+    # Deliberately charge all four copper layers as solid foils over full area.
+    copper=285*86*(2*.070+2*.035)*.00896
+    previous=65382.7142*.00270
+    mass=dict(old_upper_g=previous,new_laminate_g=estimate,unetched_foil_g=copper,
+              new_upper_bound_model_g=estimate+copper,old_guard_g=126.64,
+              new_guard_g=json.loads((OUT/"af-controls.json").read_bytes())["grams"])
+    save("af-comparison.json",dict(legacy_mm=orig,compact_mm=revised,
+        reduction_pct=100*(1-revised/orig),routes=Counter(w["type"] for w in read(FAB/"migration.csv")),
+        parts_mass=mass))
+
+def pinout():
+    """Actual-size A3 template, origin in top left of drawing."""
+    import matplotlib
+    matplotlib.use("Agg")
+    from matplotlib import pyplot as plt
+    from matplotlib.patches import Rectangle,Circle
+    from collections import defaultdict
+    ports=defaultdict(list)
+    for p in read(FAB/"service.csv"):ports[p["deck_pin"].split(".")[0]].append(p)
+    fig=plt.figure(figsize=(420/25.4,297/25.4))
+    ax=fig.add_axes((0,0,1,1),xlim=(0,420),ylim=(297,0))
+    ax.axis("off")
+    navy="#122e3c"
+    grey="#577083"
+    copper="#be421a"
+    teal="#00736b"
+    def text(x,y,s,size=9,color=navy,bold=False,align="left"):
+        ax.text(x,y,s,fontsize=size,color=color,va="center",ha=align,
+                weight="bold" if bold else "normal")
+    def line(x,y,u,v,c=grey,w=.65):
+        ax.plot([x,u],[y,v],color=c,lw=w)
+    text(13,14,"TitanBot  /  AF01",20,navy,True)
+    text(85,14,"Connector and service map",16,teal,True)
+    text(407,14,"A3  ·  1:1 at 100%  ·  PROTOTYPE",10,grey,True,"right")
+    line(13,23,407,23)
+    for side,y0,s in [("upper",88,-1),("lower",212,1)]:
+        text(13,y0-53,("01   TOP" if s<0 else "02   UNDERSIDE"),11,teal,True)
+        text(298,y0-53,("Rear at left     /     Gripper at right" if s<0 else "Flip around the long axis     /     Gripper at right"),9,grey,False,"right")
+        ax.add_patch(Rectangle((13,y0-43),285,86,facecolor="#f4f7f8",edgecolor=navy,lw=.75))
+        for x,y,d,r in MECH:
+            ax.add_patch(Circle((166+x,y0+s*y),d/2,fc="white",ec=grey,lw=.55))
+        for k,(_,x,y,d,h,t) in PADS.items():
+            u,v=166+x,y0+s*y
+            ax.add_patch(Circle((u,v),h/2,fc="white",ec="#8b9ea8",lw=.4))
+        for ref,pins in ports.items():
+            if pins[0]["side"]!=side:continue
+            for i,pin in enumerate(pins):
+                u=166+float(pin["x"])
+                v=y0+s*float(pin["y"])
+                if i==0:
+                    ax.add_patch(Rectangle((u-1.06,v-1.06),2.12,2.12,fc=copper))
+                    outward=1 if v>=y0 else -1
+                    if ref=="PING":outward=-1
+                    tx=u+dict(PING=1,CAM=-9,RR=-8,RL=-8).get(ref,-14)
+                    ty=y0+(31 if side=='lower' or ref=='CAM' else 35)*outward
+                    line(tx,ty-outward*3,u,v,teal,.7)
+                    text(tx,ty,ref,10,teal,True,"center")
+                else:ax.add_patch(Circle((u,v),1,fc=teal))
+                ax.add_patch(Circle((u,v),.46,fc="white"))
+    text(311,35,"XH contact order",13,navy,True)
+    text(311,43,"Orange square marks pin 1 on the deck.",10,copper)
+    for i,ref in enumerate(("BLE","FAN","CAM","FL","FR","RL","RR","ENCF","ENCR","PING")):
+        y=55+i*17
+        line(311,y-5,407,y-5,"#aabcc1")
+        text(311,y,ref,10,teal,True)
+        text(407,y,ports[ref][0]["side"].upper(),8,grey,False,"right")
+        text(311,y+6,"     ".join(f"{j+1}  "+pin["net"] for j,pin in enumerate(ports[ref])),8.8)
+    text(311,227,"Check before assembly",11,navy,True)
+    for j,msg in enumerate(["Label both ends before mating.",
+                            "Match A and B to the named motor.",
+                            "Verify the mirrored encoder rows.",
+                            "Disconnect the pack before service."]):
+        text(311,235+6*j,msg,9,grey)
+    line(13,267,407,267)
+    line(13,281,113,281,navy,1)
+    for x in range(13,114,10):line(x,278,x,282,navy,1)
+    text(122,281,"Check this line measures 100 mm before using the sheet for fit.",10,grey)
+    text(407,281,"AF   /   SERVICE     01",10,teal,True,"right")
+    fig.savefig(FAB/"Pinout.pdf",metadata={"CreationDate":None,"Title":"TitanBot AF01 service map"})
+    plt.close(fig)
+
+
+if __name__=="__main__":
+    layout()
+    buying()
+    making()
+    resistance()
+    service()
+    compare()
+    pinout()

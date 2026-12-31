@@ -1,12 +1,21 @@
 # TitanBot V2 engineering lab
 
-**AE · Rear switch guard and installed assembly · 30 December 2026 · Unbuilt**
+**AF · Compact control deck · 30 December 2026 · Unbuilt**
 
-[Live lab](http://127.0.0.1:8790/) · [Current STEP, zipped](fabrication/current/TitanBot-AE.zip) · [Design and tests](fabrication/current/README.md) · [Buy](fabrication/current/buy.csv) · [Make](fabrication/current/make.csv) · [Wire schedule](fabrication/current/wires.csv)
+[Interactive model](http://127.0.0.1:8790/) · [Complete STEP](fabrication/compact/TitanBot-AF.zip) · [Build and service notes](fabrication/compact/README.md) · [Buy](fabrication/compact/buy.csv) · [Make](fabrication/compact/make.csv) · [Wiring](fabrication/compact/harness.csv) · [KiCad](electronics/deck/Deck.kicad_pro)
+
+![Compact upper deck and printed switch guard](renders/compactAF.png)
+
+The AF upper deck combines the bridge, controller carrier, three distribution boards and sonar buffer. The rear extension is 21 mm and the harness totals 3.43 m including service loops. All four drive groups retain their AE geometry. Start with **Compact V2** and use **Wiring** or **PCB** to trace a net. The **AE twin** and its older studies are preserved for comparison.
+
+## AE rear switch guard and installed example
+
+
+[Live lab](http://127.0.0.1:8790/) · [AE STEP, zipped](fabrication/current/TitanBot-AE.zip) · [Design and tests](fabrication/current/README.md) · [Buy](fabrication/current/buy.csv) · [Make](fabrication/current/make.csv) · [Wire schedule](fabrication/current/wires.csv)
 
 ![AE guard fitted between the decks of the O chassis](renders/guardAE.png)
 
-The [one-piece guard](fabrication/guard/README.md) has two full-height posts, four M3 screws and braced side walls. In the **Rear switches** view, compare the previous and current designs under load or replay a supported withdrawal followed by gravity. The [15 N corner comparison](results/ae-fea.csv) predicts 0.026 mm peak movement, down from 0.953 mm with the previous mount. The switch fit and deck spacing still need physical checks. Select **AE guard + AD wheels** for the current catalog and drive example.
+The [one-piece guard](fabrication/guard/README.md) has two full-height posts, four M3 screws and braced side walls. In the **Rear switches** view, compare the previous and current designs under load or replay a supported withdrawal followed by gravity. The [15 N corner comparison](results/ae-fea.csv) predicts 0.026 mm peak movement, down from 0.953 mm with the previous mount. The switch fit and deck spacing still need physical checks. Select **AE guard + AD wheels** for the earlier catalog and drive example.
 
 ## O bearing drive baseline
 

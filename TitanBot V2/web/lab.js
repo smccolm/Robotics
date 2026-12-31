@@ -10,7 +10,7 @@ const fixed = (v, n = 2) => Number(v).toFixed(n),
 let sim,
   ws,
   render = () => {},
-  tab = 'twin',
+  tab = 'compact',
   option = 0,
   cursor = [0.53, 0.38],
   data = {};
@@ -896,7 +896,7 @@ function drainScope(index) {
 }
 
 function draw() {
-  if (tab === 'twin' || tab === 'catalog' || tab === 'wheel' || !data.holdout) return;
+  if (tab === 'compact' || tab === 'twin' || tab === 'catalog' || tab === 'wheel' || !data.holdout) return;
   const {
     spice: { buffered: b, unbuffered: a },
     evidence,
@@ -2070,11 +2070,21 @@ function select(id) {
   tab = id;
   option = id === 'validation' ? -18 : 0;
   $('twin').hidden = id !== 'twin';
-  $('study').hidden = id === 'twin' || id === 'catalog' || id === 'wheel';
+  $('study').hidden = id === 'compact' || id === 'twin' || id === 'catalog' || id === 'wheel';
   $('wheel').hidden = id !== 'wheel';
   if (id !== 'wheel') video.pause();
   $('catalog').hidden = id !== 'catalog';
   all('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === id));
+  $('afFiles').hidden = $('compact').hidden = id !== 'compact';
+  $('meters').hidden = $('checks').hidden = $('status').hidden = id==='compact';
+  for(const key of ['purchases','customs','stepModel']) $(key).hidden=id==='compact';
+  if (id === 'compact') {
+    import('/compact.js').then(m=>m.start()).catch(err=>{
+      $('afHint').textContent='Unable to load the model. '+err.message;
+      console.error(err);
+    });
+    return;
+  }
   if (id === 'twin') return;
   if (id === 'wheel') return assemblyStudy();
   if (id === 'catalog') return showCatalog();
@@ -2115,7 +2125,7 @@ plot.onkeydown = (e) => {
 };
 new ResizeObserver(draw).observe($('surface'));
 all('[data-tab]').forEach((b) => (b.onclick = () => select(b.dataset.tab)));
-select('twin');
+select('compact');
 const names = [
   'acm-fit',
   'pickup',

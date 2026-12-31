@@ -19,6 +19,7 @@
 *.stl
 exports/*
 !exports/Carrier.pdf
+!exports/Deck.pdf
 !exports/Monitor.pdf
 !exports/Thermal.pdf
 !exports/Paired.pdf

@@ -326,7 +326,7 @@ def regression():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene", "servo", "saddle"):
+    for js in ("lab", "scene", "servo", "saddle", "compact"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -364,7 +364,8 @@ def pack():
                 not p.is_file()
                 or "__pycache__" in p.parts
                 or p.suffix in {".lck", ".log", ".kicad_prl", ".bak"}
-                or (p.suffix == ".zip" and p != BASE / "fabrication/current/TitanBot-AE.zip")
+                or (p.suffix == ".zip" and p not in (BASE/"fabrication/current/TitanBot-AE.zip",
+                                                        BASE/"fabrication/compact/TitanBot-AF.zip"))
                 or p.name.startswith("~")
                 or p.name.endswith((".FCBak", ".FCStd1"))
             ):
@@ -543,6 +544,9 @@ def pack():
             "edge_study.py",
             "rear_mount.py", "rear_cad.py", "rear_study.py", "balance_study.py",
             "foot_trials.py", "support_foot.py", "foot_cad.py", "mounted_fea.py", "mounted_report.py",
+            "compact_parts.py", "compact_fit.py", "deck.py", "deck_router.cpp", "web/compact.js",
+            "fabrication/compact/compact.bin", "fabrication/compact/TitanBot-AF.zip",
+            "exports/Deck.pdf", "electronics/deck/Deck.kicad_pcb", "electronics/deck/Deck.kicad_sch",
             "guard.py", "guard_cad.py", "guard_fea.py", "guard_study.py", "guard_trials.py",
             "current_assembly.py", "current_bom.py", "test_guard.py",
             "fabrication/guard/README.md", "fabrication/guard/kit.csv", "fabrication/guard/guard.bin",
@@ -948,6 +952,7 @@ def main():
             "firmware",
             "test",
             "rebuild",
+            "compact",
             "pack",
         ],
         default="lab",
@@ -1053,6 +1058,17 @@ def main():
         for name in ("guard_cad","guard_fea","guard_trials","current_bom","current_assembly"):
             call(PY, name+".py")
         call(PY, "release_check.py")
+    if q.action in ("compact","rebuild"):
+        call(PY,"deck.py")
+        call(PY,"deck_board.py")
+        call("docker","run","--rm","--network","none","--mount",
+             f"type=bind,source={BASE},target=/work","titan-v2-tools:local","sh","toolchain/deck.sh")
+        for part in ("compact_source","compact_controls","compact_parts","compact_model",
+                     "compact_wires","compact_fit","compact_fea","deck_flex","compact_report","compact_assembly"):
+            call(PY,part+".py")
+        call(PY,"guard_trials.py","compact")
+        call(PY,"compact_mount.py")
+        call(PY,"-m","unittest","-v","test_compact")
     if q.action in ("test", "rebuild"):
         verify()
 

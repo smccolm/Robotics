@@ -20,6 +20,14 @@ from protocol import CHECK, NORMAL, HELD, WAIT, READY, OPENING, INSPECTED, OPEN_
 THREE = ROOT.parent / "Simulation/node_modules/three"
 ASSETS = {
     "/": ROOT / "web/index.html",
+    "/compact.js": ROOT/"web/compact.js",
+    **{f"/af-{n}.json": OUT/f"af-{n}.json" for n in ("wires","routes","model")},
+    **{f"/af-{n}.csv": OUT/f"af-{n}.csv" for n in ("fit","fea")},
+    **{f"/compact/{n}": ROOT/"fabrication/compact"/n for n in
+       ("compact.bin","harness.csv","migration.csv","AF02.stl","AF07.stl","AF08.stl","Deck.step",
+        "make.csv","buy.csv","service.csv","TitanBot-AF.zip","README.md")},
+    "/Deck.pdf": ROOT/"exports/Deck.pdf",
+    "/Deck.kicad_pcb": ROOT/"electronics/deck/Deck.kicad_pcb",
     "/roller-template.csv": ROOT/"bench/roller-template.csv",
     "/rolling-assembly.mp4": ROOT/"renders/rolling-assembly.mp4",
     "/rolling-chapters.json": ROOT/"web/rolling-chapters.json",

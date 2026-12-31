@@ -1,0 +1,146 @@
+"""Produce AF bridge/backplane files. Schematic and PCB use the same numbered pins."""
+import uuid
+import json
+import math
+from deck import PADS, PARTS, MECH, ELEC, OUT, LAYERS, layout, todo, table
+
+def uid(name):
+    return str(uuid.uuid5(uuid.NAMESPACE_URL,"TitanBot/AF/"+name))
+
+
+def groups():
+    for i,(name,value) in enumerate(PARTS.items()):
+        ref=name if name[-1].isdigit() else f"X{10+i}"
+        pins=[(k.split(".")[-1],*v) for k,v in PADS.items() if k.split(".")[0]==name]
+        yield name,ref,value,pins
+
+
+def board(runs):
+    num=todo()[1]
+    a=['(kicad_pcb(version 20240108)(generator "pcbnew")(general(thickness 1.6))(paper "A3")',
+       '(layers (0 "F.Cu" signal)(1 "In1.Cu" power)(2 "In2.Cu" signal)(31 "B.Cu" signal)(38 "B.Mask" user)(39 "F.Mask" user)(36 "B.SilkS" user)(37 "F.SilkS" user)(44 "Edge.Cuts" user)(49 "F.Fab" user))',
+       '(setup(pad_to_mask_clearance 0))(net 0 "")']
+    for n,i in num.items():a.append(f'(net {i} "/{n}")')
+    nc={}
+    for name,ref,label,pins in groups():
+        for j,n,*_ in pins:
+            if not n:
+                nc[ref,j]=f'(net {len(num)+len(nc)+1} "unconnected-({ref}-Pad{j})")'
+                a.append(nc[ref,j])
+    def pos(x,y):return f"{180+x:.5f} {115-y:.5f}"
+    for name,ref,label,pins in groups():
+        x,y=pins[0][2:4]
+        a.extend([f'(footprint "AF:{ref}"(layer "F.Cu")(at {pos(x,y)})(attr through_hole)',
+                  f'(fp_text reference "{ref}" (at 0 0)(layer "F.Fab") hide(effects(font(size .75 .75)(thickness .12))))',
+                  f'(fp_text value "{label}" (at 0 0)(layer "F.Fab") hide(effects(font(size .75 .75)(thickness .12))))'])
+        for j,n,u,v,d,h,_ in pins:
+            net=f'(net {num[n]} "/{n}")' if n else nc[ref,j]
+            a.append(f'(pad "{j}" thru_hole circle(at {u-x:.5f} {y-v:.5f})(size {d} {d})(drill {h})(layers "*.Cu" "*.Mask"){net})')
+        a.append(")")
+    for i,(x,y,d,_) in enumerate(MECH):
+        a.append(f'(footprint "AF:M{int(10*d)}"(layer "F.Cu")(at {pos(x,y)})(attr through_hole exclude_from_bom exclude_from_pos_files board_only)(fp_text reference "H{i+1}"(at 0 0)(layer "F.Fab") hide(effects(font(size .75 .75)(thickness .12))))(pad "" np_thru_hole circle(at 0 0)(size {d} {d})(drill {d})(layers "*.Cu" "*.Mask")))')
+    for r in runs:
+        net=num[r["net"]]
+        for (x,y,l),(u,v,m) in zip(r["path"],r["path"][1:]):
+            if l!=m:
+                assert x==u and y==v
+                a.append(f'(via(at {pos(x,y)})(size 1)(drill .5)(layers "F.Cu" "B.Cu")(net {net}))')
+            else:
+                a.append(f'(segment(start {pos(x,y)})(end {pos(u,v)})(width {r["width"]})(layer "{LAYERS[l]}")(net {net}))')
+    a.extend(['(gr_rect(start 27 72)(end 312 158)(stroke(width .05)(type default))(fill none)(layer "Edge.Cuts"))',
+              f'(zone(net {num["GND"]})(net_name "/GND")(layer "In1.Cu")(hatch edge .5)(connect_pads yes(clearance .25))(min_thickness .20)(filled_areas_thickness no)(fill yes(thermal_gap .3)(thermal_bridge_width .3))(polygon(pts(xy 27.5 72.5)(xy 311.5 72.5)(xy 311.5 157.5)(xy 27.5 157.5))))'])
+    # Labels are offset from the drill field to keep solder access clear.
+    labels=[(-142.5,28,"CUT"),(-142.5,-28,"MAIN"),(-142.5,0,"AF01"),(9,39,"TITANBOT    /    AF01"),(-65,-15,"F1"),(-55,-32,"BAT +"),(-51,-21,"-")]
+    for n in ("FL","FR","RL","RR","CAM","BLE","FAN","MAG","PING","TEMP","IMU","ENCF","ENCR","AA1","AA2","AA3"):
+        _,x,y,*_=PADS[n+".1"]
+        labels.append((x+3.5 if n=="MAG" else x+4.2 if n=="AA2" else x+5 if n in ("RR","FR","RL","FL") else x-4.5 if n in ("ENCF","ENCR","AA2","PING") else x,
+                       y if n in ("ENCF","ENCR","AA2","PING") else y-3.,n))
+    for x,y,name in labels:
+        a.append(f'(gr_text "{name}"(at {pos(x,y)})(layer "F.SilkS")(effects(font(size 1 1)(thickness .18))))')
+    a.append(")")
+    (ELEC/"Deck.kicad_pcb").write_text("\n".join(a)+"\n",newline="\n")
+
+
+def schematic():
+    doc=uid("Deck")
+    a=[f'(kicad_sch(version 20231120)(generator "eeschema")(uuid "{doc}")(paper "A2")(title_block(title "Compact control deck")(rev "AF01"))(lib_symbols']
+    placed=[]
+    lib=[]
+    def prop(n,v,x,y):
+        return f'(property "{n}" "{v}"(at {x} {y} 0)(effects(font(size 1.15 1.15))))'
+    # Pack functional groups vertically, keeping named connectors together.
+    y=16
+    x=16
+    for name,ref,label,pins in groups():
+        nr=(len(pins)+1)//2
+        if y+nr*2+5>144:
+            y=16
+            x+=49
+        xx,yy=x*1.27,y*1.27
+        title=name+"  /  "+label
+        sym=f"AF:{ref}"
+        lib.extend([f'(symbol "{sym}"(pin_names(offset .65))(in_bom yes)(on_board yes)',
+                    prop("Reference",ref,12,5),prop("Value",label,12,3),
+                    f'(property "Footprint" "{sym}"(at 0 0 0)(effects(font(size 1 1))(hide yes)))',
+                    f'(symbol "{ref}_0_1"(rectangle(start 2.54 1.27)(end 22.86 {1.27-nr*2.54})(stroke(width .25)(type default))(fill(type background))))',
+                    f'(symbol "{ref}_1_1"'])
+        placed.extend([f'(symbol(lib_id "{sym}")(at {xx} {yy} 0)(unit 1)(in_bom yes)(on_board yes)(uuid "{uid(ref)}")',
+                    prop("Reference",ref,xx+12.7,yy-5.08),prop("Value",label,xx+12.7,yy-3.175),
+                    f'(property "Footprint" "{sym}"(at {xx} {yy} 0)(effects(font(size 1 1))(hide yes)))'])
+        labels=[]
+        for i,(num,net,*_) in enumerate(pins):
+            rt=i>=nr
+            dx=25.4 if rt else 0
+            dy=(len(pins)-1-i if rt else i)*2.54
+            pinname=net or "~"
+            lib.append(f'(pin passive line(at {dx} {-dy:.3f} {180 if rt else 0})(length 2.54)(name "{pinname}"(effects(font(size .83 .83))))(number "{num}"(effects(font(size .78 .78)))))')
+            placed.append(f'(pin "{num}"(uuid "{uid(ref+"."+num)}"))')
+            p=f"{xx+dx:.3f} {yy+dy:.3f}"
+            labels.append(f'(label "{net}"(at {p} {0 if rt else 180})(effects(font(size 1 1))(justify {"left" if rt else "right"} bottom)))'
+                          if net else f'(no_connect(at {p})(uuid "{uid(ref+"nc"+num)}"))')
+        lib.append("))")
+        placed.append(f'(instances(project "Deck"(path "/{doc}"(reference "{ref}")(unit 1)))))')
+        placed.extend(labels)
+        y+=nr*2+10
+    assert x<426
+    a.extend(lib+[")"]+placed)
+    a.extend(['(text "TITANBOT   /   AF01     •     Module connections     |     Switch run position links 2–3 and 5–6"(exclude_from_sim no)(at 12 9 0)(effects(font(size 2.4 2.4))(justify left bottom)))',
+              '(sheet_instances(path "/"(page "1"))))'])
+    (ELEC/"Deck.kicad_sch").write_text("\n".join(a)+"\n",encoding="utf-8",newline="\n")
+    (ELEC/"AF.kicad_sym").write_text('(kicad_symbol_lib(version 20231120)(generator "kicad_symbol_editor")\n'+
+        "\n".join(lib).replace('(symbol "AF:', '(symbol "')+")\n",encoding="utf-8",newline="\n")
+    (ELEC/"sym-lib-table").write_text('(sym_lib_table(lib(name "AF")(type "KiCad")(uri "${KIPRJMOD}/AF.kicad_sym")(options "")(descr "AF01")))\n')
+
+
+def library():
+    import sexpdata as sex
+    from pathlib import Path
+    d=ELEC/"AF.pretty"
+    d.mkdir(exist_ok=True)
+    base=ELEC.parent/"edge"
+    for key in ("fp-lib-table","sym-lib-table"):
+        (ELEC/key).write_text((base/key).read_text().replace("TB","AF"),newline="\n")
+    (ELEC/"Deck.kicad_pro").write_text((base/"Edge.kicad_pro").read_text().replace("Edge.kicad_pro","Deck.kicad_pro").replace("0.15","0.18"),newline="\n")
+    for fp in sex.loads((ELEC/"Deck.kicad_pcb").read_text())[1:]:
+        if not isinstance(fp,list) or str(fp[0])!="footprint":continue
+        ref=fp[1].split(":")[1]
+        items=[sex.Symbol("footprint"),ref,sex.loads("(version 20240108)"),sex.loads('(generator "pcbnew")')]
+        for item in fp[2:]:
+            t=str(item[0])
+            if t=="at":continue
+            if t=="fp_text" and str(item[1])=="reference":item[2]="REF**"
+            if t=="pad":item=[p for p in item if not isinstance(p,list) or str(p[0])!="net"]
+            items.append(item)
+        (d/(ref+".kicad_mod")).write_text(sex.dumps(items)+"\n",newline="\n")
+
+
+if __name__=="__main__":
+    layout()
+    ELEC.mkdir(exist_ok=True)
+    runs=json.loads((OUT/"af-routes.json").read_bytes())
+    assert all(r["path"] for r in runs)
+    board(runs)
+    schematic()
+    library()
+    table(ELEC/"contacts.csv","group ref value pin net x_mm y_mm pad_mm hole_mm terminal".split(),
+        [[k,r,label,*p] for k,r,label,pins in groups() for p in pins])

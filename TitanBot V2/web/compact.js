@@ -1,0 +1,152 @@
+import * as T from 'three';
+import {OrbitControls} from '/OrbitControls.js';
+
+const $=id=>document.getElementById(id);
+const all=query=>Array.from(document.querySelectorAll(query));
+const views={
+  built:['Compact chassis','The controller plugs directly into the upper deck. One printed guard protects both switches. All four wheel assemblies retain their AE geometry.',
+    [-285,-480,263],[6,0,67],405,[['Rear extension','90 → 21 mm'],['Controller height','−15.6 mm'],['Upper deck','285 × 86 mm'],['Conductor length','14.06 → 3.43 m']]],
+  guard:['Rear controls','Four through-bolts clamp the guard to a local stiffener. Toggle the levers to inspect the nominal power path.',
+    [-233,-77,188],[-132,0,60],110,[['Guard body','10.5 g estimate'],['Travel','25°'],['Guard width','78 mm']]],
+  service:['Harness access','Upper modules and their leads hidden. Trace a net to see the board connections and the associated flying leads. Copper is projected onto the top face.',
+    [-56,-155,515],[-9,0,48],350,[['Old routes mapped','144 / 144'],['Mating XH ports','10'],['Local sensor pairs','10']]],
+  under:['Lower connections','Deck viewed from below with the lower chassis removed. The motor pairs, encoders and sonar unplug from this side.',
+    [-30,-158,-440],[-7,0,44],345,[['Motor ports','4 × 2 pins'],['Encoder ports','2 × 4 pins'],['Sonar','4 pins']]],
+  deck:['Control deck','Projected copper by net. Top tracks are amber, bottom tracks cyan, inner signals violet. The GND plane is represented by its contacts.',
+    [-10.5,-.01,500],[-10.5,0,46],324,[['PCB thickness','1.6 mm'],['Copper layers','4'],['Plated contact pads','260']]]
+};
+let init;
+export function start(){return init??=mount()}
+
+async function mount(){
+  const view=$('afView'),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,3000);
+  cam.up.set(0,0,1);
+  const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  view.appendChild(renderer.domElement);
+  const orbit=new OrbitControls(cam,renderer.domElement);
+  orbit.minZoom=.35;
+  orbit.maxZoom=18;
+  orbit.zoomToCursor=true;
+  const draw=()=>{if(!$('compact').hidden)renderer.render(scene,cam)};
+  orbit.addEventListener('change',draw);
+  let width=405,id='built';
+  function resize(){
+    const w=view.clientWidth,h=view.clientHeight;
+    if(!w||!h)return;
+    const ratio=w/h,u=Math.max(width,width*ratio*(id==='deck'?.43:.6))/2;
+    Object.assign(cam,{left:-u,right:u,top:u/ratio,bottom:-u/ratio});
+    renderer.setSize(w,h);
+    cam.updateProjectionMatrix();draw();
+  }
+  new ResizeObserver(resize).observe(view);
+  scene.add(new T.HemisphereLight(0xf5f9ff,0xa4b9ca,1.5));
+  for(const [x,y,z,p,c] of [[-2,-3,6,2.15,0xfff3df],[2,3,2,1.65,0xc7dfff],[-1,0,-1,.65,0xd0dbff]]){
+    const light=new T.DirectionalLight(c,p);
+    light.position.set(x,y,z);
+    scene.add(light);
+  }
+  async function read(path,kind='json'){
+    const r=await fetch('/'+path);if(!r.ok)throw Error(path);return r[kind]();
+  }
+  const [data,buf,wires,routes]=await Promise.all([read('af-model.json'),read('compact/compact.bin','arrayBuffer'),read('af-wires.json'),read('af-routes.json')]);
+  const groups={},levers={},leads=[],traces=[],mats=new Map();
+  function mat(color,metal=false){
+    const key=color+metal;
+    if(!mats.has(key))mats.set(key,new T.MeshStandardMaterial({color,roughness:metal?.32:.54,metalness:metal?.41:.035,side:T.DoubleSide}));
+    return mats.get(key);
+  }
+  for(const [name,group,color,count,size,lo,step,off,idx] of data.parts){
+    const p=new Float32Array(count*3),q=new Uint16Array(buf,off,p.length);
+    for(let i=0;i<p.length;i++)p[i]=lo[i%3]+q[i]*step[i%3];
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.BufferAttribute(p,3));
+    geo.setIndex(new T.BufferAttribute(new (count<65536?Uint16Array:Uint32Array)(buf,idx,size),1));
+    geo.computeVertexNormals();
+    const item=new T.Mesh(geo,mat(color,/lever|nut|Pillar|M[1-4]x|bolt|screw|washer|bushing|Axle|Post/.test(name)));
+    item.name=name;
+    if(!groups[group]){groups[group]=new T.Group();scene.add(groups[group])}
+    if(name.endsWith('_lever')){
+      const sw=name.split('_')[0],pivot=new T.Group();
+      pivot.position.set(-142.5,sw==='MAIN'?-19:19,65.39);
+      item.position.copy(pivot.position).multiplyScalar(-1);
+      pivot.add(item);levers[sw]=pivot;
+      groups[group].add(pivot);
+    }else groups[group].add(item);
+  }
+  // A rotation-minimising frame on the physical jacket centreline avoids
+  // interpolation through nearby components on a tight bend.
+  for(const w of wires){
+    const pts=w.points.map(p=>new T.Vector3(...p));
+    const path=new T.CurvePath();
+    pts.slice(1).forEach((p,i)=>path.add(new T.LineCurve3(pts[i],p)));
+    const mesh=new T.Mesh(new T.TubeGeometry(path,Math.max(24,Math.ceil(w.mm*3)),w.r,9,false),mat(w.color));
+    scene.add(mesh);leads.push([mesh,w]);
+  }
+  const select=$('afNet'), contacts={};
+  function conductor(net,geom,color,order=1){
+    const mesh=new T.Mesh(geom,new T.MeshBasicMaterial({color,depthTest:false,depthWrite:false,transparent:true}));
+    mesh.renderOrder=order;
+    scene.add(mesh);traces.push([mesh,net]);return mesh;
+  }
+  for(const [k,[net,x,y,d,h]] of Object.entries(data.pads)){
+    if(net)(contacts[net]??=[]).push(k);
+    const ring=new T.RingGeometry(h/2,d/2,24);
+    const pad=new T.Mesh(ring,mat('#e9b958',true));
+    pad.position.set(x,y,46.02);groups.deck.add(pad);
+    conductor(net,ring,0xffebbd,3).position.copy(pad.position);
+  }
+  for(const r of routes){
+    for(let i=1;i<r.path.length;i++){
+      const [x,y,l]=r.path[i-1],[u,v,m]=r.path[i];
+      if(l!==m){
+        conductor(r.net,new T.RingGeometry(.25,.51,16),0xfafafa,2).position.set(x,y,46.05);continue;
+      }
+      const t=conductor(r.net,new T.PlaneGeometry(Math.hypot(x-u,y-v)+r.width*.4,r.width),[0xfab059,0x55cfea,0xc791ff][l]);
+      t.position.set((x+u)/2,(y+v)/2,46.04);t.rotation.z=Math.atan2(v-y,u-x);
+    }
+  }
+  for(const net of [...new Set([...Object.keys(contacts),...wires.map(w=>w.net)])].sort())select.add(new Option(net,net));
+  let main=false,drive=false;
+  function switches(){
+    for(const [button,state,name,l,r] of [['afMain',main,'MAIN','Main on','Main off'],['afCut',drive,'CUT','Drive on','Drive cut']]){
+      $(button).setAttribute('aria-pressed',String(state));$(button).textContent=state?l:r;
+      levers[name].rotation.y=state?0:-25*Math.PI/180;
+    }
+    $('afState').textContent=main?(drive?'Actuator supply requested. Permissive logic still applies.':'Logic powered. Motor and servo supply open.'):'Main open. Downstream supplies off.';
+    draw();
+  }
+  $('afMain').onclick=()=>{main=!main;switches()};
+  $('afCut').onclick=()=>{drive=!drive;switches()};
+  function trace(){
+    const net=select.value;
+    for(const [m,n] of traces)m.visible=net?n===net:id==='deck';
+    for(const [m,w] of leads)m.visible=net?w.net===net:id!=='deck'&&
+      (id!=='service'||!['RF','FAN','CAM','PAN','BLE'].includes(w.group))&&
+      (id!=='under'||['FL','FR','RL','RR','BAT','PING','ENCF','ENCR'].includes(w.group));
+    const paths=wires.filter(w=>w.net===net).map(w=>w.start+' → '+w.end);
+    $('afPins').textContent=net?[...(contacts[net]||[]),...paths].join('  ·  '):'';
+    $('afPins').hidden=!net;
+    $('afHint').textContent=net?net+'  /  '+(contacts[net]?.length||0)+' pads  ·  '+paths.length+' leads':'Drag to orbit   ·   Scroll to zoom   ·   Right-drag to pan';
+    draw();
+  }
+  function show(key){
+    id=key;
+    const [title,desc,position,target,span,metrics]=views[id];
+    $('afSwitch').hidden=id!=='guard';
+    $('afTitle').textContent=title;$('afDesc').textContent=desc;
+    $('afFacts').replaceChildren(...metrics.map(([k,v])=>{
+      const d=document.createElement('div'),b=document.createElement('b');b.textContent=v;d.append(k,b);return d;
+    }));
+    all('[data-af]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.af===id)));
+    for(const [k,g] of Object.entries(groups)){
+      g.visible=id==='deck'?k==='deck':id==='service'?k!=='roof':id==='under'?['deck','electronics','switch'].includes(k):true;
+    }
+    width=span;
+    cam.zoom=1;cam.position.set(...position);orbit.target.set(...target);
+    orbit.update();resize();trace();
+  }
+  all('[data-af]').forEach(b=>b.onclick=()=>{select.value='';show(b.dataset.af)});
+  select.onchange=()=>{if(select.value&&['built','guard'].includes(id))show('service');else trace()};
+  switches();show('built');
+}

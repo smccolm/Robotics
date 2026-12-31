@@ -1,0 +1,20 @@
+{
+  "items": 1837,
+  "groups": {
+    "Base": 496,
+    "RR": 71,
+    "RL": 71,
+    "FR": 71,
+    "FL": 71,
+    "Bay": 15,
+    "Permit": 28,
+    "Servo": 500,
+    "Jaws": 10,
+    "Thermal": 165,
+    "PackLeads": 9,
+    "Deck": 260,
+    "Leads": 70
+  },
+  "step": "a559e27010ae3330ccf0e50561ecfc11c3e4992d240b375071893989c364bacd",
+  "zip": "f0bd29a968904e48f15103c46eab7b35a4098d023e8eb9d81858f74f1a85f2c6"
+}

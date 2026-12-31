@@ -1,0 +1,16 @@
+{
+  "volume_mm3": 9109.74387420881,
+  "grams": 10.476205455340132,
+  "extent": [
+    20.0,
+    78.0,
+    31.0
+  ],
+  "positions": 102,
+  "qty": 33,
+  "hashes": {
+    "AF02.step": "c30c736ea2d48a01fc55217e511b65baeba147c441fe57f782f17e972fc7066b",
+    "AF02.stl": "b6f9f5df54aa1394ece9b42a7876fdbe975fe2f4aa77b648f80ef5ef1d7a5ba7",
+    "Controls.step": "105b0348a64d172288f200214f01b40913fc9270a419a93e272b90a01b1367c2"
+  }
+}

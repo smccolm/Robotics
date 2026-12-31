@@ -692,3 +692,30 @@ article .row a {
 #rearLinks a, #bayLinks a, #gateLinks a, #trace a {color:#7fdccb;font-size:12px}
 #bayLinks a, #trace a {margin:0 7px}
 @container (max-width: 660px) { #trace:not([hidden]) { top:88px } #studio:has(#trace:not([hidden])) #hint {display:none} }
+
+#compact {display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,22vw,345px);gap:16px;min-height:clamp(515px,72vh,950px)}
+#afStage {position:relative;overflow:hidden;border:1px solid var(--line);border-radius:15px;background:radial-gradient(ellipse at 55% 43%,#455563,#22313e 65%,#162029)}
+#afView {position:absolute;inset:0;cursor:grab}
+#afView canvas {display:block;touch-action:none}
+#afBar {position:absolute;top:14px;left:14px;display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:#101a23ed;border-radius:10px}
+#afBar button {min-height:31px;color:#d0dfec;background:transparent;border:0;font-size:12px;padding:0 11px}
+#afBar button[aria-pressed=true], #afBar button:hover {background:#34495a;color:white}
+#afHint {position:absolute;bottom:15px;left:18px;color:#cddde8;pointer-events:none;font-size:12px}
+#afInfo {justify-content:start;gap:14px}
+#afInfo h2 {margin:0;line-height:1.1;font-size:26px;letter-spacing:-.8px}
+#afInfo small {font:600 12px Consolas,monospace;letter-spacing:1.2px;color:var(--green)}
+#afInfo p {font-size:14px;line-height:1.53;color:#c3cfdb}
+#afInfo label {font-size:13px;margin:0 0 -6px}
+#afFacts {margin:2px 0}
+#afFacts div {padding:9px 0;display:flex;justify-content:space-between;color:#b8c7d3;font-size:13px;border-bottom:1px solid var(--line)}
+#afFacts b {color:white}
+#afPins {overflow-wrap:anywhere;max-height:94px;overflow:auto}
+#afLinks {display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+#afLinks a,#afSwitch button {font-size:12px;min-height:31px;padding:0 10px}
+#afSwitch button {margin-right:8px;margin-bottom:10px}
+#afSwitch button[aria-pressed=true] {color:#122422;background:var(--green)}
+@media(max-width:860px){#compact{grid-template-columns:1fr}#afStage{height:58vh;min-height:375px}#afBar button{padding:0 7px}}
+
+#afFiles {display:flex;margin-left:auto;gap:10px}
+@media(max-width:820px){#afFiles a:not(:last-child){display:none}}
+@media(max-width:470px){#afFiles a{font-size:11px;padding:0 8px}}

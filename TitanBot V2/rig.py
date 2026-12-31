@@ -79,7 +79,9 @@ def model(mass, mu, fixture=None, drive=None, rear=False):
     if drive and drive.level:
         drive.level.attach(chassis,base.vec)
     if rear:
-        if rear=="guard":
+        if rear in ("compact","af_copper"):
+            from compact_mount import attach
+        elif rear=="guard":
             from guard import attach
         else:
             from rear_mount import attach
@@ -210,6 +212,11 @@ class Rig:
         self.soc = soc
         self.wire = wire
         self.R = R
+        if rear=="af_copper":
+            from compact_mount import motor_resistance
+            self.af_R=motor_resistance()
+        else:
+            self.af_R=None
         self.K = K
         self.ambient = ambient
         self.temp = 75.0 if hot else ambient
@@ -372,13 +379,14 @@ class Rig:
             heat = 0.0
             drive_load = 0.0
             for i, (u, idx) in enumerate(zip(self.out[:4], self.v)):
+                series=self.R if self.af_R is None else self.R+self.af_R[i]
                 if self.drive_supply is None:
-                    current, bus, peak = winding(u, self.d.qvel[idx], self.volts, self.R, self.K)
+                    current, bus, peak = winding(u, self.d.qvel[idx], self.volts, series, self.K)
                 else:
-                    current, bus, peak = self.drive_supply.coil(u, self.d.qvel[idx], self.R, self.K)
+                    current, bus, peak = self.drive_supply.coil(u, self.d.qvel[idx], series, self.K)
                 if brake:
                     brake_r = self.drive_supply.brake_r if self.drive_supply else 0.36
-                    current = -self.K * self.d.qvel[idx] / (self.R + brake_r)
+                    current = -self.K * self.d.qvel[idx] / (series + brake_r)
                     peak = abs(current)
                 self.d.ctrl[i] = 0.0523 * current
                 heat += 0.48 * current**2

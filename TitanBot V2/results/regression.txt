@@ -13,6 +13,13 @@ test_assembly (test_buffered.BufferedTests.test_assembly) ... ok
 test_corner_sweep (test_buffered.BufferedTests.test_corner_sweep) ... ok
 test_recovery (test_buffered.BufferedTests.test_recovery) ... ok
 test_supply_and_cooling (test_buffered.BufferedTests.test_supply_and_cooling) ... ok
+test_connector_envelopes (test_compact.Compact.test_connector_envelopes) ... ok
+test_harness (test_compact.Compact.test_harness) ... ok
+test_installed (test_compact.Compact.test_installed) ... ok
+test_logic (test_compact.Compact.test_logic) ... ok
+test_motion (test_compact.Compact.test_motion) ... ok
+test_print_and_structure (test_compact.Compact.test_print_and_structure) ... ok
+test_schematic_netlist (test_compact.Compact.test_schematic_netlist) ... ok
 test_fault_sweep_and_weak_response (test_cooling.BlowerTests.test_fault_sweep_and_weak_response) ... ok
 test_live_fault_injection (test_cooling.BlowerTests.test_live_fault_injection) ... ok
 test_no_hot_rearm_after_stop (test_cooling.BlowerTests.test_no_hot_rearm_after_stop) ... ok
@@ -280,6 +287,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 269 tests in 163.809s
+Ran 276 tests in 210.336s
 
 OK
