@@ -704,6 +704,10 @@ article .row a {
 #afInfo {justify-content:start;gap:14px}
 #afInfo h2 {margin:0;line-height:1.1;font-size:26px;letter-spacing:-.8px}
 #afInfo small {font:600 12px Consolas,monospace;letter-spacing:1.2px;color:var(--green)}
+#ahPanel strong {color:var(--green);font-size:15px}
+#ahPanel a {font-size:12px;margin-right:8px;padding:6px}
+#ahTime {width:100%;accent-color:var(--green);margin:4px 0 14px}
+#ahHelp {min-height:84px}
 #afInfo p {font-size:14px;line-height:1.53;color:#c3cfdb}
 #afInfo label {font-size:13px;margin:0 0 -6px}
 #afFacts {margin:2px 0}

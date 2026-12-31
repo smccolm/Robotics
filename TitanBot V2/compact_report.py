@@ -7,11 +7,11 @@ from compact_parts import XH
 
 def buying():
     old=read("fabrication/current/buy.csv")
-    items={r["id"]:r for r in old if r["id"] not in ("AC03","AC04","B37")}
+    items={r["id"]:r for r in old if r["id"] not in ("AC03","AC04","B37","B21","AD03-stock")}
     for k,qty,why in [
-        ("B06",70,"Delete four controller carrier screws. Two rear posts use four of the remainder."),
+        ("B06",54,"Keep the sixteen keel screws. Delete the sixteen top tie screws and four controller screws."),
         ("B07",2,"Retain only the Z02 pair."),("B24",2,"S3 mating rows only."),
-        ("B62",6,"Two outlet nuts plus four AF02 guard nuts."),
+        ("B62",22,"Two outlet nuts, four AF02 nuts, sixteen M3 nuts in cradle feet. Gauge before use."),
         ("B36",4,"Cut header stock for short links where the tail spans both boards. Check reach.")]:
         items[k].update(quantity=str(qty),verification=why)
     def buy(k,name,q,p,maker,link,check):
@@ -33,13 +33,26 @@ def buying():
     dk("AFW1","Motor pair wire","by schedule","30-02569","22 AWG. Confirm OD <=1.48 mm. Mark both ends.")
     dk("AFW2","Accessory wire","by schedule","39126 0101000","26 AWG. Confirm OD <=1.10 mm, sample flexibility and crimp.")
     buy("AFR","Resin","by volume","Blu Lava Black","Siraya Tech",
-        "https://siraya.tech/products/blu-lava-pclike-tough-resin","Guard only. Cure coupons before dimensional checks.")
+        "https://siraya.tech/products/blu-lava-pclike-tough-resin","Guard and four cradles. Cure coupons before dimensional checks.")
+    buy("AH03","Motor cross screw",8,"SSCF-M2.5-30-A2","Accu",
+        "https://www.accu.co.uk/metric-cap-head-screws/642004-SSCF-M2-5-30-A2","2 mm key. Fit before wheels.")
+    buy("AH04","Motor cross nut",8,"HPN-M2.5-A2","Accu",
+        "https://www.accu.co.uk/hexagon-nuts/7886-HPN-M2-5-A2","5 mm AF x 2 mm thick. Test hex coupons.")
+    stations={}
+    for var in "LS":
+        for row in read(f"electronics/ag/{var}/parts.csv"):
+            key=(row["part"],row["supplier"],row["url"])
+            stations.setdefault(key,[]).append(var+"."+row["ref"])
+    for j,((pn,supplier,link),refs) in enumerate(stations.items(),1):
+        buy("AGB"+str(j),"AG01 "+", ".join(refs),len(refs),pn,supplier,link,
+            "Assembly lot. Confirm value, orientation, bias derating and effective capacitance.")
     header=list(old[0])
     table(FAB/"buy.csv",header,[[r[s] for s in header] for r in items.values()])
 
 def making():
     old=read("fabrication/current/make.csv")
     retired="D002 D020 D026 D048 N01-support Titan J03 J04 J05 J06 AE01".split()
+    retired.extend(("D004","AD01-G2","AD01-G6","AD02-G2","AD02-G6","AD03"))
     table(FAB/"retired.csv",["id","item"],[[r["id"],r["item"]] for r in old if r["id"] in retired])
     result=[]
     for r in old:
@@ -59,6 +72,7 @@ def making():
             r.update(material=material,route=method,supplier="PCBWay RFQ")
         result.append(r)
     for k,label,q,m,process in [
+        ("AG01","Power PCB",2,"FR4","One each L and S. Four layers, 35/70/70/35 um. Filled capped thermal vias. See electronics/ag."),
         ("AF01","Control deck",1,"FR4","4 layer, 1.6 mm. DFM for 70 um outer copper. Use electronics/deck."),
         ("AF02","Control guard",1,"Blu Lava Black","Print AF02.stl. Post-cure per supplier and gauge bores."),
         ("AF05","Rear stiffener",1,"G10","Route from 1.4 mm sheet. Assemble dry."),
@@ -69,6 +83,16 @@ def making():
         r=dict.fromkeys(old[0],"")
         r.update(id=k,item=label,quantity=q,material=m,route=process,solid=k+".step",
                  supplier="In house" if k=="AF02" else "PCBWay RFQ")
+        result.append(r)
+    for k,info in json.loads((OUT/"ah-shapes.json").read_bytes()).items():
+        printed=k.startswith("AH01")
+        x,y,z=info["dimensions"]
+        r=dict.fromkeys(old[0],"")
+        r.update(id=k,item="Motor cradle" if printed else "Motor seat",quantity=1 if printed else 2,
+                 material="Blu Lava Black" if printed else "G10",
+                 route="Print, post-cure, finish flats and gauge both bores" if printed else "Route, lap to selected thickness",
+                 solid=k+".step",additional=k+(".stl" if printed else ".dxf"),x_mm=x,y_mm=y,z_mm=z,
+                 volume_mm3=round(info["volume"],4),supplier="In house" if printed else "PCBWay RFQ")
         result.append(r)
     table(FAB/"make.csv",list(old[0]),[list(r.values()) for r in result])
 
@@ -127,6 +151,31 @@ def compare():
     save("af-comparison.json",dict(legacy_mm=orig,compact_mm=revised,
         reduction_pct=100*(1-revised/orig),routes=Counter(w["type"] for w in read(FAB/"migration.csv")),
         parts_mass=mass))
+
+def station_mass():
+    """Compare mounting hardware only. The four keel screws stay in both sets."""
+    import numpy as np
+    from compact_source import CACHE
+    old=json.loads((CACHE/"index.json").read_bytes())
+    new=json.loads((ROOT/".cache/af-parts/index.json").read_bytes())
+    def volume(name):
+        with np.load(CACHE/(str(old[name]["i"])+".npz")) as mesh:
+            v=mesh["v"].astype(float)
+            a,b,c=(v-v.mean(axis=0))[mesh["t"]].transpose(1,0,2)
+            return abs(float(np.einsum("ij,ij",a,np.cross(b,c))))/6
+    rows=[]
+    for hand,g in [("FL","G2"),("FR","G6"),("RL","G6"),("RR","G2")]:
+        old_top=volume(hand+"/AD01-"+g)+volume(hand+"/AD02-"+g)
+        old_pad=sum(volume(hand+"/AD03_"+str(j)) for j in (1,2))
+        old_grams=(old_top*1.01+4*volume("Base/Saddle_pillar24_1")*1.41+
+                   4*volume("Base/M3x8_18")*7.9+old_pad*.48/.75)/1000
+        metal=sum(v["volume"] for n,v in new.items() if n.startswith("AH_"+hand+"_"))
+        polymer=new["AH01-"+hand+"-"+g]["volume"]
+        shoe=new["AH02-"+hand]["volume"]
+        grams=(polymer*1.15+metal*7.9+shoe*1.85)/1000
+        rows.append([hand,g,polymer,metal,shoe,old_grams,grams,grams-old_grams])
+    table(OUT/"ah-mass.csv","corner grade resin_mm3 hardware_mm3 seat_mm3 earlier_g current_g increase_g".split(),rows)
+
 
 def pinout():
     """Actual-size A3 template, origin in top left of drawing."""
@@ -207,4 +256,5 @@ if __name__=="__main__":
     resistance()
     service()
     compare()
+    station_mass()
     pinout()

@@ -104,9 +104,10 @@ class Compact(unittest.TestCase):
         model=report("model")
         self.assertEqual(model["sha256"],hashlib.sha256((FAB/"compact.bin").read_bytes()).hexdigest())
         drives=Counter(row[0].split("/")[0] for row in model["parts"] if row[1]=="drive")
-        self.assertEqual(drives,{"FL":71,"FR":71,"RL":71,"RR":71})
+        self.assertEqual(drives,{"FL":67,"FR":67,"RL":67,"RR":67})
         self.assertEqual({r[0] for r in model["parts"] if r[1]=="drive"},
-            {r["path"] for r in read("fabrication/current/instances.csv") if r["path"].split("/")[0] in drives})
+            {r["path"] for r in read("fabrication/current/instances.csv")
+             if r["path"].split("/")[0] in drives and "/AD0" not in r["path"]})
         proof=report("installed")
         self.assertEqual(proof["items"],len(model["parts"])+len(report("wires")))
         with zipfile.ZipFile(FAB/"TitanBot-AF.zip") as z:

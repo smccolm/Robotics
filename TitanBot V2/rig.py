@@ -79,7 +79,7 @@ def model(mass, mu, fixture=None, drive=None, rear=False):
     if drive and drive.level:
         drive.level.attach(chassis,base.vec)
     if rear:
-        if rear in ("compact","af_copper","af_live"):
+        if rear in ("compact","af_copper","af_live","ag_live"):
             from compact_mount import attach
         elif rear=="guard":
             from guard import attach
@@ -212,7 +212,7 @@ class Rig:
         self.soc = soc
         self.wire = wire
         self.R = R
-        self.compact = rear == "af_live"
+        self.compact = rear in ("af_live","ag_live")
         if rear=="af_copper":
             from compact_mount import motor_resistance
             self.af_R=motor_resistance()

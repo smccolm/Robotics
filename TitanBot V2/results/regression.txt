@@ -1,3 +1,9 @@
+test_boards (test_ag.Installed.test_boards) ... ok
+test_resin (test_ag.Installed.test_resin) ... ok
+test_source_limits (test_ag.Installed.test_source_limits) ... ok
+test_stations (test_ag.Installed.test_stations) ... ok
+test_tool_access (test_ag.Installed.test_tool_access) ... ok
+test_trials (test_ag.Installed.test_trials) ... ok
 test_analog_capture (test_bleed.WBoard.test_analog_capture) ... ok
 test_connected_parts (test_bleed.WBoard.test_connected_parts) ... ok
 test_dashboard (test_bleed.WBoard.test_dashboard) ... ok
@@ -154,7 +160,8 @@ test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ...
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
 test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
-test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... ok
+test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... Executing <Task pending name='Task-122' coro=<RequestHandler._handle_request() running at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:577> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:449> cb=[Task.task_wakeup()] created at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:682> took 0.141 seconds
+ok
 test_adapter_first_contact (test_lab.WheelTests.test_adapter_first_contact) ... ok
 test_depth_selected_population (test_lab.WheelTests.test_depth_selected_population) ... ok
 test_drive_population (test_lab.WheelTests.test_drive_population) ... ok
@@ -293,6 +300,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 282 tests in 242.271s
+Ran 288 tests in 170.566s
 
 OK

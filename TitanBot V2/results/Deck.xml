@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>/work/electronics/deck/Deck.kicad_sch</source>
-    <date>2026-12-31T00:18:10+0000</date>
+    <date>2026-12-31T00:45:28+0000</date>
     <tool>Eeschema 9.0.2+dfsg-1</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -613,7 +613,7 @@
       <tstamps>f314d21c-0947-5896-ba5d-485f3f2f0bf7</tstamps>
     </comp>
     <comp ref="X25">
-      <value>Pololu 2851</value>
+      <value>AG01-L</value>
       <footprint>AF:X25</footprint>
       <fields>
         <field name="Footprint">AF:X25</field>
@@ -641,7 +641,7 @@
       <tstamps>d4ab6e06-223f-5fbf-8087-2697990c340f</tstamps>
     </comp>
     <comp ref="X27">
-      <value>Pololu 2851</value>
+      <value>AG01-S</value>
       <footprint>AF:X27</footprint>
       <fields>
         <field name="Footprint">AF:X27</field>
@@ -1602,7 +1602,7 @@
     <libpart lib="AF" part="X25">
       <fields>
         <field name="Reference">X25</field>
-        <field name="Value">Pololu 2851</field>
+        <field name="Value">AG01-L</field>
         <field name="Footprint">AF:X25</field>
         <field name="Datasheet"/>
         <field name="Description"/>
@@ -1634,7 +1634,7 @@
     <libpart lib="AF" part="X27">
       <fields>
         <field name="Reference">X27</field>
-        <field name="Value">Pololu 2851</field>
+        <field name="Value">AG01-S</field>
         <field name="Footprint">AF:X27</field>
         <field name="Datasheet"/>
         <field name="Description"/>

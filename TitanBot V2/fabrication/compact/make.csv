@@ -1,6 +1,5 @@
 id,item,quantity,material,route,x_mm,y_mm,z_mm,volume_mm3,flat_area_mm2,solid,additional,supplier
 D003,Pillar40,8,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,40.0,1043.5756,,D003_Pillar40.step,,PCBWay RFQ
-D004,Saddle pillar24,16,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",5.5,5.5,24.0,482.8013,,D004_Saddle_pillar24.step,,PCBWay RFQ
 D009,Fork support,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after machining datums",10.2,27.6,8.5,2314.596,,D009_Fork_support.step,,Custom per drawing
 D010,Encoder,4,IR opaque black acetal,"Turn shoulder and micro mill slots, broach trial AF per matched shaft, verify NIR contrast",18.461,18.461,5.4,352.7095,,D010_Encoder.step,D010_Encoder.dxf,Custom per drawing
 D016,End stop,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,2.0,24.0,2400.0,,D016_End_stop.step,D016_End_stop.stl,Custom per drawing
@@ -73,11 +72,7 @@ Z02,Return board,1,FR4,"Check stack, netlist, hole plating and placement against
 Q01,Paired board,1,FR4,"Check stack, netlist, hole plating and placement against KiCad.",32,16,1.6,,,Paired.kicad_pcb,Paired.kicad_sch,PCBWay
 U02,AA01 spacer,2,PA12,Finish both faces. Fit U03 each side.,9.0,4.0,11.736,,,U02.step,,PCBWay
 Q02,Probe tile,2,96% alumina,Measure flatness and bond thickness.,14.0,7.0,0.76,,,Q02.step,Q02.dxf,CERcuits
-AD01-G2,Motor bridge,2,PA12,"MJF then finish contact faces, taps and bores. Repeat leveling and hot creep checks.",45.5,36.0,4.795,,,AD01-G2.step,,PCBWay RFQ
-AD02-G2,Motor shoe,2,PA12,"MJF then finish contact faces, taps and bores. Repeat leveling and hot creep checks.",30.0,29.0,0.9,,,AD02-G2.step,,PCBWay RFQ
-AD01-G6,Motor bridge,2,PA12,"MJF then finish contact faces, taps and bores. Repeat leveling and hot creep checks.",45.5,36.0,4.695,,,AD01-G6.step,,PCBWay RFQ
-AD02-G6,Motor shoe,2,PA12,"MJF then finish contact faces, taps and bores. Repeat leveling and hot creep checks.",30.0,29.0,1.0,,,AD02-G6.step,,PCBWay RFQ
-AD03,Clamp insert,8,PORON,Screen by thickness and pressure.,8.0,12.0,1.14,,,AD03.step,AD03.dxf,Stockwell Elastomerics
+AG01,Power PCB,2,FR4,"One each L and S. Four layers, 35/70/70/35 um. Filled capped thermal vias. See electronics/ag.",,,,,,AG01.step,,PCBWay RFQ
 AF01,Control deck,1,FR4,"4 layer, 1.6 mm. DFM for 70 um outer copper. Use electronics/deck.",,,,,,AF01.step,,PCBWay RFQ
 AF02,Control guard,1,Blu Lava Black,Print AF02.stl. Post-cure per supplier and gauge bores.,,,,,,AF02.step,,In house
 AF05,Rear stiffener,1,G10,Route from 1.4 mm sheet. Assemble dry.,,,,,,AF05.step,,PCBWay RFQ
@@ -85,3 +80,9 @@ AF06,Seat,16,G10,Nest in same 1.4 mm sheet. Cut ID first.,,,,,,AF06.step,,PCBWay
 AF07,Slotted regulator carrier,1,PEEK,"Mill, finish M1.6 threads. Resin STL for fit only.",,,,,,AF07.step,,PCBWay RFQ
 AF08,Monitor support,1,PEEK,Mill. STL for trial fit only.,,,,,,AF08.step,,PCBWay RFQ
 AF09,Support bond,1,Adhesive film,Die-cut to STEP. Keep solder and screw access clear.,,,,,,AF09.step,,PCBWay RFQ
+AH01-FL-G2,Motor cradle,1,Blu Lava Black,"Print, post-cure, finish flats and gauge both bores",45.9018,36.8015,29.5018,11646.3626,,AH01-FL-G2.step,AH01-FL-G2.stl,In house
+AH02-G2,Motor seat,2,G10,"Route, lap to selected thickness",30.0,16.8,0.9,453.1056,,AH02-G2.step,AH02-G2.dxf,PCBWay RFQ
+AH01-FR-G6,Motor cradle,1,Blu Lava Black,"Print, post-cure, finish flats and gauge both bores",45.9018,36.8015,29.5018,11570.9115,,AH01-FR-G6.step,AH01-FR-G6.stl,In house
+AH02-G6,Motor seat,2,G10,"Route, lap to selected thickness",30.0,16.8,1.0,503.4506,,AH02-G6.step,AH02-G6.dxf,PCBWay RFQ
+AH01-RL-G6,Motor cradle,1,Blu Lava Black,"Print, post-cure, finish flats and gauge both bores",45.9018,36.8015,29.5018,11570.9115,,AH01-RL-G6.step,AH01-RL-G6.stl,In house
+AH01-RR-G2,Motor cradle,1,Blu Lava Black,"Print, post-cure, finish flats and gauge both bores",45.9018,36.8015,29.5018,11646.3626,,AH01-RR-G2.step,AH01-RR-G2.stl,In house

@@ -50,6 +50,10 @@ def simulate(args,*,rear="balanced"):
     i,u,pick=args
     seed=u[0]
     level,_,ok=fit(drive(seed,"o-trial").wheels,seed)
+    if rear=="ag_live":
+        from ag_profile import MOUNT_KG
+        from dataclasses import replace
+        level=replace(level,kg=MOUNT_KG)
     assert ok
     m=Overturn()
     row,_=evaluate(("broad",i,u,pick),"edge",foot=toes(i),level=level,rear=rear,probe=m.observe)
@@ -58,6 +62,9 @@ def simulate(args,*,rear="balanced"):
     j,k=np.unravel_index(np.argmax(moments),moments.shape)
     M=moments[j,k]
     stop=max(0.,(M-8.4*PRELOAD)/MIN_ARM)
+    if rear=="ag_live":
+        # No foam on AH01. Charge the full moment to the roof reaction.
+        stop=max(0.,M/MIN_ARM)
     return [seed,row[33],row[6],level.code,10+j,k,M,stop,loads[:,:,2].max(),
             np.linalg.norm(loads[:,:,:2],axis=2).max(),moments.min()],m.samples
 

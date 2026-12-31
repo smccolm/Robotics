@@ -1,5 +1,6 @@
 numpy==2.3.5
 scipy==1.18.1
+pyamg==5.4.1
 cadquery==2.7.0
 scikit-fem==13.1.0
 gmsh==5.0.0

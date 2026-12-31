@@ -1,4 +1,6 @@
-# AF live drive and power distribution
+# AF drive and power distribution
+
+**Fixed-module baseline** · The compact viewer now uses the [AG01 pair](../../electronics/ag/README.md) and [AH01 mounts](Cradle.md). The instructions for the drive controls still apply. Numerical AF results below preserve the earlier 5 V module study.
 
 30 December 2026 · Simulation only · No hardware trials
 

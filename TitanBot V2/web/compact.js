@@ -1,10 +1,15 @@
 import * as T from 'three';
 import {OrbitControls} from '/OrbitControls.js';
 import {driveView} from '/compact_drive.js';
+import {cradleView} from '/cradle.js';
 
 const $=id=>document.getElementById(id);
 const all=query=>Array.from(document.querySelectorAll(query));
 const views={
+  mount:['Motor mount','A printed cradle locates the gearbox by its molded boss. Two screws pass through the original motor holes. Fit the wheel after securing the motor.',
+    [-15,193,93],[81,30,19],132,[['Motor','Adafruit 3777'],['Bore spacing','17.6 mm'],['Fasteners','M2.5 × 30 mm']]],
+  power:['Power converters','AG01-S and AG01-L share one PCB layout. The center board powers the motors. Voltage and temperature limits still need bench testing.',
+    [-190,-59,190],[-98,0,54],106,[['Servo target','5.22 V'],['Motor rail','3.30 V'],['Logic target','5.02 V']]],
   drive:['Drive simulation','Escape stops the drive. The test interrupts the radio after three moves.',
     [-410,-610,475],[0,0,53],630,[]],
   built:['Compact chassis','The controller plugs directly into the upper deck. One printed guard protects both switches. All four wheel assemblies retain their AE geometry.',
@@ -69,6 +74,8 @@ async function mount(){
     geo.setIndex(new T.BufferAttribute(new (count<65536?Uint16Array:Uint32Array)(buf,idx,size),1));
     geo.computeVertexNormals();
     const item=new T.Mesh(geo,mat(color,/lever|nut|Pillar|M[1-4]x|bolt|screw|washer|bushing|Axle|Post/.test(name)));
+    if(name.includes('/TT_housing'))item.material=mat('#efb41f');
+    if(name.includes('/TT_motor_can')||name.startsWith('AH_'))item.material=mat('#bfc4ca',true);
     item.name=name;
     if(!groups[group]){groups[group]=new T.Group();chassis.add(groups[group])}
     if(name.endsWith('_lever')){
@@ -112,6 +119,10 @@ async function mount(){
     }
   }
   for(const net of [...new Set([...Object.keys(contacts),...wires.map(w=>w.net)])].sort())select.add(new Option(net,net));
+  const mountView=cradleView(scene,chassis,draw,mat,inboard=>{
+    cam.position.set(-15,inboard?-160:193,inboard?117:93);
+    orbit.target.set(81,30,inboard?28:19);cam.zoom=1;orbit.update();resize();
+  });
   const run=driveView(scene,chassis,groups.drive,world,draw,(wide)=>{
     width=wide?3160:630;
     cam.zoom=1;cam.position.set(-410,-610,wide?1590:475);
@@ -132,7 +143,7 @@ async function mount(){
   function trace(){
     const net=select.value;
     for(const [m,n] of traces)m.visible=net?n===net:id==='deck';
-    for(const [m,w] of leads)m.visible=net?w.net===net:id!=='deck'&&
+    for(const [m,w] of leads)m.visible=net?w.net===net:id!=='deck'&&id!=='power'&&
       (id!=='service'||!['RF','FAN','CAM','PAN','BLE'].includes(w.group))&&
       (id!=='under'||['FL','FR','RL','RR','BAT','PING','ENCF','ENCR'].includes(w.group));
     const paths=wires.filter(w=>w.net===net).map(w=>w.start+' → '+w.end);
@@ -145,9 +156,12 @@ async function mount(){
     if(id==='drive') run.close();
     id=key;
     const live=id==='drive';
+    chassis.visible=id!=='mount';
+    mountView(id==='mount');
     const [title,desc,position,target,span,metrics]=views[id];
     $('afDrive').hidden=!live;
-    $('afNet').hidden=$('afNetLabel').hidden=$('afLinks').hidden=live;
+    $('afNet').hidden=$('afNetLabel').hidden=live||id==='mount'||id==='power';
+    $('afLinks').hidden=live||id==='mount';
     $('afSwitch').hidden=id!=='guard';
     $('afTitle').textContent=title;$('afDesc').textContent=desc;
     $('afFacts').replaceChildren(...metrics.map(([k,v])=>{
@@ -155,7 +169,7 @@ async function mount(){
     }));
     all('[data-af]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.af===id)));
     for(const [k,g] of Object.entries(groups)){
-      g.visible=id==='deck'?k==='deck':id==='service'?k!=='roof':id==='under'?['deck','electronics','switch'].includes(k):true;
+      g.visible=id==='deck'?k==='deck':['power','service'].includes(id)?k!=='roof':id==='under'?['deck','electronics','switch'].includes(k):true;
     }
     width=span;
     cam.zoom=1;cam.position.set(...position);orbit.target.set(...target);

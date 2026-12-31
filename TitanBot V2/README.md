@@ -6,11 +6,13 @@
 
 ![Compact upper deck and printed switch guard](renders/compactAF.png)
 
-The AF upper deck combines the bridge, controller carrier, three distribution boards and sonar buffer. The rear extension is 21 mm and the harness totals 3.43 m including service loops. All four drive groups retain their AE geometry. Start with **Compact V2 → Drive** to drive the compact build. Use **Wiring** or **PCB** to trace a net. The **AE twin** and its older studies are preserved for comparison.
+Open **Compact V2 → Motor mount** to seat a 3777 gearbox in a printed AH01 cradle, run both cross-bolts through the factory holes and check the shim. **Show key** turns the camera toward the locating boss. All four wheel assemblies retain their original geometry. The AF deck keeps the rear extension at 21 mm and reduces the harness to 3.43 m including service loops.
 
-[Compact drive and power evidence](fabrication/compact/Drive.md) · [Worst loads](results/af-peak.csv) · [Tolerance sweep](results/af-tolerance.csv) · [Motion results](results/af-live.json)
+[Motor assembly and individual STLs](fabrication/compact/Cradle.md) · [A4 bench sheet](fabrication/compact/Motor-fit.pdf) · [Insertion and driver checks](results/ah-fit.csv) · [Resin stress study](results/ah-fea.csv)
 
-The live AF simulation now uses the routed deck and harness, including the return plane, motor leads and connector losses. The 5 V module choice still depends on screening at the loads. A nominal 5 V servo source fails the 3 A peak case.
+![Front left motor and keyed printed cradle](renders/cradleAH.png)
+
+The live **Drive** simulation uses two [AG01 power boards](electronics/ag/README.md) and the routed deck and harness. [Motion results](results/ag.json) · [Peak loads](results/ag-dc.csv) · [Transient sensitivity](results/ag-step.csv). Motor fits, regulator cooling, transient response and actual loaded alignment remain open. The paired study retains the earlier [AF drive](fabrication/compact/Drive.md) as a baseline.
 
 ## AE rear switch guard and installed example
 

@@ -57,7 +57,7 @@ def layout():
     for s in read("electronics/power-pins.csv"):
         d={"logic":"L","motor":"M","servo":"S"}[s["station"]]
         k=int(s["pad"])
-        PARTS[d]="Pololu "+s["product"]
+        PARTS[d]="Pololu "+s["product"] if d=="M" else "AG01-"+d
         net=["","RAW" if d=="L" else "ACT","GND","GND",{"L":"V5","M":"VM","S":"VS"}[d]][k-1]
         pin(f"{d}.{k}",net,float(s["x"]),float(s["y"]),1.90,1.05)
     row("BAT","XT30U flying pair","PACK GND",-56,-26,0,5,2.8,1.45)

@@ -19,7 +19,8 @@ def zones(doc):
             if level == 0:
                 raw = doc[m.start() : i + 1]
                 layer = re.search(r'\(layer\s+"([^"]+)"', raw)[1]
-                yield layer, raw
+                net = re.search(r'\(net_name\s*"([^"]+)"', raw)[1]
+                yield (layer,net), raw
                 break
 
 
@@ -28,7 +29,7 @@ with tempfile.TemporaryDirectory() as d:
     pcbnew.SaveBoard(str(temp), pcb)
     updated = dict(zones(temp.read_text()))
     doc = file.read_text()
-    assert len(updated) == (3 if file.name=="Deck.kicad_pcb" else 2)
+    assert len(updated) == (4 if file.name in ("AGS.kicad_pcb","AGL.kicad_pcb") else 3 if file.name=="Deck.kicad_pcb" else 2)
     for layer, raw in zones(doc):
         item = updated[layer]
         original = (

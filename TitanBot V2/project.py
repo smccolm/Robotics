@@ -326,7 +326,7 @@ def regression():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene", "servo", "saddle", "compact", "compact_drive"):
+    for js in ("lab", "scene", "servo", "saddle", "compact", "compact_drive","cradle"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -365,7 +365,8 @@ def pack():
                 or "__pycache__" in p.parts
                 or p.suffix in {".lck", ".log", ".kicad_prl", ".bak"}
                 or (p.suffix == ".zip" and p not in (BASE/"fabrication/current/TitanBot-AE.zip",
-                                                        BASE/"fabrication/compact/TitanBot-AF.zip"))
+                                                        BASE/"fabrication/compact/TitanBot-AF.zip",
+                                                        BASE/"fabrication/compact/Motor-kit.zip"))
                 or p.name.startswith("~")
                 or p.name.endswith((".FCBak", ".FCStd1"))
             ):
@@ -547,6 +548,12 @@ def pack():
             "compact_parts.py", "compact_fit.py", "deck.py", "deck_router.cpp", "web/compact.js",
             "compact_plane.py","compact_bus.py","compact_power.py","web/compact_drive.js","results/af-plane.json",
             "fabrication/compact/compact.bin", "fabrication/compact/TitanBot-AF.zip",
+            "web/cradle.js","ag_profile.py","ag_parts.py","ag_board.py","ag_power.py","motor_cradle.py",
+            "cradle_fea.py","cradle_check.py","exports/AGL.pdf","exports/AGS.pdf","test_ag.py",
+            "fabrication/compact/Cradle.md","fabrication/compact/AH01-FL-G2.stl","results/ag.json",
+            "results/ah-fit.csv","results/ah-fea.csv","electronics/ag/L/AGL.kicad_pcb","electronics/ag/S/AGS.kicad_pcb",
+            "fabrication/compact/Motor-fit.pdf","fabrication/compact/Motor-kit.zip","cradle_card.py","electronics/ag/README.md",
+            "exports/cam/AGS/AGS.drl","exports/cam/AGL/AGL.drl",
             "exports/Deck.pdf", "electronics/deck/Deck.kicad_pcb", "electronics/deck/Deck.kicad_sch",
             "guard.py", "guard_cad.py", "guard_fea.py", "guard_study.py", "guard_trials.py",
             "current_assembly.py", "current_bom.py", "test_guard.py",
@@ -1064,7 +1071,10 @@ def main():
         call(PY,"deck_board.py")
         call("docker","run","--rm","--network","none","--mount",
              f"type=bind,source={BASE},target=/work","titan-v2-tools:local","sh","toolchain/deck.sh")
-        for part in ("compact_source","compact_controls","compact_parts","compact_model",
+        call(PY,"ag_board.py")
+        call("docker","run","--rm","--network","none","--mount",
+             f"type=bind,source={BASE},target=/work","titan-v2-tools:local","sh","toolchain/ag.sh")
+        for part in ("compact_source","compact_controls","motor_cradle","cradle_card","cradle_check","cradle_fea","compact_parts","compact_model",
                      "compact_wires","compact_fit","compact_fea","deck_flex","compact_report","compact_assembly"):
             call(PY,part+".py")
         call(PY,"guard_trials.py","compact")
@@ -1072,7 +1082,9 @@ def main():
         call(PY,"compact_plane.py")
         call(PY,"guard_trials.py","live")
         call(PY,"compact_power.py","--report")
-        call(PY,"-m","unittest","-v","test_compact","test_compact_power")
+        call(PY,"guard_trials.py","ag")
+        call(PY,"ag_power.py","--report")
+        call(PY,"-m","unittest","-v","test_compact","test_compact_power","test_ag")
     if q.action in ("test", "rebuild"):
         verify()
 

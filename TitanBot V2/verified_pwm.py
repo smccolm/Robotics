@@ -64,6 +64,7 @@ class Timing:
     close_us: float = 0
     open_us: float = 0
     led_A: float = 0
+    logic_v: float = 5.
 
 
 class Gate:

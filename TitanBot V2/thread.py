@@ -45,6 +45,7 @@ def screw(length, diameter=DIA):
     head, key, socket, pitch = {
         1.6: (3.0, 1.5, 0.70, 0.35),
         2: (3.8, 1.5, 1, 0.4),
+        2.5: (4.5, 2, 1.1, 0.45),
         3: (5.5, 2.5, 1.45, PITCH),
     }[diameter]
     cap = (

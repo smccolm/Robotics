@@ -185,6 +185,16 @@ for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
     if "PCB" in n or n=="AF01":m=mat(c,.12,.33,"epoxy")
     if "land_" in n or "pin_" in n:m=gold
     if n=="AF02":m=mat("#2e404c",.06,.32,"polymer")
+    if n.startswith("AH_"):m=steel
+    if n.startswith("AH01"):m=mat("#343d46",.035,.43,"polymer")
+    if "/TT_housing" in n:m=mat("#f7b818",.03,.39,"mould")
+    if "/TT_motor_can" in n:m=steel
+    if "/TT_terminal" in n:m=brass
+    if "/TT_end_cap" in n:m=black
+    if n.startswith("AG_"):
+        if n.endswith("Board"):m=pcb
+        if n.endswith("Lands"):m=gold
+        if n.endswith("Metallization"):m=steel
     setup(n,mesh,m,(0,0,0),omit=g=="roof")
 for w in json.loads((ROOT/"results/af-wires.json").read_bytes()):
     cable(w["name"],w["points"],w["r"],mat(w["color"],.04,.43,"rubber"),w['group'] in ('BLE','FAN','CAM','PAN','RF'))
@@ -211,13 +221,20 @@ for text,x,y,z,h in (("CUT",-142,7,59.11,3.45),("MAIN",-142,-7,59.15,3.45),("TIT
     f.size=h*S
     setup(text,f,ink,(x,y,z))
 bpy.ops.mesh.primitive_plane_add(size=50000,location=(0,0,(base-.02)*S))
+ground=bpy.context.object
 bpy.context.object.data.materials.append(mat("#424d59",.2,.54,"floor"))
 for key,pos,target,lens in (("compactAF",(-457,-678,412),(5,0,69),73),
                              ("controlsAF",(-222,-79,305),(-124,0,62),79),
-                             ("wiringAF",(-45,-131,605),(-4,0,48),54)):
+                             ("wiringAF",(-45,-131,605),(-4,0,48),54),
+                             ("cradleAH",(163,166,90),(79,26,16),68)):
     if args and key not in args and args!=["draft"]:continue
     if key=="wiringAF":
         for o in board_omit:o.hide_render=True
+    if key=="cradleAH":
+        for o in scene.objects:
+            if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
+            o.hide_render=not o.name.startswith(("FL/TT_","AH01-FL","AH02-FL","AH_FL_"))
+        ground.location.z=2.99*S
     scene.camera.location=mm(pos)
     cam.lens=lens
     point(scene.camera,target)

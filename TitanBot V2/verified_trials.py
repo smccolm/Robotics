@@ -62,6 +62,9 @@ def evaluate(job, bleed=False, *, foot=None, probe=None, stand_probe=None, dt=1.
         else:
             from bleed_study import profile
         timing = profile(group, i, timing)
+    if rear=="ag_live":
+        from ag_profile import timing_for
+        timing=timing_for(timing,i)
     beam = "narrow" if group == "narrow" else "broad"
     # Terminate after left OFF_L during cruise or release. Must trip BUS,
     # even when a redundant command would have read back correctly.

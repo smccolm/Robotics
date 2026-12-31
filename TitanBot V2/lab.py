@@ -22,11 +22,15 @@ ASSETS = {
     "/": ROOT / "web/index.html",
     "/compact.js": ROOT/"web/compact.js",
     "/compact_drive.js": ROOT/"web/compact_drive.js",
+    "/cradle.js": ROOT/"web/cradle.js",
+    "/AGL.pdf": ROOT/"exports/AGL.pdf",
+    "/AGS.pdf": ROOT/"exports/AGS.pdf",
     **{f"/af-{n}.json": OUT/f"af-{n}.json" for n in ("wires","routes","model")},
     **{f"/af-{n}.csv": OUT/f"af-{n}.csv" for n in ("fit","fea")},
     **{f"/compact/{n}": ROOT/"fabrication/compact"/n for n in
        ("compact.bin","harness.csv","migration.csv","AF02.stl","AF07.stl","AF08.stl","Deck.step",
-        "make.csv","buy.csv","service.csv","Pinout.pdf","TitanBot-AF.zip","README.md")},
+        "make.csv","buy.csv","service.csv","Pinout.pdf","TitanBot-AF.zip","README.md",
+        "AH01-FL-G2.stl","Cradle.md","AG01.step","Motor-fit.pdf","Motor-kit.zip")},
     "/Deck.pdf": ROOT/"exports/Deck.pdf",
     "/Deck.kicad_pcb": ROOT/"electronics/deck/Deck.kicad_pcb",
     "/roller-template.csv": ROOT/"bench/roller-template.csv",
@@ -442,7 +446,7 @@ ASSETS["/Thermal.pdf"]=ROOT/"exports/Thermal.pdf"
 class Bench:
     def __init__(self, *, compact=False):
         self.compact=compact
-        self.rear="af_live" if compact else "guard"
+        self.rear="ag_live" if compact else "guard"
         self.mobile=self.levelled=compact
         self.rail = "edge" if compact else "rolling"
         self.r = self.unloaded()
@@ -468,6 +472,9 @@ class Bench:
                 from saddle import fit
                 wheels=drive(1250165,"o-trial")
                 lev,_,ok=fit(wheels.wheels,1250165)
+                if self.compact:
+                    from ag_profile import MOUNT_KG
+                    lev=replace(lev,kg=MOUNT_KG)
                 assert ok
                 return replace(wheels,level=lev,three_series=True)
             if self.rail in ("series","loop","edge"):
@@ -503,6 +510,9 @@ class Bench:
                 else:
                     from bleed_study import profile
                 timing = profile()
+            if self.compact:
+                from ag_profile import timing_for
+                timing=timing_for(timing)
             install(self.r, timing, edge=self.rail=="edge")
             if self.rail in ("series","loop","edge"):
                 from series_pack import install as install_pack

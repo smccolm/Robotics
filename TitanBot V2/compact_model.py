@@ -9,7 +9,10 @@ ZERO=(0,0,0)
 
 def placement(path):
     g,n=path.split("/")
-    if g in WHEELS:return "drive",ZERO
+    if g in WHEELS:
+        if n.startswith(("AD01","AD02","AD03")):return
+        return "drive",ZERO
+    if g=="Thermal" and re.fullmatch(r"(Bead|Bond)-[2378]",n):return "electronics",(0,0,.8)
     if g=="Harness" or (g=="PackLeads" and n.startswith(("W003","W014"))):return
     if g=="Thermal" and re.match(r"[PQ]\d[AB]$",n):return
     if g=="Permit" and n.startswith(("Permit_loom","Return_","Permit_lead_")):
@@ -17,6 +20,9 @@ def placement(path):
         if n.startswith("Permit_lead_") and (7<=int(n.split("_")[-1])<=20 or int(n.split("_")[-1])>=25):return "electronics",ZERO
         return
     if g=="Base":
+        if n.startswith(("R2851_","Saddle_pillar24_")):return
+        if n.startswith("M3x8_") and int(n[5:]) in range(18,49,2):return
+        if re.fullmatch(r"M1\.6x5_[1256]",n):return "electronics",(0,0,-.014)
         if n.startswith(("Bridge_1","Controller_carrier","Logic_pillar14","Cable_","Power_tails",
                          "Power_collar","Converter_carrier","Monitor_PEEK","Monitor_Bond","Fuse_cradle")):return
         if re.fullmatch(r"(M3x8_(49|50|51|52)|M3x6_[1-4]|22_way_[12]|Socket_tails_[12])",n):return
@@ -46,6 +52,7 @@ def objects():
         group="switch" if n.startswith(("MAIN","CUT","AF02","AF03","AF04")) else (
               "deck" if n=="AF01" else "frame" if n.startswith(("Post","AF05","AF06")) else "electronics")
         if n=="ServoPlug_0":group="roof"
+        if n.startswith("AH"):group="frame"
         yield n,group,r["color"],PARTS/(n+".npz"),np.zeros(3),r
 
 def generate():
@@ -72,7 +79,7 @@ def generate():
         if group=="drive":
             assert np.all(delta==0)
             counts[n.split("/")[0]]+=1
-    assert counts==Counter(dict.fromkeys(WHEELS,71))
+    assert counts==Counter(dict.fromkeys(WHEELS,67))
     data=FAB/"compact.bin"
     data.write_bytes(payload)
     print(len(parts),len(payload),counts)

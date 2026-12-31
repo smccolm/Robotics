@@ -60,10 +60,10 @@ def sweep():
     print("Motors",network()[1])
 
 
-def evidence():
+def evidence(prefix="af-live"):
     results={}
     for key in ("new","plan","reaction","cuts"):
-        with (OUT/("af-live-"+key+".csv")).open() as f:
+        with (OUT/(prefix+"-"+key+".csv")).open() as f:
             rows=list(csv.DictReader(f))
         if key=="cuts":
             results[key]=dict(cases=len(rows),max_drop=max(float(r["max_drop_mm"]) for r in rows))
@@ -77,7 +77,7 @@ def evidence():
               injected=len(faults),stopped=sum((r["latched"],r["power_end"],r["torque_enabled_end"])==("1","0","0") for r in faults),
               minima={k:min(float(r[k]) for r in normal) for k in ("min_vm_V","min_bus_V","min_logic_V","min_servo_V","min_input_margin_V")},
               maxima={k:max(float(r[k]) for r in normal) for k in ("peak_pack_A","peak_servo_A","peak_surface_C")})
-    save("af-live.json",results)
+    save(prefix+".json",results)
     print(json.dumps(results,indent=2))
 
 

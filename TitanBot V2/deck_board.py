@@ -64,9 +64,10 @@ def board(runs):
     (ELEC/"Deck.kicad_pcb").write_text("\n".join(a)+"\n",newline="\n")
 
 
-def schematic():
-    doc=uid("Deck")
-    a=[f'(kicad_sch(version 20231120)(generator "eeschema")(uuid "{doc}")(paper "A2")(title_block(title "Compact control deck")(rev "AF01"))(lib_symbols']
+def schematic(directory=ELEC,project="Deck",parts=groups,subtitle="Compact control deck",revision="AF01",
+              note="TITANBOT   /   AF01     •     Module connections     |     Switch run position links 2–3 and 5–6"):
+    doc=uid(project)
+    a=[f'(kicad_sch(version 20231120)(generator "eeschema")(uuid "{doc}")(paper "A2")(title_block(title "{subtitle}")(rev "{revision}"))(lib_symbols']
     placed=[]
     lib=[]
     def prop(n,v,x,y):
@@ -74,7 +75,7 @@ def schematic():
     # Pack functional groups vertically, keeping named connectors together.
     y=16
     x=16
-    for name,ref,label,pins in groups():
+    for name,ref,label,pins in parts():
         nr=(len(pins)+1)//2
         if y+nr*2+5>144:
             y=16
@@ -91,28 +92,28 @@ def schematic():
                     prop("Reference",ref,xx+12.7,yy-5.08),prop("Value",label,xx+12.7,yy-3.175),
                     f'(property "Footprint" "{sym}"(at {xx} {yy} 0)(effects(font(size 1 1))(hide yes)))'])
         labels=[]
-        for i,(num,net,*_) in enumerate(pins):
+        for i,(num,net,*extra) in enumerate(pins):
             rt=i>=nr
             dx=25.4 if rt else 0
             dy=(len(pins)-1-i if rt else i)*2.54
-            pinname=net or "~"
+            pinname=extra[0] if len(extra)==1 else net or "~"
             lib.append(f'(pin passive line(at {dx} {-dy:.3f} {180 if rt else 0})(length 2.54)(name "{pinname}"(effects(font(size .83 .83))))(number "{num}"(effects(font(size .78 .78)))))')
             placed.append(f'(pin "{num}"(uuid "{uid(ref+"."+num)}"))')
             p=f"{xx+dx:.3f} {yy+dy:.3f}"
             labels.append(f'(label "{net}"(at {p} {0 if rt else 180})(effects(font(size 1 1))(justify {"left" if rt else "right"} bottom)))'
                           if net else f'(no_connect(at {p})(uuid "{uid(ref+"nc"+num)}"))')
         lib.append("))")
-        placed.append(f'(instances(project "Deck"(path "/{doc}"(reference "{ref}")(unit 1)))))')
+        placed.append(f'(instances(project "{project}"(path "/{doc}"(reference "{ref}")(unit 1)))))')
         placed.extend(labels)
         y+=nr*2+10
     assert x<426
     a.extend(lib+[")"]+placed)
-    a.extend(['(text "TITANBOT   /   AF01     •     Module connections     |     Switch run position links 2–3 and 5–6"(exclude_from_sim no)(at 12 9 0)(effects(font(size 2.4 2.4))(justify left bottom)))',
+    a.extend([f'(text "{note}"(exclude_from_sim no)(at 12 9 0)(effects(font(size 2.4 2.4))(justify left bottom)))',
               '(sheet_instances(path "/"(page "1"))))'])
-    (ELEC/"Deck.kicad_sch").write_text("\n".join(a)+"\n",encoding="utf-8",newline="\n")
-    (ELEC/"AF.kicad_sym").write_text('(kicad_symbol_lib(version 20231120)(generator "kicad_symbol_editor")\n'+
+    (directory/(project+".kicad_sch")).write_text("\n".join(a)+"\n",encoding="utf-8",newline="\n")
+    (directory/"AF.kicad_sym").write_text('(kicad_symbol_lib(version 20231120)(generator "kicad_symbol_editor")\n'+
         "\n".join(lib).replace('(symbol "AF:', '(symbol "')+")\n",encoding="utf-8",newline="\n")
-    (ELEC/"sym-lib-table").write_text('(sym_lib_table(lib(name "AF")(type "KiCad")(uri "${KIPRJMOD}/AF.kicad_sym")(options "")(descr "AF01")))\n')
+    (directory/"sym-lib-table").write_text('(sym_lib_table(lib(name "AF")(type "KiCad")(uri "${KIPRJMOD}/AF.kicad_sym")(options "")(descr "AF01")))\n')
 
 
 def library():

@@ -42,8 +42,8 @@ if __name__=="__main__":
     units,picks=untouched(write=False)
     with ProcessPoolExecutor(max_workers=12) as pool:
         options=sys.argv[1:]
-        params=(("af_live","af-live") if "live" in options else
+        params=(("ag_live","ag") if "ag" in options else ("af_live","af-live") if "live" in options else
                 ("compact","af") if "compact" in options else ("guard","ae"))
-        for tag in [a for a in options if a not in ("compact","live")] or ("new","plan","cut"):
+        for tag in [a for a in options if a not in ("compact","live","ag")] or ("new","plan","cut"):
             if tag=="cut":cutoff(pool,units,picks,*params)
             else:missions(pool,tag,units,picks,*params)

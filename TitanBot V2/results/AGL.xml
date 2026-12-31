@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>/work/electronics/ag/L/AGL.kicad_sch</source>
+    <date>2026-12-31T00:46:49+0000</date>
+    <tool>Eeschema 9.0.2+dfsg-1</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title>TPSM63606 plug-in power board</title>
+        <company/>
+        <rev>AGL</rev>
+        <date/>
+        <source>AGL.kicad_sch</source>
+        <comment number="1" value=""/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="C1">
+      <value>GRM32ER71H106KA12L</value>
+      <footprint>AF:C1</footprint>
+      <fields>
+        <field name="Footprint">AF:C1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="AF" part="C1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="AGL.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>cbfca140-30bc-578a-969f-9ab8a32d20bc</tstamps>
+    </comp>
+    <comp ref="C2">
+      <value>GRM32ER71H106KA12L</value>
+      <footprint>AF:C2</footprint>
+      <fields>
+        <field name="Footprint">AF:C2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="AF" part="C2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="AGL.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>def6f377-a1f4-5fd4-817d-01ecc4408ffb</tstamps>
+    </comp>
+    <comp ref="C3">
+      <value>GRM32ER71A476KE15L</value>
+      <footprint>AF:C3</footprint>
+      <fields>
+        <field name="Footprint">AF:C3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="AF" part="C3" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="AGL.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f57796e3-15e4-524d-855d-14ff6eeac071</tstamps>
+    </comp>
+    <comp ref="C4">
+      <value>GRM32ER71A476KE15L</value>
+      <footprint>AF:C4</footprint>
+      <fields>
+        <field name="Footprint">AF:C4</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="AF" part="C4" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="AGL.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>8eeb06c6-09e5-5ddd-8cc8-767ebdc0eb0c</tstamps>
+    </comp>
+    <comp ref="C5">
+      <value>GRT1555C1H220JA02D</value>
+      <footprint>AF:C5</footprint>
+      <fields>
+        <field name="Footprint">AF:C5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="AF" part="C5" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="AGL.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>a72e3248-352d-5885-8fc4-90a4a83afbd8</tstamps>
+    </comp>
+    <comp ref="J1">
+      <value>AF solder links</value>
+      <footprint>AF:J1</footprint>
+      <fields>
+        <field name="Footprint">AF:J1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="AF" part="J1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="AGL.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d306e3b8-452e-5c4f-ac23-a5f0f6477b84</tstamps>
+    </comp>
+    <comp ref="R1">
+      <value>MCS04020D4022BE000</value>
+      <footprint>AF:R1</footprint>
+      <fields>
+        <field name="Footprint">AF:R1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="AF" part="R1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="AGL.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>1f80a380-e3e5-53e9-aa83-44ee096e7050</tstamps>
+    </comp>
+    <comp ref="R2">
+      <value>MCS04020D1002BE100</value>
+      <footprint>AF:R2</footprint>
+      <fields>
+        <field name="Footprint">AF:R2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="AF" part="R2" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="AGL.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>4c30fb33-20c7-5a5c-af12-2522de4c36da</tstamps>
+    </comp>
+    <comp ref="R3">
+      <value>RC0402FR-0713KP</value>
+      <footprint>AF:R3</footprint>
+      <fields>
+        <field name="Footprint">AF:R3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="AF" part="R3" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="AGL.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f104d64a-dde7-5027-8da7-145e6e2a9f13</tstamps>
+    </comp>
+    <comp ref="U1">
+      <value>TPSM63606RDLR</value>
+      <footprint>AF:U1</footprint>
+      <fields>
+        <field name="Footprint">AF:U1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="AF" part="U1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="AGL.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>270d6e88-a6dc-593a-95a1-a7f423bd8abc</tstamps>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="AF" part="C1">
+      <fields>
+        <field name="Reference">C1</field>
+        <field name="Value">GRM32ER71H106KA12L</field>
+        <field name="Footprint">AF:C1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="AF" part="C2">
+      <fields>
+        <field name="Reference">C2</field>
+        <field name="Value">GRM32ER71H106KA12L</field>
+        <field name="Footprint">AF:C2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="AF" part="C3">
+      <fields>
+        <field name="Reference">C3</field>
+        <field name="Value">GRM32ER71A476KE15L</field>
+        <field name="Footprint">AF:C3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="AF" part="C4">
+      <fields>
+        <field name="Reference">C4</field>
+        <field name="Value">GRM32ER71A476KE15L</field>
+        <field name="Footprint">AF:C4</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="AF" part="C5">
+      <fields>
+        <field name="Reference">C5</field>
+        <field name="Value">GRT1555C1H220JA02D</field>
+        <field name="Footprint">AF:C5</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="AF" part="J1">
+      <fields>
+        <field name="Reference">J1</field>
+        <field name="Value">AF solder links</field>
+        <field name="Footprint">AF:J1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="2" name="VIN" type="passive"/>
+        <pin num="3" name="GND" type="passive"/>
+        <pin num="4" name="GND" type="passive"/>
+        <pin num="5" name="OUT" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="AF" part="R1">
+      <fields>
+        <field name="Reference">R1</field>
+        <field name="Value">MCS04020D4022BE000</field>
+        <field name="Footprint">AF:R1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="AF" part="R2">
+      <fields>
+        <field name="Reference">R2</field>
+        <field name="Value">MCS04020D1002BE100</field>
+        <field name="Footprint">AF:R2</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="AF" part="R3">
+      <fields>
+        <field name="Reference">R3</field>
+        <field name="Value">RC0402FR-0713KP</field>
+        <field name="Footprint">AF:R3</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="AF" part="U1">
+      <fields>
+        <field name="Reference">U1</field>
+        <field name="Value">TPSM63606RDLR</field>
+        <field name="Footprint">AF:U1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VIN1" type="passive"/>
+        <pin num="2" name="SW" type="passive"/>
+        <pin num="3" name="CBOOT" type="passive"/>
+        <pin num="4" name="RBOOT" type="passive"/>
+        <pin num="5" name="VLDOIN" type="passive"/>
+        <pin num="6" name="AGND" type="passive"/>
+        <pin num="7" name="VCC" type="passive"/>
+        <pin num="8" name="VOUT1" type="passive"/>
+        <pin num="9" name="VOUT2" type="passive"/>
+        <pin num="10" name="FB" type="passive"/>
+        <pin num="11" name="AGND" type="passive"/>
+        <pin num="12" name="RT" type="passive"/>
+        <pin num="13" name="PG" type="passive"/>
+        <pin num="14" name="EN_SYNC" type="passive"/>
+        <pin num="15" name="NC" type="passive"/>
+        <pin num="16" name="VIN2" type="passive"/>
+        <pin num="17" name="PGND" type="passive"/>
+        <pin num="18" name="PGND" type="passive"/>
+        <pin num="19" name="PGND" type="passive"/>
+        <pin num="20" name="PGND" type="passive"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries>
+    <library logical="AF">
+      <uri>/work/electronics/ag/L/AF.kicad_sym</uri>
+    </library>
+  </libraries>
+  <nets>
+    <net code="1" name="/BOOT" class="Default">
+      <node ref="U1" pin="3" pinfunction="CBOOT" pintype="passive"/>
+      <node ref="U1" pin="4" pinfunction="RBOOT" pintype="passive"/>
+    </net>
+    <net code="2" name="/FB" class="Default">
+      <node ref="C5" pin="1" pintype="passive"/>
+      <node ref="R1" pin="1" pintype="passive"/>
+      <node ref="R2" pin="2" pintype="passive"/>
+      <node ref="U1" pin="10" pinfunction="FB" pintype="passive"/>
+    </net>
+    <net code="3" name="/GND" class="Default">
+      <node ref="C1" pin="2" pintype="passive"/>
+      <node ref="C2" pin="2" pintype="passive"/>
+      <node ref="C3" pin="2" pintype="passive"/>
+      <node ref="C4" pin="2" pintype="passive"/>
+      <node ref="J1" pin="3" pinfunction="GND" pintype="passive"/>
+      <node ref="J1" pin="4" pinfunction="GND" pintype="passive"/>
+      <node ref="R2" pin="1" pintype="passive"/>
+      <node ref="R3" pin="2" pintype="passive"/>
+      <node ref="U1" pin="11" pinfunction="AGND" pintype="passive"/>
+      <node ref="U1" pin="17" pinfunction="PGND" pintype="passive"/>
+      <node ref="U1" pin="18" pinfunction="PGND" pintype="passive"/>
+      <node ref="U1" pin="19" pinfunction="PGND" pintype="passive"/>
+      <node ref="U1" pin="20" pinfunction="PGND" pintype="passive"/>
+      <node ref="U1" pin="6" pinfunction="AGND" pintype="passive"/>
+    </net>
+    <net code="4" name="/OUT" class="Default">
+      <node ref="C3" pin="1" pintype="passive"/>
+      <node ref="C4" pin="1" pintype="passive"/>
+      <node ref="C5" pin="2" pintype="passive"/>
+      <node ref="J1" pin="5" pinfunction="OUT" pintype="passive"/>
+      <node ref="R1" pin="2" pintype="passive"/>
+      <node ref="U1" pin="5" pinfunction="VLDOIN" pintype="passive"/>
+      <node ref="U1" pin="8" pinfunction="VOUT1" pintype="passive"/>
+      <node ref="U1" pin="9" pinfunction="VOUT2" pintype="passive"/>
+    </net>
+    <net code="5" name="/RT" class="Default">
+      <node ref="R3" pin="1" pintype="passive"/>
+      <node ref="U1" pin="12" pinfunction="RT" pintype="passive"/>
+    </net>
+    <net code="6" name="/VIN" class="Default">
+      <node ref="C1" pin="1" pintype="passive"/>
+      <node ref="C2" pin="1" pintype="passive"/>
+      <node ref="J1" pin="2" pinfunction="VIN" pintype="passive"/>
+      <node ref="U1" pin="1" pinfunction="VIN1" pintype="passive"/>
+      <node ref="U1" pin="14" pinfunction="EN_SYNC" pintype="passive"/>
+      <node ref="U1" pin="16" pinfunction="VIN2" pintype="passive"/>
+    </net>
+    <net code="7" name="unconnected-(U1-NC-Pad15)" class="Default">
+      <node ref="U1" pin="15" pinfunction="NC" pintype="passive+no_connect"/>
+    </net>
+    <net code="8" name="unconnected-(U1-PG-Pad13)" class="Default">
+      <node ref="U1" pin="13" pinfunction="PG" pintype="passive+no_connect"/>
+    </net>
+    <net code="9" name="unconnected-(U1-SW-Pad2)" class="Default">
+      <node ref="U1" pin="2" pinfunction="SW" pintype="passive+no_connect"/>
+    </net>
+    <net code="10" name="unconnected-(U1-VCC-Pad7)" class="Default">
+      <node ref="U1" pin="7" pinfunction="VCC" pintype="passive+no_connect"/>
+    </net>
+  </nets>
+</export>

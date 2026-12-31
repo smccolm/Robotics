@@ -56,6 +56,9 @@ def stock():
 
 
 def additions():
+    import ag_parts,motor_cradle
+    yield from ag_parts.installed()
+    yield from motor_cradle.installed()
     for n,p,c in stock():
         assert p.isValid() and len(p.Solids())==1,n
         yield n,p,c

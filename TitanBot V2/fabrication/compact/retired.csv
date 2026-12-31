@@ -1,5 +1,6 @@
 id,item
 D002,Bridge
+D004,Saddle pillar24
 D020,Logic pillar14
 D026,Fuse cradle
 D048,Converter carrier
@@ -9,4 +10,9 @@ J03,Power star
 J04,Logic star
 J05,Driver star
 J06,Sonar interface
+AD01-G2,Motor bridge
+AD02-G2,Motor shoe
+AD01-G6,Motor bridge
+AD02-G6,Motor shoe
+AD03,Clamp insert
 AE01,Rear guard

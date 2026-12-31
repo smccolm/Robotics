@@ -63,6 +63,10 @@ def job(args, *, installed=None, rear="balanced"):
     wheels=drive(seed,"o-trial").wheels
     stress=mode=="stress"
     level,seen,ok=fit(wheels,seed,error=.025 if stress else .01,settle=.020 if stress else .008)
+    if rear=="ag_live":
+        from ag_profile import MOUNT_KG
+        from dataclasses import replace
+        level=replace(level,kg=MOUNT_KG)
     if installed is not None:
         level=installed
     elif mode=="AC":

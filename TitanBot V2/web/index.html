@@ -46,7 +46,9 @@
           <div id="afBar" aria-label="Compact assembly viewpoints">
             <button data-af="built" aria-pressed="true">Assembly</button>
             <button data-af="drive">Drive</button>
+            <button data-af="mount">Motor mount</button>
             <button data-af="guard">Switches</button>
+            <button data-af="power">Power</button>
             <button data-af="service">Wiring</button>
             <button data-af="under">Underside</button>
             <button data-af="deck">PCB</button>
@@ -58,6 +60,19 @@
           <h2 id="afTitle">Compact chassis</h2>
           <p id="afDesc">The control board doubles as the upper deck. Both switches sit under a single printed guard.</p>
           <div id="afFacts"></div>
+          <div id="ahPanel" hidden>
+            <strong id="ahStep"></strong>
+            <p id="ahHelp"></p>
+            <input id="ahTime" aria-label="Motor assembly progress" type="range" min="0" max="100" step="0.01" value="100">
+            <div class="afActions">
+              <button id="ahPlay">Play assembly</button>
+              <button id="ahKey">Show key</button>
+            </div>
+            <p>Front left, upside down on the bench. Orbit to see the inboard slot.</p>
+            <a href="/compact/Motor-kit.zip" download>All files ↓</a>
+            <a href="/compact/Motor-fit.pdf" target="_blank">A4 sheet ↗</a>
+            <a href="/compact/Cradle.md" download>Fit notes ↓</a>
+          </div>
           <div id="afDrive" hidden>
             <p id="afStatus" role="status">Connecting to the simulator…</p>
             <div class="afActions">
@@ -99,6 +114,9 @@
             <a href="/af-fit.csv" download>Clearances</a>
             <a href="/af-fea.csv" download>Guard FEA</a>
             <a href="/compact/AF02.stl" download>Guard STL</a>
+            <a href="/AGL.pdf" target="_blank">Logic ↗</a>
+            <a href="/AGS.pdf" target="_blank">Servo ↗</a>
+            <a href="/compact/AG01.step" download>Power STEP</a>
           </div>
         </aside>
       </section>

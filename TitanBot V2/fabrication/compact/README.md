@@ -2,7 +2,9 @@
 
 30 December 2026 · Digital design review · No physical build qualified
 
-**Current drive and electrical revision** · [Drive the AF build and review the complete power path](Drive.md). The revised KiCad board includes VS and V5 fills. Use the [coupled study](../../results/af-live.json) and [peak-load comparisons](../../results/af-peak.csv) for this revision. The track-only voltage estimates and initial motion runs below are retained for comparison. Screen both fixed-output modules under load before any build decision.
+**Current build** · [AH01 motor cradles and assembly](Cradle.md) · [Download all four mounts](Motor-kit.zip) · [Print the A4 bench sheet](Motor-fit.pdf) · [AG01 power boards](../../electronics/ag/README.md) · [Live drive results](../../results/ag.json)
+
+In **Compact V2** use **Motor mount** to rehearse fitting the gearbox. **Power** exposes the two revised regulators on the same mounting pattern. **Drive** uses AG01 and a 12 g added mass allowance per corner. The rigid drive replay passed 640/640 fit and stress runs, 704/704 ordinary missions and 320/320 reaction cases. All 96 injected faults latched with drive disabled. The 960 interruptions gave at most 2.65 mm of modeled token drop. The [previous power study](Drive.md) and original AF motion results below document the comparison build.
 
 [Full assembly STEP, zipped](TitanBot-AF.zip) · [Control deck subassembly](Deck.step) · [KiCad project](../../electronics/deck/Deck.kicad_pro) · [Schematic](../../exports/Deck.pdf) · [Procurement](buy.csv) · [Fabrication](make.csv)
 
@@ -17,7 +19,7 @@
 | Upper plate or PCB with stiffener and seats | 176.53 g | 123.93 g estimated with unetched foils |
 | Conductor paths including probes and coax | 14.063 m | 3.426 m |
 | Separate bridge, controller, distribution and sonar interface pieces | 6 | 1 PCB |
-| Named items in STEP | 1,992 | 1,837 |
+| Named items in STEP | 1,992 | 1,829 |
 
 [Mass assumptions and routing totals](../../results/af-comparison.json) cover only the indicated parts. The mass arithmetic uses 1.85 g/cm³ for the board and G10, charges the full area of two 70 µm and two 35 µm copper sheets, and uses 1.15 g/cm³ for cured guard resin. No complete robot mass has been measured. Removing 155 named CAD items does not imply 155 fewer purchases. The larger four-layer PCB saves assembly work but increases replacement cost if damaged. Obtain a panel quote before committing to a batch.
 
@@ -54,7 +56,7 @@ Each of ten temperature beads keeps a short two-wire tail. NT0…NT9 land locall
 
 1. Print [AF02](AF02.stl) with a bore and wall coupon. Support the exterior, keep supports out of the switch shoulders and nut seats, wash and post-cure per the resin maker, then check flatness, through bores and the engraved legends. Use M3×20 through-bolts and captured-by-tool hex nuts. Do not tap the resin. The [regulator carrier](AF07.stl) and [monitor support](AF08.stl) prints are for fit. Use PEEK candidates for the hot and threaded parts until coupons establish a substitute.
 2. Check a full-size drill template against the actual modules. Test the switch, XH, converted vertical headers and fine Q01 links on a coupon before ordering the four-layer board. Solder the low components, short links and bottom headers first. Leave the S3 out during continuity tests. Check the underside support seats and AF05 clearance around switch pins.
-3. Install the regulator carrier and the three keyed-by-position converter modules before the blower. Line up pins 2–5 under each converter. Check power and ground continuity individually, including the local capacitors at the motor drivers. Verify pin 1 enable defaults for the supplied revisions. Fit the instrument and logic boards, terminate each local bead pair, then fit the permit and PWM boards. Fixed modules require solder service.
+3. Install the regulator carrier and the three converter boards before the blower. Line up pins 2–5 under each converter. Verify the silk and measured output before mounting. The L and S footprints are interchangeable. Check power and ground continuity individually, including the local capacitors at the motor drivers. Verify pin 1 enable defaults for the supplied revisions. Fit the instrument and logic boards, terminate each local bead pair, then fit the permit and PWM boards. Fixed modules require solder service.
 4. With the battery disconnected, dress the harness while the upper board is supported in a fixture. Fold both encoder ribbons toward the battery centre and back, then install the front sonar loop. Bring motor pairs over their end bells. Connect the upper board to the lower modules before seating the posts. Keep all leads clear of roller travel, pillar seats and the battery slide. Confirm slack in person before undoing the posts or pulling any plug.
 5. For service, isolate the pack, remove the fan and tool assemblies as needed and support the upper board. Unplug by the shells. The 8 mm lift study checks only available length. It does not establish tool access, connector withdrawal, latching, cable shape during lift or freedom from chafe. Prove those first on the unpowered jig. Reject a route that tugs its solder joint.
 6. Fit the top modules and last plug-in controller. Exercise both jaws, pan and the full switch stroke without power before committing to clips or strain relief. Check header polarity, rail isolation, continuity and opens against the map. Keep the battery out pending review of fuse coordination, switch inrush, power-up faults and contact heating.
@@ -63,7 +65,7 @@ Each of ten temperature beads keeps a short two-wire tail. NT0…NT9 land locall
 
 The AF make list omits custom aluminium. The upper board replaces the metal bridge, the keel and gripper bridge use routed G10, and the proposed pillars use faced and tapped polymer stock. Fit and torque tests are required. The short switches use the four integral printed seats and one local G10 backing strip. The remaining 16 shims are 1.4 mm thick to maintain the original 3 mm grip stack on a 1.6 mm PCB. Cut them from the same stock.
 
-All 284 drive instances come from the original AE STEP without reworking the rim, rollers, tyres, hubcap, axles or wheel offsets. Legacy drawings still have their original material callouts. The AF make list proposes PEEK for former aluminium wheel internals and engineering polymers for other precision parts. These are sourcing alternatives for evaluation, not drop-in structural equivalents. Validate bearing retention, wear, spline torque, dimensional stability, thread pullout, temperatures, levelling and roller moulding before substitutions. Do not use general-purpose printing resin for loaded wheel internals.
+After replacing the sixteen AD clamp, shoe and pad instances, the remaining 268 drive instances come from the original AE STEP without reworking the rim, rollers, tyres, hubcap, axles or wheel offsets. Legacy drawings still have their original material callouts. The AF make list proposes PEEK for former aluminium wheel internals and engineering polymers for other precision parts. These are sourcing alternatives for evaluation, not drop-in structural equivalents. Validate bearing retention, wear, spline torque, dimensional stability, thread pullout, temperatures, levelling and roller moulding before substitutions. Do not use general-purpose printing resin for loaded wheel internals.
 
 ## Verification record
 
