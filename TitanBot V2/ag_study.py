@@ -55,7 +55,7 @@ def cutoff(ambient,h,*,cooler=None,package=12.,spread=1.):
     ctrl.use_three_series()
     ctrl.transitions(10)
     ctrl.use_response()
-    scan=LocalPlant(ctrl,ambient,True)
+    scan=LocalPlant(ctrl,ambient,True,compact=True)
     board=Pair(ambient,package=package,spread=spread,cooler=cooler)
     dc=peak(11.4,VA,VL)
     assert ctrl.send(0,1)

@@ -84,7 +84,7 @@ def mat(color, metall=0.0, rough=0.46, grain=""):
         bump.inputs["Distance"].default_value = 0.006 if grain in ("polymer", "floor") else 0.0027
         nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
         nt.links.new(bump.outputs["Normal"], p.inputs["Normal"])
-        if grain != "floor":
+        if grain not in ("floor","jacket"):
             edge = nt.nodes.new("ShaderNodeBevel")
             edge.inputs["Radius"].default_value = (
                 0.012 if grain in ("polymer", "anodized") else 0.005
@@ -123,7 +123,7 @@ def cable(name,points,radius,finish,omit):
     crv=bpy.data.curves.new(name, "CURVE")
     crv.dimensions="3D"
     crv.bevel_depth=radius*S
-    crv.bevel_resolution=4
+    crv.bevel_resolution=12 if name in servo_ids else 4
     crv.use_fill_caps=True
     line=crv.splines.new("POLY")
     line.points.add(len(points)-1)
@@ -161,9 +161,16 @@ scene.collection.objects.link(scene.camera)
 cam.clip_end = 3000
 
 buf=(ROOT/"fabrication/compact/compact.bin").read_bytes()
-data=json.loads((ROOT/"results/af-model.json").read_bytes())
+manifest=(ROOT/"results/af-model.json").read_bytes()
+harness=(ROOT/"results/af-wires.json").read_bytes()
+data=json.loads(manifest)
 assert data["sha256"]==hashlib.sha256(buf).hexdigest()
 base=1e3
+servo_ids={f"W{i:03}" for i in range(42,51)}
+signal_ends={"AZ_"+w+"_B" for w in servo_ids}
+def board_piece(name):
+    return name.startswith(("Base/B10_","Base/ESP32_S3_1U_","Base/DevKit_","B10 mark")) or (
+        name.startswith("AQ_") and name not in {"AQ_plug","AQ_crimp","AQ_ferrule"})
 for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
     v=np.frombuffer(buf,"<u2",3*nv,off).reshape(-1,3)*step+lo
     t=np.frombuffer(buf,"<u2" if nv<65536 else "<u4",nt,idx)
@@ -175,6 +182,16 @@ for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
     mesh.polygons.add(nt//3)
     mesh.polygons.foreach_set("loop_start",np.arange(0,nt,3,dtype=np.int32))
     mesh.update()
+    if "/Hub_" in n or "/Rim_" in n:
+        # CAD faces have separate vertex arrays. Join only coincident
+        # points within each single solid before computing tangent normals.
+        import bmesh
+        bm=bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=S*.00025)
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.update()
     mesh.shade_smooth()
     mesh.set_sharp_from_angle(angle=math.radians(29))
     base=min(base,v[:,2].min())
@@ -184,6 +201,11 @@ for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
     if "Spider_" in n:m=mat("#fbfbf4",.12,.23,"polymer")
     if "PCB" in n or n=="AF01":m=mat(c,.12,.33,"epoxy")
     if "land_" in n or "pin_" in n:m=gold
+    if "/Wheel_pin_" in n:m=steel
+    if "/Core_" in n:m=mat("#60869a",.03,.38,"polymer")
+    if "/Axle_cushion_" in n:m=tire
+    if "/Axle_lock_ring_" in n:m=mat("#171c24",.02,.43,"polymer")
+    if "/Hub_" in n or "/Rim_" in n:m=mat("#34373c",.08,.31,"polymer")
     if n=="AF02":m=mat("#2e404c",.06,.32,"polymer")
     if n.startswith("AH_"):m=steel
     if n.startswith("AH01"):m=mat("#343d46",.035,.43,"polymer")
@@ -210,13 +232,38 @@ for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
         if "_J1_" in n or "_C1_" in n:m=gold
         if any(q in n for q in ("_joint_","_tab_","_fillet_","_barrel")):m=steel
         if n.endswith("_seal"):m=mat("#537d80",.04,.37,"rubber")
+    if n.startswith("Base/DevKit_pins_"):m=mat("#c8bda6",.85,.27,"metal")
+    if n.startswith("Base/ESP32_S3_1U_"):
+        # The solder mask covers the faces. The routed edge exposes FR-4.
+        m=mat(c,.15,.36,"epoxy")
+        nt=m.node_tree
+        geo=nt.nodes.new("ShaderNodeNewGeometry")
+        split=nt.nodes.new("ShaderNodeSeparateXYZ")
+        angle=nt.nodes.new("ShaderNodeMath")
+        angle.operation="ABSOLUTE"
+        mask=nt.nodes.new("ShaderNodeMixRGB")
+        mask.inputs[1].default_value=rgb("#887452")
+        mask.inputs[2].default_value=rgb(c)
+        nt.links.new(geo.outputs["True Normal"],split.inputs[0])
+        nt.links.new(split.outputs["Z"],angle.inputs[0])
+        nt.links.new(angle.outputs[0],mask.inputs[0])
+        nt.links.new(mask.outputs[0],nt.nodes.get("Principled BSDF").inputs["Base Color"])
+    if n.startswith("Base/B10_"):
+        role=n.split("_")[-1]
+        if role in ("pad","lead","tail","bezel","shell","tab"):m=mat(c,.84,.30,"metal")
+        elif role in ("contact","die"):m=gold
+        elif role=="lens":m=mat(c,.02,.19)
+        else:m=mat(c,.035,.48,"mould")
+    if n=="AQ_shield":m=mat("#b9b4ab",.76,.44,"metal")
+    if n in signal_ends or n.startswith("Base/MG90D_pigtail_") or (n.startswith("AK_") and ("_exit_" in n or "_tail_" in n)):
+        m=mat(c,.04,.43,"jacket")
     if n.startswith("AG_"):
         if n.endswith("Board"):m=pcb
         if n.endswith("Lands"):m=gold
         if n.endswith("Metallization"):m=steel
     setup(n,mesh,m,(0,0,0),omit=g=="roof")
-for w in json.loads((ROOT/"results/af-wires.json").read_bytes()):
-    cable(w["name"],w.get("insulation",w.get("jacket",w["points"])),w["r"],mat(w["color"],.04,.43,"rubber"),w['group'] in ('BLE','FAN','CAM','PAN','RF'))
+for w in json.loads(harness):
+    cable(w["name"],w.get("insulation",w.get("jacket",w["points"])),w["r"],mat(w["color"],.04,.43,"jacket" if w["name"] in servo_ids else "rubber"),w['group'] in ('BLE','FAN','CAM','PAN','RF'))
 
 # Render the plated rings from the routed contact table.
 verts=[]; faces=[]
@@ -250,19 +297,28 @@ for i,pins in enumerate((("5V","G","12","13","15","14","2","4"),("3V","16","0","
         f.size=.91*S
         at=optical["eye"]-11.007*normal+(-8.39+j*2.54)*up+[0,(-1 if not i else 1)*9.67,0]
         setup("B14 mark",f,ink,at,(90-optical["pitch"],0,-90),omit=True)
-# The module ID is a placement aid. No serial or certification is implied.
-for name,x,size in (("ESP32-S3", -21.1, 1.65),("WROOM-1U",-18.7,1.65)):
-    f=bpy.data.curves.new("AQ mark","FONT")
+silk=bpy.data.meshes.new("B10 mark")
+silk.from_pydata([mm(p) for quad in data["screen"] for p in quad],[],
+                 [(i,i+1,i+2,i+3) for i in range(0,4*len(data["screen"]),4)])
+silk.update()
+setup("B10 mark",silk,mat("#c7c5bc",.05,.55),(0,0,0))
+finishes={"ink":ink,"etch":mat("#635f56",.4,.49),"laser":mat("#a4a198",.08,.56)}
+for name,u,v,z,size,finish in data["legends"]:
+    f=bpy.data.curves.new("B10 mark","FONT")
     f.body=name
     f.align_x=f.align_y="CENTER"
     f.size=size*S
-    setup("AQ mark",f,graphite,(x,0,61.855),(0,0,90))
+    setup("B10 mark",f,finishes[finish],(34.63-v,u-12.7,z),(0,0,90))
 bpy.ops.mesh.primitive_plane_add(size=50000,location=(0,0,(base-.02)*S))
 ground=bpy.context.object
 bpy.context.object.data.materials.append(mat("#424d59",.2,.54,"floor"))
 fill=softbox((160,-23,22),(128,-22,48),34,19,95,(.85,.92,1))
-for key,pos,target,lens in (("motorAZ",(74,91,27),(108,31,16),59),
+for key,pos,target,lens in (("wheelRoot",(80,122,52),(62.1,73.25,37.6),76),
+                             ("wheelDome",(42,8,64),(58.50,50.4,40.05),94),
+                             ("wheelCompact",(149,201,68),(60.4,62,15.1),56),
+                             ("motorAZ",(74,91,27),(108,31,16),59),
                              ("powerBA",(5,-38,89),(47.4,0,56.8),51),
+                             ("probeBE",(43,-45,81),(60.1,-14.2,50.45),66),
                              ("hostBD",(43,-62,72),(59.4,-32.6,55.6),61),
                              ("servoAZ",(35,-85,118),(58,-19,60),65),
                              ("compactAF",(-457,-678,412),(5,0,69),73),
@@ -271,6 +327,7 @@ for key,pos,target,lens in (("motorAZ",(74,91,27),(108,31,16),59),
                              ("controlsAF",(-222,-79,305),(-124,0,62),79),
                              ("wiringAF",(-45,-131,605),(-4,0,48),54),
                              ("coaxAQ",(-68,-84,288),(-74,1,59),59),
+                             ("controllerB10",(78,85,139),(4,0,58.4),64),
                              ("socketAQ",(-44,-23,99),(-22,3,60.9),70),
                              ("cradleAH",(163,166,90),(79,26,16),68),
                              ("tapAK",(151,-38,70),(127.7,-21,48),82),
@@ -284,10 +341,19 @@ for key,pos,target,lens in (("motorAZ",(74,91,27),(108,31,16),59),
             o.hide_render=key in ("wiringAF","servoAZ") or not o.name.startswith(("AQ_","RF","Base/UFL_mast"))
     if key=="hostBD":
         for o in board_omit:o.hide_render=True
+    if key=="probeBE":
+        for o in scene.objects:
+            if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
+            o.hide_render=not o.name.startswith(("AWR_","Thermal/Q02-1","Thermal/Bead-0","Thermal/Bead-5",
+                "Thermal/Bond-0","Thermal/Bond-5","P0A","P0B","Q0A","Q0B","AZ_P0","AZ_Q0","AF01","Plating"))
     if key=="powerBA":
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
             o.hide_render=not o.name.startswith(("Servo/","AZ_AA2","AA2.","AF01","Plating","C4_","C5_","Pin_ENCF","AWL_","AWR_"))
+    if key in ("wheelCompact","wheelRoot","wheelDome"):
+        for o in scene.objects:
+            if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
+            o.hide_render=not o.name.startswith("FL/") or o.name.startswith(("FL/TT_","FL/Encoder_"))
     if key=="motorAZ":
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
@@ -298,6 +364,11 @@ for key,pos,target,lens in (("motorAZ",(74,91,27),(108,31,16),59),
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
             o.hide_render=not o.name.startswith(("FL/TT_","AH01-FL","AH02-FL","AH_FL_"))
         ground.location.z=2.99*S
+    if key=="controllerB10":
+        for o in scene.objects:
+            if o.type in ("MESH","FONT","CURVE") and o!=ground:
+                o.hide_render=not board_piece(o.name)
+        ground.location.z=48.66*S
     if key in ("tapAK","jointAK"):
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
@@ -311,3 +382,12 @@ for key,pos,target,lens in (("motorAZ",(74,91,27),(108,31,16),59),
     point(scene.camera,target)
     scene.render.filepath=str(out/(key+".png"))
     bpy.ops.render.render(write_still=True)
+    if not draft:
+        # A still is valid only for the exact installed display geometry and harness.
+        inventory=ROOT/"results/compact-studio.json"
+        catalog=json.loads(inventory.read_bytes()) if inventory.is_file() else {}
+        catalog[key]=dict(geometry=data["sha256"],
+            manifest=hashlib.sha256(manifest).hexdigest(),
+            harness=hashlib.sha256(harness).hexdigest(),
+            image=hashlib.sha256((out/(key+".png")).read_bytes()).hexdigest())
+        inventory.write_text(json.dumps(catalog,indent=2,sort_keys=True)+"\n",encoding="utf-8")

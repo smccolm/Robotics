@@ -132,11 +132,8 @@ def ends(w):
         # Three integrally moulded exits follow the actual curved scroll.
         yield "B",cyl(end-.6*X,X,.69,1.8).cut(scroll()),BOOT
     elif g in ("PAN","JAW_L","JAW_R"):
-        # Moulded exit of the third, signal lead beside the AK bypass.
-        # Flat upper face keeps the boot below the bypass PCB. Broaden
-        # the root towards the OEM pigtail so it seats on the moulding.
-        stub=swept(b,.47).fuse(cyl(end+.27*Y,X,.49,.42))
-        yield "B",flat(flat(stub,end,X),end+.37*Z,-Z),BOOT
+        # PWM bypasses the tap. Keep its full jacket to the fan-out plane.
+        yield "B",swept(b,w["r"]),w["color"]
     elif g.startswith("ENC"):
         d=X*np.sign(end[0])
         p=end-.005*d

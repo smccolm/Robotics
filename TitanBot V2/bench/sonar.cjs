@@ -22,7 +22,7 @@ require('node:fs').mkdirSync('.cache',{recursive:true});
     await p.goto(site+'/#sonar');
     await el('arPanel').waitFor();
     await shot('scope');
-    assert.match(await text('arResult1'),/Contact/);
+    assert.equal(await el('arResult1').count(),0);
     assert.match(await text('arResult0'),/364 mm/);
     const modes=await el('arCase').locator('option').evaluateAll(opts=>opts.map(o=>o.value));
     assert.equal(modes.length,9);
@@ -74,6 +74,6 @@ require('node:fs').mkdirSync('.cache',{recursive:true});
     await shot('alignment');
     await view('built');
     assert.deepEqual(errors,[]);
-    console.log('Nine paired cases, cursor, phone, two live stops, reset, interlocks and motor bores passed.');
+    console.log('Nine Compact cases, cursor, phone, two live stops, reset, interlocks and motor bores passed.');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

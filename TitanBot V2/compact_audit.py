@@ -84,7 +84,8 @@ def manifest():
             assert jp in edge[signal]
             local="VS" if j==1 else signal
             path=["AZ_"+tag+"_B"] if not j else ["AK_"+g+"_"+s+"_"+local for s in ("tail","window","exit")]
-            path+=["Base/MG90D_pigtail_"+str(3-i)]
+            import servo_exits
+            path.append(servo_exits.name(g,signal))
             add(tag,g,f"CH{i}.{j}",g+"."+local,signal,["AZ_"+tag+"_A","Servo/AA01_contact_"+jp+"_1"],path)
     for i in range(10):
         for j,signal in enumerate((f"T{i}","GND"),1):
@@ -116,17 +117,18 @@ def verify(runs):
             if g=="RF":target=coax()[0][j]
             elif g=="CAM":target=route(int(tag[-1])-1,0)[j]
             elif g=="NTC" and not j:
-                from thermal_install import POINTS,backup
-                from compact_model import placement
-                q=tag.startswith("Q")
+                # Independent mounting centres from the board installation.
+                from thermal_route import POINTS
+                from paired_route import DY
                 ix=int(tag[1])
-                x,y,z=(backup.POINTS if q else POINTS)[ix]
-                half,radius=backup.tip(ix) if q else (1.15,.25)
-                dz=placement(f"Thermal/Bead-{ix+5*q}")[1][2]
-                pitch=.085 if radius==.15 else .135
-                target=[x+half,y+pitch*(1 if tag[2]=="A" else -1),z+dz]
-                assert w["r"]==(.06 if radius==.15 else .08)
-                assert pitch+w["r"]<radius
+                x,y,z=POINTS[ix]
+                if ix==4:y=-.045 if tag.startswith("Q") else 1.315
+                elif tag.startswith("Q"):y+=DY[ix]
+                dz=(-.0002,-.0002,.8,.8,0.)[ix]
+                target=[x+1.15,y+(.14 if tag[2]=="A" else -.14),z+dz]
+                assert w["r"]==.08 and w["awg"]==38
+                exit_vec=np.subtract(w["control"][1],w["control"][0])
+                assert exit_vec[0]>.6 and np.linalg.norm(exit_vec[1:])<1e-6
             elif (j==0 and g not in SERVOS) or k.startswith("NT"):
                 c=deck[k]
                 z=46 if g in ("Edge","NTC") else 44.4 if g=="BAT" else 55.8 if g in ("BLE","FAN") else 34.6
@@ -137,6 +139,9 @@ def verify(runs):
                 x,y,z=pins[k]["point"]
                 target=[x,y+.78,z+(.40 if tag=="AA1.1" else .25)+.11]
             elif k=="ROE.1":target=[52,29.21,61]
+            elif j and g in SERVOS and w["net"].startswith("PWM"):
+                from servo_exits import DROP
+                target=np.subtract(pins[k]["point"],[0,0,DROP])
             else:target=pins[k]["point"]
             assert np.linalg.norm(np.subtract(p,target))<.0001,(tag,k,target,p)
             assert np.linalg.norm(np.subtract(p,w["control"][j]))<.0001,(tag,k)
@@ -194,10 +199,6 @@ def measure(runs,rows,shapes):
                     count+=1
                     if part.distance(shapes[k])>1.e-5:continue
                     overlap=abs(part.intersect(shapes[k]).Volume())
-                    # Probe leads are intentionally embedded in their own epoxy bead.
-                    if w["group"]=="NTC" and side=="A" and k==path[0]:
-                        row["embedded_mm3"]=round(overlap,7)
-                        if overlap<=.005:continue
                     if overlap>1.e-5:faults.append((key,k,overlap))
             if side=="A" and w["group"] in SERVOS:
                 sleeve=shapes["AZ_"+n+"_sleeve"]
@@ -255,6 +256,8 @@ def run(fitted=None):
     rows=verify(runs)
     record,shapes=fitted or installed()
     pack,extra=factory(shapes)
+    from servo_exits import verify_exits
+    verify_exits(runs,rows,shapes)
     count,faults=measure(runs,rows,shapes)
     rows.update(pack)
     count+=extra

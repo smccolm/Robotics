@@ -7,12 +7,12 @@ export function sonarView(data,drive){
     held:'Held high',late:'Late rise',duplicate:'Two pulses',frozen:'Frozen distance',jitter:'Frozen with jitter'};
   const detail={
     normal:'The nearer of two returns sets the forward limit. The example pulse is for a target 45 cm away.',
-    missing:'The line stays low. The previous receiver reused its last distance until it expired.',
+    missing:'The line stays low. The controller revokes forward clearance.',
     short:'A 60 µs pulse falls below the 100 µs minimum. Forward clearance is revoked.',
     long:'The line stays high beyond the 24 ms limit. The falling edge arrives at 38.3 ms.',
     held:'The missing falling edge invalidates the cycle. The transmitter waits for the line to go low.',
     late:'An 8 ms rise falls outside the 2 ms window. Its width alone would suggest clear space.',
-    duplicate:'A second pulse in the same cycle invalidates the reading. The previous receiver used its width.',
+    duplicate:'A second pulse in the same cycle invalidates the reading.',
     frozen:'The wheels advance while the return stays at 2.8 ms. The controller checks the change across 11 encoder edges.',
     jitter:'The return varies by up to 18 µs around 2.8 ms. The controller checks the trend across several pings.'};
   const colors=['#69edd1','#ffb176'],ink='#d7e6f1',muted='#9ab1c4',grid='#344b5a';
@@ -22,7 +22,7 @@ export function sonarView(data,drive){
   }
   let pair=[],left=0,right=0,scheduled=false;
   function setCase(){
-    pair=[0,1].map(old=>data.cases.find(c=>c.old===old&&c.mode===mode.value));
+    pair=[data.cases.find(c=>!c.old&&c.mode===mode.value)];
     time.min=pair[0].trace[0][0];
     time.max=Math.max(...pair.map(c=>c.trace.at(-1)[0]));
     time.value=pair[0].trip??time.max;
@@ -90,7 +90,7 @@ export function sonarView(data,drive){
       text('Fault',x(data.fault)+5,y0-5);
     }
     line([[x(t),y0],[x(t),bottom]],ink,1);
-    for(const i of [1,0]){
+    for(const i of [0]){
       const c=pair[i],color=colors[i];
       const pts=c.trace.map(row=>[x(row[0]),y(row[k])]);
       line(pts,color,2,i?[6,4]:[]);

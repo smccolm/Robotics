@@ -1,0 +1,37 @@
+{
+  "keys": {
+    "keys": 6,
+    "interlocks": 24,
+    "min_interlock_mm3": 0.315267,
+    "common_skin_mm3": 1035.74574,
+    "min_cover_mm": 0.36066
+  },
+  "bearing": {
+    "pairs": 55,
+    "min_gap_mm": 0.005,
+    "jam_mm3": 0.052458
+  },
+  "posts": 36,
+  "floor_margin_mm": {
+    "FL-RR/Inner": 0.41087,
+    "FL-RR/Outer": 0.41317,
+    "FR-RL/Inner": 0.41087,
+    "FR-RL/Outer": 0.41317
+  },
+  "max_slope_change_deg": {
+    "FL-RR/Inner": 0.003797,
+    "FL-RR/Outer": 0.003163,
+    "FR-RL/Inner": 0.003178,
+    "FR-RL/Outer": 0.003794
+  },
+  "files": {
+    "O03.step": "5f57f96630dc26e1afaed033519f5df277a386fa7bc525d2948bdd3cf295f1c5",
+    "O04.step": "73e0fbbeefb867c998a3d11cf383d2802d36f3c2826e2dc3776e92f94f1eb7fd",
+    "O05.step": "50fc9fb3237f3426376a59dfe4bf478af075fc9607f7955fb6dfb117e65cd2db",
+    "MR52ZZ.step": "016371b0d2a27221a3f37855209ab01df56c8bfd66869ecef7d0ad447b4fb758",
+    "Rim-Inner-FL-RR.step": "f7cf51f04b99880f8c7bbf3c29ac7c35c423406d0085b95797ab0ac805772dd6",
+    "Rim-Inner-FR-RL.step": "56af79e8720694851398b18c90bd0d5c9cd29a047b9b079d9eb483f08ffeea1a",
+    "Rim-Outer-FL-RR.step": "a9ba6cb28c5b22af0949095a9932e9bf0003f87706f66b9d125f1e90d2d19665",
+    "Rim-Outer-FR-RL.step": "6692436e2f5d3d69fe3854328b79f965060496d8d13090e188c9b73e0ddc8c72"
+  }
+}

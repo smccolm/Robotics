@@ -37,21 +37,21 @@ export function clockView(read,refresh,volts){
     const fixed=!['expiry','brake','halt_all'].includes(k);
     $('Variables').hidden=fixed;
     const key=[k,fixed?136000:rate.value,phase.value,fixed?40:delay.value].join('/');
-    rows=tables.map(m=>m.get(key));
+    rows=[tables.at(-1).get(key)];
     const limit=rows[0].budget_us;
     const span=Math.ceil(Math.max(limit*1.18,...rows.map(r=>r.release_us*1.12))/1000)*1000;
     ax('Time').max=span;
     if(reset)ax('Time').value=limit;
     ax('Heading').textContent='SLOW CLOCK';
     ax('Span').textContent=ms(limit)+' limit';
-    ax('Plot').setAttribute('aria-label','Comparison of reset and pad release in two RTC watchdog configurations');
+    ax('Plot').setAttribute('aria-label','Compact reset and pad release');
     ax('Note').textContent=notes[k];
     $('Offset').textContent=phase.value+' µs';
     document.getElementById('afHint').textContent='From end of scan   ·   Pin levels   ·   Simulation';
     for(const [j,row] of rows.entries()){
-      const panel=ax(j?'After':'Before'),heading=document.createElement('b');
+      const panel=ax('After'),heading=document.createElement('b');
       const margin=limit-row.release_us;
-      heading.textContent=(j?'Revised':'First trial')+' · '+(row.release_us<0?'Still enabled':ms(Math.abs(margin))+(margin>=0?' early':' late'));
+      heading.textContent='Compact V2'+' · '+(row.release_us<0?'Still enabled':ms(Math.abs(margin))+(margin>=0?' early':' late'));
       heading.style.color=row.release_us<0||margin<0?'#ffb58f':'#78ebce';
       panel.replaceChildren(heading,document.createTextNode(
         (row.reset_us<0?'No reset':'Reset '+ms(row.reset_us))+'   ·   '+(row.release_us<0?'No release':'Off '+ms(row.release_us))));
@@ -61,7 +61,7 @@ export function clockView(read,refresh,volts){
   function draw(ctx,w,h,left,right,t,small){
     if(!rows)return;
     const span=+ax('Time').max,x=a=>left+(right-left)*a/span;
-    const pane=(h-55)/2;
+    const pane=h-55;
     const line=(u,v,m,n,col,th=1)=>{
       ctx.strokeStyle=col;ctx.lineWidth=th;ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(m,n);ctx.stroke();
     };
@@ -74,7 +74,7 @@ export function clockView(read,refresh,volts){
       const col=j?'#76edcd':'#95c0ee';
       ctx.fillStyle=j?'#112d30':'#172c40';ctx.fillRect(0,top,w,pane-7);
       const pad= t<off?'Enabled':'Released';
-      label(j?'REVISED  /  2.85 ms':'FIRST  /  3.50 ms',8,top+18,col);
+      label('RTC  /  2.85 ms',8,top+18,col);
       label(pad,right,top+18,'#e9f3ff','right');
       const y=n=>top+38+(pane-53)*n;
       for(const [i,name] of ['Reset','Motor EN','Servo OE'].entries()){
@@ -110,7 +110,7 @@ export function clockView(read,refresh,volts){
     ax('Stamp').textContent=ms(t);
   }
   return {draw,update,load:async()=>{
-    loading??=Promise.all(['initial','watchdog'].map(k=>read('bb-'+k+'.csv','text').then(data)));
+    loading??=Promise.all(['watchdog'].map(k=>read('bb-'+k+'.csv','text').then(data)));
     try{tables=await loading} catch(e){loading=null;throw e}
   }};
 }

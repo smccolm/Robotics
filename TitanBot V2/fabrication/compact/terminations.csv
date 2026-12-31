@@ -80,23 +80,23 @@ AA3.1,B,PCA.LOOP,LOOP,AZ_AA3.1_B > Servo/AA01_land_J7.1_1,0.0
 AA4.1,A,AA4.1,V5,AZ_AA4.1_A > AF01,0.0
 AA4.1,B,ROE.1,V5,AZ_AA4.1_B > ROE,0.0
 W042,A,CH0.0,PWM0,AZ_W042_A > Servo/AA01_contact_J4.1_1,0.0
-W042,B,PAN.PWM0,PWM0,AZ_W042_B > Base/MG90D_pigtail_3,0.0
+W042,B,PAN.PWM0,PWM0,AZ_W042_B > Base/MG90D_pigtail_3_PWM0,0.0
 W043,A,CH0.1,VOUT,AZ_W043_A > Servo/AA01_contact_J4.2_1,0.0
-W043,B,PAN.VS,VOUT,AK_PAN_tail_VS > AK_PAN_window_VS > AK_PAN_exit_VS > Base/MG90D_pigtail_3,0.0
+W043,B,PAN.VS,VOUT,AK_PAN_tail_VS > AK_PAN_window_VS > AK_PAN_exit_VS > Base/MG90D_pigtail_3_VOUT,0.0
 W044,A,CH0.2,GND,AZ_W044_A > Servo/AA01_contact_J4.3_1,0.0
-W044,B,PAN.GND,GND,AK_PAN_tail_GND > AK_PAN_window_GND > AK_PAN_exit_GND > Base/MG90D_pigtail_3,0.0
+W044,B,PAN.GND,GND,AK_PAN_tail_GND > AK_PAN_window_GND > AK_PAN_exit_GND > Base/MG90D_pigtail_3_GND,0.0
 W045,A,CH1.0,PWM1,AZ_W045_A > Servo/AA01_contact_J5.1_1,0.0
-W045,B,JAW_L.PWM1,PWM1,AZ_W045_B > Base/MG90D_pigtail_2,0.0
+W045,B,JAW_L.PWM1,PWM1,AZ_W045_B > Base/MG90D_pigtail_2_PWM1,0.0
 W046,A,CH1.1,VOUT,AZ_W046_A > Servo/AA01_contact_J5.2_1,0.0
-W046,B,JAW_L.VS,VOUT,AK_JAW_L_tail_VS > AK_JAW_L_window_VS > AK_JAW_L_exit_VS > Base/MG90D_pigtail_2,0.0
+W046,B,JAW_L.VS,VOUT,AK_JAW_L_tail_VS > AK_JAW_L_window_VS > AK_JAW_L_exit_VS > Base/MG90D_pigtail_2_VOUT,0.0
 W047,A,CH1.2,GND,AZ_W047_A > Servo/AA01_contact_J5.3_1,0.0
-W047,B,JAW_L.GND,GND,AK_JAW_L_tail_GND > AK_JAW_L_window_GND > AK_JAW_L_exit_GND > Base/MG90D_pigtail_2,0.0
+W047,B,JAW_L.GND,GND,AK_JAW_L_tail_GND > AK_JAW_L_window_GND > AK_JAW_L_exit_GND > Base/MG90D_pigtail_2_GND,0.0
 W048,A,CH2.0,PWM2,AZ_W048_A > Servo/AA01_contact_J6.1_1,0.0
-W048,B,JAW_R.PWM2,PWM2,AZ_W048_B > Base/MG90D_pigtail_1,0.0
+W048,B,JAW_R.PWM2,PWM2,AZ_W048_B > Base/MG90D_pigtail_1_PWM2,0.0
 W049,A,CH2.1,VOUT,AZ_W049_A > Servo/AA01_contact_J6.2_1,0.0
-W049,B,JAW_R.VS,VOUT,AK_JAW_R_tail_VS > AK_JAW_R_window_VS > AK_JAW_R_exit_VS > Base/MG90D_pigtail_1,0.0
+W049,B,JAW_R.VS,VOUT,AK_JAW_R_tail_VS > AK_JAW_R_window_VS > AK_JAW_R_exit_VS > Base/MG90D_pigtail_1_VOUT,0.0
 W050,A,CH2.2,GND,AZ_W050_A > Servo/AA01_contact_J6.3_1,0.0
-W050,B,JAW_R.GND,GND,AK_JAW_R_tail_GND > AK_JAW_R_window_GND > AK_JAW_R_exit_GND > Base/MG90D_pigtail_1,0.0
+W050,B,JAW_R.GND,GND,AK_JAW_R_tail_GND > AK_JAW_R_window_GND > AK_JAW_R_exit_GND > Base/MG90D_pigtail_1_GND,0.0
 P0A,A,Right driver P0A,T0,Thermal/Bead-0,0.0
 P0A,B,NT0.1,T0,AZ_P0A_B > AF01,0.0
 P0B,A,Right driver P0B,GND,Thermal/Bead-0,0.0

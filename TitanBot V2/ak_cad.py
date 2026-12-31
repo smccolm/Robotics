@@ -51,10 +51,17 @@ def details():
     # Clearance to PWM is independent of the adhesive. It never enters AK.
     boot=block(0,0,-.78,5.18,3.56,1.495,.34)
     for net,y,color in zip(NETS,(-1.,1.),("#c64023","#252b33")):
-        # x -3.7 is the OEM cable exit. Straight run ends at +2.90.
+        # The dressed ribbon reaches the straight tap run at x -3.7.
         # Continuous conductor is exposed between -1.30 and +1.30 only.
         core=bar(-1.30,2.60,y,.205)
-        joint=block(0,y,-.33,2.48,.93,1.01,.12).cut(core)
+        # Approximate the solder meniscus with a round bead wetted up
+        # to the underside of J1. Keep both insulation cut faces clear.
+        bead=(cq.Workplane("YZ").moveTo(-.51,.68)
+              .threePointArc((-.37,.42),(-.36,.02))
+              .threePointArc((0,-.34),(.36,.02))
+              .threePointArc((.37,.42),(.51,.68)).close().extrude(2.48)
+              .edges("<X or >X").fillet(.095))
+        joint=bead.val().translate((-1.24,y,0)).cut(core)
         yield "exit_"+net,bar(-3.7,2.4,y,.55),color
         yield "window_"+net,core,COPPER
         yield "fillet_"+net,joint,TIN

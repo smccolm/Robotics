@@ -1,7 +1,8 @@
-"""As-installed display meshes. Wheels are read verbatim from the AE archive."""
+"""As-installed display meshes. Compact rim halves, turbine inserts and roller cores replace the corresponding source solids."""
 from compact_source import CACHE, ROOT, FAB, OUT, WHEELS, np, json, re, cache, sha256
 from deck import layout, PADS, save
 from collections import Counter
+from compact_rims import fitted_rim, REPLACED, ROLLER
 
 PARTS=ROOT/".cache/af-parts"
 ZERO=(0,0,0)
@@ -13,8 +14,7 @@ def placement(path):
     if g in WHEELS:
         if n.startswith(("AD01","AD02","AD03")):return
         return "drive",ZERO
-    if g=="Thermal" and re.fullmatch(r"(Bead|Bond)-[0156]",n):return "electronics",(0,0,-.0002)
-    if g=="Thermal" and re.fullmatch(r"(Bead|Bond)-[2378]",n):return "electronics",(0,0,.8)
+    if g=="Thermal" and re.fullmatch(r"(Bead|Bond)-[0-9]",n):return
     if g=="Harness" or (g=="PackLeads" and n.startswith(("W003","W014"))):return
     if g=="Thermal" and re.match(r"[PQ]\d[AB]$",n):return
     if g=="Permit" and n.startswith(("Permit_loom","Return_","Permit_lead_")):
@@ -24,6 +24,7 @@ def placement(path):
     if g=="Base":
         if n.startswith(("DRV8833_","Bridge_QFN_","Bridge_input_","Bridge_bypass_","Bridge_ceramic_")):return
         if n.startswith(("ACM_plate_","BLE_rail_")):return  # fused in AU01
+        if n.startswith(("MG90D_pigtail_","USB_")):return  # Fitted jackets and open Micro-B receptacles below.
         if n.startswith("WROOM_shield_"):return  # Replaced by the notched 1U in Deck.step.
         if n.startswith(("R2851_","Saddle_pillar24_","Pan_hub_","Camera_mount_","Camera_ESP32_","Lens_")):return
         if n.startswith("M3x8_") and int(n[5:]) in range(18,49,2):return
@@ -45,12 +46,24 @@ def placement(path):
 
 
 def objects():
+    import devkit, servo_exits
     if not (CACHE/"index.json").exists():cache()
     for n,r in json.loads((CACHE/"index.json").read_bytes()).items():
         move=placement(n)
         if not move:continue
         group,offset=move
-        yield n,group,r["color"],CACHE/(str(r['i'])+".npz"),np.array(offset),r
+        if group=="drive" and n.split("/")[1].startswith(REPLACED):
+            shape=fitted_rim(n)
+            points,faces=shape.tessellate(.018,.36) if n.split("/")[1].startswith(ROLLER) else shape.tessellate(.008,.13)
+            assert len(points)<65536 or not n.split("/")[1].startswith(ROLLER)
+            v=np.asarray([p.toTuple() for p in points],dtype="<f4")
+            t=np.asarray(faces,dtype="<u4")
+            path=PARTS/(n.replace("/","-")+".npz")
+            np.savez(path,v=v,t=t)
+            yield n,group,r["color"],path,np.zeros(3),{}
+            continue
+        color = devkit.MASK if n=="Base/ESP32_S3_1U_1" else r["color"]
+        yield n,group,color,CACHE/(str(r['i'])+".npz"),np.array(offset),r
     from pan_cad import CACHE as am
     for n,r in json.loads((OUT/"am-parts.json").read_bytes()).items():
         yield n,"roof",r["color"],am/(n+".npz"),np.zeros(3),r
@@ -69,12 +82,25 @@ def objects():
     from compact_ends import joints
     from compact_source import mesh
     from power_entry import replacements
+    from compact_probes import bodies
+    for n,body,color in bodies():
+        v,t=mesh(body)
+        path=PARTS/(n.split("/")[1]+".npz")
+        np.savez(path,v=v,t=t)
+        yield n,"electronics",color,path,np.zeros(3),{}
     for n,(body,color) in replacements().items():
         v,t=mesh(body)
         path=PARTS/(n.split("/")[1]+".npz")
         np.savez(path,v=v,t=t)
         yield n,"electronics",color,path,np.zeros(3),{}
-    for w in json.loads((OUT/"af-wires.json").read_bytes()):
+    runs=json.loads((OUT/"af-wires.json").read_bytes())
+    for n,body,color in (*devkit.parts(),*servo_exits.parts(runs)):
+        group = ("roof" if n.startswith(servo_exits.PREFIX+"3_") else "frame") if n.startswith(servo_exits.PREFIX) else "electronics"
+        v,t=mesh(body)
+        path=PARTS/(n.split("/")[1]+".npz")
+        np.savez(path,v=v,t=t)
+        yield n,group,color,path,np.zeros(3),{}
+    for w in runs:
         for n,body,color in joints(w):
             v,t=mesh(body)
             path=PARTS/(n+".npz")
@@ -110,8 +136,14 @@ def generate():
     data=FAB/"compact.bin"
     data.write_bytes(payload)
     print(len(parts),len(payload),counts)
-    save("af-model.json",dict(sha256=sha256(payload).hexdigest(),mm_error_max=.003,
-         drives=dict(counts),parts=parts,pads=PADS))
+    annotate(dict(sha256=sha256(payload).hexdigest(),mm_error_max=.003,
+                  drives=dict(counts),parts=parts,pads=PADS))
+
+
+def annotate(model):
+    import devkit
+    model.update(legends=list(devkit.legends()),screen=list(devkit.screen()))
+    save("af-model.json",model)
 
 if __name__=="__main__":
     generate()

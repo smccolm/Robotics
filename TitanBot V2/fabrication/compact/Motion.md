@@ -35,7 +35,7 @@ The [exported solid check](../../results/av-fit.json) found 1.42 clearance to th
 
 ## What the packets mean
 
-The compact build checks both IDs before configuring their respective devices. The [poller](../../src/motion.h) reads [LSM6DSO](https://www.st.com/resource/en/datasheet/lsm6dso.pdf) at 0x6B, ID 0x6C, gyro 52 Hz and ±250°/s. Multiply Z counts by 0.00875 for °/s. Acceleration is disabled. [LIS3MDL](https://www.st.com/resource/en/datasheet/lis3mdl.pdf) at 0x1E, ID 0x3D, runs at 20 Hz and ±4 gauss. Divide X and Y counts by 68.42 for µT. Values use the carrier axes. Neither sensor steers, enables or stabilizes the drive.
+The compact build checks both IDs before configuring their respective devices. The [poller](../../src/motion.h) reads [LSM6DSO](https://www.st.com/resource/en/datasheet/lsm6dso.pdf) at 0x6B, ID 0x6C, gyro 52 Hz and ±250°/s. Multiply Z counts by 0.00875 for °/s. Acceleration is disabled. [LIS3MDL](https://www.st.com/resource/en/datasheet/lis3mdl.pdf) at 0x1E, ID 0x3D, runs at 20 Hz and ±4 gauss. Divide X and Y counts by 68.42 for µT. Values use the carrier axes. The drive firmware uses these measurements for telemetry only. The separate [drive demo](Wheels.md#drive-demo) uses simulated AP03 samples to steer its virtual operator.
 
 The 50 ms poll follows control and radio output. A configuration check must precede it by at most 25 ms. Each channel discards its first complete read at startup or after a failed transfer. Range, ready, overrun and expiry checks set the AP03 validity bits. Ignore invalid fields, including numeric zeros. The shared sensor timestamp denotes the poll, not the physical conversion instant. A device that loses configuration needs reinitialization.
 

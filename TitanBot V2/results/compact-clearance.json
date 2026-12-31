@@ -1,0 +1,15 @@
+{
+  "files": {
+    "O05.step": "50fc9fb3237f3426376a59dfe4bf478af075fc9607f7955fb6dfb117e65cd2db",
+    "Rim-Inner-FL-RR.step": "f7cf51f04b99880f8c7bbf3c29ac7c35c423406d0085b95797ab0ac805772dd6",
+    "Rim-Inner-FR-RL.step": "56af79e8720694851398b18c90bd0d5c9cd29a047b9b079d9eb483f08ffeea1a",
+    "Rim-Outer-FL-RR.step": "a9ba6cb28c5b22af0949095a9932e9bf0003f87706f66b9d125f1e90d2d19665",
+    "Rim-Outer-FR-RL.step": "6692436e2f5d3d69fe3854328b79f965060496d8d13090e188c9b73e0ddc8c72"
+  },
+  "float_mm": 0.08,
+  "minimum_mm": 1.0,
+  "count": 44,
+  "nominal_mm": 1.1,
+  "lower_bound_mm": 1.02,
+  "csv": "40cb16c681f802d6cc98160e5bdc75059fbb64b1f6d2b886ab844ef0510c28b3"
+}

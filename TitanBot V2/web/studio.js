@@ -2,12 +2,17 @@
 const $=id=>document.getElementById('az'+id);
 const frames=[
   ['compactAF','Full build','Compact V2','The complete chassis with the camera, jaws, controls and all four wheel assemblies fitted.','FL1'],
+  ['wheelCompact','Wheel','Front left wheel','The inclined roller axles have recessed hex drives. Inspect the mating surfaces or play the assembly sequence.','wheel'],
+  ['wheelDome','Blind post','Blind axle support','The post ends in a smooth dome. The web follows the silicone profile beneath the roller.','dome'],
+  ['wheelRoot','Post root','Roller post and rim','The entire base blends into the rim wall. Open the longitudinal section to inspect the material under the post.','root'],
   ['wiringAF','Deck','Deck wiring','The roof and its leads are lifted away. Follow the motor pairs below the deck and the three servo runs at the front.','AA2.1'],
+  ['controllerB10','Controller','ESP32-S3-DevKitC-1U','B10 · N16R8. The external antenna lead is unplugged here to expose the socket. Component placement follows Espressif’s v1.1 drawing.','controller'],
   ['motorAZ','Motor tabs','Motor terminations','Front left motor, seen from the terminal side. The wheel and deck are hidden to show both soldered tabs.','FL1'],
   ['servoAZ','Servo board','Servo distribution','The red and black pair enters J3. The output switch feeds the three servo plugs on J4, J5 and J6.','W043'],
   ['hostBD','Host leads','Servo return and signals','The black return is 22 AWG. The four signal and supply leads are 26 AWG. Each stripped end sits flat on its own pad.','AA1.1'],
+  ['probeBE','Heat probes','Driver temperature probes','Two separate probes on the right motor driver. Follow each wire back to the deck.','Q0A'],
   ['tapAK','Jaw lead','Right jaw bypass','The blue signal wire passes beside the local capacitor. Power and return continue underneath the board.','W049'],
-  ['jointAK','Solder side','Bypass solder joints','Underside with the seal removed. Each window exposes a short length of the uncut conductor.','W050'],
+  ['jointAK','Solder side','Bypass solder joints','The red supply and black return run through two 2.6 mm insulation windows. The blue signal passes beside the board. Seal removed for inspection.','W050'],
   ['terminalsAM','Camera leads','Camera feed','Power and return at the back of the moving camera head. Inspect the loop in the Camera tab.','CAM1'],
   ['cameraAM','Camera','Pan assembly','The front view shows the camera guides, tilted lens and pan servo.','CAM2'],
   ['socketAQ','RF socket','Controller socket','The push-on coax connector seats on the controller module. Inspect the feed with the upper tray hidden.','RF'],
@@ -39,7 +44,7 @@ export function studio(inspect){
     index=(i+frames.length)%frames.length;
     const [key,label,title,desc,lead]=frames[index];
     $('Index').textContent=String(index+1).padStart(2,'0')+' / '+frames.length;
-    $('Inspect').textContent='Trace '+lead+' in 3D →';
+    $('Inspect').textContent=lead==='controller'?'Inspect controller in 3D →':lead==='dome'?'Inspect blind post →':lead==='root'?'Inspect post section →':lead==='wheel'?'Inspect wheel assembly →':'Trace '+lead+' in 3D →';
     document.getElementById('afTitle').textContent=title;
     document.getElementById('afDesc').textContent=desc;
     photo.alt=title+'. '+desc;
@@ -52,7 +57,7 @@ export function studio(inspect){
   }
   photo.onload=()=>{$('Loading').textContent='';draw()};
   photo.onerror=()=>{$('Loading').textContent='Render unavailable'};
-  $('Inspect').onclick=()=>inspect(frames[index][4]);
+  $('Inspect').onclick=()=>{const key=frames[index][4];if(key==='dome')location.hash='wheel-dome';else if(key==='root')location.hash='wheel-cutaway';else if(key==='wheel')location.hash='wheel-assembled';else inspect(key)};
   $('Prev').onclick=()=>pick(index-1);
   $('Next').onclick=()=>pick(index+1);
   $('In').onclick=()=>scale(zoom*1.5);
@@ -88,6 +93,6 @@ export function studio(inspect){
       b.append(img,name);b.onclick=()=>pick(i);
       list.append(b);
     });
-    pick(index);
+    pick(location.hash==='#dome-still'?frames.findIndex(r=>r[0]==='wheelDome'):location.hash==='#root-still'?frames.findIndex(r=>r[0]==='wheelRoot'):location.hash==='#wheel-still'?frames.findIndex(r=>r[0]==='wheelCompact'):index);
   };
 }

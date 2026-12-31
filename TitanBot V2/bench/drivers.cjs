@@ -23,7 +23,7 @@ require('node:fs').mkdirSync('.cache',{recursive:true});
     await el('Panel').waitFor();
     await snap('driversAW');
     await p.screenshot({path:'.cache/aw-page.png',fullPage:true});
-    assert.match(await read('Result'),/Polling miss.*40 .*edge/);
+    assert.match(await read('Result'),/Motor enable \+40 .*edge/);
     const links=require('node:fs').readFileSync('results/aw-pins.csv','utf8').trim().split(/\r?\n/).slice(1);
     for(const s of ['L','R']){
       await p.locator('[data-side="'+s+'"]').click();
@@ -61,9 +61,9 @@ require('node:fs').mkdirSync('.cache',{recursive:true});
       await el('Case').selectOption(c.id);
       for(const i of [0,70,230,296]){
         await move(i);
-        const [s,old,cut,reason]=c.traces[i];
+        const [s,,cut,reason]=c.traces[i];
         const delay=t=>t===null?(c.width?'miss':'on'):'+'+(t-s)+' µs';
-        assert.equal((await read('Result')).replace(/\s+/g,' '),'Polling '+delay(old)+' · Revised '+delay(cut)+(reason?' ('+reason+')':''));
+        assert.equal((await read('Result')).replace(/\s+/g,' '),'Motor enable '+delay(cut)+(reason?' ('+reason+')':''));
       }
     }
     await el('Case').selectOption('trip');

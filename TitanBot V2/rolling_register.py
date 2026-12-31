@@ -12,7 +12,7 @@ from wheel_motion import driver, screw, ORDER
 from wheel_process import FOLDER
 
 
-def check(hand):
+def check(hand, load=load):
     name = HANDS[hand]
     a, b = load("O01-" + name), load("O02-" + name)
     bolt = cq.importers.importStep(str(FOLDER / "L08-screw.step")).val()

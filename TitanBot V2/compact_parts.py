@@ -117,11 +117,14 @@ def additions():
         if ref in ("MON","SENSE"):zmax=51.55
         if ref in ("Z1","Z2"):zmax=62.6
         if ref in ("CL","CR"):zmax=46.1
-        if ref=="TEMP" or ref.startswith("QT"):zmax=49.1
+        if ref=="TEMP" or ref.startswith("QT"):
+            from compact_probes import link
+            yield "Link_"+k,link(x,y,ref.startswith("QT")),METAL
+            continue
         if ref in ("U5","C3"):zmax=47.1
         if ref=="F1":zmax=50.
         if zmax is not None:
-            r=.155 if ref.startswith("QT") else .24 if ref in {"SENSE","TEMP","Z1","Z2"} else .34
+            r=.24 if ref in {"SENSE","Z1","Z2"} else .34
             if ref in ("L","S"):r=.405  # Belden 8020, AG01 to AF01 only
             yield "Link_"+k,ring(r,zmax-43.6).val().translate((x,y,43.6)),METAL
             if ref=="U5":

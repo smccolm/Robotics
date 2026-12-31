@@ -26,10 +26,10 @@ def dog(width, z):
 
 
 @lru_cache(None)
-def male():
+def male(radius=18.70):
     # Radius 17.60 over a 1.10 mm projection. Thin lead on the free inside edge.
-    spigot = tube(18.70, -0.08, 1.10, 17.60).faces(">Z").edges().chamfer(0.12)
-    key = dog(3.0, 1.10).intersect(tube(18.58, -0.1, 1.1, 16.35))
+    spigot = tube(radius, -0.08, 1.10, 17.60).faces(">Z").edges().chamfer(0.12)
+    key = dog(3.0, 1.10).intersect(tube(radius-.12, -0.1, 1.1, 16.35))
     return spigot.union(key)
 
 

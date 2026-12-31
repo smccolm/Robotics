@@ -34,10 +34,15 @@ def pin():
 
 @lru_cache(None)
 def core():
-    # Shoulder at +/-11.40 with 4.50 mm abutment. Central hollow web,
-    # opposed flats and captive end lands key the overmould.
-    s = tube(2.15, -11.20, 11.20, 1.65)
-    for side in [-1, 1]:
+    # Turn a continuous blank, drill through, then face-bore identical
+    # steps from each end. No internal groove behind the bearing shoulder.
+    s = tube(2.15, -10.90, 10.90).union(tube(2.90, 10.90, 13.80))
+    s = s.union(tube(2.90, -13.80, -10.90)).cut(tube(1.65, -14, 14))
+    for side in (-1, 1):
+        for radius, floor in ((2.25, 11.20), (2.50, 11.40)):
+            tool = tube(radius, floor, 14)
+            s = s.cut(tool if side > 0 else tool.rotate(O, Y, 180))
+        # Two opposed flats retain the original overmould clocking.
         s = s.cut(
             cq.Workplane("XY")
             .box(2, 6, 14)
@@ -45,12 +50,6 @@ def core():
             .fillet(0.35)
             .translate((side * 2.98, 0, 0))
         )
-        end = (
-            tube(2.90, 10.90, 13.80, 1.65)
-            .cut(tube(2.25, 11.05, 13.85))
-            .cut(tube(2.50, 11.40, 13.85))
-        )
-        s = s.union(end if side > 0 else end.rotate(O, Y, 180))
     return s
 
 

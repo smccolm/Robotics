@@ -68,11 +68,46 @@ class CompactInspection(unittest.TestCase):
         from compact_ends import jacket
         for pair in (p+str(i) for p in "PQ" for i in range(5)):
             a,b=[jacket(next(w for w in self.runs if w["name"]==pair+k)) for k in "AB"]
-            self.assertGreater(a.distance(b),.05,pair)
+            self.assertGreaterEqual(a.distance(b),.11999,pair)
+
+    def test_servo_fanout(self):
+        from servo_exits import profile, check_faces
+        import cadquery as cq
+        model=json.loads((OUT/"af-model.json").read_bytes())
+        inventory={p[0]:p[2] for p in model["parts"]}
+        exits=set()
+        for w in self.runs:
+            if w["group"] not in ("PAN","JAW_L","JAW_R"):continue
+            proof=self.proof["wires"][w["name"]]
+            key=proof["to_parts"][-1]
+            self.assertLess(proof["exit_error_mm"],.00001)
+            self.assertEqual(inventory[key],w["color"])
+            exits.add(key)
+            curve=profile(w)
+            sign={"GND":1,"VOUT":0}.get(w["net"],-1)
+            x,y,z={"PAN":(110,0,77.1),"JAW_L":(120,22,47.1),"JAW_R":(120,-22,47.1)}[w["group"]]
+            np.testing.assert_allclose(curve.startPoint().toTuple(),(x,y+1.1*sign,z),atol=1e-6)
+            np.testing.assert_allclose(curve.tangentAt(0).toTuple(),(1,0,0),atol=1e-6)
+            np.testing.assert_allclose(curve.endPoint().toTuple(),w["points"][-1],atol=1e-6)
+            if sign==-1:
+                self.assertEqual(inventory[proof["to_parts"][-2]],w["color"])
+                direction=spans(w)[2][-1].tangentAt(1)
+                self.assertAlmostEqual(curve.tangentAt(1).dot(direction),-1.)
+        self.assertEqual(len(exits),9)
+        gaps={(row["lead"],row["other"]):float(row["gap_mm"]) for row in read(OUT/"ba-solids.csv")}
+        for lead,station in [("W042","PAN"),("W045","JAW_L"),("W048","JAW_R")]:
+            self.assertGreater(gaps[lead,"AK_"+station+"_PCB"],.45)
+        # Original regression: axes offset by 0.9 mm. Distance alone is zero.
+        left=cq.Solid.makeCylinder(.55,2,(-2,0,0),(1,0,0))
+        right=cq.Solid.makeCylinder(.55,2,(0,.9,0),(1,0,0))
+        self.assertEqual(left.distance(right),0.)
+        with self.assertRaises(AssertionError):check_faces(left,right,np.zeros(3),.55)
 
     def test_gallery(self):
         pictures={k:v for k,v in ASSETS.items() if k.startswith("/studio/")}
-        self.assertEqual(len(pictures),13)
+        self.assertIn("/studio/wheelDome.png",pictures)
+        self.assertIn("/studio/controllerB10.png",pictures)
+        self.assertEqual(len(pictures),18)
         for path in pictures.values():
             with path.open("rb") as f:
                 self.assertEqual(struct.unpack(">II",f.read(24)[16:]),(2400,1600))

@@ -1,0 +1,19 @@
+{
+  "step": "69a520d2de41ac66922160ab9ca0e626a04b2e282cd85ec1fb67d759146b0a8d",
+  "sha256": "73e0fbbeefb867c998a3d11cf383d2802d36f3c2826e2dc3776e92f94f1eb7fd",
+  "files": {
+    "O04.stl": "bf7fed6916346f57d28206d540ec78da923dbeb1cf505703d90eb8152c3404a5",
+    "O05.step": "50fc9fb3237f3426376a59dfe4bf478af075fc9607f7955fb6dfb117e65cd2db",
+    "MR52ZZ.step": "016371b0d2a27221a3f37855209ab01df56c8bfd66869ecef7d0ad447b4fb758"
+  },
+  "drawing": "ae9a6ab5b5f1d7d7c209bbae1a52e0faff8fdf605deca563841f53ff02470381",
+  "csv": "3ef32998648fcc252feed6870051100f16248caa1fa4b1ddd967ef73b549c1ad",
+  "ends": 72,
+  "keys": 216,
+  "balls": 432,
+  "volume_mm3": 532.400637,
+  "max_missing_mm3": 0.0,
+  "max_tool_overlap_mm3": 0.0,
+  "max_bearing_overlap_mm3": 0.0,
+  "min_fault_band_mm3": 0.08746194
+}

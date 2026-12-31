@@ -23,7 +23,7 @@ export function sensorView(scene,parts,mat,pads,report,draw,frame){
   scene.add(root);
   root.visible=false;
   let pin='SCL',mode='seated';
-  const active=new T.MeshStandardMaterial({color:0x279888,emissive:0x49efce,side:T.DoubleSide,roughness:.27,metalness:.5});
+  const active=new T.MeshStandardMaterial({color:0x279888,toneMapped:false,emissive:0x49efce,side:T.DoubleSide,roughness:.27,metalness:.5});
   // Show the deck legends from deck_board.py on the component side. Keep
   // the clearance holes open, including the two unused carrier connections.
   const label=document.createElement('canvas');

@@ -1,0 +1,143 @@
+hand,operation,station,pose,common_mm3,required_mm3,fault,pass
+FL-RR,register,0,1.25,0.0,0.0,0,1
+FL-RR,register,0,0.75,0.0,0.0,0,1
+FL-RR,register,0,0.25,0.0,0.0,0,1
+FL-RR,register,0,0.0,0.0,0.0,0,1
+FL-RR,wrong index,0,72,3.73391032,,1,1
+FL-RR,wrong index,0,144,3.73391032,,1,1
+FL-RR,wrong index,0,216,3.73391032,,1,1
+FL-RR,wrong index,0,288,3.73391032,,1,1
+FL-RR,pilot offset,0,0.25,3.3414387,,1,1
+FL-RR,cross fit,0,0,0.0,0.0,0,1
+FL-RR,cross misaligned,0,30,0.65829838,,1,1
+FL-RR,boss face,1,-1,0.46063602,0.46063602,0,1
+FL-RR,boss face,1,1,0.46063602,0.46063602,0,1
+FL-RR,grip,1,-18.0,0.0,0.0,0,1
+FL-RR,head,1,-10.8,0.0,0.0,0,1
+FL-RR,thread passage,1,0.0,0.0,0.0,0,1
+FL-RR,rim drive,1,0.0,0.0,0.0,0,1
+FL-RR,rim drive,1,0.25,0.0,0.0,0,1
+FL-RR,rim drive,1,3.5,0.0,0.0,0,1
+FL-RR,rim drive,1,8.125,0.0,0.0,0,1
+FL-RR,rim drive,1,12.75,0.0,0.0,0,1
+FL-RR,rim drive,1,13.0,0.0,0.0,0,1
+FL-RR,no rotation,1,-0.2,1.12211951,,1,1
+FL-RR,boss face,2,-1,0.46063602,0.46063602,0,1
+FL-RR,boss face,2,1,0.46063602,0.46063602,0,1
+FL-RR,grip,2,-18.0,0.0,0.0,0,1
+FL-RR,head,2,-10.8,0.0,0.0,0,1
+FL-RR,thread passage,2,0.0,0.0,0.0,0,1
+FL-RR,rim drive,2,0.0,0.0,0.0,0,1
+FL-RR,rim drive,2,0.25,0.0,0.0,0,1
+FL-RR,rim drive,2,3.5,0.0,0.0,0,1
+FL-RR,rim drive,2,8.125,0.0,0.0,0,1
+FL-RR,rim drive,2,12.75,0.0,0.0,0,1
+FL-RR,rim drive,2,13.0,0.0,0.0,0,1
+FL-RR,no rotation,2,-0.2,1.12211951,,1,1
+FL-RR,boss face,3,-1,0.46063602,0.46063602,0,1
+FL-RR,boss face,3,1,0.46063602,0.46063602,0,1
+FL-RR,grip,3,-18.0,0.0,0.0,0,1
+FL-RR,head,3,-10.8,0.0,0.0,0,1
+FL-RR,thread passage,3,0.0,0.0,0.0,0,1
+FL-RR,rim drive,3,0.0,0.0,0.0,0,1
+FL-RR,rim drive,3,0.25,0.0,0.0,0,1
+FL-RR,rim drive,3,3.5,0.0,0.0,0,1
+FL-RR,rim drive,3,8.125,0.0,0.0,0,1
+FL-RR,rim drive,3,12.75,0.0,0.0,0,1
+FL-RR,rim drive,3,13.0,0.0,0.0,0,1
+FL-RR,no rotation,3,-0.2,1.12211951,,1,1
+FL-RR,boss face,4,-1,0.46063602,0.46063602,0,1
+FL-RR,boss face,4,1,0.46063602,0.46063602,0,1
+FL-RR,grip,4,-18.0,0.0,0.0,0,1
+FL-RR,head,4,-10.8,0.0,0.0,0,1
+FL-RR,thread passage,4,0.0,0.0,0.0,0,1
+FL-RR,rim drive,4,0.0,0.0,0.0,0,1
+FL-RR,rim drive,4,0.25,0.0,0.0,0,1
+FL-RR,rim drive,4,3.5,0.0,0.0,0,1
+FL-RR,rim drive,4,8.125,0.0,0.0,0,1
+FL-RR,rim drive,4,12.75,0.0,0.0,0,1
+FL-RR,rim drive,4,13.0,0.0,0.0,0,1
+FL-RR,no rotation,4,-0.2,1.12211951,,1,1
+FL-RR,boss face,5,-1,0.46063602,0.46063602,0,1
+FL-RR,boss face,5,1,0.46063602,0.46063602,0,1
+FL-RR,grip,5,-18.0,0.0,0.0,0,1
+FL-RR,head,5,-10.8,0.0,0.0,0,1
+FL-RR,thread passage,5,0.0,0.0,0.0,0,1
+FL-RR,rim drive,5,0.0,0.0,0.0,0,1
+FL-RR,rim drive,5,0.25,0.0,0.0,0,1
+FL-RR,rim drive,5,3.5,0.0,0.0,0,1
+FL-RR,rim drive,5,8.125,0.0,0.0,0,1
+FL-RR,rim drive,5,12.75,0.0,0.0,0,1
+FL-RR,rim drive,5,13.0,0.0,0.0,0,1
+FL-RR,no rotation,5,-0.2,1.12211951,,1,1
+FR-RL,register,0,1.25,0.0,0.0,0,1
+FR-RL,register,0,0.75,0.0,0.0,0,1
+FR-RL,register,0,0.25,0.0,0.0,0,1
+FR-RL,register,0,0.0,0.0,0.0,0,1
+FR-RL,wrong index,0,72,3.73391032,,1,1
+FR-RL,wrong index,0,144,3.73391032,,1,1
+FR-RL,wrong index,0,216,3.73391032,,1,1
+FR-RL,wrong index,0,288,3.73391032,,1,1
+FR-RL,pilot offset,0,0.25,3.3414387,,1,1
+FR-RL,cross fit,0,0,0.0,0.0,0,1
+FR-RL,cross misaligned,0,30,0.65829838,,1,1
+FR-RL,boss face,1,-1,0.46063602,0.46063602,0,1
+FR-RL,boss face,1,1,0.46063602,0.46063602,0,1
+FR-RL,grip,1,-18.0,0.0,0.0,0,1
+FR-RL,head,1,-10.8,0.0,0.0,0,1
+FR-RL,thread passage,1,0.0,0.0,0.0,0,1
+FR-RL,rim drive,1,0.0,0.0,0.0,0,1
+FR-RL,rim drive,1,0.25,0.0,0.0,0,1
+FR-RL,rim drive,1,3.5,0.0,0.0,0,1
+FR-RL,rim drive,1,8.125,0.0,0.0,0,1
+FR-RL,rim drive,1,12.75,0.0,0.0,0,1
+FR-RL,rim drive,1,13.0,0.0,0.0,0,1
+FR-RL,no rotation,1,-0.2,1.12211951,,1,1
+FR-RL,boss face,2,-1,0.46063602,0.46063602,0,1
+FR-RL,boss face,2,1,0.46063602,0.46063602,0,1
+FR-RL,grip,2,-18.0,0.0,0.0,0,1
+FR-RL,head,2,-10.8,0.0,0.0,0,1
+FR-RL,thread passage,2,0.0,0.0,0.0,0,1
+FR-RL,rim drive,2,0.0,0.0,0.0,0,1
+FR-RL,rim drive,2,0.25,0.0,0.0,0,1
+FR-RL,rim drive,2,3.5,0.0,0.0,0,1
+FR-RL,rim drive,2,8.125,0.0,0.0,0,1
+FR-RL,rim drive,2,12.75,0.0,0.0,0,1
+FR-RL,rim drive,2,13.0,0.0,0.0,0,1
+FR-RL,no rotation,2,-0.2,1.12211951,,1,1
+FR-RL,boss face,3,-1,0.46063602,0.46063602,0,1
+FR-RL,boss face,3,1,0.46063602,0.46063602,0,1
+FR-RL,grip,3,-18.0,0.0,0.0,0,1
+FR-RL,head,3,-10.8,0.0,0.0,0,1
+FR-RL,thread passage,3,0.0,0.0,0.0,0,1
+FR-RL,rim drive,3,0.0,0.0,0.0,0,1
+FR-RL,rim drive,3,0.25,0.0,0.0,0,1
+FR-RL,rim drive,3,3.5,0.0,0.0,0,1
+FR-RL,rim drive,3,8.125,0.0,0.0,0,1
+FR-RL,rim drive,3,12.75,0.0,0.0,0,1
+FR-RL,rim drive,3,13.0,0.0,0.0,0,1
+FR-RL,no rotation,3,-0.2,1.12211951,,1,1
+FR-RL,boss face,4,-1,0.46063602,0.46063602,0,1
+FR-RL,boss face,4,1,0.46063602,0.46063602,0,1
+FR-RL,grip,4,-18.0,0.0,0.0,0,1
+FR-RL,head,4,-10.8,0.0,0.0,0,1
+FR-RL,thread passage,4,0.0,0.0,0.0,0,1
+FR-RL,rim drive,4,0.0,0.0,0.0,0,1
+FR-RL,rim drive,4,0.25,0.0,0.0,0,1
+FR-RL,rim drive,4,3.5,0.0,0.0,0,1
+FR-RL,rim drive,4,8.125,0.0,0.0,0,1
+FR-RL,rim drive,4,12.75,0.0,0.0,0,1
+FR-RL,rim drive,4,13.0,0.0,0.0,0,1
+FR-RL,no rotation,4,-0.2,1.12211951,,1,1
+FR-RL,boss face,5,-1,0.46063602,0.46063602,0,1
+FR-RL,boss face,5,1,0.46063602,0.46063602,0,1
+FR-RL,grip,5,-18.0,0.0,0.0,0,1
+FR-RL,head,5,-10.8,0.0,0.0,0,1
+FR-RL,thread passage,5,0.0,0.0,0.0,0,1
+FR-RL,rim drive,5,0.0,0.0,0.0,0,1
+FR-RL,rim drive,5,0.25,0.0,0.0,0,1
+FR-RL,rim drive,5,3.5,0.0,0.0,0,1
+FR-RL,rim drive,5,8.125,0.0,0.0,0,1
+FR-RL,rim drive,5,12.75,0.0,0.0,0,1
+FR-RL,rim drive,5,13.0,0.0,0.0,0,1
+FR-RL,no rotation,5,-0.2,1.12211951,,1,1

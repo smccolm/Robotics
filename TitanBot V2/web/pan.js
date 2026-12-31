@@ -119,7 +119,10 @@ export function panView(scene,renderer,roof,parts,leads,model,draw,inspect){
     const w=Math.min(canvas.width,src.width,Math.floor(src.height*4/3));
     const h=Math.floor(w*.75);
     if(!h)return;
-    const bg=scene.background;
+    // Keep the simulated sensor's exposure independent of the inspection
+    // lights. The JPEG and telemetry budgets use the lab lighting calibration.
+    const bg=scene.background,env=scene.environment,mapping=renderer.toneMapping;
+    scene.environment=null;renderer.toneMapping=T.NoToneMapping;
     scene.background=new T.Color(0x425a69);
     if(useBlur){
       sensor.setSize(w,h);
@@ -133,7 +136,7 @@ export function panView(scene,renderer,roof,parts,leads,model,draw,inspect){
     if(useBlur)renderer.render(pass,cameraPlane);else renderer.render(scene,eye);
     ctx.drawImage(src,0,src.height-h,w,h,0,0,canvas.width,canvas.height);
     renderer.setScissorTest(false);
-    renderer.setViewport(box);scene.background=bg;
+    renderer.setViewport(box);scene.background=bg;scene.environment=env;renderer.toneMapping=mapping;
   }
   function pause(){
     cancelAnimationFrame(raf);raf=0;$('amSweep').textContent='Sweep';

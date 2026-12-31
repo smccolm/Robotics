@@ -8,8 +8,11 @@ from thermal_local import COMMANDS, adc, resistance
 
 
 class LocalPlant:
-    def __init__(self, c, ambient, paired=False):
+    def __init__(self, c, ambient, paired=False, *, compact=False):
         self.c = c
+        # BE uses the same 5183 probe in both banks. Preserve the two
+        # smaller 3122 backups only on earlier Q01 installations.
+        self.driver_backup_mW_C = 0.35 if compact else 0.22
         self.ambient = ambient
         self.front = np.zeros(3)
         self.gradient = np.zeros(3)
@@ -76,7 +79,7 @@ class LocalPlant:
                 * 3.3**2
                 * r
                 / (r + 22000) ** 2
-                / (0.22 if backup and ch < 2 else 0.35)
+                / (self.driver_backup_mW_C if backup and ch < 2 else 0.35)
             )
             return int(adc(t)) if -10 < t < 70 else -1
 

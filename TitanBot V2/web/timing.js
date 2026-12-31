@@ -3,18 +3,18 @@ const ms=t=>(t/1000).toFixed(3)+' ms';
 const pins={ready:'Status',volts:'Voltage',amps:'Current',probeA:'ADC 1',probeB:'ADC 2',
   write:'PWM write',verify:'Readback',motion:'IMU'};
 const notes={
-  nominal:'Five sensor reads plus a servo write and readback take 522 clocks at 100 kHz. Both controllers accept the same command.',
-  first:'The current read holds up arming for 26 ms. AX and AY refuse this update. Select AW to see the late enable. The arm command is neutral.',
+  nominal:'Five sensor reads plus a servo write and readback take 522 clocks at 100 kHz.',
+  first:'The current read holds up arming for 26 ms. The controller refuses this update. The arm command is neutral.',
   readback:'A 7.5 ms pause delays servo verification. The scan deadline interrupts the prior drive while the controller waits.',
-  held:'The voltage read stalls for 30 ms. AX and AY also limit the unfinished scan. AW waits for the 19 ms watchdog.',
+  held:'The voltage read stalls for 30 ms. The scan limit interrupts the update.',
   silent:'The command is already 150 ms old. The task stalls after an update. The new hardware pulse ends just before command expiry. The software timer also runs.',
   masked:'Timer service stops before the scan. The controller detects the interruption and refuses to renew motor enable.',
   after:'The task and its interrupt stop after the last valid update. A hardware compare lowers EN and raises OE. If the peripheral clock also stops, both pins can stay active.',
   radio:'A 32 ms delay occurs in packet reception before the sensor scan. Compare the hardware pulse to the 19 ms software watchdog.',
-  expired:'A 7.2 ms delay in readback straddles command expiry. Compare when the previous drive loses power.',
+  expired:'A 7.2 ms delay in readback straddles command expiry.',
   brake:'The command has expired, but the task is responsive. The bridge is enabled for braking with the servo output inhibited.',
-  range:'Forward motion is requested without a valid echo. Both builds command a brake and inhibit servo output.',
-  bank:'A changed byte in the servo readback invalidates the bank. Both builds require inhibited setup again.',
+  range:'Forward motion is requested without a valid echo. The controller commands a brake and inhibit servo output.',
+  bank:'A changed byte in the servo readback invalidates the bank. The controller requires inhibited setup again.',
   post:'The IMU stalls for 30 ms after the motor update. The pulse ends even if the processor cannot service its timer.',
   pwm:'A 7.4 ms pause separates the last two duty writes. The scan deadline helps limit exposure. The writes are still sequential.',
   stop:'STOP arrives after a 12 ms receive delay. Both controllers accept it even when ordinary motion packets would be refused.'
@@ -128,7 +128,7 @@ function receiverPlot(ctx,r,w,h,left,right,index,small){
 export function timingView(read){
   const plot=$('Plot'),time=$('Time'),phase=$('Phase'),choice=$('Case');
   let files, loading, pair, limit, span, left, right, gates, analog=false;
-  const variant=$('Variant'), gate=$('Gate');
+  const gate=$('Gate');
   let clock=false,loadedClock=false;
   const bb=clockView(read,reset=>update(reset),key=>{
     clock=false;analog=true;gate.value='reset_'+key;update(true);
@@ -143,7 +143,7 @@ export function timingView(read){
     if(clock)return bb.draw(ctx,w,h,left,right,t,small);
     if(analog)return receiverPlot(ctx,gates[gate.value],w,h,left,right,t,small);
     const X=us=>left+(right-left)*us/span;
-    const pane=(h-46)/2;
+    const pane=h-46;
     const label=(s,x,y,color='#aac1d3',bold=false,align='left')=>{
       ctx.font=(bold?'600 ':'')+(small?11:12)+'px system-ui';
       ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(s,x,y);
@@ -158,7 +158,7 @@ export function timingView(read){
       const y=idx=>top+22+row*(idx+.5);
       ctx.fillStyle=i?'#12282f':'#182839';
       ctx.fillRect(0,top,w,pane-6);
-      label(i?'AY · HARDWARE':+variant.value?'AX · SOFTWARE':'AW · ORIGINAL',7,top+16,c,true);
+      label('COMPACT V2',7,top+16,c,true);
       label(summary(r),right,top+16,c,true,'right');
       const end=X(r.end_us);
       if(r.end_us<span){
@@ -202,21 +202,22 @@ export function timingView(read){
     }
     label('ms',7,h-7);
     ctx.setLineDash([5,4]);
-    for(const top of [20,20+pane])stroke(X(limit),top+21,X(limit),top+pane-6,'#ffbc61',1.5);
+    for(const top of [20])stroke(X(limit),top+21,X(limit),top+pane-6,'#ffbc61',1.5);
     ctx.setLineDash([]);
     const edge=X(limit)>right-86;
     label(ms(limit),X(limit)+(edge?-4:4),13,'#ffbf6e',true,edge?'right':'left');
-    for(const top of [20,20+pane])stroke(X(t),top+21,X(t),top+pane-6,'#e9f6ff8a');
+    for(const top of [20])stroke(X(t),top+21,X(t),top+pane-6,'#e9f6ff8a');
     $('Stamp').textContent=ms(t);
-    for(const [i,id] of ['Before','After'].entries()){
+    for(const [i,id] of ['After'].entries()){
       const b=document.createElement('b');
-      b.textContent=(i?'Revised':'Earlier')+'   ·   '+summary(pair[i]);
+      b.textContent='Compact V2'+'   ·   '+summary(pair[i]);
       $(id).replaceChildren(b,document.createTextNode(reading(pair[i],t)));
     }
   }
   function update(reset=false){
     if(!files)return;
     const k=choice.value;
+    $('Before').hidden=!analog;
     $('Firmware').hidden=analog||clock;gate.hidden=!analog;
     document.getElementById('bbChoices').hidden=!clock;
     $('Clock').setAttribute('aria-pressed',String(clock));
@@ -241,9 +242,9 @@ export function timingView(read){
       $('Note').textContent=resetCase?resetNotes[gate.value.slice(6)]:gateNotes[gate.value];
       redraw();return;
     }
-    pair=[files[+variant.value],files[2]].map(f=>f.examples[k][+phase.value]);
-    const r=pair[1],command=['silent','masked','after','expired'].includes(k);
-    limit=command?r.remaining_us:files[1].interval_us;
+    pair=[files.examples[k][+phase.value]];
+    const r=pair[0],command=['silent','masked','after','expired'].includes(k);
+    limit=command?r.remaining_us:files.interval_us;
     span=Math.max(12000,4000*Math.ceil(Math.max(...pair.map(p=>p.end_us))/4000));
     time.max=Math.max(...pair.map(p=>p.end_us));
     if(reset)time.value=Math.min(+time.max,Math.round(limit+2000));
@@ -270,7 +271,7 @@ export function timingView(read){
     update(true);
   }
   $('Clock').onclick=showClock;
-  variant.onchange=gate.onchange=choice.onchange=()=>update(true);
+  gate.onchange=choice.onchange=()=>update(true);
   phase.oninput=()=>update();
   time.oninput=redraw;
   new ResizeObserver(redraw).observe(plot);
@@ -279,11 +280,11 @@ export function timingView(read){
     if(!visible)return;
     if(!files){
       try{
-        loading??=Promise.all([...['previous','software','compact'].map(k=>read('ax-'+k+'.json')),read('ay-scope.json'),read('bb-scope.json')]);
-        const loaded=await loading;files=loaded.slice(0,3);gates=loaded[3];
-        for(const [k,r] of Object.entries(loaded[4]))gates['reset_'+k]={...r,label:'Reset · '+r.label};
+        loading??=Promise.all([read('ax-compact.json'),read('ay-scope.json'),read('bb-scope.json')]);
+        const loaded=await loading;files=loaded[0];gates=loaded[1];
+        for(const [k,r] of Object.entries(loaded[2]))gates['reset_'+k]={...r,label:'Reset · '+r.label};
         gate.replaceChildren(...Object.entries(gates).map(([k,q])=>new Option(q.label,k)));
-        choice.replaceChildren(...Object.entries(files[1].titles).map(([k,v])=>new Option(v,k)));
+        choice.replaceChildren(...Object.entries(files.titles).map(([k,v])=>new Option(v,k)));
         choice.value='after';
         update(true);
       }catch{

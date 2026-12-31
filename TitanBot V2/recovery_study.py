@@ -82,7 +82,7 @@ def run_one(args, *, window=None, timing=None, interrupt=None, three_series=Fals
 
     def prepare(r):
         rigs.append(r)
-        r.sensors = r.local = LocalPlant(r.ctrl, r.ambient, True)
+        r.sensors = r.local = LocalPlant(r.ctrl, r.ambient, True, compact=r.compact)
         r.local.watch = True
         r.tool.wide_open = True
         r.tool.stand_probe = stand_probe

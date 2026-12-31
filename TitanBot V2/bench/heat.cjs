@@ -25,9 +25,9 @@ require('node:fs').mkdirSync('.cache',{recursive:true});
     const outputs=el('atTiles').locator('b');
     assert.equal(await text('atStamp'),'600.0 s');
     assert.equal(await outputs.nth(0).innerText(),'110.6 °C');
-    assert.match(await text('auDelta'),/99.6 °C · Logic -11.7 °C/);
+    assert.match(await text('auDelta'),/99.6 °C/);
     await shot('fitted');
-    for(const [key,last] of [['slow','330.0 s'],['bare_slow','75.0 s'],['lost','600.0 s']]){
+    for(const [key,last] of [['slow','330.0 s'],['lost','600.0 s']]){
       await el('atDesign').selectOption(key);
       assert.equal(await text('atStamp'),last);
     }
@@ -44,15 +44,11 @@ require('node:fs').mkdirSync('.cache',{recursive:true});
     await el('auSeat').click();
     assert.equal(await text('auZ'),'0.00 mm');
     await el('auCompare').click();
-    await el('atDesign').selectOption('revised');
-    assert.equal(await outputs.nth(0).innerText(),'122.4 °C');
+    assert.equal(await el('atDesign').inputValue(),'fitted');
+    assert.equal(await outputs.nth(0).innerText(),'110.6 °C');
     assert.match(await text('atEvent'),/4.27 s/);
     await shot('logic');
-    await el('atDesign').selectOption('previous');
-    assert.equal(await text('atStamp'),'218.0 s');
-    await el('atDesign').selectOption('rerouted');
-    assert.equal(await text('atStamp'),'449.5 s');
-    await el('atDesign').selectOption('revised');
+    assert.equal(await el('atDesign').locator('option').count(),5);
     await el('atTest').selectOption('peak');
     assert.equal(await text('atStamp'),'16.5 s');
     assert.match(await text('atWarning'),/125 °C reached/);
@@ -90,6 +86,6 @@ require('node:fs').mkdirSync('.cache',{recursive:true});
     await view('mount');
     assert.ok(await el('atPanel').isHidden());
     assert.deepEqual(errors,[]);
-    console.log('Cooler lift, failed bond, nine variants, four loads, stop and limit, cursor, narrow screen and live temperatures passed.');
+    console.log('Cooler lift, failed bond, five conditions, four loads, stop and limit, cursor, narrow screen and live temperatures passed.');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

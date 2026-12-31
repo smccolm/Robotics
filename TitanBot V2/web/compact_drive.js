@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {contact} from '/studio_light.js';
 
 const $=id=>document.getElementById(id);
 const wheels=['FL','FR','RL','RR'];
@@ -145,6 +146,21 @@ export function driveView(scene,chassis,parts,world,draw,pan,frame){
   tray.position.set(166,0,80.95);
   token.visible=tray.visible=false;
   arena.add(token,tray);
+  const shade=new T.Group();
+  shade.add(contact(192,88,.58));
+  for(const x of [-60.4,60.4])for(const y of [-62,62]){
+    const patch=contact(38,22,.86);patch.position.set(x,y,.05);shade.add(patch);
+  }
+  arena.add(shade);
+  function place(s,absolute){
+    const [x,y,z,qw,qx,qy,qz]=s.pose;
+    arena.position.set(absolute?0:-1000*x,absolute?0:-1000*y,0);
+    chassis.quaternion.set(qx,qy,qz,qw);
+    chassis.position.set(absolute?1000*x:0,absolute?1000*y:0,z*1000).add(vec(0,0,-15.15).applyQuaternion(chassis.quaternion));
+    shade.position.set(1000*x,1000*y,.2);
+    shade.rotation.z=s.xyh[2];shade.visible=true;
+    spin(s);
+  }
   const command=$('amCommand'),grip=$('amClose');
   grip.oninput=control;
   $('amRelease').onclick=()=>{grip.value=0;control()};
@@ -201,11 +217,7 @@ export function driveView(scene,chassis,parts,world,draw,pan,frame){
     raf=null;
     const s=latest;
     if(!socket||!s)return;
-    const [x,y,z,qw,qx,qy,qz]=s.pose;
-    arena.position.set(wide?0:-1000*x,wide?0:-1000*y,0);
-    chassis.quaternion.set(qx,qy,qz,qw);
-    chassis.position.set(wide?1000*x:0,wide?1000*y:0,z*1000).add(vec(0,0,-15.15).applyQuaternion(chassis.quaternion));
-    spin(s);
+    place(s,wide);
     pan.set(36*(s.pan_position??0));
     pan.actuate(s.jaw_us,s.payload?.joints);
     token.visible=!!s.payload;tray.visible=!!s.payload?.support;
@@ -287,7 +299,8 @@ export function driveView(scene,chassis,parts,world,draw,pan,frame){
     blur();socket?.close();socket=null;latest=null;clearInterval(pulse);
     cancelAnimationFrame(raf);raf=null;history.length=0;arena.visible=false;
     token.visible=tray.visible=false;
+    arena.position.set(0,0,0);shade.visible=false;
     chassis.position.set(0,0,0);chassis.quaternion.identity();spin(null);
   }
-  return {open,close,preview:on=>{arena.visible=on}};
+  return {open,close,place,arena,preview:on=>{arena.visible=on;shade.visible=false}};
 }

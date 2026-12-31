@@ -1,6 +1,6 @@
 {
-  "step": "33aa22003d1da778dc7190f0d1bc54d1009898739d4dc3bbb129846fa0790503",
-  "checks": 1768,
+  "step": "69a520d2de41ac66922160ab9ca0e626a04b2e282cd85ec1fb67d759146b0a8d",
+  "checks": 1770,
   "endpoints": 144,
   "wires": {
     "FL1": {
@@ -718,8 +718,9 @@
       ],
       "to_parts": [
         "AZ_W042_B",
-        "Base/MG90D_pigtail_3"
+        "Base/MG90D_pigtail_3_PWM0"
       ],
+      "exit_error_mm": 0.0,
       "gap_A": 0.0,
       "gap_B": 0.0
     },
@@ -736,8 +737,9 @@
         "AK_PAN_tail_VS",
         "AK_PAN_window_VS",
         "AK_PAN_exit_VS",
-        "Base/MG90D_pigtail_3"
+        "Base/MG90D_pigtail_3_VOUT"
       ],
+      "exit_error_mm": 0.0,
       "gap_A": 0.0,
       "gap_B": 0.0
     },
@@ -754,8 +756,9 @@
         "AK_PAN_tail_GND",
         "AK_PAN_window_GND",
         "AK_PAN_exit_GND",
-        "Base/MG90D_pigtail_3"
+        "Base/MG90D_pigtail_3_GND"
       ],
+      "exit_error_mm": 0.0,
       "gap_A": 0.0,
       "gap_B": 0.0
     },
@@ -770,8 +773,9 @@
       ],
       "to_parts": [
         "AZ_W045_B",
-        "Base/MG90D_pigtail_2"
+        "Base/MG90D_pigtail_2_PWM1"
       ],
+      "exit_error_mm": 0.0,
       "gap_A": 0.0,
       "gap_B": 0.0
     },
@@ -788,8 +792,9 @@
         "AK_JAW_L_tail_VS",
         "AK_JAW_L_window_VS",
         "AK_JAW_L_exit_VS",
-        "Base/MG90D_pigtail_2"
+        "Base/MG90D_pigtail_2_VOUT"
       ],
+      "exit_error_mm": 0.0,
       "gap_A": 0.0,
       "gap_B": 0.0
     },
@@ -806,8 +811,9 @@
         "AK_JAW_L_tail_GND",
         "AK_JAW_L_window_GND",
         "AK_JAW_L_exit_GND",
-        "Base/MG90D_pigtail_2"
+        "Base/MG90D_pigtail_2_GND"
       ],
+      "exit_error_mm": 0.0,
       "gap_A": 0.0,
       "gap_B": 0.0
     },
@@ -822,8 +828,9 @@
       ],
       "to_parts": [
         "AZ_W048_B",
-        "Base/MG90D_pigtail_1"
+        "Base/MG90D_pigtail_1_PWM2"
       ],
+      "exit_error_mm": 0.0,
       "gap_A": 0.0,
       "gap_B": 0.0
     },
@@ -840,8 +847,9 @@
         "AK_JAW_R_tail_VS",
         "AK_JAW_R_window_VS",
         "AK_JAW_R_exit_VS",
-        "Base/MG90D_pigtail_1"
+        "Base/MG90D_pigtail_1_VOUT"
       ],
+      "exit_error_mm": 0.0,
       "gap_A": 0.0,
       "gap_B": 0.0
     },
@@ -858,8 +866,9 @@
         "AK_JAW_R_tail_GND",
         "AK_JAW_R_window_GND",
         "AK_JAW_R_exit_GND",
-        "Base/MG90D_pigtail_1"
+        "Base/MG90D_pigtail_1_GND"
       ],
+      "exit_error_mm": 0.0,
       "gap_A": 0.0,
       "gap_B": 0.0
     },
@@ -876,7 +885,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0014121,
       "gap_B": 0.0
     },
     "P0B": {
@@ -892,7 +900,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0025201,
       "gap_B": 0.0
     },
     "P1A": {
@@ -908,7 +915,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0014121,
       "gap_B": 0.0
     },
     "P1B": {
@@ -924,7 +930,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0025201,
       "gap_B": 0.0
     },
     "P2A": {
@@ -940,7 +945,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.00137,
       "gap_B": 0.0
     },
     "P2B": {
@@ -956,7 +960,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0025476,
       "gap_B": 0.0
     },
     "P3A": {
@@ -972,7 +975,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.00137,
       "gap_B": 0.0
     },
     "P3B": {
@@ -988,7 +990,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0025476,
       "gap_B": 0.0
     },
     "P4A": {
@@ -1004,7 +1005,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0010448,
       "gap_B": 0.0
     },
     "P4B": {
@@ -1020,7 +1020,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0027079,
       "gap_B": 0.0
     },
     "Q0A": {
@@ -1036,7 +1035,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0004261,
       "gap_B": 0.0
     },
     "Q0B": {
@@ -1052,7 +1050,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0008201,
       "gap_B": 0.0
     },
     "Q1A": {
@@ -1068,7 +1065,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0004261,
       "gap_B": 0.0
     },
     "Q1B": {
@@ -1084,7 +1080,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0008201,
       "gap_B": 0.0
     },
     "Q2A": {
@@ -1100,7 +1095,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0015441,
       "gap_B": 0.0
     },
     "Q2B": {
@@ -1116,7 +1110,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0024166,
       "gap_B": 0.0
     },
     "Q3A": {
@@ -1132,7 +1125,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0015441,
       "gap_B": 0.0
     },
     "Q3B": {
@@ -1148,7 +1140,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0024166,
       "gap_B": 0.0
     },
     "Q4A": {
@@ -1164,7 +1155,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0013947,
       "gap_B": 0.0
     },
     "Q4B": {
@@ -1180,7 +1170,6 @@
         "AF01"
       ],
       "gap_A": 0.0,
-      "embedded_mm3": 0.0025286,
       "gap_B": 0.0
     },
     "RF": {
@@ -1933,5 +1922,5 @@
       }
     }
   },
-  "source": "87caa87084f82a0d8c95dc5c7b951704801c963180c581656e33ffc9723ebcdc"
+  "source": "c0b4b163d1c2a9b9916ef97323342627454454b55b72fb794facff729cd35656"
 }

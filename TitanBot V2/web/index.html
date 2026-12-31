@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TitanBot V2 · Engineering lab</title>
+    <title>TitanBot · Compact V2</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/lab.css" />
     <script type="importmap">
@@ -16,28 +16,17 @@
         <path d="M2 4h32v18h-7V11H9v11H2zM12 14h12v19H12z" />
       </svg>
       <h1>TitanBot <em>V2</em></h1>
-      <b class="subtitle">Engineering lab</b><span id="status">Starting</span>
+      <b class="subtitle">Compact studio</b>
       <div id="afFiles">
-        <a href="/compact/buy.csv" download>AF supplier BOM ↓</a>
-        <a href="/compact/make.csv" download>AF custom parts ↓</a>
-        <a href="/compact/TitanBot-AF.zip" download>AF STEP · ZIP ↓</a>
+        <a href="/compact/buy.csv" download>Supplier BOM ↓</a>
+        <a href="/compact/make.csv" download>Custom parts ↓</a>
+        <a href="/compact/TitanBot-AF.zip" download>Assembly STEP · ZIP ↓</a>
       </div>
-      <a id="purchases" class="parts" href="/current/buy.csv" download>AE supplier BOM ↓</a>
-      <a id="customs" class="parts" href="/current/make.csv" download>AE custom parts ↓</a>
-      <a id="stepModel" href="/current/TitanBot-AE.zip" download>AE STEP · ZIP ↓</a>
     </header>
-    <nav aria-label="Engineering views">
+    <nav aria-label="Compact V2">
       <button data-tab="compact">Compact V2</button>
-      <button data-tab="twin">AE twin</button>
-      <button data-tab="wheel">Wheel assembly</button>
-      <button data-tab="catalog">Parts &amp; fabrication</button>
-      <button data-tab="fea">Structure</button>
-      <button data-tab="scope">Oscilloscope</button>
-      <button data-tab="logic">Logic</button>
-      <button data-tab="rf">Radio</button>
-      <button data-tab="power">Power &amp; cooling</button>
-      <button data-tab="pcb">Carrier PCB</button>
-      <button data-tab="validation">Test results</button>
+      <button data-tab="wheel">Wheel assemblies</button>
+      <button data-tab="demo">Drive demo</button>
     </nav>
     <main>
       <section id="compact">
@@ -61,12 +50,12 @@
           </section>
           <section id="axChart" hidden aria-label="Simulated control timing comparison">
             <div><strong id="axHeading">OUTPUT TIMING</strong><span id="axSpan"></span></div>
-            <canvas id="axPlot" role="img" aria-label="I²C work, motor enable and servo inhibit for previous and revised firmware"></canvas>
+            <canvas id="axPlot" role="img" aria-label="I²C work, motor enable and servo inhibit for Compact V2"></canvas>
             <label>Cursor <input id="axTime" type="range" step="1" min="0" value="0"><output id="axStamp"></output></label>
           </section>
           <section id="awScope" hidden aria-label="Simulated driver fault timing">
             <div><b>FAULT TEST · SIMULATION</b><output id="awResult"></output></div>
-            <canvas id="awPlot" role="img" aria-label="Active low fault and old versus new motor enable. Two vertical ticks mark foreground sampling."></canvas>
+            <canvas id="awPlot" role="img" aria-label="Active low fault and motor enable. Two vertical ticks mark foreground sampling."></canvas>
             <label>Pulse start <input id="awTime" type="range" min="0" max="296" value="70" step="1"><output id="awStamp"></output></label>
           </section>
           <section id="avScope" hidden aria-label="Simulated motion sensor readout">
@@ -125,8 +114,9 @@
           </section>
           <div id="afBar" aria-label="Compact assembly viewpoints">
             <button data-af="studio">Studio</button>
+            <button data-af="controller">Controller</button>
             <button data-af="built" aria-pressed="true">Assembly</button>
-            <button data-af="drive">Drive</button>
+            <button data-af="drive">Live drive</button>
             <button data-af="sonar">Sonar</button>
             <button data-af="camera">Camera</button>
             <button data-af="mount">Motor mount</button>
@@ -155,7 +145,7 @@
           <div id="afHint" role="status">Loading the assembled model…</div>
         </div>
         <aside id="afInfo">
-          <small>AF &nbsp; / &nbsp; DESIGN STUDY</small>
+          <small>COMPACT V2 &nbsp; / &nbsp; SIMULATION</small>
           <h2 id="afTitle">Compact chassis</h2>
           <p id="afDesc">The control board doubles as the upper deck. Both switches sit under a single printed guard.</p>
           <div id="afFacts"></div>
@@ -292,7 +282,7 @@
             <label for="arCase">Echo condition</label>
             <select id="arCase"></select>
             <p id="arNote"></p>
-            <label for="arField">Compare</label>
+            <label for="arField">Signal</label>
             <select id="arField">
               <option value="gap">Jaw clearance</option>
               <option value="cm">Forward reading</option>
@@ -301,7 +291,6 @@
             <label for="arAt">Run time <output id="arClock"></output></label>
             <input id="arAt" type="range" step="10">
             <section><strong>Guarded</strong><output id="arRead0"></output><div id="arResult0"></div></section>
-            <section><strong>Previous</strong><output id="arRead1"></output><div id="arResult1"></div></section>
             <button id="arTry">Try in Drive</button>
             <p>Simulated at 20 °C. Drive uses the guarded receiver and a live radio simulation. Reset before repeating.</p>
             <div class="afActions"><a href="/ar-stop.csv" download>Drives ↓</a><a href="/ar-window.csv" download>Windows ↓</a><a href="/ar-holdout.csv" download>Noise ↓</a></div>
@@ -367,8 +356,6 @@
           <section id="axPanel" hidden>
             <div class="afActions"><button id="axDigital" aria-pressed="true">Firmware</button><button id="axAnalog" aria-pressed="false">Receiver volts</button><button id="axClock" aria-pressed="false">Clock loss</button></div>
             <div id="axFirmware">
-            <label for="axVariant">Compare with</label>
-            <select id="axVariant"><option value="1">AX · Software timer</option><option value="0">AW · Original watchdog</option></select>
             <label for="axCase">Test case</label>
             <select id="axCase"></select>
             <label for="axPhase">Timer offset <output id="axOffset"></output></label>
@@ -439,7 +426,7 @@
             <input id="auHeight" aria-label="Tray lift in millimeters" type="range" min="0" max="12" value="0" step=".25">
             <div class="afActions"><button id="auSeat">Seat tray</button><button id="auRemove">Remove tray</button></div>
             <p id="auExplain"></p>
-            <button id="auCompare">Compare cooling →</button>
+            <button id="auCompare">Cooling →</button>
             <div class="afActions"><a href="/compact/AU01.step" download>Tray STEP ↓</a><a href="/compact/AU01.stl" download>STL ↓</a>
               <a href="/au-lift.csv" download>Fit ↓</a><a href="/au-notes.md" download>Notes ↓</a></div>
           </section>
@@ -453,15 +440,11 @@
             </select>
             <label for="atDesign">Regulator layout</label>
             <select id="atDesign">
-              <option value="fitted">AU · Logic heat sink</option>
-              <option value="revised">AT · No heat sink</option>
-              <option value="weak">AU · Poor contact and airflow</option>
-              <option value="lost">AU · Detached heat sink</option>
-              <option value="small">AU · Half deck area</option>
-              <option value="slow">AU · Half area, higher resistance</option>
-              <option value="bare_slow">AT · Half area, higher resistance</option>
-              <option value="rerouted">New copper · 0.68 mm links</option>
-              <option value="previous">Old copper · 0.68 mm links</option>
+              <option value="fitted">Logic heat sink</option>
+              <option value="weak">Poor contact and airflow</option>
+              <option value="lost">Detached heat sink</option>
+              <option value="small">Half deck area</option>
+              <option value="slow">Half area, higher resistance</option>
             </select>
             <label for="atAmbient">Ambient</label>
             <select id="atAmbient"><option value="25">25 °C</option><option value="35">35 °C</option><option value="45" selected>45 °C</option></select>
@@ -478,14 +461,8 @@
             <div id="atWarning" role="status">Loading thermal runs…</div>
             <output id="auDelta"></output>
             <p id="atCaveat">Simulated from a cold start. The bond is the surface under a sensor. Readings lag behind it. Check real cooling before use.</p>
-            <div class="afActions"><a href="/au-notes.md" download>Cooling ↓</a><a href="/au-limit.csv" download>Limits ↓</a><a href="/at-notes.md" download>Links ↓</a></div>
           </section>
           <div id="ajPanel" hidden>
-            <label for="ajCompare">Compare power networks</label>
-            <select id="ajCompare">
-              <option value="local">AJ deck vs. AJ + servo taps</option>
-              <option value="deck">Bare deck vs. AJ pair</option>
-            </select>
             <div class="afActions">
               <button id="ajapply" aria-pressed="true">Apply 3 A</button>
               <button id="ajrelease" aria-pressed="false">Release 3 A</button>
@@ -495,10 +472,8 @@
               <option value="3" selected>1 µF · adverse</option>
               <option value="30">10 µF</option>
               <option value="141">47 µF</option>
-              <option value="470">156.7 µF · prior estimate</option>
             </select>
             <strong id="ajKind"></strong>
-            <div><span id="ajLeft"></span> <b id="ajBefore"></b></div>
             <div><span id="ajRight"></span> <b id="ajAfter"></b></div>
             <input id="ajAt" type="range" min="0" max="1000" value="100" aria-label="Scope cursor">
             <output id="ajReading"></output>
@@ -609,6 +584,28 @@
             <a href="/ah-hand.csv" download>Side slip ↓</a>
             <a href="/ah-sequence.csv" download>Fit order ↓</a>
           </div>
+          <section id="demoPanel" hidden>
+            <div class="afActions"><button id="demoPlay">Pause</button><button id="demoStart">Restart</button>
+              <select id="demoSpeed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option></select></div>
+            <label for="demoAt"><span id="demoLap">Lap 1</span><output id="demoClock"></output></label>
+            <input type="range" min="0" step="1" id="demoAt">
+            <div id="demoViews"><button data-demo="track">Track</button><button data-demo="follow">Follow</button><button data-demo="overhead">Overhead</button></div>
+            <div id="demoManeuver"><h3 id="demoPhase"></h3><button id="demoPivot" title="Play from the midpoint turn">360° turn</button></div>
+            <div id="demoSensors" aria-label="Simulated sensor readings">
+              <svg viewBox="-36 -36 72 72" aria-hidden="true">
+                <circle r="31" fill="none" stroke="#355260"/>
+                <path d="M0 -31v6 M31 0h-6 M0 31v-6 M-31 0h6" stroke="#7596a7" stroke-width="2"/>
+                <g id="demoNeedle"><path d="M26 0L-6 -7L-1 0L-6 7Z" fill="#69f2d3"/><circle r="3" fill="#122c32" stroke="#69f2d3"/></g>
+              </svg>
+              <div>Heading <output id="demoYaw"></output></div>
+              <div>Gyro Z <output id="demoRate"></output></div>
+              <div>Front sonar <output id="demoRange"></output></div>
+            </div>
+            <div id="demoWheels"><div class="demoLegend"><span>ID</span><span>Shaft</span><span>rpm</span><span>Ticks</span></div></div>
+            <div id="demoError">Tracking error <output id="demoOffset"></output></div>
+            <button id="demoLive">Take live control →</button>
+            <a href="/compact-demo.json" download>Simulation frames ↓</a>
+          </section>
           <div id="afDrive" hidden>
             <p id="afStatus" role="status">Connecting to the simulator…</p>
             <output id="atLive" hidden></output>
@@ -663,7 +660,6 @@
             <a href="/compact/harness.csv" download>Harness</a>
             <a href="/compact/service.csv" download>Pinout</a>
             <a href="/compact/Pinout.pdf" target="_blank">A3 map ↗</a>
-            <a href="/compact/migration.csv" download>Wire map</a>
             <a href="/Deck.pdf" target="_blank">Schematic ↗</a>
             <a href="/Deck.kicad_pcb" download>KiCad</a>
             <a href="/compact/Deck.step" download>Deck STEP</a>
@@ -676,366 +672,62 @@
           </div>
         </aside>
       </section>
-      <section id="wheel" hidden>
-        <div>
-          <div class="film-controls versions" aria-label="Wheel revision">
-            <button data-film="rolling" aria-pressed="true">O · Bearing prototype</button>
-            <button data-film="wheel" aria-pressed="false">N · Plain journal</button>
+      <section id="wheel" hidden aria-label="Compact V2 mecanum wheel assemblies">
+        <div id="wheelStage">
+          <div id="wheelTabs" role="group" aria-label="Wheel views">
+            <button data-wheel="assembled">Assembled</button>
+            <button data-wheel="cutaway">Cutaways</button>
+            <button data-wheel="exploded">Exploded</button>
+            <button data-wheel="mesh">High-res mesh</button>
+            <button data-wheel="animation">Assembly animation</button>
           </div>
-          <video id="assemblyFilm" preload="none" controls muted playsinline poster="/bearingO.png" aria-label="Assembly of the front left Mecanum wheel">
-            <source src="/rolling-assembly.mp4" type="video/mp4" />
-          </video>
-          <div class="film-controls">
-            <button id="backStep">← Previous step</button>
-            <button id="nextStep">Next step →</button>
-            <button id="backFrame">−1 frame</button><button id="nextFrame">+1 frame</button>
-            <button id="slowFilm" aria-pressed="false">¼ speed</button>
-            <button id="showCushion">Show gold ring</button>
-            <a href="/D062-section.png" target="_blank" rel="noopener">Ring section ↗</a>
-            <a href="/parts/D062_Cushion.step" download>D062 STEP ↓</a>
-            <a id="filmSave" href="/rolling-assembly.mp4" download>Video ↓</a>
-          </div>
-          <p id="stepNote"></p>
-          <p id="wheelDescription">O · Two MR52ZZ bearings locate each roller. In step 1, gold marks the bearings. In step 10 it marks the silicone cushion. Check both halves with the O06 gauge before fitting rollers. This prototype uses a dedicated drive profile.</p>
-          <div class="film-controls" id="rollingLinks">
-            <a href="/bearingO.png" target="_blank" rel="noopener">Bearing section ↗</a>
-            <a href="/rolling-paths.csv" download>Roller paths ↓</a>
-            <a href="/o-register.csv" download>Rim fit &amp; tools ↓</a>
-            <a href="/rolling-video.csv" download>Rim turns ↓</a>
-            <a href="/rolling-axle-video.csv" download>Axle turns ↓</a>
-            <a href="/rolling-gauge.csv" download>O06 gauge ↓</a>
-            <a href="/journal-register.csv" download>Alignment ↓</a>
-            <a href="/journal-comparison.csv" download>Motion trials ↓</a>
-            <a href="/rolling-study.md" download>Build sequence ↓</a>
-            <a href="/rolling-FL-RR.step" download>FL / RR STEP ↓</a>
-            <a href="/rolling-FR-RL.step" download>FR / RL STEP ↓</a>
-            <a href="/rolling-make.csv" download>Make ↓</a>
-            <a href="/rolling-buy.csv" download>Buy ↓</a>
-          </div>
-          <div id="plainLinks" hidden>
-          <p>N · The keyed lip locates both halves. Drive the five cross screws in star order. Each roller runs on a removable screw axle with a recessed 1.30 mm hex drive. Verify thread retention and free rotation on the bench.</p>
-          <div class="film-controls">
-            <a href="/registerN.png" target="_blank" rel="noopener">Key and screw ↗</a>
-            <a href="/journalN.png" target="_blank" rel="noopener">Roller section ↗</a>
-            <a href="/wheel-paths.csv" download>Both wheel paths ↓</a>
-            <a href="/wheel-drivers.csv" download>Driver motion ↓</a>
-            <a href="/wheel-video.csv" download>Rim turns on film ↓</a>
-            <a href="/wheel-axle-video.csv" download>Axle turns on film ↓</a>
-            <a href="/keyed-installed.csv" download>All 36 mounts ↓</a>
-            <a href="/roller-options.csv" download>Axle comparison ↓</a>
-            <a href="/wheel-access.csv" download>Tool checks ↓</a>
-            <a href="/keyed-joint-probes.csv" download>Joint continuity ↓</a>
-            <a href="/wheel-opening.csv" download>Clamp loads ↓</a>
-            <a href="/wheel-study.md" download>Build sequence ↓</a>
-            <a href="/wheel-FL-RR.step" download>FL / RR STEP ↓</a>
-            <a href="/wheel-FR-RL.step" download>FR / RL STEP ↓</a>
-            <a href="/journal-gauge.csv" download>N04 gauge ↓</a>
-          </div>
+          <div id="wheelViewport"><img src="/studio/wheelCompact.png" id="wheelPoster" alt="Front left Compact wheel with its retention hardware"></div>
+          <div id="wheelFoot">
+            <span id="wheelHint" role="status">Loading installed geometry…</span>
+            <div id="wheelSection" hidden>
+              <label for="wheelSlice">Slice</label>
+              <input id="wheelSlice" type="range" step="0.01" title="Move the section plane in millimeters">
+              <output id="wheelOffset" for="wheelSlice"></output>
+              <button id="wheelCenter" title="Return to the center plane">Center</button>
+            </div>
+            <button id="wheelFit">Fit view</button>
           </div>
         </div>
-        <aside>
-          <h2>Assembly sequence</h2>
-          <div id="chapters"></div>
+        <aside id="wheelInfo">
+          <small>COMPACT V2 &nbsp; / &nbsp; MECANUM</small>
+          <h2 id="wheelHeading">Front left</h2>
+          <div id="wheelStation" aria-label="Wheel position">
+            <button data-station="FL">FL</button><button data-station="FR">FR</button>
+            <button data-station="RL">RL</button><button data-station="RR">RR</button>
+          </div>
+          <div id="wheelOptions"></div>
+          <div id="wheelStress" hidden>
+            <select id="wheelHalf" aria-label="Post"><option value="0">Screw post</option><option value="1">Blind post</option></select>
+            <select id="wheelForce" aria-label="Applied force"><option value="tangent">Tangential</option><option value="radial">Radial</option><option value="lateral">Lateral</option></select>
+            <div id="wheelScale"></div>
+            <div class="scaleTicks"><span>0</span><span>2</span><span>4</span><span>6+ MPa</span></div>
+          </div>
+          <div id="wheelTransport" hidden>
+            <div><button id="wheelPlay">Play</button><output id="wheelTime"></output></div>
+            <input id="wheelAt" type="range" min="0" max="1000" step="1" aria-label="Progress">
+          </div>
+          <h3 id="wheelPhase"></h3>
+          <p id="wheelNote"></p>
+          <div id="wheelReadings"></div>
+          <div id="wheelTools">
+            <button id="wheelPhoto">Studio still</button>
+            <a id="wheelStressCsv" href="/post-Outer.csv" download hidden>Stress CSV ↓</a>
+            <a id="wheelGapCsv" href="/compact-clearance.csv" download hidden>Gaps CSV ↓</a>
+            <a id="wheelTread" href="/compact/O05.step" download hidden>Tread STEP ↓</a>
+            <a id="wheelDrawing" href="/compact/O04.svg" target="_blank" rel="noopener" hidden>Drawing ↗</a>
+            <a id="wheelSeats" href="/compact-core.csv" download hidden>72 seats CSV ↓</a>
+            <a id="wheelStl" href="/compact/Compact-cap.stl" download hidden>Cap STL ↓</a>
+            <a id="wheelStep" href="/compact/TitanBot-AF.zip" download>Assembly ↓</a>
+          </div>
+          <p id="wheelProvenance">Nominal CAD dimensions. Verify bearing fits, preload and free rotation on hardware.</p>
         </aside>
       </section>
-      <section id="twin">
-        <div id="studio">
-          <canvas
-            id="scene"
-            aria-label="TitanBot V2 physical assembly. Drag to rotate, scroll to zoom."
-          ></canvas>
-          <div id="photographs">
-            <a id="full" href="/robotAE.png" target="_blank" rel="noopener" title="Open full resolution CAD render">
-              <img id="still" src="/robotAE.png" alt="TitanBot V2 three-quarter CAD render" />
-            </a>
-            <div class="switch" id="shots" aria-label="Studio renders">
-              <button class="active" data-shot="hero">Full build</button>
-              <button data-shot="guardAE">Switch detail</button><button data-shot="sideAE">Rear posts</button>
-              <button data-shot="board">Control deck</button>
-              <button data-shot="monitor">Monitor</button>
-              <button data-shot="power">Power</button>
-              <button data-shot="cooling">Cooling</button>
-              <button data-shot="drive">Drive</button>
-              <button data-shot="hub">Hub</button>
-              <button data-shot="registerN">Rim joint</button>
-              <button data-shot="journalN">Plain roller</button>
-              <button data-shot="bearingO">Bearing roller</button>
-              <button data-shot="encoder">Encoder</button>
-              <button data-shot="gauge">Gauge</button>
-              <button data-shot="interface">Socket</button>
-              <button data-shot="retainer">H section</button>
-              <button data-shot="spring">Spring</button>
-            </div>
-          </div>
-          <div id="views" class="switch">
-            <button data-view="photo" class="active">Studio</button><button data-view="assembly">Assembly</button><button data-view="board">Electronics</button
-            ><button data-view="exploded">Exploded</button><button data-view="arena">Arena</button
-            ><button data-view="camera">Camera</button><button data-view="rear">Rear switches</button><button data-view="saddle">Motor mounts</button><button data-view="gripper">Gripper</button
-            ><button data-view="wheel">Wheel</button><button data-view="meter">Monitor</button><button data-view="bay" hidden>3S bay</button><button data-view="gate">Servo PCB</button><button data-view="sensor" hidden>Sensor PCB</button><button data-view="screw">M3 thread</button>
-          </div>
-          <div id="bayLinks" hidden>
-            <button id="showCells" aria-pressed="false">Inside pack</button>
-            <label>Withdraw <input id="bayPosition" type="range" min="0" max="116" value="0" step="1"/></label>
-            <output id="bayTravel" for="bayPosition">0 mm</output>
-            <a href="/series/Series.step" download>Bay STEP ↓</a>
-            <a href="/series/Leads.step" download>Leads ↓</a>
-            <a href="/series/Space.step" download>Gauges ↓</a>
-            <a href="/series/kit.csv" download>Changes ↓</a>
-            <a href="/series/make.csv" download>Make ↓</a>
-            <a href="/y-jackets.csv" download>Gaps ↓</a>
-          </div>
-          <section id="saddleLinks" hidden aria-label="Motor mount selection">
-            <div class="saddleRow" id="readings">
-              <strong>Loaded height · mm</strong>
-              <label>FL <input type="number" min="13.5" max="16.5" step="0.001" value="14.755"></label>
-              <label>FR <input type="number" min="13.5" max="16.5" step="0.001" value="14.848"></label>
-              <label>RL <input type="number" min="13.5" max="16.5" step="0.001" value="14.916"></label>
-              <label>RR <input type="number" min="13.5" max="16.5" step="0.001" value="14.762"></label>
-              <button id="adReset">Example</button>
-            </div>
-            <div class="saddleRow">
-              <button id="adPair" aria-pressed="false">FL / RR</button>
-              <label>Separate <input type="range" id="adApart" min="0" max="100" step="0.1" value="0"></label>
-              <a id="adCap" download>Bridge ↓</a>
-              <a id="adBase" download>Shoe ↓</a>
-              <a href="/ad/AD03.dxf" download>Pad ↓</a>
-              <a href="/ad/Mount.step" download>G4 assembly ↓</a>
-              <a href="/ad/kit.csv" download>Kit ↓</a>
-            </div>
-            <output id="adGrade"></output>
-          </section>
-          <div id="rearLinks" hidden>
-            <button id="rearDrop">Release carrier</button>
-            <button id="rearReset" disabled>Refit</button>
-            <label><input type="range" min="0" max="1200" step="2" value="0" id="rearTime" aria-label="Withdrawal and gravity replay in milliseconds"/></label>
-            <output id="rearRead">Bolted</output>
-            <select id="rearLoad" aria-label="Compare simulated guard deflection">
-              <option value="">Mount details</option>
-              <option value="snag">15 N snag ↓</option>
-              <option value="side">15 N sideways</option>
-              <option value="front">25 N end load</option>
-              <option value="press">10 N press</option>
-              <option value="own5g">5 g equivalent</option>
-            </select>
-            <a href="/Guard.step" download>STEP ↓</a>
-            <a href="/AE01.step" download>Guard ↓</a>
-            <a href="/ae-fea.csv" download>Loads ↓</a>
-            <a href="/ae-kit.csv" download>Kit ↓</a>
-          </div>
-          <div id="gateLinks" hidden>
-            <button id="gateFlip">Underside</button>
-            <button id="gateMount" aria-pressed="false">Deck fit</button>
-            <select id="gateWire" aria-label="Inspect a servo board connection" hidden></select>
-            <a id="returnPdf" href="/Return.pdf" target="_blank" rel="noopener" hidden>Z02 schematic ↗</a>
-            <a id="returnStep" href="/Return.step" download hidden>Z02 STEP ↓</a>
-            <a id="gatePdf" href="/Window.pdf" target="_blank" rel="noopener">Schematic ↗</a>
-            <a id="gateStep" href="/Window.step" download>STEP ↓</a>
-            <a id="biasStep" href="/B31.step" download hidden>B31 STEP ↓</a>
-            <a id="gatePcb" href="/Window.kicad_pcb" download>KiCad ↓</a>
-            <a id="gateGaps" href="/u-jackets.csv" download>Clearances ↓</a>
-            <a id="gateLoad" href="/u-screen.csv" download>Load tests ↓</a>
-          </div>
-          <div id="trace" hidden>
-            <select id="branch" aria-label="Circuit"></select>
-            <select id="conductor" aria-label="Wire"></select>
-            <a id="wire-list" href="/circuit.csv" download>Wire list ↓</a>
-            <a id="wire-step" href="/Harness-K.step" download>STEP ↓</a>
-            <a id="wire-bom" href="/harness-changes.csv" download>Wire BOM ↓</a>
-          </div>
-          <div id="hint">Drag to orbit · Scroll to zoom</div>
-          <div class="legend">
-            <small id="label">V2 / M</small>
-            <h2 id="name">TitanBot V2</h2>
-            <span id="description">CAD render · Open image for full resolution</span>
-          </div>
-        </div>
-        <aside>
-          <div class="row">
-            <h3>Simulated controls</h3>
-            <b id="trip">Idle</b>
-          </div>
-          <div class="row">
-            <button id="test" class="primary">Run sequence</button><button id="arm">Arm</button
-            ><button id="stop">Stop</button>
-          </div>
-          <label><span>Motor rail <output id="vm"></output></span>
-            <select id="rail" title="Change the simulated motor supply and reset the arena">
-              <option value="rolling" selected>3.3 V · O bearings</option>
-              <option value="thermal">3.3 V · P local probes</option>
-              <option value="paired">3.3 V · Q paired probes</option>
-              <option value="response">3.3 V · R power watch</option>
-              <option value="recovery">3.3 V · S jaw recovery</option>
-              <option value="verified">3.3 V · V verified PWM</option>
-              <option value="bleed">3.3 V · W discharge</option>
-              <option value="drain">3.3 V · X contact trip</option>
-              <option value="series">3.3 V · Y 3S pack</option>
-              <option value="loop">3.3 V · Z drive return</option>
-              <option value="edge">3.3 V · AA paired jaws</option>
-              <option value="levelled">3.3 V · AE guard + AD wheels</option>
-              <option value="mobile">3.3 V · AE guard + AB jaws</option>
-              <option value="thick">3.3 V · O higher drag</option>
-              <option value="keyed">3.3 V · N registered</option>
-              <option value="seated">3.3 V · M drive</option>
-              <option value="installed">3.3 V · H gap</option>
-              <option value="pack">2S · original</option>
-              <option value="fast">5 V · fast decay</option>
-              <option value="slow">5 V · slow decay</option>
-              <option value="low">3.3 V · slow decay</option>
-            </select>
-          </label>
-          <div id="recovery" hidden>
-            <div class="row"><b id="jawStage">Inspect jaws</b><button id="jawAction">Jaws checked</button></div>
-            <output id="jawHint" aria-live="polite"></output>
-          </div>
-          <section id="adStats" hidden>
-            <div class="row"><b>Wheel loads · N</b><a href="/ad-refine.csv" download>Replay data ↓</a></div>
-            <div id="adForces"></div>
-            <small>100 ms mean · FL / RR G2 · FR / RL G6</small>
-          </section>
-          <section id="gateStats" hidden>
-            <div class="row"><b id="gateState">V · Servo gate</b><a id="gateKit" href="/v-kit.csv" download>Kit changes ↓</a></div>
-            <output id="gateReading"></output>
-          </section>
-          <output id="powerSample" hidden></output>
-          <div id="localKit" hidden>
-            <div class="film-controls">
-              <a id="kitSheet" href="/Thermal.pdf" target="_blank" rel="noopener">P01 schematic ↗</a>
-              <a id="kitStep" href="/P01-sensors.step" download>Probe STEP ↓</a>
-              <a id="kitBom" href="/thermal-bom.csv" download>Kit BOM ↓</a>
-              <a id="kitLeads" href="/thermal-leads.csv" download>Leads ↓</a>
-              <a id="kitTile" href="/Q02.dxf" download hidden>Tile DXF ↓</a>
-            </div>
-          </div>
-          <button id="payload">Run 50 g payload trial</button>
-          <div id="opening" aria-label="Earlier drive · compare release on specimen 127034">
-            <button id="narrow" title="Original release on a 50 g token">Original release</button>
-            <button id="wide" title="Open wider once and return">Wide release</button>
-          </div>
-          <div id="keys">
-            <button data-key="q" title="Rotate left">↶ <small>Q</small></button
-            ><button data-key="w" title="Forward">↑ <small>W</small></button
-            ><button data-key="e" title="Rotate right">↷ <small>E</small></button>
-            <button data-key="a" title="Strafe left">← <small>A</small></button
-            ><button data-key="s" title="Reverse">↓ <small>S</small></button
-            ><button data-key="d" title="Strafe right">→ <small>D</small></button>
-          </div>
-          <label>Camera pan <input type="range" id="pan" min="-100" max="100" value="0" /></label>
-          <label>Grip <input type="range" id="grip" min="0" max="100" value="0" /></label>
-          <div class="row" id="counter"><small>Shaft pulses</small><output id="ticks">—</output></div>
-          <label
-            >Fault injection
-            <select id="fault">
-              <option value="clear">None</option>
-              <option value="link">Radio loss</option>
-              <option value="bridge">Driver fault</option>
-              <option value="bus">I²C outage</option>
-              <option value="encoder">FL encoder open</option>
-              <option value="bright">Encoder light · 30 µA</option>
-              <option value="blind">Encoder light · 80 µA</option>
-              <option value="stall">Stalled wheels</option>
-              <option value="run">Interlock open</option>
-              <option value="near">Obstacle at 10 cm</option>
-              <option value="fan">Blower off</option>
-              <option value="tach">O · Tach lead open</option>
-              <option value="probe">O/P/Q/R/S/V/W/X/Y/Z/AA · Temperature ADC stuck</option>
-              <option value="open_ntc">P/Q/R/S/V/W/X/Y/Z/AA · Open left probe</option>
-              <option value="hot_ntc">P/Q/R/S/V/W/X/Y/Z/AA · Motor probe at 64 °C</option>
-              <option value="pwm_stop" disabled>V/W/X/Y/Z/AA · Cut PWM write after byte 7</option>
-              <option value="wire" disabled>Z/AA · Open W118</option>
-              <option value="contact" disabled>X/Y/Z/AA · U9 stuck closed</option>
-              <option value="pwm_flip" disabled>V/W/X/Y/Z/AA · Corrupt PWM readback</option>
-              <option value="pair_split">Q/R/S/V/W/X/Y/Z/AA · Loose probe on 56 °C fixture</option>
-              <option value="pair_alias">Q/R/S/V/W/X/Y/Z/AA · Duplicate ADC address</option>
-              <option value="both_lift">Q/R/S/V/W/X/Y/Z/AA · Both probes lift after 4 s</option>
-              <option value="inlet">Inlet 88% blocked</option>
-            </select></label
-          >
-          <div class="row">
-            <span id="guide">Arm for manual motion, or run the verification sequence.</span
-            ><button id="reset">Reset</button>
-          </div>
-        </aside>
-      </section>
-      <section id="catalog" hidden>
-        <div class="row">
-          <div class="switch">
-            <button data-list="buy" class="active">Purchased</button>
-            <button data-list="make">Custom</button>
-          </div>
-          <span id="matches" aria-live="polite"></span>
-          <input id="filter" type="search" aria-label="Filter parts" placeholder="Find a part, supplier or material" />
-          <a id="inspection" href="/inspection.csv" download>Inspection ↓</a>
-          <a id="deckprint" href="/decks.svg" target="_blank" rel="noopener" hidden>Deck drawing ↗</a>
-          <a id="powerprint" href="/power.svg" target="_blank" rel="noopener" hidden>Power drawing ↗</a>
-          <a id="springPrint" href="/preload/spring.svg" target="_blank" rel="noopener" hidden>Spring ↗</a>
-          <a id="retainerPrint" href="/retainer.svg" target="_blank" rel="noopener" hidden>Retainer ↗</a>
-          <a id="gaugePrint" href="/gauge.svg" target="_blank" rel="noopener" hidden>Axle gauge ↗</a>
-          <a id="axlePrint" href="/axle.svg" target="_blank" rel="noopener" hidden>Axle drawing ↗</a>
-          <a id="acmPrint" href="/acm.svg" target="_blank" rel="noopener" hidden>Cooling drawing ↗</a>
-          <a id="fcstd" download href="/ACM-01.FCStd" hidden>Cooling CAD ↓</a>
-          <a href="/current/wires.csv" download>AE leads ↓</a>
-          <a href="/integrated/Titan-V2-O.step" download>O baseline ↓</a>
-          <a id="sheet" download href="/buy.csv">CSV ↓</a>
-        </div>
-        <p id="caution"></p>
-        <div class="table-scroll">
-          <table><thead id="columns"></thead><tbody id="inventory"></tbody></table>
-        </div>
-      </section>
-      <section id="study" hidden>
-        <article>
-          <div class="row">
-            <div>
-              <small id="domain"></small>
-              <h2 id="title"></h2>
-            </div>
-            <a download id="export">Data ↓</a>
-          </div>
-          <div id="options" class="switch"></div>
-          <div id="apControls" hidden>
-            <label>Conditions
-              <select id="apCases">
-                <option value="8">8 m · Camera profiles</option>
-                <option value="5">5 m · Camera profiles</option>
-                <option value="stress">5–15 m · Timing stress</option>
-                <option value="compare">8 m · Packet timing</option>
-              </select>
-            </label>
-            <label>Inspect <select id="apRow"></select></label>
-          </div>
-          <div id="alControls" hidden>
-            <label>Movement
-              <select id="alMove">
-                <option value="forward">Forward</option><option value="left">Strafe left</option><option value="turn">Turn</option>
-              </select>
-            </label>
-            <label>Extra delay
-              <select id="alLag">
-                <option value="0">None</option><option>20 ms</option><option>40 ms</option><option>60 ms</option>
-                <option>80 ms</option><option>100 ms</option><option selected>120 ms</option>
-                <option>140 ms</option><option>160 ms</option><option>200 ms</option>
-              </select>
-            </label>
-          </div>
-          <div id="surface">
-            <canvas id="plot"></canvas
-            ><img id="pcb" src="/copper.svg" alt="KiCad bottom copper traces and board outline" hidden />
-          </div>
-          <div id="probe"></div>
-        </article>
-        <aside>
-          <h3 id="case"></h3>
-          <div id="stats"></div>
-          <p id="theory"></p>
-          <p id="limits"></p>
-        </aside>
-      </section>
-      <section id="meters"></section>
-      <footer>
-        <b>Simulation only</b><span id="checks"></span
-        ><span id="proof">No physical builds qualified</span>
-      </footer>
     </main>
-    <script type="module" src="/lab.js"></script>
+    <script type="module" src="/compact_lab.js"></script>
   </body>
 </html>

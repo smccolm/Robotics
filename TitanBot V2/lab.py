@@ -18,7 +18,7 @@ from grasp import plant, command as payload_command
 from protocol import CHECK, NORMAL, HELD, WAIT, READY, OPENING, INSPECTED, OPEN_JAWS
 
 THREE = ROOT.parent / "Simulation/node_modules/three"
-ASSETS = {
+COMPACT_ASSETS = {
     "/": ROOT / "web/index.html",
     "/compact.js": ROOT/"web/compact.js",
     "/lead.js": ROOT/"web/lead.js",
@@ -27,6 +27,24 @@ ASSETS = {
        ("entry.json","tools.json","seat.csv","jaws.csv","alignment.csv","solids.json","solids.csv","spacing.json","spacing.csv")},
     **{f"/compact/{n}": ROOT/"fabrication/compact"/n for n in
        ("power-entry.csv","BA04.step","BA04.stl","PowerEntry.md")},
+    **{f"/{module}.js": ROOT/"web"/(module+".js") for module in
+       ("compact_lab","compact_wheels","post_stress","compact_bearing","compact_replay","studio_light","wheel_sequence")},
+    "/compact-wheels.json": OUT/"compact-wheels.json",
+    "/compact-explosion.json": OUT/"compact-explosion.json",
+    "/compact-core.json": OUT/"compact-core.json",
+    "/compact-roller.json": OUT/"compact-roller.json",
+    "/compact-bearing.json": OUT/"compact-bearing.json",
+    **{"/"+n: OUT/n for n in ("post-Inner.json","post-Outer.json","post-Inner.csv","post-Outer.csv",
+                                "compact-clearance.json","compact-clearance.csv")},
+    "/compact-keys.csv": OUT/"compact-keys.csv",
+    "/compact-webs.csv": OUT/"compact-webs.csv",
+    "/compact-core.csv": OUT/"compact-core.csv",
+    **{"/compact/"+n: ROOT/"fabrication/compact"/n for n in ("Compact-cap.step","Compact-cap.stl","O03.step","O04.step","O04.stl","O04.svg","O05.step","MR52ZZ.step","Wheels.md")},
+    "/compact-demo.json": OUT/"compact-demo.json",
+    "/compact/wheels.bin": ROOT/"fabrication/compact/wheels.bin",
+    "/be-fit.json": OUT/"be-fit.json",
+    "/be-mounts.csv": OUT/"be-mounts.csv",
+    **{f"/compact/{n}": ROOT/"fabrication/compact"/n for n in ("probes.csv","probe-links.csv")},
     "/host.js": ROOT/"web/host.js",
     **{f"/bd-{n}": OUT/("bd-"+n) for n in
        ("access.json","heat.csv","lap.csv","bores.csv","form.csv","seat.csv","tool.csv")},
@@ -39,8 +57,8 @@ ASSETS = {
     "/az-check.json": OUT/"az-check.json",
     "/compact/terminations.csv": ROOT/"fabrication/compact/terminations.csv",
     **{f"/studio/{n}.png": ROOT/"renders"/(n+".png") for n in
-       ("compactAF","wiringAF","controlsAF","motorAZ","servoAZ","hostBD","powerBA","tapAK","jointAK",
-        "socketAQ","coaxAQ","cameraAM","terminalsAM")},
+       ("compactAF","wiringAF","controlsAF","motorAZ","servoAZ","hostBD","wheelCompact","wheelRoot","wheelDome","probeBE","powerBA","tapAK","jointAK",
+        "controllerB10","socketAQ","coaxAQ","cameraAM","terminalsAM")},
     "/compact_drive.js": ROOT/"web/compact_drive.js",
     "/pan.js": ROOT/"web/pan.js",
     "/b14.html": ROOT/"web/b14.html",
@@ -109,6 +127,14 @@ ASSETS = {
         "AH01-FL-G2.stl","AH06.stl","AH06.step","AH05-G2.stl","AH05-G6.stl","Cradle.md","AG01.step","Motor-fit.pdf","Motor-kit.zip","AK01.step","AM01.stl","AM03.stl","AM02.step","Camera.md","Antenna.md")},
     "/Deck.pdf": ROOT/"exports/Deck.pdf",
     "/Deck.kicad_pcb": ROOT/"electronics/deck/Deck.kicad_pcb",
+    **{"/compact-"+n: OUT/("compact-"+n) for n in
+        ("sections.json","rim-fit.json","roots.csv","register.csv","paths.csv","studio.json")},
+    **{f"/compact/Rim-{side}-{pair}.step": ROOT/"fabrication/compact"/f"Rim-{side}-{pair}.step"
+       for side in ("Inner","Outer") for pair in ("FL-RR","FR-RL")},
+}
+# Archived reports remain available to offline study scripts only.
+ASSETS = {
+    **COMPACT_ASSETS,
     "/roller-template.csv": ROOT/"bench/roller-template.csv",
     "/rolling-assembly.mp4": ROOT/"renders/rolling-assembly.mp4",
     "/rolling-chapters.json": ROOT/"web/rolling-chapters.json",
@@ -523,6 +549,75 @@ for report in ("ar-drive.json","ar-stop.csv","ar-trials.csv","ar-window.csv","ar
 ASSETS["/Thermal.pdf"]=ROOT/"exports/Thermal.pdf"
 
 
+for resource in ("/lab.css","/three.js","/three.core.min.js","/OrbitControls.js","/STLLoader.js","/sonar.js",
+                 "/ar-drive.json","/ar-stop.csv","/ar-trials.csv","/ar-window.csv","/ar-holdout.csv"):
+    COMPACT_ASSETS[resource]=ASSETS[resource]
+for resource in ("/ax-previous.json","/ax-previous.csv","/ax-software.json","/ax-software.csv",
+                 "/ax-run-previous.csv","/bb-initial.csv","/compact/migration.csv","/at-traces.json",
+                 "/aj-scope.json","/aj-step.csv","/aj-spice.csv"):
+    COMPACT_ASSETS.pop(resource,None)
+
+
+def verify_compact():
+    """Reject mixed revisions before starting the local viewer."""
+    from hashlib import sha256
+    def digest(name):
+        return sha256(COMPACT_ASSETS[name].read_bytes()).hexdigest()
+    def data(name):
+        return json.loads(COMPACT_ASSETS[name].read_bytes())
+    def require(ok,name):
+        if not ok:raise RuntimeError(f"Stale Compact asset {name}. Rebuild the installed geometry and Studio outputs.")
+    model=digest("/compact/compact.bin")
+    # Git checks out LF, while the native Windows generators emit CRLF.
+    # Only the line ending may differ between a render and its two inputs.
+    def text_hashes(name):
+        lf=COMPACT_ASSETS[name].read_bytes().replace(b"\r\n",b"\n")
+        return {sha256(s).hexdigest() for s in (lf,lf.replace(b"\n",b"\r\n"))}
+    wires=text_hashes("/af-wires.json")
+    installed=json.loads((OUT/"af-installed.json").read_bytes())
+    require(digest("/compact/TitanBot-AF.zip")==installed["zip"],"STEP archive")
+    require(data("/af-model.json")["sha256"]==model,"display mesh")
+    wheel=data("/compact-wheels.json")
+    require(wheel["sha256"]==digest("/compact/wheels.bin") and wheel["step"]==installed["step"] and
+            wheel["model"]==model,"wheels")
+    require(data("/compact-demo.json")["model"]==model,"drive demo")
+    for name in ("/az-check.json","/ba-solids.json","/ba-spacing.json","/bc-paths.json","/bd-access.json","/be-fit.json"):
+        require(data(name)["step"]==installed["step"],name)
+    travel=data("/compact-explosion.json")
+    require(travel["step"]==installed["step"] and travel["sequence"]==digest("/wheel_sequence.js"),"exploded motion")
+    for n in ("Compact-cap.step","Compact-cap.stl"):
+        require(travel["cap"][n]==digest("/compact/"+n),n)
+    core=data("/compact-core.json")
+    fit=data("/compact-rim-fit.json")
+    require(core["step"]==installed["step"] and core["ends"]==72 and
+            core["sha256"]==fit["core"]==digest("/compact/O04.step") and
+            core["drawing"]==digest("/compact/O04.svg") and
+            core["csv"]==digest("/compact-core.csv"),"roller cores and bearing seats")
+    for n,expected in core["files"].items():
+        require(digest("/compact/"+n)==expected,n)
+    for n,expected in fit["roller"].items():
+        require(digest("/compact/"+n)==expected,n)
+    require(data("/compact-roller.json")["files"]=={**fit["roller"],**fit["rims"]},"keyways and post support")
+    require(data("/compact-bearing.json")["source"]==fit["roller"]["MR52ZZ.step"],"bearing motion")
+    rims=fit["rims"]
+    gaps=data("/compact-clearance.json")
+    require(gaps["files"]=={**rims,"O05.step":fit["roller"]["O05.step"]} and gaps["lower_bound_mm"]>=1 and
+            gaps["count"]==44 and gaps["csv"]==digest("/compact-clearance.csv"),"tread gaps")
+    for half in ("Inner","Outer"):
+        field=data("/post-"+half+".json")
+        require(field["sha256"]==rims[field["source"]] and field["csv"]==digest("/post-"+half+".csv"),"post FEA")
+    for section in data("/compact-sections.json").values():
+        name=section["file"]
+        require(rims[name]==section["sha"]==digest("/compact/"+name),name)
+    manifest=text_hashes("/af-model.json")
+    gallery=data("/compact-studio.json")
+    for url,path in COMPACT_ASSETS.items():
+        if url.startswith("/studio/"):
+            frame=gallery.get(path.stem,{})
+            require(frame.get("geometry")==model and frame.get("image")==digest(url) and
+                    frame.get("manifest") in manifest and frame.get("harness") in wires,url)
+
+
 class Bench:
     def __init__(self, *, compact=False, payload_seed=42004):
         self.compact=compact
@@ -571,7 +666,7 @@ class Bench:
         self.last_pan, self.last_jaw = 0.0, -32
         if self.rail in ("thermal","paired","response","recovery","verified","bleed","drain","series","loop","edge"):
             from local_plant import LocalPlant
-            self.r.local=self.r.sensors=LocalPlant(self.r.ctrl,self.r.ambient,paired=self.rail!="thermal")
+            self.r.local=self.r.sensors=LocalPlant(self.r.ctrl,self.r.ambient,paired=self.rail!="thermal",compact=self.compact)
             if self.rail in JAW_RAILS:
                 self.r.ctrl.use_recovery()
                 self.r.local.watch=True
@@ -958,7 +1053,6 @@ class Bench:
 
 
 def app(port):
-    bench = Bench()
     compact = Bench(compact=True)
 
     @web.middleware
@@ -969,7 +1063,7 @@ def app(port):
 
     async def asset(req):
         res = web.FileResponse(
-            ASSETS[req.path],
+            COMPACT_ASSETS[req.path],
             headers={
                 "Cache-Control": "no-store",
                 "Content-Security-Policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
@@ -989,22 +1083,17 @@ def app(port):
         return web.json_response(dict(blocks=base.BLOCKS))
 
     async def context(_):
-        tasks = [asyncio.create_task(b.loop()) for b in (bench,compact)]
+        tasks = [asyncio.create_task(compact.loop())]
         yield
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
 
     application = web.Application(middlewares=[local])
-    for path in ASSETS:
+    for path in COMPACT_ASSETS:
         application.router.add_get(path, asset)
 
-    async def catalogue(req):
-        return web.json_response(CATALOG)
-
-    application.router.add_get("/catalog.json", catalogue)
     application.router.add_get("/world", config)
-    application.router.add_get("/sim", bench.stream)
     application.router.add_get("/af-sim", compact.stream)
     application.cleanup_ctx.append(context)
     return application
@@ -1015,9 +1104,11 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=8790)
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
-    for path in ASSETS.values():
+    for path in COMPACT_ASSETS.values():
         if not path.is_file():
             sys.exit(f"Missing {path}. Run the engineering build first.")
+
+    verify_compact()
 
     def show(*_):
         url = f"http://127.0.0.1:{args.port}/"

@@ -14,7 +14,7 @@ def load(tag):
     return cq.importers.importStep(str(DEST / (tag + ".step"))).val()
 
 
-def check(hand):
+def check(hand, load=load, bearing_solid=None, *, thread_start=START, seat=SEAT, head_radius=1.60, bit_tip=16.58):
     name = HANDS[hand]
     rows = []
 
@@ -50,7 +50,8 @@ def check(hand):
 
     a, b = [load(tag + "-" + name) for tag in ("O01", "O02")]
     shaft, core, tread = [load(tag) for tag in ("O03", "O04", "O05")]
-    rings = [bearing().val().translate((0, 0, i * B)) for i in (-1, 1)]
+    race = bearing_solid if bearing_solid is not None else bearing().val()
+    rings = [race.translate((0, 0, i * B)) for i in (-1, 1)]
     test("overmould", core, "tread", tread)
     for side, ring in zip((-1, 1), rings):
         # Complete straight approach of the ring, plus an annular press
@@ -81,7 +82,7 @@ def check(hand):
     def mount(p):
         return p.rotate(O, Y, 45 * hand).translate((0, 24.8, 0))
 
-    tool = driver(True)[0].val()
+    tool = driver(True, bit_tip)[0].val()
     test("hex", tool, "O03", shaft)
     test("hex skew", tool.rotate(O, Z, 30), "O03", shaft, True)
     # Use a local section of the reimported rim for the thread samples.
@@ -109,8 +110,8 @@ def check(hand):
         ("load bridge", roller_sweep(hand)),
         ("load end", installed),
         ("shaft", mount(pin_path)),
-        ("thread", roll(tube(1.25, START, 75), hand)),
-        ("head", roll(tube(1.60, SEAT, 75), hand)),
+        ("thread", roll(tube(1.25, thread_start, 75), hand)),
+        ("head", roll(tube(head_radius, seat, 75), hand)),
         ("hex shank", roll(tube(1.12, 20.85, 88), hand)),
         ("hex grip", roll(tube(3.60, 24, 100), hand)),
     ]:

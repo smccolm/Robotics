@@ -1,0 +1,431 @@
+hand,operation,obstacle,method,gap_mm,overlap_mm3,fault,pass
+FL-RR,overmould,tread,surface,0.0,0.0,0,1
+FL-RR,bearing-1,O04,surface,0.0,0.0,0,1
+FL-RR,bearing-1,O05,surface,0.6,0.0,0,1
+FL-RR,outer pusher-1,O04,bounds,0.0999999,0.0,0,1
+FL-RR,outer pusher-1,O05,bounds,0.0999999,0.0,0,1
+FL-RR,bearing overtravel,O04,surface,0.0,0.295571509,1,1
+FL-RR,pin offset,bearing,surface,0.0,0.042640594,1,1
+FL-RR,bearing1,O04,surface,0.0,0.0,0,1
+FL-RR,bearing1,O05,surface,0.6,0.0,0,1
+FL-RR,outer pusher1,O04,bounds,0.0999999,0.0,0,1
+FL-RR,outer pusher1,O05,bounds,0.0999999,0.0,0,1
+FL-RR,bearing overtravel,O04,surface,0.0,0.295571509,1,1
+FL-RR,pin offset,bearing,surface,0.0,0.042640594,1,1
+FL-RR,smooth shaft,roller,surface,0.004,0.0,0,1
+FL-RR,hex,O03,surface,0.03,0.0,0,1
+FL-RR,hex skew,O03,surface,0.0,0.038282783,1,1
+FL-RR,drive 5,O02 tapped ear,surface,0.024,0.0,0,1
+FL-RR,drive 4.625,O02 tapped ear,surface,0.024,0.0,0,1
+FL-RR,drive 3.25,O02 tapped ear,surface,0.024,0.0,0,1
+FL-RR,drive 2.5,O02 tapped ear,surface,0.024,0.0,0,1
+FL-RR,drive 1.75,O02 tapped ear,surface,0.024,0.0,0,1
+FL-RR,drive 0.125,O02 tapped ear,surface,0.024,0.0,0,1
+FL-RR,drive 0,O02 tapped ear,surface,0.0,0.0,0,1
+FL-RR,phase error,O02 tapped ear,surface,0.0,0.705830809,1,1
+FL-RR,load start,O01,bounds,31.05179644,0.0,0,1
+FL-RR,load start,O02,bounds,30.96078118,0.0,0,1
+FL-RR,load start,L08,bounds,44.1399998,0.0,0,1
+FL-RR,load start,roller 2,bounds,31.22428354,0.0,0,1
+FL-RR,load start,roller 3,bounds,43.14855017,0.0,0,1
+FL-RR,load start,roller 4,bounds,60.77213971,0.0,0,1
+FL-RR,load start,roller 5,bounds,76.20875106,0.0,0,1
+FL-RR,load start,roller 6,bounds,76.20875106,0.0,0,1
+FL-RR,load start,roller 7,bounds,60.77213971,0.0,0,1
+FL-RR,load start,roller 8,bounds,43.14855017,0.0,0,1
+FL-RR,load start,roller 9,bounds,31.22428354,0.0,0,1
+FL-RR,load start,O03 2,bounds,32.23807845,0.0,0,1
+FL-RR,load start,O03 3,bounds,43.12351555,0.0,0,1
+FL-RR,load start,O03 4,bounds,61.1390662,0.0,0,1
+FL-RR,load start,O03 5,bounds,77.95959686,0.0,0,1
+FL-RR,load start,O03 6,bounds,77.31437529,0.0,0,1
+FL-RR,load start,O03 7,bounds,60.38372862,0.0,0,1
+FL-RR,load start,O03 8,bounds,42.35764571,0.0,0,1
+FL-RR,load start,O03 9,bounds,31.51906,0.0,0,1
+FL-RR,load bridge,O01,surface,0.08,0.0,0,1
+FL-RR,load bridge,O02,surface,0.08,0.0,0,1
+FL-RR,load bridge,L08,bounds,9.3399998,0.0,0,1
+FL-RR,load bridge,roller 2,surface,2.85313235,0.0,0,1
+FL-RR,load bridge,roller 3,bounds,8.34855017,0.0,0,1
+FL-RR,load bridge,roller 4,bounds,25.97213971,0.0,0,1
+FL-RR,load bridge,roller 5,bounds,41.40875106,0.0,0,1
+FL-RR,load bridge,roller 6,bounds,41.40875106,0.0,0,1
+FL-RR,load bridge,roller 7,bounds,25.97213971,0.0,0,1
+FL-RR,load bridge,roller 8,bounds,8.34855017,0.0,0,1
+FL-RR,load bridge,roller 9,surface,2.85313235,0.0,0,1
+FL-RR,load bridge,O03 2,surface,6.4012727,0.0,0,1
+FL-RR,load bridge,O03 3,bounds,9.15696551,0.0,0,1
+FL-RR,load bridge,O03 4,bounds,26.3390662,0.0,0,1
+FL-RR,load bridge,O03 5,bounds,43.15959686,0.0,0,1
+FL-RR,load bridge,O03 6,bounds,42.51437529,0.0,0,1
+FL-RR,load bridge,O03 7,bounds,25.58372862,0.0,0,1
+FL-RR,load bridge,O03 8,bounds,8.5631273,0.0,0,1
+FL-RR,load bridge,O03 9,surface,6.4012727,0.0,0,1
+FL-RR,load end,O01,surface,0.08,0.0,0,1
+FL-RR,load end,O02,surface,0.08,0.0,0,1
+FL-RR,load end,L08,bounds,4.1399998,0.0,0,1
+FL-RR,load end,roller 2,surface,2.59710497,0.0,0,1
+FL-RR,load end,roller 3,bounds,6.58852032,0.0,0,1
+FL-RR,load end,roller 4,bounds,20.77213971,0.0,0,1
+FL-RR,load end,roller 5,bounds,36.20875106,0.0,0,1
+FL-RR,load end,roller 6,bounds,36.20875106,0.0,0,1
+FL-RR,load end,roller 7,bounds,20.77213971,0.0,0,1
+FL-RR,load end,roller 8,bounds,6.58852032,0.0,0,1
+FL-RR,load end,roller 9,surface,2.59710497,0.0,0,1
+FL-RR,load end,O03 2,surface,6.33549922,0.0,0,1
+FL-RR,load end,O03 3,bounds,9.15696551,0.0,0,1
+FL-RR,load end,O03 4,bounds,21.1390662,0.0,0,1
+FL-RR,load end,O03 5,bounds,37.95959686,0.0,0,1
+FL-RR,load end,O03 6,bounds,37.31437529,0.0,0,1
+FL-RR,load end,O03 7,bounds,20.38372862,0.0,0,1
+FL-RR,load end,O03 8,bounds,8.5631273,0.0,0,1
+FL-RR,load end,O03 9,surface,6.33549922,0.0,0,1
+FL-RR,shaft,O01,surface,0.024,0.0,0,1
+FL-RR,shaft,O02,surface,0.024,0.0,0,1
+FL-RR,shaft,L08,bounds,8.3439999,0.0,0,1
+FL-RR,shaft,roller 2,surface,6.33549922,0.0,0,1
+FL-RR,shaft,roller 3,bounds,7.35255027,0.0,0,1
+FL-RR,shaft,roller 4,bounds,24.97613981,0.0,0,1
+FL-RR,shaft,roller 5,bounds,40.41275116,0.0,0,1
+FL-RR,shaft,roller 6,bounds,40.41275116,0.0,0,1
+FL-RR,shaft,roller 7,bounds,24.97613981,0.0,0,1
+FL-RR,shaft,roller 8,bounds,7.35255027,0.0,0,1
+FL-RR,shaft,roller 9,surface,6.33549922,0.0,0,1
+FL-RR,shaft,O03 2,surface,10.37048104,0.0,0,1
+FL-RR,shaft,O03 3,bounds,7.32751565,0.0,0,1
+FL-RR,shaft,O03 4,bounds,25.3430663,0.0,0,1
+FL-RR,shaft,O03 5,bounds,42.16359696,0.0,0,1
+FL-RR,shaft,O03 6,bounds,41.51837539,0.0,0,1
+FL-RR,shaft,O03 7,bounds,24.58772872,0.0,0,1
+FL-RR,shaft,O03 8,bounds,8.41417589,0.0,0,1
+FL-RR,shaft,O03 9,surface,10.37048104,0.0,0,1
+FL-RR,thread,O01,bounds,6.81360136,0.0,0,1
+FL-RR,thread,L08,bounds,8.0899999,0.0,0,1
+FL-RR,thread,roller 2,surface,6.54176832,0.0,0,1
+FL-RR,thread,roller 3,bounds,7.09855027,0.0,0,1
+FL-RR,thread,roller 4,bounds,24.72213981,0.0,0,1
+FL-RR,thread,roller 5,bounds,40.15875116,0.0,0,1
+FL-RR,thread,roller 6,bounds,40.15875116,0.0,0,1
+FL-RR,thread,roller 7,bounds,24.72213981,0.0,0,1
+FL-RR,thread,roller 8,bounds,28.06006585,0.0,0,1
+FL-RR,thread,roller 9,bounds,14.73773426,0.0,0,1
+FL-RR,thread,O03 2,surface,10.72755199,0.0,0,1
+FL-RR,thread,O03 3,bounds,7.07351565,0.0,0,1
+FL-RR,thread,O03 4,bounds,25.0890663,0.0,0,1
+FL-RR,thread,O03 5,bounds,41.90959696,0.0,0,1
+FL-RR,thread,O03 6,bounds,41.26437539,0.0,0,1
+FL-RR,thread,O03 7,bounds,24.33372872,0.0,0,1
+FL-RR,thread,O03 8,bounds,30.03467283,0.0,0,1
+FL-RR,thread,O03 9,bounds,14.6655644,0.0,0,1
+FL-RR,head,O01,bounds,8.20660172,0.0,0,1
+FL-RR,head,O02,surface,0.0,0.0,0,1
+FL-RR,head,L08,bounds,7.8099999,0.0,0,1
+FL-RR,head,roller 2,surface,6.71320562,0.0,0,1
+FL-RR,head,roller 3,bounds,6.81855027,0.0,0,1
+FL-RR,head,roller 4,bounds,24.44213981,0.0,0,1
+FL-RR,head,roller 5,bounds,39.87875116,0.0,0,1
+FL-RR,head,roller 6,bounds,39.87875116,0.0,0,1
+FL-RR,head,roller 7,bounds,24.44213981,0.0,0,1
+FL-RR,head,roller 8,bounds,29.45306621,0.0,0,1
+FL-RR,head,roller 9,bounds,16.13073462,0.0,0,1
+FL-RR,head,O03 2,surface,10.81410614,0.0,0,1
+FL-RR,head,O03 3,bounds,6.79351565,0.0,0,1
+FL-RR,head,O03 4,bounds,24.8090663,0.0,0,1
+FL-RR,head,O03 5,bounds,41.62959696,0.0,0,1
+FL-RR,head,O03 6,bounds,40.98437539,0.0,0,1
+FL-RR,head,O03 7,bounds,25.33640577,0.0,0,1
+FL-RR,head,O03 8,bounds,31.42767319,0.0,0,1
+FL-RR,head,O03 9,bounds,16.05856476,0.0,0,1
+FL-RR,hex shank,O01,bounds,11.55121679,0.0,0,1
+FL-RR,hex shank,O02,surface,3.63953945,0.0,0,1
+FL-RR,hex shank,L08,bounds,8.75121669,0.0,0,1
+FL-RR,hex shank,roller 2,bounds,1.69327262,0.0,0,1
+FL-RR,hex shank,roller 3,bounds,7.22855027,0.0,0,1
+FL-RR,hex shank,roller 4,bounds,24.85213981,0.0,0,1
+FL-RR,hex shank,roller 5,bounds,40.28875116,0.0,0,1
+FL-RR,hex shank,roller 6,bounds,40.28875116,0.0,0,1
+FL-RR,hex shank,roller 7,bounds,27.30077819,0.0,0,1
+FL-RR,hex shank,roller 8,bounds,32.79768129,0.0,0,1
+FL-RR,hex shank,roller 9,bounds,19.4753497,0.0,0,1
+FL-RR,hex shank,O03 2,bounds,0.84838085,0.0,0,1
+FL-RR,hex shank,O03 3,bounds,7.20351565,0.0,0,1
+FL-RR,hex shank,O03 4,bounds,25.2190663,0.0,0,1
+FL-RR,hex shank,O03 5,bounds,42.03959696,0.0,0,1
+FL-RR,hex shank,O03 6,bounds,41.39437539,0.0,0,1
+FL-RR,hex shank,O03 7,bounds,28.68102084,0.0,0,1
+FL-RR,hex shank,O03 8,bounds,34.77228826,0.0,0,1
+FL-RR,hex shank,O03 9,bounds,19.40317984,0.0,0,1
+FL-RR,hex grip,O01,bounds,12.02497834,0.0,0,1
+FL-RR,hex grip,O02,surface,5.37689002,0.0,0,1
+FL-RR,hex grip,L08,bounds,9.22497824,0.0,0,1
+FL-RR,hex grip,roller 2,bounds,2.16703416,0.0,0,1
+FL-RR,hex grip,roller 3,bounds,4.74855027,0.0,0,1
+FL-RR,hex grip,roller 4,bounds,22.37213981,0.0,0,1
+FL-RR,hex grip,roller 5,bounds,37.80875116,0.0,0,1
+FL-RR,hex grip,roller 6,bounds,37.80875116,0.0,0,1
+FL-RR,hex grip,roller 7,bounds,27.77453974,0.0,0,1
+FL-RR,hex grip,roller 8,bounds,33.27144283,0.0,0,1
+FL-RR,hex grip,roller 9,bounds,19.94911124,0.0,0,1
+FL-RR,hex grip,O03 2,bounds,1.32214239,0.0,0,1
+FL-RR,hex grip,O03 3,bounds,4.72351565,0.0,0,1
+FL-RR,hex grip,O03 4,bounds,22.7390663,0.0,0,1
+FL-RR,hex grip,O03 5,bounds,39.55959696,0.0,0,1
+FL-RR,hex grip,O03 6,bounds,38.91437539,0.0,0,1
+FL-RR,hex grip,O03 7,bounds,29.15478239,0.0,0,1
+FL-RR,hex grip,O03 8,bounds,35.24604981,0.0,0,1
+FL-RR,hex grip,O03 9,bounds,19.87694138,0.0,0,1
+FL-RR,float -1,O01,surface,0.0,0.0,0,1
+FL-RR,float -1,O02,surface,0.16,0.0,0,1
+FL-RR,float -1,O03,surface,0.004,0.0,0,1
+FL-RR,float -1,roller 2,surface,2.60557912,0.0,0,1
+FL-RR,float -1,roller 3,bounds,6.69790043,0.0,0,1
+FL-RR,float -1,roller 4,bounds,20.77213971,0.0,0,1
+FL-RR,float -1,roller 5,bounds,36.20875106,0.0,0,1
+FL-RR,float -1,roller 6,bounds,36.20875106,0.0,0,1
+FL-RR,float -1,roller 7,bounds,20.77213971,0.0,0,1
+FL-RR,float -1,roller 8,bounds,6.58476335,0.0,0,1
+FL-RR,float -1,roller 9,surface,2.58870632,0.0,0,1
+FL-RR,float -1,O03 2,surface,6.34003454,0.0,0,1
+FL-RR,float -1,O03 3,bounds,9.26634562,0.0,0,1
+FL-RR,float -1,O03 4,bounds,21.1390662,0.0,0,1
+FL-RR,float -1,O03 5,bounds,37.95959686,0.0,0,1
+FL-RR,float -1,O03 6,bounds,37.31437529,0.0,0,1
+FL-RR,float -1,O03 7,bounds,20.38372862,0.0,0,1
+FL-RR,float -1,O03 8,bounds,8.55937033,0.0,0,1
+FL-RR,float -1,O03 9,surface,6.33102347,0.0,0,1
+FL-RR,excess float,land,surface,0.0,0.031533213,1,1
+FL-RR,float 1,O01,surface,0.16,0.0,0,1
+FL-RR,float 1,O02,surface,0.0,0.0,0,1
+FL-RR,float 1,O03,surface,0.004,0.0,0,1
+FL-RR,float 1,roller 2,surface,2.58870632,0.0,0,1
+FL-RR,float 1,roller 3,bounds,6.58476335,0.0,0,1
+FL-RR,float 1,roller 4,bounds,20.77213971,0.0,0,1
+FL-RR,float 1,roller 5,bounds,36.20875106,0.0,0,1
+FL-RR,float 1,roller 6,bounds,36.20875106,0.0,0,1
+FL-RR,float 1,roller 7,bounds,20.77213971,0.0,0,1
+FL-RR,float 1,roller 8,bounds,6.69790043,0.0,0,1
+FL-RR,float 1,roller 9,surface,2.60557912,0.0,0,1
+FL-RR,float 1,O03 2,surface,0.0,0.0,0,1
+FL-RR,float 1,O03 3,bounds,9.15320854,0.0,0,1
+FL-RR,float 1,O03 4,bounds,21.1390662,0.0,0,1
+FL-RR,float 1,O03 5,bounds,37.95959686,0.0,0,1
+FL-RR,float 1,O03 6,bounds,37.31437529,0.0,0,1
+FL-RR,float 1,O03 7,bounds,20.38372862,0.0,0,1
+FL-RR,float 1,O03 8,bounds,8.67250741,0.0,0,1
+FL-RR,float 1,O03 9,surface,6.34003454,0.0,0,1
+FL-RR,excess float,land,surface,0.0,0.031533213,1,1
+FR-RL,overmould,tread,surface,0.0,0.0,0,1
+FR-RL,bearing-1,O04,surface,0.0,0.0,0,1
+FR-RL,bearing-1,O05,surface,0.6,0.0,0,1
+FR-RL,outer pusher-1,O04,bounds,0.0999999,0.0,0,1
+FR-RL,outer pusher-1,O05,bounds,0.0999999,0.0,0,1
+FR-RL,bearing overtravel,O04,surface,0.0,0.295571509,1,1
+FR-RL,pin offset,bearing,surface,0.0,0.042640594,1,1
+FR-RL,bearing1,O04,surface,0.0,0.0,0,1
+FR-RL,bearing1,O05,surface,0.6,0.0,0,1
+FR-RL,outer pusher1,O04,bounds,0.0999999,0.0,0,1
+FR-RL,outer pusher1,O05,bounds,0.0999999,0.0,0,1
+FR-RL,bearing overtravel,O04,surface,0.0,0.295571509,1,1
+FR-RL,pin offset,bearing,surface,0.0,0.042640594,1,1
+FR-RL,smooth shaft,roller,surface,0.004,0.0,0,1
+FR-RL,hex,O03,surface,0.03,0.0,0,1
+FR-RL,hex skew,O03,surface,0.0,0.038282783,1,1
+FR-RL,drive 5,O02 tapped ear,surface,0.024,0.0,0,1
+FR-RL,drive 4.625,O02 tapped ear,surface,0.024,0.0,0,1
+FR-RL,drive 3.25,O02 tapped ear,surface,0.024,0.0,0,1
+FR-RL,drive 2.5,O02 tapped ear,surface,0.024,0.0,0,1
+FR-RL,drive 1.75,O02 tapped ear,surface,0.024,0.0,0,1
+FR-RL,drive 0.125,O02 tapped ear,surface,0.024,0.0,0,1
+FR-RL,drive 0,O02 tapped ear,surface,0.0,0.0,0,1
+FR-RL,phase error,O02 tapped ear,surface,0.0,0.705830811,1,1
+FR-RL,load start,O01,bounds,31.05179644,0.0,0,1
+FR-RL,load start,O02,bounds,30.96078118,0.0,0,1
+FR-RL,load start,L08,bounds,44.1399998,0.0,0,1
+FR-RL,load start,roller 2,bounds,31.22428354,0.0,0,1
+FR-RL,load start,roller 3,bounds,43.14855017,0.0,0,1
+FR-RL,load start,roller 4,bounds,60.77213971,0.0,0,1
+FR-RL,load start,roller 5,bounds,76.20875106,0.0,0,1
+FR-RL,load start,roller 6,bounds,76.20875106,0.0,0,1
+FR-RL,load start,roller 7,bounds,60.77213971,0.0,0,1
+FR-RL,load start,roller 8,bounds,43.14855017,0.0,0,1
+FR-RL,load start,roller 9,bounds,31.22428354,0.0,0,1
+FR-RL,load start,O03 2,bounds,31.51906,0.0,0,1
+FR-RL,load start,O03 3,bounds,42.35764571,0.0,0,1
+FR-RL,load start,O03 4,bounds,60.38372862,0.0,0,1
+FR-RL,load start,O03 5,bounds,77.31437529,0.0,0,1
+FR-RL,load start,O03 6,bounds,77.95959686,0.0,0,1
+FR-RL,load start,O03 7,bounds,61.1390662,0.0,0,1
+FR-RL,load start,O03 8,bounds,43.12351555,0.0,0,1
+FR-RL,load start,O03 9,bounds,32.23807845,0.0,0,1
+FR-RL,load bridge,O01,surface,0.08,0.0,0,1
+FR-RL,load bridge,O02,surface,0.08,0.0,0,1
+FR-RL,load bridge,L08,bounds,9.3399998,0.0,0,1
+FR-RL,load bridge,roller 2,surface,2.85313235,0.0,0,1
+FR-RL,load bridge,roller 3,bounds,8.34855017,0.0,0,1
+FR-RL,load bridge,roller 4,bounds,25.97213971,0.0,0,1
+FR-RL,load bridge,roller 5,bounds,41.40875106,0.0,0,1
+FR-RL,load bridge,roller 6,bounds,41.40875106,0.0,0,1
+FR-RL,load bridge,roller 7,bounds,25.97213971,0.0,0,1
+FR-RL,load bridge,roller 8,bounds,8.34855017,0.0,0,1
+FR-RL,load bridge,roller 9,surface,2.85313235,0.0,0,1
+FR-RL,load bridge,O03 2,surface,6.4012727,0.0,0,1
+FR-RL,load bridge,O03 3,bounds,8.5631273,0.0,0,1
+FR-RL,load bridge,O03 4,bounds,25.58372862,0.0,0,1
+FR-RL,load bridge,O03 5,bounds,42.51437529,0.0,0,1
+FR-RL,load bridge,O03 6,bounds,43.15959686,0.0,0,1
+FR-RL,load bridge,O03 7,bounds,26.3390662,0.0,0,1
+FR-RL,load bridge,O03 8,bounds,9.15696551,0.0,0,1
+FR-RL,load bridge,O03 9,surface,6.4012727,0.0,0,1
+FR-RL,load end,O01,surface,0.08,0.0,0,1
+FR-RL,load end,O02,surface,0.08,0.0,0,1
+FR-RL,load end,L08,bounds,4.1399998,0.0,0,1
+FR-RL,load end,roller 2,surface,2.59710497,0.0,0,1
+FR-RL,load end,roller 3,bounds,6.58852032,0.0,0,1
+FR-RL,load end,roller 4,bounds,20.77213971,0.0,0,1
+FR-RL,load end,roller 5,bounds,36.20875106,0.0,0,1
+FR-RL,load end,roller 6,bounds,36.20875106,0.0,0,1
+FR-RL,load end,roller 7,bounds,20.77213971,0.0,0,1
+FR-RL,load end,roller 8,bounds,6.58852032,0.0,0,1
+FR-RL,load end,roller 9,surface,2.59710497,0.0,0,1
+FR-RL,load end,O03 2,surface,6.33549922,0.0,0,1
+FR-RL,load end,O03 3,bounds,8.5631273,0.0,0,1
+FR-RL,load end,O03 4,bounds,20.38372862,0.0,0,1
+FR-RL,load end,O03 5,bounds,37.31437529,0.0,0,1
+FR-RL,load end,O03 6,bounds,37.95959686,0.0,0,1
+FR-RL,load end,O03 7,bounds,21.1390662,0.0,0,1
+FR-RL,load end,O03 8,bounds,9.15696551,0.0,0,1
+FR-RL,load end,O03 9,surface,6.33549922,0.0,0,1
+FR-RL,shaft,O01,surface,0.024,0.0,0,1
+FR-RL,shaft,O02,surface,0.024,0.0,0,1
+FR-RL,shaft,L08,bounds,8.3439999,0.0,0,1
+FR-RL,shaft,roller 2,surface,6.33549922,0.0,0,1
+FR-RL,shaft,roller 3,bounds,7.35255027,0.0,0,1
+FR-RL,shaft,roller 4,bounds,24.97613981,0.0,0,1
+FR-RL,shaft,roller 5,bounds,40.41275116,0.0,0,1
+FR-RL,shaft,roller 6,bounds,40.41275116,0.0,0,1
+FR-RL,shaft,roller 7,bounds,24.97613981,0.0,0,1
+FR-RL,shaft,roller 8,bounds,7.35255027,0.0,0,1
+FR-RL,shaft,roller 9,surface,6.33549922,0.0,0,1
+FR-RL,shaft,O03 2,surface,10.37048104,0.0,0,1
+FR-RL,shaft,O03 3,bounds,8.41417589,0.0,0,1
+FR-RL,shaft,O03 4,bounds,24.58772872,0.0,0,1
+FR-RL,shaft,O03 5,bounds,41.51837539,0.0,0,1
+FR-RL,shaft,O03 6,bounds,42.16359696,0.0,0,1
+FR-RL,shaft,O03 7,bounds,25.3430663,0.0,0,1
+FR-RL,shaft,O03 8,bounds,7.32751565,0.0,0,1
+FR-RL,shaft,O03 9,surface,10.37048104,0.0,0,1
+FR-RL,thread,O01,bounds,6.81360136,0.0,0,1
+FR-RL,thread,L08,bounds,8.0899999,0.0,0,1
+FR-RL,thread,roller 2,bounds,14.73773426,0.0,0,1
+FR-RL,thread,roller 3,bounds,28.06006585,0.0,0,1
+FR-RL,thread,roller 4,bounds,24.72213981,0.0,0,1
+FR-RL,thread,roller 5,bounds,40.15875116,0.0,0,1
+FR-RL,thread,roller 6,bounds,40.15875116,0.0,0,1
+FR-RL,thread,roller 7,bounds,24.72213981,0.0,0,1
+FR-RL,thread,roller 8,bounds,7.09855027,0.0,0,1
+FR-RL,thread,roller 9,surface,6.54176832,0.0,0,1
+FR-RL,thread,O03 2,bounds,14.6655644,0.0,0,1
+FR-RL,thread,O03 3,bounds,30.03467283,0.0,0,1
+FR-RL,thread,O03 4,bounds,24.33372872,0.0,0,1
+FR-RL,thread,O03 5,bounds,41.26437539,0.0,0,1
+FR-RL,thread,O03 6,bounds,41.90959696,0.0,0,1
+FR-RL,thread,O03 7,bounds,25.0890663,0.0,0,1
+FR-RL,thread,O03 8,bounds,7.07351565,0.0,0,1
+FR-RL,thread,O03 9,surface,10.72755199,0.0,0,1
+FR-RL,head,O01,bounds,8.20660172,0.0,0,1
+FR-RL,head,O02,surface,0.0,0.0,0,1
+FR-RL,head,L08,bounds,7.8099999,0.0,0,1
+FR-RL,head,roller 2,bounds,16.13073462,0.0,0,1
+FR-RL,head,roller 3,bounds,29.45306621,0.0,0,1
+FR-RL,head,roller 4,bounds,24.44213981,0.0,0,1
+FR-RL,head,roller 5,bounds,39.87875116,0.0,0,1
+FR-RL,head,roller 6,bounds,39.87875116,0.0,0,1
+FR-RL,head,roller 7,bounds,24.44213981,0.0,0,1
+FR-RL,head,roller 8,bounds,6.81855027,0.0,0,1
+FR-RL,head,roller 9,surface,6.71320562,0.0,0,1
+FR-RL,head,O03 2,bounds,16.05856476,0.0,0,1
+FR-RL,head,O03 3,bounds,31.42767319,0.0,0,1
+FR-RL,head,O03 4,bounds,25.33640577,0.0,0,1
+FR-RL,head,O03 5,bounds,40.98437539,0.0,0,1
+FR-RL,head,O03 6,bounds,41.62959696,0.0,0,1
+FR-RL,head,O03 7,bounds,24.8090663,0.0,0,1
+FR-RL,head,O03 8,bounds,6.79351565,0.0,0,1
+FR-RL,head,O03 9,surface,10.81410614,0.0,0,1
+FR-RL,hex shank,O01,bounds,11.55121679,0.0,0,1
+FR-RL,hex shank,O02,surface,3.63953945,0.0,0,1
+FR-RL,hex shank,L08,bounds,8.75121669,0.0,0,1
+FR-RL,hex shank,roller 2,bounds,19.4753497,0.0,0,1
+FR-RL,hex shank,roller 3,bounds,32.79768129,0.0,0,1
+FR-RL,hex shank,roller 4,bounds,27.30077819,0.0,0,1
+FR-RL,hex shank,roller 5,bounds,40.28875116,0.0,0,1
+FR-RL,hex shank,roller 6,bounds,40.28875116,0.0,0,1
+FR-RL,hex shank,roller 7,bounds,24.85213981,0.0,0,1
+FR-RL,hex shank,roller 8,bounds,7.22855027,0.0,0,1
+FR-RL,hex shank,roller 9,bounds,1.69327262,0.0,0,1
+FR-RL,hex shank,O03 2,bounds,19.40317984,0.0,0,1
+FR-RL,hex shank,O03 3,bounds,34.77228826,0.0,0,1
+FR-RL,hex shank,O03 4,bounds,28.68102084,0.0,0,1
+FR-RL,hex shank,O03 5,bounds,41.39437539,0.0,0,1
+FR-RL,hex shank,O03 6,bounds,42.03959696,0.0,0,1
+FR-RL,hex shank,O03 7,bounds,25.2190663,0.0,0,1
+FR-RL,hex shank,O03 8,bounds,7.20351565,0.0,0,1
+FR-RL,hex shank,O03 9,bounds,0.84838085,0.0,0,1
+FR-RL,hex grip,O01,bounds,12.02497834,0.0,0,1
+FR-RL,hex grip,O02,surface,5.37689002,0.0,0,1
+FR-RL,hex grip,L08,bounds,9.22497824,0.0,0,1
+FR-RL,hex grip,roller 2,bounds,19.94911124,0.0,0,1
+FR-RL,hex grip,roller 3,bounds,33.27144283,0.0,0,1
+FR-RL,hex grip,roller 4,bounds,27.77453974,0.0,0,1
+FR-RL,hex grip,roller 5,bounds,37.80875116,0.0,0,1
+FR-RL,hex grip,roller 6,bounds,37.80875116,0.0,0,1
+FR-RL,hex grip,roller 7,bounds,22.37213981,0.0,0,1
+FR-RL,hex grip,roller 8,bounds,4.74855027,0.0,0,1
+FR-RL,hex grip,roller 9,bounds,2.16703416,0.0,0,1
+FR-RL,hex grip,O03 2,bounds,19.87694138,0.0,0,1
+FR-RL,hex grip,O03 3,bounds,35.24604981,0.0,0,1
+FR-RL,hex grip,O03 4,bounds,29.15478239,0.0,0,1
+FR-RL,hex grip,O03 5,bounds,38.91437539,0.0,0,1
+FR-RL,hex grip,O03 6,bounds,39.55959696,0.0,0,1
+FR-RL,hex grip,O03 7,bounds,22.7390663,0.0,0,1
+FR-RL,hex grip,O03 8,bounds,4.72351565,0.0,0,1
+FR-RL,hex grip,O03 9,bounds,1.32214239,0.0,0,1
+FR-RL,float -1,O01,surface,0.0,0.0,0,1
+FR-RL,float -1,O02,surface,0.16,0.0,0,1
+FR-RL,float -1,O03,surface,0.004,0.0,0,1
+FR-RL,float -1,roller 2,surface,2.58870632,0.0,0,1
+FR-RL,float -1,roller 3,bounds,6.58476335,0.0,0,1
+FR-RL,float -1,roller 4,bounds,20.77213971,0.0,0,1
+FR-RL,float -1,roller 5,bounds,36.20875106,0.0,0,1
+FR-RL,float -1,roller 6,bounds,36.20875106,0.0,0,1
+FR-RL,float -1,roller 7,bounds,20.77213971,0.0,0,1
+FR-RL,float -1,roller 8,bounds,6.69790043,0.0,0,1
+FR-RL,float -1,roller 9,surface,2.60557912,0.0,0,1
+FR-RL,float -1,O03 2,surface,6.33102347,0.0,0,1
+FR-RL,float -1,O03 3,bounds,8.55937033,0.0,0,1
+FR-RL,float -1,O03 4,bounds,20.38372862,0.0,0,1
+FR-RL,float -1,O03 5,bounds,37.31437529,0.0,0,1
+FR-RL,float -1,O03 6,bounds,37.95959686,0.0,0,1
+FR-RL,float -1,O03 7,bounds,21.1390662,0.0,0,1
+FR-RL,float -1,O03 8,bounds,9.26634562,0.0,0,1
+FR-RL,float -1,O03 9,surface,6.34003454,0.0,0,1
+FR-RL,excess float,land,surface,0.0,0.031533213,1,1
+FR-RL,float 1,O01,surface,0.16,0.0,0,1
+FR-RL,float 1,O02,surface,0.0,0.0,0,1
+FR-RL,float 1,O03,surface,0.004,0.0,0,1
+FR-RL,float 1,roller 2,surface,2.60557912,0.0,0,1
+FR-RL,float 1,roller 3,bounds,6.69790043,0.0,0,1
+FR-RL,float 1,roller 4,bounds,20.77213971,0.0,0,1
+FR-RL,float 1,roller 5,bounds,36.20875106,0.0,0,1
+FR-RL,float 1,roller 6,bounds,36.20875106,0.0,0,1
+FR-RL,float 1,roller 7,bounds,20.77213971,0.0,0,1
+FR-RL,float 1,roller 8,bounds,6.58476335,0.0,0,1
+FR-RL,float 1,roller 9,surface,2.58870632,0.0,0,1
+FR-RL,float 1,O03 2,surface,6.34003454,0.0,0,1
+FR-RL,float 1,O03 3,bounds,8.67250741,0.0,0,1
+FR-RL,float 1,O03 4,bounds,20.38372862,0.0,0,1
+FR-RL,float 1,O03 5,bounds,37.31437529,0.0,0,1
+FR-RL,float 1,O03 6,bounds,37.95959686,0.0,0,1
+FR-RL,float 1,O03 7,bounds,21.1390662,0.0,0,1
+FR-RL,float 1,O03 8,bounds,9.15320854,0.0,0,1
+FR-RL,float 1,O03 9,surface,6.33102347,0.0,0,1
+FR-RL,excess float,land,surface,0.0,0.031533213,1,1

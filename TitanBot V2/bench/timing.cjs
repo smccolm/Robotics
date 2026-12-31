@@ -22,21 +22,19 @@ fs.mkdirSync('.cache',{recursive:true});
     await p.goto('http://127.0.0.1:'+(process.env.TITAN_PORT||8790)+'/#control-timing');
     await el('Panel').waitFor();
     await p.waitForFunction(()=>document.getElementById('axCase').value==='after');
-    assert.match(await el('Before').innerText(),/Still enabled/);
+    assert.ok(await el('Before').isHidden());
     assert.match(await el('After').innerText(),/Cut at 9.340 ms/);
     await snap('pulseAY');
-    await el('Variant').selectOption('0');
+    assert.equal(await el('Variant').count(),0);
     await el('Case').selectOption('silent');
-    assert.match(await el('Before').innerText(),/Cut at 24.820 ms/);
-    await el('Variant').selectOption('1');
-    assert.match(await el('Before').innerText(),/Cut at 9.820 ms/);
+    assert.ok(await el('Before').isHidden());
     await p.screenshot({path:'.cache/ax-screen.png',fullPage:true});
     for(const name of Object.keys(files[1].examples)){
       await el('Case').selectOption(name);
       for(const phase of [0,19]){
         await move('Phase',phase);
         assert.equal(await el('Offset').innerText(),phase*50+' µs');
-        for(const [i,id] of ['Before','After'].entries()){
+        for(const [i,id] of [[1,'After']]){
           const r=files[i].examples[name][phase];
           const cuts=r.events.filter(([,k])=>k==='EN'||k==='OE').map(e=>e[0]);
           for(const t of new Set([...cuts,...cuts.map(c=>Math.max(0,c-1)),r.end_us])){
@@ -90,7 +88,7 @@ fs.mkdirSync('.cache',{recursive:true});
     await p.goto('http://127.0.0.1:'+(process.env.TITAN_PORT||8790)+'/#clock-loss');
     const bb=id=>p.locator('#bb'+id);
     await bb('Choices').waitFor();
-    assert.match(await el('Before').innerText(),/0.579 ms late/);
+    assert.ok(await el('Before').isHidden());
     assert.match(await el('After').innerText(),/0.230 ms early/);
     assert.equal(await el('Study').getAttribute('href'),'/Reset.md');
     assert.equal(await el('Data').getAttribute('href'),'/bb-watchdog.csv');
@@ -107,7 +105,7 @@ fs.mkdirSync('.cache',{recursive:true});
       for(const t of [0,990]){
         await bb('Phase').evaluate((s,n)=>{s.value=n;s.dispatchEvent(new Event('input'))},t);
         assert.equal(await bb('Offset').innerText(),t+' µs');
-        for(const [i,id] of ['Before','After'].entries()){
+        for(const [i,id] of [[1,'After']]){
           const row=datasets[i].find(r=>!r.lag_us&&r.case===name&&r.phase_us===t&&r.rc_hz===136000&&r.pad_delay_us===40);
           const panel=await el(id).innerText();
           for(const [label,key,none] of [['Reset','reset_us','No reset'],['Off','release_us','No release']]){
@@ -143,6 +141,6 @@ fs.mkdirSync('.cache',{recursive:true});
     assert.equal(await el('Study').getAttribute('href'),'/Pulse.md');
     assert.ok(await bb('Choices').isHidden());
     assert.deepEqual(errors,[]);
-    console.log('Three builds, two RTC configurations, 15 timing scenarios, ten clock failures, 15 receiver tests, pin transitions at two offsets, deep link, switching and narrow view passed.');
+    console.log('Compact hardware and RTC, 15 timing scenarios, ten clock failures, 15 receiver tests, pin transitions at two offsets, deep link, switching and narrow view passed.');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

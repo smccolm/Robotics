@@ -14,9 +14,22 @@ def buying():
         ("B62",22,"Two outlet nuts, four AF02 nuts, sixteen M3 nuts in cradle feet. Gauge before use."),
         ("B36",4,"Cut header stock for short links where the tail spans both boards. Check reach.")]:
         items[k].update(quantity=str(qty),verification=why)
+    from compact_probes import PN
+    del items["Q-5"]
+    items["Q-4"].update(item="NT0–NT9, Q01 J2–J11",part_no=PN,quantity="10",
+        evidence="SEMITEC F micro fig. 1, Compact BE",
+        verification="Specify AWG38 insulated pair per probes.csv. Confirm tip size, exit pitch, bend, OD and nickel termination process. Quote required.",
+        model_groups="Thermal/Bead-0 to Bead-9")
+    items["B75"]["model_groups"]="Q01 feet, Q02 tiles and ten probe bonds"
     def buy(k,name,q,p,maker,link,check):
         items[k]=dict(id=k,item=name,quantity=q,part_no=p,supplier=maker,url=link,
                       evidence="AF candidate",verification=check,model_groups="AF")
+    for key,n,w,code,sku,ports in (
+        ("BE01",20,30,"30TCW25","11614884","QT0 to QT9 / J2 to J11"),
+        ("BE02",4,26,"26TCW25","11614778","TEMP / J1")):
+        buy(key,"Q01 tinned links, "+ports,str(n)+" cuts",code,"Remington Industries via DigiKey",
+            "https://www.digikey.com/en/products/detail/remington-industries/"+code+"/"+sku,
+            f"Solid {w} AWG tinned copper. Trim to 5.60 mm installed. Verify plated holes on both boards. See Probes.md.")
     buy("AF03","Canopy fastener",4,"CB3-20","MISUMI",
         "https://us.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB3-20","M3 x 20. Retain B62 nuts.")
     buy("AF10","Switch",2,"7201SYCQE","DigiKey",
@@ -24,8 +37,8 @@ def buying():
         "Include mounting hardware. Check pin order, DC inrush and low-current wetting before selection.")
     def dk(k,name,q,p,check):
         buy(k,name,q,p,"DigiKey","https://www.digikey.com/en/products/result?keywords="+p,check)
-    items["B10"].update(evidence="DevKitC-1 v1.1 DXF and WROOM-1U Fig 10-2",
-        model_groups="ESP32 S3 1U|USB|DevKit strip|DevKit pins|AQ module and socket",
+    items["B10"].update(evidence="DevKitC-1 v1.1 DXF and schematic, WROOM-1U Fig 10-2",
+        model_groups="ESP32 S3 1U|B10 populated board and Micro-B ports|DevKit strip|DevKit pins|AQ module and socket",
         verification="44 holes, 22.86 row spacing. Inspect installed header, USB reach, socket center and shield relief on the 1U revision.")
     items["B12"].update(evidence="Adafruit C933 drawing and AQ fit study",
         model_groups="UFL mast|RF washer|RF nut|AQ_plug|AQ_crimp|AQ_ferrule|RF",
@@ -136,6 +149,18 @@ def making():
     for r in old:
         n=r["id"]
         if n in retired:continue
+        if n.startswith(("O01-","O02-")):
+            key="Rim-"+("Inner-" if n.startswith("O01-") else "Outer-")+n[4:]
+            rim=cq.importers.importStep(str(FAB/(key+".step"))).val()
+            box=rim.BoundingBox()
+            r.update(solid=key+".step",volume_mm3=round(rim.Volume(1e-7),4),
+                     x_mm=round(box.xlen,4),y_mm=round(box.ylen,4),z_mm=round(box.zlen,4),
+                     route="Spline posts with R0.60 root blends. MJF PA12 candidate. "+r["route"])
+        if n=="K01-cap":
+            cap=cq.importers.importStep(str(FAB/"Compact-cap.step")).val()
+            r.update(solid="Compact-cap.step",volume_mm3=round(cap.Volume(),4),
+                     route="Compact V2 spline pockets. Print white PA12 or fit-test in resin. Gauge the bore and thrust land.")
+            r["additional"]="Compact-cap.stl"
         if n=="D003":r["quantity"]="8"
         if n in ("D030","D031"):r["route"]=r["route"].replace("D027","AU01")
         if r["material"].startswith(("6061","7075")):
@@ -146,9 +171,24 @@ def making():
                 material,method="PA12","MJF then finish contact faces, taps and bores. Repeat leveling and hot creep checks."
             if n in ("AB03","AB04"):
                 material,method="POM-C","Machine only after spline and bushing coupon. Test slip at peak jaw load."
-            if n in ("D057","D059","D061","D063","O08","O04"):
+            if n in ("D057","D059","D061","D063","O08"):
                 material,method="PEEK candidate","Keep original wheel CAD. Finish-machine bearing and axle fits. Pending fit, overmould and load validation."
             r.update(material=material,route=method,supplier="PCBWay RFQ")
+        if n=="O03":
+            pin=cq.importers.importStep(str(FAB/"O03.step")).val()
+            r.update(solid="O03.step",volume_mm3=round(pin.Volume(1e-7),4),
+                     x_mm=3.06,y_mm=3.06,z_mm=33.60,
+                     route="Matched Compact axle only. Turn, age, finish grind. M2.5 x 0.45, 5 turns, 1.36 AF socket. Seat head 0.22 below lip. Gauge drive torque.")
+        if n=="O04":
+            core=cq.importers.importStep(str(FAB/"O04.step")).val()
+            r.update(solid="O04.step",additional="O04.stl",volume_mm3=round(core.Volume(1e-7),4),
+                     x_mm=6.2,y_mm=6.2,material="Tough SLA resin candidate",supplier="In house",
+                     route="Print six keyways. Clean and post-cure before finishing both seats from one bore datum. Gauge after casting. See O04.svg and Wheels.md.")
+        if n=="O05":
+            tread=cq.importers.importStep(str(FAB/"O05.step")).val()
+            r.update(solid="O05.step",material="Cast silicone candidate",supplier="In house",
+                     volume_mm3=round(tread.Volume(1e-7),4),
+                     route="Test resin compatibility. Seal both seats. Fill all six closed-ended keys before bearing installation. See Wheels.md.")
         result.append(r)
     tray=cq.importers.importStep(str(FAB/"AU01.step")).val()
     bounds=tray.BoundingBox()

@@ -32,13 +32,11 @@ def compare(shapes,wires,verbose=False,factory=("W001","W002")):
             common=0.
             if d<=1.e-5:
                 common=abs(a.intersect(b).Volume())
-            # Only the same probe bead or its own factory core may contain jacket.
+            # Only factory pack cores may embed in their own jacket.
             if other in names:
                 limit=0.
             elif wire.startswith("W00") and other in {name+"_tail_0",name+"_tail_1"}:
                 limit=.01
-            elif wire in wires and wires[wire]["group"]=="NTC" and other==wires[wire]["from_parts"][0]:
-                limit=.005
             else:limit=1.e-5
             row=[wire,other,round(d,7),round(common,8),limit]
             rows.append(row)
@@ -100,11 +98,13 @@ def complete():
     import power_fit
     import wire_spacing
     import host_access
+    import be_probe_fit
     fitted=installed()
     compact_audit.run(fitted)
     power_fit.run(fitted)
     run(fitted)
     host_access.run(fitted)
+    be_probe_fit.run(fitted)
     wire_spacing.run(fitted)
 
 

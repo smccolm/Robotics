@@ -5,6 +5,7 @@ import json,zipfile,sys
 from hashlib import sha256
 from compact_source import assembly,ROOT,OUT,FAB,np
 from compact_model import placement
+from compact_rims import fitted_rim, REPLACED
 from compact_ends import jacket,joints
 from design import finish_step,save
 
@@ -21,7 +22,20 @@ def build():
         pose=placement(key)
         if not pose or g in ("Rear","LoopLeads","Harness"):continue
         if g not in groups:groups[g]=cq.Assembly(name=g)
-        groups[g].add(item,name=n,loc=cq.Location(pose[1])*loc,color=col)
+        if pose[0]=="drive" and n.startswith(REPLACED):
+            groups[g].add(fitted_rim(key),name=n,color=col)
+        else:
+            if key=="Base/ESP32_S3_1U_1":
+                from devkit import MASK
+                col=cq.Color(MASK)
+            groups[g].add(item,name=n,loc=cq.Location(pose[1])*loc,color=col)
+    import devkit, servo_exits
+    runs=json.loads((OUT/"af-wires.json").read_bytes())
+    for name,body,color in (*devkit.parts(),*servo_exits.parts(runs)):
+        groups["Base"].add(body,name=name.split("/")[1],color=cq.Color(color))
+    from compact_probes import bodies
+    for name,body,color in bodies():
+        groups["Thermal"].add(body,name=name.split("/")[1],color=cq.Color(color))
     from power_entry import replacements
     for name,(body,color) in replacements().items():
         groups["Servo"].add(body,name=name.split("/")[1],color=cq.Color(color))
@@ -31,7 +45,7 @@ def build():
     robot.add(cq.Assembly.load(str(FAB/"AM02.step")),name="PanHead")
     ends=cq.Assembly(name="Terminations")
     leads=cq.Assembly(name="Leads")
-    for w in json.loads((OUT/"af-wires.json").read_bytes()):
+    for w in runs:
         print("Wire",w["name"],flush=True)
         body=jacket(w)
         leads.add(body,name=w["name"],color=cq.Color(w["color"]))

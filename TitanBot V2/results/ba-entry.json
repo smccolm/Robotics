@@ -29,7 +29,7 @@
   },
   "seat": {
     "moving": 515,
-    "fixed": 1547,
+    "fixed": 1691,
     "driver_pairs": 2,
     "tool_above_mm": 8.01,
     "approach_mm": 12.0,
@@ -66,8 +66,8 @@
       "margin": 0.4
     }
   ],
-  "step": "33aa22003d1da778dc7190f0d1bc54d1009898739d4dc3bbb129846fa0790503",
-  "routes": "87caa87084f82a0d8c95dc5c7b951704801c963180c581656e33ffc9723ebcdc",
+  "step": "69a520d2de41ac66922160ab9ca0e626a04b2e282cd85ec1fb67d759146b0a8d",
+  "routes": "c0b4b163d1c2a9b9916ef97323342627454454b55b72fb794facff729cd35656",
   "tools": "f0ecdb653af63abe4708bde464a542bee96ae1a1ac0d9a747789c0f5a49d2ba7",
   "positions": [
     {

@@ -32,7 +32,7 @@ export function driverView(scene,parts,mat,pads,report,csv,draw,frame){
   const root=new T.Group(),nodes=[],pins={L:[],R:[]};
   root.visible=false;scene.add(root);
   let side='L',mode='seated',key='SLP',labels=true;
-  const lit=new T.MeshStandardMaterial({color:0x218977,emissive:0x51f5cf,metalness:.4,roughness:.23,side:T.DoubleSide});
+  const lit=new T.MeshStandardMaterial({color:0x218977,toneMapped:false,emissive:0x51f5cf,metalness:.4,roughness:.23,side:T.DoubleSide});
   const add=(item,owner,link,dz)=>{
     nodes.push({item,owner,link,dz,base:item.material});root.add(item);
   };
@@ -137,9 +137,9 @@ export function driverView(scene,parts,mat,pads,report,csv,draw,frame){
   function scope(){
     if(!root.visible||!plot.clientWidth)return;
     const c=report.cases.find(d=>d.id===$('Case').value);
-    const [start,old,cut,source]=c.traces[+time.value];
+    const [start,,cut,source]=c.traces[+time.value];
     const result=t=>t===null?(c.width?'miss':'on'):'+'+(t-start)+' µs';
-    $('Result').textContent='Polling '+result(old)+'   ·   Revised '+result(cut)+(source?' ('+source+')':'');
+    $('Result').textContent='Motor enable '+result(cut)+(source?' ('+source+')':'');
     $('Stamp').textContent=start+' µs';
     time.disabled=!c.width;
     $('Note').textContent=(c.width?c.width+' µs low. '+c.early+' of '+c.trials+' cases cut before release. ':'No fault. '+c.cut+' of '+c.trials+' false cuts. ')+
@@ -169,8 +169,7 @@ export function driverView(scene,parts,mat,pads,report,csv,draw,frame){
       ctx.stroke();
     }
     wave(4,'nFAULT','#fbbe76',c.width?start:null,start+c.width);
-    wave(29,'Old EN','#b6cadd',old,null);
-    wave(54,'New EN','#5fe7c7',cut,null);
+    wave(46,'EN','#5fe7c7',cut,null);
   }
   $('Case').onchange=time.oninput=scope;
   function scrub(e){

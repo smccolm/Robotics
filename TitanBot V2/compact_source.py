@@ -1,5 +1,6 @@
 """Read the verified AE STEP once. Store display meshes in chassis coordinates.
-Never rebuild a wheel or approximate its rollers in the compact model.
+Compact-specific rim halves, inserts and rollers with bearings replace their source
+parts at installation in compact_assembly and compact_model.
 """
 from hashlib import sha256
 import zipfile, json, re

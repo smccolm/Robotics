@@ -8,24 +8,22 @@ export function heatView(){
   const chart=$('atChart'),panel=$('atPanel'),plot=$('atPlot'),axis=$('atTime');
   const labels=[...$('atTiles').querySelectorAll('b')];
   const controls=['atTest','atDesign','atH','atAmbient'].map($);
-  let record,profile,series,all=true,records,pending,base;
+  let record,profile,series,all=true,records,pending;
   const isStop=()=>['latched','release'].includes(record.load);
   const until=()=>series.at(-1)[0];
   function setup(){
     if(!records||chart.hidden)return;
     record=records.find(r=>r.ambient===+$('atAmbient').value&&r.h===+$('atH').value&&r.load===$('atTest').value);
     profile=record.profiles.find(p=>p.design===$('atDesign').value);
-    const compare=profile.design==='slow'?'bare_slow':'revised';
-    base=record.profiles.find(p=>p.design===compare);
     series=profile.curve.filter(r=>all||r[0]<=60);
     axis.max=series.length-1;
     axis.value=axis.max;axis.disabled=false;
     $('atEarly').setAttribute('aria-pressed',String(!all));
     $('atAll').setAttribute('aria-pressed',String(all));
-    const guard=profile.guard||record.guard;
+    const guard=profile.guard;
     const cut=guard.ms/1000;
     const event=$('atEvent');
-    event.querySelector('strong').textContent=isStop()?'Energy limit at '+stamp(cut)+(profile.guard||profile.design==='revised'?' · sensor at cut '+guard.measured.toFixed(1)+' °C':''):
+    event.querySelector('strong').textContent=isStop()?'Energy limit at '+stamp(cut)+(profile.guard?' · sensor at cut '+guard.measured.toFixed(1)+' °C':''):
       record.load==='idle'?'Actuators off':'Overload with protection bypassed in simulation';
     event.querySelector('span').textContent={
       latched:'3.03 A servo demand ends. Logic continues at 1.54 A.',
@@ -42,7 +40,7 @@ export function heatView(){
       small:'Half the deck area for heat spreading. Same package resistance and full contact.',
       lost:'No heat reaches the sink. The retaining walls still obstruct airflow. Inspect the bond before use.',
       weak:'Half the contact area, reduced airflow and twice the resistance to the top of the package.',
-      slow:'Half the deck area and 24 K/W to the ground pads. Compare AT under the same conditions.',
+      slow:'Half the deck area and 24 K/W to the ground pads.',
       bare_slow:'Half the deck area and 24 K/W to the ground pads, without sink or retaining walls.'
     }[profile.design]||'Cold start. The bond is the surface under a sensor. Readings lag behind it. Check real cooling before use.';
     draw();
@@ -63,11 +61,8 @@ export function heatView(){
     const y=v=>bottom-(bottom-top)*(v-15)/118;
     const sample=series[+axis.value];
     const cx=x(sample[0]);
-    const match=base.curve.find(r=>r[0]===sample[0]);
-    const delta=match?sample[1]-match[1]:null;
     const temp=sample.length===9&&profile.design!=='lost'?'Sink '+sample[8].toFixed(1)+' °C':'';
-    const paired=['fitted','weak','lost','slow'].includes(profile.design);
-    $('auDelta').textContent=[temp,paired?(match?'Logic '+(delta>0?'+':'')+delta.toFixed(1)+' °C vs bare':'Bare run ended at 125 °C'):''].filter(Boolean).join(' · ');
+    $('auDelta').textContent=temp;
     $('auDelta').hidden=!$('auDelta').textContent;
     $('atStamp').textContent=stamp(sample[0]);
     values(sample).forEach((v,i)=>labels[i].textContent=v.toFixed(1)+' °C');
@@ -133,12 +128,11 @@ export function heatView(){
     if(!active)return;
     resize();
     if(records)return setup();
-    pending??=Promise.all(['at','au'].map(key=>fetch('/'+key+'-traces.json').then(r=>{
-      if(!r.ok)throw Error(r.status);return r.json()
-    }))).then(([old,current])=>old.map(row=>{
-      const group=current.find(g=>g.h===row.h&&g.ambient===row.ambient);
-      return {...row,profiles:[...row.profiles,...group.profiles.filter(p=>p.load===row.load)]};
-    }));
+    pending??=fetch('/au-traces.json').then(r=>{
+      if(!r.ok)throw Error(r.status);return r.json();
+    }).then(data=>data.flatMap(({ambient,h,profiles})=>
+      [...new Set(profiles.map(p=>p.load))].map(load=>({ambient,h,load,profiles:profiles.filter(p=>p.load===load)}))
+    ));
     pending.then(rows=>{records=rows;setup()}).catch(()=>{
       pending=null;$('atWarning').textContent='Temperature data unavailable. Reopen Heat to retry.';
     });

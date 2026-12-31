@@ -54,10 +54,10 @@ def spindle(t, i):
     return Pose(z, 360 * (5 - turns), gap, turns, b <= u <= c)
 
 
-def driver(hexagonal):
+def driver(hexagonal, bit_tip=16.58):
     # Witness stripe sits on one side of the handle. Both parts rotate together.
     if hexagonal:
-        bit = hexagon(1.30, 16.58, 21).union(tube(1.12, 20.85, 41))
+        bit = hexagon(1.30, bit_tip, 21).union(tube(1.12, 20.85, 41))
         lo, hi = 24, 42
     else:
         bit = tooling()

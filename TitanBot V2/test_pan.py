@@ -59,7 +59,12 @@ class PanAssembly(unittest.TestCase):
         # Motor, encoder, sonar, BLE, blower, battery, edge links, servo and probe ends.
         term_count=8+8+4+4+3+2+18+12+9+20
         self.assertEqual(installed["groups"]["Terminations"],term_count)
-        self.assertEqual(installed["items"],term_count+6+1911-4-2+len(parts)+len(radio)+len(terminations)
+        # Three ribbon envelopes and two solid USB blocks have been replaced.
+        jackets={n for n in ids if n.startswith("Base/MG90D_pigtail_")}
+        controller={n for n in ids if n.startswith("Base/B10_")}
+        self.assertEqual(len(jackets),9)
+        self.assertFalse(ids & {"Base/USB_1","Base/USB_2"})
+        self.assertEqual(installed["items"],len(controller)+len(jackets)-5+term_count+6+1911-4-2+len(parts)+len(radio)+len(terminations)
                          -len(retired)+len(cooler)-8+len(sensor)+deck_delta)
         self.assertEqual(installed["items"],len(ids)+len(report("af-wires")))
         make={p["id"]:p for p in read(FAB/"make.csv")}

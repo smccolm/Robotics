@@ -334,7 +334,7 @@ def regression():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene", "studio", "continuity", "host", "power_entry", "lead", "servo", "saddle", "compact", "compact_drive","xh","heat","sonar","coax","imu","drivers","timing","rtc","cradle","cradle_motion","pan","aj_scope"):
+    for js in ("lab", "scene", "studio", "continuity", "host", "probes", "power_entry", "lead", "servo", "saddle", "compact", "compact_drive","xh","heat","sonar","coax","imu","drivers","timing","rtc","cradle","cradle_motion","pan","aj_scope"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -561,6 +561,18 @@ def pack():
             "edge_study.py",
             "rear_mount.py", "rear_cad.py", "rear_study.py", "balance_study.py",
             "foot_trials.py", "support_foot.py", "foot_cad.py", "mounted_fea.py", "mounted_report.py",
+            "compact_probes.py","be_probe_fit.py","probe_study.py","renders/probeBE.png",
+            "compact_demo.py","compact_wheel.py","compact_explosion.py","compact_rims.py","compact_post.py","compact_post_fea.py","compact_clearance.py","web/post_stress.js","results/post-Outer.json","results/post-Inner.json","results/post-Inner.csv","results/post-Outer.csv","results/compact-clearance.json","results/compact-clearance.csv","fabrication/compact/O03.step","compact_core.py","compact_roller.py","compact_roller_verify.py","compact_bearing_view.py","compact_core_fit.py","fabrication/compact/O04.step","fabrication/compact/O04.svg","fabrication/compact/O04.stl","fabrication/compact/O05.step","fabrication/compact/MR52ZZ.step","compact_cap.py","fabrication/compact/Compact-cap.step","fabrication/compact/Compact-cap.stl","compact_rim_fit.py","compact_root_sections.py",
+            "web/compact_lab.js","web/compact_replay.js","web/compact_wheels.js","web/compact_bearing.js","web/wheel_sequence.js","web/studio_light.js",
+            "bench/compact_wheels.cjs","test_compact_wheels.py","fabrication/compact/wheels.bin","fabrication/compact/Wheels.md",
+            "renders/wheelCompact.png","renders/wheelRoot.png","renders/wheelDome.png",
+            "devkit.py","servo_exits.py","sourcing/devkit-top.csv","sourcing/devkit-outline.csv","renders/controllerB10.png",
+            *(f"results/compact-{n}.json" for n in ("wheels","demo","studio","sections","rim-fit","explosion","core","roller","bearing")),
+            *(f"results/compact-{n}.csv" for n in ("paths","register","roots","core","keys","webs")),
+            *(f"fabrication/compact/Rim-{side}-{pair}.step" for side in ("Inner","Outer") for pair in ("FL-RR","FR-RL")),
+            "results/be-fit.json","results/be-mounts.csv","results/be-alignment.csv","results/be-exit.csv",
+            "results/be-transfer.csv","results/be-ramp.csv","results/be-study.json",
+            "fabrication/compact/probes.csv","fabrication/compact/probe-links.csv",
             "host_access.py","host_study.py","test_bd.py","web/host.js",
             "results/bd-access.json","results/bd-heat.csv","results/bd-lap.csv","results/bd-bores.csv","results/bd-form.csv","results/bd-seat.csv","results/bd-tool.csv",
             "host_form.py","host_leads.py","renders/hostBD.png","fabrication/compact/host-leads.csv","fabrication/compact/BD02.step","fabrication/compact/BD02.stl","fabrication/compact/Host.md",
@@ -1179,8 +1191,8 @@ def main():
         call(PY,"ak_board.py")
         call("docker","run","--rm","--network","none","--mount",
              f"type=bind,source={BASE},target=/work","titan-v2-tools:local","sh","toolchain/ak.sh")
-        for part in ("compact_source","compact_controls","motor_cradle","cradle_setter","cradle_fork","cradle_check","cradle_access","cradle_sequence","cradle_register","cradle_fea","imu_mount","bridge_card","compact_parts","ak_cad","pan_cad","compact_wires","host_form","compact_model",
-                     "pan_fit","pan_vision","pan_fea","pan_pickup","ak_fit","ak_loops","compact_fit","coax_fit","xh_fit","compact_fea","deck_flex","compact_assembly","wire_solids","compact_report","cradle_card","ag_heat","ag_links","ag_study","au_fit","au_study","au_direct"):
+        for part in ("compact_source","compact_controls","motor_cradle","cradle_setter","cradle_fork","cradle_check","cradle_access","cradle_sequence","cradle_register","cradle_fea","imu_mount","bridge_card","compact_parts","ak_cad","pan_cad","compact_wires","host_form","compact_rims","compact_cap","compact_core","compact_bearing_view","compact_roller_verify","compact_clearance","compact_post_fea","compact_rim_fit","compact_root_sections","compact_model","compact_demo",
+                     "pan_fit","pan_vision","pan_fea","pan_pickup","ak_fit","ak_loops","compact_fit","coax_fit","xh_fit","compact_fea","deck_flex","compact_assembly","compact_wheel","compact_core_fit","compact_explosion","wire_solids","compact_report","cradle_card","ag_heat","ag_links","ag_study","au_fit","au_study","au_direct"):
             if part=="wire_solids":call(PY,"wire_solids.py","--all")
             else:call(PY,part+".py")
         call(PY,"guard_trials.py","compact")
@@ -1188,6 +1200,7 @@ def main():
         call(PY,"compact_plane.py")
         call(PY,"compact_paths.py")
         call(PY,"host_study.py")
+        call(PY,"probe_study.py")
         call(PY,"imu_fit.py")
         call(PY,"imu_trials.py")
         call(PY,"bridge_fit.py")
@@ -1209,7 +1222,7 @@ def main():
         feedback_trials()
         call(PY,"sonar_trials.py")
         call(PY,"sonar_study.py")
-        call(PY,"-m","unittest","-v","test_compact","test_aw","test_ax","test_ay","test_az","test_ba","test_bb","test_bc","test_bd","test_imu","test_xh","test_at","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
+        call(PY,"-m","unittest","-v","test_compact","test_aw","test_ax","test_ay","test_az","test_ba","test_bb","test_bc","test_bd","test_compact_wheels","test_imu","test_xh","test_at","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
     if q.action in ("test", "rebuild"):
         verify()
 

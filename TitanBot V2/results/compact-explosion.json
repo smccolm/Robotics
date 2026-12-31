@@ -1,0 +1,35 @@
+{
+  "web": {
+    "FL": {
+      "filled_mm3": 73.74851055190196,
+      "missing_mm3": 0.0
+    },
+    "FR": {
+      "filled_mm3": 73.74851055190196,
+      "missing_mm3": 0.0
+    },
+    "RL": {
+      "filled_mm3": 73.74851055190196,
+      "missing_mm3": 0.0
+    },
+    "RR": {
+      "filled_mm3": 73.74851055190196,
+      "missing_mm3": 0.0
+    }
+  },
+  "steps": 1001,
+  "nut_samples": [
+    0,
+    19,
+    45,
+    91,
+    130
+  ],
+  "axis_envelope_gap_mm": 1.942481040452126,
+  "step": "69a520d2de41ac66922160ab9ca0e626a04b2e282cd85ec1fb67d759146b0a8d",
+  "sequence": "ad5c9f0bdb04e54f1eb1ec4f8a18c486cb16525460251867dc9d6882ed2ff1b4",
+  "cap": {
+    "Compact-cap.step": "083ff66cc7d60d1f355523f54ba16fcd405c3ea19cb5c22241b2413330cd2d02",
+    "Compact-cap.stl": "65a772e83bfc9638c0ee197a124b2b2aab0bbc09da9866c901a59e80062cbab8"
+  }
+}

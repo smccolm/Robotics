@@ -160,6 +160,10 @@ def harness():
             else:
                 path=[(x,-17.45-1.45*k,69.55-.5*k),(77-2.1*k,-17.45-1.45*k,69.55-.5*k),(85-2.1*k,-30,66-1.7*k),
                       (119,-30,66-1.7*k),(135.6-1.8*k,-30,57-1.8*k),(135.6-1.8*k,(-26.5 if k<0 else -22+2*k),47.1)]
+            if j==0:
+                from servo_exits import DROP
+                tx,ty,tz=terminals[end]
+                terminals[end]=(tx,ty,round(tz-DROP,4))
             wire(f"W{42+3*servo+j:03}",key,net,start,end,[(x,y,z),*path,terminals[end]],.55,26,3 if servo==2 else 6)
     import coax
     path,cuts,spans,length=coax.route()
@@ -175,24 +179,9 @@ def harness():
         k=f"NT{i}.{channel}"
         net,x,y,*_=PADS[k]
         assert net==w["net"]
-        # Register each pair horizontally on its installed end face. Preserve
-        # separation where both wires turn together towards the deck.
-        import paired_route as backup
-        from thermal_route import POINTS
-        cx,cy,cz=(POINTS if i<5 else backup.POINTS)[i%5]
-        half,spread=(.9,.085) if i in (5,6) else (1.15,.135)
-        shift=(-.0002,-.0002,.8,.8,0.)[i%5]
-        a=[cx+half,cy+(spread if channel==1 else -spread),cz+shift]
-        if i%5 in (0,1):
-            h=53.8 if i<5 else 52.6
-            pts=[(a[0]+(.65 if channel==1 else -.65),a[1]+(.35 if channel==1 else -.35),h),(61,y,h),(x,y,h)]
-        else:
-            h=50.45 if i<5 else 49.55
-            pitch={2:-21.865,3:23.135,4:.635}[i%5]
-            lane=pitch+(2.54 if i<5 else 0)+(.45 if channel==1 else -.45)
-            pts=[(a[0]+(.4 if channel==1 else -.4),a[1]+(.22 if channel==1 else -.22),h),
-                 (-94,lane,h),(-86,lane,h),(x,y,h)]
-        wire(tag,"NTC",net,w["start"]+" "+tag,k,[a,*pts,(x,y,46)],.06 if i in (5,6) else .08,38,1.6,
+        import compact_probes as probes
+        path,cuts=probes.run(i,channel,x,y)
+        wire(tag,"NTC",net,w["start"]+" "+tag,k,path,probes.JACKET,38,cuts,
              "#b47445" if channel==1 else "#307e80")
     # The AK end includes an exposed window in each power conductor.
     # Preserve full centreline and length for clearance and resistance.

@@ -1112,3 +1112,97 @@ article .row a {
   #awScope label{gap:6px}
   #awTime{min-width:45px}
 }
+
+/* Compact viewer */
+#compact:has(#demoPanel:not([hidden])) #afBar {display:none}
+#compact:has(#demoPanel:not([hidden])) #afStage {min-height:480px}
+#compact:has(#demoPanel:not([hidden])) #afHint {padding:7px 10px;background:#101a23ea;border-radius:6px;left:12px;right:auto}
+#compact:has(#demoPanel:not([hidden])) #afFacts {display:none}
+#wheel {grid-template-columns:minmax(0,1fr) clamp(294px,22vw,356px);gap:16px}
+#wheelStage {min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:clamp(530px,75vh,1050px);
+  background:radial-gradient(ellipse at 52% 45%,#697989,#344353 55%,#17232f 94%);border:1px solid #34404d;border-radius:15px;overflow:hidden}
+#wheelTabs,#wheelFoot,#wheelTools,#demoViews {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#wheelTabs {margin:14px 14px 0;padding:4px;border-radius:10px;background:#101a23ed;justify-self:start}
+#wheelTabs button {background:transparent;border:1px solid transparent;color:#ccdae5;min-height:32px;padding:0 10px}
+#wheelTabs button[aria-pressed=true],#wheelTabs button:hover {color:white;background:#354c5e}
+#wheelViewport {min-width:0;position:relative;cursor:grab}
+#wheelViewport:active {cursor:grabbing}
+#wheelViewport :is(canvas,img) {position:absolute;inset:0;width:100%;height:100%;touch-action:none;object-fit:contain}
+#wheelPoster {z-index:1;pointer-events:none}
+#wheelFoot {padding:5px 17px 14px;justify-content:space-between;color:#d5e3ee;font-size:12px}
+#wheelFit,#wheelCenter {min-height:31px;background:#162432}
+#wheelSection {display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+#wheelSection label {font-weight:600}
+#wheelSlice {flex:1;min-width:0;margin:0;height:30px;cursor:ew-resize}
+#wheelOffset {font:13px Consolas,monospace;color:var(--green);text-align:right;min-width:9ch}
+@media(max-width:520px){
+  #wheelSection {gap:6px}
+  #wheelFit,#wheelCenter {padding-inline:6px;font-size:11px}
+  #wheelOffset {font-size:12px}
+}
+#wheelInfo {display:flex;align-items:stretch;justify-content:flex-start;padding:22px;gap:17px;min-width:0}
+#wheelInfo h2 {font-size:26px;letter-spacing:-.7px}
+#wheelInfo h3,#demoPanel h3 {font-size:16px;margin:0}
+#wheelInfo p,#demoPanel p {font-size:13px;color:#b9c9d8;line-height:1.55}
+#wheelInfo #wheelProvenance {font-size:12px;color:var(--dim)}
+#wheelInfo small {font-size:11px;letter-spacing:1.8px;font-weight:600;color:var(--green)}
+#wheelStation {display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#wheelOptions {display:flex;gap:6px;flex-wrap:wrap;padding-block:14px;border-block:1px solid var(--line)}
+#wheelInfo :is(button,select,a),#demoPanel :is(button,select) {font-size:12px;min-height:34px;padding:0 10px}
+#wheelInfo select {min-width:0;max-width:100%}
+#wheelOptions select:first-child {flex:1}
+/* Keep the section and its dimensional notes together at inspection zoom. */
+#wheel:has([data-wheel="cutaway"][aria-pressed="true"]) #wheelInfo {gap:10px;padding:18px}
+#wheel:has([data-wheel="cutaway"][aria-pressed="true"]) #wheelOptions {padding-block:10px}
+#wheel:has([data-wheel="cutaway"][aria-pressed="true"]) #wheelInfo :is(button,a) {padding-inline:8px}
+#wheel:has([data-wheel="cutaway"][aria-pressed="true"]) #wheelReadings {gap:7px}
+#wheelStress {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#wheelStress select {min-width:0;font-size:12px;padding:8px}
+#wheelScale {height:9px;grid-column:1/-1;border-radius:4px;margin-top:7px}
+#wheelStress .scaleTicks {display:flex;grid-column:1/-1;justify-content:space-between;font-size:12px;color:#bed1df}
+#wheelInfo [aria-pressed=true],#demoViews [aria-pressed=true] {background:#1c393a;color:var(--green);border-color:var(--green)}
+#wheelReadings {display:grid;gap:9px;font-size:13px}
+#wheelReadings div,#wheelTransport div,#demoPanel label {display:flex;justify-content:space-between;align-items:center;gap:7px;color:#9db1c2}
+#wheelReadings b {color:#edf5f9;font-weight:600}
+#wheelTools {margin-top:auto}
+#wheelTools>* {flex:1;white-space:nowrap}
+#wheelTransport,#demoPanel {display:grid;gap:13px;min-width:0}
+#wheelTransport output,#demoClock {font:13px Consolas,monospace;color:var(--green)}
+#wheelTransport input,#demoAt {accent-color:var(--green);margin:0;width:100%;cursor:ew-resize}
+#wheelInfo #wheelPlay,#demoPanel #demoPlay {color:#102427;background:var(--green);min-width:76px}
+#compact:has(#demoPanel:not([hidden])) #afInfo {gap:10px}
+#compact:has(#demoPanel:not([hidden])) #afDesc {font-size:13px}
+#demoPanel {gap:11px}
+#demoManeuver,#demoError,#demoSensors div {display:flex;align-items:center;justify-content:space-between;gap:5px}
+#demoSensors,#demoError {font-size:12px;color:#aabfce}
+#demoSensors {display:grid;grid-template-columns:68px auto;gap:6px 12px;padding:10px;background:#101b24;border:1px solid #263846;border-radius:10px}
+#demoSensors svg {grid-row:span 3;align-self:center;width:68px}
+#demoSensors output,#demoError output {font:13px Consolas,monospace;color:var(--green)}
+#demoWheels {display:grid;gap:7px}
+#demoWheels .demoLegend {color:#91abba;font:12px system-ui}
+#demoWheels :is(span:nth-last-child(-n+2),output) {text-align:right}
+#demoWheels output {color:#aac6d6}
+#demoWheels div {display:grid;grid-template-columns:24px 1fr 48px 42px;align-items:center;font:13px Consolas,monospace}
+#demoWheels i {position:relative;height:6px;background:#283847;border-radius:4px}
+#demoWheels i:after {position:absolute;content:"";inset:0 auto 0 50%;border-radius:3px;width:var(--size);background:var(--green)}
+#demoWheels i.reverse:after {right:50%;left:auto;background:var(--amber)}
+#demoWheels b {text-align:right}
+#demoViews button {flex:1}
+@media(max-width:860px){
+  #wheel {grid-template-columns:minmax(0,1fr)}
+  #wheelStage {height:60vh;min-height:420px}
+  #wheelTabs {margin:8px 8px 0;gap:2px}
+  #wheelTabs button {font-size:12px;min-height:31px;padding:0 7px}
+  #wheelFoot {padding:4px 12px 10px}
+  #wheelHint {max-width:71%;font-size:11px}
+  #wheelInfo {padding:16px;gap:12px}
+  nav button {font-size:13px}
+}
+@media(max-width:600px){
+  header {height:64px;gap:10px}
+  header .subtitle {display:none}
+  h1 {font-size:21px}
+  #afFiles {gap:0}
+  #afFiles a:last-child {min-height:32px}
+  #afBar {max-height:110px;overflow:auto}
+}
