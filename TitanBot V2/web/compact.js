@@ -1,3 +1,4 @@
+import {pcbView} from '/compact_pcb.js';
 import {insulated} from '/lead.js';
 import {entryView} from '/power_entry.js';
 import {continuity} from '/continuity.js';
@@ -66,8 +67,8 @@ const views={
     [-56,-155,515],[-9,0,48],350,[['Terminations','144'],['Mating XH ports','10'],['Local sensor pairs','10']]],
   under:['Lower connections','Deck viewed from below with the lower chassis removed. The motor pairs, encoders and sonar unplug from this side.',
     [-30,-158,-440],[-7,0,44],345,[['Motor ports','4 × 2 pins'],['Encoder ports','2 × 4 pins'],['Sonar','4 pins']]],
-  deck:['Control deck','Top tracks are amber, bottom tracks cyan, inner signals violet. Open KiCad to see the filled VS, V5 and ground planes.',
-    [-10.5,-.01,500],[-10.5,0,46],324,[['PCB thickness','1.6 mm'],['Copper layers','4'],['Plated contact pads','264']]]
+  deck:['AF01 control deck','Four copper layers · 1.60 mm stack. Select a layer to inspect it on its own.',
+    [-10.5,-.01,500],[-10.5,0,45.2],324,[]]
 };
 let init;
 export function start(){return init??=mount()}
@@ -88,16 +89,18 @@ async function mount(){
   orbit.zoomToCursor=true;
   let pan=null,placeMeasure;
   const draw=()=>{if(!$('compact').hidden){pan?.capture();renderer.render(scene,cam);placeMeasure?.()}};
-  orbit.addEventListener('change',draw);
+  const pcb=pcbView(scene,cam,orbit,read,()=>resize(true));
+  orbit.addEventListener('change',()=>{if(!pcb.framing)draw()});
   let width=405,demoHeight=940,id='built';
-  function resize(){
+  function resize(frameOnly=false){
     const w=view.clientWidth,h=view.clientHeight;
     if(!w||!h)return;
-    const scale=id==='cooler'?.73+.016*( $('auHeight').disabled?0:+$('auHeight').value ):id==='deck'?.43:.6;
-    const ratio=w/h,u=Math.max(width,ratio*(id==='demo'?demoHeight:width*scale))/2;
+    const scale=id==='cooler'?.73+.016*( $('auHeight').disabled?0:+$('auHeight').value ):.6;
+    const ratio=w/h,u=(id==='deck'?pcb.frame(ratio):Math.max(width,ratio*(id==='demo'?demoHeight:width*scale)))/2;
     Object.assign(cam,{left:-u,right:u,top:u/ratio,bottom:-u/ratio});
-    renderer.setSize(w,h);
+    if(frameOnly!==true)renderer.setSize(w,h);
     cam.updateProjectionMatrix();draw();
+    if(id==='deck')pcb.annotate();
   }
   new ResizeObserver(resize).observe(view);
   scene.add(new T.HemisphereLight(0xf5f9ff,0xa4b9ca,1.5));
@@ -533,7 +536,10 @@ async function mount(){
         m.visible=!net||/^(AM_|AQ_|AK_|Base\/(BLE_module|MG90D_pigtail|Blower5015)|ServoPlug_|(Sleeve|Core|Terminal|Pin)_)/.test(m.name);
       }
     }
-    for(const [m,n] of traces)m.visible=net?n===net:id==='deck';
+    // The schematic wire overlay belongs to service views. The PCB has
+    // its own drilled, depth-tested artwork for each net on each foil.
+    for(const [m,n] of traces)m.visible=id!=='deck'&&!!net&&n===net;
+    if(id==='deck')pcb.highlight(net);
     for(const [m,w] of leads)m.visible=id==='controller'?false:id==='tap'?w.group==='JAW_R':net?w.net===net:id!=='deck'&&id!=='cooler'&&id!=='power'&&id!=='reservoir'&&
       (id!=='service'||!['RF','FAN','CAM','PAN','BLE'].includes(w.group))&&
       (id!=='under'||['FL','FR','RL','RR','BAT','PING','ENCF','ENCR'].includes(w.group));
@@ -659,7 +665,7 @@ async function mount(){
     const live=id==='drive',simulation=live||id==='demo';
     const scope=id==='studio'||id==='timing'||id==='scope'||id==='sonar'||id==='heat';
     displayHeat(id==='heat');
-    chassis.visible=!scope&&id!=='entry'&&id!=='drivers'&&id!=='imu'&&id!=='mount'&&id!=='plugs';
+    chassis.visible=!scope&&id!=='deck'&&id!=='entry'&&id!=='drivers'&&id!=='imu'&&id!=='mount'&&id!=='plugs';
     view.hidden=scope;displayScope(id==='scope');displayRange(id==='sonar');
     mountView(id==='mount');
     const [title,desc,position,target,span,metrics]=views[id];
@@ -676,9 +682,13 @@ async function mount(){
       g.visible=id==='deck'?k==='deck':['power','service'].includes(id)?k!=='roof':['under','reservoir'].includes(id)?['deck','electronics','switch'].includes(k):true;
     }
     isolate(cooling);
+    const deck=id==='deck';
+    orbit.maxZoom=deck?140:18;
+    select.options[0].textContent=deck?'All board nets':'All wiring';
+    for(const o of select.options)o.hidden=deck&&!!o.value&&!contacts[o.value];
     width=span;
     cam.zoom=1;cam.position.set(...(tap&&underside?[144,-40,22]:position));orbit.target.set(...target);
-    orbit.update();resize();trace();
+    orbit.update();pcb.show(deck);resize();trace();
     plugs(id==='plugs');
     sensors(id==='imu');
     drivers.show(id==='drivers');
@@ -689,7 +699,7 @@ async function mount(){
     if(id==='sonar')$('afHint').textContent='Drag to read both runs   ·   Simulation';
     gallery(id==='studio');
     entry(id==='entry');
-    $('afHint').hidden=id==='studio';
+    $('afHint').hidden=id==='studio'||deck;
     if(live){
       levers.MAIN.rotation.y=levers.CUT.rotation.y=0;
       run.open();
@@ -725,8 +735,8 @@ async function mount(){
     select.value='';show(b.dataset.af);
     history.replaceState(null,'',b.dataset.af==='studio'?'#compact-studio':'#view-'+b.dataset.af);
   });
-  window.addEventListener('leave-compact',()=>{if(id==='drive'||id==='demo')show('built')});
-  select.onchange=()=>{if(leads.some(([,w])=>w.name==='RF'&&w.net===select.value))show('feed');else if(select.value&&['built','guard'].includes(id))show('service');else trace()};
+  window.addEventListener('leave-compact',()=>{pcb.pause();if(id==='drive'||id==='demo')show('built')});
+  select.onchange=()=>{if(id==='deck')trace();else if(leads.some(([,w])=>w.name==='RF'&&w.net===select.value))show('feed');else if(select.value&&['built','guard'].includes(id))show('service');else trace()};
   switches();
   function inspectMount(){
     show('mount');

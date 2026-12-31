@@ -29,6 +29,9 @@ COMPACT_ASSETS = {
        ("power-entry.csv","BA04.step","BA04.stl","PowerEntry.md")},
     **{f"/{module}.js": ROOT/"web"/(module+".js") for module in
        ("compact_lab","compact_wheels","post_stress","compact_bearing","compact_replay","studio_light","wheel_sequence")},
+    "/compact_pcb.js": ROOT/"web/compact_pcb.js",
+    "/compact-pcb.json": OUT/"compact-pcb.json",
+    "/compact/pcb.bin": ROOT/"fabrication/compact/pcb.bin",
     "/compact-wheels.json": OUT/"compact-wheels.json",
     "/compact-explosion.json": OUT/"compact-explosion.json",
     "/compact-core.json": OUT/"compact-core.json",
@@ -577,6 +580,10 @@ def verify_compact():
     installed=json.loads((OUT/"af-installed.json").read_bytes())
     require(digest("/compact/TitanBot-AF.zip")==installed["zip"],"STEP archive")
     require(data("/af-model.json")["sha256"]==model,"display mesh")
+    pcb=data("/compact-pcb.json")
+    require(pcb["sha256"]==digest("/compact/pcb.bin"),"PCB inspection mesh")
+    for path,expected in pcb["sources"].items():
+        require(sha256((ROOT/path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()==expected,path)
     wheel=data("/compact-wheels.json")
     require(wheel["sha256"]==digest("/compact/wheels.bin") and wheel["step"]==installed["step"] and
             wheel["model"]==model,"wheels")

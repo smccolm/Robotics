@@ -31,7 +31,7 @@
     <main>
       <section id="compact">
         <div id="afStage">
-          <div id="afView"></div>
+          <div id="afView"><div id="pcbLabels" aria-hidden="true" hidden></div></div>
           <section id="azStage" hidden aria-label="Compact Studio render viewer">
             <div id="azCanvas" tabindex="0" aria-label="Use arrow keys for views, plus or minus for zoom and Home to fit">
               <img id="azPhoto" draggable="false" alt="">
@@ -137,6 +137,13 @@
             <button data-af="under">Underside</button>
             <button data-af="deck">PCB</button>
           </div>
+          <div id="pcbControls" hidden>
+            <button id="pcbPlay" class="primary">Spread</button>
+            <label for="pcbSpread">Layer spacing</label>
+            <input id="pcbSpread" type="range" min="0" max="1000" value="0" step="1">
+            <output id="pcbAmount" for="pcbSpread">0%</output>
+            <button id="pcbSolo" hidden>Show stack</button>
+          </div>
           <figure id="amLens" hidden>
             <canvas id="amImage" width="320" height="240" aria-label="Simulated view through the pan camera"></canvas>
             <figcaption><span id="amMode"></span><b id="amReported"></b><button id="amExpand" aria-pressed="false" aria-label="Enlarge simulated lens view">⤢</button></figcaption>
@@ -149,6 +156,22 @@
           <h2 id="afTitle">Compact chassis</h2>
           <p id="afDesc">The control board doubles as the upper deck. Both switches sit under a single printed guard.</p>
           <div id="afFacts"></div>
+          <section id="pcbPanel" hidden>
+            <div id="pcbViews" aria-label="Board camera">
+              <button value="angle" title="Fit the board and follow layer spacing">Angle</button>
+              <button value="top">Top</button>
+              <button value="bottom">Bottom</button>
+              <button value="via">Via detail</button>
+            </div>
+            <div id="pcbModes" aria-label="Stack visibility">
+              <button value="all">All layers</button>
+              <button value="copper">Copper only</button>
+            </div>
+            <div id="pcbLayers" aria-label="Isolate a layer"></div>
+            <div id="pcbCounts" role="status">Loading board geometry…</div>
+            <p>Via centers are open for inspection. The fabrication masks cover them.</p>
+            <div id="pcbTrace"></div>
+          </section>
           <section id="baPanel" hidden>
             <div id="baViews" aria-label="Servo input views">
               <button data-ba="pair">Lead pair</button>

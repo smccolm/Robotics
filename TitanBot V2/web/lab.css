@@ -1118,6 +1118,51 @@ article .row a {
 #compact:has(#demoPanel:not([hidden])) #afStage {min-height:480px}
 #compact:has(#demoPanel:not([hidden])) #afHint {padding:7px 10px;background:#101a23ea;border-radius:6px;left:12px;right:auto}
 #compact:has(#demoPanel:not([hidden])) #afFacts {display:none}
+
+/* The board can move and zoom below the tabs without occluding the controls. */
+#afStage:has(#pcbControls:not([hidden])) #afView {top:var(--tab-end,90px);bottom:65px}
+#afStage:has(#pcbControls:not([hidden])) {background:radial-gradient(ellipse at 52% 42%,#394b59,#1a2733 79%)}
+#pcbLabels {position:absolute;inset:0;pointer-events:none;z-index:1}
+#pcbLabels span {position:absolute;transform:translate(-100%,-50%);display:flex;align-items:center;
+  gap:6px;font:12px Consolas,monospace;color:#d3e4eb;white-space:nowrap}
+#pcbLabels span::after {content:'';width:14px;height:1px;background:currentColor;opacity:.7}
+#pcbLabels [data-kind="Copper"] {color:#ffb373}
+#pcbLabels [data-kind="SolderMask"] {color:#83e4bd}
+#pcbControls {position:absolute;bottom:13px;left:14px;right:14px;display:flex;align-items:center;
+  gap:14px;background:#101b26eb;border:1px solid #435363;border-radius:10px;padding:7px 10px}
+#pcbSpread {flex:1;min-width:24px;height:29px;margin:0;cursor:ew-resize}
+#pcbControls label {font-size:13px;color:#d6e1eb}
+#pcbAmount {font:13px Consolas,monospace;color:var(--green);text-align:right;min-width:4ch}
+#pcbControls button {min-width:85px;min-height:32px;font-size:12px}
+#pcbControls:has(#pcbSolo:not([hidden])) :is(#pcbPlay,#pcbSpread,#pcbAmount,label) {display:none}
+#pcbControls:has(#pcbSolo:not([hidden])) {width:fit-content}
+#afInfo:has(#pcbPanel:not([hidden])) {gap:10px;padding:17px}
+#afInfo:has(#pcbPanel:not([hidden])) :is(#afFacts,#afPins,#afLinks a:not([href="/Deck.kicad_pcb"],[href="/Deck.pdf"],[href="/compact/Deck.step"])) {display:none}
+#afInfo:has(#pcbPanel:not([hidden])) #afDesc {font-size:13px;margin:0}
+#afInfo:has(#pcbPanel:not([hidden])) #afNet {height:34px;padding:5px 8px}
+#pcbPanel {display:grid;gap:10px;min-width:0}
+#pcbModes,#pcbViews {display:flex;gap:4px}
+#pcbPanel button {font-size:12px;padding-inline:6px;min-height:31px;flex:1;white-space:nowrap}
+#pcbViews button {flex:auto}
+#pcbLayers {display:grid;gap:2px}
+#pcbLayers button {display:grid;grid-template-columns:57px 1fr auto;align-items:center;text-align:left;
+  min-height:26px;gap:5px;background:#1a2732;border-color:transparent;color:#e0e7ef}
+#pcbLayers button span {font:12px Consolas,monospace;color:#adbfcc}
+#pcbLayers [data-kind="Copper"] span:first-child {color:#ffb373}
+#pcbLayers [data-kind="SolderMask"] span:first-child {color:#83e4bd}
+#pcbLayers button.pcbHidden {opacity:.62}
+#pcbLayers button:hover {background:#283948;opacity:1}
+#pcbPanel button[aria-pressed=true] {color:var(--green);background:#173b3b;border-color:var(--green)}
+#afInfo #pcbPanel p {font-size:12px;color:#adbfcc;margin:0;line-height:1.45}
+#pcbCounts,#pcbTrace {font-size:12px;color:#d6e1eb}
+#pcbTrace {color:var(--green)}
+#pcbTrace:empty {display:none}
+@media(max-width:600px){
+  #pcbControls {gap:8px;left:8px;right:8px;bottom:8px}
+  #pcbControls label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #pcbControls button {min-width:70px;padding-inline:6px}
+}
+
 #wheel {grid-template-columns:minmax(0,1fr) clamp(294px,22vw,356px);gap:16px}
 #wheelStage {min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:clamp(530px,75vh,1050px);
   background:radial-gradient(ellipse at 52% 45%,#697989,#344353 55%,#17232f 94%);border:1px solid #34404d;border-radius:15px;overflow:hidden}
