@@ -23,6 +23,8 @@ ASSETS = {
     "/compact.js": ROOT/"web/compact.js",
     "/compact_drive.js": ROOT/"web/compact_drive.js",
     "/pan.js": ROOT/"web/pan.js",
+    "/an-sight.csv": OUT/"an-sight.csv",
+    "/an-pitch.csv": OUT/"an-pitch.csv",
     "/am-motion.json": OUT/"am-motion.json",
     "/am-sweep.csv": OUT/"am-sweep.csv",
     "/am-fit.json": OUT/"am-fit.json",
@@ -464,8 +466,9 @@ ASSETS["/Thermal.pdf"]=ROOT/"exports/Thermal.pdf"
 
 
 class Bench:
-    def __init__(self, *, compact=False):
+    def __init__(self, *, compact=False, payload_seed=42004):
         self.compact=compact
+        self.payload_seed=payload_seed
         self.rear="ag_live" if compact else "guard"
         self.mobile=self.levelled=compact
         self.rail = "edge" if compact else "rolling"
@@ -597,13 +600,15 @@ class Bench:
             if action == "payload":
                 self.opening = None
                 from support_foot import AB
-                self.r = plant(42004, "washer", drive=self.wheelset(),foot=AB if self.mobile else None,rear=self.rear)
-                self.fit_supply(42004)
+                self.r = plant(self.payload_seed, "washer", drive=self.wheelset(),foot=AB if self.mobile else None,rear=self.rear)
+                self.fit_supply(self.payload_seed)
                 if self.rail in JAW_RAILS:
                     # The support tray is in place and inspection was confirmed
                     # before loading this specimen. Repeat on its fresh controller.
                     self.r.tool.wide_open=True
-                    if not self.r.ctrl.send(0,INSPECTED):
+                    inspected=(self.r.radio.operator(0,INSPECTED) if self.r.radio
+                               else self.r.ctrl.send(0,INSPECTED))
+                    if not inspected:
                         return
             else:
                 if self.rail != "installed":
@@ -715,6 +720,12 @@ class Bench:
             self.r.jammed = fault == "stall"
             self.r.override = 10 if fault == "near" else None
 
+    def carry(self):
+        payload_command(self.r)
+        if self.compact:
+            # Keep the token in sight throughout the 50 g fixture test.
+            self.r.axes[3]=0.
+
     async def loop(self):
         deadline = time.monotonic()
         while True:
@@ -732,7 +743,7 @@ class Bench:
                             self.owner = None
                             self.coast = 0
                     else:
-                        payload_command(self.r)
+                        self.carry()
                     if not self.r.signal:
                         self.fault = "link"
                 elif self.demo:

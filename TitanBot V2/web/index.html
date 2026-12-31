@@ -48,15 +48,19 @@
           </div>
           <section id="ahFit" aria-label="Dry fit before threading" hidden>
             <div><strong>Dry fit</strong><span>Ø2.50 mm screw · centered entry</span></div>
-            <label>Motor offset <output id="ahOffsetVal"></output>
-              <input id="ahOffset" type="range" min="0" max="20" step="1" value="0">
+            <label>Roof hole offset <output id="ahOffsetVal"></output>
+              <input id="ahOffset" type="range" min="-20" max="20" step="1" value="0">
+            </label>
+            <label>Spacing error <output id="ahPitchVal"></output>
+              <input id="ahPitch" type="range" min="-30" max="30" step="1" value="0">
             </label>
             <label>Screw tilt <output id="ahTiltVal"></output>
               <input id="ahTilt" type="range" min="0" max="5" step="1" value="0">
             </label>
+            <div id="ahGaps"><output id="ahRoofGap"></output><output id="ahFootGap"></output></div>
             <svg id="ahPlot" viewBox="0 0 288 124" role="img" aria-label="Remaining radial clearance through the near wall, motor and far wall"></svg>
             <output id="ahVerdict" aria-live="polite"></output>
-            <div><button id="ahCatch">Try a bind</button><button id="ahClear">Center</button></div>
+            <div><button id="ahCatch">Try a bind</button><button id="ahSecond">Second binds</button><button id="ahClear">Center</button></div>
           </section>
           <div id="afBar" aria-label="Compact assembly viewpoints">
             <button data-af="built" aria-pressed="true">Assembly</button>
@@ -119,9 +123,27 @@
             <label for="amAngle">Bench angle <output id="amReading">0°</output></label>
             <input id="amAngle" type="range" min="-36" max="36" step=".1" value="0">
             <div class="afActions"><button id="amSweep">Sweep</button><button id="amCenter">Center</button></div>
+            <label for="amGrip">Jaw closure <output id="amGripValue">0%</output></label>
+            <input id="amGrip" type="range" min="0" max="100" step="1" value="0">
+            <label for="amFov">Horizontal field at infinity</label>
+            <select id="amFov">
+              <option value="50">50° · Narrow</option>
+              <option value="54">54° · Sensitivity</option>
+              <option value="62" selected>62° · Assumed</option>
+              <option value="75">75° · Wide</option>
+            </select>
+            <label for="amFocus">Focus estimate · f/2.4</label>
+            <select id="amFocus">
+              <option value="clear">Geometry only</option>
+              <option value="infinity">Distance · ∞</option>
+              <option value="100">Mixed · 100 mm</option>
+              <option value="60">Near · 60 mm</option>
+            </select>
             <button id="amReverse">See terminals</button>
             <p>Red goes to 5 V. Black goes to the ground pad directly above it. The curves hold their lengths at 289 sampled angles.</p>
-            <p>Simulated 62° horizontal field. The level lens misses the jaws. Use Drive for controller commands.</p>
+            <p id="amFraming"></p>
+            <a href="/an-sight.csv" download>Pad visibility</a>
+            <a href="/an-pitch.csv" download>Angles</a>
             <a href="/compact/Camera.md" download>Assembly</a>
             <a href="/compact/AM02.step" download>STEP</a>
             <a href="/compact/AM01.stl" download>Carrier</a>
@@ -189,7 +211,15 @@
               <input id="amCommand" type="range" min="-36" max="36" step="1" value="0" disabled>
               <button id="amZero" disabled>Center</button>
             </div>
-            <button id="afQueue" disabled>Test a 120 ms delay</button>
+            <div id="amHold"><label for="amClose">Jaws</label>
+              <input id="amClose" type="range" min="0" max="100" step="1" value="0" disabled>
+              <button id="amRelease" disabled>Open</button>
+            </div>
+            <output id="amActual"></output>
+            <div class="afActions">
+              <button id="amToken" disabled>50 g pickup</button>
+              <button id="afQueue" disabled>Test a 120 ms delay</button>
+            </div>
             <output id="afFeedback"></output>
             <canvas id="afScope" role="img" aria-label="Last six seconds of simulated pack current and voltage drop"></canvas>
             <div class="afLegend"><span>● Main current · 0–5 A</span><span>● Pack drop · 0–1 V</span></div>

@@ -132,11 +132,27 @@ export function driveView(scene,chassis,parts,world,draw,pan,frame){
   };
   const manual=()=>latest?.owner && !latest.demo && latest.trip==='armed';
   const pressed=k=>Number(keys.has(k));
-  const command=$('amCommand');
+  // Match the free body and retractable support in grasp.Fixture. These
+  // are arena objects, so neither follows the chassis after a drop.
+  const token=new T.Group(),tray=new T.Group();
+  function block(parent,x,y,z,color,dz=0){
+    const box=new T.Mesh(new T.BoxGeometry(x,y,z),new T.MeshStandardMaterial({color,roughness:.54}));
+    box.position.z=dz;parent.add(box);
+  }
+  block(token,18,1,30,0x2aafa2);
+  for(const z of [-10,10])block(token,18.04,1.002,1.15,0xd6f6dd,z);
+  block(tray,22,6,2,0x9baeba);
+  tray.position.set(166,0,80.95);
+  token.visible=tray.visible=false;
+  arena.add(token,tray);
+  const command=$('amCommand'),grip=$('amClose');
+  grip.oninput=control;
+  $('amRelease').onclick=()=>{grip.value=0;control()};
+  $('amToken').onclick=()=>{clear();send('payload')};
   command.oninput=control;
   $('amZero').onclick=()=>{command.value=0;control()};
   function control(){
-    if(latest?.owner) send('axes',{axes:[pressed('w')-pressed('s'),pressed('a')-pressed('d'),pressed('q')-pressed('e'),Number(command.value)/36,0]});
+    if(latest?.owner) send('axes',{axes:[pressed('w')-pressed('s'),pressed('a')-pressed('d'),pressed('q')-pressed('e'),Number(command.value)/36,Number(grip.value)/100]});
   }
   function key(k,down){
     if(down && manual())keys.add(k);else keys.delete(k);
@@ -144,12 +160,12 @@ export function driveView(scene,chassis,parts,world,draw,pan,frame){
     control();
   }
   function clear(){
-    command.value=0;
+    command.value=grip.value=0;
     keys.clear();buttons.forEach(b=>b.classList.remove('held'));
   }
   function stop(){clear();send('stop')}
   function disable(){
-    command.disabled=$('amZero').disabled=true;
+    command.disabled=$('amZero').disabled=grip.disabled=$('amRelease').disabled=$('amToken').disabled=true;
     $('afQueue').disabled=true;$('afFeedback').textContent='';
     for(const b of [...buttons,$('afArm'),$('afReset'),$('afTest')])b.disabled=true;
   }
@@ -189,22 +205,31 @@ export function driveView(scene,chassis,parts,world,draw,pan,frame){
     chassis.position.set(wide?1000*x:0,wide?1000*y:0,z*1000).add(vec(0,0,-15.15).applyQuaternion(chassis.quaternion));
     spin(s);
     pan.set(36*(s.pan_position??0));
-    command.disabled=$('amZero').disabled=!manual();
+    pan.actuate(s.jaw_us,s.payload?.joints);
+    token.visible=!!s.payload;tray.visible=!!s.payload?.support;
+    if(s.payload){
+      const {width,position,rotation:[w,x,y,z]}=s.payload;
+      token.position.fromArray(position).multiplyScalar(1000);
+      token.scale.y=width;
+      token.quaternion.set(x,y,z,w);
+    }
+    command.disabled=$('amZero').disabled=grip.disabled=$('amRelease').disabled=!manual();
     const p=s.power;
     const sv=s.gate.power?fmt(Math.min(s.gate.voltage,p.servo_V),3)+' V':'Gated off';
     [fmt(s.speed,3)+' m/s',fmt(s.V)+' V · '+fmt(s.A)+' A',fmt(p.logic_V,3)+' V',sv,fmt(s.VM,3)+' V',
      fmt(p.pack_drop_V,3)+' V',fmt(s.degC,1)+' °C',s.signal?fmt(s.rssi,0)+' dBm':'Link lost'].forEach((v,i)=>values[i].textContent=v);
     const other=s.busy&&!s.owner,check=s.jaw_phase===1;
     const ok=s.cooling?.tach_ok && s.cooling?.probe_ok && s.cooling.rise_C<=60 && !s.guard?.cause;
-    const ready=!s.busy&&!s.brake&&s.signal&&s.fault==='clear'&&ok;
+    const ready=!s.payload&&!s.busy&&!s.brake&&s.signal&&s.fault==='clear'&&ok;
     $('afArm').textContent=check?'Jaws checked':'Arm';
     $('afArm').disabled=!ready||(!check&&s.jaw_phase!==2);
-    $('afQueue').disabled=$('afTest').disabled=!ready||s.jaw_phase!==2;
+    $('amToken').disabled=$('afQueue').disabled=$('afTest').disabled=!ready||s.jaw_phase!==2;
     const rf=s.radio;
     $('afFeedback').textContent=rf ? (s.trip==='armed'?'Echo age '+rf.age+' ms':s.trip==='timeout'?'Timeout at '+rf.age+' ms':'5 m · External antenna')+'   /   '+rf.late+' stale packets rejected':'';
     $('afReset').disabled=other;
     for(const b of buttons)b.disabled=!manual();
     $('afStatus').textContent=other?'Another viewer has control. Stop remains available.':
+      s.payload?'50 g · '+(s.payload.support?'Closing on supported token':s.busy?'Tray withdrawn':!s.signal?'Link lost · Reset to repeat':'Stopped · Reset to repeat')+' · Δz '+fmt(s.payload.z,2)+' mm':
       !s.signal?'Link lost · '+(s.brake?'Braking':s.trip)+' · Reset to reconnect.':
       s.brake?'Braking · waiting for neutral':
       s.demo&&rf?.queue?(rf.delay?'Last commands held in transit.':'Driving forward. Transmission stops at 1.2 s.'):
@@ -212,7 +237,7 @@ export function driveView(scene,chassis,parts,world,draw,pan,frame){
       rf?.queue&&s.trip==='timeout'?'Stopped on stale commands. See Radio for the matched replay.':
       manual()?'Armed · Hold WASD to move, QE to turn.':
       !ok?'Waiting for temperature and blower checks.':
-      check?'Confirm the simulated jaws are clear before arming.':'Ready · Arm for manual drive or run the test.';
+      check?'Confirm the simulated jaws are clear before arming.':'Ready · Arm to drive or start a test.';
     $('afHint').textContent='Simulated   ·   '+fmt(s.t,1)+' s   ·   '+fmt(s.xyh[0])+' m, '+fmt(s.xyh[1])+' m   ·   '+fmt(s.xyh[2]*180/Math.PI,0)+'°   ·   '+(s.collision?'Contact recorded':'50 mm grid');
     plot(history);draw();
   }
@@ -246,6 +271,7 @@ export function driveView(scene,chassis,parts,world,draw,pan,frame){
   function close(){
     blur();socket?.close();socket=null;latest=null;clearInterval(pulse);
     cancelAnimationFrame(raf);raf=null;history.length=0;arena.visible=false;
+    token.visible=tray.visible=false;
     chassis.position.set(0,0,0);chassis.quaternion.identity();spin(null);
   }
   return {open,close,preview:on=>{arena.visible=on}};

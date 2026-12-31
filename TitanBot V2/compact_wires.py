@@ -75,15 +75,15 @@ def harness():
                       (41.3*s,lane,40.2),(41.3*s,v,31)]
             elif ref=="CAM":
                 other="CAM."+net
-                from pan_route import route,STRIP
+                from pan_route import route,STRIP,NORMAL
                 path=route(j,0).tolist()
                 assert np.allclose(a,path[0])
                 wire(ref+str(j+1),ref,net,k,other,path,cut=6)
                 w=runs[-1]
                 w["strip_mm"]=STRIP
-                stop=np.array(w["points"][-1])-[STRIP,0,0]
+                stop=np.array(w["points"][-1])-STRIP*NORMAL
                 w["outer"]=[p for p in w["points"] if p[0]<stop[0]]+[stop.tolist()]
-                assert w["outer"][-2][1:]==w["outer"][-1][1:]
+                assert np.linalg.norm(np.cross(np.subtract(*w["outer"][-2:]),NORMAL))<2e-5
                 continue
             elif ref=="BLE":
                 other="BLE."+("VCC","GND","TX","RX")[j]

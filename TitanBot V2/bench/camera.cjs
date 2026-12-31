@@ -9,7 +9,7 @@ const assert=require('node:assert');
  const p=await b.newPage({viewport:{width:1430,height:966}});
  const errors=[],t=[];
  p.on("pageerror",e=>{console.log('ERROR',e.message);errors.push(e.message)});
- p.on("console",m=>{if(m.type()==="error")console.log(m.text().slice(0,200))});
+ p.on("console",m=>{if(m.type()==="error"){console.log(m.text().slice(0,200));if(/shader|WebGL/i.test(m.text()))errors.push(m.text())}});
  p.on("websocket",ws=>{if(ws.url().includes('af-sim'))ws.on("framereceived",f=>t.push(JSON.parse(f.payload)))});
  await p.goto('http://127.0.0.1:8790/#pan');
  const click=s=>p.locator(s).click({timeout:30000});
@@ -51,6 +51,28 @@ const assert=require('node:assert');
     frames.add(image);
  }
  assert.equal(frames.size,5);
+ await click('#amCenter');
+ const neutral=await lens();
+ await set('#amGrip',100);await screen('closed');
+ assert.notEqual(await lens(),neutral);
+ await set('#amGrip',0);
+ const fields=new Set();
+ for(const f of ['50','54','75','62']){
+    await p.selectOption('#amFov',f);
+    await p.waitForTimeout(140);
+    fields.add(await lens());
+ }
+ assert.equal(fields.size,4);
+ await click('#amExpand');
+ const settings=new Set();
+ for(const f of ['infinity','100','60','clear']){
+    await p.selectOption('#amFocus',f);
+    await screen('focus-'+f);
+    settings.add(await lens());
+    if(f==='100')assert((await p.locator('#amFraming').textContent()).startsWith('60.5°'));
+ }
+ assert.equal(settings.size,4);
+ await click('#amExpand');
  await click('#amReverse');await screen('rear');
  await click('#amCenter');await click('#amSweep');
  await p.waitForFunction(()=>Math.abs(+document.querySelector('#amAngle').value)>6);
@@ -59,6 +81,38 @@ const assert=require('node:assert');
  await p.waitForFunction(()=>!document.querySelector('#afArm').disabled);
  console.log('Started',t.at(-1).compact,t.at(-1).jaw_phase,t.at(-1).pan_position);
  if(t.at(-1).jaw_phase===1)await click('#afArm');
+ await p.waitForFunction(()=>!document.querySelector('#amToken').disabled);
+ await click('#amExpand');
+ await click('#amToken');
+ await p.waitForFunction(()=>document.querySelector('#afStatus').textContent.includes('Tray withdrawn'));
+ const before=t.at(-1);
+ assert(before.owner && before.payload && !before.payload.support);
+ assert(Math.abs(before.pan_position)<.02);
+ assert(before.payload.joints.every(r=>r>.1&&r<.2));
+ await screen('pickup');
+ const tokenPixels=await p.locator('#amImage').evaluate(el=>{
+   const {width:w,height:h}=el;
+   const image=el.getContext('2d').getImageData(0,0,w,h).data;
+   let green=0,left=0,right=0;
+   for(let i=w*Math.floor(h/2);i<w*h;i++){
+     const [r,g,b]=image.subarray(i*4,i*4+3);
+     if(g>95&&g>2*r&&b>2*r)green++;
+     if(r>160&&g>70&&b<110&&r>1.2*g){if(i%w<w/2)left++;else right++}
+   }
+   return [green,left,right];
+ });
+ console.log('Token and finger pixels',tokenPixels);
+ assert(tokenPixels.every(v=>v>500));
+ await p.waitForFunction(()=>document.querySelector('#afStatus').textContent.includes('Link lost'));
+ await p.waitForTimeout(600);
+ const after=t.at(-1);
+ console.log('pickup',after.payload.z,after.trip,after.owner,after.payload.joints);
+ assert(!after.signal&&!after.owner&&Math.abs(after.payload.z)<2);
+ assert(t.some(s=>s.payload?.support));
+ assert(t.some(s=>s.payload && s.xyh[0]>.10));
+ await click('#amExpand');await click('#afReset');
+ await p.waitForFunction(()=>document.querySelector('#afArm').textContent==='Jaws checked');
+ await click('#afArm');
  await p.waitForFunction(()=>document.querySelector('#afArm').textContent==='Arm');
  await click('#afArm');
  await p.waitForFunction(()=>!document.querySelector('#amCommand').disabled);
@@ -71,6 +125,13 @@ const assert=require('node:assert');
    assert(s.owner&&s.gate.power);
    assert(Math.abs(36*s.pan_position-a)<1 && Math.abs(measured-a)<1);
  }
+ await set('#amClose',90);await p.waitForTimeout(950);
+ console.log('Manual close',t.at(-1).jaw_us);
+ assert(t.at(-1).jaw_us>100);
+ assert((await p.locator('#amActual').innerText()).includes((t.at(-1).jaw_us*.09).toFixed(1)));
+ await click('#amRelease');await p.waitForTimeout(1150);
+ assert(Math.abs(t.at(-1).jaw_us+32)<5);
+ t.length=0;
  await p.keyboard.down('w');await p.waitForTimeout(1250);await p.keyboard.up('w');
  assert(t.some(s=>s.xyh[0]>.01));
  await p.keyboard.press("Escape");await p.waitForTimeout(600);

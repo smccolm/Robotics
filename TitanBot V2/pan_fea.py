@@ -2,6 +2,8 @@
 from mounted_fea import read,np,asm,linear_elasticity,lame_parameters,Basis,ElementVector,ElementTetP1,splu,OUT,table
 
 
+from pan_route import ORIGIN,FRAME,BOT
+
 def solve(size,direct=True):
     mesh,vol=read("AM01",size,"compact")
     b=Basis(mesh,ElementVector(ElementTetP1()),intorder=1)
@@ -9,6 +11,9 @@ def solve(size,direct=True):
     z=z+103.68
     # Ideal rigid support below the base plate at the pan spindle.
     hold=z<106.781
+    # Project boundary faces to the unpitched guide datum. Stiffness
+    # and resultants remain in the global frame.
+    z=(np.column_stack((x+106,y,z))-ORIGIN)@FRAME[:,2]+BOT
     free=np.ones(b.N,bool)
     free[b.nodal_dofs[:,hold]]=False
     E=2500.
@@ -48,8 +53,10 @@ def solve(size,direct=True):
         assert patch>2.,(label,patch)
         coeff=area[mask]/(3*patch)
         if label=="spread":coeff*=np.sign(cy[mask])*2
+        direction=FRAME[:,axis]
         for f in faces:
-            np.add.at(load,b.nodal_dofs[axis,f[mask]],coeff)
+            for i,cpt in enumerate(direction):
+                np.add.at(load,b.nodal_dofs[i,f[mask]],cpt*coeff)
         u=np.zeros(b.N)
         if direct:
             u[free]=factor.solve(load[free])
@@ -65,7 +72,7 @@ def solve(size,direct=True):
         vm=np.sqrt(1.5*(dev**2).sum(axis=(0,1)))
         ix=np.argsort(vm)
         p99=vm[ix[np.searchsorted(weights[ix].cumsum(),.99*weights.sum())]]
-        delta=u[b.nodal_dofs[axis,lip]]
+        delta=direction@u[b.nodal_dofs[:,lip]]
         travel=min(delta*np.sign(y[lip])) if label=="spread" else max(abs(delta))
         displacement=np.linalg.norm(u[b.nodal_dofs],axis=0).max()
         for modulus in (2500.,1500.):

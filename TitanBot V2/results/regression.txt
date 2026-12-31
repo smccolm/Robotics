@@ -8,6 +8,7 @@ test_assembly_motion (test_aj.Assembly.test_assembly_motion) ... ok
 test_edge (test_aj.Assembly.test_edge) ... ok
 test_holder (test_aj.Assembly.test_holder) ... ok
 test_misalignment (test_aj.Assembly.test_misalignment) ... ok
+test_paired_bores (test_aj.Assembly.test_paired_bores) ... ok
 test_polarity (test_aj.Assembly.test_polarity) ... ok
 test_screws_before_nuts (test_aj.Assembly.test_screws_before_nuts) ... ok
 test_setter_tolerances (test_aj.Assembly.test_setter_tolerances) ... ok
@@ -182,7 +183,8 @@ test_stalled_motion (test_lab.EngineeringTests.test_stalled_motion) ... ok
 test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and_nut_bores) ... ok
 test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
 test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
-test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
+test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... Executing <Task pending name='Task-41' coro=<LocalLabTests.asyncSetUp() running at E:\Robotics\TitanBot V2\test_lab.py:1467> cb=[_run_until_complete_cb() at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:182] created at C:\ProgramData\anaconda3\Lib\asyncio\runners.py:100> took 0.157 seconds
+ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
 test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
@@ -225,8 +227,12 @@ test_recovery_requires_full_scan_and_explicit_arm (test_paired.PairedTests.test_
 test_simulation_evidence (test_paired.PairedTests.test_simulation_evidence) ... ok
 test_as_built (test_pan.PanAssembly.test_as_built) ... ok
 test_connections (test_pan.PanAssembly.test_connections) ... ok
+test_focus_limits (test_pan.PanAssembly.test_focus_limits) ... ok
 test_geometry_and_frames (test_pan.PanAssembly.test_geometry_and_frames) ... ok
+test_optical_alignment (test_pan.PanAssembly.test_optical_alignment) ... ok
+test_pickup (test_pan.PanAssembly.test_pickup) ... ok
 test_rail_sensitivity (test_pan.PanAssembly.test_rail_sensitivity) ... ok
+test_sight_lines (test_pan.PanAssembly.test_sight_lines) ... ok
 test_equilibrium_and_limits (test_preload.SpringTests.test_equilibrium_and_limits) ... ok
 test_holdout (test_preload.SpringTests.test_holdout) ... ok
 test_inspection (test_preload.SpringTests.test_inspection) ... ok
@@ -330,6 +336,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 319 tests in 184.745s
+Ran 324 tests in 212.625s
 
 OK

@@ -8,8 +8,8 @@ import {panView} from '/pan.js';
 const $=id=>document.getElementById(id);
 const all=query=>Array.from(document.querySelectorAll(query));
 const views={
-  camera:['Pan camera','The board slides into two printed guides after the hub screw is seated. Pan the head to see the moving pair from the lens or terminal side.',
-    [252,-84,156],[100,-5,121],119,[['Travel','±36°'],['Minimum bend','4.34 mm'],['Lead separation','0.59 mm'],['Surface gap','0.49 mm']]],
+  camera:['Pan camera','The board slides into two printed guides after the hub screw is seated. Pan the head or move the jaws to check the view through the tilted lens.',
+    [252,-84,156],[100,-5,121],119,[]],
   scope:['Servo scope','Simulated voltage at the pan servo. The change splits 1.5 A to PAN and 0.75 A to each jaw. Compare the deck capacitors or the extra bypass at each servo.',
     [0,0,100],[0,0,0],140,[]],
   tap:['Servo tap','Right jaw · CH2. A small board bridges the existing red and black wires at the servo. The blue signal wire passes alongside.',
@@ -20,7 +20,7 @@ const views={
     [-15,193,93],[81,30,19],132,[['Motor','Adafruit 3777'],['Bore spacing','17.6 mm'],['Fasteners','M2.5 × 30 mm']]],
   power:['Power converters','AG01-S and AG01-L share one PCB layout. The center board powers the motors. Voltage and temperature limits still need bench testing.',
     [-190,-59,190],[-98,0,54],106,[['Servo target','5.22 V'],['Motor rail','3.30 V'],['Logic target','5.02 V']]],
-  drive:['Drive simulation','Escape stops the drive. The test interrupts the radio after three moves.',
+  drive:['Drive simulation','Escape stops the drive. After checking the jaws, choose 50 g pickup to watch the loaded fingers. The test ends in link loss.',
     [-410,-610,475],[0,0,53],630,[]],
   built:['Compact chassis','The controller plugs directly into the upper deck. One printed guard protects both switches. All four wheel assemblies retain their AE geometry.',
     [-285,-480,263],[6,0,67],405,[['Rear extension','90 → 21 mm'],['Controller height','−15.6 mm'],['Upper deck','285 × 86 mm'],['Conductor length','14.06 → 3.51 m']]],
@@ -69,6 +69,8 @@ async function mount(){
     const r=await fetch('/'+path);if(!r.ok)throw Error(path);return r[kind]();
   }
   const [data,buf,wires,routes,world,motion]=await Promise.all([read('af-model.json'),read('compact/compact.bin','arrayBuffer'),read('af-wires.json'),read('af-routes.json'),read('world'),read('am-motion.json')]);
+  views.camera[5]=[['Travel','±'+motion.frames.at(-1).deg+'°'],['Pitch',motion.pitch+'° down'],
+    ['Minimum bend',motion.metrics.bend_mm.toFixed(2)+' mm'],['Lead separation',motion.metrics.pair_mm.toFixed(2)+' mm']];
   const displayScope=servoScope(await read('aj-scope.json'),await read('ak-scope.json'));
   const chassis=new T.Group();
   scene.add(chassis);

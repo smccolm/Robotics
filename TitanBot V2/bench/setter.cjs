@@ -24,11 +24,38 @@ fs.mkdirSync('.cache',{recursive:true});
     console.log(await p.locator('#afHint').textContent(),errors);
     await click('Catch');
     assert.match(await p.locator('#ahVerdict').innerText(),/Stop/);
-    await click('Clear');
-    assert.match(await p.locator('#ahVerdict').innerText(),/Clear/);
+    const checkLights=async()=>{
+      await click('Second');
+      assert.match(await p.locator('#ahVerdict').innerText(),/Stop · Foot at motor bore/);
+      assert.equal(await p.locator('#ahRoofGap').innerText(),'Roof 0.103 mm');
+      assert.equal(await p.locator('#ahFootGap').innerText(),'Foot -0.042 mm');
+      await screen('second'+(await p.locator('#ahStation').inputValue()));
+      // The cradle is inverted. The roof hole is lower and should remain
+      // green when only the foot hole binds. Count rendered light on each half.
+      const spots=await p.locator('#afView > canvas').evaluate(el=>{
+        const c=document.createElement('canvas');
+        c.width=el.width;c.height=el.height;
+        const ctx=c.getContext('2d');
+        document.querySelector('#ahPitch').dispatchEvent(new Event('input'));
+        ctx.drawImage(el,0,0);
+        const image=ctx.getImageData(0,0,c.width,c.height).data;
+        const counts=[0,0];
+        for(let i=0;i<image.length;i+=4){
+          const r=image[i],g=image[i+1],b=image[i+2];
+          if(i<image.length/2&&r>240&&g<130&&b<110)counts[0]++;
+          if(i>image.length/2&&r<155&&g>235&&b>215)counts[1]++;
+        }
+        return counts;
+      });
+      assert(spots.every(n=>n>100),spots.join(','));
+      await click('Clear');
+      assert.equal(await p.locator('#ahPitch').inputValue(),'0');
+      assert.match(await p.locator('#ahVerdict').innerText(),/Clear/);
+    };
     for(const tag of ['FL','FR','RL','RR']){
       await p.locator('#ahStation').selectOption(tag);
       assert.equal(await p.locator('#ahLowReading').inputValue(),'');
+      await click('Sight');await checkLights();
       for(const side of ['Low','High']){
         await click(side);
         const grade=tag==='FL'||tag==='RR'?2:6;
@@ -68,6 +95,9 @@ fs.mkdirSync('.cache',{recursive:true});
     }
     assert.equal(tools.size,2);
     await p.setViewportSize({width:393,height:852});
+    await click('Sight');await click('Second');await screen('narrow');
+    assert.match(await p.locator('#ahVerdict').innerText(),/Stop · Foot/);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await click('Low');await screen('mobile');
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.deepEqual(errors,[]);

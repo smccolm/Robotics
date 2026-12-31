@@ -11,8 +11,8 @@ from design import table,save,OUT
 from deck import FAB
 from mechanics import oem
 from thread import screw
-from pan_cad import holder,board,AXIS,PUPIL,BOT,SEAT
-from pan_route import route,length,end,rotation,point,RUN,PIVOT,STRIP
+from pan_cad import holder,board,flat_board,AXIS,PUPIL,BOT,SEAT,HEAD
+from pan_route import route,length,end,rotation,point,RUN,PIVOT,STRIP,NORMAL,PITCH,mounted,ORIGIN
 
 SHAFT={"Base/M2x4_1","Base/MG90D_spline_3"}
 R=.55
@@ -124,7 +124,8 @@ def sweep(runs):
             error=max(error,np.linalg.norm(pred-truth,axis=2).max())
     assert error<.005,error
     result["interpolation_mm"]=error
-    save_motion(dict(pivot=PIVOT.tolist(),eye=[PUPIL,0,AXIS],frames=frames,metrics=result))
+    save_motion(dict(pivot=PIVOT.tolist(),eye=mounted([PUPIL,0,AXIS]).tolist(),
+                     forward=NORMAL.tolist(),pitch=PITCH,hfov=62,frames=frames,metrics=result))
     print(result,flush=True)
     return result
 
@@ -159,18 +160,25 @@ def installation(runs):
             if n.endswith(w["net"]):
                 assert meet(part,p)<1.e-6,n
                 if n.startswith(("relief","strand")):assert part.distance(p)<1.e-6,n
-    # Slide the complete populated module straight down the rails. The two
-    # hooks above z=151.5 are held open. Gauge the full path up to that plane.
-    guides=carrier.intersect(cq.Solid.makeBox(25.,36.,40.795,(94.,-18.,BOT+.001)))
+    # Work in board coordinates for insertion, opening both hooks. Every
+    # component starts above the seat and sweeps parallel to the inclined
+    # grooves. The forward spindle land only reaches z=109.7 in the robot.
+    local=(carrier.translate(tuple(-ORIGIN)).rotate((0,0,0),(0,1,0),-PITCH)
+           .translate((HEAD,0,BOT)))
+    guides=local.intersect(cq.Solid.makeBox(25.,36.,40.795,(94.,-18.,BOT+.001)))
+    # Bound the raised base in the moving frame separately. A box around
+    # the full sensor would extend into the empty space below the lens.
+    objects=dict((n,s) for n,s,c in flat_board())
     # Swept side margin and component envelopes. Include relief and prewired
     # solder transitions. The loose tails are fed from behind before plugging in.
     b=objects["PCB"].BoundingBox()
     pcb=cq.Solid.makeBox(b.xlen,b.ylen,85,(b.xmin,b.ymin,b.zmin))
     edge_gap=guides.distance(pcb)
     extra=[p.BoundingBox() for n,p in objects.items() if n!="PCB"]
-    wide=max(max(abs(k.ymin),abs(k.ymax)) for k in extra)
-    stack=cq.Solid.makeBox(19.,wide*2,85.,(100.,-wide,BOT))
-    side_gap=guides.distance(stack)
+    side_gap=float("inf")
+    for k in extra:
+        stack=cq.Solid.makeBox(k.xlen,k.ylen,85.,(k.xmin,k.ymin,k.zmin))
+        side_gap=min(side_gap,guides.distance(stack))
     assert edge_gap>.19 and side_gap>.38,(edge_gap,side_gap)
     info=dict(shell_gap_mm=shell_gap,screw_gap_mm=screw_gap,tool_block_mm3=blocked,
               spline_depth_mm=shaft.BoundingBox().zmax-SEAT,edge_mm=edge_gap,component_mm=side_gap,

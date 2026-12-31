@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 from deck import OUT,FAB,read
 from compact_controls import inspect_stl
-from pan_route import point,end,route,length,STRIP,RUN
+from pan_route import point,end,route,length,STRIP,RUN,NORMAL,mounted
 
 
 def report(stem):
@@ -40,16 +40,16 @@ class PanAssembly(unittest.TestCase):
             self.assertEqual((w["start"],w["end"],w["net"]),("CAM."+str(j+1),"CAM."+pin,pin))
             pad=parts["AM_pad_"+str(8-j)]
             center=(np.array(pad["low"])+pad["high"])*.5
-            np.testing.assert_allclose(center,[104.5,-11.43,115.31+j*2.54],atol=.001)
-            np.testing.assert_allclose(center,w["points"][-1]+np.array([.5,0.,0.]),atol=.001)
-            np.testing.assert_allclose(w["outer"][-1],end(j)-[STRIP,0.,0.])
+            np.testing.assert_allclose(center,mounted([104.5,-11.43,115.31+j*2.54]),atol=.001)
+            np.testing.assert_allclose(center,w["points"][-1]+.5*NORMAL,atol=.001)
+            np.testing.assert_allclose(w["outer"][-1],end(j)-STRIP*NORMAL)
             np.testing.assert_allclose(w["control"],route(j,0))
             self.assertEqual(w["mm"],RUN[j])
 
     def test_geometry_and_frames(self):
         fit=report("am-fit")
         self.assertAlmostEqual(fit["shell_gap_mm"],.40)
-        self.assertAlmostEqual(fit["screw_gap_mm"],1.)
+        self.assertGreater(fit["screw_gap_mm"],2.5)
         self.assertGreater(fit["tool_block_mm3"],1.)
         self.assertGreater(fit["edge_mm"],.19)
         self.assertGreater(fit["component_mm"],.38)
@@ -71,9 +71,90 @@ class PanAssembly(unittest.TestCase):
         for f in view["frames"]:
             for j,pts in enumerate(f["paths"]):
                 np.testing.assert_allclose(pts[0],[97+2.5*j,-33,55.8])
-                tip=point(end(j)-[STRIP,0.,0.],f["deg"])
+                tip=point(end(j)-STRIP*NORMAL,f["deg"])
                 np.testing.assert_allclose(pts[-1],tip,atol=.0001)
                 self.assertLess(abs(np.linalg.norm(np.diff(pts,axis=0),axis=1).sum()+STRIP-RUN[j]),.03)
+
+    def test_optical_alignment(self):
+        parts=report("am-parts")
+        lens=report("am-motion")
+        self.assertEqual((lens["pitch"],lens["hfov"]),(22.5,62))
+        # Independently recover lens axis and optical face from the
+        # tessellated annular barrel, not from the camera transform.
+        buf=(FAB/"compact.bin").read_bytes()
+        row=next(r for r in report("af-model")["parts"] if r[0]=="AM_barrel")
+        n,g,c,nv,nt,lo,step,off,idx=row
+        v=np.frombuffer(buf,"<u2",3*nv,off).reshape(-1,3)*step+lo
+        d=np.array(lens["forward"])
+        self.assertAlmostEqual(d[2],-np.sin(np.pi/8))
+        p=v-lens["eye"]
+        along=p@d
+        self.assertAlmostEqual(along.min(),-5.328,places=3)
+        self.assertAlmostEqual(along.max(),0.,places=3)
+        radius=np.linalg.norm(p-along[:,None]*d,axis=1)
+        self.assertLess(np.abs(radius[:,None]-[3.2,4.38]).min(1).max(),.001)
+        self.assertLess(parts["AM_01"]["volume"]*.00115,3.)
+        self.assertLess(report("am-fit")["radius_mm"],21.)
+
+    def test_sight_lines(self):
+        trade=read(OUT/"an-pitch.csv")
+        nominal=[r for r in trade if float(r["hfov_deg"])==62]
+        self.assertEqual(len(nominal),53)
+        self.assertLess(float(nominal[0]["pad_max_px"]),0)
+        self.assertEqual(float(max(nominal,key=lambda r:float(r["worst_px"]))["pitch_deg"]),22.5)
+        self.assertGreater(max(float(r["worst_px"]) for r in nominal),18.)
+        self.assertLess(max(float(r["worst_px"]) for r in trade if r["hfov_deg"]=="50"),0)
+        rows=read(OUT/"an-sight.csv")
+        self.assertEqual(len(rows),120)
+        for r in rows:
+            self.assertEqual(int(r["unobstructed"]),84)
+            if int(r["hfov_deg"])>=62:
+                self.assertEqual(int(r["seen"]),84)
+                self.assertGreater(float(r["min_px"]),10.)
+        self.assertTrue(any(int(r["seen"])<84 for r in rows if r["hfov_deg"]=="50"))
+        projections=read(OUT/"am-view.csv")
+        self.assertEqual(len(projections),4*73*4)
+        for k,a in (("1","0"),("4","36")):
+            row=next(r for r in projections if (r["hfov_deg"],r["target"],r["pan_deg"])==("62",k,a))
+            self.assertEqual(row["center_in_frame"],"1")
+            self.assertTrue(.06<float(row["v"])<.15)
+
+    def test_focus_limits(self):
+        rows=read(OUT/"an-focus.csv")
+        self.assertEqual(len(rows),48)
+        for row in rows:
+            f=float(row["focal_mm"])
+            u=float("inf") if row["focus_mm"]=="infinity" else float(row["focus_mm"])
+            v=1/(1/f-1/u)
+            self.assertAlmostEqual(v-f,float(row["extension_mm"]))
+            for end in ("pad","front","left"):
+                z=float(row[end+"_depth_mm"])
+                ideal=1/(1/f-1/z)
+                disk=abs(v-ideal)/ideal*f/float(row["f_number"])/.011
+                self.assertAlmostEqual(disk,float(row[end+"_disk_px"]))
+            if u==100 and row["f_number"]=="2.4":
+                if row["hfov_deg"]=="62":
+                    self.assertGreater(float(row["min_frame_px"]),15)
+                    self.assertLess(float(row["pad_disk_px"]),3.1)
+                if row["hfov_deg"]=="54":
+                    self.assertLess(float(row["min_frame_px"]),0)
+
+    def test_pickup(self):
+        results=read(OUT/"an-pickup.csv")
+        self.assertEqual([int(r["seed"]) for r in results],list(range(42004,42036)))
+        for r in results:
+            self.assertLess(float(r["level_best_px"]),0)
+            self.assertGreater(float(r["min62_px"]),50)
+            self.assertLess(float(r["max_pan_deg"]),1.)
+            self.assertGreater(float(r["min_dz_mm"]),-2.)
+            self.assertEqual(r["trip"],"timeout")
+            self.assertTrue(3600<int(r["stop_ms"])<=3800)
+        trace=read(OUT/"an-token.csv")
+        self.assertTrue(float(trace[0]["support"]))
+        self.assertFalse(float(trace[-1]["armed"]))
+        self.assertFalse(float(trace[-1]["signal"]))
+        self.assertTrue(any(abs(float(r["left_deg"])-float(r["right_deg"]))>.05
+                            for r in trace if not float(r["support"])))
 
     def test_rail_sensitivity(self):
         rows=read(OUT/"am-fea.csv")

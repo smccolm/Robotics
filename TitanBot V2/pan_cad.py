@@ -9,7 +9,7 @@ from compact_source import ROOT, OUT, FAB, mesh
 from design import save, table, finish_step
 from mechanics import oem, ring, slab
 from compact_controls import inspect_stl
-from pan_route import BOT, HEAD, STRIP, end
+from pan_route import BOT, HEAD, STRIP, land, PITCH, ORIGIN
 
 CACHE=ROOT/".cache/am-parts"
 INK,RESIN,TIN,GOLD="#22252a","#324853","#c4ced3","#d5a552"
@@ -60,15 +60,26 @@ def coupon():
         cq.Solid.makeCylinder(1.,5.,(-16,0,-.1)))
 
 
+def tip(part):
+    return (part.translate((-HEAD,0,-BOT)).rotate((0,0,0),(0,1,0),PITCH)
+            .translate(tuple(ORIGIN)))
+
+
 @lru_cache(None)
 def holder():
-    base=slab(10.0,31.8,3.,r=1.4).translate((106,0,107.7)).val()
+    # Taper to the inclined rails. The larger cylinder is driver access,
+    # centered on the existing servo and kept clear of the printed seat.
+    outline=[(96,-15.9),(103,-15.9),(111,-4),(111,4),(103,15.9),(96,15.9)]
+    base=(cq.Workplane("XY").polyline(outline).close().extrude(2.)
+          .edges("|Z").fillet(1.).translate((0,0,107.7)).val())
     base=base.cut(cq.Solid.makeCylinder(2.4,3.4,(106,0,107.6)))
     hub=boss(SCALES[1]).translate((106,0,SEAT))
-    return base.fuse(rail(1),rail(-1),hub).clean()
+    land=tip(block(HEAD+.5,0,BOT-3.,5.,31.8,3.))
+    land=land.intersect(cq.Solid.makeBox(12,34,6,(95,-17,109.5)))
+    return base.fuse(hub,land,tip(rail(1)),tip(rail(-1))).clean()
 
 
-def board():
+def flat_board():
     # The 40 mm footprint is extended at the antenna end to 40.5 mm.
     # 2.54 mm pitch, 22.86 between rows, 4.61 up from the card end.
     x,z=HEAD,BOT
@@ -86,7 +97,7 @@ def board():
     for n,p in enumerate(pads,1):
         yield f"pad_{n}",p,GOLD
     for j,tag in enumerate(("V5","GND")):
-        _,y,h=end(j)
+        _,y,h=land(j)
         yield "strand_"+tag,tube(x-STRIP,y,h,.215,STRIP+1.34),"#c57842"
         yield "barrel_"+tag,tube(x-.035,y,h,.45,1.07,.215),TIN
         for u,dirn,s in [(x-.035,-1,"rear"),(x+1.035,1,"face")]:
@@ -141,6 +152,11 @@ def board():
     r=(2.55**2+.78**2)/(2*.78)
     lens=cq.Solid.makeSphere(r,(x+10.88-r,0,AXIS),(1,0,0),0.,90.,360.)
     yield "optics",lens.intersect(tube(x+10.1,0,AXIS,2.6,1.)),"#163248"
+
+def board():
+    for name,solid,color in flat_board():
+        yield name,tip(solid),color
+
 
 def build():
     CACHE.mkdir(exist_ok=True,parents=True)

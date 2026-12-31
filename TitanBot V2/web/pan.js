@@ -17,10 +17,78 @@ export function panView(scene,renderer,roof,parts,leads,model,draw,inspect){
   }
   const cables=['CAM1','CAM2'].map(n=>leads.find(([,w])=>w.name===n));
   if(!cables.every(Boolean)||!fasteners.every(n=>pivot.getObjectByName(n)))throw Error('Incomplete camera assembly');
-  // A nominal 62 degree horizontal rectilinear lens, 4:3 output.
-  const eye=new T.PerspectiveCamera(2*Math.atan(.75*Math.tan(31*rad))/rad,4/3,.05,5000);
+  // Same axes as ak_fit.py. Keep each spline, horn, screw, pad and
+  // finger together. Only the 50 g contact model reports joint angles.
+  const jaws=[1,-1].map(side=>{
+    const hinge=new T.Group();
+    hinge.position.set(116,side*22,0);
+    for(const p of parts){
+      if(!p.name.startsWith('Jaws/')&&!/^Base\/MG90D_spline_[12]$/.test(p.name))continue;
+      p.geometry.computeBoundingBox();
+      if(Math.sign(p.geometry.boundingBox.min.y)!==side)continue;
+      if(!hinge.parent)p.parent.add(hinge);
+      p.position.sub(hinge.position);
+      hinge.add(p);
+    }
+    if(hinge.children.length!==6)throw Error('Incomplete jaw assembly');
+    return hinge;
+  });
+  function actuate(us,joints){
+    const pair=joints??[us*.09*rad,us*.09*rad];
+    jaws[0].rotation.z=-pair[0];jaws[1].rotation.z=pair[1];
+    $('amActual').textContent=(joints?'Contact model':'PWM estimate')+' · L '+(pair[0]/rad).toFixed(1)+'°  R '+(pair[1]/rad).toFixed(1)+'°';
+  }
+  const eye=new T.PerspectiveCamera(45,4/3,.05,5000);
+  const focus=$('amFocus');
+  // Optional depth-based defocus preview. For a thin lens the circle
+  // diameter in sensor widths is D*v*abs(1/u - 1/z)/sensorWidth.
+  const cameraPlane=new T.OrthographicCamera(-1,1,1,-1,0,1);
+  const sensor=new T.WebGLRenderTarget(320,240);
+  sensor.depthTexture=new T.DepthTexture(320,240);
+  const pass=new T.Scene();
+  const params={
+    picture:{value:sensor.texture},depthMap:{value:sensor.depthTexture},
+    coefficient:{value:0},reciprocal:{value:0},clip:{value:new T.Vector2(eye.near,eye.far)}
+  };
+  const blur=new T.ShaderMaterial({
+    uniforms:params,depthTest:false,depthWrite:false,
+    vertexShader:`
+      varying vec2 at;
+      void main(){at=uv;gl_Position=vec4(position.xy,0.0,1.0);}`,
+    fragmentShader:`
+      varying vec2 at;
+      uniform sampler2D picture,depthMap;
+      uniform float coefficient,reciprocal;
+      uniform vec2 clip;
+      void main(){
+        float depth=texture2D(depthMap,at).r;
+        float invZ=mix(1.0/clip.x,1.0/clip.y,depth);
+        float radius=coefficient*abs(reciprocal-invZ);
+        vec3 sum=texture2D(picture,at).rgb;
+        for(int i=0;i<32;i++){
+          float a=float(i)*2.39996323;
+          vec2 delta=vec2(cos(a),sin(a)*1.33333333)*radius*sqrt((float(i)+0.5)/32.0);
+          sum+=texture2D(picture,at+delta).rgb;
+        }
+        gl_FragColor=vec4(sum/33.0,1.0);
+        #include <colorspace_fragment>
+      }`
+  });
+  pass.add(new T.Mesh(new T.PlaneGeometry(2,2),blur));
+  let useBlur=false,actual=0;
+  function field(hfov){
+    const width=3.52,f=width/(2*Math.tan(hfov*rad/2));
+    useBlur=screen==='camera'&&focus.value!=='clear';
+    const inv=useBlur&&focus.value!=='infinity'?1/Number(focus.value):0;
+    const v=f/(1-f*inv);
+    params.reciprocal.value=inv;
+    params.coefficient.value=.5*f/2.4*v/width;
+    actual=2*Math.atan(.5*width/v)/rad;
+    eye.fov=2*Math.atan(.375*width/v)/rad;
+    eye.updateProjectionMatrix();
+  }
   eye.up.set(0,0,1);eye.position.fromArray(model.eye).sub(pivot.position);
-  eye.lookAt(eye.position.clone().add(new T.Vector3(1,0,0)));
+  eye.lookAt(eye.position.clone().add(new T.Vector3().fromArray(model.forward)));
   pivot.add(eye);
   const canvas=$('amImage'),ctx=canvas.getContext('2d');
   const range=$('amAngle'),panel=$('amPanel'),video=$('amLens');
@@ -52,10 +120,16 @@ export function panView(scene,renderer,roof,parts,leads,model,draw,inspect){
     if(!h)return;
     const bg=scene.background;
     scene.background=new T.Color(0x425a69);
+    if(useBlur){
+      sensor.setSize(w,h);
+      renderer.setRenderTarget(sensor);
+      renderer.render(scene,eye);
+      renderer.setRenderTarget(null);
+    }
     renderer.setScissorTest(true);
     renderer.setScissor(0,0,w/ratio,h/ratio);
     renderer.setViewport(0,0,w/ratio,h/ratio);
-    renderer.render(scene,eye);
+    if(useBlur)renderer.render(pass,cameraPlane);else renderer.render(scene,eye);
     ctx.drawImage(src,0,src.height-h,w,h,0,0,canvas.width,canvas.height);
     renderer.setScissorTest(false);
     renderer.setViewport(box);scene.background=bg;
@@ -63,9 +137,18 @@ export function panView(scene,renderer,roof,parts,leads,model,draw,inspect){
   function pause(){
     cancelAnimationFrame(raf);raf=0;$('amSweep').textContent='Sweep';
   }
+  const grip=$('amGrip'),fov=$('amFov');
   function apply(){
-    set(Number(range.value));draw();
+    set(Number(range.value));
+    actuate(Math.trunc(162*Number(grip.value)/100)-32);
+    $('amGripValue').textContent=grip.value+'%';
+    field(Number(fov.value));
+    $('amFraming').textContent=actual.toFixed(1)+'° effective field. '+(Math.abs(angle)>.01?
+      'Center the camera to check both pads.':actual<54?'This field can crop a pad or navigation marker.':
+      useBlur?'Estimated defocus. Verify focus on the actual board.':'Simulated view. Drive includes a 50 g pickup.');
+    draw();
   }
+  grip.oninput=apply;focus.onchange=fov.onchange=apply;
   range.oninput=()=>{pause();apply()};
   $('amCenter').onclick=()=>{pause();range.value=0;apply()};
   $('amReverse').onclick=()=>{
@@ -97,8 +180,10 @@ export function panView(scene,renderer,roof,parts,leads,model,draw,inspect){
     pause();screen=id;reverse=false;
     $('amReverse').textContent='See terminals';
     panel.hidden=screen!=='camera';video.hidden=panel.hidden&&screen!=='drive';
-    range.value=0;set(0);
+    focus.value='clear';range.value=grip.value=0;fov.value=String(model.hfov);set(0);
+    field(model.hfov);
+    if(screen==='camera')apply();else actuate(screen==='drive'?-32:0);
     $('amMode').textContent=screen==='drive'?'PWM estimate':'Bench sweep';
   }
-  return {open,set,capture};
+  return {open,set,capture,actuate};
 }

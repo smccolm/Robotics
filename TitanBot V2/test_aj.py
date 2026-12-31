@@ -141,6 +141,31 @@ for(const j of [0,1]){
             self.assertAlmostEqual(float(r["center_mm"]),float(r["minor_mm"])/2-pin/2-abs(offset))
             self.assertGreaterEqual(min(float(r["entry_mm"]),float(r["center_mm"])),.006)
 
+    def test_paired_bores(self):
+        # Compare the JavaScript clearance calculation to solid gauges in
+        # the supplier gearbox. The gauge only touches the gearbox, while
+        # the UI also includes the two printed walls.
+        rows=read(OUT/"ah-pair.csv")
+        self.assertEqual(len(rows),48)
+        self.assertEqual({(p["station"],p["screw"]) for p in rows},
+                         set(product(("FL","FR","RL","RR"),("roof","foot"))))
+        motion=(ROOT/"web/cradle_motion.js").read_text(encoding="utf-8")
+        code=motion+"\nconst cases="+json.dumps(rows)+";"+r"""
+import assert from 'node:assert/strict';
+for(const r of cases){
+  const pair=dryPass(+r.roof_offset_mm,+r.spacing_error_mm,+r.tilt_deg);
+  const q=pair[r.screw==='roof'?0:1];
+  assert.equal(q.bore<0,+r.clash_mm3>0);
+  assert(Math.abs(Math.max(q.bore,0)-r.gap_mm)<.000002);
+}
+assert.deepEqual(dryPass(.1,.15,.1).map(r=>r.clear),[true,false]);
+assert.deepEqual(dryPass(-.2,.15,.2).map(r=>r.clear),[false,true]);
+assert.deepEqual(dryPass(.1,-.15,.1).map(r=>r.clear),[true,true]);
+assert.equal(dryPass(0,.25,0)[1].clear,false);
+assert.equal(dryPass(0,0,.4)[1].limit,'far wall');
+"""
+        subprocess.run(["node","--input-type=module"],check=True,input=code.encode("utf-8"))
+
     def test_misalignment(self):
         rows={(float(r["case_offset_mm"]),float(r["screw_tilt_deg"])):r for r in read(OUT/"ah-start.csv")}
         self.assertEqual(len(rows),30)

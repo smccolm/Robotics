@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {STLLoader} from '/STLLoader.js';
 
-import {ramp,crossPose,heights,checkHeight} from '/cradle_motion.js';
+import {ramp,crossPose,heights,checkHeight,dryPass} from '/cradle_motion.js';
 
 // Clone the four stationary STEP assemblies before the
 // rolling joints are created. The installed motor datum is the slider end.
@@ -33,10 +33,14 @@ export function cradleView(scene,chassis,draw,mat,look){
     // Stand the inverted roof on the bench with the driver over open air.
     const bench=new T.Mesh(new T.BoxGeometry(128,81,8),mat('#465969'));
     bench.position.set(81*sx,5*hand,36.5);fixture.add(bench);
-    // One inspection light behind the inboard cheek. It only shows through
-    // real openings in the three stacked parts. No marks on the front face.
-    const light=new T.Mesh(new T.PlaneGeometry(7,22.6),new T.MeshBasicMaterial({color:0x85ffea,side:T.DoubleSide}));
-    light.position.set(81*sx,3*hand,15.1+dz);light.rotation.x=Math.PI/2;light.visible=false;fixture.add(light);
+    // Independent backlights show the two calculated outcomes through
+    // the actual openings. Keep the nominal solid geometry for reference.
+    const light=new T.Group();
+    for(const z of [23.9,6.3]){
+      const beam=new T.Mesh(new T.PlaneGeometry(5,5),new T.MeshBasicMaterial({side:T.DoubleSide}));
+      beam.position.set(81*sx,3*hand,z+dz);beam.rotation.x=Math.PI/2;light.add(beam);
+    }
+    light.visible=false;fixture.add(light);
     chassis.traverse(source=>{
       if(!source.isMesh||![tag+'/TT_', 'AH01-'+tag, 'AH02-'+tag,'AH_'+tag+'_'].some(prefix=>source.name.startsWith(prefix)))return;
       const m=source.clone(),n=m.name;
@@ -100,12 +104,17 @@ export function cradleView(scene,chassis,draw,mat,look){
   // nominal in the sight view, while the plot magnifies sub-mm errors.
   const fit=$('ahFit');
   function dryFit(){
-    const offset=Number($('ahOffset').value)/100,tilt=Number($('ahTilt').value)/10;
+    const offset=Number($('ahOffset').value)/100,spacing=Number($('ahPitch').value)/100,tilt=Number($('ahTilt').value)/10;
     $('ahOffsetVal').value=offset.toFixed(2)+' mm';
+    $('ahPitchVal').value=spacing.toFixed(2)+' mm';
     $('ahTiltVal').value=tilt.toFixed(1)+'°';
-    const theta=tilt*Math.PI/180;
-    const gap=(r,x)=>r-1.25*(1/Math.cos(theta)-1)-x*Math.tan(theta);
-    const X=x=>30+9.2*x,Y=g=>59-160*g;
+    const [roof,foot]=dryPass(offset,spacing,tilt);
+    [roof,foot].forEach((result,i)=>light.children[i].material.color.set(result.clear?0x85ffea:0xff7056));
+    const worst=foot.minimum<roof.minimum?foot:roof;
+    const {gap,r:radius,minimum,clear,limit}=worst;
+    const who=roof.r===foot.r?'Both':worst===roof?'Roof':'Foot';
+    const scale=Math.min(160,40/Math.max(.25,-minimum));
+    const X=x=>30+9.2*x,Y=g=>59-scale*g;
     const ink='#aac0cf',good='#74e6cf',bad='#ff988b';
     const svg=[];
     const line=(a,b,c,d,color,width=1)=>svg.push(
@@ -115,10 +124,13 @@ export function cradleView(scene,chassis,draw,mat,look){
     for(const v of [.2,0,-.2]){
       label(13,Y(v)+3,v.toFixed(1));line(30,Y(v),X(27),Y(v),v?'#375063':bad);
     }
-    let minimum=Infinity,limiting;
-    for(const [a,b,r,title,place] of [[0,5.2,.15,'Near','near wall'],[5.35,23.95,.25-offset,'Gearbox','motor bore'],[24.1,27,.15,'Far','far wall']]){
+    for(const [name,result] of [['Roof',roof],['Foot',foot]]){
+      const badge=$('ah'+name+'Gap');
+      badge.value=name+' '+result.minimum.toFixed(3)+' mm';
+      badge.style.color=result.clear?good:bad;
+    }
+    for(const [a,b,r,title] of [[0,5.2,.15,'Near'],[5.35,23.95,radius,'Gearbox'],[24.1,27,.15,'Far']]){
       const g=gap(r,b),p=gap(r,a);
-      if(g<minimum){minimum=g;limiting=place}
       label((X(a)+X(b))/2,12,title);
       line(X(b),16,X(b),100,'#375063');
       if(p>0&&g<0){
@@ -126,15 +138,22 @@ export function cradleView(scene,chassis,draw,mat,look){
         line(X(a),Y(p),z,Y(0),good,3);line(z,Y(0),X(b),Y(g),bad,3);
       }else line(X(a),Y(p),X(b),Y(g),g>0?good:bad,3);
     }
-    label(150,117,'Radial clearance (mm) along insertion →');
+    label(150,117,who+' · Radial clearance (mm) along insertion →');
     $('ahPlot').innerHTML=svg.join('');
     const v=$('ahVerdict');
-    v.textContent=(minimum>0?'Clear':'Stop')+' · '+minimum.toFixed(3)+' mm at '+limiting;
-    v.style.color=minimum>0?good:bad;
+    v.textContent=clear?'Clear · Pass both by hand':('Stop · '+who+' at '+limit);
+    v.style.color=clear?good:bad;
+    $('ahHelp').textContent=clear
+      ?'Roof is the lower hole. Lights show calculated fit on nominal geometry. Spacing error is cradle minus motor. Positive roof offset points toward the feet.'
+      :'Roof is the lower hole. Red marks a predicted bind. Remove both screws and reseat the motor. If it binds again, check hole spacing. Never force it.';
+    draw();
   }
-  $('ahOffset').oninput=$('ahTilt').oninput=dryFit;
-  $('ahCatch').onclick=()=>{$('ahOffset').value=20;$('ahTilt').value=2;dryFit()};
-  $('ahClear').onclick=()=>{$('ahOffset').value=$('ahTilt').value=0;dryFit()};
+  const controls=[$('ahOffset'),$('ahPitch'),$('ahTilt')];
+  for(const el of controls)el.oninput=dryFit;
+  function setFit(...values){controls.forEach((el,i)=>el.value=values[i]);dryFit()}
+  $('ahCatch').onclick=()=>setFit(20,0,2);
+  $('ahSecond').onclick=()=>setFit(10,15,1);
+  $('ahClear').onclick=()=>setFit(0,0,0);
   let frame;
   function update(){
     fit.hidden=true;light.visible=false;
@@ -203,6 +222,7 @@ export function cradleView(scene,chassis,draw,mat,look){
     stop();fixture.visible=false;light.visible=false;
     current=stations[station.value];
     for(const input of readings)input.value='';
+    for(const el of controls)el.value=0;
     gauge();
     ({fixture,light,tools,pieces,hand}=current);
     if(!current.holder.userData.ready)loadHolder(current.holder,current.grade);
@@ -221,7 +241,6 @@ export function cradleView(scene,chassis,draw,mat,look){
   $('ahSight').onclick=()=>{
     stop();slider.value=21;look('bores');update();light.visible=true;fit.hidden=false;dryFit();draw();
     $('ahStep').textContent='02   ·   Sight the holes';
-    $('ahHelp').textContent='Backlight shows nominal holes. Test the effect of tilt in the plot. Pass both screws by hand before fitting nuts. Keep them in place if both slide freely.';
   };
   $('ahPass').onclick=()=>{stop();slider.value=35.5;look('nuts');update()};
   $('ahPark').onclick=()=>{stop();slider.value=42.5;look('nuts');update()};

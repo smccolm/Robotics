@@ -10,6 +10,8 @@ In **Compact V2** use **Motor mount** to rehearse fitting the gearbox. **Sight b
 
 ![Compact chassis](../../renders/compactAF.png)
 
+The AN camera revision changes the AM01 print, its installed angle and both CAM lead lengths. Keep the carrier and wire schedule together. The [loaded camera study](../../results/an-pickup.csv) repeats the compact 50 g carry and link loss across 32 simulated specimens. The earlier motion campaigns above retain their original configurations.
+
 [Camera head and installation](Camera.md) · [AM02 installed STEP](AM02.step) · [AM01 print](AM01.stl) · [AM03 gauge](AM03.stl)
 
 ## What changed
@@ -18,8 +20,8 @@ In **Compact V2** use **Motor mount** to rehearse fitting the gearbox. **Sight b
 | --- | ---: | ---: |
 | Projection behind the 264 mm keel | 90 mm | 21 mm |
 | Switch guard body | 126.64 g | 10.48 g |
-| Upper plate or PCB with stiffener and seats | 176.53 g | 123.93 g estimated with unetched foils |
-| Conductor paths including probes and coax | 14.063 m | 3.512 m |
+| Upper plate or PCB with stiffener and seats | 176.53 g | 123.92 g estimated with unetched foils |
+| Conductor paths including probes and coax | 14.063 m | 3.514 m |
 | Separate bridge, controller, distribution and sonar interface pieces | 6 | 1 PCB |
 | Named items in STEP | 1,992 | 1,988 |
 

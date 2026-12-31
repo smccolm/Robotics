@@ -4,7 +4,7 @@
 
 ![Front left station before attaching the wheel](../../renders/cradleAH.png)
 
-The [Adafruit 3777](https://www.adafruit.com/product/3777) is purchased. AH01 combines four supports, the upper clamp and its two foam pressure pads into one resin print with a solid roof. The old AD01 opening provided a wire passage. Both new motor leads leave beyond the end of the cradle. Two transverse M2.5 screws now use the mounting bores in the [supplier solid](../../vendor/adafruit/3777.step), Ø3 through an 18.6 wide case. The holes are 17.6 apart at 20.6 from the shaft axis toward the terminals.
+The [Adafruit 3777](https://www.adafruit.com/product/3777) is purchased. AH01 combines four supports, the upper clamp and its two foam pressure pads into one resin print with a solid roof. The old AD01 opening provided a wire passage. Both new motor leads leave beyond the end of the cradle. Two transverse M2.5 screws now use the mounting bores in the [supplier solid](../../vendor/adafruit/3777.step) from [Adafruit CAD](https://github.com/adafruit/Adafruit_CAD_Parts/blob/main/3777%20TT%20Motor/3777%20TT%20Motor.step), Ø3 through an 18.6 wide case. The holes are 17.6 apart at 20.6 from the shaft axis toward the terminals.
 
 ## Sort before washing the prints
 
@@ -39,9 +39,17 @@ These grades reproduce the displayed build. Grade spacing is 0.025. Select from 
 | --- | --- |
 | ![Both tips project beyond the empty pockets](../../renders/tipsAH.png) | ![Screw tips recessed with shanks still through the gearbox](../../renders/parkAH.png) |
 
-![Tilt and lateral offset combined at the gearbox](../../renders/dryFitAH.png)
+![Inverted gearbox with a predicted bind at the upper hole](../../renders/dryFitAH.png)
 
-Open **Motor mount → Sight bores** and select **Try a bind**. The backlit view shows the nominal seated motor. The graph magnifies the remaining radial gap on the side toward the error, from screw entry on the left to the inboard wall on the right. At 0.20 mm offset, 0.20° tilt consumes the remaining 0.05 mm and the screw meets the motor bore before the far cheek. **Center** restores the nominal case. The two factory bores share this calculation. A green trace only covers a straight shank with a centered entry. The test excludes thread engagement, case rotation, debris, part tolerances and hand tremor.
+Open **Motor mount → Sight bores** and select **Try a bind**. The roof is on the bench, so its screw is the lower of the two. At 0.20 mm offset, 0.20° tilt consumes the remaining 0.05 mm and both screws meet the motor bores before the far cheek. **Center** restores nominal alignment.
+
+Choose **Second binds**. The lower screw passes. The upper one hits the motor. The backlights change color to show predicted fit while the model stays at its nominal dimensions. Each numerical reading gives the minimum radial clearance along that path. The graph shows the tighter path, from the outer wall at left to the nut side at right.
+
+- **Roof hole offset** measures the displacement of the first cradle hole from the corresponding gearbox bore along the line joining the two screws. Positive is toward the feet.
+- **Spacing error** is cradle spacing minus gearbox spacing. Measure center to center on both parts. For equal holes, two equal snug gauge pins measured across their outer edges give the spacing after subtracting one pin diameter. Use the same method on both parts.
+- **Screw tilt** assumes a centered entry at the head seat and points each screw away from its bore center. The far end of the motor bore is 23.95 mm from entry. The inboard cradle wall extends to 27 mm.
+
+In this example, 0.10 mm offset and a +0.15 mm spacing error put the second hole 0.25 mm out of line. At 0.10° tilt the first screw has 0.108 mm clearance in the motor and 0.103 mm at the far wall. The second overlaps the motor by 0.042 mm radially. The [48 solid gauge checks](../../results/ah-pair.csv) include positive and negative deviations and each physical orientation of the [3777 model](../../vendor/adafruit/3777.step). They test the motor against shifted Ø2.50 gauge axes. The wall calculation assumes nominal Ø2.80 holes in the cradle. These deviations are trial values. No cured part or actual motor lot has been measured. The screen excludes burrs, case rotation, pilot engagement, second-axis errors and hand tremor.
 
 If the two screws do not pass freely together, clean the channel and reseat the boss. If it happens again, check the cured hole spacing and the motor batch against the drawing. Reject a fit that requires the case to flex. The nut pockets cannot correct a bad fit.
 

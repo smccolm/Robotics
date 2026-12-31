@@ -16,6 +16,20 @@ export function checkHeight(grade,low,high,error){
   return which+(delta[side]<0?' is below the target. Check the grade and use a tape tab.':' is above the target. Check the grade before finishing that sole.');
 }
 
+// Signed differences, cradle minus gearbox. A positive roof error points
+// toward the foot. Tilt each screw away from its own bore center, as a
+// conservative check when the direction of the hand error is unknown.
+export function dryPass(roof,spacing,tilt){
+  const a=tilt*Math.PI/180;
+  const gap=(r,x)=>r-1.25*(1/Math.cos(a)-1)-x*Math.tan(a);
+  const wall=gap(.15,27);
+  return [roof,roof+spacing].map(error=>{
+    const r=.25-Math.abs(error),bore=gap(r,23.95);
+    const minimum=Math.min(wall,bore);
+    return {gap,r,bore,minimum,clear:minimum>1e-9,limit:wall<bore?'far wall':'motor bore'};
+  });
+}
+
 // Time is the assembly slider value. The dry pass and the 4 mm withdrawal
 // are unthreaded. Only the last 3 mm follow the nut at 0.45 mm per turn.
 export function crossPose(t,j){

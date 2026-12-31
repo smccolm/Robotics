@@ -6,13 +6,17 @@
 
 ![Compact upper deck and printed switch guard](renders/compactAF.png)
 
-Open [Compact V2 → Camera](http://127.0.0.1:8790/#pan) to inspect the printed pan carrier and moving power pair. The lens inset can be enlarged. **Drive** also accepts pan commands. Its angle comes from the simulated PWM output. The level camera sees the arena but misses the gripper at the modeled field of view.
+The [pan camera](http://127.0.0.1:8790/#pan) now looks 22.5° down. Enlarge the inset and vary jaw closure, lens field and focus. At the assumed 62° horizontal field, the centered camera sees both unloaded pads and the center of forward marker 01. A narrower lens can crop the scene. Verify the actual board before printing a batch.
+
+In **Drive**, choose **Jaws checked → 50 g pickup**. Watch the tray withdraw and the two loaded fingers follow the independent simulated joints. The exercise ends with a radio timeout. Reset to repeat. For manual control, arm after the jaw check and use the pan and jaw sliders. The unloaded view follows simulated PWM. There is no physical video stream.
+
+![Camera view of the simulated 50 g token](renders/pickupAN.png)
 
 [Camera fit and assembly](fabrication/compact/Camera.md) · [Carrier STL](fabrication/compact/AM01.stl) · [Spline gauge](fabrication/compact/AM03.stl) · [289-position sweep](results/am-sweep.csv) · [Field of view](results/am-view.csv)
 
 ![Camera and lens in the new carrier](renders/cameraAM.png)
 
-Open **Compact V2 → Motor mount** to seat a 3777 gearbox in a printed AH01 cradle, run both cross-bolts through the factory holes and check the shim. Select any corner. **Show key** turns the camera toward the locating boss. **Sight bores** shines light through the seated motor. Use **Try a bind** to see how a small tilt can stop both screws. **Check both tips** shows both screws through the gearbox before the nuts go on. **Clear nut seats** shows how far to pull them back while keeping the holes aligned. **Tool access** shows the handle clearing the bench edge. All four wheel assemblies retain their original geometry. The AF deck keeps the rear extension at 21 mm and reduces the harness to 3.51 m including service loops.
+Open **Compact V2 → Motor mount** to seat a 3777 gearbox in a printed AH01 cradle, run both cross-bolts through the factory holes and check the shim. Select any corner. **Show key** turns the camera toward the locating boss. **Sight bores** shines light through the seated motor. Use **Try a bind** to see how a small tilt can stop both screws. Choose **Second binds** to isolate a spacing error. A red upper hole means the second screw would catch while the lower one still clears. **Check both tips** shows both screws through the gearbox before the nuts go on. **Clear nut seats** shows how far to pull them back while keeping the holes aligned. **Tool access** shows the handle clearing the bench edge. All four wheel assemblies retain their original geometry. The AF deck keeps the rear extension at 21 mm and reduces the harness to 3.51 m including service loops.
 
 **Start roof nut** and **Start foot nut** show the optional AH05 printed holder in its two orientations. Match the holes in the grip to the cradle grade and withdraw the tool after one turn. The [motor kit](fabrication/compact/Motor-kit.zip) contains the two bench tools, print blanks and a three-page assembly guide. The [fit study](fabrication/compact/Cradle.md#holding-the-nut-during-the-first-turn) includes misaligned and undersized cases.
 

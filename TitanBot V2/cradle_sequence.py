@@ -9,8 +9,29 @@ from motor_cradle import BOLTS, STATIONS, cap, seats, side
 PARK = 4.0  # head gap after a full dry pass, before offering a nut
 
 
+def paired_gauges(case, sx, hand, grade, tag):
+    """Gauge the actual gearbox with two independent screw axes.
+
+    Errors are cradle minus motor, positive toward the feet. The gauge
+    pivots about the center of its outer seat, tilting away from the bore.
+    The offset stations are hypothetical print errors. Only the purchased
+    part is tested here. The printed part retains its nominal dimensions.
+    """
+    for shift, spacing, tilt in ((0., 0., 0.), (.2, 0., .2), (.1, .15, .1),
+                                 (-.1, -.15, .1), (.1, -.15, .1), (-.2, .15, .2)):
+        for j, name in ((1, "roof"), (0, "foot")):
+            error = shift if j else shift + spacing
+            start = (sx*81, hand*14.65, seats(grade)[j] - error)
+            angle = math.radians(math.copysign(tilt, error))
+            axis = (0, -hand*math.cos(angle), -math.sin(angle))
+            probe = cq.Solid.makeCylinder(1.25, 30., start, axis)
+            gap = probe.distance(case)
+            clash = sum(s.Volume() for s in probe.intersect(case).Solids()) if gap < 1.e-6 else 0.
+            yield [tag, shift, spacing, tilt, name, round(gap, 6), round(clash, 7)]
+
+
 def check():
-    rows = []
+    rows, gauges = [], []
     for tag, (sx, hand, grade) in STATIONS.items():
         # Keep the purchased housing a rigid body, including at rear stations.
         # Work at the local motor centre. Only the custom print is mirrored.
@@ -20,6 +41,7 @@ def check():
         mount = cap(hand, grade)
         if sx < 0:
             mount = mount.mirror("YZ")
+        gauges.extend(paired_gauges(case, sx, hand, grade, tag))
         zpair = seats(grade)
         def record(check, moving, fixed, target=0.):
             d = min(moving.distance(p) for p in fixed)
@@ -72,6 +94,7 @@ def check():
             record(f"foot_{j}_after_bolts", path, bolts+nuts, 2.)
             record(f"foot_{j}_slot", hexagon, [mount, case])
         print(tag, len(rows), flush=True)
+    table(OUT/"ah-pair.csv", "station roof_offset_mm spacing_error_mm tilt_deg screw gap_mm clash_mm3".split(), gauges)
     table(OUT/"ah-sequence.csv", ["station", "check", "gap_mm"], rows)
 
 

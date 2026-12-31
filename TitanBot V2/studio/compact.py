@@ -231,13 +231,17 @@ for text,x,y,z,h in (("CUT",-142,7,59.11,3.45),("MAIN",-142,-7,59.15,3.45),("TIT
     f.align_y="CENTER"
     f.size=h*S
     setup(text,f,ink,(x,y,z))
+optical=json.loads((ROOT/"results/am-motion.json").read_bytes())
+normal=np.array(optical["forward"])
+up=np.cross(normal,[0,1,0])
 for i,pins in enumerate((("5V","G","12","13","15","14","2","4"),("3V","16","0","G","V","RX","TX","G"))):
     for j,legend in enumerate(pins):
         f=bpy.data.curves.new("B14 mark","FONT")
         f.body=legend
         f.align_x=f.align_y="CENTER"
         f.size=.91*S
-        setup("B14 mark",f,ink,(103.993,(-1 if not i else 1)*9.67,115.31+j*2.54),(90,0,-90),omit=True)
+        at=optical["eye"]-11.007*normal+(-8.39+j*2.54)*up+[0,(-1 if not i else 1)*9.67,0]
+        setup("B14 mark",f,ink,at,(90-optical["pitch"],0,-90),omit=True)
 bpy.ops.mesh.primitive_plane_add(size=50000,location=(0,0,(base-.02)*S))
 ground=bpy.context.object
 bpy.context.object.data.materials.append(mat("#424d59",.2,.54,"floor"))
