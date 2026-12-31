@@ -32,6 +32,17 @@ fs.mkdirSync('.cache',{recursive:true});
     const snap=name=>page.screenshot({path:'.cache/pcb-'+name+'.png'});
     for(const [id,expected] of Object.entries(specs)){
       await choose(id);
+      assert.equal(await el('pcbMonitor').isVisible(),id==='N01');
+      if(id==='N01'){
+        await el('pcbMonitor').locator('summary').click();
+        assert.deepEqual(await el('pcbCases').locator('.selected td').allTextContents(),
+          ['70 µm','6.18 mΩ','+0.32 mΩ']);
+        assert.match(await el('pcbLimits').textContent(),/1\.65 A.*3\.74 A.*4\.5 A/);
+        for(const side of ['F.Cu','B.Cu'])
+          assert.match(await page.locator('[data-layer="'+side+'"]').textContent(),/0\.07 mm/);
+        await snap('N01');
+        await el('pcbMonitor').locator('summary').click();
+      }
       if(['AA01','B56'].includes(id))await snap(id);
       await page.evaluate(({id,expected})=>{
         const root=window.cardScene.getObjectByName(id+' stack');

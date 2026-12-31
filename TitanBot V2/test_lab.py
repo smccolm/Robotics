@@ -17,7 +17,7 @@ from capture import Recorder, inspect, validate
 from control import Controller
 from design import ASSEMBLY_SCREWS, DUTY, OUT, ROOT
 from fea import deck, finger
-from lab import ASSETS, app
+from lab import ASSETS, Bench, CATALOG, _bench_app
 from permit_sim import logic, wiring
 from pilot import Pilot
 from protocol import frame
@@ -1463,7 +1463,9 @@ class EngineeringTests(unittest.TestCase):
 class LocalLabTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.port = unused_port()
-        self.server = TestServer(app(self.port), host="127.0.0.1", port=self.port)
+        # This suite exercises the original rig and its selectable rail fixtures.
+        fixture = _bench_app(self.port, Bench(), ASSETS, "/sim")
+        self.server = TestServer(fixture, host="127.0.0.1", port=self.port)
         await self.server.start_server()
         self.client = ClientSession()
         self.origin = f"http://127.0.0.1:{self.port}"
@@ -1555,16 +1557,18 @@ class LocalLabTests(unittest.IsolatedAsyncioTestCase):
                 await s.send_json(dict(op="supply", mode=mode))
                 state = await self.until(s, lambda m: m["rail"] == mode)
                 self.assertTrue((mode == "pack") == (state["V"] == state["VM"]))
-            async with self.client.get(self.origin + "/catalog.json") as res:
-                bom = await res.json()
-                self.assertTrue({"B56", "B57"}.issubset(r["id"] for r in bom["buy"]))
-                for catalog in (bom,bom["seated"]):
-                    self.assertIn('K01-cap',[r['id'] for r in catalog['make']])
-                    halves=[r['id'] for r in catalog['make'] if r['id'].startswith(('K03-','L04-'))]
-                    self.assertEqual(len(halves),4)
-                    self.assertEqual(sum(s.startswith('L04-') for s in halves),2 if catalog is bom["seated"] else 0)
         finally:
             await s.close()
+
+    def test_archived_catalog(self):
+        # The legacy catalogue is no longer served by the Compact lab.
+        bom = CATALOG
+        self.assertTrue({"B56", "B57"}.issubset(r["id"] for r in bom["buy"]))
+        for catalog in (bom,bom["seated"]):
+            self.assertIn('K01-cap',[r['id'] for r in catalog['make']])
+            halves=[r['id'] for r in catalog['make'] if r['id'].startswith(('K03-','L04-'))]
+            self.assertEqual(len(halves),4)
+            self.assertEqual(sum(s.startswith('L04-') for s in halves),2 if catalog is bom["seated"] else 0)
 
     async def test_payload_stream_and_reset(self):
         one = await self.connect()

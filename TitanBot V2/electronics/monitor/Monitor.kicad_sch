@@ -124,4 +124,5 @@
 (text "J1    1 from master SW     2 to RAW distribution.    Pick off VBUS at J1.2." (at 22.86 137.16 0)(effects(font(size 1.7 1.7))(justify left bottom)))
 (text "J2    3V3 power, local ground, SDA and SCL.    Existing pull-ups on host.    A1 high, A0 low gives 0x44." (at 22.86 144.78 0)(effects(font(size 1.7 1.7))(justify left bottom)))
 (text "U1    Pin 1 at lower left on component face.    Fit C1 across pins 10 and 11.    Do not populate B19." (at 22.86 152.4 0)(effects(font(size 1.7 1.7))(justify left bottom)))
+(text "PCB    1.6 mm FR4.    Two layers. 70 um finished copper on both sides. Verify hot J1 path <= 6.5 mOhm." (at 22.86 160.02 0)(effects(font(size 1.7 1.7))(justify left bottom)))
 (sheet_instances(path "/"(page "1"))))

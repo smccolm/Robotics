@@ -72,7 +72,7 @@ N01-support,Monitor mount,1,PEEK,Machine pocket and tap M2. Bond trials B49.,20.
 Titan,Controller carrier,1,FR4,Check controller header pitches,94,72,1.6,,,Titan.kicad_pcb,Titan.kicad_sch
 Permit,Actuator permit,1,FR4,Verify interlock before connection,23,58,1.6,,,Permit.kicad_pcb,Permit.kicad_sch
 Encoder,Axle encoder,2,FR4,Fit D051 and D052,27.8,30,1.6,,,Encoder.kicad_pcb,Encoder.kicad_sch
-TB-N01,Current monitor,1,FR4,Two layers. 70 um finished copper. Qualify hot resistance,20,20,1.6,,,Monitor.kicad_pcb,Monitor.kicad_sch
+TB-N01,Current monitor,1,FR4,Two layers. 70 um finished copper on both sides. Verify hot J1 path <= 6.5 mOhm,20,20,1.6,,,Monitor.kicad_pcb,Monitor.kicad_sch
 J03,Power star,1,FR4,Custom Power.kicad_pcb 32 x 21 mm 1.6 FR4 evaluate 70 um copper,32,21,1.6,,,Power.kicad_pcb,
 J04,Logic star,1,FR4,Custom Logic.kicad_pcb 24 x 49 mm 1.6 FR4 evaluate 70 um copper,24,49,1.6,,,Logic.kicad_pcb,
 J05,Driver star,1,FR4,Custom Drive.kicad_pcb 22 x 49 mm 1.6 FR4 evaluate 70 um copper,22,49,1.6,,,Drive.kicad_pcb,

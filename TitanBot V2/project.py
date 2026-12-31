@@ -132,7 +132,7 @@ def compact_display():
     call(PY, "compact_display.py")
     call(blender(), "--background", "--factory-startup", "--python-exit-code", "1",
          "--python", "studio/compact.py")
-    call(PY, "-m", "unittest", "-v", "test_compact_pcb", "test_compact_cards", "test_compact_display")
+    call(PY, "-m", "unittest", "-v", "test_compact_pcb", "test_compact_cards", "test_compact_display", "test_monitor_load")
 
 
 def render():
@@ -910,7 +910,8 @@ def pack():
             "fabrication/registered/coverage.csv",
             "fabrication/registered/buy.csv",
             "fabrication/registered/make.csv",
-            "results/monitor-sheet.csv",
+            "results/monitor-sheet.csv","results/monitor-sheet.json","monitor_load.py","test_monitor_load.py",
+            "results/monitor-load.json","results/monitor-load.csv","results/monitor-pulse.csv","results/monitor-corners.csv",
             "results/keyed-clearance.json",
             "results/keyed-installed.csv",
             "renders/registered.png",
@@ -1205,6 +1206,10 @@ def main():
             call(PY, name+".py")
         call(PY, "release_check.py")
     if q.action in ("compact","rebuild"):
+        if q.action=="compact":
+            call(PY,"monitor_board.py")
+            call("docker","run","--rm","--network","none","--mount",
+                 f"type=bind,source={BASE},target=/work","titan-v2-tools:local","sh","toolchain/monitor.sh")
         call(PY,"deck.py")
         call(PY,"deck_board.py")
         call("docker","run","--rm","--network","none","--mount",
@@ -1239,6 +1244,7 @@ def main():
         call(PY,"video_study.py")
         call(PY,"guard_trials.py","ag")
         call(PY,"ag_power.py","--report")
+        call(PY,"monitor_load.py")
         call(PY,"aj_transient.py")
         call(PY,"aj_scope.py","--spice")
         call(PY,"ak_step.py")

@@ -36,12 +36,12 @@ The [paired study](../sonar_study.py) uses the compact MuJoCo plant, a clean rad
 
 A pass requires a range trip, no contact, positive clearance, the gate off and speed below 5 mm/s one second after the trip with the brake released. [72 individual runs](../results/ar-stop.csv) include nine inputs on four profiles per receiver.
 
-| Receiver | Passed | Contacts | Smallest gap on normal approaches |
+| Receiver | Passed | Envelope crossings | Smallest gap on normal approaches |
 | --- | ---: | ---: | ---: |
-| Previous pulse-width and freshness check | 20/36 | 16 | 109.82 mm |
-| Guarded receiver | 36/36 | 0 | 133.07 mm |
+| Previous pulse-width and freshness check | 20/36 | 16 | 109.50 mm |
+| Guarded receiver | 36/36 | 0 | 132.91 mm |
 
-Late, duplicate, frozen and slightly varying frozen readings led to contact in the comparison drives. With the guard, injected faults took 3.2–206.4 ms to trip. The largest end speed was 2.0 mm/s. The servo gate was off within 30 ms of each trip. These results describe this marker and starting distance only.
+Late, duplicate, frozen and slightly varying frozen readings produced 16 projected gripper-envelope crossings in the comparison drives. The physics engine reported no contact before those runs ended. With the guard, injected faults took 3.2–206.4 ms to trip. The largest end speed was 1.84 mm/s. The servo gate was off within 30 ms of each trip. These results describe this marker and starting distance only.
 
 ### Which checks still fail
 

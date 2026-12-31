@@ -149,6 +149,11 @@ class CompactSocket(unittest.IsolatedAsyncioTestCase):
                     s=await ws.receive_json()
                     if condition(s):return s
         async with TestServer(app(port),host="127.0.0.1",port=port) as server,ClientSession() as http:
+            async with http.get(origin+"/monitor-load.json") as response:
+                self.assertEqual((await response.json())["selected_um"],70)
+            for retired in ("/sim","/catalog.json"):
+                async with http.get(origin+retired) as response:
+                    self.assertEqual(response.status,404)
             url=origin+"/af-sim"
             with self.assertRaises(WSServerHandshakeError):
                 await http.ws_connect(url,origin="http://example.invalid")

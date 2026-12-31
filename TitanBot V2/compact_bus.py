@@ -27,7 +27,8 @@ def lead(awg,mm):
 
 @lru_cache(maxsize=12)
 def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
-            servo_contact=.010, foil=1., camera_axis=False, outer=1., return_test=None):
+            servo_contact=.010, foil=1., camera_axis=False, outer=1., return_test=None, monitor_ohm=N_PATH):
+    if not np.isfinite(monitor_ohm) or monitor_ohm<=0:raise ValueError("Invalid monitor resistance")
     data=json.loads((OUT/"af-plane.json").read_bytes())
     edges=[]
     motor=dict.fromkeys(NAMES,0.)
@@ -75,7 +76,7 @@ def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
     add("BAT.PACK","BAT.GND",pack,1)
     add("F1.1","F1.2",.014)
     add("SW1.2","SW1.3",contact)
-    add("MON.1","MON.2",N_PATH)
+    add("MON.1","MON.2",monitor_ohm)
     add("SW2.2","SW2.3",contact)
     for pin in ("J3.1","J3.21","J3.22"):
         add(pin,"J1.22",.004)
@@ -135,7 +136,7 @@ def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
                    diff("PING.V5","PING.GND"),diff("U5.14","U5.7"),diff("Z1.3","Z1.1"),
                    diff("DRVL.15","DRVL.16"),diff("DRVR.15","DRVR.16"),
                    diff("SW1.2","SW1.3")/contact,diff("SW2.2","SW2.3")/contact,
-                   diff("MON.1","MON.2")/N_PATH,diff("AA2.2","BAT.2"),
+                   diff("MON.1","MON.2")/monitor_ohm,diff("AA2.2","BAT.2"),
                    diff("C4.1","C4.2"),diff("C5.1","C5.2"),
                    diff("PCA.VS","PCA.RET"),diff("S.5","S.4")])
     if return_test is not None:
@@ -167,7 +168,7 @@ def install(r):
 
 def solve(ocv,logic,vm,branches,bleed,opto,*,drive=3.3,servo=5.06,logic_v=5.,
           eta_vm=.86,eff=.90,xh=XH,contact=SWITCH,pack=PACK,level=-1,split=.5,reinforced=True,
-          servo_contact=.010,foil=1.,reservoir_A=None,camera_A=None,outer=1.,return_test=None):
+          servo_contact=.010,foil=1.,reservoir_A=None,camera_A=None,outer=1.,return_test=None,monitor_ohm=N_PATH):
     if not np.isfinite(outer) or outer<=0:raise ValueError('Invalid outer copper ratio')
     if len(branches)!=3 or len(bleed)!=3 or not 0<=split<=1 or opto is None:
         raise ValueError("AF requires three servo loads, discharge branches and the AA01 LED load")
@@ -175,11 +176,11 @@ def solve(ocv,logic,vm,branches,bleed,opto,*,drive=3.3,servo=5.06,logic_v=5.,
     # retaining all other logic currents and both endpoints of the CAM pair.
     delta=0.
     if camera_A is None:
-        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,outer=outer,return_test=return_test)[0]
+        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,outer=outer,return_test=return_test,monitor_ohm=monitor_ohm)[0]
     else:
         if not np.isfinite(camera_A) or camera_A<0:raise ValueError("Invalid camera current")
         delta=camera_A-.28*logic
-        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,camera_axis=True,outer=outer,return_test=return_test)[0]
+        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,camera_axis=True,outer=outer,return_test=return_test,monitor_ohm=monitor_ohm)[0]
     load=sum(branches)+sum(bleed)+opto
     leak=(LEAK if load else 0.) if reservoir_A is None else reservoir_A
     watts=np.array([(logic+delta)*logic_v/eff,vm*drive/eta_vm,(load+2*leak)*servo/eff])

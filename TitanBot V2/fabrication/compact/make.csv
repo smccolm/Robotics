@@ -42,7 +42,7 @@ D060,Axle long drawbar,4,17-4 PH H1150,Swiss turn. Under-head 78.00 and M1.6 x 0
 K01-cap,White turbine hubcap,4,PA12,Compact V2 spline pockets. Print white PA12 or fit-test in resin. Gauge the bore and thrust land.,29.6,29.6,4.22,1631.6991,,Compact-cap.step,Compact-cap.stl,Custom per drawing
 L08-screw,Cross drive M2 screw,20,Stainless steel,Swiss turn and roll or chase M2 x 0.4. Inspect drive recess.,3.72,3.72,17.42,56.478559,,L08-screw.step,L08-screw.stl,Custom per drawing
 Encoder,Axle encoder,2,FR4,Fit D051 and D052,27.8,30,1.6,,,Encoder.kicad_pcb,Encoder.kicad_sch,PCBWay
-TB-N01,Current monitor,1,FR4,Two layers. 70 um finished copper. Qualify hot resistance,20,20,1.6,,,Monitor.kicad_pcb,Monitor.kicad_sch,PCBWay
+TB-N01,Current monitor,1,FR4,Two layers. 70 um finished copper on both sides. Verify hot J1 path <= 6.5 mOhm,20,20,1.6,,,Monitor.kicad_pcb,Monitor.kicad_sch,PCBWay
 O01-FL-RR,Inner rim FL-RR,2,PA12,Spline posts with R0.60 root blends. MJF PA12 candidate. Condition and finish pilot and blind seat in matched pair. Gauge all nine bores.,58.2194,58.0683,17.71,9356.3422,,Rim-Inner-FL-RR.step,,Custom per drawing
 O01-FR-RL,Inner rim FR-RL,2,PA12,Spline posts with R0.60 root blends. MJF PA12 candidate. Condition and finish pilot and blind seat in matched pair. Gauge all nine bores.,58.2194,58.0683,17.71,9356.3422,,Rim-Inner-FR-RL.step,,Custom per drawing
 O02-FL-RR,Outer rim FL-RR,2,PA12,Spline posts with R0.60 root blends. MJF PA12 candidate. Finish matching register and faces. Bore in assembly. Cut right-hand M2.5 and gauge thread alignment.,58.1731,58.118,15.31,8598.1549,,Rim-Outer-FL-RR.step,,Custom per drawing

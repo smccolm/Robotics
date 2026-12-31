@@ -261,7 +261,7 @@ export function driveView(scene,chassis,parts,world,draw,pan,frame){
       s.trip==='range'?'Front range stop · Check the path before arming.':
       s.demo&&rf?.queue?(rf.delay?'Last commands held in transit.':'Driving forward. Transmission stops at 1.2 s.'):
       s.demo?'Running the three-second drive and radio test.':
-      rf?.queue&&s.trip==='timeout'?'Stopped on stale commands. See Radio for the matched replay.':
+      rf?.queue&&s.trip==='timeout'?'Stopped on stale commands. Reset to repeat.':
       manual()?'Armed · Hold WASD to move, QE to turn.':
       !ok?'Waiting for temperature and blower checks.':
       check?'Confirm the simulated jaws are clear before arming.':'Ready · Arm to drive or start a test.';

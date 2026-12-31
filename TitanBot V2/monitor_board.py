@@ -4,6 +4,28 @@ from design import ROOT, table
 from pcb import pt, uid, libraries
 
 DIR = ROOT / "electronics/monitor"
+COPPER_UM = 70
+BOARD_MM = 1.6
+MASK_MM = .01
+ROUTE = f"Two layers. {COPPER_UM} um finished copper on both sides. Verify hot J1 path <= 6.5 mOhm"
+
+
+def stackup():
+    cu = COPPER_UM / 1000
+    core = round(BOARD_MM - 2 * (MASK_MM + cu), 6)
+    return (
+        '(stackup'
+        '(layer "F.SilkS" (type "Top Silk Screen"))'
+        '(layer "F.Paste" (type "Top Solder Paste"))'
+        f'(layer "F.Mask" (type "Top Solder Mask")(thickness {MASK_MM}))'
+        f'(layer "F.Cu" (type "copper")(thickness {cu}))'
+        f'(layer dielectric 1 (type "core")(thickness {core})(material "FR4"))'
+        f'(layer "B.Cu" (type "copper")(thickness {cu}))'
+        f'(layer "B.Mask" (type "Bottom Solder Mask")(thickness {MASK_MM}))'
+        '(layer "B.SilkS" (type "Bottom Silk Screen")))'
+    )
+
+
 MOUNTS = [(16, 9.5), (16, 16.5)]
 PIN_NAMES = "IN+ IN+ IN+ A1 A0 GND ALERT SDA SCL VS GND VBUS NC IN- IN- IN-".split()
 NETS = "SW SW SW V33 GND GND ALERT SDA SCL V33 GND RAW NC RAW RAW RAW".split()
@@ -30,9 +52,9 @@ def panel():
     nets = sorted({n for _, rows in parts.values() for n, x, y in rows})
     index = {n: i for i, n in enumerate(nets, 1)}
     a = [
-        '(kicad_pcb (version 20240108) (generator "pcbnew") (general (thickness 1.6))',
+        f'(kicad_pcb (version 20240108) (generator "pcbnew") (general (thickness {BOARD_MM}))',
         '(paper "A4")(layers (0 "F.Cu" signal)(31 "B.Cu" signal)(35 "F.Paste" user)(38 "B.Mask" user)(39 "F.Mask" user)(36 "B.SilkS" user "b.silkscreen")(37 "F.SilkS" user "f.silkscreen")(44 "Edge.Cuts" user))',
-        '(setup (pad_to_mask_clearance 0))(net 0 "")',
+        f'(setup {stackup()} (pad_to_mask_clearance 0))(net 0 "")',
     ]
     a.extend(f'(net {idx} "{n}")' for n, idx in index.items())
     a.append(
@@ -236,6 +258,10 @@ def schematic():
         (
             152.40,
             "U1    Pin 1 at lower left on component face.    Fit C1 across pins 10 and 11.    Do not populate B19.",
+        ),
+        (
+            160.02,
+            f"PCB    {BOARD_MM} mm FR4.    {ROUTE}.",
         ),
     ])
 

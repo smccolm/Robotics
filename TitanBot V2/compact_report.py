@@ -141,6 +141,7 @@ def buying():
 
 def making():
     import cadquery as cq
+    from monitor_board import ROUTE as monitor_route
     old=read("fabrication/current/make.csv")
     retired="D002 D020 D024 D026 D046 D047 D048 D027 N01-support Titan J03 J04 J05 J06 AE01".split()
     retired.extend(("D004","AD01-G2","AD01-G6","AD02-G2","AD02-G6","AD03"))
@@ -149,6 +150,7 @@ def making():
     for r in old:
         n=r["id"]
         if n in retired:continue
+        if n=="TB-N01":r["route"]=monitor_route
         if n.startswith(("O01-","O02-")):
             key="Rim-"+("Inner-" if n.startswith("O01-") else "Outer-")+n[4:]
             rim=cq.importers.importStep(str(FAB/(key+".step"))).val()

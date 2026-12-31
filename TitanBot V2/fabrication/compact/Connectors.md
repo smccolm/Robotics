@@ -57,7 +57,7 @@ Use the [KiCad board](../../electronics/deck/Deck.kicad_pcb) and [review artwork
 
 The [drill check](../../results/as-drills.csv) matches 29 nominal Excellon positions. A sharp 0.64 square in a centered Ø0.95 hole has 0.022 radial allowance at its corners. Reducing finished diameter by 0.05 loses clearance at 19 positions. The other ten holes are Ø1.00. The [JST drawing](https://www.jst.com/wp-content/uploads/2021/01/eXH-new.pdf) distinguishes the two-way hole from the Ø0.90 +0.10/0 for larger housings. Request a finished 0.95–1.00 range for the latter and test actual posts in a plated coupon before ordering the deck. Do not assume plating, drill compensation, rounded corners or vendor tolerances.
 
-At 11.4 V open circuit the [same nine DC cases](../../results/as-copper.csv) gave a lowest servo voltage of 4.879 V with 35 µm outer copper and 4.892 V with 70 µm. Only outer sheet resistance changes in this comparison. All nine 10.8 V cases tripped in each build. This is a low-supply limit. It does not establish thermal or transient margins.
+At 11.4 V open circuit the [same nine DC cases](../../results/as-copper.csv) gave a lowest servo voltage of 4.882 V with 35 µm outer copper and 4.894 V with 70 µm. Only the AF01 outer sheet resistance changes here. See the [separate N01 comparison](Boards.md#n01-current-path) for the monitor. All nine 10.8 V cases tripped in each build. This is a low-supply limit. It does not establish thermal or transient margins.
 
 ## Parts and evidence
 

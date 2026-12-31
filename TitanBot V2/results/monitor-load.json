@@ -1,0 +1,115 @@
+{
+  "selected_um": 70,
+  "required_nominal_um": 47.634908437499995,
+  "hot_C": 70,
+  "copper_ratio": 0.8,
+  "budget_mOhm": 6.5,
+  "package_typ_mOhm": 4.5,
+  "joint_pair_assumed_mOhm": 1.0,
+  "ceiling_A": 4.5,
+  "peak_pin_A": 2.201166,
+  "duration_ms": 200.0,
+  "adverse": {
+    "35": {
+      "copper_mOhm": 1.3609973839285716,
+      "allowance_mOhm": 0.6390026160714284,
+      "path_mOhm": 6.860997383928572,
+      "margin_mOhm": -0.36099738392857184,
+      "copper_drop_mV": 6.124488227678572,
+      "copper_loss_mW": 27.560197024553574,
+      "self_rise_K": 3.16929,
+      "full_coupling_rise_K": 15.84736
+    },
+    "70": {
+      "copper_mOhm": 0.6804986919642858,
+      "allowance_mOhm": 1.319501308035714,
+      "path_mOhm": 6.180498691964286,
+      "margin_mOhm": 0.3195013080357141,
+      "copper_drop_mV": 3.062244113839286,
+      "copper_loss_mW": 13.780098512276787,
+      "self_rise_K": 0.78875,
+      "full_coupling_rise_K": 7.11848
+    }
+  },
+  "controller": [
+    {
+      "reading_A": 4.45,
+      "state": "armed",
+      "trip_ms": null
+    },
+    {
+      "reading_A": 4.45125,
+      "state": "overcurrent",
+      "trip_ms": 0
+    },
+    {
+      "reading_A": 4.5,
+      "state": "overcurrent",
+      "trip_ms": 0
+    },
+    {
+      "reading_A": 5.65,
+      "state": "overcurrent",
+      "trip_ms": 0
+    }
+  ],
+  "acceptance_model": {
+    "foil_um": null,
+    "cases": 144,
+    "accepted": 106,
+    "highest_accepted_A": 3.7411997827961083,
+    "highest_demand_A": 4.0264754940902945,
+    "highest_demand_trip": "supply",
+    "min_bus_from_11V2": 10.25114143258296,
+    "failures_from_11V2": 0
+  },
+  "missions": {
+    "cases": 1440,
+    "peak_A": 1.647645,
+    "group": "broad",
+    "seed": 1930152
+  },
+  "comparison": [
+    {
+      "foil_um": 35,
+      "cases": 144,
+      "accepted": 105,
+      "highest_accepted_A": 3.7417672804882574,
+      "highest_demand_A": 4.027197299170719,
+      "highest_demand_trip": "supply",
+      "min_bus_from_11V2": 10.24966059515605,
+      "failures_from_11V2": 0
+    },
+    {
+      "foil_um": 70,
+      "cases": 144,
+      "accepted": 106,
+      "highest_accepted_A": 3.740697823073011,
+      "highest_demand_A": 4.025837122697456,
+      "highest_demand_trip": "supply",
+      "min_bus_from_11V2": 10.25245164311018,
+      "failures_from_11V2": 0
+    }
+  ],
+  "physical_checks": 0,
+  "sources": {
+    "results/ag-new.csv": "2f88a63aff68c85bb5914e9a5858d21089fa45600d9786411b876adc00d69f04",
+    "results/ag-plan.csv": "345b6748d48476667d45c548b5b9a6509a3fd30181f171eff590913aa03ef8dc",
+    "electronics/monitor/Monitor.kicad_pcb": "1b33ecedc3a9d0ae63a8663ea8a5414b7007c2f7e327b015f93907949609edbc",
+    "exports/cam/monitor/Monitor-job.gbrjob": "a9701437eaf6dd31c727640bb4ea5ba3ceddc895b6aeb73b7b7840c65f6d72c3",
+    "monitor_load.py": "b0d2e6e38e213aa6a55aec0f41bcf7813808ff06049699986558b6eddef7020c",
+    "monitor_board.py": "b19b30120eba91652c13a5fc9dd6fa57d331469cf0f44adca7564182aa468c7d",
+    "monitor_copper.py": "4a87dcc8876a096109696dcd443155d3ef688dd3f0f2a04630b147b672093529",
+    "compact_bus.py": "24307ba449fff47f14bc6faa1a4183129731040133164d1948108e1b23bd8975",
+    "compact_power.py": "d439824d8591ff45bd4effbde1c194793a1d6754ae779d9680d3167dd57a10e4",
+    "ag_power.py": "065e9c7cc1271177b49807a86f4bbd2271a223c0c82790949fc4569a912b473d",
+    "ag_profile.py": "1b098476861d40e90e340c08a24552eafb7063b7916600f2a9b43533250dfd04",
+    "harness_check.py": "918fb4ff62616a9a95ceefc8aef75bcd404a982ee80b91d5416a69d3555016bf",
+    "src/control.h": "c08d0d2278e44169e01ae5bcf61a6fcbd7f489adcced2f19c10b500bcedfb8e9",
+    "src/monitor.h": "8c1792ae4408dce77409ecc771d8cdf9630cdf819cc6954c3f86e15dc62a5955",
+    "results/af-plane.json": "f487dbdec1e12db57c9033fe41c176235c7b7ea404f9e287814f1a1e807343b6",
+    "results/monitor-corners.csv": "261bd9fed6dda65e50f7aa69943b6e3e3dc0a1998238cfb1b46d6d0cbe67b6a9",
+    "results/monitor-pulse.csv": "a3e0dab22e8fde177e0ace5a50d52b8b67159b8e43b7759a7c08bae7f8f2e22f",
+    "results/monitor-load.csv": "1376c82ecbfa1e7daa9f59e1f7874aed67c81cf1e68f5e54f458c326c8aa8407"
+  }
+}

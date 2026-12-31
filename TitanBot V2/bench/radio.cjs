@@ -14,6 +14,34 @@ fs.mkdirSync('.cache',{recursive:true});
     p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())});
     const site='http://127.0.0.1:'+(process.env.TITAN_PORT||8790);
     await p.goto(site+'/');
+    if(await p.locator('[data-af="drive"]').count()){
+      // Compact combines the radio fault and pack-current scope in Live drive.
+      const frames=[];
+      p.on('websocket',ws=>{
+        if(ws.url().endsWith('/af-sim'))ws.on('framereceived',f=>frames.push(JSON.parse(f.payload)));
+      });
+      const load=await (await p.request.get(site+'/monitor-load.json')).json();
+      await p.goto(site+'/#live-drive');
+      await p.waitForSelector('[data-af="drive"][aria-pressed="true"]');
+      await p.waitForFunction(()=>document.querySelector('#afFeedback').textContent.includes('stale packets'));
+      await p.locator('#afReset').click();
+      await p.waitForFunction(()=>document.querySelector('#afArm').textContent==='Jaws checked');
+      await p.locator('#afArm').click();
+      await p.locator('#afQueue').click();
+      await p.waitForFunction(()=>document.querySelector('#afFeedback').textContent.includes('Timeout at'));
+      const run=frames.filter(s=>s.radio?.queue);
+      const peak=Math.max(...run.map(s=>s.A));
+      assert(run.some(s=>s.speed>.005&&s.trip==='armed'));
+      assert(peak>0&&peak<load.ceiling_A);
+      assert(run.some(s=>s.radio.late>0));
+      assert.equal(run.at(-1).trip,'timeout');
+      assert(!run.at(-1).owner);
+      await p.locator('#afReset').click();
+      await p.waitForFunction(()=>!document.querySelector('#afArm').disabled);
+      assert.deepEqual(errors,[]);
+      console.log('Compact radio timeout, stale packets rejected, peak current',peak,'A');
+      return;
+    }
     await p.locator('[data-tab="rf"]').click();
     await p.getByRole('button',{name:'Camera traffic'}).click();
     await p.locator('#apControls').waitFor();

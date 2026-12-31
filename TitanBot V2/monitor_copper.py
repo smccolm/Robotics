@@ -4,7 +4,14 @@ from collections import defaultdict
 from functools import lru_cache
 import sexpdata
 from shapely import Point, LineString, box, union_all
-from monitor_board import DIR
+from monitor_board import DIR, COPPER_UM
+
+ALPHA = .00393
+CONDUCTIVITY = 58e6
+
+
+def sheet_ohm(um, celsius):
+    return (1 + ALPHA * (celsius - 20)) / (CONDUCTIVITY * um * 1e-6)
 
 
 def field(entry, key):
@@ -77,7 +84,7 @@ def artwork():
     return copper, holes, pads
 
 
-def path(net, step):
+def path(net, step, *, thermal=None):
     """Sheet squares from J1 barrel to three equipotential U1 lead footprints."""
     import numpy as np
     from shapely import contains_xy
@@ -135,10 +142,17 @@ def path(net, step):
     total = flow[inlet].sum()
     shares = [-flow[q].sum() / total for q in outlets]
     assert abs(sum(shares) - 1) < 1e-7 and min(shares) > 0
+    if thermal is not None:
+        # Deposit half of each edge's I²R into each neighbouring cell.
+        # At one ampere, the energy weights sum to the path square count.
+        heat = .5 * ((volts[u] - volts[v]) / total) ** 2
+        weights = np.bincount(u, heat, minlength=n) + np.bincount(v, heat, minlength=n)
+        assert abs(weights.sum() * total - 1) < 1e-7
+        thermal(net, step, L, weights, outlets, shares)
     return 1 / total, shares
 
 
-def screen():
+def screen(thermal=None):
     from design import OUT, table, save
 
     rows = []
@@ -146,9 +160,9 @@ def screen():
     for spacing in [0.05, 0.025, 0.0125]:
         pair = 0.0
         for net in ["SW", "RAW"]:
-            squares, shares = path(net, spacing)
+            squares, shares = path(net, spacing, thermal=thermal)
             # 58 MS/m at 20 C, temperature coefficient 0.00393 / K.
-            hot = squares * 1000 * (1 + 0.00393 * 40) / (58 * 70)
+            hot = squares * 1000 * sheet_ohm(COPPER_UM, 60)
             pair += hot
             rows.append(
                 [
@@ -171,13 +185,14 @@ def screen():
         relative_change=round(error, 6),
         remaining_mOhm=round(2 - pair, 6),
         package_typ_mOhm=4.5,
-        foil_um=70,
+        foil_um=COPPER_UM,
         temperature_C=60,
         physical_checks=0,
     )
     save("monitor-sheet.json", report)
     print(report)
     assert pair < 2 and error < 0.025
+    return rows
 
 
 if __name__ == "__main__":

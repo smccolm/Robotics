@@ -460,7 +460,19 @@ def routed(lib):
     for site,x,y,z in (("PAN",117.7,1,78.18),("JAW_L",127.7,23,48.18),("JAW_R",127.7,-21,48.18)):
         prefix = "AK_"+site+"_"
         lib.mount("AK01",prefix+"PCB",(x,y,z),replace=[prefix+r"(barrel\d|[CJ]1_(VS|GND))"])
-    lib.cam("N01","Current monitor","monitor","CAM specifies 35 µm copper. The build list calls for 70 µm. Resolve with the fabricator.",.07)
+    from monitor_board import COPPER_UM, ROUTE
+    with lib.source(FAB/"make.csv").open(encoding="utf-8") as f:
+        monitor, = (r for r in csv.DictReader(f) if r["id"]=="TB-N01")
+    if monitor["route"] != ROUTE:
+        raise ValueError("Regenerate the TB-N01 build list before rendering")
+    # The mounted finish bridges the mask opening to the lead seating plane
+    # at Z=53.97. It is solder, separate from the etched copper layers.
+    lib.cam("N01","Current monitor","monitor",
+            f"{COPPER_UM} µm finished copper on both faces. Verify the complete hot path at J1 with a four-wire measurement (≤ 6.5 mΩ).",
+            finish=round(53.97-53.90,3))
+    foils = {l["name"]:l["thickness"] for l in lib.boards["N01"]["layers"] if l["type"]=="Copper"}
+    if foils!={"F.Cu":COPPER_UM/1000,"B.Cu":COPPER_UM/1000}:
+        raise ValueError("N01 CAM stack differs from the build list")
     lib.mount("N01","Base/Monitor_PCB_1",(-65,22,53.1),replace=[r"Base/Monitor_(Copper|Barrel)_.*"])
     lib.cam("Q01","Temperature probes","paired","J1 connects to the deck. J2 to J11 receive the ten probe pairs.",.035)
     lib.mount("Q01","Thermal/Q01",(100,0,48.2),replace=[r"Thermal/J\d+-\d+"])

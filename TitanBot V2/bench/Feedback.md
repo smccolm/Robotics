@@ -27,8 +27,8 @@ We used the same compact chassis, payload-free gripper, 0.85 axis command, dynam
 | Queued drive commands accepted from t = 0 | 6 | 0 |
 | Dynamic braking begins | 280 ms | 20 ms |
 | Forward path after transmission ends | 89.8 mm | 37.2 mm |
-| Strafe path after transmission ends | 103.6 mm | 46.7 mm |
-| Rotation after transmission ends | 34.2° | 10.0° |
+| Strafe path after transmission ends | 103.3 mm | 47.1 mm |
+| Rotation after transmission ends | 34.4° | 9.8° |
 | Servo gate opens, forward case | 308.5 ms | 48.5 ms |
 | First sample at or below 0.5 V, forward case | 330 ms | 70 ms |
 

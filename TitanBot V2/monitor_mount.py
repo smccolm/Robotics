@@ -2,7 +2,7 @@
 
 import json
 import cadquery as cq
-from monitor_board import DRILL, parts, MOUNTS
+from monitor_board import COPPER_UM, DRILL, parts, MOUNTS
 from thread import thread, screw
 from design import ROOT, table
 from harness_check import SOURCE
@@ -37,7 +37,7 @@ def foil(region, z):
     polys = [region] if region.geom_type == "Polygon" else region.geoms
     shapes = [
         cq.Solid.extrudeLinear(
-            loop(p.exterior), [loop(i) for i in p.interiors], cq.Vector(0, 0, 0.07)
+            loop(p.exterior), [loop(i) for i in p.interiors], cq.Vector(0, 0, COPPER_UM / 1000)
         )
         for p in polys
     ]
@@ -79,7 +79,7 @@ def mount(install=None):
         wall = post(r + 0.025, 1.6, x, y, 52.3).cut(post(r, 2, x, y, 52.2))
         add(f"Barrel_{net}_{j + 1}", wall, "stud")
     for (net, side), region in copper.items():
-        z = 53.90 if side == "F" else 52.23
+        z = 53.90 if side == "F" else 53.90 - 1.6 - COPPER_UM / 1000
         metal = foil(region, z)
         for (x, y), (r, track) in holes.items():
             if net == track:

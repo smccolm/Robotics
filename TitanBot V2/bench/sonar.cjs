@@ -23,7 +23,11 @@ require('node:fs').mkdirSync('.cache',{recursive:true});
     await el('arPanel').waitFor();
     await shot('scope');
     assert.equal(await el('arResult1').count(),0);
-    assert.match(await text('arResult0'),/364 mm/);
+    const stop=require('node:fs').readFileSync('results/ar-stop.csv','utf8').trim().split(/\r?\n/);
+    const gap=stop[0].split(',').indexOf('min_gap_mm');
+    const duplicate=stop.find(row=>row.startsWith('duplicate,0,0,')).split(',');
+    assert.equal(await el('arCase').inputValue(),'duplicate');
+    assert.equal(await text('arResult0'),`Trip at 1.76 s · ${Math.floor(Number(duplicate[gap]))} mm min.`);
     const modes=await el('arCase').locator('option').evaluateAll(opts=>opts.map(o=>o.value));
     assert.equal(modes.length,9);
     for(const m of modes){

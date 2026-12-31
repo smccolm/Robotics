@@ -6,7 +6,7 @@ import unittest
 
 from compact_audit import FAB, OUT, read, verify, route_hash
 from compact_ends import allowance, spans
-from lab import ASSETS
+from lab import COMPACT_ASSETS
 import numpy as np
 
 
@@ -104,12 +104,20 @@ class CompactInspection(unittest.TestCase):
         with self.assertRaises(AssertionError):check_faces(left,right,np.zeros(3),.55)
 
     def test_gallery(self):
-        pictures={k:v for k,v in ASSETS.items() if k.startswith("/studio/")}
+        pictures={k:v for k,v in COMPACT_ASSETS.items() if k.startswith("/studio/")}
         self.assertIn("/studio/wheelDome.png",pictures)
         self.assertIn("/studio/controllerB10.png",pictures)
-        self.assertEqual(len(pictures),18)
+        catalog=json.loads((OUT/"compact-studio.json").read_bytes())
+        cards=json.loads((OUT/"compact-cards.json").read_bytes())["boards"]
+        # The cradle detail is a standalone manufacturing render.
+        self.assertEqual(set(pictures),{"/studio/"+k+".png" for k in catalog if k!="cradleAH"})
+        self.assertIn("/studio/pcbAF.png",pictures)
+        self.assertIn("/studio/cardN01.png",pictures)
+        self.assertEqual({k for k in pictures if k.startswith("/studio/card")},
+                         {"/studio/card"+k+".png" for k in cards})
+        self.assertEqual(len(pictures),19+len(cards))
         for path in pictures.values():
             with path.open("rb") as f:
                 self.assertEqual(struct.unpack(">II",f.read(24)[16:]),(2400,1600))
         for key in ("/studio.js","/az-check.json","/compact/terminations.csv"):
-            self.assertTrue(ASSETS[key].is_file())
+            self.assertTrue(COMPACT_ASSETS[key].is_file())

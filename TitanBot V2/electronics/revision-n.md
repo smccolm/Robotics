@@ -35,6 +35,8 @@ The [monitor STEP](../fabrication/monitor/N01-monitor.step) uses robot coordinat
 
 The remaining **1.473 mΩ** must cover contact and plating losses and variation from the assumed package resistance. No temperature rise, paste thickness, terminal constriction, joint ageing or foil tolerance was solved. Retain the full 6.5 mΩ in the system model. Measure total drop at the hot assembled wire ends before accepting a board and check temperature at all six current pins.
 
+The [Compact 3S study](../fabrication/compact/Boards.md#n01-current-path) supersedes this resistance comparison for Compact V2. Its controller disables the older 200 ms pulse allowance described below.
+
 ## Power and control checks
 
 The [metered_3v3 target](../platformio.ini) reads signed current and bus voltage at 1.25 mA and 1.25 mV per count, checks ID and configuration at boot and requires a fresh conversion with no overflow on each 10 ms poll. N reserves 50 mV and 50 mA toward the stricter limit. Verify those error budgets over temperature. The 4.5 A continuous threshold, 5.65 A peak ceiling and cumulative 200 ms allowance remain. Software cannot protect against all fast events. The [build report](../results/firmware-metered.json) records compilation only.

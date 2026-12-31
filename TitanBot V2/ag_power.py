@@ -9,12 +9,19 @@ from design import OUT,table,save
 HEAD="ocv_V servo_setting_V logic_setting_V servo_min_V logic_min_V bus_V main_A actuator_A upstream_W trip ms failures".split()
 
 
-def sweep():
+def corners(monitor_ohm=None):
+    """Use the acceptance ceiling unless explicitly comparing monitor builds."""
     data=[]
     for name,res,sw,foil,end in (("typical",.1,.01,1.,.01),("adverse",.15,.02,.8,.02)):
         for v,s,l in product((10.5,10.8,11.1,11.125,11.2,11.4,12.,12.6),SERVO,LOGIC):
-            row=case(v,s,l,pack=res,contact=sw,foil=foil,servo_contact=end)
+            params={} if monitor_ohm is None else {"monitor_ohm":monitor_ohm(foil)}
+            row=case(v,s,l,pack=res,contact=sw,foil=foil,servo_contact=end,**params)
             data.append([name,*row])
+    return data
+
+
+def sweep():
+    data=corners()
     table(OUT/"ag-dc.csv",["path",*HEAD],data)
     # Use an exact power balance in the defined 85% scenario. No transfer
     # of TI's larger test board thermal resistance to a smaller island.

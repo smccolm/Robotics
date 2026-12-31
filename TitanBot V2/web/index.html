@@ -178,6 +178,14 @@
             <div id="pcbLayers" aria-label="Isolate a layer"></div>
             <div id="pcbCounts" role="status">Loading board geometry…</div>
             <p id="pcbNotes"></p>
+            <details id="pcbMonitor" hidden>
+              <summary>Peak load and copper choice</summary>
+              <p id="pcbLimits"></p>
+              <table><thead><tr><th>Foil</th><th>Path</th><th>Margin</th></tr></thead><tbody id="pcbCases"></tbody></table>
+              <p id="pcbAssumptions"></p>
+              <div><a href="/monitor-load.csv" download>Losses</a><a href="/monitor-corners.csv" download>DC sweep</a><a href="/monitor-pulse.csv" download>Heat</a></div>
+              <div><a href="/Monitor.kicad_pcb" download>KiCad</a><a href="/Monitor-job.gbrjob" download>CAM job</a><a href="/Monitor.pdf" target="_blank" rel="noopener">Schematic</a></div>
+            </details>
             <a id="pcbPhoto" href="#compact-studio">Open Studio still →</a>
             <div id="pcbTrace"></div>
           </section>

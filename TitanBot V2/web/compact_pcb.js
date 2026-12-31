@@ -178,10 +178,27 @@ export function pcbView(scene,cam,orbit,read,draw){
     return result;
   }
 
+  function monitorTable(report){
+    const {selected_um,budget_mOhm,ceiling_A,acceptance_model,hot_C,copper_ratio,package_typ_mOhm,joint_pair_assumed_mOhm}=report;
+    $('Limits').textContent='Peak current was '+report.missions.peak_A.toFixed(2)+' A in drive trials and '+
+      acceptance_model.highest_accepted_A.toFixed(2)+' A in passing DC cases. The 3S ceiling is '+
+      ceiling_A+' A. Hot path limit '+budget_mOhm+' mΩ.';
+    for(const [um,entry] of Object.entries(report.adverse)){
+      const row=$('Cases').insertRow();
+      if(+um===selected_um)row.className='selected';
+      row.insertCell().textContent=um+' µm';
+      row.insertCell().textContent=entry.path_mOhm.toFixed(2)+' mΩ';
+      row.insertCell().textContent=(entry.margin_mOhm>0?'+':'')+entry.margin_mOhm.toFixed(2)+' mΩ';
+    }
+    $('Assumptions').textContent='Modeled at '+hot_C+' °C and '+Math.round(100*copper_ratio)+
+      '% effective copper. Includes '+package_typ_mOhm+' mΩ typical package and '+joint_pair_assumed_mOhm+
+      ' mΩ assumed for both joints. Measure on hardware.';
+  }
+
   async function mount(display){
-    const [deck,deckBin,cards,buf]=await Promise.all([
+    const [deck,deckBin,cards,buf,monitor]=await Promise.all([
       read('compact-pcb.json'),read('compact/pcb.bin','arrayBuffer'),
-      read('compact-cards.json'),read('compact/cards.bin','arrayBuffer')
+      read('compact-cards.json'),read('compact/cards.bin','arrayBuffer'),read('monitor-load.json')
     ]);
     await Promise.all([verifyBinary(deckBin,deck.sha256,'AF01'),verifyBinary(buf,cards.sha256,'PCB library')]);
     if(display.pcb!==deck.sha256||display.cards!==cards.sha256||display.model!==cards.model)
@@ -197,6 +214,7 @@ export function pcbView(scene,cam,orbit,read,draw){
         section.append(new Option(id+' · '+board.label,id));
       boardSelect.append(section);
     }
+    monitorTable(monitor);
     finish();
     const assemblies=new Map();
     assemblies.set('AF01',assemble('AF01','AF01',[1,0,0,0,0,1,0,0,0,0,1,display.deckZ],deckBin,deck.meshes));
@@ -261,6 +279,7 @@ export function pcbView(scene,cam,orbit,read,draw){
       [ ['pad','through pads'],['via','vias'],['mount','mounts'] ].filter(([k])=>info.counts[k])
         .map(([k,label])=>info.counts[k]+' '+label).join(' · '):'Surface features only';
     $('Notes').textContent=info.notes+(info.custom?'':' Film thickness and print are illustrative.');
+    $('Monitor').hidden=code!=='N01';
     $('Photo').href='#compact-studio?board='+code;
     mode='all';preset='angle';manual=false;fraction=0;toward=1;net='';cam.zoom=1;stop();
     highlight('');layout();

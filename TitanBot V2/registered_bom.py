@@ -5,6 +5,7 @@ from collections import Counter
 import json
 import struct
 from design import ROOT, table
+from monitor_board import ROUTE as MONITOR_ROUTE
 
 FAB = ROOT / "fabrication"
 DEST = FAB / "registered"
@@ -177,7 +178,7 @@ def issue():
             20,
             20,
             1,
-            "Two layers. 70 um finished copper. Qualify hot resistance",
+            MONITOR_ROUTE,
         ),
         *[
             (

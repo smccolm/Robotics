@@ -21,6 +21,10 @@ THREE = ROOT.parent / "Simulation/node_modules/three"
 CARD_IDS = ("AGL","AGS","AA01","AK01","N01","Q01","Z02","ENC","B09","AV02","B56","B10","AQ","B14","B14R","B15","B13")
 COMPACT_ASSETS = {
     "/compact-cards.json": OUT/"compact-cards.json",
+    **{"/"+n:OUT/n for n in ("monitor-load.json","monitor-load.csv","monitor-corners.csv","monitor-pulse.csv")},
+    "/Monitor.pdf": ROOT/"exports/Monitor.pdf",
+    "/Monitor.kicad_pcb": ROOT/"electronics/monitor/Monitor.kicad_pcb",
+    "/Monitor-job.gbrjob": ROOT/"exports/cam/monitor/Monitor-job.gbrjob",
     "/compact/cards.bin": ROOT/"fabrication/compact/cards.bin",
     **{f"/studio/card{k}.png": ROOT/"renders"/f"card{k}.png" for k in CARD_IDS},
     "/": ROOT / "web/index.html",
@@ -592,6 +596,11 @@ def verify_compact():
         require(sha256((ROOT/path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()==expected,path)
     cards=data("/compact-cards.json")
     require(set(cards["boards"])==set(CARD_IDS),"Studio board inventory")
+    monitor=data("/monitor-load.json")
+    foil=[round(l["thickness"]*1000,4) for l in cards["boards"]["N01"]["layers"] if l["type"]=="Copper"]
+    require(foil==[monitor["selected_um"]]*2,"N01 load study and installed copper")
+    for path,expected in monitor["sources"].items():
+        require(sha256((ROOT/path).read_bytes().replace(b"\r\n",b"\n")).hexdigest()==expected,path)
     require(cards["sha256"]==digest("/compact/cards.bin") and cards["model"]==model,"installed PCB library")
     for path,expected in cards["sources"].items():
         require(sha256((ROOT/path).read_bytes().replace(b"\r\n",b"\n")).hexdigest()==expected,path)
@@ -1076,7 +1085,11 @@ class Bench:
 
 
 def app(port):
-    compact = Bench(compact=True)
+    return _bench_app(port, Bench(compact=True), COMPACT_ASSETS, "/af-sim")
+
+
+def _bench_app(port, bench, assets, endpoint):
+    """Serve a single rig. Archived rig tests use their own loopback instance."""
 
     @web.middleware
     async def local(req, handler):
@@ -1086,7 +1099,7 @@ def app(port):
 
     async def asset(req):
         res = web.FileResponse(
-            COMPACT_ASSETS[req.path],
+            assets[req.path],
             headers={
                 "Cache-Control": "no-store",
                 "Content-Security-Policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
@@ -1106,18 +1119,18 @@ def app(port):
         return web.json_response(dict(blocks=base.BLOCKS))
 
     async def context(_):
-        tasks = [asyncio.create_task(compact.loop())]
+        tasks = [asyncio.create_task(bench.loop())]
         yield
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
 
     application = web.Application(middlewares=[local])
-    for path in COMPACT_ASSETS:
+    for path in assets:
         application.router.add_get(path, asset)
 
     application.router.add_get("/world", config)
-    application.router.add_get("/af-sim", compact.stream)
+    application.router.add_get(endpoint, bench.stream)
     application.cleanup_ctx.append(context)
     return application
 
