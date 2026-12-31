@@ -7,7 +7,7 @@ from xml.etree import ElementTree as ET
 
 import numpy as np
 
-from ag_profile import SERVO
+from ag_profile import SERVO,LOCAL_LEAK
 from aj_scope import difference,fit
 from aj_transient import HOT,SPLITS,copper,envelope,limits,response,waves
 from compact_bus import LEAK,solve,SOURCE_R,network
@@ -55,7 +55,7 @@ class Assembly(unittest.TestCase):
             mark=next(r for r in model["parts"] if r[0]==ref+"_negative")
             self.assertGreater(mark[5][0],model["pads"][ref+".2"][1])
         self.assertGreater(fit()[-1],.7)
-        self.assertEqual(report("af-installed")["items"],1839)
+        self.assertEqual(report("af-installed")["items"],1839+72)
         tracks=report("af-plane")["tracks"]
         for net,layer in (("VS",0),("V5",1)):
             self.assertEqual({q[-1] for q in tracks if q[0]==net},{layer})
@@ -75,13 +75,13 @@ class Electrical(unittest.TestCase):
             s=max(SERVO)
             base=solve(11.2,1.54,2.30,[0]*3,(s/9800+1e-6,)*3,3*(s-.9)/489,
                        drive=3.432,servo=s,logic_v=5.,eff=.85,eta_vm=.85,**HOT)
-            est=np.r_[base["reservoir_V"],base["servos"]]-(r[:,2:]+SOURCE_R)@(3*SPLITS[i])
+            est=np.r_[base["reservoir_V"],base["servos"]]-(r[:,2:]+SOURCE_R)@(3*SPLITS[i]+LOCAL_LEAK)
             # Recover the common ground shift from independent input watts.
             def input_amps(point,load):
                 return np.array([5.*1.54,3.432*2.30,
                     s*(load+2*LEAK+3*((s-.9)/489+s/9800+1e-6))])/.85/point["inputs"]
             transfer=network(**HOT)[0][[19,20,4,5,6],1:4]
-            est+=transfer@(input_amps(x,3)-input_amps(base,0))
+            est+=transfer@(input_amps(x,3+3*LOCAL_LEAK)-input_amps(base,0))
             np.testing.assert_allclose(est,np.r_[x["reservoir_V"],x["servos"]],rtol=0,atol=1.e-8)
 
     def test_time_domain(self):

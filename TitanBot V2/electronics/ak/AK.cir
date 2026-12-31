@@ -1,0 +1,84 @@
+AK incremental load step. All node voltages are changes from DC.
+Rref reg 0 1G
+Ireg 0 reg PWL(0 0 8u 0 10u 3)
+Lpcb reg tap 60n
+Lpair tap header 44n
+R0 reg p0 0.01
+C0 p0 0 25.0u
+R1 c4 p1 0.007
+C1 p1 0 448.0u
+R2 c5 p2 0.007
+C2 p2 0 448.0u
+Llocal3 tap0 local3 0.008u
+R3 local3 p3 0.07
+C3 p3 0 17.6u
+Llocal4 tap1 local4 0.008u
+R4 local4 p4 0.07
+C4 p4 0 17.6u
+Llocal5 tap2 local5 0.008u
+R5 local5 p5 0.07
+C5 p5 0 17.6u
+R6 pan p6 0.04
+C6 p6 0 1.0u
+R7 right p7 0.04
+C7 p7 0 1.0u
+R8 left p8 0.04
+C8 p8 0 1.0u
+L0 tap a0 0.024u
+Vs0 a0 b00 0
+H00 b00 b01 Vs0 0.0094992905211548
+H01 b01 b02 Vs1 0.0079584466860652
+H02 b02 b03 Vs2 0.0077988904956161
+H03 b03 b04 Vs3 0.0077996093818742
+H04 b04 c4 Vs4 0.0077992378161048
+L1 tap a1 0.024u
+Vs1 a1 b10 0
+H10 b10 b11 Vs0 0.0079584466860652
+H11 b11 b12 Vs1 0.0096496353971478
+H12 b12 b13 Vs2 0.0078263225166502
+H13 b13 b14 Vs3 0.007827761991472
+H14 b14 c5 Vs4 0.0078270179800743
+L2 header a2 0.17626190798719u
+Vs2 a2 b20 0
+H20 b20 b21 Vs0 0.0077988904956161
+H21 b21 b22 Vs1 0.0078263225166502
+H22 b22 b23 Vs2 0.11716605120925
+H23 b23 b24 Vs3 0.030760316604607
+H24 b24 tap0 Vs4 0.031834027245554
+Lstub2 tap0 s2 0.024u
+Rstub2 s2 pan .0025
+I2 pan 0 PWL(0 0 1u 1.5)
+L3 header a3 0.1464505512954u
+Vs3 a3 b30 0
+H30 b30 b31 Vs0 0.0077996093818742
+H31 b31 b32 Vs1 0.007827761991472
+H32 b32 b33 Vs2 0.030760316604607
+H33 b33 b34 Vs3 0.10997148961136
+H34 b34 tap1 Vs4 0.03104451902661
+Lstub3 tap1 s3 0.024u
+Rstub3 s3 right .0025
+I3 right 0 PWL(0 0 1u 0.75)
+L4 header a4 0.18335251271325u
+Vs4 a4 b40 0
+H40 b40 b41 Vs0 0.0077992378161048
+H41 b41 b42 Vs1 0.0078270179800743
+H42 b42 b43 Vs2 0.031834027245554
+H43 b43 b44 Vs3 0.03104451902661
+H44 b44 tap2 Vs4 0.1164184055154
+Lstub4 tap2 s4 0.024u
+Rstub4 s4 left .0025
+I4 left 0 PWL(0 0 1u 0.75)
+K01 L2 L3 1.8803039260309e-05
+K02 L2 L4 0.0067452469523786
+K12 L3 L4 0.0023546245897056
+.options reltol=1e-7 abstol=1e-10 vntol=1e-9
+.tran 25n 50u 0 3n
+.control
+set wr_singlescale
+set numdgt=12
+run
+linearize
+wrdata .cache/ak-wave.txt v(reg) v(c4) v(c5) v(tap0) v(tap1) v(tap2) v(pan) v(right) v(left)
+quit
+.endc
+.end

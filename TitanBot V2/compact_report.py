@@ -41,6 +41,12 @@ def buying():
     buy("AJ01","C4 and C5 servo input reservoir",2,"6SEPC560MW","DigiKey",
         "https://www.digikey.com/en/products/detail/panasonic-industry/6SEPC560MW/4204202",
         "Panasonic OS-CON 560 uF 6.3 V. Underside of deck. Positive to VS. Check startup surge, leakage and stability.")
+    from ak_board import LINK,PN
+    buy("AK02","Local servo bypass C1",3,PN,"DigiKey",LINK,
+        "22 uF 10 V. Bar is positive. One on each AK01. Verify leakage, pulse current and capacitance.")
+    buy("AK03","Cable joint insulation and relief","1 tube","3145 90ML CLR MIL-A-46146","DigiKey",
+        "https://www.digikey.com/en/products/detail/dow/3145-90ML-CLR-MIL-A-46146/11494999",
+        "DOWSIL 3145 clear. Test adhesion, cure through section, pull and bend before use on a servo lead.")
     stations={}
     for var in "LS":
         for row in read(f"electronics/ag/{var}/parts.csv"):
@@ -75,6 +81,7 @@ def making():
             r.update(material=material,route=method,supplier="PCBWay RFQ")
         result.append(r)
     for k,label,q,m,process in [
+        ("AK01","Servo tap board",3,"FR4","Panelize 5.4 x 6.2 x 0.8 mm. Two 35 um layers. AK01.step shows three installed assemblies. See electronics/ak."),
         ("AG01","Power PCB",2,"FR4","One each L and S. Four layers, 35/70/70/35 um. Filled capped thermal vias. See electronics/ag."),
         ("AF01","Control deck",1,"FR4","4 layer, 1.6 mm. DFM for 70 um outer copper. Use electronics/deck."),
         ("AF02","Control guard",1,"Blu Lava Black","Print AF02.stl. Post-cure per supplier and gauge bores."),

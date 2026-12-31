@@ -2,9 +2,9 @@
 
 30 December 2026 · Layout and simulated limits · No hardware readings
 
-Open **Compact V2 → C4 + C5** to inspect the underside and **Servo scope** to compare the same deck with and without the pair. The scope displays precomputed stress cases at the PAN cable end. The live drive uses the updated DC solver at 10 ms intervals. It cannot resolve these microsecond events.
+Open **Compact V2 → C4 + C5** to inspect the underside and **Servo scope → Bare deck vs. AJ pair** to compare the same deck with and without the pair. The scope displays precomputed stress cases at the PAN cable end. The live drive uses the updated DC solver at 10 ms intervals. It cannot resolve these microsecond events.
 
-![Predicted PAN terminal voltage at a 3 A total load step](../../renders/servoAJ.png)
+The [AK cable study](../ak/README.md) retains this comparison and updates the inductances using the routed geometry. Select it for the installed bypass boards.
 
 ## What changed
 
@@ -36,9 +36,9 @@ The 1,296 rows each take the worst of four splits. The low limit is 4.8 V at the
 
 | Per servo | Inductance | Bare board | Minimum pair | Minimum pair voltage range across screened extremes |
 | --- | --- | ---: | ---: | --- |
-| 1 µF | Doubled | 18/54 | 18/54 | 4.343–5.828 V |
-| 10 µF | Doubled | 45/54 | 54/54 | 4.832–5.339 V |
-| 47 µF | Doubled | 54/54 | 54/54 | 4.922–5.310 V |
+| 1 µF | Doubled | 18/54 | 18/54 | 4.341–5.825 V |
+| 10 µF | Doubled | 45/54 | 54/54 | 4.830–5.336 V |
+| 47 µF | Doubled | 54/54 | 54/54 | 4.917–5.310 V |
 
 **The 1 µF cases fail even with both parts.** The pair improves loaded margin for the 10 µF assumption. With 47 µF per servo the bare board also passes these sampled cases. Treat C4/C5 as a population option pending tests with the actual servos. A cable-end voltage collapse calls for local bypass or changes to the cable and load dynamics. Simply increasing host capacitance did not fix it. There is no measured probability of success.
 

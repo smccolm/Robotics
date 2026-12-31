@@ -44,8 +44,20 @@
         <div id="afStage">
           <div id="afView"></div>
           <div id="ajChart" hidden>
-            <canvas id="ajPlot" role="img" aria-label="Simulated PAN voltage with and without the capacitor pair"></canvas>
+            <canvas id="ajPlot" role="img" aria-label="Simulated PAN voltage for the two selected power networks"></canvas>
           </div>
+          <section id="ahFit" aria-label="Dry fit before threading" hidden>
+            <div><strong>Dry fit</strong><span>Ø2.50 mm screw · centered entry</span></div>
+            <label>Motor offset <output id="ahOffsetVal"></output>
+              <input id="ahOffset" type="range" min="0" max="20" step="1" value="0">
+            </label>
+            <label>Screw tilt <output id="ahTiltVal"></output>
+              <input id="ahTilt" type="range" min="0" max="5" step="1" value="0">
+            </label>
+            <svg id="ahPlot" viewBox="0 0 288 124" role="img" aria-label="Remaining radial clearance through the near wall, motor and far wall"></svg>
+            <output id="ahVerdict" aria-live="polite"></output>
+            <div><button id="ahCatch">Try a bind</button><button id="ahClear">Center</button></div>
+          </section>
           <div id="afBar" aria-label="Compact assembly viewpoints">
             <button data-af="built" aria-pressed="true">Assembly</button>
             <button data-af="drive">Drive</button>
@@ -53,6 +65,7 @@
             <button data-af="guard">Switches</button>
             <button data-af="power">Power</button>
             <button data-af="reservoir">C4 + C5</button>
+            <button data-af="tap">Servo tap</button>
             <button data-af="scope">Servo scope</button>
             <button data-af="service">Wiring</button>
             <button data-af="under">Underside</button>
@@ -65,26 +78,37 @@
           <h2 id="afTitle">Compact chassis</h2>
           <p id="afDesc">The control board doubles as the upper deck. Both switches sit under a single printed guard.</p>
           <div id="afFacts"></div>
+          <div id="akPanel" hidden>
+            <button id="akFace">Inspect underside</button>
+            <p id="akNote"></p>
+            <a href="/AK.pdf" target="_blank">Schematic ↗</a>
+            <a href="/compact/AK01.step" download>STEP ↓</a>
+          </div>
           <div id="ajPanel" hidden>
+            <label for="ajCompare">Compare power networks</label>
+            <select id="ajCompare">
+              <option value="local">AJ deck vs. AJ + servo taps</option>
+              <option value="deck">Bare deck vs. AJ pair</option>
+            </select>
             <div class="afActions">
               <button id="ajapply" aria-pressed="true">Apply 3 A</button>
               <button id="ajrelease" aria-pressed="false">Release 3 A</button>
             </div>
             <label for="ajLoad">Assumed capacitance per servo</label>
             <select id="ajLoad">
-              <option value="3">1 µF · adverse</option>
-              <option value="30" selected>10 µF</option>
+              <option value="3" selected>1 µF · adverse</option>
+              <option value="30">10 µF</option>
               <option value="141">47 µF</option>
               <option value="470">156.7 µF · prior estimate</option>
             </select>
             <strong id="ajKind"></strong>
-            <div>Bare deck <b id="ajBefore"></b></div>
-            <div>AJ · 896 µF <b id="ajAfter"></b></div>
+            <div><span id="ajLeft"></span> <b id="ajBefore"></b></div>
+            <div><span id="ajRight"></span> <b id="ajAfter"></b></div>
             <input id="ajAt" type="range" min="0" max="1000" value="100" aria-label="Scope cursor">
             <output id="ajReading"></output>
             <p>25 µF at source, twice the estimated inductance, 8 µs delay. The 4.8–5.5 V band is a design screen. Actual load dynamics remain unknown.</p>
-            <a href="/aj-step.csv" download>All splits ↓</a>
-            <a href="/aj-spice.csv" download>ngspice ΔV ↓</a>
+            <a id="ajTable" href="/ak-edges.csv" download>All splits ↓</a>
+            <a id="ajSpice" href="/ak-spice.csv" download>ngspice ΔV ↓</a>
           </div>
           <div id="ahPanel" hidden>
             <select id="ahStation" aria-label="Motor position, grade and shim">

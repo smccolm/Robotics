@@ -4,6 +4,7 @@ from itertools import product
 import csv
 import json
 from compact_bus import solve,network
+from ag_profile import LOCAL_LEAK
 from design import OUT,save,table
 from harness_check import pulse_test
 from meter import ERROR,quantize
@@ -12,6 +13,7 @@ from protocol import TRIPS
 
 def peak(ocv=11.4,servo=5.04,logic_v=5.,index=0,**kwargs):
     bank=[1.5 if j==index else .75 for j in range(3)] if index<3 else [1.]*3
+    bank=[a+LOCAL_LEAK for a in bank]
     bleed=(servo/9800+.000001,)*3
     return solve(ocv,1.54,2.30,bank,bleed,3*(servo-.9)/489,drive=3.432,
                  servo=servo,logic_v=logic_v,eff=.85,eta_vm=.85,**kwargs)

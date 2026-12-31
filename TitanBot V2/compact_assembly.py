@@ -21,12 +21,18 @@ def jacket(w):
             edges.append(cq.Edge.makeThreePointArc(cq.Vector(*a),cq.Vector(*mid),cq.Vector(*b)))
         else:
             edges.append(cq.Edge.makeLine(cq.Vector(*a),cq.Vector(*b)))
+    trim=0.
+    if "outer" in w:
+        seat=cq.Vector(*w["outer"][-1])
+        trim=(seat-edges[-1].endPoint()).Length
+        assert abs(trim-6.6)<1e-5 and edges[-1].Length()>trim
+        edges[-1]=cq.Edge.makeLine(edges[-1].startPoint(),seat)
     path=cq.Wire.assembleEdges(edges)
     start=edges[0]
     wire=cq.Wire.makeCircle(w["r"],start.startPoint(),start.tangentAt(0))
     part=cq.Solid.sweep(wire,[],path,makeSolid=True,isFrenet=False)
     assert part.isValid() and len(part.Solids())==1,w["name"]
-    assert abs(part.Volume()/(np.pi*w["r"]**2)-w["mm"])<.2,w["name"]
+    assert abs(part.Volume()/(np.pi*w["r"]**2)+trim-w["mm"])<.2,w["name"]
     return part
 
 
@@ -42,6 +48,7 @@ def build():
         groups[g].add(item,name=n,loc=cq.Location(pose[1])*loc,color=col)
     for group in groups.values():robot.add(group)
     robot.add(cq.Assembly.load(str(FAB/"Deck.step")),name="Deck")
+    robot.add(cq.Assembly.load(str(FAB/"AK01.step")),name="Bypass")
     leads=cq.Assembly(name="Leads")
     for w in json.loads((OUT/"af-wires.json").read_bytes()):
         print("Wire",w["name"],flush=True)
@@ -60,7 +67,7 @@ def check():
     valid={}
     for p,path,loc,c in cq.Assembly.load(str(STEP)):
         n=path.split("/",1)[1]
-        expected.remove(n.removeprefix("Deck/"))
+        expected.remove(n.removeprefix("Deck/").removeprefix("Bypass/"))
         if p.wrapped not in valid:
             assert p.isValid(),n
             valid[p.wrapped]=len(p.Solids())

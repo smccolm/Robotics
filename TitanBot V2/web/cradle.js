@@ -61,9 +61,49 @@ export function cradleView(scene,chassis,draw,mat,look){
     ['06   ·   Seat the heads','Both nuts have caught. Bring each head just into contact. Check the shaft turns freely and the case stays square.'],
     ['07   ·   Close the base','Center the selected shim. Hold the motor inverted, lower the keel and start all four M3 screws from below. Fit the encoder and wheel last.']
   ];
+  // Graph the clearance on the adverse side of the screw. A tilted cylinder
+  // projects a slightly larger radius at every station. The assembly stays
+  // nominal in the sight view, while the plot magnifies sub-mm errors.
+  const fit=$('ahFit');
+  function dryFit(){
+    const offset=Number($('ahOffset').value)/100,tilt=Number($('ahTilt').value)/10;
+    $('ahOffsetVal').value=offset.toFixed(2)+' mm';
+    $('ahTiltVal').value=tilt.toFixed(1)+'°';
+    const theta=tilt*Math.PI/180;
+    const gap=(r,x)=>r-1.25*(1/Math.cos(theta)-1)-x*Math.tan(theta);
+    const X=x=>30+9.2*x,Y=g=>59-160*g;
+    const ink='#aac0cf',good='#74e6cf',bad='#ff988b';
+    const svg=[];
+    const line=(a,b,c,d,color,width=1)=>svg.push(
+      `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${color}" stroke-width="${width}"/>`);
+    const label=(x,y,s,color=ink)=>svg.push(
+      `<text x="${x}" y="${y}" font-size="10" fill="${color}" text-anchor="middle">${s}</text>`);
+    for(const v of [.2,0,-.2]){
+      label(13,Y(v)+3,v.toFixed(1));line(30,Y(v),X(27),Y(v),v?'#375063':bad);
+    }
+    let minimum=Infinity,limiting;
+    for(const [a,b,r,title,place] of [[0,5.2,.15,'Near','near wall'],[5.35,23.95,.25-offset,'Gearbox','motor bore'],[24.1,27,.15,'Far','far wall']]){
+      const g=gap(r,b),p=gap(r,a);
+      if(g<minimum){minimum=g;limiting=place}
+      label((X(a)+X(b))/2,12,title);
+      line(X(b),16,X(b),100,'#375063');
+      if(p>0&&g<0){
+        const z=X(a+(b-a)*p/(p-g));
+        line(X(a),Y(p),z,Y(0),good,3);line(z,Y(0),X(b),Y(g),bad,3);
+      }else line(X(a),Y(p),X(b),Y(g),g>0?good:bad,3);
+    }
+    label(150,117,'Radial clearance (mm) along insertion →');
+    $('ahPlot').innerHTML=svg.join('');
+    const v=$('ahVerdict');
+    v.textContent=(minimum>0?'Clear':'Stop')+' · '+minimum.toFixed(3)+' mm at '+limiting;
+    v.style.color=minimum>0?good:bad;
+  }
+  $('ahOffset').oninput=$('ahTilt').oninput=dryFit;
+  $('ahCatch').onclick=()=>{$('ahOffset').value=20;$('ahTilt').value=2;dryFit()};
+  $('ahClear').onclick=()=>{$('ahOffset').value=$('ahTilt').value=0;dryFit()};
   let frame;
   function update(){
-    light.visible=false;
+    fit.hidden=true;light.visible=false;
     const t=Number(slider.value);
     const i=t<5?0:t<25?1:t<38?2:t<50?3:t<62?4:t<90?5:6;
     $('ahStep').textContent=guide[i][0];$('ahHelp').textContent=guide[i][1];
@@ -116,10 +156,10 @@ export function cradleView(scene,chassis,draw,mat,look){
   slider.oninput=()=>{stop();if(light.visible)look(false);update()};
   $('ahKey').onclick=()=>{stop();slider.value=0;look(hand>0);update()};
   $('ahSight').onclick=()=>{
-    stop();slider.value=24;look('bores');update();light.visible=true;draw();
+    stop();slider.value=24;look('bores');update();light.visible=true;fit.hidden=false;dryFit();draw();
     $('ahStep').textContent='02   ·   Sight the holes';
-    $('ahHelp').textContent='Light shines through both real holes. Sight them before loading nuts. Check both screws slide freely, then remove them. If either catches, lift and reseat the motor.';
+    $('ahHelp').textContent='Backlight shows nominal holes. Test the effect of tilt in the plot. Before fitting nuts, slide both screws through by hand and remove them. Reseat if either catches.';
   };
   $('ahHandle').onclick=()=>{stop();slider.value=68;look('tool');update()};
-  return active=>{stop();light.visible=false;fixture.visible=active;$('ahPanel').hidden=!active;if(active)update()};
+  return active=>{stop();light.visible=false;fit.hidden=true;fixture.visible=active;$('ahPanel').hidden=!active;if(active)update()};
 }

@@ -7,15 +7,15 @@
     "stopped": 0,
     "minima": {
       "min_vm_V": 3.026081,
-      "min_bus_V": 10.665342,
+      "min_bus_V": 10.665335,
       "min_logic_V": 4.890486,
-      "min_servo_V": 5.026882,
+      "min_servo_V": 5.024535,
       "min_input_margin_V": 4.387786
     },
     "maxima": {
-      "peak_pack_A": 1.646469,
+      "peak_pack_A": 1.646507,
       "peak_servo_A": 1.45,
-      "peak_surface_C": 41.478167
+      "peak_surface_C": 41.478238
     }
   },
   "plan": {
@@ -26,15 +26,15 @@
     "stopped": 96,
     "minima": {
       "min_vm_V": 3.027551,
-      "min_bus_V": 10.675061,
+      "min_bus_V": 10.675054,
       "min_logic_V": 4.890448,
-      "min_servo_V": 5.026882,
+      "min_servo_V": 5.024534,
       "min_input_margin_V": 4.366063
     },
     "maxima": {
-      "peak_pack_A": 1.63473,
+      "peak_pack_A": 1.634767,
       "peak_servo_A": 1.45,
-      "peak_surface_C": 41.4493
+      "peak_surface_C": 41.449371
     }
   },
   "reaction": {

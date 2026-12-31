@@ -20,6 +20,7 @@
 exports/*
 !exports/AGL.pdf
 !exports/AGS.pdf
+!exports/AK.pdf
 !exports/Carrier.pdf
 !exports/Deck.pdf
 !exports/Monitor.pdf

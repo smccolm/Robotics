@@ -31,6 +31,14 @@ These grades reproduce the displayed build. Grade spacing is 0.025. Select from 
 
 ![Light behind the inboard cheek shows two clear bores on FL](../../renders/boresAH.png)
 
+## Check the fit before threading
+
+![Tilt and lateral offset combined at the gearbox](../../renders/dryFitAH.png)
+
+Open **Motor mount → Sight bores** and select **Try a bind**. The backlit view shows the nominal seated motor. The graph magnifies the remaining radial gap on the side toward the error, from screw entry on the left to the inboard wall on the right. At 0.20 mm offset, 0.20° tilt consumes the remaining 0.05 mm and the screw meets the motor bore before the far cheek. **Center** restores the nominal case. The two factory bores share this calculation. A green trace only covers a straight shank with a centered entry. The test excludes thread engagement, case rotation, debris, part tolerances and hand tremor.
+
+With the nuts still out, slide both actual screws through together, then withdraw them. Both should move freely without displacing the gearbox. If the second sticks, remove the screws, clean the channel and reseat the boss against its datum. If the problem repeats, check the cured hole spacing and motor batch against the sheet. Reject the fit if the case must flex to align. The nut pockets cannot correct a bad fit.
+
 ## Getting the tool square
 
 ![Driver and bench clearance on FR](../../renders/toolAH.png)

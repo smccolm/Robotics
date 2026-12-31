@@ -29,29 +29,31 @@ def copper():
 
 
 @lru_cache(None)
-def bias(fitted,high,delta=0.,index=0):
+def bias(fitted,high,delta=0.,index=0,leak=0.):
     s=SERVO[-1 if high else 0]
-    q=solve(11.2,1.54,2.30,delta*SPLITS[index],(s/9800+1e-6,)*3,3*(s-.9)/489,
+    q=solve(11.2,1.54,2.30,delta*SPLITS[index]+leak,(s/9800+1e-6,)*3,3*(s-.9)/489,
             drive=3.432,servo=s,logic_v=max(LOGIC) if high else min(LOGIC),eff=.85,eta_vm=.85,
             reservoir_A=LEAK if fitted else 0.,**HOT)
     base=np.array([q["source_servo_V"],*q["reservoir_V"],*q["servos"]])
     return base if fitted else base[[0,3,4,5]]
 
 
-def circuit(bulk,ceramic,downstream,mult):
+def circuit(bulk,ceramic,downstream,mult,loops=None):
     r=copper() if bulk else copper()[2:,2:]
     # Shared deck, switched flying pair, radial leads and individual leads.
     n=len(r)
     tap=np.r_[np.zeros(n-3),np.ones(3)]
     arms=np.array([.012]*(n-3)+[.105,.085,.115])
     inductance=mult*(.030+.022*np.outer(tap,tap)+np.diag(arms))
+    if loops is not None:
+        inductance[-3:,-3:]+=mult*(loops-np.diag(arms[-3:]))
     c=np.array([ceramic]+[bulk/2]*(n-3)+[downstream/3]*3)
     e=np.array([.010]+[.007]*(n-3)+[.040]*3)
     return r,inductance,c,e
 
 
-def response(bulk,ceramic,downstream,mult=1.,dt=.025):
-    r,L,c,e=circuit(bulk,ceramic,downstream,mult)
+def response(bulk,ceramic,downstream,mult=1.,dt=.025,loops=None):
+    r,L,c,e=circuit(bulk,ceramic,downstream,mult,loops)
     n=len(r)
     # A branch current leaves the regulator node and enters one endpoint.
     D=np.vstack((-np.ones(n),np.eye(n)))

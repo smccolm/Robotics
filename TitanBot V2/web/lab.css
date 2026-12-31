@@ -770,3 +770,20 @@ article .row a {
 @media(max-width:600px){#ajChart{padding:138px 1px 44px}#afBar{right:9px;left:9px;top:9px}#afStage:has(#ajChart:not([hidden])){min-height:455px}}
 
 #ahStation {margin-bottom:13px}
+
+#ahFit {position:absolute;left:16px;bottom:46px;width:min(306px,36%);padding:14px;display:grid;gap:12px;background:#10202df7;border:1px solid #456072;border-radius:12px;color:#e9f2f7;font-size:13px}
+#ahFit div {display:flex;align-items:center;justify-content:space-between;gap:6px}
+#ahFit span {color:#acc2d2;font-size:11px}
+#ahFit label {display:grid;grid-template-columns:1fr auto;gap:0 6px}
+#ahFit input {grid-column:1/-1;display:block;width:100%;accent-color:var(--green);margin:7px 0 0}
+#ahFit output {float:right;font:13px Consolas,monospace}
+#ahFit button,#akPanel button {min-height:31px;font-size:12px}
+#ahPlot {display:block;width:100%}
+#akPanel a {margin-right:12px;font-size:13px;color:var(--green)}
+#akPanel p {font-size:13px}
+#ajPanel {gap:9px}
+@media(max-width:1040px),(max-height:730px){
+  #afStage:has(#ahFit:not([hidden])) {height:auto;display:flex;flex-direction:column}
+  #afStage:has(#ahFit:not([hidden])) #afView {height:450px;position:relative;flex:none}
+  #ahFit {position:relative;bottom:auto;left:auto;margin:0 auto 42px;width:min(96%,410px)}
+}

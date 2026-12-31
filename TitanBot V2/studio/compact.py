@@ -191,13 +191,17 @@ for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
     if "/TT_motor_can" in n:m=steel
     if "/TT_terminal" in n:m=brass
     if "/TT_end_cap" in n:m=black
+    if n.startswith("AK_"):
+        if "_J1_" in n or "_C1_" in n:m=gold
+        if any(q in n for q in ("_joint_","_tab_","_fillet_","_barrel")):m=steel
+        if n.endswith("_seal"):m=mat("#537d80",.04,.37,"rubber")
     if n.startswith("AG_"):
         if n.endswith("Board"):m=pcb
         if n.endswith("Lands"):m=gold
         if n.endswith("Metallization"):m=steel
     setup(n,mesh,m,(0,0,0),omit=g=="roof")
 for w in json.loads((ROOT/"results/af-wires.json").read_bytes()):
-    cable(w["name"],w["points"],w["r"],mat(w["color"],.04,.43,"rubber"),w['group'] in ('BLE','FAN','CAM','PAN','RF'))
+    cable(w["name"],w.get("outer",w["points"]),w["r"],mat(w["color"],.04,.43,"rubber"),w['group'] in ('BLE','FAN','CAM','PAN','RF'))
 
 # Render the plated rings from the routed contact table.
 verts=[]; faces=[]
@@ -226,7 +230,9 @@ bpy.context.object.data.materials.append(mat("#424d59",.2,.54,"floor"))
 for key,pos,target,lens in (("compactAF",(-457,-678,412),(5,0,69),73),
                              ("controlsAF",(-222,-79,305),(-124,0,62),79),
                              ("wiringAF",(-45,-131,605),(-4,0,48),54),
-                             ("cradleAH",(163,166,90),(79,26,16),68)):
+                             ("cradleAH",(163,166,90),(79,26,16),68),
+                             ("tapAK",(151,-38,70),(127.7,-21,48),82),
+                             ("jointAK",(145,-33,30),(127.7,-21,47.5),68)):
     if args and key not in args and args!=["draft"]:continue
     if key=="wiringAF":
         for o in board_omit:o.hide_render=True
@@ -235,6 +241,15 @@ for key,pos,target,lens in (("compactAF",(-457,-678,412),(5,0,69),73),
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
             o.hide_render=not o.name.startswith(("FL/TT_","AH01-FL","AH02-FL","AH_FL_"))
         ground.location.z=2.99*S
+    if key in ("tapAK","jointAK"):
+        for o in scene.objects:
+            if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
+            # Show the entire right servo cable end. Remove the seal only
+            # in the inverted inspection to expose the two solder joints.
+            o.hide_render=not o.name.startswith(("AK_JAW_R_","Base/MG90D_shell_1","Base/MG90D_pigtail_1","W048","W049","W050"))
+            if key=="jointAK" and o.name.endswith("_seal"):o.hide_render=True
+        ground.location.z=(45 if key=="tapAK" else 0)*S
+        softbox((160,-23,22),(128,-22,48),34,19,95,(.85,.92,1))
     scene.camera.location=mm(pos)
     cam.lens=lens
     point(scene.camera,target)

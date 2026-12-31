@@ -1,7 +1,7 @@
 """Paired DC corners, charge-balance sensitivity and cooling boundary for AG01."""
 import sys
 from itertools import product
-from ag_profile import LOGIC,SERVO
+from ag_profile import LOGIC,SERVO,LOCAL_LEAK
 from compact_power import case,evidence
 from compact_bus import LEAK
 from design import OUT,table,save
@@ -19,9 +19,9 @@ def sweep():
     # Use an exact power balance in the defined 85% scenario. No transfer
     # of TI's larger test board thermal resistance to a smaller island.
     led=3*(max(SERVO)-.9)/489
-    amps=3+led+3*(max(SERVO)/9800+1e-6)+2*LEAK
+    amps=3+led+3*(max(SERVO)/9800+1e-6)+2*LEAK+3*LOCAL_LEAK
     loss=[]
-    for name,rail,current in (("logic",max(LOGIC),1.54),("servo",max(SERVO),amps),("mission",max(SERVO),1.45+led+2*LEAK)):
+    for name,rail,current in (("logic",max(LOGIC),1.54),("servo",max(SERVO),amps),("mission",max(SERVO),1.45+led+2*LEAK+3*LOCAL_LEAK)):
         for eff,ambient in product((.85,.9,.93),(25,45,60)):
             heat=rail*current*(1/eff-1)
             loss.append([name,current,6-current,eff,heat,ambient,(125-ambient)/heat])

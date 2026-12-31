@@ -157,6 +157,10 @@ def update(r, vm):
     switch = {}
     if getattr(r,"compact",False):
         from compact_bus import solve, LEAK
+        from ag_profile import LOCAL_LEAK
+        if r.gate.power:
+            b=tuple(x+LOCAL_LEAK for x in b)
+            load+=3*LOCAL_LEAK
         af = solve(source_v,load5,vm,b,bleed,opto,drive=supply.setpoint,
                    eta_vm=supply.eff,servo=supply.servo_setting,logic_v=r.gate.p.logic_v,
                    reservoir_A=LEAK)

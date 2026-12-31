@@ -48,6 +48,10 @@ def objects():
         if not move:continue
         group,offset=move
         yield n,group,r["color"],CACHE/(str(r['i'])+".npz"),np.array(offset),r
+    from ak_cad import CACHE as ak
+    for n,r in json.loads((OUT/"ak-parts.json").read_bytes()).items():
+        group="roof" if n.startswith("AK_PAN") else "frame"
+        yield n,group,r["color"],ak/(n+".npz"),np.zeros(3),r
     for n,r in json.loads((PARTS/"index.json").read_bytes()).items():
         group="switch" if n.startswith(("MAIN","CUT","AF02","AF03","AF04")) else (
               "deck" if n=="AF01" else "frame" if n.startswith(("Post","AF05","AF06")) else "electronics")

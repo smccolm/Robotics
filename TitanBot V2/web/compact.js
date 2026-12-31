@@ -7,8 +7,10 @@ import {cradleView} from '/cradle.js';
 const $=id=>document.getElementById(id);
 const all=query=>Array.from(document.querySelectorAll(query));
 const views={
-  scope:['Servo scope','Simulated voltage at the pan servo. The change splits 1.5 A to PAN and 0.75 A to each jaw. Compare the same board with C4 and C5 absent or fitted.',
+  scope:['Servo scope','Simulated voltage at the pan servo. The change splits 1.5 A to PAN and 0.75 A to each jaw. Compare the deck capacitors or the extra bypass at each servo.',
     [0,0,100],[0,0,0],140,[]],
+  tap:['Servo tap','Right jaw · CH2. A small board bridges the existing red and black wires at the servo. The blue signal wire passes alongside.',
+    [151,-38,70],[127.7,-21,48],21,[['Capacitor','T598B226M010ATE070'],['Rated','22 µF · 10 V'],['Board','5.4 × 6.2 × 0.8 mm']]],
   reservoir:['Servo capacitors','C4 and C5 sit on the underside of the deck ahead of the servo cutoff. Silver marks the negative leads. Lower drive parts are hidden.',
     [65,-51,-105],[48.5,0,42],44,[['Part','6SEPC560MW'],['Nominal','2 × 560 µF'],['Rated','6.3 V']]],
   mount:['Motor mount','A printed cradle locates the gearbox by its molded boss. Two screws pass through the original motor holes. Fit the wheel after securing the motor.',
@@ -18,7 +20,7 @@ const views={
   drive:['Drive simulation','Escape stops the drive. The test interrupts the radio after three moves.',
     [-410,-610,475],[0,0,53],630,[]],
   built:['Compact chassis','The controller plugs directly into the upper deck. One printed guard protects both switches. All four wheel assemblies retain their AE geometry.',
-    [-285,-480,263],[6,0,67],405,[['Rear extension','90 → 21 mm'],['Controller height','−15.6 mm'],['Upper deck','285 × 86 mm'],['Conductor length','14.06 → 3.43 m']]],
+    [-285,-480,263],[6,0,67],405,[['Rear extension','90 → 21 mm'],['Controller height','−15.6 mm'],['Upper deck','285 × 86 mm'],['Conductor length','14.06 → 3.51 m']]],
   guard:['Rear controls','Four through-bolts clamp the guard to a local stiffener. Toggle the levers to inspect the nominal power path.',
     [-233,-77,188],[-132,0,60],110,[['Guard body','10.5 g estimate'],['Travel','25°'],['Guard width','78 mm']]],
   service:['Harness access','Upper modules and their leads hidden. Trace a net to see the board connections and the associated flying leads. Copper is projected onto the top face.',
@@ -63,9 +65,11 @@ async function mount(){
     const r=await fetch('/'+path);if(!r.ok)throw Error(path);return r[kind]();
   }
   const [data,buf,wires,routes,world]=await Promise.all([read('af-model.json'),read('compact/compact.bin','arrayBuffer'),read('af-wires.json'),read('af-routes.json'),read('world')]);
-  const displayScope=servoScope(await read('aj-scope.json'));
+  const displayScope=servoScope(await read('aj-scope.json'),await read('ak-scope.json'));
   const chassis=new T.Group();
   scene.add(chassis);
+  const parts=[];
+  let underside=false;
   const groups={},levers={},leads=[],traces=[],mats=new Map();
   function mat(color,metal=false){
     const key=color+metal;
@@ -83,6 +87,8 @@ async function mount(){
     if(name.includes('/TT_housing'))item.material=mat('#efb41f');
     if(name.includes('/TT_motor_can')||name.startsWith('AH_'))item.material=mat('#bfc4ca',true);
     item.name=name;
+    parts.push(item);
+    if(/^AK_.*_(tab_|joint_|fillet_|barrel|C1_|J1_|positive)/.test(name))item.material=mat(color,true);
     if(!groups[group]){groups[group]=new T.Group();chassis.add(groups[group])}
     if(name.endsWith('_lever')){
       const sw=name.split('_')[0],pivot=new T.Group();
@@ -95,7 +101,7 @@ async function mount(){
   // A rotation-minimising frame on the physical jacket centreline avoids
   // interpolation through nearby components on a tight bend.
   for(const w of wires){
-    const pts=w.points.map(p=>new T.Vector3(...p));
+    const pts=(w.outer||w.points).map(p=>new T.Vector3(...p));
     const path=new T.CurvePath();
     pts.slice(1).forEach((p,i)=>path.add(new T.LineCurve3(pts[i],p)));
     const mesh=new T.Mesh(new T.TubeGeometry(path,Math.max(24,Math.ceil(w.mm*3)),w.r,9,false),mat(w.color));
@@ -156,7 +162,7 @@ async function mount(){
   function trace(){
     const net=select.value;
     for(const [m,n] of traces)m.visible=net?n===net:id==='deck';
-    for(const [m,w] of leads)m.visible=net?w.net===net:id!=='deck'&&id!=='power'&&id!=='reservoir'&&
+    for(const [m,w] of leads)m.visible=id==='tap'?w.group==='JAW_R':net?w.net===net:id!=='deck'&&id!=='power'&&id!=='reservoir'&&
       (id!=='service'||!['RF','FAN','CAM','PAN','BLE'].includes(w.group))&&
       (id!=='under'||['FL','FR','RL','RR','BAT','PING','ENCF','ENCR'].includes(w.group));
     const paths=wires.filter(w=>w.net===net).map(w=>w.start+' → '+w.end);
@@ -168,6 +174,11 @@ async function mount(){
   function show(key){
     if(id==='drive') run.close();
     id=key;
+    const tap=id==='tap';
+    $('akPanel').hidden=!tap;
+    $('akFace').textContent=underside?'See component side':'Inspect underside';
+    $('akNote').textContent=underside?'Seal hidden. Two 2.6 mm insulation windows expose the uncut conductors. Inspect both solder joints before sealing.':'The stripe marks positive. Check polarity before sealing and test strain relief on a spare lead.';
+    for(const m of parts)m.visible=!tap||((m.name.startsWith('AK_JAW_R_')||/^Base\/MG90D_.*_1$/.test(m.name))&&!(underside&&m.name.endsWith('_seal')));
     const live=id==='drive';
     const scope=id==='scope';
     chassis.visible=!scope&&id!=='mount';
@@ -175,8 +186,8 @@ async function mount(){
     mountView(id==='mount');
     const [title,desc,position,target,span,metrics]=views[id];
     $('afDrive').hidden=!live;
-    $('afNet').hidden=$('afNetLabel').hidden=live||scope||id==='mount'||id==='power'||id==='reservoir';
-    $('afLinks').hidden=live||scope||id==='mount';
+    $('afNet').hidden=$('afNetLabel').hidden=tap||live||scope||id==='mount'||id==='power'||id==='reservoir';
+    $('afLinks').hidden=tap||live||scope||id==='mount';
     $('afSwitch').hidden=id!=='guard';
     $('afTitle').textContent=title;$('afDesc').textContent=desc;
     $('afFacts').replaceChildren(...metrics.map(([k,v])=>{
@@ -187,7 +198,7 @@ async function mount(){
       g.visible=id==='deck'?k==='deck':['power','service'].includes(id)?k!=='roof':['under','reservoir'].includes(id)?['deck','electronics','switch'].includes(k):true;
     }
     width=span;
-    cam.zoom=1;cam.position.set(...position);orbit.target.set(...target);
+    cam.zoom=1;cam.position.set(...(tap&&underside?[144,-40,22]:position));orbit.target.set(...target);
     orbit.update();resize();trace();
     if(scope)$('afHint').textContent='Move the cursor to read both traces   ·   Simulation';
     if(live){
@@ -195,8 +206,17 @@ async function mount(){
       run.open();
     }else switches();
   }
+  $('akFace').onclick=()=>{underside=!underside;show('tap')};
   all('[data-af]').forEach(b=>b.onclick=()=>{select.value='';show(b.dataset.af)});
   window.addEventListener('leave-compact',()=>{if(id==='drive') show('built')});
   select.onchange=()=>{if(select.value&&['built','guard'].includes(id))show('service');else trace()};
-  switches();show('built');
+  switches();
+  function inspectMount(){
+    show('mount');
+    $('ahSight').click();
+  }
+  if(location.hash==='#motor-fit')inspectMount();else show('built');
+  window.addEventListener('hashchange',()=>{
+    if(location.hash==='#motor-fit'&&!$('compact').hidden)inspectMount();
+  });
 }

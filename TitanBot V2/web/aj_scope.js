@@ -1,5 +1,5 @@
 // Read the same PAN terminal samples used for the engineering report.
-export function servoScope(data){
+export function servoScope(deck,local){
   const get=id=>document.getElementById(id);
   const plot=get('ajPlot'),ctx=plot.getContext('2d');
   const control='#ffbd71',paired='#74e6cf',muted='#acc2d2';
@@ -9,6 +9,11 @@ export function servoScope(data){
     const w=plot.clientWidth,h=plot.clientHeight,ratio=Math.min(devicePixelRatio,2);
     if(!w||!h)return;
     plot.width=w*ratio;plot.height=h*ratio;ctx.scale(ratio,ratio);
+    const tap=get('ajCompare').value==='local',data=tap?local:deck;
+    get('ajLeft').textContent=tap?'AJ · 896 µF':'Bare deck';
+    get('ajRight').textContent=tap?'AJ + 17.6 µF each':'AJ · 896 µF';
+    get('ajTable').href=tap?'/ak-edges.csv':'/aj-step.csv';
+    get('ajSpice').href=tap?'/ak-spice.csv':'/aj-spice.csv';
     const sample=data.cases.find(s=>s.load===Number(get('ajLoad').value));
     const [a,b]=sample.traces.map(s=>s[step]);
     const falling=step==='apply';
@@ -41,7 +46,7 @@ export function servoScope(data){
     ctx.setLineDash([4,4]);line(X(at),42,X(at),h-52,'#cfdfed');ctx.setLineDash([]);
     text('PAN  /  V',12,20);text('Time  /  µs',w-20,h-8,muted,'right');
     text((at*data.dt_us).toFixed(2)+' µs',w-20,20,'white','right');
-    for(const [trace,color,label,x] of [[a,control,'Bare',87],[b,paired,'AJ',w>480?240:174]]){
+    for(const [trace,color,label,x] of [[a,control,tap?'AJ':'Bare',87],[b,paired,tap?'AK':'AJ',w>480?240:174]]){
       text(label+' '+trace[at].toFixed(3),x,20,color);
       ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(at),Y(trace[at]),4,0,2*Math.PI);ctx.fill();
     }
@@ -56,7 +61,7 @@ export function servoScope(data){
     get('ajAt').value=at;draw();
   };
   get('ajAt').oninput=e=>{at=Number(e.target.value);draw()};
-  get('ajLoad').onchange=draw;
+  get('ajCompare').onchange=get('ajLoad').onchange=draw;
   for(const id of ['apply','release'])get('aj'+id).onclick=()=>{
     step=id;
     for(const q of ['apply','release'])get('aj'+q).setAttribute('aria-pressed',String(q===step));

@@ -54,6 +54,12 @@ def screen():
         dist=surface(v,t)
         for i in np.unique(ids[keep]):
             x=p[keep&(ids==i)]
+            if "outer" in runs[i] and n.startswith("AK_"+runs[i]["group"]+"_"):
+                # The last 6.6 mm are actual solids in AK01.step. Check their
+                # interfaces by solid intersection in ak_cad and ak_fit.
+                # Screen the rest of the lead even against its own board.
+                x=x[np.linalg.norm(x-runs[i]["points"][-1],axis=1)>6.6+rr[i]]
+                if not len(x):continue
             if n=="UFL_end" and runs[i]["name"]=="RF":
                 # The manufactured coax exits through its own plug body.
                 # Only this specific termination owns its OD + the jacket radius.

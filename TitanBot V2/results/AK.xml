@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>/work/electronics/ak/AK.kicad_sch</source>
+    <date>2026-12-31T02:01:32+0000</date>
+    <tool>Eeschema 9.0.2+dfsg-1</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title>Servo cable bypass</title>
+        <company/>
+        <rev>AK01</rev>
+        <date/>
+        <source>AK.kicad_sch</source>
+        <comment number="1" value=""/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="C1">
+      <value>T598B226M010ATE070</value>
+      <footprint>AF:C1</footprint>
+      <fields>
+        <field name="Footprint">AF:C1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="AF" part="C1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="AK.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>cbfca140-30bc-578a-969f-9ab8a32d20bc</tstamps>
+    </comp>
+    <comp ref="J1">
+      <value>Servo tap</value>
+      <footprint>AF:J1</footprint>
+      <fields>
+        <field name="Footprint">AF:J1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="AF" part="J1" description=""/>
+      <property name="Sheetname" value=""/>
+      <property name="Sheetfile" value="AK.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>d306e3b8-452e-5c4f-ac23-a5f0f6477b84</tstamps>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="AF" part="C1">
+      <fields>
+        <field name="Reference">C1</field>
+        <field name="Value">T598B226M010ATE070</field>
+        <field name="Footprint">AF:C1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+" type="passive"/>
+        <pin num="2" name="-" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="AF" part="J1">
+      <fields>
+        <field name="Reference">J1</field>
+        <field name="Value">Servo tap</field>
+        <field name="Footprint">AF:J1</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+" type="passive"/>
+        <pin num="2" name="-" type="passive"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries>
+    <library logical="AF">
+      <uri>/work/electronics/ak/AF.kicad_sym</uri>
+    </library>
+  </libraries>
+  <nets>
+    <net code="1" name="/GND" class="Default">
+      <node ref="C1" pin="2" pinfunction="-" pintype="passive"/>
+      <node ref="J1" pin="2" pinfunction="-" pintype="passive"/>
+    </net>
+    <net code="2" name="/VS" class="Default">
+      <node ref="C1" pin="1" pinfunction="+" pintype="passive"/>
+      <node ref="J1" pin="1" pinfunction="+" pintype="passive"/>
+    </net>
+  </nets>
+</export>

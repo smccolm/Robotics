@@ -133,14 +133,14 @@ def harness():
             k=j-1
             if servo==0:
                 path=[(x,y,70.5+1.20*k),(63+1.7*k,-27-1.7*k,71.8+1.15*k),(63+1.7*k,-27-1.7*k,79),
-                      (63+1.7*k,-10.6-1.7*k,79),(120+1.7*k,-10.6-1.7*k,79),
-                      (120+1.7*k,2*k,77.1)]
+                      (63+1.7*k,-10.6-1.7*k,79),((118.3 if k<0 else 126.3+1.55*k),-10.6-1.7*k,79),
+                      ((118.3 if k<0 else 126.3+1.55*k),(-3.5 if k<0 else 2*k),77.1)]
             elif servo==1:
                 path=[(x,y,71.5),(x,-10-2*k,71.35),(91,-10-2*k,71.35),(105,10-2.5*k,64),
-                      (130+1.7*k,10-1.8*k,52),(130+1.7*k,22+2*k,47.1)]
+                      ((128.3 if k<0 else 136.9+1.5*k),10-1.8*k,52),((128.3 if k<0 else 136.9+1.5*k),(18.7 if k<0 else 22+2*k),47.1)]
             else:
                 path=[(x,-17.45-1.45*k,69.55-.5*k),(77-2.1*k,-17.45-1.45*k,69.55-.5*k),(85-2.1*k,-30,66-1.7*k),
-                      (119,-30,66-1.7*k),(130-1.8*k,-30,57-1.8*k),(130-1.8*k,-22+2*k,47.1)]
+                      (119,-30,66-1.7*k),(135.6-1.8*k,-30,57-1.8*k),(135.6-1.8*k,(-26.5 if k<0 else -22+2*k),47.1)]
             wire(f"W{42+3*servo+j:03}",key,net,start,end,[(x,y,z),*path,terminals[end]],.55,26,3 if servo==2 else 6)
     wire("RF","RF","RF","S3.UFL","ANT.RPSMA",
         [(-26.24,0,63.7),(-64,21.45,63.7),(-79,-31.65,64),(-119,-34,56),(-119,-6,56),(-119,-6,67)],
@@ -165,6 +165,18 @@ def harness():
                  (-94,lane,h),(-86,lane,h),(x,y,h)]
         wire(tag,"NTC",net,w["start"]+" "+tag,k,[a,*pts,(x,y,46)],.08,38,1.6,
              "#b47445" if channel==1 else "#307e80")
+    # The AK end includes an exposed window in each power conductor.
+    # Preserve full centreline and length for clearance and resistance.
+    from ak_board import SITES
+    for w in runs:
+        if w["group"] not in SITES or w["net"] not in ("VS","GND"):continue
+        a=np.array(w["points"])
+        x,y,z=SITES[w["group"]]
+        assert np.allclose(a[-1],(x-3.7,y+(-1 if w["net"]=="VS" else 1),z))
+        first=np.where(a[:,0]>=x+2.90)[0][-1]
+        assert np.allclose(a[first:,1:],a[-1,1:],atol=.001,rtol=0),w["name"]
+        w["window_mm"]=[2.40,5.]
+        w["outer"]=a[:first+1].tolist()+[[round(x+2.9,4),*a[-1,1:]]]
     return runs
 
 

@@ -72,6 +72,7 @@ Z02,Return board,1,FR4,"Check stack, netlist, hole plating and placement against
 Q01,Paired board,1,FR4,"Check stack, netlist, hole plating and placement against KiCad.",32,16,1.6,,,Paired.kicad_pcb,Paired.kicad_sch,PCBWay
 U02,AA01 spacer,2,PA12,Finish both faces. Fit U03 each side.,9.0,4.0,11.736,,,U02.step,,PCBWay
 Q02,Probe tile,2,96% alumina,Measure flatness and bond thickness.,14.0,7.0,0.76,,,Q02.step,Q02.dxf,CERcuits
+AK01,Servo tap board,3,FR4,Panelize 5.4 x 6.2 x 0.8 mm. Two 35 um layers. AK01.step shows three installed assemblies. See electronics/ak.,,,,,,AK01.step,,PCBWay RFQ
 AG01,Power PCB,2,FR4,"One each L and S. Four layers, 35/70/70/35 um. Filled capped thermal vias. See electronics/ag.",,,,,,AG01.step,,PCBWay RFQ
 AF01,Control deck,1,FR4,"4 layer, 1.6 mm. DFM for 70 um outer copper. Use electronics/deck.",,,,,,AF01.step,,PCBWay RFQ
 AF02,Control guard,1,Blu Lava Black,Print AF02.stl. Post-cure per supplier and gauge bores.,,,,,,AF02.step,,In house
