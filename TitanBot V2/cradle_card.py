@@ -3,7 +3,8 @@ import matplotlib
 from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt
-from matplotlib.patches import Circle,FancyBboxPatch
+from matplotlib.patches import Circle,FancyBboxPatch,Rectangle
+from matplotlib.backends.backend_pdf import PdfPages
 from motor_cradle import FAB,STATIONS,BOLTS
 
 
@@ -56,9 +57,9 @@ def build():
     text(X,105,"●   Boss side",9,orange,True,"center")
     text(X,112,"Always toward robot right",8,ink,False,"center")
     for x0,title,rows in [
-        (12,"01    LOCATE",["Roof down. Heads toward bench edge.","Guide the boss into its slot.","Check both screws slide freely."]),
-        (106,"02    START BOTH",["Seat inboard nuts. Use a 2 mm driver.","Start both M2.5 × 30 by one turn each.","If either binds, back out and reseat."]),
-        (200,"03    CLOSE",["Seat heads. Check shaft. Center shim.","Hold the four M3 nuts in their slots.","Start M3 × 8 from the keel. Fit wheels last."])]:
+        (12,"01    LOCATE",["Roof down. Heads toward bench edge.","Guide the boss into its slot. Leave nuts out.","Pass both M2.5 × 30 screws by hand."]),
+        (106,"02    START BOTH",["Pull both back 4 mm to clear the nuts.","Seat one nut. Start one turn. Repeat.","Use a 2 mm driver. Stop if either binds."]),
+        (200,"03    CLOSE",["Seat heads. Check shaft. Load M3 nuts.","Center the shim. Start all four M3 × 8.","Tighten in a cross. Fit the wheel last."])]:
         text(x0,154,title,10,teal,True)
         for k,t in enumerate(rows):text(x0,162+6*k,t,9)
     line(12,182,285,182)
@@ -66,7 +67,56 @@ def build():
     line(235,193,285,193,ink,1)
     for m in range(6):line(235+10*m,193,235+10*m,190,ink,1)
     text(260,198,"50 mm",8,ink,True,"center")
-    fig.savefig(FAB/"Motor-fit.pdf",metadata={"Title":"AH01 | Motor fit","CreationDate":None})
+    with PdfPages(FAB/"Motor-fit.pdf",metadata={"Title":"AH01 | Motor fit","CreationDate":None}) as pdf:
+        pdf.savefig(fig)
+        ax.clear()
+        ax.set(xlim=(0,297),ylim=(210,0))
+        ax.axis("off")
+        text(12,13,"TITANBOT   /   STARTING THE SCREWS",17,ink,True)
+        text(285,13,"AH01     •     ENLARGED SECTIONS     /     mm",9,teal,True,"right")
+        text(12,24,"Keep the roof flat. Start nearest the roof. Repeat each step at the other bore before moving on.",11,gray)
+        line(12,30,285,30)
+        # A local axial section through the upper bore. Show thread envelopes
+        # and call out the under-head distance at each stop in the animation.
+        for k,(gap,title,detail,action) in enumerate([
+            (0,"01    Pass both by hand","Nuts out   /   Tips visible","Stop if either screw needs force or shifts the case."),
+            (4,"02    Clear both pockets","4 mm under head   /   1 mm to seat","Check the tips sit inside the holes. Keep the screws in."),
+            (2.55,"03    Start one turn each","2.55 mm under head   /   0.45 mm advance","Center one nut with a tape tab. Start one turn. Repeat."),
+            (0,"04    Bring heads to contact","1 mm beyond nut   /   Nominal fit","Check for binding, free shaft rotation and case distortion.")
+        ]):
+            left=12+140*(k%2)
+            top=40+74*(k//2)
+            x0,y=left+59,top+30
+            scale=2.94
+            def rect(a,b,h,t,fill,edge=ink):
+                ax.add_patch(Rectangle((x0+scale*a,y+scale*h),scale*(b-a),scale*(t-h),
+                                       facecolor=fill,edgecolor=edge,lw=.55))
+            text(left,top,title,12,teal,True)
+            text(left+4,top+11,"INBOARD",8,gray,True)
+            text(x0,top+11,"GEARBOX",8,gray,True,"center")
+            text(left+126,top+11,"WHEEL SIDE",8,gray,True,"right")
+            for s in (-1,1):
+                def wall(a,b,r,fill,extent=4.7):
+                    rect(a,b,*sorted([s*r,s*extent]),fill)
+                wall(-9.3,9.3,1.5,"#ffe6c1")
+                wall(9.45,14.65,1.4,"#b5c7ce")
+                wall(-12.35,-9.45,1.4,"#b5c7ce")
+                wall(-14.65,-12.35,2.62,"#b5c7ce")
+                if k>=2:
+                    wall(-14.35,-12.35,1.25,"#28ae9b",2.5)
+            rect(-15.35+gap,14.65+gap,-1.25,1.25,ink)
+            rect(14.65+gap,17.15+gap,-2.25,2.25,ink)
+            rect(16.05+gap,17.15+gap,-1,1,"#ffffff")
+            if gap:
+                for u in (14.65,14.65+gap):
+                    line(x0+scale*u,y+2,x0+scale*u,y+15,orange)
+                line(x0+scale*14.65,y+12,x0+scale*(14.65+gap),y+12,orange,1.5)
+            text(left,top+51,detail,10,orange,True)
+            text(left,top+58,action,9,gray)
+        line(12,182,285,182)
+        text(12,190,"M2.5 × 30    /    2 mm hex driver    /    Green shows the nut. Threads are simplified. Check actual parts before tightening.",10,ink,True)
+        text(12,198,"If either thread catches, back out and check both holes. Never use the screw to pull the motor into alignment.",10,gray)
+        pdf.savefig(fig)
     plt.close(fig)
     files=[FAB/"Cradle.md",FAB/"Motor-fit.pdf",*sorted(FAB.glob("AH01-*.stl")),
            *sorted(FAB.glob("AH0?-*.step")),*sorted(FAB.glob("AH02-*.dxf"))]

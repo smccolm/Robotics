@@ -326,7 +326,7 @@ def regression():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene", "servo", "saddle", "compact", "compact_drive","cradle","aj_scope"):
+    for js in ("lab", "scene", "servo", "saddle", "compact", "compact_drive","cradle","cradle_motion","aj_scope"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -550,9 +550,9 @@ def pack():
             "compact_parts.py", "compact_fit.py", "deck.py", "deck_router.cpp", "web/compact.js",
             "compact_plane.py","compact_bus.py","compact_power.py","web/compact_drive.js","results/af-plane.json",
             "fabrication/compact/compact.bin", "fabrication/compact/TitanBot-AF.zip",
-            "web/cradle.js","ag_profile.py","ag_parts.py","ag_board.py","ag_power.py","motor_cradle.py",
-            "renders/boresAH.png","renders/toolAH.png","renders/servoAJ.png",
-            "cradle_access.py","results/ah-tools.csv","results/ah-start.csv","aj_scope.py","aj_transient.py",
+            "web/cradle.js","web/cradle_motion.js","ag_profile.py","ag_parts.py","ag_board.py","ag_power.py","motor_cradle.py",
+            "renders/boresAH.png","renders/dryFitAH.png","renders/tipsAH.png","renders/parkAH.png","renders/toolAH.png","renders/servoAJ.png",
+            "cradle_sequence.py","results/ah-sequence.csv","cradle_access.py","results/ah-tools.csv","results/ah-start.csv","aj_scope.py","aj_transient.py",
             "web/aj_scope.js","test_aj.py","results/aj-step.csv","results/aj-power.json","results/aj-spice.csv",
             "results/aj-fit.csv","results/aj-scope.json","electronics/ag/AJ.cir","electronics/ag/AJ.md",
             "ak_cad.py","ak_fit.py","ak_board.py","ak_step.py","ak_scope.py","ak_loops.py","test_ak.py",
@@ -1101,7 +1101,7 @@ def main():
         call(PY,"ak_board.py")
         call("docker","run","--rm","--network","none","--mount",
              f"type=bind,source={BASE},target=/work","titan-v2-tools:local","sh","toolchain/ak.sh")
-        for part in ("compact_source","compact_controls","motor_cradle","cradle_card","cradle_check","cradle_access","cradle_fea","compact_parts","ak_cad","compact_model",
+        for part in ("compact_source","compact_controls","motor_cradle","cradle_card","cradle_check","cradle_access","cradle_sequence","cradle_fea","compact_parts","ak_cad","compact_model",
                      "compact_wires","ak_fit","ak_loops","compact_fit","compact_fea","deck_flex","compact_report","compact_assembly"):
             call(PY,part+".py")
         call(PY,"guard_trials.py","compact")

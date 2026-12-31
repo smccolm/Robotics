@@ -136,6 +136,10 @@ async function mount(){
       width=58;cam.position.set(81,240,17.4);
       orbit.target.set(81,25.5,17.4);cam.zoom=1;orbit.update();resize();return;
     }
+    if(inboard==='nuts'){
+      width=55;cam.position.set(150,-183,55);
+      orbit.target.set(81,11,17.4);cam.zoom=1;orbit.update();resize();return;
+    }
     const tool=inboard==='tool';
     width=tool?270:132;
     if(tool)cam.position.set(-215,143,99);
@@ -168,7 +172,7 @@ async function mount(){
     const paths=wires.filter(w=>w.net===net).map(w=>w.start+' → '+w.end);
     $('afPins').textContent=net?[...(contacts[net]||[]),...paths].join('  ·  '):'';
     $('afPins').hidden=!net;
-    $('afHint').textContent=net?net+'  /  '+(contacts[net]?.length||0)+' pads  ·  '+paths.length+' leads':'Drag to orbit   ·   Scroll to zoom   ·   Right-drag to pan';
+    if(id!=='mount')$('afHint').textContent=net?net+'  /  '+(contacts[net]?.length||0)+' pads  ·  '+paths.length+' leads':'Drag to orbit   ·   Scroll to zoom   ·   Right-drag to pan';
     draw();
   }
   function show(key){

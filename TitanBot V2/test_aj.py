@@ -1,6 +1,7 @@
 """Electrical and mechanical regression checks for the AJ deck and AH bench."""
 from itertools import product
 import json
+import subprocess
 import unittest
 from zipfile import ZipFile
 from xml.etree import ElementTree as ET
@@ -12,7 +13,7 @@ from aj_scope import difference,fit
 from aj_transient import HOT,SPLITS,copper,envelope,limits,response,waves
 from compact_bus import LEAK,solve,SOURCE_R,network
 from compact_power import peak
-from deck import OUT,FAB,read
+from deck import OUT,FAB,ROOT,read
 
 
 def report(stem):
@@ -30,6 +31,52 @@ class Assembly(unittest.TestCase):
         with ZipFile(FAB/"Motor-kit.zip") as z:
             for name in z.namelist():
                 self.assertEqual(z.read(name),(FAB/name).read_bytes())
+
+    def test_screws_before_nuts(self):
+        rows=read(OUT/"ah-sequence.csv")
+        for station in ("FL","FR","RL","RR"):
+            gaps={r["check"]:float(r["gap_mm"]) for r in rows if r["station"]==station}
+            self.assertEqual(len(gaps),25)
+            self.assertEqual(gaps["lower_0"],0)
+            self.assertGreater(gaps["pass_with_first_in"],13)
+            for j in (0,1):
+                self.assertEqual(gaps[f"pass_{j}_motor"],.25)
+                self.assertEqual(gaps[f"pass_{j}_cradle"],.15)
+                self.assertEqual(gaps[f"nut_{j}_tip"],1.)
+                self.assertEqual(gaps[f"nut_{j}_path"],0.)
+            for j in range(4):
+                self.assertGreater(gaps[f"foot_{j}_after_bolts"],2.36)
+                self.assertEqual(gaps[f"foot_{j}_slot"],0.)
+
+    def test_assembly_motion(self):
+        # Exercise exactly the trajectory consumed by the WebGL renderer.
+        motion=(ROOT/"web/cradle_motion.js").read_text(encoding="utf-8")
+        subprocess.run(["node","--input-type=module"],check=True,input=motion+r"""
+import assert from 'node:assert/strict';
+const close=(a,b)=>assert(Math.abs(a-b)<1e-8,[a,b]);
+for(const j of [0,1]){
+  const at=t=>crossPose(t,j);
+  assert(at(35).visible&&!at(35).nutVisible);
+  close(at(35).headGap,0);
+  close(at(42).headGap,4);
+  close(at(65).headGap,2.55);
+  close(at(89).headGap,0);
+  close(at(35).turns-at(65).turns,1);
+  close(at(35).turns-at(89).turns,3/.45);
+  for(let k=1;k<=10000;k++){
+    const t=k/100,p=at(t),q=at(t-.01);
+    assert(!(p.tool&&crossPose(t,1-j).tool));
+    assert(p.headGap>=-1e-9);
+    if(p.nutVisible&&p.nutTravel>0)close(p.headGap,4);
+    if(p.turns!==q.turns){
+      assert(p.tool&&p.nutVisible);
+      close(p.nutTravel,0);
+      close(p.lift,0);
+      close(q.headGap-p.headGap,.45*(q.turns-p.turns));
+    }
+  }
+}
+""",text=True)
 
     def test_misalignment(self):
         rows={(float(r["case_offset_mm"]),float(r["screw_tilt_deg"])):r for r in read(OUT/"ah-start.csv")}

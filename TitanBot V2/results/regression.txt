@@ -4,9 +4,11 @@ test_source_limits (test_ag.Installed.test_source_limits) ... ok
 test_stations (test_ag.Installed.test_stations) ... ok
 test_tool_access (test_ag.Installed.test_tool_access) ... ok
 test_trials (test_ag.Installed.test_trials) ... ok
+test_assembly_motion (test_aj.Assembly.test_assembly_motion) ... ok
 test_edge (test_aj.Assembly.test_edge) ... ok
 test_misalignment (test_aj.Assembly.test_misalignment) ... ok
 test_polarity (test_aj.Assembly.test_polarity) ... ok
+test_screws_before_nuts (test_aj.Assembly.test_screws_before_nuts) ... ok
 test_dc (test_aj.Electrical.test_dc) ... ok
 test_limits (test_aj.Electrical.test_limits) ... ok
 test_time_domain (test_aj.Electrical.test_time_domain) ... ok
@@ -183,7 +185,7 @@ test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ...
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
 test_payload_after_idle_pause (test_lab.LocalLabTests.test_payload_after_idle_pause) ... ok
 test_payload_stream_and_reset (test_lab.LocalLabTests.test_payload_stream_and_reset) ... ok
-test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... Executing <Task pending name='Task-122' coro=<RequestHandler._handle_request() running at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:577> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:449> cb=[Task.task_wakeup()] created at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:682> took 0.172 seconds
+test_supply_selection_and_lock (test_lab.LocalLabTests.test_supply_selection_and_lock) ... Executing <Task pending name='Task-122' coro=<RequestHandler._handle_request() running at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:577> wait_for=<Future pending cb=[Task.task_wakeup()] created at C:\ProgramData\anaconda3\Lib\asyncio\base_events.py:449> cb=[Task.task_wakeup()] created at E:\Robotics\TitanBot V2\.venv\Lib\site-packages\aiohttp\web_protocol.py:682> took 0.188 seconds
 ok
 test_adapter_first_contact (test_lab.WheelTests.test_adapter_first_contact) ... ok
 test_depth_selected_population (test_lab.WheelTests.test_depth_selected_population) ... ok
@@ -323,6 +325,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 311 tests in 207.711s
+Ran 313 tests in 197.914s
 
 OK

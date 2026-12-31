@@ -1,5 +1,7 @@
 import * as T from 'three';
 
+import {ramp,crossPose} from '/cradle_motion.js';
+
 // Clone the four stationary STEP assemblies before the
 // rolling joints are created. The installed motor datum is the slider end.
 export function cradleView(scene,chassis,draw,mat,look){
@@ -51,15 +53,16 @@ export function cradleView(scene,chassis,draw,mat,look){
   }
   const stations=Object.fromEntries(['FL','FR','RL','RR'].map(tag=>[tag,build(tag)]));
   let {fixture,light,tools,pieces,hand}=stations.FL;
-  const ramp=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));
   const guide=[
-    ['01   ·   Find the key','Rest the roof near the bench edge with screw heads facing out. Hold the cradle steady. Align the round boss with the flared slot.'],
-    ['02   ·   Seat the gearbox','Lower the gearbox until the flat case touches the roof. Check both holes by sight. Stop if the boss catches.'],
-    ['03   ·   Load the nuts','Seat two M2.5 nuts from the inboard side and four M3 nuts in the feet. Hold loose nuts with removable tape until each screw starts.'],
-    ['04   ·   Start near the roof','Slide the bolt in freely. Turn the 2 mm driver one turn by hand. Leave 2.55 mm under the head. Back out if it catches.'],
-    ['05   ·   Start the second bolt','Leave the first bolt loose. Start the other by one turn. If it binds, remove both and reseat the gearbox.'],
-    ['06   ·   Seat the heads','Both nuts have caught. Bring each head just into contact. Check the shaft turns freely and the case stays square.'],
-    ['07   ·   Close the base','Center the selected shim. Hold the motor inverted, lower the keel and start all four M3 screws from below. Fit the encoder and wheel last.']
+    [0,'01   ·   Find the key','Rest the roof near the bench edge with screw heads facing out. Align the round motor boss with the flared slot.'],
+    [4,'02   ·   Seat the gearbox','Lower the gearbox onto the flat seat. Sight both holes. If the case rocks or the boss catches, lift it out and reseat it.'],
+    [22,'03   ·   Check both screws','Leave the nuts out. Slide the screw nearest the roof through by hand, then the second. Both tips should emerge freely. If either binds, stop and reseat.'],
+    [36,'04   ·   Keep both holes aligned','Pull each screw back 4 mm. Keep both shanks through the motor. Check the tips have cleared the nut pockets.'],
+    [43,'05   ·   Start near the roof','Use a tape tab to center one M2.5 nut. Slide the screw to contact. Start one easy turn with a 2 mm driver. Stop at resistance.'],
+    [54,'06   ·   Start the other nut','Leave the first head loose. Offer the second nut and start it one turn. If it catches, back out and check both holes again.'],
+    [65,'07   ·   Seat the heads','Both threads have started. Seat the heads gently by hand. Verify that the case stays square and the shaft still turns freely.'],
+    [89,'08   ·   Load the feet','Slide four M3 nuts into the feet one at a time. Cover the openings with removable tape to prevent dropped nuts.'],
+    [96,'09   ·   Check the shim','Center the matched shim. Next, lower the keel and start all four M3 screws from underneath. Remove the tape. Fit the disk and wheel last.']
   ];
   // Graph the clearance on the adverse side of the screw. A tilted cylinder
   // projects a slightly larger radius at every station. The assembly stays
@@ -105,30 +108,37 @@ export function cradleView(scene,chassis,draw,mat,look){
   function update(){
     fit.hidden=true;light.visible=false;
     const t=Number(slider.value);
-    const i=t<5?0:t<25?1:t<38?2:t<50?3:t<62?4:t<90?5:6;
-    $('ahStep').textContent=guide[i][0];$('ahHelp').textContent=guide[i][1];
-    slider.setAttribute('aria-valuetext',guide[i][0]);
+    const [,title,help]=guide.findLast(([at])=>at<=t);
+    $('ahStep').textContent=title;$('ahHelp').textContent=help;
+    slider.setAttribute('aria-valuetext',title);
+    const poses=[crossPose(t,0),crossPose(t,1)];
+    const gap=pose=>pose.visible?pose.headGap.toFixed(2):'–';
+    $('afHint').textContent=t>=22&&t<89
+      ? 'Under head (mm)   ·   Roof '+gap(poses[1])+'   ·   Foot '+gap(poses[0])
+      : 'Drag to orbit   ·   Scroll to zoom   ·   Right-drag to pan';
     for(const p of pieces){
       const n=p.name;
-      if(n.includes('/TT_'))p.position.z=-27*(1-ramp(t,4,24));
+      if(n.includes('/TT_'))p.position.z=-27*(1-ramp(t,3,21));
       if(n.startsWith('AH02')){
-        p.visible=t>=90;p.position.z=-11*(1-ramp(t,90,100));
+        p.visible=t>=96;p.position.z=-11*(1-ramp(t,96,100));
       }
-      if(n.includes('_base')||n.includes('_nut')){
-        p.visible=t>=25;
-        const sign=n.includes('_nut')?-hand:/_base[13]$/.test(n)?1:-1;
-        p.position.y=sign*11*(1-ramp(t,25,38));
+      if(n.includes('_base')){
+        const j=Number(n.at(-1)),start=89+j*1.75;
+        p.visible=t>=start;
+        p.position.y=(j%2?1:-1)*11*(1-ramp(t,start,start+1.75));
+      }
+      if(n.includes('_nut')){
+        const pose=poses[Number(n.at(-1))];
+        p.visible=pose.nutVisible;p.position.y=-hand*pose.nutTravel;
       }
     }
     tools.forEach(({pivot,key},j)=>{
-      const q=t-(j===1?38:50),s=t-(j===1?62:76);
-      pivot.visible=q>=0;
-      const engaged=3-.45*ramp(q,7,10)-2.55*ramp(s,2,12);
-      pivot.position.y=hand*(25.5+29*(1-ramp(q,0,6))+engaged);
-      pivot.rotation.y=hand*2*Math.PI*engaged/.45;
-      key.visible=(q>=6&&q<12)||(s>=0&&s<14);
-      const lift=s>=0?1-ramp(s,0,2)+ramp(s,12,14):1-ramp(q,6,7)+ramp(q,10,12);
-      key.position.y=hand*(16.1+8*lift);
+      const pose=poses[j];
+      pivot.visible=pose.visible;
+      pivot.position.y=hand*(25.5+pose.headGap);
+      pivot.rotation.y=hand*2*Math.PI*pose.turns;
+      key.visible=pose.tool;
+      key.position.y=hand*(16.1+8*pose.lift);
     });
     draw();
   }
@@ -152,14 +162,22 @@ export function cradleView(scene,chassis,draw,mat,look){
     fixture.visible=true;
     look(false);update();
   };
+  // The controls stack below the model on phones. Return the requested
+  // inspection to view without moving the page during a slider drag.
+  $('ahPanel').querySelector('.afActions').addEventListener('click',e=>{
+    if(e.target.closest('button')&&matchMedia('(max-width:860px)').matches)
+      $('afView').scrollIntoView({block:'nearest'});
+  });
   play.onclick=animate;
   slider.oninput=()=>{stop();if(light.visible)look(false);update()};
   $('ahKey').onclick=()=>{stop();slider.value=0;look(hand>0);update()};
   $('ahSight').onclick=()=>{
-    stop();slider.value=24;look('bores');update();light.visible=true;fit.hidden=false;dryFit();draw();
+    stop();slider.value=21;look('bores');update();light.visible=true;fit.hidden=false;dryFit();draw();
     $('ahStep').textContent='02   ·   Sight the holes';
-    $('ahHelp').textContent='Backlight shows nominal holes. Test the effect of tilt in the plot. Before fitting nuts, slide both screws through by hand and remove them. Reseat if either catches.';
+    $('ahHelp').textContent='Backlight shows nominal holes. Test the effect of tilt in the plot. Pass both screws by hand before fitting nuts. Keep them in place if both slide freely.';
   };
+  $('ahPass').onclick=()=>{stop();slider.value=35.5;look('nuts');update()};
+  $('ahPark').onclick=()=>{stop();slider.value=42.5;look('nuts');update()};
   $('ahHandle').onclick=()=>{stop();slider.value=68;look('tool');update()};
   return active=>{stop();light.visible=false;fit.hidden=true;fixture.visible=active;$('ahPanel').hidden=!active;if(active)update()};
 }
