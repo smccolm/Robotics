@@ -259,6 +259,7 @@ class Rig:
                 ch.angle=ch.zero=math.atan2(h,READ_RADIUS)
         self.encoder_mask = 0xF
         self.stray_uA = 0
+        self.ranger = None
         self.range = 4.0
         self.collision = False
         self.armed = False
@@ -281,7 +282,8 @@ class Rig:
 
     def sonar(self):
         rot = self.d.xmat[1].reshape(3, 3)
-        origin = self.d.xpos[1] + rot @ [0.142, 0, 0.00985]
+        # AF sonar can faces are at x=143.7, z=25 in the CAD frame.
+        origin = self.d.xpos[1] + rot @ [.1437 if self.ranger else .142, 0, .00985]
         mask = np.array([0, 1, 0, 0, 0, 0], np.uint8)
         hits = [
             mj.mj_ray(
@@ -296,6 +298,8 @@ class Rig:
             )
             for a in np.linspace(-math.pi / 24, math.pi / 24, 7)
         ]
+        if self.ranger:
+            return min((float(h) for h in hits if h>=0),default=None)
         return min([h for h in hits if h > 0] + [4.0])
 
     def arm(self):
@@ -338,7 +342,10 @@ class Rig:
             passed=self.signal and (self.radio.lossless or self.rng.random()>=self.rf_loss)
             if self.armed and not passed:self.dropped+=1
             self.radio.sample(self,uplink=phase==10 and passed,downlink=phase==0 and passed)
-        if self.now % 60 == 0:
+        if self.ranger:
+            ray=self.sonar if self.override is None else lambda:self.override*.01
+            self.range=self.ranger.step(self.now,ray,c,self.ticks)*.01
+        elif self.now % 60 == 0:
             self.range = self.sonar()
         if self.drive is not None:
             c.strafe(self.drive.reserve if getattr(self.drive_supply, "installed", False) else 0.0)
@@ -349,7 +356,7 @@ class Rig:
             self.volts,
             self.amps,
             self.temp,
-            self.range * 100 if self.override is None else self.override,
+            self.range * 100 if self.ranger or self.override is None else self.override,
             self.flags & ~1 if self.gate and self.gate.return_low else self.flags,
             self.ticks,
         )
@@ -536,6 +543,7 @@ class Rig:
             guard=self.ctrl.response() if self.local and self.local.watch else None,
             cooling=self.ctrl.cooling_status(self.now) if self.sensors else None,
             cm=self.range * 100,
+            sonar=self.ranger.state() if self.ranger else None,
             rssi=self.rssi,
             dropped=self.dropped,
             brake=self.ctrl.brake,

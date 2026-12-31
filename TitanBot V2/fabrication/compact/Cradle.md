@@ -62,6 +62,23 @@ Choose **Second binds**. The lower screw passes. The upper one hits the motor. T
 
 In this example, 0.10 mm offset and a +0.15 mm spacing error put the second hole 0.25 mm out of line. At 0.10° tilt the first screw has 0.108 mm clearance in the motor and 0.103 mm at the far wall. The second overlaps the motor by 0.042 mm radially. The [48 solid gauge checks](../../results/ah-pair.csv) include positive and negative deviations and each physical orientation of the [3777 model](../../vendor/adafruit/3777.step). They test the motor against shifted Ø2.50 gauge axes. The wall calculation assumes nominal Ø2.80 holes in the cradle. These deviations are trial values. No cured part or actual motor lot has been measured. The screen excludes burrs, case rotation, pilot engagement and hand tremor. The next check adds a sideways miss at entry.
 
+### Check the locating boss before reaching for a tool
+
+The key keeps the gearbox facing the right way. Its 4.40 mm slot gives the nominal 4 mm boss room to move along the length of the motor. A seated roof alone cannot center the two mounting holes. With the pack disconnected and both screws out, place the roof flat on the bench, put a light behind the nut pockets, and gently center the two circular openings together. Hold the gearbox by the case, clear of the shaft and leads. If one opening clears while the other stays clipped, check rotation and hole spacing. Never wedge the case against one end of the slot to hold it still.
+
+Try [Motor mount → Sight bores](http://127.0.0.1:8790/#motor-fit) and choose **At slot edge**. A straight screw misses the entry center by 0.06 mm in the opposite direction from a 0.20 mm gearbox shift. It clears both printed walls, then catches the motor. **Reseat gearbox** changes only the gearbox shift to zero. **Center all** also removes the other errors. The plot combines opposing offsets to show the tightest side. The model stays at nominal dimensions. The numbers explain why a seemingly aligned screw can catch. They are not targets for hand placement.
+
+![A straight but offset screw catches the motor at the end of the locating slot](../../renders/slotAH.png)
+
+| Case shift | Screw offset | Printed wall gap | Motor gap | Dry pass |
+| ---: | ---: | ---: | ---: | --- |
+| 0 | 0 | 0.15 | 0.25 | Both clear |
+| +0.20 | 0 | 0.15 | 0.05 | Little margin |
+| +0.20 | −0.06 | 0.09 | −0.01 | Both bind |
+| 0 | −0.06 | 0.09 | 0.19 | Both clear |
+
+The [30 December 2026 fit check](../../cradle_register.py) imports the four exported AH01 STEP files and positions the [purchased gearbox](https://www.adafruit.com/product/3777) using the [vendor solid](../../vendor/adafruit/3777.step). At each corner the nominal case fits when translated 0.20 mm in either direction. At 0.21 mm it intersects the print. [80 records](../../results/ah-register.csv) include eight blocked case positions and 72 straight Ø2.50 probe paths across the remaining positions. Sixteen probe paths intersected the motor bore. The CSV reports zero distance and positive intersection volume on interference. The signed gaps above come from the circular sections. These deliberately selected cases do not predict an assembly yield.
+
 ### Telling a crooked start from a bad fit
 
 Select **Side slip** in **Sight bores**. Even if the gearbox is square, a screw can start against one side of the entrance and hit the opposite cheek of the cradle before the tip emerges. Take the driver away. Support the head loosely, look along the bore, re-center and slide the screw in without turning. Try the roof screw first, leave it loose and repeat on the foot side. If the second screw still catches, recheck the locating boss, flat seat and both hole centers before trying to thread anything.

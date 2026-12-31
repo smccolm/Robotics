@@ -47,6 +47,8 @@ The event study runs the native command receiver and Python pilot with ideal sen
 
 ## Controller and console must match
 
+The [AR front receiver](Sonar.md) keeps the AP03 layout. Its `cm` value now reports guarded forward clearance. Zero means clearance is unavailable. The pilot labels radio command age separately. Record the firmware hash with each log since earlier AP03 builds reported a single raw echo estimate.
+
 Use the [current pilot](../pilot.py) with the new [compact_3v3 image](../results/firmware-compact.json). An older JSON-only station cannot use the new UDP status. The updated console also reads historical JSON. Camera B14 remains separate.
 
 - The [encoder](../src/telemetry.h) and [decoder](../protocol.py) use little-endian `<4s11I3hH16B21f` with tag `AP03`. The complete status includes the session, sequence, time, drive age, rejection count, wheel and tach counters, compass and gyro, voltages, current, range, temperatures, response guard, jaw phase and return lock. Two reserved bytes must be zero. IMU and compass retain the original nominal 50 ms reads. The field `sensor_ms` dates those samples independently of the status clock.

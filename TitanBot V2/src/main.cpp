@@ -3,6 +3,7 @@
 #include "control.h"
 #ifdef COMMAND_FEEDBACK
 #include "telemetry.h"
+#include "sonar.h"
 #endif
 #ifdef FRAME_WINDOW
 #include "window.h"
@@ -51,7 +52,14 @@ template<class T> void sendFeedback(const T &packet){
 #endif
 constexpr uint8_t motor[8]={PIN_FL_A,PIN_FL_B,PIN_FR_A,PIN_FR_B,PIN_RL_A,PIN_RL_B,PIN_RR_A,PIN_RR_B};
 constexpr uint8_t enc[4]={PIN_ENC_FL,PIN_ENC_FR,PIN_ENC_RL,PIN_ENC_RR};
-volatile uint32_t counts[4]={}, fanEdges=0, rise=0, echo=0, stamp=0;
+volatile uint32_t counts[4]={}, fanEdges=0;
+#ifdef COMMAND_FEEDBACK
+static portMUX_TYPE pingMux=portMUX_INITIALIZER_UNLOCKED;
+static Sonar ranger;
+static SonarProgress sonarProgress;
+#else
+volatile uint32_t rise=0,echo=0,stamp=0;
+#endif
 #ifdef N_MONITOR
 constexpr Monitor monitor{true};
 #else
@@ -80,11 +88,31 @@ void IRAM_ATTR opened();
 void IRAM_ATTR opened(){contactOpened=true;}
 #endif
 void IRAM_ATTR fan(){++fanEdges;}
+#ifdef COMMAND_FEEDBACK
+static_assert(PIN_ECHO3==41,"Recheck sonar GPIO bank");
+static inline __attribute__((always_inline)) bool echoHigh(){
+    return (GPIO.in1.val & (1u<<(PIN_ECHO3-32)))!=0;
+}
+void IRAM_ATTR ping(){
+    portENTER_CRITICAL_ISR(&pingMux);
+    ranger.edge(uint32_t(esp_timer_get_time()),echoHigh());
+    portEXIT_CRITICAL_ISR(&pingMux);
+}
+static float guardedRange(){
+    portENTER_CRITICAL(&pingMux);
+    const auto pulse=ranger.guardedWidth(micros());
+    const auto width=ranger.width, stamp=ranger.accepted;
+    portEXIT_CRITICAL(&pingMux);
+    const uint32_t wheels[]={counts[0],counts[1],counts[2],counts[3]};
+    return sonarProgress.check(pulse,width,stamp,ctl.cmd.x,ctl.cmd.y,ctl.cmd.yaw,wheels);
+}
+#else
 void IRAM_ATTR ping(){
     const uint32_t now=micros();
     if(digitalRead(PIN_ECHO3))rise=now;
     else if(now-rise>100 && now-rise<24000) {echo=now-rise;stamp=now;}
 }
+#endif
 bool write8(uint8_t addr,uint8_t reg,uint8_t value) {
     Wire.beginTransmission(addr);Wire.write(reg);Wire.write(value);return Wire.endTransmission()==0;
 }
@@ -508,9 +536,20 @@ void loop(){
 #endif
         udp.flush();
     }
+#ifdef COMMAND_FEEDBACK
+    if(uint32_t(micros()-lastPing)>=Sonar::PERIOD){
+        portENTER_CRITICAL(&pingMux);
+        lastPing=micros();
+        const bool send=ranger.start(lastPing,echoHigh());
+        if(send)digitalWrite(PIN_TRIG,HIGH);
+        portEXIT_CRITICAL(&pingMux);
+        if(send){delayMicroseconds(12);digitalWrite(PIN_TRIG,LOW);}
+    }
+#else
     if(now-lastPing>=65){
         lastPing=now;digitalWrite(PIN_TRIG,HIGH);delayMicroseconds(12);digitalWrite(PIN_TRIG,LOW);
     }
+#endif
     if(now-prev<10){delay(1);return;}
     if(ctl.active() && now-prev>30)ctl.stop(LOST,now);
     prev=now;
@@ -536,7 +575,11 @@ void loop(){
             raw=ctl.probe.raw;
         }
     } else ok=ok && read16(TEMP,0,raw);
+#ifdef COMMAND_FEEDBACK
+    const float cm=guardedRange();
+#else
     float cm=stamp && micros()-stamp<180000?echo*.01715f:0;
+#endif
     Inputs in{monitor.volts(bus),monitor.amperes(shunt),raw/256.f,cm,bool(digitalRead(PIN_RUN_OK)),bool(digitalRead(PIN_FAULT_N)),ok,{}};
     for(int i=0;i<4;i++)in.ticks[i]=counts[i];
     ctl.tick(now,in);apply();

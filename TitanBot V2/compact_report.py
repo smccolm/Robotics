@@ -32,6 +32,10 @@ def buying():
         verification="RG178. Check 150 to far plug edge, OD, seated height, sleeve length, 1/4-36 UNS bulkhead flat and extraction access. See Antenna.md.")
     items["B14"].update(evidence="C277946 footprint and envelope",model_groups="AM02 except carrier",
         verification="TinyTronics 002132. Check batch, headerless board, guide clearance, OV2640 flex, 5V/GND legends and card access.")
+    items["B15"].update(evidence="Adafruit 3942 and AR pulse study",
+        verification="HC-SR04. Check 5 V rail, X50 order, trigger delay, echo amplitude, no-return response and beam. See bench/Sonar.md.")
+    items["B41"].update(evidence="AF01 U5 and TI SN74AHCT125N",model_groups="U5",
+        verification="U5 on deck. Confirm TRIG5 on pin 3 and ECHO3 at R9/R5 before attaching B10. Count U5 once.")
     items["U03"].update(quantity=5,verification="Four 9 x 4 cuts plus one 10 x 7.2 under OV2640 on SD shell. Nominal 0.132 mm. Check adhesion.")
     pin_count=Counter(sum(k.split(".")[0]==ref for k in PADS) for ref in XH)
     for i,q in sorted(pin_count.items()):

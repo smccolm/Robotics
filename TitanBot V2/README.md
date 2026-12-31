@@ -6,6 +6,10 @@
 
 ![Compact upper deck and printed switch guard](renders/compactAF.png)
 
+[Check the motor holes](http://127.0.0.1:8790/#motor-fit) with **At slot edge → Reseat gearbox**. Both M2.5 screws use the original Adafruit 3777 mounting holes. Try the same screw position before and after centering the locating boss. See [the four exported cradles and dry fit procedure](fabrication/compact/Cradle.md#check-the-locating-boss-before-reaching-for-a-tool).
+
+[Front sonar](http://127.0.0.1:8790/#sonar) compares the two receivers at marker 01. Select a pulse fault, scrub the approach or choose **Try in Drive → Jaws checked → Run sonar**. The guarded receiver passed [36 of 36 simulated approaches](results/ar-stop.csv). Extreme timing noise still caused nuisance stops and missed faults in [separate trials](bench/Sonar.md). The compiled S3 firmware has not been run on a board.
+
 Open [Antenna](http://127.0.0.1:8790/#antenna) to inspect the U.FL connection on the 1U controller. Change cable length, lift the supported plug or check a tool against the shield. The [fit notes](fabrication/compact/Antenna.md) explain the [41 lengths](results/aq-length.csv) and [147 lift positions](results/aq-lift.csv). Verify the sleeve first. It ends only 0.05 mm before the modeled bend.
 
 The [pan camera](http://127.0.0.1:8790/#pan) now looks 22.5° down. Enlarge the inset and vary jaw closure, lens field and focus. At the assumed 62° horizontal field, the centered camera sees both unloaded pads and the center of forward marker 01. A narrower lens can crop the scene. Verify the actual board before printing a batch.

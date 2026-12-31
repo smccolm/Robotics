@@ -1,4 +1,5 @@
 test_boards (test_ag.Installed.test_boards) ... ok
+test_locating_slot_and_exported_bores (test_ag.Installed.test_locating_slot_and_exported_bores) ... ok
 test_printed_motor_orientation (test_ag.Installed.test_printed_motor_orientation) ... ok
 test_resin (test_ag.Installed.test_resin) ... ok
 test_source_limits (test_ag.Installed.test_source_limits) ... ok
@@ -192,8 +193,7 @@ test_spice_and_power (test_lab.EngineeringTests.test_spice_and_power) ... ok
 test_stalled_motion (test_lab.EngineeringTests.test_stalled_motion) ... ok
 test_thread_cores_and_nut_bores (test_lab.EngineeringTests.test_thread_cores_and_nut_bores) ... ok
 test_jam_and_release_on_live_rig (test_lab.LocalLabTests.test_jam_and_release_on_live_rig) ... ok
-test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... Executing <Handle RequestHandler.connection_made(<_ProactorSoc...sport fd=1992>) created at C:\ProgramData\anaconda3\Lib\asyncio\proactor_events.py:67> took 0.157 seconds
-ok
+test_lighting_fault_sequence (test_lab.LocalLabTests.test_lighting_fault_sequence) ... ok
 test_open_encoder_on_live_rig (test_lab.LocalLabTests.test_open_encoder_on_live_rig) ... ok
 test_origin_and_allowlist (test_lab.LocalLabTests.test_origin_and_allowlist) ... ok
 test_ownership_watchdog_and_disconnect (test_lab.LocalLabTests.test_ownership_watchdog_and_disconnect) ... ok
@@ -316,6 +316,15 @@ test_sled_and_gauges (test_series.Series.test_sled_and_gauges) ... ok
 test_sustained_and_short (test_series.Series.test_sustained_and_short) ... ok
 test_turn_stall_remains (test_series.Series.test_turn_stall_remains) ... ok
 test_unchanged_demand (test_series.Series.test_unchanged_demand) ... ok
+test_boundaries (test_sonar.Echo.test_boundaries) ... ok
+test_distance_floor (test_sonar.Echo.test_distance_floor) ... ok
+test_drives (test_sonar.Echo.test_drives) ... ok
+test_independent_trials (test_sonar.Echo.test_independent_trials) ... ok
+test_lab_requires_inspection_and_reset (test_sonar.Echo.test_lab_requires_inspection_and_reset) ... ok
+test_line_faults_and_missing_target (test_sonar.Echo.test_line_faults_and_missing_target) ... ok
+test_pair_age_and_wrap (test_sonar.Echo.test_pair_age_and_wrap) ... ok
+test_progress_wrap_block_and_recovery (test_sonar.Echo.test_progress_wrap_block_and_recovery) ... ok
+test_stationary_and_single_spinning_wheel (test_sonar.Echo.test_stationary_and_single_spinning_wheel) ... ok
 test_capture (test_thermal.ProbeTests.test_capture) ... ok
 test_faults_and_corners (test_thermal.ProbeTests.test_faults_and_corners) ... ok
 test_fixture_input_and_swaps (test_thermal.ProbeTests.test_fixture_input_and_swaps) ... ok
@@ -352,6 +361,6 @@ test_power_matrix_replay (test_window_layout.ServoBoard.test_power_matrix_replay
 test_step_and_mesh (test_window_layout.ServoBoard.test_step_and_mesh) ... ok
 
 ----------------------------------------------------------------------
-Ran 340 tests in 227.248s
+Ran 350 tests in 229.667s
 
 OK

@@ -57,7 +57,7 @@ def build():
     text(X,105,"●   Boss side",9,orange,True,"center")
     text(X,112,"Always toward robot right",8,ink,False,"center")
     for x0,title,rows in [
-        (12,"01    LOCATE",["Roof down. Heads toward bench edge.","Guide the boss into its slot. Leave nuts out.","Pass both M2.5 × 30 screws by hand."]),
+        (12,"01    LOCATE",["Roof down. Heads toward bench edge.","Center the boss in the slot. Leave nuts out.","Pass both M2.5 × 30 screws by hand."]),
         (106,"02    START BOTH",["Pull both back 4 mm to clear the nuts.","Seat one nut. Start one turn. Repeat.","Use a 2 mm driver. Stop if either binds."]),
         (200,"03    CLOSE",["Seat heads. Check shaft. Load M3 nuts.","Center the shim. Start all four M3 × 8.","Tighten in a cross. Fit the wheel last."])]:
         text(x0,154,title,10,teal,True)
@@ -115,7 +115,7 @@ def build():
             text(left,top+58,action,9,gray)
         line(12,182,285,182)
         text(12,190,"M2.5 × 30    /    2 mm hex driver    /    Green shows the nut. Threads are simplified. Check actual parts before tightening.",10,ink,True)
-        text(12,198,"Before threading, support each head and slide both screws through by hand. If either catches, back out, center and check the seat. Never force it.",10,gray)
+        text(12,198,"If a screw catches, withdraw both. Keep the roof flat. Center the boss in its slot, sight both holes and retry by hand. Never force it.",10,gray)
         pdf.savefig(fig)
         ax.clear()
         ax.set(xlim=(0,297),ylim=(210,0))
@@ -207,7 +207,7 @@ def build():
             where="far side, by nuts" if sy>0 else "near side, by heads"
             text(left+6,top+63,"Round boss on "+where+".",10,orange,True)
             text(left+128,top+63,f"Holder with {grade} holes",9,teal,True,"right")
-            text(left+6,top+70,"Slide both M2.5 x 30 screws through by hand. Start at 1. Stop if either binds.",9,ink)
+            text(left+6,top+70,"Center boss. Sight both holes. Slide in M2.5 x 30 screws by hand. Stop if tight.",9,ink)
             text(left+6,top+76,"Pull both back 4 mm. Start each nut one turn. Remove the holder each time.",9,ink)
         pdf.savefig(fig)
     plt.close(fig)

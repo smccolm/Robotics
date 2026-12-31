@@ -166,6 +166,7 @@ export function driveView(scene,chassis,parts,world,draw,pan,frame){
   function stop(){clear();send('stop')}
   function disable(){
     command.disabled=$('amZero').disabled=grip.disabled=$('amRelease').disabled=$('amToken').disabled=true;
+    $('arRun').disabled=true;$('arValue').textContent='';
     $('afQueue').disabled=true;$('afFeedback').textContent='';
     for(const b of [...buttons,$('afArm'),$('afReset'),$('afTest')])b.disabled=true;
   }
@@ -189,6 +190,7 @@ export function driveView(scene,chassis,parts,world,draw,pan,frame){
   };
   $('afReset').onclick=()=>{clear();send('reset')};
   $('afStop').onclick=stop;
+  $('arRun').onclick=()=>{clear();send('test',{sonar:$('arLive').value})};
   $('afTest').onclick=()=>{clear();send('test')};
   $('afQueue').onclick=()=>{clear();send('test',{queue:true})};
   $('afCamera').onclick=()=>{
@@ -220,18 +222,26 @@ export function driveView(scene,chassis,parts,world,draw,pan,frame){
      fmt(p.pack_drop_V,3)+' V',fmt(s.degC,1)+' °C',s.signal?fmt(s.rssi,0)+' dBm':'Link lost'].forEach((v,i)=>values[i].textContent=v);
     const other=s.busy&&!s.owner,check=s.jaw_phase===1;
     const ok=s.cooling?.tach_ok && s.cooling?.probe_ok && s.cooling.rise_C<=60 && !s.guard?.cause;
-    const ready=!s.payload&&!s.busy&&!s.brake&&s.signal&&s.fault==='clear'&&ok;
+    const ready=!s.range_demo&&!s.payload&&!s.busy&&!s.brake&&s.signal&&s.fault==='clear'&&ok;
     $('afArm').textContent=check?'Jaws checked':'Arm';
     $('afArm').disabled=!ready||(!check&&s.jaw_phase!==2);
-    $('amToken').disabled=$('afQueue').disabled=$('afTest').disabled=!ready||s.jaw_phase!==2;
+    $('arLive').disabled=!!s.range_demo||s.busy;
+    if(s.range_demo)$('arLive').value=s.range_demo;
+    const echo=s.sonar;
+    $('arValue').textContent=echo?'Front · '+(echo.cm?fmt(echo.cm,1)+' cm':'blocked')+' / '+
+      (echo.error||(echo.width_us?echo.width_us+' µs':'waiting for echo')):'';
+    $('arRun').disabled=$('amToken').disabled=$('afQueue').disabled=$('afTest').disabled=!ready||s.jaw_phase!==2;
     const rf=s.radio;
-    $('afFeedback').textContent=rf ? (s.trip==='armed'?'Echo age '+rf.age+' ms':s.trip==='timeout'?'Timeout at '+rf.age+' ms':'5 m · External antenna')+'   /   '+rf.late+' stale packets rejected':'';
+    $('afFeedback').textContent=rf ? (s.trip==='armed'?'Link age '+rf.age+' ms':s.trip==='timeout'?'Timeout at '+rf.age+' ms':'5 m · External antenna')+'   /   '+rf.late+' stale packets rejected':'';
     $('afReset').disabled=other;
     for(const b of buttons)b.disabled=!manual();
     $('afStatus').textContent=other?'Another viewer has control. Stop remains available.':
       s.payload?'50 g · '+(s.payload.support?'Closing on supported token':s.busy?'Tray withdrawn':!s.signal?'Link lost · Reset to repeat':'Stopped · Reset to repeat')+' · Δz '+fmt(s.payload.z,2)+' mm':
       !s.signal?'Link lost · '+(s.brake?'Braking':s.trip)+' · Reset to reconnect.':
       s.brake?'Braking · waiting for neutral':
+      s.range_demo?(s.demo?'Approaching marker 01 · '+(echo.fault_us===null?'Forward':echo.case):
+        (s.trip==='range'?'Stopped by sonar':'Stopped · '+s.trip)+' · Reset to repeat.'):
+      s.trip==='range'?'Front range stop · Check the path before arming.':
       s.demo&&rf?.queue?(rf.delay?'Last commands held in transit.':'Driving forward. Transmission stops at 1.2 s.'):
       s.demo?'Running the three-second drive and radio test.':
       rf?.queue&&s.trip==='timeout'?'Stopped on stale commands. See Radio for the matched replay.':

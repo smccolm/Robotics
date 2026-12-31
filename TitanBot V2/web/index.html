@@ -43,6 +43,9 @@
       <section id="compact">
         <div id="afStage">
           <div id="afView"></div>
+          <div id="arChart" hidden>
+            <canvas id="arPlot" role="img" aria-label="Example echo pulse and paired simulated approaches. Use the time slider to inspect each run."></canvas>
+          </div>
           <div id="ajChart" hidden>
             <canvas id="ajPlot" role="img" aria-label="Simulated PAN voltage for the two selected power networks"></canvas>
           </div>
@@ -54,6 +57,9 @@
             <label>Spacing error <output id="ahPitchVal"></output>
               <input id="ahPitch" type="range" min="-30" max="30" step="1" value="0">
             </label>
+            <label>Gearbox shift in slot <output id="ahShiftVal"></output>
+              <input id="ahShift" type="range" min="0" max="20" step="1" value="0">
+            </label>
             <label>Sideways error at entry <output id="ahSlipVal"></output>
               <input id="ahSlip" type="range" min="0" max="15" step="1" value="0">
             </label>
@@ -63,11 +69,12 @@
             <div id="ahGaps"><output id="ahRoofGap"></output><output id="ahFootGap"></output></div>
             <svg id="ahPlot" viewBox="0 0 288 124" role="img" aria-label="Remaining radial clearance through the near wall, motor and far wall"></svg>
             <output id="ahVerdict" aria-live="polite"></output>
-            <div><button id="ahCatch">Try a bind</button><button id="ahSecond">Second binds</button><button id="ahMiss">Side slip</button><button id="ahClear">Center</button></div>
+            <div><button id="ahCatch">Try a bind</button><button id="ahSecond">Second binds</button><button id="ahMiss">Side slip</button><button id="ahPlaySlot">At slot edge</button><button id="ahReseat">Reseat gearbox</button><button id="ahClear">Center all</button></div>
           </section>
           <div id="afBar" aria-label="Compact assembly viewpoints">
             <button data-af="built" aria-pressed="true">Assembly</button>
             <button data-af="drive">Drive</button>
+            <button data-af="sonar">Sonar</button>
             <button data-af="camera">Camera</button>
             <button data-af="mount">Motor mount</button>
             <button data-af="guard">Switches</button>
@@ -92,6 +99,24 @@
           <h2 id="afTitle">Compact chassis</h2>
           <p id="afDesc">The control board doubles as the upper deck. Both switches sit under a single printed guard.</p>
           <div id="afFacts"></div>
+          <div id="arPanel" hidden>
+            <label for="arCase">Echo condition</label>
+            <select id="arCase"></select>
+            <p id="arNote"></p>
+            <label for="arField">Compare</label>
+            <select id="arField">
+              <option value="gap">Jaw clearance</option>
+              <option value="cm">Forward reading</option>
+              <option value="speed">Speed</option>
+            </select>
+            <label for="arAt">Run time <output id="arClock"></output></label>
+            <input id="arAt" type="range" step="10">
+            <section><strong>Guarded</strong><output id="arRead0"></output><div id="arResult0"></div></section>
+            <section><strong>Previous</strong><output id="arRead1"></output><div id="arResult1"></div></section>
+            <button id="arTry">Try in Drive</button>
+            <p>Simulated at 20 °C. Drive uses the guarded receiver and a live radio simulation. Reset before repeating.</p>
+            <div class="afActions"><a href="/ar-stop.csv" download>Drives ↓</a><a href="/ar-window.csv" download>Windows ↓</a><a href="/ar-holdout.csv" download>Noise ↓</a></div>
+          </div>
           <div id="aqPanel" hidden>
             <div class="afActions">
               <button data-aq="path">Route</button>
@@ -225,6 +250,7 @@
             <a href="/ah-setter-limits.csv" download>Holder fit ↓</a>
             <a href="/ah-tools.csv" download>Tool check ↓</a>
             <a href="/ah-start.csv" download>Alignment ↓</a>
+            <a href="/ah-register.csv" download>Slot play ↓</a>
             <a href="/ah-hand.csv" download>Side slip ↓</a>
             <a href="/ah-sequence.csv" download>Fit order ↓</a>
           </div>
@@ -260,6 +286,11 @@
               <button id="amToken" disabled>50 g pickup</button>
               <button id="afQueue" disabled>Test a 120 ms delay</button>
             </div>
+            <div class="afActions">
+              <select id="arLive" aria-label="Sonar condition for the next test"></select>
+              <button id="arRun" disabled>Run sonar</button>
+            </div>
+            <output id="arValue"></output>
             <output id="afFeedback"></output>
             <canvas id="afScope" role="img" aria-label="Last six seconds of simulated pack current and voltage drop"></canvas>
             <div class="afLegend"><span>● Main current · 0–5 A</span><span>● Pack drop · 0–1 V</span></div>

@@ -168,11 +168,13 @@ export function cradleView(scene,chassis,draw,mat,look){
   function dryFit(){
     const offset=Number($('ahOffset').value)/100,spacing=Number($('ahPitch').value)/100,tilt=Number($('ahTilt').value)/10;
     const slip=Number($('ahSlip').value)/100;
+    const shift=Number($('ahShift').value)/100;
+    $('ahShiftVal').value=shift.toFixed(2)+' mm';
     $('ahSlipVal').value=slip.toFixed(2)+' mm';
     $('ahOffsetVal').value=offset.toFixed(2)+' mm';
     $('ahPitchVal').value=spacing.toFixed(2)+' mm';
     $('ahTiltVal').value=tilt.toFixed(1)+'°';
-    const [roof,foot]=dryPass(offset,spacing,tilt,slip);
+    const [roof,foot]=dryPass(offset,spacing,tilt,slip,shift);
     [roof,foot].forEach((result,i)=>light.children[i].material.color.set(result.clear?0x85ffea:0xff7056));
     const worst=foot.minimum<roof.minimum?foot:roof;
     const {gap,r:radius,cheek,minimum,clear,limit}=worst;
@@ -207,16 +209,24 @@ export function cradleView(scene,chassis,draw,mat,look){
     const v=$('ahVerdict');
     v.textContent=clear?'Clear · Pass both by hand':('Stop · '+who+' at '+limit);
     v.style.color=clear?good:bad;
-    $('ahHelp').textContent=clear
+    const reseat=shift>0&&dryPass(offset,spacing,tilt,slip,0).every(p=>p.clear);
+    $('ahReseat').disabled=!shift;
+    $('ahHelp').textContent=shift>0&&clear
+      ?'The case can move in the slot. The graph assumes the screw and motor move in opposite directions. Sight both holes and slide both screws freely before adding nuts.'
+      :reseat
+      ?'The screw clears both printed walls. Withdraw both screws. Keep the roof flat, center the boss in its slot and sight both holes. Reseat gearbox keeps the same screw errors.'
+      :clear
       ?'Roof is the lower hole. Lights show calculated fit on nominal geometry. Spacing error is cradle minus motor. Positive roof offset points toward the feet.'
       :limit==='motor bore'
         ?'Withdraw both screws. Check the boss and seat, then try again by hand. If the second still catches, check the hole spacing.'
         :'Back out and center the screw in the near wall. Support the head and sight straight through both walls. Leave the driver off until both screws pass by hand.';
     draw();
   }
-  const controls=[$('ahOffset'),$('ahPitch'),$('ahTilt'),$('ahSlip')];
+  const controls=[$('ahOffset'),$('ahPitch'),$('ahTilt'),$('ahSlip'),$('ahShift')];
   for(const el of controls)el.oninput=dryFit;
   function setFit(...values){controls.forEach((el,i)=>el.value=values[i]??0);dryFit()}
+  $('ahPlaySlot').onclick=()=>setFit(0,0,0,6,20);
+  $('ahReseat').onclick=()=>{$('ahShift').value=0;dryFit()};
   $('ahMiss').onclick=()=>setFit(0,0,2,8);
   $('ahCatch').onclick=()=>setFit(20,0,2);
   $('ahSecond').onclick=()=>setFit(10,15,1);

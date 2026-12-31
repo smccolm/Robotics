@@ -867,3 +867,21 @@ article .row a {
 #ahIdentify select {width:46%;padding:6px;font-size:12px}
 #ahMatch {display:block;color:var(--green);line-height:1.45;padding:5px 0}
 #ahMatch.wrong {color:#ffb599}
+
+/* B15 sonar replay */
+#arChart {position:absolute;inset:0;background:linear-gradient(145deg,#162b38,#0c1723 85%);padding:0 12px 44px}
+#arPlot {display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#arPanel {display:grid;gap:11px;font-size:13px}
+#arPanel :is(input,select) {width:100%;max-width:100%;accent-color:var(--green)}
+#arPanel section {padding:10px 0;border-block-start:1px solid var(--line);color:#69edd1}
+#arPanel section+section {color:#ffb176}
+#arPanel section div {margin-top:6px;color:#d3e1ef}
+#arPanel output {float:right;font:13px Consolas,monospace}
+#arPanel .afActions {flex-wrap:wrap}
+#arPanel .afActions a {font-size:12px;padding:5px}
+#afInfo #arPanel p {font-size:13px}
+#arLive {min-width:0;flex:1.5;font-size:12px}
+#arRun {flex:1}
+#arValue {font:13px Consolas,monospace;color:var(--green)}
+#afStage:has(#arChart:not([hidden])) {min-height:525px}
+@media(max-width:600px){#arChart{padding:0 3px 44px}}

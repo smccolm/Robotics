@@ -47,6 +47,7 @@ ASSETS = {
     "/ah-setter-limits.csv": OUT/"ah-setter-limits.csv",
     "/ah-tools.csv": OUT/"ah-tools.csv",
     "/ah-start.csv": OUT/"ah-start.csv",
+    "/ah-register.csv": OUT/"ah-register.csv",
     "/ah-hand.csv": OUT/"ah-hand.csv",
     "/ah-sequence.csv": OUT/"ah-sequence.csv",
     "/AGL.pdf": ROOT/"exports/AGL.pdf",
@@ -467,6 +468,9 @@ ASSETS["/servo.js"]=ROOT/"web/servo.js"
 ASSETS["/P01-sensors.step"]=ROOT/"fabrication/thermal/P01-sensors.step"
 ASSETS["/thermal-leads.csv"]=ROOT/"fabrication/thermal/leads.csv"
 ASSETS["/thermal-bom.csv"]=ROOT/"fabrication/thermal/bom.csv"
+ASSETS["/sonar.js"]=ROOT/"web/sonar.js"
+for report in ("ar-drive.json","ar-stop.csv","ar-trials.csv","ar-window.csv","ar-holdout.csv"):
+    ASSETS["/"+report]=OUT/report
 ASSETS["/Thermal.pdf"]=ROOT/"exports/Thermal.pdf"
 
 
@@ -486,6 +490,7 @@ class Bench:
         self.coast = 0
         self.last = 0
         self.demo = False
+        self.range_demo = None
 
     def unloaded(self):
         from design import MASS
@@ -550,6 +555,9 @@ class Bench:
 
         if self.compact:
             from feedback import Air
+            from sonar import Ranging
+            self.r.ranger=Ranging()
+            self.r.range=0.
             self.r.radio=Air(self.r.ctrl)
             self.r.distance=5
             self.r.extra=2
@@ -584,6 +592,14 @@ class Bench:
             self.demo = False
             self.owner = None
             self.fault = "clear"
+            self.range_demo = None
+        if self.range_demo and action in ("inspect","arm","test","payload"):
+            return
+        if "sonar" in m:
+            from sonar import MODES
+            if (not self.compact or action!="test" or m["sonar"] not in MODES or m.get("queue")
+                    or self.fault!="clear" or self.r.radio.freeze is not None):
+                return
         if action in ("inspect","release","arm","test","payload") and self.r.gate and (self.r.gate.latched or self.r.gate.return_low or self.r.ctrl.loop_lock):
             return
         if action in ("inspect", "release"):
@@ -642,6 +658,9 @@ class Bench:
             self.owner = socket
             self.demo = action == "test"
             self.teststart = self.r.now
+            if self.compact and self.demo and "sonar" in m:
+                self.range_demo=self.r.ranger.mode=m["sonar"]
+                self.r.ranger.start_at=(self.teststart+1150)*1000
             if self.compact and self.demo and m.get("queue") is True:
                 self.r.radio.freeze=self.teststart+1200
             self.last = time.monotonic()
@@ -753,7 +772,13 @@ class Bench:
                         self.fault = "link"
                 elif self.demo:
                     n = (self.r.now - self.teststart) // 1000
-                    if self.r.radio and self.r.radio.freeze is not None:
+                    if self.range_demo:
+                        self.r.axes=[1.,0,0,0,0]
+                        if n>=4:
+                            self.r.stop()
+                            self.demo=False
+                            self.owner=None
+                    elif self.r.radio and self.r.radio.freeze is not None:
                         self.r.axes=[.85,0,0,0,0]
                         if self.r.now>=self.r.radio.freeze-120:self.r.radio.delay=120
                     elif n < 3:
@@ -799,6 +824,7 @@ class Bench:
                 if not continue_after_step:
                     state = self.r.state()
                     state["compact"] = self.compact
+                    state["range_demo"] = self.range_demo
                     state["rail"] = self.rail
                     state["mobile"] = self.mobile
                     state["level"] = None
@@ -839,7 +865,7 @@ class Bench:
                             max_shift=tool.max_shift.tolist(),
                             gap_ms=int(tool.longest),
                         )
-                    if self.r.override is not None:
+                    if self.r.override is not None and not self.r.ranger:
                         state["cm"] = self.r.override
                     for sock in list(self.clients):
                         try:

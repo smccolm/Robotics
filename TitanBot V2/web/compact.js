@@ -1,3 +1,4 @@
+import {sonarView} from '/sonar.js';
 import {servoScope} from '/aj_scope.js';
 import * as T from 'three';
 import {OrbitControls} from '/OrbitControls.js';
@@ -9,6 +10,8 @@ import {panView} from '/pan.js';
 const $=id=>document.getElementById(id);
 const all=query=>Array.from(document.querySelectorAll(query));
 const views={
+  sonar:['Front sonar','Compare two simulated approaches to marker 01. Zero forward reading means the receiver cannot confirm a clear path.',
+    [0,0,100],[0,0,0],140,[]],
   feed:['Antenna cable','B12 runs from the controller socket to the rear antenna mount. The top plate, aerial and other leads are hidden.',
     [-80,-77,240],[-75,0,55],145,[]],
   camera:['Pan camera','The board slides into two printed guides after the hub screw is seated. Pan the head or move the jaws to check the view through the tilted lens.',
@@ -74,6 +77,7 @@ async function mount(){
   const [data,buf,wires,routes,world,motion]=await Promise.all([read('af-model.json'),read('compact/compact.bin','arrayBuffer'),read('af-wires.json'),read('af-routes.json'),read('world'),read('am-motion.json')]);
   views.camera[5]=[['Travel','±'+motion.frames.at(-1).deg+'°'],['Pitch',motion.pitch+'° down'],
     ['Minimum bend',motion.metrics.bend_mm.toFixed(2)+' mm'],['Lead separation',motion.metrics.pair_mm.toFixed(2)+' mm']];
+  const displayRange=sonarView(await read('ar-drive.json'),()=>show('drive'));
   const displayScope=servoScope(await read('aj-scope.json'),await read('ak-scope.json'));
   const chassis=new T.Group();
   scene.add(chassis);
@@ -215,9 +219,9 @@ async function mount(){
     $('akNote').textContent=underside?'Seal hidden. Two 2.6 mm insulation windows expose the uncut conductors. Inspect both solder joints before sealing.':'The stripe marks positive. Check polarity before sealing and test strain relief on a spare lead.';
     for(const m of parts)m.visible=!tap||((m.name.startsWith('AK_JAW_R_')||/^Base\/MG90D_.*_1$/.test(m.name))&&!(underside&&m.name.endsWith('_seal')));
     const live=id==='drive';
-    const scope=id==='scope';
+    const scope=id==='scope'||id==='sonar';
     chassis.visible=!scope&&id!=='mount';
-    view.hidden=scope;displayScope(scope);
+    view.hidden=scope;displayScope(id==='scope');displayRange(id==='sonar');
     mountView(id==='mount');
     const [title,desc,position,target,span,metrics]=views[id];
     $('afDrive').hidden=!live;
@@ -237,6 +241,7 @@ async function mount(){
     orbit.update();resize();trace();
     if(id==='feed')feed.open();
     if(scope)$('afHint').textContent='Move the cursor to read both traces   ·   Simulation';
+    if(id==='sonar')$('afHint').textContent='Drag to read both runs   ·   Simulation';
     if(live){
       levers.MAIN.rotation.y=levers.CUT.rotation.y=0;
       run.open();
@@ -257,7 +262,8 @@ async function mount(){
     else if(location.hash==='#loose-cradle'){
       show('mount');
       $('ahIdentify').open=true;
-    }else if(location.hash==='#antenna')show('feed');
+    }else if(location.hash==='#sonar')show('sonar');
+    else if(location.hash==='#antenna')show('feed');
     else if(location.hash==='#pan')show('camera');
     else if(initial)show('built');
   }

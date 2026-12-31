@@ -333,7 +333,7 @@ def regression():
     print(tests.stdout, flush=True)
     (BASE / "results/regression.txt").write_text(tests.stdout, encoding="utf-8")
     tests.check_returncode()
-    for js in ("lab", "scene", "servo", "saddle", "compact", "compact_drive","coax","cradle","cradle_motion","pan","aj_scope"):
+    for js in ("lab", "scene", "servo", "saddle", "compact", "compact_drive","sonar","coax","cradle","cradle_motion","pan","aj_scope"):
         # The viewer runs as an ES module. Force module parsing even when
         # Node would treat the .js path as a CommonJS script.
         source = BASE / "web" / f"{js}.js"
@@ -418,7 +418,7 @@ def pack():
             if root == "bench" and p.relative_to(BASE / "bench").as_posix() not in (
                 "README.md",
                 "Feedback.md",
-                "camera.cjs","setter.cjs","video.cjs","Video.md","radio.cjs","antenna.cjs","CompactRadio.md",
+                "camera.cjs","setter.cjs","video.cjs","Video.md","radio.cjs","antenna.cjs","sonar.cjs","Sonar.md","CompactRadio.md",
                 "units.csv",
                 "motor-template.csv",
                 "axle-template.csv",
@@ -572,13 +572,16 @@ def pack():
             *(f"results/am-{n}.json" for n in ("fit","motion","parts")),
             *(f"results/am-{n}.csv" for n in ("contact","sweep","view","fea")),
             *(f"fabrication/compact/{n}" for n in ("AM01.step","AM01.stl","AM02.step","AM03.step","AM03.stl")),
+            "src/sonar.h","sonar.py","sonar_trials.py","sonar_study.py","test_sonar.py","web/sonar.js",
+            "bench/Sonar.md","bench/sonar.cjs","results/ar-stop.csv","results/ar-trials.csv","results/ar-window.csv",
+            "results/ar-holdout.csv","results/ar-drive.json",
             "web/coax.js","coax.py","coax_fit.py","test_coax.py","results/aq-feed.json","results/aq-length.csv",
-            "results/aq-lift.csv","renders/coaxAQ.png","renders/socketAQ.png","bench/antenna.cjs","fabrication/compact/Antenna.md",
+            "results/aq-lift.csv","renders/slotAH.png","renders/sonarAR.png","renders/coaxAQ.png","renders/socketAQ.png","bench/antenna.cjs","fabrication/compact/Antenna.md",
             "web/cradle.js","web/cradle_motion.js","ag_profile.py","ag_parts.py","ag_board.py","ag_power.py","motor_cradle.py",
             "renders/boresAH.png","renders/dryFitAH.png","renders/tipsAH.png","renders/parkAH.png","renders/toolAH.png","renders/servoAJ.png",
             "cradle_setter.py","results/ah-setter.csv","results/ah-setter-limits.csv","results/ah-setter-finish.csv",
             "fabrication/compact/AH05-G2.stl","fabrication/compact/AH05-G6.stl",
-            "cradle_sequence.py","results/ah-pair.csv","results/ah-hand.csv","results/ah-sequence.csv","cradle_access.py","results/ah-tools.csv","results/ah-start.csv","aj_scope.py","aj_transient.py",
+            "cradle_register.py","results/ah-register.csv","cradle_sequence.py","results/ah-pair.csv","results/ah-hand.csv","results/ah-sequence.csv","cradle_access.py","results/ah-tools.csv","results/ah-start.csv","aj_scope.py","aj_transient.py",
             "web/aj_scope.js","test_aj.py","results/aj-step.csv","results/aj-power.json","results/aj-spice.csv",
             "results/aj-fit.csv","results/aj-scope.json","electronics/ag/AJ.cir","electronics/ag/AJ.md",
             "ak_cad.py","ak_fit.py","ak_board.py","ak_step.py","ak_scope.py","ak_loops.py","test_ak.py",
@@ -1134,7 +1137,7 @@ def main():
         call(PY,"ak_board.py")
         call("docker","run","--rm","--network","none","--mount",
              f"type=bind,source={BASE},target=/work","titan-v2-tools:local","sh","toolchain/ak.sh")
-        for part in ("compact_source","compact_controls","motor_cradle","cradle_setter","cradle_card","cradle_check","cradle_access","cradle_sequence","cradle_fea","compact_parts","ak_cad","pan_cad","compact_model",
+        for part in ("compact_source","compact_controls","motor_cradle","cradle_setter","cradle_card","cradle_check","cradle_access","cradle_sequence","cradle_register","cradle_fea","compact_parts","ak_cad","pan_cad","compact_model",
                      "compact_wires","pan_fit","pan_vision","pan_fea","pan_pickup","ak_fit","ak_loops","compact_fit","coax_fit","compact_fea","deck_flex","compact_report","compact_assembly"):
             call(PY,part+".py")
         call(PY,"guard_trials.py","compact")
@@ -1150,7 +1153,9 @@ def main():
         call(PY,"ak_step.py")
         call(PY,"ak_scope.py","--spice")
         feedback_trials()
-        call(PY,"-m","unittest","-v","test_compact","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
+        call(PY,"sonar_trials.py")
+        call(PY,"sonar_study.py")
+        call(PY,"-m","unittest","-v","test_compact","test_sonar","test_coax","test_compact_power","test_ag","test_aj","test_ak","test_feedback","test_ap")
     if q.action in ("test", "rebuild"):
         verify()
 

@@ -52,6 +52,27 @@ class Installed(unittest.TestCase):
         self.assertEqual(observed,{"FL":("left","far"),"FR":("right","near"),
                                    "RL":("right","far"),"RR":("left","near")})
 
+    def test_locating_slot_and_exported_bores(self):
+        rows=read(OUT/"ah-register.csv")
+        for tag in ("FL","FR","RL","RR"):
+            data=[r for r in rows if r["station"]==tag]
+            self.assertEqual(len(data),20)
+            for r in data:
+                dx=float(r["case_x_mm"])
+                if abs(dx)>.20:
+                    self.assertEqual(r["result"],"case")
+                    self.assertGreater(float(r["case_clash_mm3"]),.007)
+                    continue
+                self.assertEqual(float(r["case_clash_mm3"]),0)
+                miss=float(r["screw_x_mm"])
+                gap=.25-abs(dx-miss)
+                self.assertAlmostEqual(float(r["wall_gap_mm"]),.15-abs(miss))
+                self.assertAlmostEqual(float(r["motor_gap_mm"]),max(0,gap))
+                self.assertEqual(float(r["bore_clash_mm3"])>0,gap<0)
+                self.assertEqual(r["result"],"bore" if gap<0 else "clear")
+            for screw in ("roof","foot"):
+                self.assertEqual(sum(r["screw"]==screw and r["result"]=="bore" for r in data),2)
+
     def test_tool_access(self):
         cases=read(OUT/"ah-fit.csv")
         self.assertEqual(len(cases),72)

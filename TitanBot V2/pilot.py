@@ -288,9 +288,11 @@ def run(recorder=None):
                 + (" · "+JAW_LABELS[phase] if phase else "")
                 + " / "
                 + TRIPS[t["trip"]]
-                + (f" · Echo {t['age']} ms · {t['late']} rejected" if p.wire==3 else "")
+                + (f" · Link {t['age']} ms · {t['late']} rejected" if p.wire==3 else "")
                 + "\n"
-                + "    ".join(str(t.get(k, "?")) + k for k in ["V", "A", "C", "cm"])
+                + "    ".join(str(t.get(k, "?")) + k for k in ["V", "A", "C"])
+                + ("    Front guard " + (f"{t['cm']:.1f} cm" if t.get("cm",0)>0 else "blocked")
+                   if p.wire==3 else "    "+str(t.get("cm","?"))+"cm")
                 + "\nEncoder edges  "
                 + str(t.get("ticks"))
                 + (f"\nHeat guard {t['guard'][0]}   {t['guard'][1]:.1f} J   {t['guard'][7]:.1f} s above 7 W"

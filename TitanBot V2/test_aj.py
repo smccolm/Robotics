@@ -182,6 +182,10 @@ for(const r of cases){
   // radial clearance in a cross-section normal to the screw seat.
   assert(Math.abs(Math.max(gap,0)*Math.cos(r.tilt_deg*Math.PI/180)-r.gap_mm)<.000002);
 }
+const offAxis=dryPass(0,0,0,.06,.20);
+assert.deepEqual(offAxis.map(r=>r.clear),[false,false]);
+assert(offAxis.every(r=>Math.abs(r.minimum+.01)<1e-6&&Math.abs(r.wall-.09)<1e-6));
+assert(dryPass(0,0,0,.06).every(r=>r.clear&&Math.abs(r.minimum-.09)<1e-6));
 assert.equal(dryPass(0,0,0,.15)[0].clear,false);
 assert.equal(dryPass(0,0,0,.15)[0].limit,'entry');
 assert.deepEqual(dryPass(.1,.1,.1,.08).map(r=>r.clear),[true,false]);

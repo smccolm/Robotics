@@ -1,5 +1,7 @@
 # Physical qualification plan
 
+Follow the [B15 bench sequence](Sonar.md) before any powered approach. The current compact range reading is a conservative control input. A zero reading blocks forward requests.
+
 Before seating the antenna plug, [measure the B12 sleeve, cable length and connector access](../fabrication/compact/Antenna.md). Record the relaxed route and any witness marks after a cover removal. An interference or a connector under side load stops the trial.
 
 For the current S3 build, use the [matching feedback protocol and pilot](CompactRadio.md). For the compact forward camera, follow the [B14 video bring-up and coexistence checks](Video.md) before a combined trial. The simulated radio counts are separate from this ledger.
@@ -11,6 +13,7 @@ For the current S3 build, use the [matching feedback protocol and pilot](Compact
 Use the [motor bench guide](../fabrication/compact/Motor-fit.pdf) and keep one [trial record](motor-template.csv) for every attempt, including abandoned attempts. The [printed holder](../fabrication/compact/Cradle.md#holding-the-nut-during-the-first-turn) is optional. Keep the pack disconnected. Leave the encoder disk and wheel off for the screw checks.
 
 - Compare a tape tab and a finished AH05 with the same parts, light, bench edge and driver. Use both grades, front and rear stations, left and right sides, and people with different hand preferences. Alternate which method goes first. Record the initial attempt separately from practiced repeats.
+- Record whether the key sat against a slot edge when either screw caught. Withdraw both, center the boss and repeat without a driver. [Compare the two cases](../fabrication/compact/Cradle.md#check-the-locating-boss-before-reaching-for-a-tool). Record the reseat as rework even if the second attempt passes.
 - Have the installer pick the part, orient the boss and bring both screws through by hand using the sheet alone. Watch for wrong grades, a blocked sight line, needing an extra hand, tipping the print, loose nuts, tool interference and a forced thread start. Stop at resistance. Log all corrections and any prompting.
 - For the holder record both bare pilot heights including uncertainty. Record if the nut slips off, if the jig leaves the bench or if a pilot is left in after the first turn. Check the pin for damage and the shaft for free motion. Check final height under load on the same build. Use first-pass success, rework and damage before comparing times.
 

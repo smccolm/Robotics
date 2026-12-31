@@ -11,6 +11,24 @@
 #include "src/window.h"
 #include "src/edge.h"
 #include "src/b14/frame.h"
+#include "src/sonar.h"
+
+struct SonarBench : titan::Sonar {titan::SonarProgress progress;};
+API SonarBench* make_sonar(){return new SonarBench;}
+API void sonar_span(SonarBench* s,unsigned n){s->progress.span=n;}
+API void free_sonar(SonarBench* s){delete s;}
+API int sonar_start(SonarBench* s,uint32_t now,int high){return s->start(now,high!=0);}
+API void sonar_edge(SonarBench* s,uint32_t now,int high){s->edge(now,high!=0);}
+API float sonar_read(SonarBench* s,uint32_t now,uint32_t* out,
+                     const titan::Controller* c,const uint32_t* ticks){
+    const auto pulse=s->guardedWidth(now);
+    out[0]=s->phase;out[1]=s->error;out[2]=s->width;out[3]=pulse;
+    out[4]=s->valid ? now-s->accepted : UINT32_MAX;
+    const auto cmd=c?c->cmd:titan::Frame{};
+    const float cm=s->progress.check(pulse,s->width,s->accepted,cmd.x,cmd.y,cmd.yaw,ticks);
+    out[5]=s->progress.blocked;
+    return cm;
+}
 
 // Test the camera's actual admission gate without linking Arduino or Wi-Fi.
 API int video_quality(const int* samples, int count){
