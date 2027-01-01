@@ -1,0 +1,106 @@
+{
+  "source": "53ba216c4e22",
+  "stations": [
+    [
+      "FL",
+      1,
+      1
+    ],
+    [
+      "FR",
+      1,
+      -1
+    ],
+    [
+      "RL",
+      -1,
+      1
+    ],
+    [
+      "RR",
+      -1,
+      -1
+    ]
+  ],
+  "axle": 130.4453125,
+  "track": 73.75,
+  "z": 24.0,
+  "length": 442.890625,
+  "width": 186.0,
+  "front": 88,
+  "rear": 94,
+  "thickness": 3.0,
+  "underside": 16.0,
+  "mass": 581.3,
+  "checks": {
+    "FL": {
+      "shaftDepth": 7.0,
+      "wheelPlate": 5.1536,
+      "motorPlate": 0.0,
+      "wheelHousing": 5.7,
+      "hubHousing": 1.2,
+      "edgeInset": 1.0297,
+      "hubPlate": 1.0,
+      "radius": 24.0258
+    },
+    "FR": {
+      "shaftDepth": 7.0,
+      "wheelPlate": 5.1536,
+      "motorPlate": 0.0,
+      "wheelHousing": 5.7,
+      "hubHousing": 1.2,
+      "edgeInset": 1.0297,
+      "hubPlate": 1.0,
+      "radius": 24.0259
+    },
+    "RL": {
+      "shaftDepth": 7.0,
+      "wheelPlate": 5.1536,
+      "motorPlate": 0.0,
+      "wheelHousing": 5.7,
+      "hubHousing": 1.2,
+      "edgeInset": 1.0297,
+      "hubPlate": 1.0,
+      "radius": 24.0259
+    },
+    "RR": {
+      "shaftDepth": 7.0,
+      "wheelPlate": 5.1536,
+      "motorPlate": 0.0,
+      "wheelHousing": 5.7,
+      "hubHousing": 1.2,
+      "edgeInset": 1.0297,
+      "hubPlate": 1.0,
+      "radius": 24.0258
+    }
+  },
+  "hardware": {
+    "pairs": 67,
+    "plugClearance": 1.2,
+    "housingMass": 11.12,
+    "underHead": 14.35,
+    "seat": 0.0,
+    "shaftSlot": 5.0,
+    "window": 11.0,
+    "boltCount": 16,
+    "boltLength": 10.0,
+    "nutSeat": 4.0,
+    "nutHeight": 2.4,
+    "markDepth": 0.3,
+    "thread": {
+      "pitch": 0.5,
+      "hand": "right",
+      "travel": 3.0,
+      "turns": 6.0,
+      "nutMajor": 3.04,
+      "boltMajor": 2.94,
+      "samples": 14,
+      "blockedVolumeMM3": 1.09328
+    }
+  },
+  "print": {
+    "triangles": 90132,
+    "closed": true,
+    "volumeMM3": 9110.53
+  }
+}

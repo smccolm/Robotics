@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Econobot · Chassis study 02</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px 'Segoe UI',system-ui,sans-serif;color:#152834;background:#eef1f2;--accent:#006d61;--dim:#506472}
+body{margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh}
+header,.brand,nav,button,#hints,#info,#unit,.row,#stations{display:flex;align-items:center}
+header{background:#fff;justify-content:space-between;padding:0 2.2vw;height:74px;border-bottom:1px solid #cfd7db;z-index:1}
+.brand{gap:11px;font-size:21px;font-weight:650;letter-spacing:-.65px}
+.brand span{border-left:1px solid #d0d7db;padding:3px 0 3px 15px;margin-left:6px;color:var(--dim);font-size:13px;font-weight:500;letter-spacing:0}
+svg{flex-shrink:0}
+button{border:0;background:transparent;color:inherit;cursor:pointer;font:600 13px 'Segoe UI',system-ui,sans-serif;gap:8px;justify-content:center;padding:10px 16px;border-radius:8px}
+button:hover{background:#dfe6e9}
+button[aria-pressed=true]{background:#1b323f;color:white}
+button:focus-visible,input:focus-visible{outline:3px solid #059c85;outline-offset:2px}
+nav,#stations{background:#eff2f4;gap:3px;padding:4px;border-radius:11px}
+#fit{border:1px solid #d4dee1}
+main{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#fafbfb,#e1e7ea 82%,#d8dfe4)}
+#view,#dimensions{position:absolute;inset:0}
+#view canvas{display:block;width:100%;height:100%;cursor:grab}
+#view canvas:active{cursor:grabbing}
+#dimensions{width:100%;height:100%;pointer-events:none;overflow:visible}
+#profiles{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;background:transparent;pointer-events:none}
+#profiles span{border:1px solid #90a7b33d;padding:12px 16px;font-size:12px;font-weight:600;color:var(--dim)}
+#view.fixed canvas{cursor:default}
+#hints{position:absolute;bottom:17px;left:2.2vw;right:2.2vw;color:var(--dim);font-size:12px;justify-content:space-between;gap:12px;pointer-events:none}
+#hints span{background:#eff3f5df;padding:5px 10px;border-radius:6px}
+#hints b{color:var(--accent)}
+#loading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;padding:20px;text-align:center}
+#info{background:#fff;border-top:1px solid #d4dbdf;min-height:105px;justify-content:space-between;gap:22px;padding:18px 2.2vw}
+#title{font-size:20px;line-height:1.3;letter-spacing:-.45px;font-weight:650;margin:0 0 5px}
+#detail{font-size:13px;color:var(--dim);margin:0;max-width:550px;line-height:1.55}
+dl{display:flex;margin:0;gap:clamp(18px,3.2vw,60px)}
+dt,#unit label{font-size:10px;letter-spacing:1.35px;text-transform:uppercase;font-weight:700;color:var(--dim)}
+dd{margin:4px 0 0;font-size:18px;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+dd small{font-size:12px;color:var(--dim);font-weight:500}
+#unit{position:absolute;top:18px;left:50%;transform:translateX(-50%);gap:19px;background:#fffe;border:1px solid #d1dbdf;padding:8px 16px 8px 9px;border-radius:14px;box-shadow:0 5px 22px #102c4110}
+#stations button{padding:7px 12px}
+#angles{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);display:flex;
+  gap:3px;background:#fffe;padding:4px;border:1px solid #cdd7de;border-radius:11px}
+#angles button{padding:8px 13px;white-space:nowrap}
+main.mount #hints{display:none}
+.row{gap:10px}
+input{width:clamp(120px,16vw,260px);accent-color:var(--accent);cursor:pointer}
+output{min-width:38px;text-align:right;color:var(--accent);font:600 12px Consolas,monospace}
+[hidden]{display:none!important}
+@media(max-width:990px){
+ .brand span{display:none}header{height:62px}button{padding:9px 10px;font-size:12px}
+ #info{gap:12px}dl{gap:14px}dd{font-size:16px}dt{font-size:9px;letter-spacing:.45px}
+ #detail{font-size:12px}#title{font-size:17px}#hints{font-size:11px}
+}
+@media(max-width:1080px){.brand span{display:none}nav button{padding:9px 10px}}
+@media(max-width:800px){nav button{padding:8px 6px}}
+@media(max-width:735px){
+ header{height:auto;display:grid;grid-template-columns:auto auto;padding:8px 12px;gap:8px}
+ .brand{font-size:18px;gap:7px}.brand svg{width:24px}.brand span{display:block;font-size:11px;margin:0;padding-left:8px}
+ nav{grid-column:1/3;grid-row:2}nav button{flex:auto;padding:8px 1px;font-size:11px;white-space:nowrap}#fit{justify-self:end;padding:6px 10px}
+ #profiles span{font-size:10px;padding:8px}
+ #info{display:block;padding:14px}dl{justify-content:space-between;margin:15px 0 0;gap:6px}dd{font-size:14px}
+ #unit{top:9px;gap:5px;padding:4px 8px 4px 4px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:96%}
+ #stations button{padding:6px 8px}#hints span:first-child{display:none}#hints{justify-content:center;bottom:8px}
+ #unit label{letter-spacing:.5px}.row{gap:4px}input{width:100px}
+ #angles button{padding:6px 6px;font-size:11px}
+}
+@media(max-width:380px){
+ #angles{gap:1px}#angles button{padding:6px 4px;font-size:10px}
+}
+@media(max-height:550px){
+ header{height:48px;display:flex}#info{min-height:0;display:flex;padding:7px 12px}#detail,#hints,.brand span{display:none}
+ #title{font-size:14px;margin:0}dl{margin:0}#unit{top:3px;padding:2px}#stations button{padding:3px 8px}
+}
+</style>
+<!--
+/* THREE_LICENSE */
+-->
+<script type="importmap">IMPORT_MAP</script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" fill="#006d61">
+      <path d="M7 4h21l-4 6H3zM7 13h16l-4 6H3zM7 22h21l-4 6H3z"/>
+    </svg>
+    Econobot <span>Chassis study 02</span>
+  </div>
+  <nav aria-label="Views">
+    <button data-view="assembly" aria-pressed="true">Layout</button>
+    <button data-view="mount">Mount</button>
+    <button data-view="plan">Plan</button>
+    <button data-view="profiles">Profiles</button>
+    <button data-view="under">Underside</button>
+    <button data-view="unit">Drive unit</button>
+  </nav>
+  <button id="fit" title="Reset the camera">
+    <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 7V2h5m4 0h5v5m0 4v5h-5m-4 0H2v-5"/></svg>
+    Fit
+  </button>
+</header>
+<main>
+  <div id="view"></div>
+  <div id="profiles" hidden><span>Front</span><span>Rear three-quarter</span><span>Left side</span><span>Plan</span></div>
+  <svg id="dimensions" aria-hidden="true"></svg>
+  <div id="loading" role="status">Loading the drivetrain…</div>
+  <div id="unit" hidden>
+    <div id="stations" role="group" aria-label="Wheel position"></div>
+    <div class="row">
+      <label for="spread">Separate</label>
+      <input id="spread" type="range" min="0" max="100" step=".1" value="0">
+      <output for="spread" id="amount">0%</output>
+    </div>
+  </div>
+  <div id="angles" role="group" aria-label="Motor mount inspection" hidden>
+    <button data-angle="installed">Installed</button>
+    <button data-angle="nose">Shaft slot</button>
+    <button data-angle="bottom">Bolts</button>
+    <button data-angle="threads">Threads</button>
+    <button data-angle="print">Housing only</button>
+  </div>
+  <div id="hints"><span id="gestures"></span><span id="hint"></span></div>
+</main>
+<footer id="info">
+  <div><h1 id="title">Rolling chassis</h1><p id="detail"></p></div>
+  <dl id="metrics"></dl>
+</footer>
+<script id="model" type="application/octet-stream">MODEL_BYTES</script>
+<script type="module">
+/* VIEWER */
+</script>
+</body>
+</html>
