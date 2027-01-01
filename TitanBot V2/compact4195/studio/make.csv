@@ -31,9 +31,9 @@ DW7,Washer backing 7,2,stainless shim stock,"Alternative gauge, photochemical et
 Y01,Drilled keel,1,G10,Route 3 mm G10 with four 1.1 mm deep motor pockets. Check 1.9 mm webs.,264.0,86.0,3.0,,,cad/Y01.step,,PCBWay RFQ
 Y12,Guide,2,PA12,"MJF then finish contact faces, taps and bores. Repeat leveling and hot creep checks.",14.5,56.0,26.7,,,Y12.step,,PCBWay RFQ
 Y11,Skid,1,G10,Cut 1.20 sheet. Radius and seal edges,59.0,75.0,1.2,,,Y11.step,,PCBWay
-Y13,Side pad,2,silicone,0.50 closed-cell installed thickness including backing,0.5,64.0,20.0,,,Y13.step,,Die cut
-Y14,End pad,2,silicone,2.50 closed-cell installed thickness including backing,50.0,2.5,20.0,,,Y14.step,,Die cut
-Y16,Crown,2,silicone,1.00 closed-cell installed thickness including backing,3.0,54.0,1.0,,,Y16.step,,Die cut
+Y13,Side pad,2,silicone,0.50 closed-cell installed thickness including backing,0.5,54.0,20.0,,,Y22.step,,Die cut
+Y14,End pad,2,silicone,1.50 closed-cell on stop and keeper including backing,48.0,1.5,19.0,,,Y22.step,,Die cut
+Y16,Crown,2,silicone,2.50 closed-cell under guide lip including backing,3.0,54.0,2.5,,,Y22.step,,Die cut
 AB01,Left finger with tapered support,1,PA12,MJF PA12 per AB01.step. Finish ream and gauge,64.5,18.1,20.75,,,AB01.step,AB01.stl,Protolabs
 AB02,Right finger with tapered support,1,PA12,MJF PA12 per AB02.step. Finish ream and gauge,64.5,18.1,20.75,,,AB02.step,AB02.stl,Protolabs
 AB03,Two-pin servo horn,2,POM-C,Machine only after spline and bushing coupon. Test slip at peak jaw load.,12.0,12.0,10.12,,,AB03.step,AB03.stl,PCBWay RFQ

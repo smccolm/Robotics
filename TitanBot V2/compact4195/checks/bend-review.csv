@@ -1,6 +1,6 @@
 branch,name,screen_mm,min_mm,installed,motion,stage,travel_fraction
-BAT,BAT1,7.0,3.9008,clear,check,BAT · pack coupling,1.0
-BAT,BAT2,7.0,5.8405,clear,check,BAT · pack coupling,1.0
+BAT,BAT1,7.0,7.2647,clear,clear,,
+BAT,BAT2,7.0,7.8172,clear,clear,,
 BLE,BLE1,3.3,4.2302,clear,clear,,
 BLE,BLE2,3.3,4.2628,clear,clear,,
 BLE,BLE3,3.3,4.198,clear,clear,,

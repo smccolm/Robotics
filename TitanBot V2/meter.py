@@ -156,19 +156,25 @@ def update(r, vm):
     load5 = (0.90 if r.fan else 0.69) + getattr(supply, "extra_logic_A", 0.0)
     switch = {}
     if getattr(r,"compact",False):
-        from compact_bus import solve, LEAK
+        from compact_bus import solve, LEAK, PACK
         from ag_profile import LOCAL_LEAK
         if r.gate.power:
             b=tuple(x+LOCAL_LEAK for x in b)
             load+=3*LOCAL_LEAK
+        pack_r=getattr(supply,"pack_R",PACK)
         af = solve(source_v,load5,vm,b,bleed,opto,drive=supply.setpoint,
                    eta_vm=supply.eff,servo=supply.servo_setting,logic_v=r.gate.p.logic_v,
-                   reservoir_A=LEAK)
+                   reservoir_A=LEAK,pack=pack_r,mj1=getattr(supply,"mj1",False))
         load += af["reservoir_A"]
         v, i = af["bus"], af["pack_A"]
         vs,logic = min(af["servos"]),min(af["logic"])
         vl, supply.vin, servo_in = af["inputs"]
-        switch = dict(ocv_V=source_v, act_A=af["act_A"], source_loss_W=af["source_loss_W"],
+        # Battery terminal power excludes cell/PCM heating. The measured bus
+        # is farther downstream, past the fuse, switch, leads and monitor.
+        terminal = source_v - pack_r*i
+        switch = dict(ocv_V=source_v, terminal_V=terminal, terminal_W=terminal*i,
+                      pack_A=i, bus_V=v, vm_A=vm, logic_A=load5,
+                      act_A=af["act_A"], source_loss_W=af["source_loss_W"],
                       return_mV=af["return_mV"], pack_drop_V=source_v-v,
                       servos_V=af["servos"], logic_nodes_V=af["logic"],
                       reservoir_V=af["reservoir_V"], aa_input_V=af["aa_input_V"])
@@ -186,7 +192,7 @@ def update(r, vm):
         r.tool.min_rail = min(r.tool.min_rail, vs)
     r.low = min(r.low, v)
     r.max_a = max(r.max_a, i)
-    r.soc = max(0.0, r.soc - i * 0.010 / (2.9 * 3600))
+    r.soc = max(0.0, r.soc - i * 0.010 / (getattr(supply,"capacity_Ah",2.9) * 3600))
     servo_margin = servo_in - max(6.0, 5.75 + 0.16 * load + max(0, getattr(supply, "servo_setting", 5.0)-5.0))
     margin = min(vl - 6.0, supply.vin - 4.5, servo_margin)
     r.power_sample = dict(servo_V=vs, logic_V=logic, servo_input_V=servo_in,

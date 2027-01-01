@@ -154,6 +154,9 @@ def simulate(device, factory=Bench, controller=command):
                          echo=s["sonar"]["width_us"],axes=axes,
                          **{k:s[k] for k in ("pose","xyh","hubs","shafts","axial_mm",
                          "rollers","rpm","V","A","speed","ticks", "motor576", "hub64", "VM") if k in s}))
+        if s.get("power") and "terminal_W" in s["power"]:
+            rows[-1]["supply"] = {k:s["power"][k] for k in
+                ("ocv_V","terminal_V","terminal_W","pack_A","bus_V","vm_A","logic_A","servo_A")}
     bench.command(operator,dict(op="stop"))
     return rows
 

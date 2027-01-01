@@ -42,9 +42,9 @@
       "contact_mOhm": 5,
       "n": 54,
       "failed": 18,
-      "min_servo": 4.78398,
+      "min_servo": 4.78399,
       "min_logic": 4.84032,
-      "max_pack_A": 4.06291
+      "max_pack_A": 4.07979
     },
     {
       "contact_mOhm": 10,
@@ -52,7 +52,7 @@
       "failed": 18,
       "min_servo": 4.73752,
       "min_logic": 4.82801,
-      "max_pack_A": 4.06549
+      "max_pack_A": 4.08257
     }
   ],
   "full_load": [
@@ -60,17 +60,17 @@
       "contact_mOhm": 5,
       "n": 54,
       "failed": 0,
-      "min_servo": 4.88626,
+      "min_servo": 4.88627,
       "min_logic": 4.84033,
-      "max_pack_A": 4.10802
+      "max_pack_A": 4.12536
     },
     {
       "contact_mOhm": 10,
       "n": 54,
       "failed": 0,
-      "min_servo": 4.83979,
+      "min_servo": 4.8398,
       "min_logic": 4.82802,
-      "max_pack_A": 4.11105
+      "max_pack_A": 4.12859
     }
   ]
 }

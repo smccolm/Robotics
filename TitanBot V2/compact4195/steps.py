@@ -7,7 +7,7 @@ import numpy as np
 from compact_bus import network, SOURCE_R, LEAK
 
 def sweep():
-    params=dict(outer=.5,foil=.8,pack=.15,contact=.02,servo_contact=.02,
+    params=dict(mj1=True,outer=.5,foil=.8,pack=.15,contact=.02,servo_contact=.02,
                 monitor_ohm=.0265+MON_TAIL,return_test=(.01+HOST_DELTA,.01+VS_TAIL))
     # Replace the five-port resistance, retain the existing loop-inductance matrix.
     axes=[19,20,4,5,6]

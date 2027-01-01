@@ -1,6 +1,7 @@
 import {unpack,verifyBinary,wheelAssets} from '/installed.js';
 import {pcbView} from '/compact_pcb.js';
 import {insulated} from '/lead.js';
+import {batteryView} from '/battery.js';
 import {studio} from '/studio.js';
 import {softboxes,contact} from '/studio_light.js';
 import {replayView} from '/compact_replay.js';
@@ -13,6 +14,8 @@ const $=id=>document.getElementById(id);
 const all=query=>Array.from(document.querySelectorAll(query));
 import {installation,studies} from '/service4195.js';
 const views={
+  battery:['MJ1 battery bay','Liion Wholesale 3s1pmj1  ·  10.8 V  ·  10 A continuous',
+    [87,-170,156],[0,0,17],122,[]],
   controller:['ESP32-S3-DevKitC-1U','B10 · N16R8. Orbit the board to inspect the USB ports, switches, module and 44 header pins. The coax is unplugged. Package heights and solder profiles are estimates.',
     [78,85,139],[4,0,58.4],80,[['Revision','v1.1'],['Flash','16 MB'],['PSRAM','8 MB'],['Antenna','External · 1U']]],
   studio:['Compact V2','',[0,0,100],[0,0,0],140,[]],
@@ -239,6 +242,8 @@ async function mount(){
     if(name.includes('/PH '))item.material=/blade|crimp/.test(name)?mat(color,true,.30,.8):mat(color,false,.43);
     if(name.startsWith('AH_'))item.material=mat('#bfc4ca',true);
     if(name.includes('/Spider_'))item.material=mat('#fbfbf4',false,.23,.12);
+    if(name.startsWith('Bay/Y22_'))item.material=new T.MeshPhysicalMaterial({color,roughness:.39,clearcoat:.34,clearcoatRoughness:.3});
+    if(/^Base\/(Detent_pin|Retaining_clip)/.test(name))item.material=mat(color,true,.28,.78);
     if(name==='AF02')item.material=mat('#2e404c',false,.32,.06);
     if(name.startsWith('AH01'))item.material=mat('#343d46',false,.43);
     if(name.includes('PCB'))item.material=mat(color,false,.33,.12);
@@ -379,6 +384,7 @@ async function mount(){
     cam.zoom=1;orbit.update();resize();
   }
   const filters={
+    battery:/^(Bay\/|PackLeads\/|Base\/(Quick_keeper_|Detent_pin_|Retaining_clip_|End_stop_)|AZ_BAT)/,
     controller:/^Base\/(B10_|ESP32_S3_1U_|DevKit_)|^AQ_(?!plug|crimp|ferrule)/,
     mount:/^(FL\/(TT_|PH|Axle_shaft|Drive_|Magnet_)|AH0[12]-FL|AH_FL_|Pickup\/FL|Hall\/FL|Header_FL|Plug_FL|Pin_FL)/,
     feedback:/^(FL\/(TT_|PH|Axle_|Magnet|Drive_)|AH0[12]-FL|AH_FL_|Pickup\/FL|Hall\/FL|Decoder\/F|Axle\/F|.*_ENCF|.*_FL$|.*_FL\.)/,
@@ -394,7 +400,7 @@ async function mount(){
   };
   const visibleLeads={
     mount:['FL','FL-M'],feedback:['FL','FL-M','FL-H','ENCF'],tap:['JAW_R'],entry:[],
-    cooler:['BLE','RF','FAN','NT2','NT3','NT4'],drivers:['NT0','NT1'],power:['MON','SENSE','NT2','NT3','NT4'],feed:['RF'],under:['FL','FR','RL','RR','BAT','PING','ENCF','ENCR']
+    battery:['BAT'],cooler:['BLE','RF','FAN','NT2','NT3','NT4'],drivers:['NT0','NT1'],power:['MON','SENSE','NT2','NT3','NT4'],feed:['RF'],under:['FL','FR','RL','RR','BAT','PING','ENCF','ENCR']
   };
   function trace(){
     const net=select.value,service=id==='service';
@@ -520,7 +526,9 @@ async function mount(){
       bar.append(a);
     }
   }
+  const battery=batteryView({parts,leads,chassis,renderer,frame,cam,orbit,draw,read});
   function show(key){
+    battery.close();
     install.stop();
     if(id==='drive')run.close();
     if(id==='demo')replay.close();
@@ -568,6 +576,7 @@ async function mount(){
     if(id==='tap'||id==='mount')renderer.shadowMap.needsUpdate=true;
     install.open(id);
     gallery(id==='studio');
+    if(id==='battery')battery.open();
     $('afHint').hidden=id==='studio'||deck||chart;
     $('afHint').textContent='Drag to orbit · Scroll to zoom · Right-drag to pan';
     if(simulation){
@@ -643,7 +652,7 @@ async function mount(){
   });
   window.addEventListener('leave-compact',()=>{
     pcb.pause();install.stop();study.show('');pan.open('');
-    if(id==='drive'||id==='demo')show('built')
+    if(id==='drive'||id==='demo'||id==='battery')show('built')
   });
   select.onchange=()=>{port.value='';options();trace()};
   function byLink(){

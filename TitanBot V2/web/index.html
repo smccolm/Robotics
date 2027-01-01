@@ -68,6 +68,7 @@
             <button data-af="timing">Timing</button>
             <button data-af="imu">Sensors</button>
             <button data-af="guard">Switches</button>
+            <button data-af="battery">Battery</button>
             <button data-af="power">Power</button>
             <button data-af="entry">Servo input</button>
             <button data-af="cooler">Cooler</button>
@@ -93,6 +94,18 @@
             <figcaption><span id="amMode"></span><b id="amReported"></b><button id="amExpand" aria-pressed="false" aria-label="Enlarge simulated lens view">⤢</button></figcaption>
           </figure>
           <iframe id="aoLink" title="Simulated camera link" hidden></iframe>
+          <div id="batOverlay" hidden>
+            <div id="batTools" role="group" aria-label="Battery model">
+              <button value="bay">Installation</button><button value="pack">Pack</button>
+              <button value="plug">XT30</button><button value="pins">Pins</button><button value="clips">Rings</button>
+            </div>
+            <div id="batTransport">
+              <div><select id="batStep" aria-label="Battery operation"></select><output id="batStamp"></output></div>
+              <input id="batSlide" type="range" aria-label="Battery installation" min="0" max="1000" value="1000" step="0.01">
+              <div><button class="primary" id="batInstall">Install</button><button id="batRemove">Remove</button>
+              <button id="batHome">Installed</button><label><input type="checkbox" id="batFollow" checked> Auto frame</label></div>
+            </div>
+          </div>
           <div id="afHint" role="status">Loading the assembled model…</div>
         </div>
         <aside id="afInfo">
@@ -106,6 +119,40 @@
             <button value="j1" title="Inspect the five-position host socket beneath AA01">J1 socket</button>
           </div>
           <div id="afFacts"></div>
+          <div id="batPanel" hidden>
+            <p id="batTask"></p>
+            <p id="batMargin"></p>
+            <select id="batMode" aria-label="Operating profile"></select>
+            <div id="batNow"><strong id="batWatts"></strong><span>AT PACK</span></div>
+            <div id="batPlot">
+              <div><span id="batPhase"></span><output id="batTime"></output></div>
+              <canvas id="batTrace" aria-label="Battery terminal power against time"></canvas>
+              <div id="batPlaybar">
+                <button id="batPlay" class="primary">Pause</button>
+                <input id="batSeek" aria-label="Power sample" type="range" min="0" step="1" value="0">
+                <button id="batPeak">Peak</button>
+              </div>
+            </div>
+            <div id="batReadings"></div>
+            <p id="batNote"></p>
+            <details id="batDrop">
+              <summary>Voltage sag &amp; trips</summary>
+              <p>1.5 A drive and 3 A servo demand at upper settings. Drag the resting voltage to test the controller.</p>
+              <div id="batVolt"><label for="batSweep">Open circuit</label><output id="batOcv"></output></div>
+              <input id="batSweep" type="range" min="10800" max="12600" step="25" value="11600">
+              <div id="batCases"></div>
+            </details>
+            <details><summary>Pack dimensions &amp; limits</summary>
+              <p id="batFit"></p>
+              <p>The sealed pack needs a shop-fitted XT30U-F. Remove it to charge. Confirm the 12.6 V, 1 A GlobTek GTM91128LI3C1000T00 and adapter polarity with the supplier before use.</p>
+            </details>
+            <div id="batFiles">
+              <a download href="/Y22.mp4">Animation ↓</a><a download href="/Y22.step">Bay STEP ↓</a>
+              <a download href="/battery-traces.csv">Traces ↓</a><a download href="/battery-duty.csv">Design ↓</a><a download href="/battery-screen.csv">Stress ↓</a>
+              <a download href="/battery-sag.csv">Sag ↓</a><a download href="/battery-service.json">Sweep ↓</a>
+              <a download href="/battery-study.md">Study ↓</a>
+            </div>
+          </div>
           <section id="hubPanel" hidden>
             <div class="afActions" role="group" aria-label="Encoder inspection">
               <button id="hubReveal" aria-pressed="false">Reveal magnet</button>
@@ -319,8 +366,8 @@
             </div>
             <output id="arValue"></output>
             <output id="afFeedback"></output>
-            <canvas id="afScope" role="img" aria-label="Last six seconds of simulated pack current and voltage drop"></canvas>
-            <div class="afLegend"><span>● Main current · 0–5 A</span><span>● Pack drop · 0–1 V</span></div>
+            <canvas id="afScope" role="img" aria-label="Last six seconds of simulated pack current and total bus voltage drop"></canvas>
+            <div class="afLegend"><span>● Main current · 0–5 A</span><span>● Bus drop · 0–1 V</span></div>
           </div>
           <label id="afNetLabel" for="afNet">Trace a connection</label>
           <select id="afNet"><option value="">All wiring</option></select>

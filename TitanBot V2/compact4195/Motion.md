@@ -6,10 +6,11 @@
 
 | Check | Result |
 | --- | --- |
-| Coverage | 52 reversible operations, 2,586 sampled poses, 14,128,255 triangles, 93 flexible leads |
+| Coverage | 52 reversible operations, 2,634 sampled poses, 14,186,447 triangles, 93 flexible leads |
 | Chassis and jackets | No unclassified moving solid crossings. No negative cable gaps flagged in the installed pose or sampled service sequence. |
+| [Battery](Battery.md) | Independent 788-pose removal and installation sweep. BAT1 and BAT2 minimum radii 7.265 and 7.817 mm against 7 mm. Model spring opening separately from the rigid sweep. |
 | Installed bend | B12 coax reaches 10.20 mm against the provisional 18 mm radius. Verify a formed route and actual ferrule straight length before release. |
-| All poses | 17 of 93 leads below their provisional radius in at least one pose, including the coax. 46 installed gap findings below 0.25 mm and 212 in the additional review band. |
+| All poses | 15 of 93 leads below their provisional radius in at least one pose, including the coax. 46 installed gap findings below 0.25 mm and 212 in the additional review band. |
 | [Motor plugs](Motor.md) | All 24 motor leads pass the bend screen throughout. The minimum radius is 3.144 mm on the 16 signal and logic leads against 2.52 mm required, and 4.079 mm on the eight motor power leads against 3.66 mm required. Confirm the extraction path and crimp support physically. |
 | [Servo taps](Harness.md) | All nine installed servo leads pass the 3.3 mm bend screen. During removal the six jaw leads still fall below that limit. Sampled W050 running gaps reach 0.281 mm at the right case, 0.526 mm at the capacitor and 0.552 mm at the seal. The checker trims 1.5 mm at terminations. Verify the physical exit separately. |
 | Probe service | All five plug assemblies and 20 leads clear the overlap and bend screens. Minimum conservative gap to rotating wheel envelopes is 20.4739 mm at the connectors and 18.1781 mm at the leads. The latter is below 20 mm. |

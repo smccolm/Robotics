@@ -42,7 +42,8 @@ def separate(paths,shift,active,radii,contact=None):
     # Regularise curvature on the lower looms. Penalise changes in
     # tangent above 1/R, then project back to the exact cut length.
     smooth=contact and all(not n.startswith(("W04","W050")) for n in active)
-    side_pull=smooth and all(n[:2] in ("FL","FR","RL","RR") and "-H" not in n for n in active)
+    power_pull=smooth and set(active)=={"BAT1","BAT2"}
+    side_pull=power_pull or smooth and all(n[:2] in ("FL","FR","RL","RR") and "-H" not in n for n in active)
     if smooth:
         free=np.concatenate([np.r_[0.,np.ones(s-2),0.] for s in sizes])
         pitch=goal_lengths[ids]/(np.array(sizes)[ids]-1)
@@ -54,7 +55,7 @@ def separate(paths,shift,active,radii,contact=None):
             clearance*=np.minimum(1,reach*pitch/1.45)
         # Leave curvature reserve as the tool walks the plug sideways.
         # Acceptance is evaluated on the resulting path in check_service.
-        target=(11.2 if side_pull else 8.4)*r[mid]
+        target=(9.8 if power_pull else 11.2 if side_pull else 8.4)*r[mid]
         relaxation=.108 if side_pull else .119
     for it in range(45 if side_pull else 34 if smooth else 22 if contact else 62):
         if not it%6:

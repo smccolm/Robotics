@@ -27,7 +27,7 @@ def lead(awg,mm):
 
 @lru_cache(maxsize=12)
 def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
-            servo_contact=.010, foil=1., camera_axis=False, outer=1., return_test=None, monitor_ohm=N_PATH):
+            servo_contact=.010, foil=1., camera_axis=False, outer=1., return_test=None, monitor_ohm=N_PATH,mj1=False):
     if not np.isfinite(monitor_ohm) or monitor_ohm<=0:raise ValueError("Invalid monitor resistance")
     data=json.loads((OUT/"af-plane.json").read_bytes())
     edges=[]
@@ -71,7 +71,9 @@ def network(xh=XH, contact=SWITCH, pack=PACK, level=-1, reinforced=True,
     with (ROOT/"fabrication/current/wires.csv").open() as f:
         for w in csv.DictReader(f):
             if w["wire"] in ("W001","W002"):
-                add(w["start"],w["end"],lead(int(w["awg"]),float(w["routed_mm"])))
+                # For the 4195 charge the full supplied length even after dressing.
+                pair_r=.002+80*COPPER[22]*(1+.00393*50)/1e6 if mj1 else lead(int(w["awg"]),float(w["routed_mm"]))
+                add(w["start"],w["end"],pair_r)
                 add(w["end"],"XM."+w["net"],.002)
     add("BAT.PACK","BAT.GND",pack,1)
     add("F1.1","F1.2",.014)
@@ -168,7 +170,7 @@ def install(r):
 
 def solve(ocv,logic,vm,branches,bleed,opto,*,drive=3.3,servo=5.06,logic_v=5.,
           eta_vm=.86,eff=.90,xh=XH,contact=SWITCH,pack=PACK,level=-1,split=.5,reinforced=True,
-          servo_contact=.010,foil=1.,reservoir_A=None,camera_A=None,outer=1.,return_test=None,monitor_ohm=N_PATH):
+          servo_contact=.010,foil=1.,reservoir_A=None,camera_A=None,outer=1.,return_test=None,monitor_ohm=N_PATH,mj1=False):
     if not np.isfinite(outer) or outer<=0:raise ValueError('Invalid outer copper ratio')
     if len(branches)!=3 or len(bleed)!=3 or not 0<=split<=1 or opto is None:
         raise ValueError("AF requires three servo loads, discharge branches and the AA01 LED load")
@@ -176,11 +178,11 @@ def solve(ocv,logic,vm,branches,bleed,opto,*,drive=3.3,servo=5.06,logic_v=5.,
     # retaining all other logic currents and both endpoints of the CAM pair.
     delta=0.
     if camera_A is None:
-        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,outer=outer,return_test=return_test,monitor_ohm=monitor_ohm)[0]
+        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,outer=outer,return_test=return_test,monitor_ohm=monitor_ohm,mj1=mj1)[0]
     else:
         if not np.isfinite(camera_A) or camera_A<0:raise ValueError("Invalid camera current")
         delta=camera_A-.28*logic
-        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,camera_axis=True,outer=outer,return_test=return_test,monitor_ohm=monitor_ohm)[0]
+        a=network(xh,contact,pack,level,reinforced,servo_contact,foil,camera_axis=True,outer=outer,return_test=return_test,monitor_ohm=monitor_ohm,mj1=mj1)[0]
     load=sum(branches)+sum(bleed)+opto
     leak=(LEAK if load else 0.) if reservoir_A is None else reservoir_A
     watts=np.array([(logic+delta)*logic_v/eff,vm*drive/eta_vm,(load+2*leak)*servo/eff])

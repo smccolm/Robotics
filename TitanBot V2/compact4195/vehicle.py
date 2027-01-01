@@ -38,6 +38,10 @@ class P60Drive(Drive):
         return dict(p60_inertia())
 
 
+PACK=.15  # ohm sensitivity at the wrap, pending pulse test
+AH=3.35  # minimum rated
+
+
 class Feedback:
     def __init__(self,r):
         self.channels=[SimpleNamespace(count=0,travel=0,motor=0,hub=0,dir=0,
@@ -61,9 +65,11 @@ class Feedback:
     def control(self,r):
         # Follow dual.h take-up, slew and overspeed trim. This fixture does
         # not simulate UART faults or certify the bench admission sequence.
-        cap=.60 if r.volts<10.4 or abs(r.amps)>3.95 else .70 if r.volts<10.75 or abs(r.amps)>3.6 else .82
+        cap=.4 if r.volts<10.5 or abs(r.amps)>3.95 else .5 if r.volts<10.9 or abs(r.amps)>3.6 else .6
+        peak=max(abs(u) for u in r.out)
+        scale=min(1.,.82/max(peak,.001),4*cap/max(sum(abs(u) for u in r.out),.001))
         for i,ch in enumerate(self.channels):
-            u=r.out[i]
+            u=r.out[i]*scale
             sign=int(u>.04)-int(u<-.04)
             ch.rpm=.75*ch.rpm+.25*(ch.motor-ch.previous)*6000/576
             ch.previous=ch.motor
@@ -74,7 +80,7 @@ class Feedback:
                 ch.ramp=0
             if sign*(ch.motor-ch.origin)>=2 and sign*(ch.hub-ch.loaded)>0:
                 ch.seeking=False
-            ch.ramp=min(abs(u),ch.ramp+.048,.30 if ch.seeking else cap)
+            ch.ramp=min(abs(u),ch.ramp+.048,.30 if ch.seeking else .82)
             trim=max(0,(sign*ch.rpm-145*abs(u))*.0025)
             r.out[i]=sign*min(ch.ramp,max(0,abs(u)-trim))
 
@@ -114,6 +120,7 @@ class StudioBench(Bench):
             r.m.geom_solref[start:end,0]=.01825
             r.m.geom_solimp[start:end,:3]=[.87,.96,.0005]
         supply=r.drive_supply
+        supply.pack_R,supply.capacity_Ah,supply.mj1=PACK,AH,True
         supply.vm=supply.setpoint=supply.low=supply.high=5.
         supply.servo_setting=5.324
         r.gate.p=replace(r.gate.p,output=supply.servo_setting)

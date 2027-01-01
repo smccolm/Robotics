@@ -13,9 +13,18 @@ inline int delta(uint16_t current,uint16_t prior){
 // across four motors. This feed-forward bound is not a hardware current limit.
 inline float allowance(float volts,float packAmps) {
     if(!isfinite(volts) || !isfinite(packAmps))return 0;
-    if(volts<10.4f || fabsf(packAmps)>3.95f)return .60f;
-    if(volts<10.75f || fabsf(packAmps)>3.6f)return .70f;
-    return .82f;
+    if(volts<10.5f || fabsf(packAmps)>3.95f)return .40f;
+    if(volts<10.9f || fabsf(packAmps)>3.6f)return .50f;
+    return .60f;
+}
+// Share a mean absolute duty budget without clipping individual vector axes.
+inline float scaleDrive(const float *pwm,float volts,float amps) {
+    float peak=.001f,total=0;
+    for(int i=0;i<4;i++){
+        peak=fmaxf(peak,fabsf(pwm[i]));
+        total+=fabsf(pwm[i]);
+    }
+    return fminf(1.f,fminf(.82f/peak,4*allowance(volts,amps)/fmaxf(total,.001f)));
 }
 struct Wheel {
     uint32_t motor=0, hub=0, changed=0, began=0, legacy=0;

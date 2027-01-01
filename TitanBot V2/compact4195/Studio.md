@@ -4,6 +4,8 @@ The [studio](http://127.0.0.1:8790/) runs on loopback. Start `python lab.py` fro
 
 ## Inspect this build
 
+- **[Battery](http://127.0.0.1:8790/#view-battery)** shows the sealed MJ1, padded slide and keeper. Install or remove the module, scrub each operation and inspect the XT30, pins and spring rings. The power graph has its own clock. [Assumptions and results](Battery.md).
+
 - **[Wheel assemblies](http://127.0.0.1:8790/#wheel-assembled)** uses 56 solids per station including the motor shaft. FL and RR share a hand. FR and RL share its mirror. The hubcap captures nine smooth pins. Select **Hubcap** to download its matching print. [P60 shop instructions](print-wheel/README.md) cover the fit coupon, stock hardware, cast tread and outstanding print trials.
 - **[Cutaways](http://127.0.0.1:8790/#wheel-cutaway)** sections the installed solids. Drag the slice along its normal or orbit without resetting it. **[Exploded](http://127.0.0.1:8790/#wheel-exploded)** withdraws the screws, separates the drive and face, releases the pins and then lifts the rollers. **[Assembly animation](http://127.0.0.1:8790/#wheel-animation)** covers the pre-bond build as well as the three individual screw drives. Parts are held for alignment. The overmould stays with its core. The 9042 magnet and shaft bond stay installed during chassis service.
 - **[Drop FEA](http://127.0.0.1:8790/#wheel-drop)** estimates the initial part of a level 200 mm drop at nine rotation angles. The replay superposes elastic post responses from the two printed post sectors. Equal wheel loads, a 6 MPa tread model and the first compression limit restrict the calculation. [Post stress](http://127.0.0.1:8790/#wheel-stress) shows individual test loads. Local peaks remain mesh sensitive. The model stops before the full impact energy has been absorbed. Drop survival is unqualified.
@@ -20,9 +22,9 @@ The [studio](http://127.0.0.1:8790/) runs on loopback. Start `python lab.py` fro
 
 ## P60 integration checks, 1 January 2027
 
-The [drive recording](studio/compact-demo.json) covers 3.312 m in 37.16 s with a 359.80 degree pivot, 2.25 mm pivot drift, 0.77 mm closure error and 9.47 mm maximum cross-track and along-track error combined. The live driver and recording use the same plant. The end of the old 40 degree support arc landed at 13.64 mm from the roller center. Limit the outer contact tangency to the measured 12 mm CAD half-length. A stiff contact trial missed the path by 180 mm. At 18.25 ms solver time constant and impedance 0.87 to 0.96 over 0.5 mm, mean static compression is 0.1756 mm against 0.176 mm in the [6 MPa tread calculation](print-wheel/working-load.csv). The setting approximates static deflection. Dynamic damping still needs measurements.
+The [drive recording](studio/compact-demo.json) covers 3.311 m in 37.16 s with a 359.79 degree pivot, 2.19 mm pivot drift, 0.72 mm closure error and 9.82 mm maximum cross-track and along-track error combined. The live driver and recording use the same plant. The end of the old 40 degree support arc landed at 13.64 mm from the roller center. Limit the outer contact tangency to the measured 12 mm CAD half-length. A stiff contact trial missed the path by 180 mm. At 18.25 ms solver time constant and impedance 0.87 to 0.96 over 0.5 mm, mean static compression is 0.1756 mm against 0.176 mm in the [6 MPa tread calculation](print-wheel/working-load.csv). The setting approximates static deflection. Dynamic damping still needs measurements.
 
-The [chassis sweep](Motion.md) covers 2,586 poses with 14,128,255 triangles. There were zero classified crossings or overlaps. Seventeen harness leads still miss provisional bend targets in at least one pose. The [wheel fit study](print-wheel/README.md) separately checks radial loading, journal and pin insertion, plate closure and driver access. Scrubbing the animation does not solve for tool, fixture or finger contact.
+The [chassis sweep](Motion.md) covers 2,634 poses with 14,186,447 triangles. There were zero classified crossings or overlaps. Fifteen harness leads still miss provisional bend targets in at least one pose. The [wheel fit study](print-wheel/README.md) separately checks radial loading, journal and pin insertion, plate closure and driver access. Scrubbing the animation does not solve for tool, fixture or finger contact.
 
 ## Rebuild and check
 
@@ -31,19 +33,25 @@ Run from `TitanBot V2` with the engineering Python environment active. Start wit
 ```text
 python compact4195/service_cad.py --refresh
 python compact4195/access.py
+python -m compact4195.power_review
+python compact4195/steps.py
+python compact4195/converter_heat.py
 python compact4195/viewer_build.py
 python -m compact4195.print_spin
 python -m compact4195.print_release
 python -m compact4195.p60_orders
 python -m compact4195.vehicle
+python -m compact4195.battery_cad
+python -m compact4195.battery
 python -m compact4195.p60_analysis
 python -m compact4195.dock_gravity
 python -m compact4195.check_service
+python -m compact4195.battery_service
 python -m compact4195.docks
 python -m compact4195.consolidation
 blender -b --factory-startup --python-exit-code 1 -P studio/compact.py
 python -m compact4195.viewer_release
-python -m unittest compact4195.test_variant compact4195.test_studio compact4195.test_service compact4195.test_motor compact4195.test_drop compact4195.test_print_wheel test_compact_power
+python -m unittest compact4195.test_variant compact4195.test_studio compact4195.test_service compact4195.test_motor compact4195.test_drop compact4195.test_print_wheel compact4195.test_battery test_compact_power
 python lab.py --no-browser --port 8790
 ```
 

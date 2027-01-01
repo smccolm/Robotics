@@ -46,6 +46,12 @@ def assets(reference):
             paths["/p60/"+file]=SHOP/file
     for file in ("shopping.csv","pickup.csv","p60-outer.csv","p60-inner.csv","spin.json"):
         paths["/p60/"+file]=SHOP/file
+    paths["/Y22.mp4"]=HERE/"Y22.mp4"
+    paths["/Y22.step"]=HERE/"Y22.step"
+    paths["/battery.js"]=ROOT/"web/battery.js"
+    paths["/battery-study.md"]=HERE/"Battery.md"
+    for name in ("battery.json","battery-service.json","battery-duty.csv","battery-screen.csv","battery-traces.csv","battery-sag.csv"):
+        paths["/"+name]=FAB/name
     paths["/service4195.js"]=ROOT/"web/service4195.js"
     paths["/flex4195.js"]=ROOT/"web/flex4195.js"
     paths["/compact/service.bin"]=FAB/"service.bin"
@@ -76,12 +82,12 @@ def assets(reference):
     return paths
 
 def digest(p):
-    return sha256(p.read_bytes()).hexdigest() if p.suffix in (".bin",".png",".stl") else stamp(p)
+    return sha256(p.read_bytes()).hexdigest() if p.suffix in (".bin",".png",".stl",".mp4") else stamp(p)
 
 def sources():
     # Check the authored design and the immutable reference components used
     # to build it. Hardware measurements remain a separate qualification.
-    tracked={HERE/p for p in ("docks.csv","connections.csv","viewer_build.py","service_motion.py","dress.py","header.py","loom.py","local_ports.py","form.py",
+    tracked={HERE/p for p in ("battery_cad.py","docks.csv","connections.csv","viewer_build.py","service_motion.py","dress.py","header.py","loom.py","local_ports.py","form.py",
         "servo_tap.py","motor.py","service_cad.py","buy.csv","make.csv","checks/converters.csv","checks/power.csv")}
     for name in ("compact-pcb","compact-cards"):
         for key,value in read(name)["sources"].items():
@@ -103,8 +109,8 @@ def vehicle_sources():
 
 def vehicle_files():
     return {(ROOT/p).resolve() for p in ("../Simulation/dynamics.py","compact4195/print-wheel/working-load.csv","compact_demo.py","rig.py","lab.py","wheel_drive.py","mecanum.py","design.py","regulated.py",
-        "local_plant.py","verified_pwm.py","series_pack.py","imu_trials.py","meter.py","sonar.py",
-        "compact4195/vehicle.py","compact4195/hub.py","compact4195/print-wheel/pickup.csv",
+        "local_plant.py","verified_pwm.py","series_pack.py","imu_trials.py","meter.py","compact_bus.py","sonar.py",
+        "src/main.cpp","compact4195/vehicle.py","compact4195/hub.py","compact4195/print-wheel/pickup.csv",
         "compact4195/firmware/dual.h","compact4195/firmware/hub.h","compact4195/firmware/axle.cpp","compact4195/firmware/frame.h","journal_drag.py",
         "compact4195/p60_studio.py","compact4195/studio/compact-wheels.json")}
 
@@ -154,6 +160,11 @@ def inventory(paths):
     tracked.update(HERE/p for p in ("firmware/dual.h","firmware/axle.cpp","firmware/frame.h","vehicle.py","viewer_build.py","check_service.py","flex.py","service_check.cpp","wheel_clearance.py","dock_gravity.py","service_cad.py","docks.py","consolidation.py"))
     tracked.update(ROOT/p for p in ("studio/installed.py","studio/compact.py","compact_demo.py",
         "rig.py","compact_cards.py","compact_pcb.py","lab.py"))
+    from .battery import inputs as battery_inputs
+    tracked.update(ROOT.parent/name for name in battery_inputs())
+    tracked.update(ROOT/"fabrication/parts"/(name+".step") for name in ("D016_End_stop","D017_Quick_keeper","D019_Detent_pin"))
+    tracked.update((HERE/"battery_service.py",ROOT/"mechanics.py",HERE/"battery_cad.py",ROOT/"fabrication/series/Series.step",ROOT/"fabrication/series/Leads.step",
+                    ROOT/"bench/battery_movie.cjs"))
     return keyset(tracked)
 
 def validate(paths):
@@ -163,12 +174,17 @@ def validate(paths):
     demo=read("compact-demo")
     if demo["model"]!=d["model"] or demo["sources"]!=vehicle_sources():raise ValueError("Stale course")
     if read("inputs")!=keyset(sources()):raise ValueError("Rebuild the 4195 assembly")
+    from .battery import inputs as battery_inputs
+    if read("battery")["inputs"]!=battery_inputs():
+        raise ValueError("Refresh the battery model and demand traces")
     check_links()
     from .check_service import inputs
     from .dock_gravity import sources as support_inputs
     motion=read("service")
     if motion["inputs"]!=inputs() or motion["digest"]!=digest(FAB/"service.bin"):
         raise ValueError("Rebuild cable motion and rerun the assembly sweep")
+    from .battery_service import inputs as bay_inputs
+    if read("battery-service")["inputs"]!=bay_inputs():raise ValueError("Refresh battery service sweep")
     if read("gravity")["inputs"]!=support_inputs():
         raise ValueError("Rebuild local header gravity tests")
     from .p60_studio import revision, installed, HANDS, SHOP

@@ -3,3 +3,4 @@ boards/*/AF.kicad_sym
 firmware/.pio/
 !cad/*.step
 !cad/*.stl
+!Y22.step

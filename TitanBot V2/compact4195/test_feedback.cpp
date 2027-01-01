@@ -112,6 +112,12 @@ int main(){
     assert(ramp.duty()<=.30f && ramp.update(9,1,150));
     ramp.drive(.82f,160);
     assert(ramp.duty()>.3f && ramp.duty()<=.349f);
+    const float corner[4]={1,-1,0,0}, straight[4]={1,1,1,1};
+    assert(scaleDrive(corner,12,2)==.82f);
+    assert(scaleDrive(straight,12,2)==.60f);
+    assert(scaleDrive(straight,10.8f,2)==.50f);
+    assert(scaleDrive(straight,12,4)==.40f);
+    assert(scaleDrive(straight,NAN,2)==0);
     assert(allowance(NAN,1)==0 && allowance(11,4)<allowance(12,3));
     Wheel broken;broken.drive(.7f,0);
     assert(broken.update(9,1,10));

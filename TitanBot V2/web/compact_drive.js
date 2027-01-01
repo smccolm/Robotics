@@ -4,7 +4,7 @@ import {contact} from '/studio_light.js';
 const $=id=>document.getElementById(id);
 const wheels=['FL','FR','RL','RR'];
 const buttons=Array.from(document.querySelectorAll('[data-axis]'));
-const labels=['Speed','Monitor','Logic minimum','Servo output','Drive rail','Bus drop','Board','Radio'];
+const labels=['Speed','Monitor','Logic minimum','Servo output','Drive rail','Bus drop','Board','Radio','Battery'];
 const vec=(...v)=>new T.Vector3(...v);
 const axisY=vec(0,1,0);
 const fmt=(v,n=2)=>Number(v).toFixed(n);
@@ -240,7 +240,7 @@ export function driveView(scene,chassis,parts,world,draw,pan,frame){
     }
     const sv=s.gate.power?fmt(Math.min(s.gate.voltage,p.servo_V),3)+' V':'Gated off';
     [fmt(s.speed,3)+' m/s',fmt(s.V)+' V · '+fmt(s.A)+' A',fmt(p.logic_V,3)+' V',sv,fmt(s.VM,3)+' V',
-     fmt(p.pack_drop_V,3)+' V',fmt(s.degC,1)+' °C',s.signal?fmt(s.rssi,0)+' dBm':'Link lost'].forEach((v,i)=>values[i].textContent=v);
+     fmt(p.pack_drop_V,3)+' V',fmt(s.degC,1)+' °C',s.signal?fmt(s.rssi,0)+' dBm':'Link lost',fmt(p.terminal_W,2)+' W'].forEach((v,i)=>values[i].textContent=v);
     const other=s.busy&&!s.owner,check=s.jaw_phase===1;
     const ok=s.cooling?.tach_ok && s.cooling?.probe_ok && s.cooling.rise_C<=60 && !s.guard?.cause;
     const ready=!s.range_demo&&!s.payload&&!s.busy&&!s.brake&&s.signal&&s.fault==='clear'&&ok;

@@ -1,5 +1,8 @@
 """Nominal and adverse sensitivity cases. No measured Lee motor constants."""
-from boards import ROOT,HERE,put
+if __package__:
+    from .boards import ROOT,HERE,put
+else:
+    from boards import ROOT,HERE,put
 import itertools, csv, json, math
 import monitor_copper as sheet
 from ag_profile import LOGIC,LOCAL_LEAK,SERVO as ORIGINAL
@@ -52,6 +55,19 @@ VS_TAIL=(9.87/2.55)*sheet.sheet_ohm(.8*35,85)
 # rc below is the additional mated contact loss, including pin and spring.
 HOST_RETURN=.002+(6.790/.8)*sheet.sheet_ohm(.80*35,85)
 HOST_DELTA=HOST_RETURN-lead(22,20.59)
+def corner(ocv,sv,lv,motor,rc,*,pack=.15):
+    """Keep voltage and current paired for each servo split."""
+    s=sv-3.1*1.5*rc
+    l=lv-1.64*1.5*rc
+    v=5.2-motor*1.5*rc
+    worst=[]
+    for edge in range(4):
+        demand=[1.5 if k==edge else .75 for k in range(3)] if edge<3 else [1.]*3
+        worst.append(solve(ocv,1.64,motor,[i+LOCAL_LEAK for i in demand],
+            (s/9800+.000001,)*3,3*(s-.9)/489,drive=v,servo=s,logic_v=l,eff=.85,eta_vm=.85,
+            pack=pack,mj1=True,contact=.02,servo_contact=.02,outer=.5,foil=.8,monitor_ohm=.0065+MON_TAIL+rc*2,return_test=(rc+HOST_DELTA,rc+VS_TAIL)))
+    return worst
+
 def power(settings=SERVO):
     rows=[]
     # Keep baseline AF01 port losses. Charge up to 20 mOhm for both N01
@@ -59,15 +75,7 @@ def power(settings=SERVO):
     # contact. Two return contacts share the regulator load. Sweep both
     # nominal and pessimistic socket resistance, using bounded rail loss.
     for ocv,sv,lv,motor,rc in itertools.product((10.8,11.2,11.4,11.6,12.6),settings,LOGIC,(1.,1.5,2.,2.4),(.005,.010)):
-        s=sv-3.1*1.5*rc
-        l=lv-1.64*1.5*rc
-        v=5.2-motor*1.5*rc
-        worst=[]
-        for edge in range(4):
-            demand=[1.5 if k==edge else .75 for k in range(3)] if edge<3 else [1.]*3
-            worst.append(solve(ocv,1.64,motor,[i+LOCAL_LEAK for i in demand],
-                (s/9800+.000001,)*3,3*(s-.9)/489,drive=v,servo=s,logic_v=l,eff=.85,eta_vm=.85,
-                pack=.15,contact=.02,servo_contact=.02,outer=.5,foil=.8,monitor_ohm=.0065+MON_TAIL+rc*2,return_test=(rc+HOST_DELTA,rc+VS_TAIL)))
+        worst=corner(ocv,sv,lv,motor,rc)
         bus=min(x['bus'] for x in worst)
         amps=max(x['pack_A'] for x in worst)
         lo=min(min(x['logic']) for x in worst)

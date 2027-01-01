@@ -31,9 +31,12 @@ int main(){
         for(int tick=0;tick<6000;tick++){
             int phase=tick%300, dir=phase<120?1:phase<150?0:phase<270?-1:0;
             double total=0;
+            float request[4];
+            for(int j=0;j<4;j++)request[j]=dir*pattern[mode][j]*(mode==3?.23f:.64f);
+            const float budget=lee?scaleDrive(request,11.6f,2.f):1.f;
             for(int j=0;j<4;j++){
                 auto &a=axes[j];
-                const double target=dir*pattern[mode][j]*(mode==3?.23:.64);
+                const double target=budget*request[j];
                 a.duty+=std::clamp(target-a.duty,-.048,.048);
                 a.w.drive(a.duty,tick*10);
                 double d=lee?a.w.duty():a.duty;

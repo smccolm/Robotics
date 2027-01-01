@@ -866,9 +866,7 @@ void loop(){
 #endif
     ctl.tick(now,in);
 #ifdef LEE4195
-    float peak4195=0;
-    for(float p:ctl.pwm)peak4195=fmaxf(peak4195,fabsf(p));
-    float factor4195=fminf(1.f,q4195::allowance(in.volts,in.amps)/fmaxf(peak4195,.001f));
+    float factor4195=q4195::scaleDrive(ctl.pwm,in.volts,in.amps);
     for(int i=0;i<4;++i)
         loadWheel(i).drive(ctl.active()&&!ctl.brake&&!ctl.opening()?factor4195*ctl.pwm[i]:0,now);
 #endif

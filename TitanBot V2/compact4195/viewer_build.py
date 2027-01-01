@@ -86,6 +86,7 @@ def chassis():
     import cadquery as cq
     from ag_cooler import cooler
     from functools import lru_cache
+    from compact4195 import battery_cad
     model=seed("af-model")
     source=(REF/"compact.bin").read_bytes()
     assert sha256(source).hexdigest()==model["sha256"]
@@ -105,6 +106,7 @@ def chassis():
         parts.append([n,"drive",c,0,0,v.min(axis=0).tolist(),(np.ptp(v,axis=0)/65535).tolist(),0,0])
         instances[n]=[key,pose]
     for n,g,c,nv,size,low,step,off,idx in model["parts"]:
+        if n.startswith(battery_cad.REPLACE):continue
         if n in ("AZ_W042_B","AZ_W045_B","AZ_W048_B"):continue  # now part of the PWM jacket
         if n.startswith(("AZ_AA2", "Servo/AA01_J3", "Thermal/Foot-", "Base/Monitor_Fill", "AK_")) or n=="AF09":continue
         if n.startswith("Base/Monitor"):low[2]+=1.57
@@ -151,6 +153,7 @@ def chassis():
     dark,body,white,gold,silver="#232931","#36495a","#eeeade","#d2a354","#bfc9ce"
     def add(n,g,c,shape):
         parts.append([n,g,c,*pack(*triangles(shape))[:6]])
+    for n,c,s in battery_cad.parts():add(n,"frame",c,s)
     def step(k):
         return cq.importers.importStep(str(HERE/"cad"/(k+".step"))).val()
     @lru_cache(None)

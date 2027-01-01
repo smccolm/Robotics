@@ -95,7 +95,7 @@ export function replayView(run,log,draw,aim){
     $('demoRange').textContent=a.cm>0?a.cm.toFixed(1)+' cm':'No echo';
     $('demoRange').title='Echo age '+(a.age/1000).toFixed(1)+' ms';
     slider.value=Math.round(frame);
-    $('afHint').textContent=(1000*a.speed).toFixed(0)+' mm/s   ·   '+a.V.toFixed(2)+' V   ·   '+a.A.toFixed(2)+' A';
+    $('afHint').textContent=(1000*a.speed).toFixed(0)+' mm/s   ·   '+a.V.toFixed(2)+' V   ·   '+a.A.toFixed(2)+' A   ·   '+a.supply.terminal_W.toFixed(2)+' W at battery';
     meters.forEach(({bar,value,encoder},j)=>{
       encoder.textContent=a.motor576[j]+' / '+a.hub64[j];
       const rpm=s.rpm[j];

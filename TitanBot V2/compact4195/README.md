@@ -1,5 +1,8 @@
 # Compact V2 · 4195 engineering build
 
+[Protected MJ1 battery and removable bay](Battery.md) · [Y22 CAD](Y22.step) · [Installation and removal](Y22.mp4). Use the current studio order lists. Charging is off-board only and pending hardware qualification.
+
+
 1 January 2027 · **P60 studio prototype, powered drive inhibited**
 
 The [P60 wheel kit and verification](print-wheel/README.md) includes both hands, the fit gauge, cast tread and stock hardware. Physical fit and load qualification remain open.
@@ -23,10 +26,10 @@ The [consolidated build](Harness.md) has eight PCB layouts and 13 custom boards.
 | Test | Result and limit |
 | --- | --- |
 | [Native firmware](checks/native.txt) | 90 phase, lash and direction combinations, 720 starts and reversals, plus CRC, lost frames, stall, chatter, boot and counter wrap injections. |
-| [60 drive comparisons](checks/drive.csv) | Four virtual wheels with ±5% speed spread. 60 seconds each of repeated reversals, including straight, strafe, pivot and crawl. No tracking faults. Longest modeled 4195 stop to 5 rpm was 220 ms. |
+| [60 drive comparisons](checks/drive.csv) | Four virtual wheels with ±5% speed spread. 60 seconds each of repeated reversals, including straight, strafe, pivot and crawl. No tracking faults. Longest modeled 4195 stop to 5 rpm was 210 ms. |
 | [Extraction checks](checks/access.json) and [docks](checks/docks.json) | 39 access checks and 12 probe and socket checks clear the selected obstacles. The separate full motion trial retains harness findings. See [service assumptions](Service.md). |
-| [DC](checks/power.csv) | 360 grouped cases, four servo splits each. All 108 cases at 11.6 or 12.6 V open circuit with VM demand up to 2 A passed. Worst modeled servo 4.840 V, logic 4.828 V, pack 4.111 A in that set. |
-| [Stress cases](checks/power.json) | Across all 360 cases, 178 allowed operation and 182 triggered supply or current protection. The full combined demand is unavailable at low state of charge. |
+| [DC](checks/power.csv) | 360 grouped cases, four servo splits each. All 108 cases at 11.6 or 12.6 V open circuit with VM demand up to 2 A passed. Worst modeled servo 4.840 V, logic 4.828 V, pack 4.129 A in that set. |
+| [Stress cases](checks/power.json) | Across all 360 cases, 174 allowed operation and 186 triggered supply or current protection. The full combined demand is unavailable at low state of charge. |
 | [Servo transient](checks/steps.json) | 13,824 modeled load steps and releases stayed within 4.8–5.5 V, spanning 4.857–5.410 V. The loop inductance estimate needs scope verification on the new routing. |
 | [Heat](checks/converters.csv) | 162 matched conditions per construction. Twin bonded sinks retain all 151 cyclic and 15 sustained passes of the heavier reference, with 26 sustained passes in total. Sustained simultaneous peak operation is outside the demonstrated envelope. |
 | [PCB results](checks) | KiCad 9 ERC, DRC, unconnected pads and schematic parity clean on the eight custom layouts. Machine-readable copper and pin checks in [test_variant.py](test_variant.py). No fabricator review. |
