@@ -1,0 +1,373 @@
+{
+  "review": "2027-01-01",
+  "destination": "Fort St John, BC · planning case",
+  "fx": 1.46,
+  "fxFee": 0.03,
+  "gst": 0.05,
+  "pst": 0.07,
+  "shops": {
+    "RobotShop": [
+      20,
+      "CAD"
+    ],
+    "Oz Robotics": [
+      38,
+      "USD"
+    ],
+    "Pololu": [
+      39,
+      "USD"
+    ],
+    "DigiKey": [
+      15,
+      "CAD"
+    ],
+    "PiShop": [
+      18,
+      "CAD"
+    ],
+    "CanadaBolts": [
+      14,
+      "CAD"
+    ],
+    "CAD Micro": [
+      20,
+      "CAD"
+    ],
+    "Anker Canada": [
+      0,
+      "CAD"
+    ],
+    "QKits": [
+      20,
+      "CAD"
+    ]
+  },
+  "reserves": {
+    "Border processing · two parcels": 36,
+    "Import duty provision": 24,
+    "Battery and electronics fees": 6,
+    "Wash, PPE, cure, energy and tank wear": 32,
+    "Basic hand tools & soldering station access": 38
+  },
+  "sources": {
+    "WH": "https://ca.robotshop.com/products/48mm-steel-mecanum-wheel-set-2x-left-2x-right",
+    "HUB": "https://ozrobotics.com/shop/3mm-brass-coupling-for-48mm-steel-mecanum-wheel-18076/",
+    "MOT": "https://www.pololu.com/product/5138",
+    "CABLE": "https://ca.robotshop.com/products/pololu-6-pin-female-jst-sh-style-cable-30cm",
+    "CTRL": "https://www.pishop.ca/product/robotics-board-for-raspberry-pi-pico/",
+    "PIC": "https://www.pishop.ca/product/raspberry-pi-pico-wh-pre-soldered-headers/",
+    "USB": "https://www.pishop.ca/product/usb-cable-a-to-micro-b-45cm-black/",
+    "FUSE": "https://www.digikey.ca/en/products/detail/littelfuse-inc/0251002-MXL/700729",
+    "TUBE": "https://www.digikey.ca/en/products/detail/sumitomo-electric-interconnect-products-inc/W3B2-3-16-BLACK-4FT/13168675",
+    "WIRE": "https://www.digikey.ca/en/products/detail/chip-quik-inc/SMDSWLF-020-1OZ/2177056",
+    "HEAD": "https://www.digikey.ca/en/products/detail/sullins-connector-solutions/PREC040SAAN-RC/2774814",
+    "SH": "https://www.digikey.ca/en/products/detail/harwin-inc/M20-1060200/3728191",
+    "CR": "https://www.digikey.ca/en/products/detail/harwin-inc/M20-1180042/3728124",
+    "NUT": "https://www.digikey.ca/en/products/detail/keystone-electronics/4708/4499301",
+    "BOLT": "https://www.digikey.ca/en/products/detail/apm-hexseal/RM4X10MM-2701/2356476",
+    "MS": "https://canadabolts.ca/products/metric-socket-head-cap-head-cap-full-thread-stainless-steel-m3",
+    "ALPHA": "https://shop.cadmicro.com/products/formlabs-alpha-black-resin-form-studio-1-1l",
+    "BAT": "https://www.anker.com/ca/products/a1653-usb-c-portable-charger-5000mah",
+    "AC": "https://www.anker.com/ca/products/a2637",
+    "PD": "https://www.digikey.ca/en/products/detail/adafruit-industries-llc/5968/24892279",
+    "CAM": "https://ca.robotshop.com/products/m5stack-esp32-psram-timer-camera-x-ov3660",
+    "HY": "https://www.digikey.ca/en/products/detail/seeed-technology-co-ltd/110990027/5482567",
+    "D1": "https://www.digikey.ca/en/products/detail/smc-diode-solutions/1N5817/21705460",
+    "RES": "https://www.digikey.ca/en/products/detail/yageo/CFR-25JR-PN4K7/9098493",
+    "TOOL": "https://store.qkits.com/tools-soldering/crimping-tool.html",
+    "TIE": "https://www.digikey.ca/en/products/detail/panduit-corp/PLT2M-C0/280061"
+  },
+  "items": [
+    {
+      "id": "WH",
+      "group": "drive",
+      "name": "Nexus 14209 · L/R roller set",
+      "qty": 1,
+      "unit": 60.74,
+      "mass": 224,
+      "shop": "RobotShop",
+      "stock": 5
+    },
+    {
+      "id": "HUB",
+      "group": "drive",
+      "name": "Nexus 18076 · 3 mm with grub screw",
+      "qty": 4,
+      "unit": 2.34,
+      "mass": 59.2,
+      "shop": "Oz Robotics",
+      "stock": "listed"
+    },
+    {
+      "id": "MOT",
+      "group": "drive",
+      "name": "Pololu 5138 · 100.37:1 MP rear SH",
+      "qty": 4,
+      "unit": 29.95,
+      "mass": 44,
+      "shop": "Pololu",
+      "stock": "listed"
+    },
+    {
+      "id": "BOLT",
+      "group": "drive",
+      "name": "APM RM4X10MM 2701 · retainer",
+      "qty": 4,
+      "unit": 1.11,
+      "mass": 6.4,
+      "shop": "DigiKey",
+      "stock": 18536
+    },
+    {
+      "id": "MS18",
+      "group": "drive",
+      "name": "MS133AF-4776 · M3 × 18 clamp",
+      "qty": 8,
+      "unit": 0.76,
+      "mass": 11,
+      "shop": "CanadaBolts",
+      "stock": "listed"
+    },
+    {
+      "id": "NUT",
+      "group": "drive",
+      "name": "Keystone 4708 · M3 steel",
+      "qty": 8,
+      "unit": 0.17,
+      "mass": 2.4,
+      "shop": "DigiKey",
+      "stock": 32851
+    },
+    {
+      "id": "CTRL",
+      "group": "control",
+      "name": "Kitronik 5329 · four bridges",
+      "qty": 1,
+      "unit": 26.95,
+      "mass": 26,
+      "shop": "PiShop",
+      "stock": 2
+    },
+    {
+      "id": "PIC",
+      "group": "control",
+      "name": "Raspberry Pi SC0919 · Pico WH",
+      "qty": 1,
+      "unit": 9.95,
+      "mass": 5.5,
+      "shop": "PiShop",
+      "stock": 277
+    },
+    {
+      "id": "MS10",
+      "group": "control",
+      "name": "MS133AF-4773 · M3 × 10 board",
+      "qty": 3,
+      "unit": 0.69,
+      "mass": 3,
+      "shop": "CanadaBolts",
+      "stock": "listed"
+    },
+    {
+      "id": "NUT",
+      "group": "control",
+      "name": "Keystone 4708 · M3 steel",
+      "qty": 3,
+      "unit": 0.17,
+      "mass": 0.9,
+      "shop": "DigiKey",
+      "stock": 32851
+    },
+    {
+      "id": "CABLE",
+      "group": "loom",
+      "name": "Pololu 4763 · 300 mm SH pigtail",
+      "qty": 4,
+      "unit": 4.29,
+      "mass": 7,
+      "shop": "RobotShop",
+      "stock": 19
+    },
+    {
+      "id": "HEAD",
+      "group": "loom",
+      "name": "Sullins PREC040SAAN-RC · cut strip",
+      "qty": 1,
+      "unit": 0.73,
+      "mass": 1.6,
+      "shop": "DigiKey",
+      "stock": 41228
+    },
+    {
+      "id": "SH",
+      "group": "loom",
+      "name": "Harwin M20-1060200 · 2-way shell",
+      "qty": 10,
+      "unit": 0.19,
+      "mass": 2.5,
+      "shop": "DigiKey",
+      "stock": 26150
+    },
+    {
+      "id": "CR",
+      "group": "loom",
+      "name": "Harwin M20-1180042 incl. 4 spare",
+      "qty": 24,
+      "unit": 0.22,
+      "mass": 1.25,
+      "shop": "DigiKey",
+      "stock": 93006
+    },
+    {
+      "id": "FUSE",
+      "group": "power",
+      "name": "Littelfuse 0251002.MXL · 2 A + spare",
+      "qty": 2,
+      "unit": 1.82,
+      "mass": 0.45,
+      "shop": "DigiKey",
+      "stock": 21885
+    },
+    {
+      "id": "MS10",
+      "group": "power",
+      "name": "MS133AF-4773 · M3 x 10 gate pivot",
+      "qty": 1,
+      "unit": 0.69,
+      "mass": 1.0,
+      "shop": "CanadaBolts",
+      "stock": "listed"
+    },
+    {
+      "id": "NUT",
+      "group": "power",
+      "name": "Keystone 4708 · M3 steel",
+      "qty": 1,
+      "unit": 0.17,
+      "mass": 0.3,
+      "shop": "DigiKey",
+      "stock": 32851
+    },
+    {
+      "id": "TUBE",
+      "group": "loom",
+      "name": "Sumitomo W3B2 3/16 BLACK 4FT",
+      "qty": 1,
+      "unit": 10.08,
+      "mass": 1.7,
+      "shop": "DigiKey",
+      "stock": 128
+    },
+    {
+      "id": "WIRE",
+      "group": "loom",
+      "name": "Chip Quik SMDSWLF.020 1OZ",
+      "qty": 1,
+      "unit": 18.01,
+      "mass": 1,
+      "shop": "DigiKey",
+      "stock": 60
+    },
+    {
+      "id": "USB",
+      "group": "bench",
+      "name": "CS-PID-41 · micro-B data lead",
+      "qty": 1,
+      "unit": 2.95,
+      "mass": 0,
+      "shop": "PiShop",
+      "stock": 1559
+    },
+    {
+      "id": "BAT",
+      "group": "power",
+      "name": "Anker A1653 Nano 5K Li-ion, 5 V USB-C",
+      "qty": 1,
+      "unit": 49.99,
+      "mass": 100,
+      "shop": "Anker Canada",
+      "stock": "listed"
+    },
+    {
+      "id": "AC",
+      "group": "power",
+      "name": "Anker 511 Nano Pro A2637, 20 W USB-C",
+      "qty": 1,
+      "unit": 19.99,
+      "mass": 0,
+      "shop": "Anker Canada",
+      "stock": "listed"
+    },
+    {
+      "id": "PD",
+      "group": "power",
+      "name": "Adafruit 5968, fixed 5 V plug and shortened tail",
+      "qty": 1,
+      "unit": 12.69,
+      "mass": 8,
+      "shop": "DigiKey",
+      "stock": 248
+    },
+    {
+      "id": "CAM",
+      "group": "vision",
+      "name": "M5Stack U082-X TimerCamera-X OV3660",
+      "qty": 1,
+      "unit": 25.64,
+      "mass": 14,
+      "shop": "RobotShop",
+      "stock": 5
+    },
+    {
+      "id": "HY",
+      "group": "vision",
+      "name": "Seeed 110990027, Grove 200 mm, bag of 5",
+      "qty": 1,
+      "unit": 2.98,
+      "mass": 2.7,
+      "shop": "DigiKey",
+      "stock": 446
+    },
+    {
+      "id": "D1",
+      "group": "vision",
+      "name": "SMC 1N5817 axial reverse-feed barrier",
+      "qty": 1,
+      "unit": 0.46,
+      "mass": 0.35,
+      "shop": "DigiKey",
+      "stock": 46046
+    },
+    {
+      "id": "RES",
+      "group": "vision",
+      "name": "Yageo CFR-25JR-PN4K7 UART series",
+      "qty": 2,
+      "unit": 0.16,
+      "mass": 0.36,
+      "shop": "DigiKey",
+      "stock": 4
+    },
+    {
+      "id": "TOOL",
+      "group": "bench",
+      "name": "VHR-004 SN-28B crimper",
+      "qty": 1,
+      "unit": 14.95,
+      "mass": 0,
+      "shop": "QKits",
+      "stock": "listed"
+    },
+    {
+      "id": "TIE",
+      "group": "loom",
+      "name": "Panduit PLT2M-C0 dock and camera straps + 2 spare",
+      "qty": 4,
+      "unit": 0.64,
+      "mass": 1.0,
+      "shop": "DigiKey",
+      "stock": 75748
+    }
+  ]
+}

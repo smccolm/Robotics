@@ -1,0 +1,117 @@
+{
+  "service": {
+    "samples": 1001,
+    "gateToPack": 0.19999999999999574,
+    "gateToWheel": 2.120000000000001,
+    "railSideGap": 0.9000000000000021,
+    "packToWheel": 10.57,
+    "wheelToScrew": 31.081553372578895,
+    "sweptPackToWire": 3.591515358555964
+  },
+  "cad": {
+    "motor and cradle": 0.0,
+    "motor and bridge": 0.0,
+    "bridge and cradle": 0.0,
+    "gate and pack": 0.0,
+    "pack full sweep and rails": 0.0,
+    "gate at 0 and cradle": 0.0,
+    "gate at 15 and cradle": 0.0,
+    "gate at 30 and cradle": 0.0,
+    "gate at 45 and cradle": 0.0,
+    "gate at 60 and cradle": 0.0,
+    "gate at 75 and cradle": 0.0,
+    "gate at 90 and cradle": 0.0,
+    "gate and full pack sweep": 0.0,
+    "L plate 1 and hub": 0.0,
+    "L plate 5 and hub": 0.0,
+    "R plate 1 and hub": 0.0,
+    "R plate 5 and hub": 0.0
+  },
+  "quantitiesUnconfirmed": [
+    "AC",
+    "ALPHA",
+    "BAT",
+    "HUB",
+    "MOT",
+    "MS10",
+    "MS18",
+    "TOOL"
+  ],
+  "wheelToChassisSide": {
+    "FL": 5.5,
+    "FR": 5.5,
+    "RL": 5.5,
+    "RR": 5.5
+  },
+  "rollerLateralRatios": {
+    "FL": [
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0
+    ],
+    "FR": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "RL": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "RR": [
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0,
+      -1.0
+    ]
+  },
+  "repeatedLoopEnd": [
+    0.00022833230167885633,
+    -0.00019505909119260772,
+    12.56642194419748
+  ],
+  "caseCount": 8,
+  "inputs": {
+    "build/scene.json": "f007076047e824bdf2803367d8cc9d679aa4983a9d01c8e1df45f14625df136a",
+    "build/clearance.json": "9b2a8cd94b255e59d232793077af6cfda58588a4f27fc0e9d182dae88cf8f2d1",
+    "build/normals.bin": "6e09396bd5309bc04bda53a9384f35d0082555c34487c0cf686a987dd3493b82",
+    "build/geometry.bin": "5e00bafb4cd423d42acefbd33cd6b459641858e51dda3496e7f3b0fcc1b52aeb",
+    "audit.py": "c8dfc011705a61219005c8d2e895ad7b5a31329494d6dc0302a37e762f80451c",
+    "build/circuits.json": "f400baccd2ee52235d270bbbd53b26dd137f757364e5dc7482fda215160d0c81",
+    "build/components.csv": "a5514bb8668defe395b1b28cef5e67662414f2b75cfd4549378696854f2bfc74",
+    "build/leads.json": "a76fcbfb9b88675c875174ad336655e1168303bdf16a95f5b26865149ea7f289",
+    "build/trials.json": "eb2002ddb44b5481c3d8ed28f4422a8b786808accc3d821788befd26794ffac3",
+    "verify.py": "defeb6b9315dfb8235f33c2fe0522cfb99716371548f31520d1b37ffc70fee71",
+    "simulation.py": "a54572ab6ee02530338227201dc2c70007f2d7997c6d9210b3471417b6036a03",
+    "firmware/control.py": "0708e7125b2a4660ca422cbb3042fd4f654259293c3d270d00015a885031a4e8",
+    "firmware/pinmap.py": "fc8215d8ebdfea21520f0f61c50d0ea4aa4f9f5b8d7008752e02476452a14c7a",
+    "clearance.py": "527142f35e28eefdf9560186ae251337b3525a341981d7ae8b7f0c58aa9947dd",
+    "service.py": "2f189b03ed5b1f5f1d4fe1dcd4570f315d08453ebe82e083a4a43ab66cb0e8a5",
+    "firmware/receiver.py": "1762b7b8e18eb2ec473322268c07fe6f414307ecacee0a2b6bd3cedc3d3285a7",
+    "firmware/remote.py": "8876ff3aad1d26180ebf7edb13b3a6ed212f8f0ee8791a7befef3da8b15adcc9",
+    "firmware/pilot.h": "5b92228d3685f4a4c452d9fca4e37f6d863b243b0b140edcebf86777e49668c8",
+    "firmware/camera.cpp": "6446009f8064b8dabf47c2f5f410d1303ef6178f00b98866bcaf7a9c2bec770a",
+    "web/view.js": "7da6ca2e0fe29e3f7869cecaf8ffd3b1ba729ddd9c7e80e8ad05efffe0344cae",
+    "web/app.js": "5bea1c1f46e9a5bb2489e83fd80b94af7599ddae6c85455ca21c9d559bbb302e"
+  }
+}

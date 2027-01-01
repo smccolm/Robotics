@@ -1,0 +1,326 @@
+{
+  "wires": {
+    "FL1": {
+      "source": "FL.SH.1",
+      "destination": "5329.0V.4",
+      "color": "green",
+      "function": "Encoder return",
+      "mm": 82.7,
+      "minRadius": 4.37
+    },
+    "FL2": {
+      "source": "FL.SH.2",
+      "destination": "P17 / GP13",
+      "color": "ivory",
+      "function": "Quadrature B to GP13",
+      "mm": 85.6,
+      "minRadius": 4.65
+    },
+    "FL3": {
+      "source": "FL.SH.3",
+      "destination": "P16 / GP12",
+      "color": "yellow",
+      "function": "Quadrature A to GP12",
+      "mm": 86.8,
+      "minRadius": 4.31
+    },
+    "FL4": {
+      "source": "FL.SH.4",
+      "destination": "5329.3V3.4",
+      "color": "blue",
+      "function": "3.3 V sensor rail",
+      "mm": 101.9,
+      "minRadius": 4.37
+    },
+    "FL5": {
+      "source": "FL.SH.5",
+      "destination": "M4-",
+      "color": "wire",
+      "function": "Bridge 4, output 2",
+      "mm": 97.5,
+      "minRadius": 4.44
+    },
+    "FL6": {
+      "source": "FL.SH.6",
+      "destination": "M4+",
+      "color": "red",
+      "function": "Bridge 4, output 1",
+      "mm": 99.4,
+      "minRadius": 4.71
+    },
+    "FR1": {
+      "source": "FR.SH.1",
+      "destination": "5329.0V.3",
+      "color": "green",
+      "function": "Encoder return",
+      "mm": 65.0,
+      "minRadius": 4.22
+    },
+    "FR2": {
+      "source": "FR.SH.2",
+      "destination": "P15 / GP11",
+      "color": "ivory",
+      "function": "Quadrature B to GP11",
+      "mm": 68.4,
+      "minRadius": 4.32
+    },
+    "FR3": {
+      "source": "FR.SH.3",
+      "destination": "P14 / GP10",
+      "color": "yellow",
+      "function": "Quadrature A to GP10",
+      "mm": 72.1,
+      "minRadius": 4.52
+    },
+    "FR4": {
+      "source": "FR.SH.4",
+      "destination": "5329.3V3.3",
+      "color": "blue",
+      "function": "3.3 V sensor rail",
+      "mm": 89.4,
+      "minRadius": 4.48
+    },
+    "FR5": {
+      "source": "FR.SH.5",
+      "destination": "M3-",
+      "color": "wire",
+      "function": "Bridge 3, output 2",
+      "mm": 84.4,
+      "minRadius": 5.2
+    },
+    "FR6": {
+      "source": "FR.SH.6",
+      "destination": "M3+",
+      "color": "red",
+      "function": "Bridge 3, output 1",
+      "mm": 87.5,
+      "minRadius": 5.15
+    },
+    "RL1": {
+      "source": "RL.SH.1",
+      "destination": "5329.0V.1",
+      "color": "green",
+      "function": "Encoder return",
+      "mm": 68.7,
+      "minRadius": 4.38
+    },
+    "RL2": {
+      "source": "RL.SH.2",
+      "destination": "P2 / GP1",
+      "color": "ivory",
+      "function": "Quadrature B to GP1",
+      "mm": 52.8,
+      "minRadius": 4.79
+    },
+    "RL3": {
+      "source": "RL.SH.3",
+      "destination": "P1 / GP0",
+      "color": "yellow",
+      "function": "Quadrature A to GP0",
+      "mm": 52.5,
+      "minRadius": 4.53
+    },
+    "RL4": {
+      "source": "RL.SH.4",
+      "destination": "5329.3V3.1",
+      "color": "blue",
+      "function": "3.3 V sensor rail",
+      "mm": 52.5,
+      "minRadius": 4.07
+    },
+    "RL5": {
+      "source": "RL.SH.5",
+      "destination": "M1-",
+      "color": "wire",
+      "function": "Bridge 1, output 2",
+      "mm": 101.7,
+      "minRadius": 8.5
+    },
+    "RL6": {
+      "source": "RL.SH.6",
+      "destination": "M1+",
+      "color": "red",
+      "function": "Bridge 1, output 1",
+      "mm": 96.0,
+      "minRadius": 4.58
+    },
+    "RR1": {
+      "source": "RR.SH.1",
+      "destination": "5329.0V.2",
+      "color": "green",
+      "function": "Encoder return",
+      "mm": 78.8,
+      "minRadius": 4.38
+    },
+    "RR2": {
+      "source": "RR.SH.2",
+      "destination": "P5 / GP3",
+      "color": "ivory",
+      "function": "Quadrature B to GP3",
+      "mm": 59.4,
+      "minRadius": 4.42
+    },
+    "RR3": {
+      "source": "RR.SH.3",
+      "destination": "P4 / GP2",
+      "color": "yellow",
+      "function": "Quadrature A to GP2",
+      "mm": 56.5,
+      "minRadius": 4.48
+    },
+    "RR4": {
+      "source": "RR.SH.4",
+      "destination": "5329.3V3.2",
+      "color": "blue",
+      "function": "3.3 V sensor rail",
+      "mm": 55.6,
+      "minRadius": 4.43
+    },
+    "RR5": {
+      "source": "RR.SH.5",
+      "destination": "M2-",
+      "color": "wire",
+      "function": "Bridge 2, output 2",
+      "mm": 85.8,
+      "minRadius": 4.32
+    },
+    "RR6": {
+      "source": "RR.SH.6",
+      "destination": "M2+",
+      "color": "red",
+      "function": "Bridge 2, output 1",
+      "mm": 81.5,
+      "minRadius": 4.86
+    },
+    "B1": {
+      "source": "5968.red",
+      "destination": "VIN +",
+      "color": "red",
+      "function": "Fixed 5 V sink through F1",
+      "mm": 161.9,
+      "minRadius": 3.76
+    },
+    "B2": {
+      "source": "5968.wire",
+      "destination": "VIN -",
+      "color": "wire",
+      "function": "Common return",
+      "mm": 153.4,
+      "minRadius": 3.71
+    },
+    "C0": {
+      "source": "U082-X.HY.1",
+      "destination": "S1.G",
+      "color": "wire",
+      "function": "Camera ground",
+      "mm": 51.2,
+      "minRadius": 3.73
+    },
+    "C1": {
+      "source": "U082-X.HY.2",
+      "destination": "S1.V",
+      "color": "red",
+      "function": "Switched rail via D1, stripe toward camera",
+      "mm": 60.8,
+      "minRadius": 3.68
+    },
+    "C2": {
+      "source": "U082-X.HY.3",
+      "destination": "P6 / GP4",
+      "color": "yellow",
+      "function": "Pico TX to G4 RX via R1",
+      "mm": 112.5,
+      "minRadius": 4.36
+    },
+    "C3": {
+      "source": "U082-X.HY.4",
+      "destination": "P7 / GP5",
+      "color": "ivory",
+      "function": "G13 TX to Pico RX via R2",
+      "mm": 108.6,
+      "minRadius": 4.29
+    }
+  },
+  "interfaces": [
+    [
+      "Pack and switch",
+      "A1653 → 5968 fixed 5 V → F1 → VIN → SW1",
+      "Verify 5 V and polarity before landing the pair. Use the bank alone. Unplug before charging."
+    ],
+    [
+      "Logic",
+      "5329 → Pico WH, radio off",
+      "5 V is below the recommended 6 V. Check for resets under simultaneous motor starts and video."
+    ],
+    [
+      "Command bus",
+      "GP8 SDA + GP9 SCL → 5329 at 0x6C → PWM → two dual bridges",
+      "Verify address, motor polarity and actual PWM on blocks."
+    ],
+    [
+      "Encoder supply",
+      "3V3 → SH 4. SH 1 → common ground",
+      "20 mA estimated against 100 mA available. Confirm actual current."
+    ],
+    [
+      "Video and control",
+      "S1 V → D1 → HY red. GP4 TX → G4 RX. GP5 RX ← G13 TX.",
+      "Keep the 5329 radio load off its logic regulator. Verify D1 voltage drop, common ground and link-loss stop before driving."
+    ],
+    [
+      "USB and charging",
+      "A2637 → removed A1653. Camera USB-C and Pico USB are service ports.",
+      "Disconnect HY and motor power before programming. The camera also contains its own cell."
+    ],
+    [
+      "FL · M4",
+      "PWM → bridge → SH 6/5. SH 3/2 → GP12/13",
+      "Check phase and sign on blocks. Motor-side edges do not measure hub backlash."
+    ],
+    [
+      "FR · M3",
+      "PWM → bridge → SH 6/5. SH 3/2 → GP10/11",
+      "Check phase and sign on blocks. Motor-side edges do not measure hub backlash."
+    ],
+    [
+      "RL · M1",
+      "PWM → bridge → SH 6/5. SH 3/2 → GP0/1",
+      "Check phase and sign on blocks. Motor-side edges do not measure hub backlash."
+    ],
+    [
+      "RR · M2",
+      "PWM → bridge → SH 6/5. SH 3/2 → GP2/3",
+      "Check phase and sign on blocks. Motor-side edges do not measure hub backlash."
+    ]
+  ],
+  "boardScrews": [
+    {
+      "x": -28.25,
+      "y": -3.25,
+      "headRadialReserve": 0.3687314366523844,
+      "toolRadialReserve": 1.6687314366523844
+    },
+    {
+      "x": 28.25,
+      "y": -3.25,
+      "headRadialReserve": 1.1424999570846555,
+      "toolRadialReserve": 2.4424999570846557
+    },
+    {
+      "x": 28.25,
+      "y": 21.75,
+      "headRadialReserve": 6.850000000000001,
+      "toolRadialReserve": 8.150000000000002
+    }
+  ],
+  "contacts": 58,
+  "encoderBudgetA": 0.1,
+  "encoderEstimateA": 0.02,
+  "stallA": 2.2333333333333334,
+  "unlimitedA": 3.001333333333333,
+  "limitedA": 1.8674759420289857,
+  "fuseA": 2,
+  "nominalV": 5,
+  "componentEntries": 96,
+  "hardwareQualified": false
+}

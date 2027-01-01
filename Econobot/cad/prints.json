@@ -1,0 +1,46 @@
+{
+  "E01": {
+    "name": "Quick-change chassis",
+    "qty": 1,
+    "size": [
+      139.62,
+      109.56,
+      89.0
+    ],
+    "cm3": 89.6355029696061,
+    "group": "frame"
+  },
+  "E02": {
+    "name": "Pivot gate",
+    "qty": 1,
+    "size": [
+      33.4,
+      7.4,
+      4.6
+    ],
+    "cm3": 1.0292090469400275,
+    "group": "power"
+  },
+  "E03": {
+    "name": "Deep motor saddle",
+    "qty": 4,
+    "size": [
+      28.0,
+      17.6,
+      6.3
+    ],
+    "cm3": 2.7552659745113544,
+    "group": "drive"
+  },
+  "E04": {
+    "name": "Wheel thrust ring",
+    "qty": 4,
+    "size": [
+      12.0,
+      12.0,
+      2.4
+    ],
+    "cm3": 0.23443440337621124,
+    "group": "drive"
+  }
+}

@@ -1,0 +1,48 @@
+# E2 purchasing and design evidence
+
+[Return to E2](README.md) · [All product links and prices](sourcing.json) · [Computed orders](build/orders.csv)
+
+Reviewed 1 January 2027. Web listings were read without signing in or placing orders. The date records the design review. Search snapshots can predate that review. Recheck this sheet against the selected variants, available quantities and address-specific totals. Keep the cost gate strictly below C$1,000.
+
+## Nine orders
+
+All costs in CAD, quantity-one pricing. The [individual line ledger](build/orders.csv) is authoritative for the planning case. A stock number is a page or search observation. A listing without a count is marked separately. The build remains contingent on confirmed stock, checkout and hardware commissioning.
+
+| Seller | Goods | Freight provision | Basis |
+|---|---:|---:|---|
+| [RobotShop Canada](https://ca.robotshop.com/products/m5stack-esp32-psram-timer-camera-x-ov3660) | 103.54 | 20 | Camera U082-X at 25.64, 5 shown. Includes wheels and four motor leads. Retain the shipping reserve pending postal-code eligibility. |
+| [Oz Robotics](https://ozrobotics.com/shop/3mm-brass-coupling-for-48mm-steel-mecanum-wheel-18076/) | 13.67 | 38 | Four 18076 couplings, US$2.34 each. Confirm four and the Canadian parcel. |
+| [Pololu](https://www.pololu.com/product/5138) | 174.91 | 39 | Four motors at US$29.95. Verify quantity. |
+| [DigiKey Canada](https://www.digikey.ca/en/products/detail/adafruit-industries-llc/5968/24892279) | 65.13 | 15 | Includes 5968 at 12.69, 248 shown. [Grove cable](https://www.digikey.ca/en/products/detail/seeed-technology-co-ltd/110990027/5482567) at 2.98 for one bag. [Signal resistors](https://www.digikey.ca/en/products/detail/yageo/CFR-25JR-PN4K7/9098493) had only four listed. [D1](https://www.digikey.ca/en/products/detail/smc-diode-solutions/1N5817/21705460) and [ties](https://www.digikey.ca/en/products/detail/panduit-corp/PLT2M-C0/280061) use single-piece prices. |
+| [CanadaBolts](https://canadabolts.ca/products/metric-socket-head-cap-head-cap-full-thread-stainless-steel-m3) | 8.84 | 14 | Eight 18 mm and four 10 mm M3. |
+| [PiShop Canada](https://www.pishop.ca/product/robotics-board-for-raspberry-pi-pico/) | 39.85 | 18 | 5329, Pico WH and Micro-B cable. Confirm 5329 revision. |
+| [Anker Canada](https://www.anker.com/ca/products/a1653-usb-c-portable-charger-5000mah) | 69.98 | 0 | A1653 at 49.99 and [A2637](https://www.anker.com/ca/products/a2637) at 19.99. No coupons. [Standard shipping](https://ca.anker.com/policies/shipping-policy) subject to destination and lithium eligibility. |
+| [QKits](https://store.qkits.com/tools-soldering/crimping-tool.html) | 14.95 | 20 | VHR-004 SN-28B listed in stock. Verify the crimp on sacrificial contacts. |
+| [CAD Micro](https://shop.cadmicro.com/products/formlabs-alpha-black-resin-form-studio-1-1l) | 7.67 | 20 | 169.73 g including 35% process loss, priced from 50.40/L and 1.11 g/ml liquid. |
+
+The budget reserves 36 for processing two imported parcels, 24 duty, 6 battery/electronics fees, 32 consumables and print processing, and 38 for basic tool and solder station access. Use 1.46 CAD per USD and 3% conversion on foreign orders and freight. Apply 5% GST and 7% PST across the modeled subtotal as a planning allowance. Local access, actual tax treatment, ground transport, exchange rates and border costs remain unquoted. Extra taxable charges above about 23.62 consume the full-bottle margin.
+
+## Why this pack and camera
+
+[Anker’s model table](https://www.anker.com/eu-en/usb-c-charging-specs) gives the A1653 a 5,000 mAh 21700 Li-ion cell, 77 × 36.8 × 25 mm envelope, 100 g mass and 5 V / 3 A single-port output. A [hands-on review](https://butsuyoku-gadget.com/anker-nano-a1653/) describes its end port and included cable. The narrow axis passes between the rollers. A larger flat phone bank would require a different service path. The regulated output avoids a separate high-voltage motor regulator. It hides state of charge and leaves the carrier below its recommended input. The [5 V sink cable](https://www.adafruit.com/product/5968) requests a fixed voltage and cannot raise the source's current rating.
+
+[Kitronik](https://kitronik.co.uk/products/5329-kitronik-compact-robotics-board-for-raspberry-pi-pico) cautions against using the Pico W radio on this supply. [TimerCamera-X](https://docs.m5stack.com/en/unit/TimerCamera-X) supplies Wi-Fi, an OV3660 and a programmable ESP32 in one unit. The [schematic](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1040/Sch_M5TimerCAM.pdf) and pin table inform the HY link. The [manufacturer STL](https://github.com/m5stack/M5_Hardware/tree/master/Products/U082%E2%80%91X_TimerCamera%E2%80%91X/Structures) supplies the outer case. Use the lens drawing and sample unit to check roll, optical centre and connector clearances. Vendor evidence gives neither a complete board netlist nor a measured power profile for this application.
+
+## Alternatives considered
+
+- [AliExpress search](https://www.aliexpress.com/wholesale?SearchText=nexus+14209+mecanum+48mm) did not yield an auditable combination of hand, coupling bore, lot contents and delivered price. [Amazon Canada search](https://www.amazon.ca/s?k=panasonic+kkj17mca4ba) did not supply a verifiable matched kit at checkout. No prices from these two marketplaces were counted.
+- [DigiKey's motor listing](https://www.digikey.ca/en/products/detail/pololu/5138/22601842) is a marketplace alternative with separate delivery terms. The direct Pololu basket includes the crimper. [noDNA](https://www.nodna.de/Nexus-Robot-18076-3-mm-Brass-Coupling-for-48-mm-Mecanum-Wheel-14209) listed the correct hub at €4.17. Freight could outweigh the shelf price either way.
+- [DFRobot FIT0662-1](https://www.dfrobot.com/product-2041.html) has a different drive interface. The cheaper-looking [18056](https://cdn.robotshop.com/media/n/nex/rb-nex-132/pdf/3mm-brass-hex-mounting-hub-descimage.pdf) has a different hex and length. Both would force a new stack-up.
+- [RobotShop 10 g solder](https://ca.robotshop.com/products/lead-free-solder-wire-10g-tube) was awaiting restock. The chosen [Chip Quik SMDSWLF.020 1OZ](https://www.digikey.ca/en/products/detail/chip-quik-inc/SMDSWLF-020-1OZ/2177056) is SAC305 at C$18.01 with an indexed stock count of 60. It replaced a C$29.41 spool of the same alloy, saving C$12.77 with modeled taxes.
+
+## Geometry and interface references
+
+| Item | Design input | Qualification still needed |
+|---|---|---|
+| [Nexus 14209](https://www.nexusrobot.com/product/48mm-steel-mecanum-wheels-set-2-left-2-right-basic-14209.html) · [drawing](https://cdn.robotshop.com/media/n/nex/rb-nex-140/pdf/nexus-38mm-plastic-omni-wheel-1a.pdf) | 48 × 25.5 mm, 56 g each, eight TPR rollers, mirror pairs. [18076](https://www.nexusrobot.com/product/3mm-brass-coupling-for-48mm-steel-mecanum-wheel-18076.html) and its [drawing](https://www.nexusrobot.com/wp-content/uploads/2017/05/18076.pdf) specify a 30.5 mm body, 3 mm bore, 10 mm hex and M4 tap. | Confirm the wheel centre openings, installed retaining hardware, hex seating and axial play. The [Nexus R03 STEP archive](https://www.nexusrobot.com/wp-content/uploads/2026/10/14209-set-left-right-models-r03-no-center-hub.zip) supplies the plates, roller bodies, bushings and hardware for both hands. The 18076 and axial retainer follow separate drawings. Buy the assembled set. |
+| [Pololu 5138](https://www.pololu.com/product/5138/specs) · [dimensions](https://www.pololu.com/file/0J949/micro-metal-gearmotors-dimensions.pdf) | 6 V MP, 100.37 ratio, 220 rpm and 70 mA free-running, 0.67 A extrapolated stall, 11 g each. Actual [vendor STEP](https://www.pololu.com/file/0J2042/Pololu%20Micro%20Metal%20Gearmotor%203D%20%28STEP%29%20Models.zip) used for the motor envelope. | Check loaded current, shaft engagement, radial play and coupled wheel runout. |
+| [Kitronik 5329 datasheet](https://resources.kitronik.co.uk/pdf/5329-Pico-robotics-board-datasheet.pdf) · [reference code](https://github.com/KitronikLtd/Kitronik-Pico-Robotics-Board-MicroPython) | 64.5 × 53.5 mm outline, three 3.3 mm holes. I²C 0x6C on GP8/9. 1.5 A per motor, 100 mA on expansion power. [Pico W STEP](https://datasheets.raspberrypi.com/picow/PicoW-step.zip) with modeled WH headers. | [Catalogue](https://kitronik.co.uk/products/5329-kitronik-compact-robotics-board-for-raspberry-pi-pico) and board drawing dimensions differ. Check the purchased revision and hole centres with a template. Copper, package markings, breakout positions and switch details are representative. |
+| [Pololu 4763](https://www.pololu.com/product/4763) · [Harwin M20-1180042](https://www.harwin.com/products/M20-1180042) | Six 28 AWG wires, 300 mm long, cut individually. Harwin sockets accept the chosen conductor size. | The generic SN-28B die is an assumption. Pull-test sample crimps, insulation grip and housing retention before making the harness. |
+| [Alpha Black properties](https://formlabs.com/global/materials/tds/alpha-black-resin/) · [printer](https://formlabs.com/3d-printers/form-studio-1/) | Liquid 1.11 g/mL, cured 1.22 g/cm³, 200 × 125 × 235 mm build box. C$50.40 / 1,110 g = C$0.045405 per gram. CAD net 96.09 g. Price 129.72 g including 35% for supports and losses. | Verify orientation with supports in the slicer. Measure actual post-cure flatness, clamp creep and breakage. The 35% factor is a provision. |
+
+The working files are [sourcing.json](sourcing.json), [design.py](design.py) and [budget.py](budget.py). Refresh those inputs and regenerate the shared release after any part substitution. A passing nominal budget test only checks the arithmetic.

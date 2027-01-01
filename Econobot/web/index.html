@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Econobot · E2</title>
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/three.module.min.js"}}</script>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 46 36" width="42" height="36" aria-label="E2"><path fill="#62e3ca" d="M8 2h17l-4 8H4zM3 14h16l-4 8H0zm4 12h17l-4 8H3zm25-24h10L28 34H18z"/></svg>
+  <h1>Econobot</h1><span class="pill">E2</span>
+  <span class="meta" id="version">Loading release</span>
+  <div id="headtotal"></div>
+</header>
+<nav id="nav" aria-label="Views"></nav>
+<main>
+  <section id="stage">
+    <div id="view"></div><div id="toolbar"></div>
+    <div id="picture"><img alt="Econobot E2" id="photo" draggable="false"></div>
+    <div id="hud"></div><div id="foot"></div>
+  </section>
+  <aside id="panel"></aside>
+  <section id="ledger" hidden></section>
+</main>
+<footer><span>Simulation only · Prototype awaiting physical checks</span><span id="status" role="status">Reading design…</span></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

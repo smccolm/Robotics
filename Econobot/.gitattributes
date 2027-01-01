@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.bin -text
+*.stl -text
+*.png -text
+*.csv -text
+*.step -text

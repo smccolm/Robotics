@@ -1,0 +1,31 @@
+id,source,to,jacket,centerline_mm,minimum_radius_mm
+RL1,RL.SH.1,5329.0V.1,green,68.7,4.38
+RL2,RL.SH.2,P2 / GP1,ivory,52.8,4.79
+RL3,RL.SH.3,P1 / GP0,yellow,52.5,4.53
+RL4,RL.SH.4,5329.3V3.1,blue,52.5,4.07
+RL5,RL.SH.5,M1-,wire,101.7,8.5
+RL6,RL.SH.6,M1+,red,96.0,4.58
+RR1,RR.SH.1,5329.0V.2,green,78.8,4.38
+RR2,RR.SH.2,P5 / GP3,ivory,59.4,4.42
+RR3,RR.SH.3,P4 / GP2,yellow,56.5,4.48
+RR4,RR.SH.4,5329.3V3.2,blue,55.6,4.43
+RR5,RR.SH.5,M2-,wire,85.8,4.32
+RR6,RR.SH.6,M2+,red,81.5,4.86
+FR1,FR.SH.1,5329.0V.3,green,65.0,4.22
+FR2,FR.SH.2,P15 / GP11,ivory,68.4,4.32
+FR3,FR.SH.3,P14 / GP10,yellow,72.1,4.52
+FR4,FR.SH.4,5329.3V3.3,blue,89.4,4.48
+FR5,FR.SH.5,M3-,wire,84.4,5.2
+FR6,FR.SH.6,M3+,red,87.5,5.15
+FL1,FL.SH.1,5329.0V.4,green,82.7,4.37
+FL2,FL.SH.2,P17 / GP13,ivory,85.6,4.65
+FL3,FL.SH.3,P16 / GP12,yellow,86.8,4.31
+FL4,FL.SH.4,5329.3V3.4,blue,101.9,4.37
+FL5,FL.SH.5,M4-,wire,97.5,4.44
+FL6,FL.SH.6,M4+,red,99.4,4.71
+B1,5968.red,VIN +,red,161.9,3.76
+B2,5968.wire,VIN -,wire,153.4,3.71
+C0,U082-X.HY.1,S1.G,wire,51.2,3.73
+C1,U082-X.HY.2,S1.V,red,60.8,3.68
+C2,U082-X.HY.3,P6 / GP4,yellow,112.5,4.36
+C3,U082-X.HY.4,P7 / GP5,ivory,108.6,4.29
