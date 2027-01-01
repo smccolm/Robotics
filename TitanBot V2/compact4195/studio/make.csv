@@ -26,12 +26,12 @@ DW5,Washer backing 5,2,stainless shim stock,"Alternative gauge, photochemical et
 DW6,Washer backing 6,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.15,9.4012,62.6748,DW6_Washer_backing_6.step,DW6_Washer_backing_6.dxf,Custom per drawing
 DW7,Washer backing 7,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.175,10.9681,62.6748,DW7_Washer_backing_7.step,DW7_Washer_backing_7.dxf,Custom per drawing
 Y01,Service keel,1,G10,Route 3 mm G10 with four 1.1 mm motor pockets and R2 bottom service opening. Seal edges.,264,93,3,49857.71,,cad/Y01.step,,PCBWay RFQ
-Y11,Lower hatch,1,G10,Route with Y01 from 3 mm sheet. Seal edges. Four 3.5 clearance holes.,54,93,3,14927.37,,cad/Y11.step,,PCBWay RFQ
-Y12,Integral padded end gates and side guides,1,Tough resin,Wash and post-cure. Gauge 5.8 AF pockets. Drill 2.5 pilots and tap M3 for four Y06. Verify retention and creep.,80,92.5,26.7,20803.22,,cad/Y12.step,cad/Y12.stl,Home fabrication
+Y11,Side-fastened lower hatch,1,G10,Route with Y01 from 3 mm sheet. Seal edges. Four 3.5 clearance holes at +/-36 by +/-22. Four 5.2 fork reliefs.,85,77,3,18051.79,,cad/Y11.step,,PCBWay RFQ
+Y12,Integral padded end gates and side guides,1,Tough resin,Wash and post-cure. Gauge eight 5.8 AF captive pockets. Verify retention and creep.,82.5,92.5,26.7,20687.27,,cad/Y12.step,cad/Y12.stl,Home fabrication
 Y14,End pad,2,silicone,1.5 closed-cell including backing at each end,46,1.5,12,,,Y22.step,,Die cut
 Y15,Hatch cushion,1,silicone,4.0 closed-cell with 0.2 adhesive. Bond centered on Y11.,53,70,4.2,,,Y22.step,,Die cut
 Y13,Side pad,2,silicone,0.50 closed-cell installed thickness including backing,0.5,54.0,20.0,,,Y22.step,,Die cut
-Y16,Crown,2,silicone,2.50 closed-cell under guide lip including backing,3.0,54.0,2.5,,,Y22.step,,Die cut
+Y16,Crown,2,silicone,2.50 closed-cell centered under guide lip including backing,3.0,49.0,2.5,,,Y22.step,,Die cut
 AB01,Left finger with tapered support,1,PA12,MJF PA12 per AB01.step. Finish ream and gauge,64.5,18.1,20.75,,,AB01.step,AB01.stl,Protolabs
 AB02,Right finger with tapered support,1,PA12,MJF PA12 per AB02.step. Finish ream and gauge,64.5,18.1,20.75,,,AB02.step,AB02.stl,Protolabs
 AB03,Two-pin servo horn,2,POM-C,Machine only after spline and bushing coupon. Test slip at peak jaw load.,12.0,12.0,10.12,,,AB03.step,AB03.stl,PCBWay RFQ

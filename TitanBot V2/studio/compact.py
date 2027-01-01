@@ -283,7 +283,10 @@ ground=bpy.context.object
 bpy.context.object.data.materials.append(mat("#424d59",.2,.54,"floor"))
 socket_light=softbox((45,-72,50),(59.6,-36,52),32,12,32,(.94,.97,1))
 fill=softbox((160,-23,22),(128,-22,48),34,19,95,(.85,.92,1))
-views = (("pcbAF",(-12,-36,98),(6,0,45.2),61),
+hatch_light=softbox((-100,-145,-228),(0,0,0),200,165,9800,(.95,.97,1))
+edge_light=softbox((90,118,-95),(0,0,0),175,48,3850,(1,.92,.82))
+views = (("hatchY11",(14,-65,-315),(0,0,0),60),
+                             ("pcbAF",(-12,-36,98),(6,0,45.2),61),
                              ("wheelRoot",(82,148,48),(60.4,77,15.1),60),
                              ("wheelDome",(11,-18,67),(60.4,58,15.1),56),
                              ("wheelCompact",(149,201,68),(60.4,62,15.1),56),
@@ -312,6 +315,8 @@ for key,pos,target,lens in [*views,*portraits]:
     if args and key not in args and args!=["draft"]:continue
     for o in scene.objects:o.hide_render=False
     ground.location.z=(base-.02)*S
+    hatch_light.hide_render=edge_light.hide_render=key!="hatchY11"
+    ground.hide_render=key=="hatchY11"
     socket_light.hide_render=key!="hostBD"
     fill.hide_render=key not in ("tapAK","jointAK")
     if key in ("wiringAF","coaxAQ","socketAQ","servoAZ"):

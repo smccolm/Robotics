@@ -4,12 +4,12 @@ The [studio](http://127.0.0.1:8790/) runs on loopback. Start `python lab.py` fro
 
 ## Inspect this build
 
-- **[Battery](http://127.0.0.1:8790/#view-battery)** shows the sealed MJ1, printed end gates and padded lower hatch. Select **Gate build** for the inverted nut installation, then **Installation** for the battery swap. Enable **Wheels** to compare the withdrawal path with all four installed wheels. The power graph has its own clock. [Assumptions and results](Battery.md).
+- **[Battery](http://127.0.0.1:8790/#view-battery)** shows the sealed MJ1, printed end gates and 85 × 77 mm side-fastened hatch. Select **Gate build** to see both 49 mm crown pads, eight captive nuts and the fixed end screws, then **Installation** for the battery swap. Enable **Wheels** to compare the withdrawal path with all four installed wheels. The power graph has its own clock. [Assumptions and results](Battery.md).
 
 - **[Wheel assemblies](http://127.0.0.1:8790/#wheel-assembled)** uses 56 solids per station including the motor shaft. FL and RR share a hand. FR and RL share its mirror. The hubcap captures nine smooth pins. Select **Hubcap** to download its matching print. [P60 shop instructions](print-wheel/README.md) cover the fit coupon, stock hardware, cast tread and outstanding print trials.
 - **[Cutaways](http://127.0.0.1:8790/#wheel-cutaway)** sections the installed solids. Drag the slice along its normal or orbit without resetting it. **[Exploded](http://127.0.0.1:8790/#wheel-exploded)** withdraws the screws, separates the drive and face, releases the pins and then lifts the rollers. **[Assembly animation](http://127.0.0.1:8790/#wheel-animation)** covers the pre-bond build as well as the three individual screw drives. Parts are held for alignment. The overmould stays with its core. The 9042 magnet and shaft bond stay installed during chassis service.
 - **[Drop FEA](http://127.0.0.1:8790/#wheel-drop)** estimates the initial part of a level 200 mm drop at nine rotation angles. The replay superposes elastic post responses from the two printed post sectors. Equal wheel loads, a 6 MPa tread model and the first compression limit restrict the calculation. [Post stress](http://127.0.0.1:8790/#wheel-stress) shows individual test loads. Local peaks remain mesh sensitive. The model stops before the full impact energy has been absorbed. Drop survival is unqualified.
-- **Studio** has 22 assembly and detail views, including the deck, and 17 additional PCB portraits. The board selector links each portrait to its layer inspector.
+- **Studio** has 23 assembly and detail views, including the deck and battery hatch, and 17 additional PCB portraits. The board selector links each portrait to its layer inspector.
 - **Motor mount** has [vent](http://127.0.0.1:8790/#view-mount?face=cover) and [connector](http://127.0.0.1:8790/#view-mount?face=socket) views. Switch cameras while scrubbing the PH withdrawal. See [dimensions and assumptions](Motor.md) before ordering.
 - **Servo tap** opens the [right jaw](http://127.0.0.1:8790/#view-tap). **Markings** shows the Murata code and the seal's CH2 identifier. **Signal side** follows the uninterrupted PWM jacket. **Inside seal** hides the custom encapsulation to expose the two soldered windows. See [AK-R dimensions and assumptions](Harness.md).
 - **Assembly → J1 socket** frames the five-pin host connector. Choose **AA01 · lift J1, J2, J3 and J7** to inspect the mating stroke. **Assembly** has reversible, independently seekable operations. Choose a connector, click **Frame operation** and drag the slider to inspect it. Every jacket follows its two fittings. **Clearance review** lists findings at the seated pose and new or worse findings in each operation. Choose **Probe connectors and leads** to isolate the relocated parts. **Next overlap** advances to a flagged operation. **Show contact** jumps to the sampled travel and frames the affected objects. **Gravity bench** isolates an unwired housing. Compare the retained and released plug at the same station. See the [test method and limitations](Motion.md) before interpreting the animation.
@@ -24,7 +24,7 @@ The [studio](http://127.0.0.1:8790/) runs on loopback. Start `python lab.py` fro
 
 The [drive recording](studio/compact-demo.json) covers 3.311 m in 37.16 s with a 359.79 degree pivot, 2.19 mm pivot drift, 0.72 mm closure error and 9.82 mm maximum cross-track and along-track error combined. The live driver and recording use the same plant. The end of the old 40 degree support arc landed at 13.64 mm from the roller center. Limit the outer contact tangency to the measured 12 mm CAD half-length. A stiff contact trial missed the path by 180 mm. At 18.25 ms solver time constant and impedance 0.87 to 0.96 over 0.5 mm, mean static compression is 0.1756 mm against 0.176 mm in the [6 MPa tread calculation](print-wheel/working-load.csv). The setting approximates static deflection. Dynamic damping still needs measurements.
 
-The [chassis sweep](Motion.md) covers 3,402 poses with 14,261,039 triangles. There were zero classified crossings or overlaps. Fifteen harness leads still miss provisional bend targets in at least one pose. The [wheel fit study](print-wheel/README.md) separately checks radial loading, journal and pin insertion, plate closure and driver access. Scrubbing the animation does not solve for tool, fixture or finger contact.
+The [chassis sweep](Motion.md) covers 3,402 poses with 14,261,915 triangles. There were zero classified crossings or overlaps. Fifteen harness leads still miss provisional bend targets in at least one pose. The [wheel fit study](print-wheel/README.md) separately checks radial loading, journal and pin insertion, plate closure and driver access. Scrubbing the animation does not solve for tool, fixture or finger contact.
 
 ## Rebuild and check
 
@@ -33,6 +33,7 @@ Run from `TitanBot V2` with the engineering Python environment active. Start wit
 ```text
 python compact4195/service_cad.py --refresh
 python -m compact4195.battery_cad
+python -m compact4195.hatch_fea
 python compact4195/access.py
 python -m compact4195.power_review
 python compact4195/steps.py

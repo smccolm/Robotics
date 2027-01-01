@@ -11,7 +11,8 @@ class Studio(TestCase):
     def test_all_stills_and_downloads(self):
         paths=release.checked(COMPACT_ASSETS)
         release.validate(paths)
-        self.assertEqual(len(read("compact-studio")),39)
+        self.assertEqual(len(read("compact-studio")),40)
+        self.assertIn("/studio/hatchY11.png",paths)
         self.assertEqual(paths["/compact/buy.csv"],release.FAB/"buy.csv")
         self.assertEqual(paths["/Deck.kicad_pcb"],release.HERE/"boards/Deck/Deck.kicad_pcb")
         self.assertNotIn("/compact/TitanBot-AF.zip",paths)

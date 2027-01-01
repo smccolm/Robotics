@@ -103,6 +103,11 @@ const fs=require('node:fs');
     }
     console.log('All boards',choices.join(' '));
     await tab('studio');
+    await $('#azList').getByText('Battery hatch',{exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('#azPhoto').src.endsWith('hatchY11.png')&&document.querySelector('#azPhoto').naturalWidth===2400);
+    await $('#azInspect').click();
+    await page.waitForFunction(()=>location.hash==='#view-battery'&&!document.querySelector('#batPanel').hidden);
+    await tab('studio');
     await $('#azBoard').selectOption('HA');
     await page.waitForFunction(()=>document.querySelector('#azPhoto').src.endsWith('cardHA.png')&&document.querySelector('#azPhoto').naturalWidth>0);
     await $('#azInspect').click();

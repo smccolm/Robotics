@@ -3,7 +3,9 @@ import re
 from collections import defaultdict
 from .motor import PULL
 
-STATIONS=((-18,-42.05),(18,42.05),(18,-42.05),(-18,42.05))
+# The end screws retain the frame during service. Only the side screws move.
+FRAME_MOUNTS=((-18,-42.05),(18,42.05),(18,-42.05),(-18,42.05))
+STATIONS=((-36,-22),(36,22),(36,-22),(-36,22))
 CORNERS = ("FL", "FR", "RL", "RR")
 PROBES = ("DRVR", "DRVL", "L", "S", "M")
 SERVOS = ("PAN", "JAW_L", "JAW_R")
@@ -23,7 +25,7 @@ def battery_steps():
     yield ("Separate XT30 with MAIN off","Mate XT30 by the housings with MAIN off",
            {"BAT":[0,10,0]},"plug",2.8)
     for i in range(1,5):
-        yield (f"Support hatch and undo M3 screw {i}",f"Seat M3 screw {i} in captive nut",
+        yield (f"Support hatch and undo M3 screw {i}",f"Seat M3 screw {i} in side locknut",
                {f"screw{i}":[0,0,-32]},f"bolt{i}",2.8)
     yield ("Park four screws below wheels","Align screws under the hatch",
            {f"screw{i}":[25 if x>0 else -25,0,0] for i,(x,y) in enumerate(STATIONS,1)},"park",1.6)

@@ -212,7 +212,7 @@ export async function installation(parts,leads,viewer){
     if(!$('qGravity').open)bench.exit(true);
     else if(!bench.on)bench.enter();
   };
-  return {open,stop,get extent(){return extent()}};
+  return {open,stop,battery:{job:bay,table},get extent(){return extent()}};
 }
 
 function gravityBench({scene,chassis,frame,draw,cam,orbit,getWidth},parts,gravity,prepare){

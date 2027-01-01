@@ -59,7 +59,7 @@ const fs=require('node:fs');
     const pair=wires.filter(w=>w.group==='BAT').map(w=>[scene.getObjectByName('Harness/'+w.name),w]);
     const service=batteryMotion(parts,pair,job,table);
     const bench=batteryMotion(parts,pair,job,table,true);
-    const introduction=bench.total+1.5,duration=introduction+2*service.total+4;
+    const introduction=bench.total+1.5,duration=introduction+2*service.total+6;
     const original=parts.filter(m=>m.visible);
     const draw=(s,x,y,size,ink,weight=500)=>{
       c.fillStyle=ink;c.font=weight+' '+size+'px Segoe UI';c.fillText(s,x,y)
@@ -71,9 +71,13 @@ const fs=require('node:fs');
       for(const m of original)m.visible=!build||bench.members.has(m.name);
       if(!build)bench.pose(bench.total);
       const at=T.MathUtils.clamp(build?t-.6:(back?duration-t:t-introduction)-1,0,motion.total);
-      const {title,shot,stage}=motion.pose(at,back);
+      const {title,shot:operation,stage}=motion.pose(at,back);
+      const reveal=!build&&Math.abs(t-(duration+introduction)/2)<=1.35;
+      const shot=reveal?'bottom':operation;
       for(const m of wheels)m.visible=['slide','lower'].includes(shot);
+      key.position.z=shots[shot][2][2]<0?-380:380;
       const [target,width,eye]=shots[shot],h=width*.36;
+      camera.up.set(0,0,build?-1:1);
       camera.position.set(...eye);camera.lookAt(...target);
       Object.assign(camera,{left:-h*1920/900,right:h*1920/900,top:h,bottom:-h});
       camera.updateProjectionMatrix();
@@ -87,16 +91,16 @@ const fs=require('node:fs');
       draw('TITANBOT    /    COMPACT V2     +     Y22',54,58,24,mint,600);
       draw('3S1P    ·    MJ1    /    10.8 V',1576,58,24,'#e2eaf1');
       draw(build?'INVERTED GATE BUILD':back?'REMOVAL':'INSTALLATION',58,954,25,mint,700);
-      draw(build?title:at===motion.total?'Secured and connected':at===0&&back?'Isolated and removed':title,58,1026,46,'#f3f6f9',600);
+      draw(reveal?'85 \u00d7 77 mm hatch secured at four side screws':build?title:at===motion.total?'Secured and connected':at===0&&back?'Isolated and removed':title,58,1026,46,'#f3f6f9',600);
       draw('0'+(back?motion.steps.length-stage:stage+1)+'  /  0'+motion.steps.length,1658,976,36,'#f3f6f9',600);
-      draw('Chassis raised    ·    MAIN off',1515,1030,26,'#b8cbdb');
+      draw(build?'Frame supported': 'Chassis raised    ·    MAIN off',1515,1030,26,'#b8cbdb');
       c.fillStyle=mint;c.fillRect(0,897,1920*at/motion.total,6);
       return canvas.toDataURL('image/jpeg',.96).split(',')[1];
     };
   });
   const duration=await page.evaluate(()=>window.duration);
   if(process.env.PROOF){
-    for(const t of [0,2,4,7,12,16,19,22,25,28,31,34,37,39])fs.writeFileSync('.cache/pack-'+t+'.jpg',Buffer.from(await page.evaluate(t=>film(t),t),'base64'));
+    for(const t of [0,2,4,7,9,12,16,19,22,25,28,31,34,37,39,41,43,44,48,57,64])fs.writeFileSync('.cache/pack-'+t+'.jpg',Buffer.from(await page.evaluate(t=>film(t),t),'base64'));
     return;
   }
   const fps=24;

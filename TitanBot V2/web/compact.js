@@ -526,7 +526,7 @@ async function mount(){
       bar.append(a);
     }
   }
-  const battery=batteryView({parts,leads,chassis,renderer,frame,cam,orbit,draw,read});
+  const battery=batteryView({chassis,parts,leads,renderer,frame,orbit,draw,read,service:install.battery});
   function show(key){
     battery.close();
     install.stop();

@@ -1,0 +1,99 @@
+{
+  "inputs": {
+    "TitanBot V2/compact4195/battery_cad.py": "6fea3539d7c061e7f2e30778886ab9d04b06a3d5eea10983e6a82ed3ae50f302",
+    "TitanBot V2/compact4195/cad/Y01.step": "154f8fa078ae9c9f5c38e0f8c388f47b8b8242c218e3e79986ccc89be3eb16a3",
+    "TitanBot V2/compact4195/cad/Y11.step": "09a55691310ef05e0e575ff3fe85e49d5e02d9d828c19e9efa59d0174a7e797f",
+    "TitanBot V2/compact4195/hatch_fea.py": "10e292c9904ac06c20beeb75df7fb2bfb32d5e93f519b517276f28019e255c4d",
+    "TitanBot V2/compact4195/service_motion.py": "5c6505c8eb74bbfeea6c5786bd60915f1dfd1d5803010bdedb671d1253a3eeaa"
+  },
+  "E_MPa": 16547.4168,
+  "nu": 0.25,
+  "density_g_cm3": 1.8,
+  "load_N": 10,
+  "footprint_mm": [
+    53,
+    70
+  ],
+  "keel_span_mm": 110,
+  "assumptions": "Linear isotropic plates. Mean displacement ties only. No frame, clamping, friction or face contact.",
+  "end_reference": {
+    "mass_g": 26.869265048929506,
+    "mesh": [
+      {
+        "h": 2.2,
+        "hatch_triangles": 4394,
+        "keel_triangles": 9934,
+        "peak_mm": 0.04583503468926351,
+        "mean_mm": 0.032729812539341714,
+        "keel_Nm_rad": 18.592145600648443,
+        "coupled_Nm_rad": 43.7156948140659,
+        "coupled_peak_mm": 0.38347210624502664
+      },
+      {
+        "h": 1.45,
+        "hatch_triangles": 8520,
+        "keel_triangles": 15974,
+        "peak_mm": 0.046087361416669956,
+        "mean_mm": 0.032758395821188314,
+        "keel_Nm_rad": 18.621093683235035,
+        "coupled_Nm_rad": 43.74735639172603,
+        "coupled_peak_mm": 0.3830578722252848
+      },
+      {
+        "h": 0.95,
+        "hatch_triangles": 17414,
+        "keel_triangles": 25432,
+        "peak_mm": 0.04609236343732301,
+        "mean_mm": 0.032714252287686055,
+        "keel_Nm_rad": 18.630110370415096,
+        "coupled_Nm_rad": 43.76020569833623,
+        "coupled_peak_mm": 0.3828696839001311
+      }
+    ],
+    "relative_change": {
+      "coupled_Nm_rad": 0.0002936299408365928,
+      "coupled_peak_mm": 0.0004915205697058056
+    }
+  },
+  "side": {
+    "mass_g": 32.49322162078641,
+    "mesh": [
+      {
+        "h": 2.2,
+        "hatch_triangles": 9752,
+        "keel_triangles": 9934,
+        "peak_mm": 0.02231050093831611,
+        "mean_mm": 0.01679549976817597,
+        "keel_Nm_rad": 18.592145600121874,
+        "coupled_Nm_rad": 48.153316072038855,
+        "coupled_peak_mm": 0.14419438953915875
+      },
+      {
+        "h": 1.45,
+        "hatch_triangles": 17310,
+        "keel_triangles": 15974,
+        "peak_mm": 0.022283271554016788,
+        "mean_mm": 0.016797767259810983,
+        "keel_Nm_rad": 18.621093682882783,
+        "coupled_Nm_rad": 48.18057694222985,
+        "coupled_peak_mm": 0.14389032010688801
+      },
+      {
+        "h": 0.95,
+        "hatch_triangles": 23832,
+        "keel_triangles": 25432,
+        "peak_mm": 0.02222986169399031,
+        "mean_mm": 0.016792083706241055,
+        "keel_Nm_rad": 18.6301103690235,
+        "coupled_Nm_rad": 48.19237987061257,
+        "coupled_peak_mm": 0.1437627527910118
+      }
+    ],
+    "relative_change": {
+      "coupled_Nm_rad": 0.0002449127520659511,
+      "coupled_peak_mm": 0.0008873460851270831
+    }
+  },
+  "deflection_reduction_pct": 62.45125721980346,
+  "stiffness_gain_pct": 10.128321157422837
+}

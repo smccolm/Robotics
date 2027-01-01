@@ -1,7 +1,6 @@
 // Y22 inspection layer in the installed chassis coordinate system (millimetres).
 import * as T from 'three';
 import {flexible} from '/flex4195.js';
-import {verifyBinary} from '/installed.js';
 
 const $=id=>document.getElementById('bat'+id);
 const material=(color,metalness=.04,roughness=.34)=>new T.MeshStandardMaterial({color,metalness,roughness});
@@ -99,11 +98,13 @@ export const shots={
   park:[[0,0,-13],186,[49,-137,-228]],
   plug:[[5,-13,34],66,[58,-165,172]],
   bay:[[0,-9,13],183,[100,-242,182]],
-  bottom:[[0,0,0],166,[32,-132,-258]],
+  bottom:[[0,0,0],153,[14,-65,-315]],
   pack:[[0,0,17],144,[87,-170,156]],
-  nuts:[[0,-39,1],102,[52,-165,-81]],
-  trap:[[0,-24,-3],156,[93,-166,-48]],
-  anchor:[[0,0,-11],178,[36,-163,-195]]
+  crown:[[-10,0,14],136,[18,-173,-158]],
+  sideNuts:[[0,0,1],123,[28,-193,-103]],
+  endNuts:[[0,-39,1],100,[52,-185,-107]],
+  trap:[[0,-24,-18],195,[93,-166,-65]],
+  anchor:[[0,0,-24],203,[36,-163,-195]]
 };
 
 // Spend most of the stroke on the actual thread. The bolt is free once the
@@ -140,7 +141,7 @@ export function batteryMotion(parts,pair,job,table,fixture=false){
   }
   const curves=fixture?[]:pair.map(([mesh,w])=>[mesh,mesh.geometry,flexible(w),job.steps[0].curves[w.name]]);
   const total=spec.steps.reduce((s,x)=>s+x.seconds,0);
-  const steps=fixture?spec.steps:spec.steps.slice().reverse(),thread=fixture?5:job.engagement;
+  const steps=fixture?spec.steps:spec.steps.slice().reverse(),thread=spec.engagement;
   function pose(time,back=false){
     let dt=0,active;
     const shift={};
@@ -171,7 +172,7 @@ export function batteryMotion(parts,pair,job,table,fixture=false){
   return {total,steps,pose,members:new Set(Object.values(spec.groups).flat())};
 }
 
-export function batteryView({parts,leads,renderer,frame,orbit,draw,read}){
+export function batteryView({chassis,parts,leads,renderer,frame,orbit,draw,read,service}){
   const wheels=parts.filter(m=>m.userData.wheel);
   const pack=parts.find(m=>m.name==='Bay/Y22_Factory_pack_1');
   const viewItems=parts.filter(m=>/^(Bay\/|PackLeads\/|AZ_BAT)/.test(m.name));
@@ -193,7 +194,10 @@ export function batteryView({parts,leads,renderer,frame,orbit,draw,read}){
   function camera(key){
     const [target,width,eye]=shots[key];
     shot=key;showWheels();
-    frame(new T.Vector3(...target),width,new T.Vector3(...eye));
+    // Invert the complete fixture and its cameras together. The solved
+    // parts stay in chassis coordinates and orbit controls remain Z-up.
+    const look=xyz=>new T.Vector3(...xyz).applyQuaternion(chassis.quaternion).add(chassis.position);
+    frame(look(target),width,look(eye));
     for(const b of $('Tools').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===(motion===bench?'gate':key)));
   }
   function showWheels(){
@@ -237,19 +241,21 @@ export function batteryView({parts,leads,renderer,frame,orbit,draw,read}){
     $(dir>0?'Install':'Remove').textContent='Pause';
     render(at,$('Follow').checked);schedule();
   }
-  async function setup([json,job,buf]){
-    await verifyBinary(buf,job.digest,'Battery motion');
-    data=json;
-    const table=new Float32Array(buf);
+  // Assembly has already verified the motion table. Bind the transport
+  // before showing the tab, independently of the power trace download.
+  function setupMotion({job,table}){
     swap=batteryMotion(parts,pair,job,table);
     bench=batteryMotion(parts,pair,job,table,true);
     const bounds=Object.values(job.report.wheel.bounds);
     const mm=k=>(Math.floor(Math.min(...bounds.map(r=>r[k].mm))*100)/100).toFixed(2);
     $('Clear').textContent='Wheel clearance over full rotation · pack ≥ '+mm('pack')+
       ' mm · hatch ≥ '+mm('hatch')+' mm · gates ≥ '+mm('gates')+' mm';
+    const fit=job.report.fit;
+    $('Mount').textContent=fit.hatch_mm.join(' \u00d7 ')+' mm hatch. Release four M3 \u00d7 12 side screws. Leave the four M3 \u00d7 8 end screws fitted.';
     function use(next){
       motion?.pose(motion.total);
       motion=next;
+      chassis.rotation.x=motion===bench?Math.PI:0;
       $('Step').replaceChildren();
       let passed=0;
       for(const [i,s] of motion.steps.entries()){
@@ -270,13 +276,16 @@ export function batteryView({parts,leads,renderer,frame,orbit,draw,read}){
     for(const b of $('Tools').querySelectorAll('button'))b.onclick=()=>{
       stop();
       if(b.value==='gate'){
-        use(bench);isolate(false);camera('nuts');render(0);return;
+        use(bench);isolate(false);camera(bench.steps[0].camera);render(0);return;
       }
       if(motion===bench)use(swap);
       isolate(b.value==='pack');camera(b.value);
       if(b.value==='pack'||b.value==='bay')render(motion.total);
       else render(at);
     };
+  }
+  function setupPower(json){
+    data=json;
     for(const [key,p] of Object.entries(data.scenarios))$('Mode').add(new Option(p.name,key));
     for(const k of ['Terminal','Monitor bus','Average','Peak','Energy','Run estimate']){
       const row=document.createElement('div'),val=document.createElement('b');
@@ -342,28 +351,31 @@ export function batteryView({parts,leads,renderer,frame,orbit,draw,read}){
       const i=Math.floor(Math.max(0,now-start)/(1000*data.dt*rate))%profile.values.length;
       if(i!==index)sample(i);
     }
-    if(direction){
-      render(at+direction*Math.max(0,now-prev)/1000,$('Follow').checked);
+    // A frame queued in the click's refresh cycle can predate the click.
+    if(direction&&now>prev){
+      render(at+direction*(now-prev)/1000,$('Follow').checked);
       prev=now;
-      if(at===0||at===motion.total)stop();
+      if(at===(direction>0?motion.total:0))stop();
     }
     schedule();
   }
   function close(){
     if(!open)return;
-    open=false;if(motion)stop();cancelAnimationFrame(animation);
+    open=false;chassis.rotation.x=0;if(motion)stop();cancelAnimationFrame(animation);
     motion?.pose(motion.total);
     $('Panel').hidden=$('Overlay').hidden=true;
   }
+  setupMotion(service);
   return {close,async open(){
     open=true;
     $('Panel').hidden=$('Overlay').hidden=false;
+    $('Home').click();
     try{
-      await (loading??=Promise.all([read('battery.json'),read('battery-service.json'),read('compact/service.bin','arrayBuffer')]).then(setup));
-      if(!open)return;
-      select($('Mode').value||'course');$('Home').click();
+      await (loading??=read('battery.json').then(setupPower));
+      if(open)select($('Mode').value||'course');
     }catch(err){
-      $('Note').textContent='Battery preview unavailable. '+err.message;
+      loading=null;
+      $('Note').textContent='Power traces unavailable. '+err.message;
       console.error(err);
     }
   }};

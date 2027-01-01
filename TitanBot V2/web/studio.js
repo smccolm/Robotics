@@ -21,6 +21,7 @@ const frames=[
   ['cameraAM','Camera','Pan assembly','The front view shows the camera guides, tilted lens and pan servo.','CAM2'],
   ['socketAQ','RF socket','Controller socket','The push-on coax connector seats on the controller module. Inspect the feed with the upper tray hidden.','RF'],
   ['coaxAQ','Antenna','Antenna feed','The coax follows the deck from the controller to the rear bulkhead. The roof and neighbouring leads are hidden.','RF'],
+  ['hatchY11','Battery hatch','Side-mounted battery hatch','The four screws along the sides release the 85 × 77 mm hatch. Leave the two screws at each end in place to retain the printed frame.','battery'],
   ['controlsAF','Controls','Rear controls','The two recessed levers sit behind a single printed guard. The pack leads enter the deck from below.','BAT1'],
   ['powerBA','Servo input','J3 socket','Two posts carry power and return directly from AA2 into J3. The terminal internals are an engineering estimate.','entry']
 ];
@@ -61,7 +62,7 @@ export function studio(inspect,boards){
       String(index+1).padStart(2,'0')+' / '+frames.length;
     if(series||location.hash.startsWith('#compact-studio?board='))
       history.replaceState(null,'',series?'#compact-studio?board='+card:'#compact-studio');
-    $('Inspect').textContent=lead==='pcb'?'Inspect PCB layers →':lead==='controller'?'Inspect controller in 3D →':lead==='dome'?'Inspect drive side →':lead==='root'?'Inspect hubcap →':lead==='wheel'?'Inspect wheel assembly →':['mount','feedback','built','plugs','j1','entry'].includes(lead)?'Inspect in 3D →':'Trace '+lead+' in 3D →';
+    $('Inspect').textContent=lead==='battery'?'Inspect battery bay \u2192':lead==='pcb'?'Inspect PCB layers →':lead==='controller'?'Inspect controller in 3D →':lead==='dome'?'Inspect drive side →':lead==='root'?'Inspect hubcap →':lead==='wheel'?'Inspect wheel assembly →':['mount','feedback','built','plugs','j1','entry'].includes(lead)?'Inspect in 3D →':'Trace '+lead+' in 3D →';
     document.getElementById('afTitle').textContent=title;
     document.getElementById('afDesc').textContent=desc;
     photo.alt=title+'. '+desc;
@@ -78,7 +79,7 @@ export function studio(inspect,boards){
   };
   photo.onload=()=>{$('Loading').textContent='';draw()};
   photo.onerror=()=>{$('Loading').textContent='Render unavailable'};
-  $('Inspect').onclick=()=>{const key=frames[index][4];if(key==='pcb')location.hash=selector.value==='AF01'?'view-deck':'view-deck?board='+selector.value;else if(key==='dome')location.hash='wheel-dome';else if(key==='root')location.hash='wheel-face';else if(key==='wheel')location.hash='wheel-assembled';else inspect(key)};
+  $('Inspect').onclick=()=>{const key=frames[index][4];if(key==='battery')location.hash='view-battery';else if(key==='pcb')location.hash=selector.value==='AF01'?'view-deck':'view-deck?board='+selector.value;else if(key==='dome')location.hash='wheel-dome';else if(key==='root')location.hash='wheel-face';else if(key==='wheel')location.hash='wheel-assembled';else inspect(key)};
   function advance(delta){
     if(index===pcbIndex&&location.hash.startsWith('#compact-studio?board=')){
       const count=selector.length-1;

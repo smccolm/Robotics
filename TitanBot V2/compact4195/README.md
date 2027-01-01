@@ -1,6 +1,6 @@
 # Compact V2 · 4195 engineering build
 
-[Protected MJ1 battery and removable bay](Battery.md) · [Y22 CAD](Y22.step) | [Printable gate](cad/Y12.stl) | [Hatch](cad/Y11.step) | [Keel](cad/Y01.step) · [Installation and removal](Y22.mp4). Use the current studio order lists. Charging is off-board only and pending hardware qualification.
+[Protected MJ1 battery and removable bay](Battery.md) · [Y22 CAD](Y22.step) | [Printable gate](cad/Y12.stl) | [85 × 77 mm hatch](cad/Y11.step) | [Plate study](studio/hatch.json) | [Keel](cad/Y01.step) · [Installation and removal](Y22.mp4). Use the current studio order lists. Charging is off-board only and pending hardware qualification.
 
 
 1 January 2027 · **P60 studio prototype, powered drive inhibited**

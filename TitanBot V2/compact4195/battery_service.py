@@ -1,15 +1,16 @@
 """Supported bottom service, checked against every P60 phase and the installed harness."""
 from collections import defaultdict
+import itertools
 import json
 import numpy as np
 from .check_service import kernel, scan, solids
 from .viewer_release import read, FAB, HERE, keyset
-from .service_motion import STATIONS, CORNERS, component, bay_group, battery_steps
+from .service_motion import FRAME_MOUNTS, STATIONS, CORNERS, component, bay_group, battery_steps
 from .wheel_clearance import INBOARD
 
 
 def inputs():
-    return keyset([HERE/"battery_service.py",HERE/"check_service.py",HERE/"service_check.cpp",
+    return keyset([HERE/"battery_service.py",HERE/"battery_cad.py",HERE/"Y22.step",HERE/"check_service.py",HERE/"service_check.cpp",
                    HERE/"service_motion.py",HERE/"wheel_clearance.py",HERE/"cad/Y12.stl",
                    FAB/"af-model.json",FAB/"compact-display.json",FAB/"service.json",FAB/"service.bin"])
 
@@ -31,7 +32,7 @@ def rotation_bounds(parts,steps):
     # triangle translated through an entire operation lies inside the AABB
     # of its six endpoint vertices, independent of easing and direction.
     wheel={p[0]:component(p)[:2] for p in parts if component(p).endswith((".wheel",".retainer"))}
-    check=[p for p in parts if p[0] in wheel or bay_group(p[0]) or p[0].startswith(("Bay/Y12","Bay/Y17"))]
+    check=[p for p in parts if p[0] in wheel or bay_group(p[0]) or p[0].startswith(("Bay/Y06","Bay/Y12","Bay/Y17","Bay/Y16"))]
     counts=dict.fromkeys(CORNERS,0)
     limits={k:{} for k in CORNERS}
     axes={}
@@ -88,39 +89,75 @@ def print_check(path):
     return dict(facets=facets,vertices=len(v),closed=True)
 
 
+def installed_fit():
+    """Check exported solids, including fixed pairs skipped by a motion sweep."""
+    from . import battery_cad as cad
+    shapes=cad.cq.importers.importStep(str(HERE/"Y22.step")).solids().vals()
+    names=[*cad.original(),*cad.parts()]
+    assert len(shapes)==len(names)==40
+    items={}
+    for shape,(name,_,source) in zip(shapes,names):
+        size=cad.bounds(shape)
+        assert np.allclose(size,cad.bounds(source),atol=.001),name
+        items[name]=(shape,size)
+    checks=skipped=0
+    for (a,(v,l)),(b,(f,h)) in itertools.combinations(items.items(),2):
+        # The connector pilot is a solid fit gauge inside the mating shell.
+        if {a,b}=={"PackLeads/XM_collar_1","PackLeads/XF_pilot_1"}:
+            skipped+=1
+            continue
+        checks+=1
+        if np.any(l[:3]+l[3:]<=h[:3]+1e-5) or np.any(h[:3]+h[3:]<=l[:3]+1e-5):continue
+        overlap=v.intersect(f).Volume()
+        assert overlap<1e-4,(a,b,overlap)
+    assert skipped==1
+    hatch=items["Bay/Y11_Hatch_1"][1][3:]
+    crowns=[d for name,(_,d) in items.items() if name.startswith("Bay/Y16_")]
+    assert len(crowns)==2 and np.allclose(hatch,[85,77,3])
+    assert all(np.allclose(d[[1,3,4,5]],[-24.5,3,49,2.5]) for d in crowns)
+    return dict(solids=len(items),checkedPairs=checks,matedGauges=skipped,
+                hatch_mm=hatch.round(3).tolist(),crown_mm=crowns[0][3:].round(3).tolist())
+
+
 def gate_build(parts):
-    """Inverted bare keel fixture. Start with the bar supported, pads fitted."""
+    """Inverted bare keel fixture. Support the frame with side and end liners bonded."""
     pick=[p for p in parts if p[0].startswith(("Bay/Y01","Bay/Y06","Bay/Y12","Bay/Y13","Bay/Y14","Bay/Y16","Bay/Y17"))]
     groups=defaultdict(list)
     centers={}
     for n,_,_,_,_,lo,d,*_ in pick:
-        unit={"Y01":"keel","Y17":"nuts","Y06":"mount"}.get(n[4:7],"frame")
+        unit={"Y01":"keel","Y16":"crown","Y06":"mount"}.get(n[4:7],"frame")
+        if n.startswith("Bay/Y17_"):
+            unit="sideNuts" if int(n.split("_")[-1])<=len(STATIONS) else "endNuts"
         groups[unit].append(n)
-        if unit=="mount":centers[n]=np.round((np.array(lo)+np.array(d)*32767.5)[:2],4).tolist()
-    assert len(centers)==4 and len(groups["nuts"])==8
+        if unit=="mount":
+            # Use the CAD axis for rotation. Tessellation can bias the mesh bounds.
+            axis=FRAME_MOUNTS[int(n.split("_")[-1])-1]
+            assert np.allclose((np.array(lo)+np.array(d)*32767.5)[:2],axis,atol=.002)
+            centers[n]=list(axis)
+    assert set(map(tuple,centers.values()))==set(FRAME_MOUNTS)
+    assert len(groups["sideNuts"])==len(groups["endNuts"])==8 and len(groups["crown"])==2
     steps=[
-        dict(fit="Hold inverted and seat four nuts nylon first",label="Recover four locknuts",
-             move={"nuts":[0,0,-15]},camera="nuts",seconds=2.5),
-        dict(fit="Close pockets with Y01 keel",label="Lift keel on inverted fixture",
-             move={"keel":[0,0,-26]},camera="trap",seconds=2.6),
+        dict(fit="Center both 49 mm crown pads under the lips",label="Peel off the crown pads",
+             move={"crown":[0,0,-24]},camera="crown",seconds=2.5),
+        dict(fit="Seat four side locknuts nylon first",label="Recover side locknuts",
+             move={"sideNuts":[0,0,-15]},camera="sideNuts",seconds=2.5),
+        dict(fit="Seat four end locknuts nylon first",label="Recover end locknuts",
+             move={"endNuts":[0,0,-15]},camera="endNuts",seconds=2.5),
+        dict(fit="Trap all eight nuts with the Y01 keel",label="Lift keel on inverted fixture",
+             move={"keel":[0,0,-68]},camera="trap",seconds=2.6),
         dict(fit="Secure frame with four M3 x 8 screws",label="Back out frame screws",
-             move={"mount":[0,0,-42]},camera="anchor",seconds=4.2)]
-    # The old fixed Y06 screw solids have a major diameter, the print
-    # carries tap pilots. Only admit those four explicit thread interfaces.
+             move={"mount":[0,0,-84]},camera="anchor",seconds=4.2)]
     dll,triangles=kernel(pick)
     pos=np.zeros((len(pick),3))
     result=np.empty((len(pick)**2,3))
-    threaded=[]
     for op in reversed(steps):
         names=groups[next(iter(op["move"]))]
         delta=np.array([next(iter(op["move"].values())) if p[0] in names else [0,0,0] for p in pick],float)
         for i,j,t in result[:dll.rigid(pos,delta,result)]:
             a,b=pick[int(i)][0],pick[int(j)][0]
-            if a not in centers or b not in groups["frame"] or not b.startswith("Bay/Y12"):
-                raise ValueError(("Bench motion",a,b,t))
-            threaded.append(a)
+            raise ValueError(("Bench motion",a,b,t))
         pos+=delta
-    return dict(groups=groups,steps=steps,centers=centers,thread_interfaces=threaded,triangles=triangles)
+    return dict(groups=groups,steps=steps,centers=centers,engagement=5,triangles=triangles)
 
 
 def run():
@@ -134,6 +171,7 @@ def run():
     print(report["wheel"],errors,flush=True)
     assert report["wheel"]["minimum_mm"]>=3 and not errors
     report["gate"]=print_check(HERE/"cad/Y12.stl")
+    report["fit"]=installed_fit()
     job["bench"]=gate_build(parts)
     job["groups"].pop("fixed")
     job.pop("anchors")

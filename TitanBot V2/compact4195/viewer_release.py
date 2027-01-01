@@ -52,7 +52,7 @@ def assets(reference):
         paths["/"+name]=HERE/"cad"/name
     paths["/battery.js"]=ROOT/"web/battery.js"
     paths["/battery-study.md"]=HERE/"Battery.md"
-    for name in ("battery.json","battery-service.json","battery-duty.csv","battery-screen.csv","battery-traces.csv","battery-sag.csv"):
+    for name in ("hatch.json","battery.json","battery-service.json","battery-duty.csv","battery-screen.csv","battery-traces.csv","battery-sag.csv"):
         paths["/"+name]=FAB/name
     paths["/service4195.js"]=ROOT/"web/service4195.js"
     paths["/flex4195.js"]=ROOT/"web/flex4195.js"
@@ -164,7 +164,7 @@ def inventory(paths):
         "rig.py","compact_cards.py","compact_pcb.py","lab.py"))
     from .battery import inputs as battery_inputs
     tracked.update(ROOT.parent/name for name in battery_inputs())
-    tracked.update((HERE/"battery_service.py",ROOT/"fabrication/series/Y01.step",HERE/"battery_cad.py",ROOT/"fabrication/series/Series.step",ROOT/"fabrication/series/Leads.step",
+    tracked.update((HERE/"battery_service.py",HERE/"hatch_fea.py",ROOT/"fabrication/series/Y01.step",HERE/"battery_cad.py",ROOT/"fabrication/series/Leads.step",
                     ROOT/"bench/battery_movie.cjs"))
     return keyset(tracked)
 
@@ -184,6 +184,8 @@ def validate(paths):
     motion=read("service")
     if motion["inputs"]!=inputs() or motion["digest"]!=digest(FAB/"service.bin"):
         raise ValueError("Rebuild cable motion and rerun the assembly sweep")
+    from .hatch_fea import inputs as hatch_inputs
+    if read("hatch")["inputs"]!=hatch_inputs():raise ValueError("Rebuild the hatch stiffness study")
     from .battery_service import inputs as bay_inputs
     if read("battery-service")["inputs"]!=bay_inputs():raise ValueError("Refresh battery service sweep")
     if read("gravity")["inputs"]!=support_inputs():
@@ -209,7 +211,7 @@ def validate(paths):
             raise ValueError("P60 print kit mismatch "+url)
     stills=read("compact-studio")
     keys={"card"+n for n in read("compact-cards")["boards"]}
-    keys.update("""pcbAF wheelRoot wheelDome wheelCompact motorAZ feedback service powerBA probeBE hostBD
+    keys.update("""hatchY11 pcbAF wheelRoot wheelDome wheelCompact motorAZ feedback service powerBA probeBE hostBD
         servoAZ compactAF cameraAM terminalsAM controlsAF wiringAF coaxAQ controllerB10 socketAQ
         cradleAH tapAK jointAK""".split())
     if stills.keys()!=keys:raise ValueError("Incomplete studio catalog")

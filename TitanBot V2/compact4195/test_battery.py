@@ -38,7 +38,11 @@ class Battery(unittest.TestCase):
             for item in ("pack","gates","hatch","screws","BAT"):
                 self.assertGreaterEqual(r["wheel"]["bounds"][wheel][item]["mm"],3)
         self.assertEqual(bay["bench"],gate_build(parts))
-        self.assertEqual(set(bay["bench"]["thread_interfaces"]),set(bay["bench"]["centers"]))
+        self.assertEqual(bay["bench"]["engagement"]/bay["pitch"],10)
+        self.assertEqual([next(iter(s["move"])) for s in bay["bench"]["steps"]],
+                         ["crown","sideNuts","endNuts","keel","mount"])
+        self.assertEqual(r["fit"],dict(solids=40,checkedPairs=779,matedGauges=1,
+                                      hatch_mm=[85,77,3],crown_mm=[3,49,2.5]))
         self.assertEqual(r["gate"],print_check(HERE/"cad/Y12.stl"))
         self.assertEqual(len(bay["fasteners"]),4)
         self.assertEqual(bay["engagement"]/bay["pitch"],12)
@@ -56,14 +60,22 @@ class Battery(unittest.TestCase):
 
     def test_gate_and_nut_fit(self):
         import cadquery as cq
-        from .battery_cad import HERE, STATIONS, fasteners
+        from .battery_cad import HERE, STATIONS, FRAME_MOUNTS, FORK_HEADS, fasteners, socket_screw, bounds
         load=lambda key:cq.importers.importStep(str(HERE/"cad"/(key+".step"))).val()
         gate,door,keel=map(load,("Y12","Y11","Y01"))
         self.assertTrue(gate.isValid() and len(gate.Solids())==1)
         nut,insert,screw=fasteners()
-        for x,y in STATIONS:
+        self.assertEqual(bounds(door)[3:].round(3).tolist(),[85,77,3])
+        self.assertEqual(set(STATIONS),{(x,y) for x in (-36,36) for y in (-22,22)})
+        for x,y in FORK_HEADS:
+            gauge=cq.Solid.makeCylinder(2.59,5,(x,y,-4))
+            self.assertAlmostEqual(door.distance(gauge),.01,places=3)
+        short=socket_screw(8,0)
+        for x,y in (*STATIONS,*FRAME_MOUNTS):
             shift=(x,y,0)
-            fastener=screw.translate(shift)
+            fastener=(screw if (x,y) in STATIONS else short).translate(shift)
+            seat=door if (x,y) in STATIONS else keel
+            self.assertAlmostEqual(seat.distance(fastener),0,places=3)
             # The frame locates the hex with 0.15 mm across each flat.
             hexnut=nut.translate(shift)
             self.assertAlmostEqual(gate.distance(hexnut),.15,places=3)
@@ -77,6 +89,40 @@ class Battery(unittest.TestCase):
             self.assertGreater(hexnut.translate((0,0,-1)).intersect(keel).Volume(),1)
             self.assertGreater(hexnut.translate((0,0,1)).intersect(gate).Volume(),1)
             self.assertGreater(hexnut.rotate(shift,(x,y,1),30).intersect(gate).Volume(),.1)
+
+    def test_retained_heads(self):
+        # Check the whole vertical withdrawal against the installed head
+        # envelopes, including fasteners outside the battery STEP.
+        import cadquery as cq
+        from .battery_cad import HERE
+        door=cq.importers.importStep(str(HERE/"cad/Y11.step")).val()
+        counts=Counter()
+        for name,_,_,_,_,lo,step,*_ in read("af-model")["parts"]:
+            family=name.split("_")[0]
+            minimum={"Base/M2x8":.70,"Base/M3x8":.99,"Bay/Y06":.80}.get(family)
+            if not minimum or lo[2]>=0:continue
+            dx,dy=[d*65535 for d in step[:2]]
+            x,y=lo[0]+dx/2,lo[1]+dy/2
+            if abs(x)>45 or abs(y)>43:continue
+            head=cq.Solid.makeCylinder(max(dx,dy)/2,3,(x,y,-3))
+            self.assertGreaterEqual(door.distance(head),minimum-.002,name)
+            counts[family]+=1
+        self.assertEqual(counts,{"Base/M2x8":4,"Base/M3x8":4,"Bay/Y06":4})
+
+    def test_side_hatch_stiffness(self):
+        from .hatch_fea import inputs as fea_inputs
+        fea=read("hatch")
+        self.assertEqual(fea["inputs"],fea_inputs())
+        self.assertGreater(fea["deflection_reduction_pct"],60)
+        self.assertGreater(fea["stiffness_gain_pct"],9)
+        for name in ("end_reference","side"):
+            data=fea[name]
+            self.assertEqual(len(data["mesh"]),3)
+            self.assertLess(max(data["relative_change"].values()),.01)
+
+    def test_assembled_step(self):
+        from .battery_service import installed_fit
+        self.assertEqual(read("battery-service")["report"]["fit"],installed_fit())
 
     def test_duty(self):
         with (FAB/"battery-duty.csv").open() as f:
