@@ -118,7 +118,7 @@ def is_interface(a,b):
     if a.startswith("Base/Monitor_CB2-5_"):return b=="AF08"
     if a=="AV_screw":return b in ("AV_nut","AV_board")
     if a.startswith("PostTop_"):return b.startswith("Post_")
-    return "/Axle_lock" in a and b.startswith(a[:3]+"Axle_stud")
+    return "/Wheel_screw_" in a and b == a.replace("/Wheel_screw_", "/Wheel_nut_")
 
 def scan(plan,blob,wires,parts,installed=False,built=None):
     dll,triangles=built or kernel(parts)

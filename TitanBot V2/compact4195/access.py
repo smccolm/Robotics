@@ -5,6 +5,17 @@ from compact_audit import installed
 def verify():
     record,parts=installed()
     rows=[]
+    # Replace superseded TT bodies, cradle feet and stock plate with the
+    # same solids used by the station STEP and the deployed mesh.
+    parts={k:v for k,v in parts.items() if not re.search('/TT_|^AH01-|^Bay/Y01_',k)}
+    def current(name):
+        return cq.importers.importStep(str(out/(name+".step"))).val()
+    parts["Bay/Y01"]=current("Y01")
+    housing=current("TT-gearbox")
+    for key in corners:
+        parts["AH01-"+key]=current(key+"-Cradle")
+        parts[key+"/TT_housing"]=motor.gearbox(housing,key)
+        parts[key+"/TT_tail"]=cq.Compound.makeCompound([p for _,_,p in motor.solids(key)])
     bounds={n:p.BoundingBox() for n,p in parts.items()}
     def examine(tag,tool,accept,shift=None):
         hits=[]
@@ -46,8 +57,13 @@ def verify():
         # Axisymmetric swept volumes include every roller angle.
         examine(name+" pickup",swept(6,5.925,12.925,46.65,47.45),moving)
         examine(name+" pickup wing",swept(7.2,5.7,15.9,35.05,46.55),moving)
-        examine(name+" PH pull",block(sx*119,sy*25,44,7.4,15.2,39.6),fixed)
-        examine(name+" tail",block(sx*119,sy*25,15.1,8,15,18),fixed)
+        # Grip the exposed flange across X. Keep the sleeve outside the
+        # shroud. The internal contact stroke is tested in check_service.
+        x,y,_=motor.terminal(name,0)
+        pull=block(x,y+sy*(1-motor.PULL)/2,z,6.5,1+motor.PULL,15.8)
+        other=lambda n:fixed(n) and n!=name+"/TT_tail"
+        examine(name+" PH pull",pull,other)
+        examine(name+" tail",parts[name+"/TT_tail"],other)
     for end,s in [('F',1),('R',-1)]:
         # Move vertically with plugs attached. Screws are out before lifting.
         examine(end+" axle board",block(s*43.9,0,36.8,1.6,27.8,66),fixed)

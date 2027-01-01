@@ -2,10 +2,15 @@
 import numpy as np
 from .service_motion import DOCKS,CORNERS
 
+# The removable P60 extends 14.18 mm inboard. Preserve extra margin
+# on the chassis-side swept cylinder for tolerances and quantisation.
+INBOARD = 46.17
+
+
 def distance(x,y,z):
     # Each full wheel sits inside a round half-infinite cylinder. Round out
     # the envelope for mesh quantisation. The shaft itself is checked as CAD.
-    axial=np.maximum(0,46.68-y)
+    axial=np.maximum(0,INBOARD-y)
     radial=np.maximum(0,np.hypot(60.4-x,z-15.2)-30.01)
     return np.hypot(axial,radial)
 
@@ -23,7 +28,7 @@ def sweep(plan,blob,wires,parts):
             sx=1 if group[0]=="F" else -1
             sy=1 if group[1]=="L" else -1
             z=15.1 if sx*sy==1 else 15.2
-            assert (sy*v[:,1]).min()>=46.68
+            assert (sy*v[:,1]).min()>=INBOARD
             assert np.hypot(v[:,0]-sx*60.4,v[:,2]-z).max()<=30.01
             assert all(s["move"].get(group,[0,0,0])[1]*sy>=0 and
                        s["move"].get(group,[0,0,0])[::2]==[0,0] for s in plan["steps"])

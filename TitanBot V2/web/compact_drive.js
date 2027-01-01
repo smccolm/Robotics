@@ -33,10 +33,12 @@ function runningGear(group){
     if(i<0 || /^AD|^TT_(?!shaft)/.test(tag))continue;
     const {hub,shaft,rollers,origin}=pivots[i];
     part.position.sub(origin);
-    if(/^(Roller|Core)_/.test(tag)){
-      const {g}=rollers[Number(tag.split('_').at(-1))-1];
+    if(/^(Roller|Core|Inner_bush|Outer_bush)_/.test(tag)){
+      // The right module is rotated 180 degrees about the chassis vertical.
+      const j=Number(tag.split('_').at(-1))-1;
+      const {g}=rollers[i%2?(9-j)%9:j];
       part.position.sub(g.position);g.add(part);
-    }else if(/^Axle_/.test(tag))shaft.add(part);
+    }else if(/^(Axle_shaft|Target|Drive|Magnet|Wheel_nut)_/.test(tag))shaft.add(part);
     else hub.add(part);
   }
   return s=>pivots.forEach(({hub,shaft,rollers,origin},i)=>{

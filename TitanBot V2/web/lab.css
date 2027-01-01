@@ -903,8 +903,19 @@ article .row a {
 #ahFit div:last-child button {flex:auto}
 #ahGaps output {font-size:12px;font-weight:bold}
 #ahPlot {display:block;width:100%}
-#akPanel a {margin-right:12px;font-size:13px;color:var(--green)}
-#akPanel p {font-size:13px}
+#akPanel a {font-size:12px;color:var(--green);padding:0 6px;min-height:32px;white-space:nowrap}
+#akPanel .afActions {flex-wrap:wrap}
+#afInfo #akPanel p {font-size:13px;margin:10px 0}
+#afInfo:has(#akPanel:not([hidden])) {gap:10px;padding:17px}
+#afInfo:has(#akPanel:not([hidden])) #afFacts div {padding:7px 0}
+#akPanel button {padding:0 4px;white-space:nowrap}
+#akPanel button[aria-pressed=true] {background:#193739;border-color:var(--green);color:var(--green)}
+#motorPanel button {font-size:12px;min-height:34px;padding:0 5px}
+#motorPanel button[aria-pressed=true] {background:#193739;border-color:var(--green);color:var(--green)}
+#motorPanel a {font-size:12px;color:var(--green);white-space:nowrap}
+#afInfo #motorNote {font-size:13px;margin:12px 0}
+#afInfo:has(#motorPanel:not([hidden])) {padding:16px;gap:9px}
+#afInfo:has(#motorPanel:not([hidden])) #afFacts div {padding:6px 0}
 #ajPanel {gap:9px}
 @media(max-width:1040px),(max-height:730px){
   #afStage:has(#ahFit:not([hidden])) {height:auto;display:flex;flex-direction:column}
@@ -1223,6 +1234,23 @@ article .row a {
 #wheelStress select {min-width:0;font-size:12px;padding:8px}
 #wheelScale {height:9px;grid-column:1/-1;border-radius:4px;margin-top:7px}
 #wheelStress .scaleTicks {display:flex;grid-column:1/-1;justify-content:space-between;font-size:12px;color:#bed1df}
+#wheel:has([data-wheel="drop"][aria-pressed="true"]) #wheelInfo {gap:10px;padding:17px}
+#wheel:has([data-wheel="drop"][aria-pressed="true"]) #wheelReadings {gap:6px;font-variant-numeric:tabular-nums}
+#wheel:has([data-wheel="drop"][aria-pressed="true"]) #wheelProvenance {color:#ffd5a3}
+#wheelField {position:absolute;z-index:1;bottom:14px;left:17px;pointer-events:none;
+  background:#0d1a27e8;border:1px solid #a2bfd54d;padding:11px 13px;border-radius:10px;
+  width:min(232px,65%);font-size:12px;color:#edf6ff}
+#wheelField div:last-child,#wheelCurves,#wheelChartTime,#wheelInspect {display:flex;justify-content:space-between;gap:7px}
+#wheelRamp {height:9px;border-radius:3px;margin:7px 0 4px}
+#wheelImpact {display:grid;gap:6px;min-width:0;font-size:12px;color:#c8d8e7}
+#wheelImpact select {width:100%}
+#wheelPlot {width:100%;cursor:crosshair;touch-action:none}
+#wheelInspect button {flex:1;padding-inline:5px}
+#wheelCurves {margin-top:7px}
+#wheelCurves span:first-child {color:#ffba75}
+#wheelCurves span:nth-child(2) {color:#78e9df}
+#wheelCurves span:last-child {margin-left:auto}
+#wheelChartTime {font-size:11px;color:#a8bdcd}
 #wheelInfo [aria-pressed=true],#demoViews [aria-pressed=true] {background:#1c393a;color:var(--green);border-color:var(--green)}
 #wheelReadings {display:grid;gap:9px;font-size:13px}
 #wheelReadings div,#wheelTransport div,#demoPanel label {display:flex;justify-content:space-between;align-items:center;gap:7px;color:#9db1c2}

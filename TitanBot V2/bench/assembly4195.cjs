@@ -61,7 +61,14 @@ const assert=require('node:assert/strict');
     await $('#qHome').click();
     await $('#qFilter').selectOption('probes');
     assert.match(await $('#qReport').innerText(),/· 0 overlap flags/);
-    assert.match(await $('#qWheelGap').textContent(),/20\.95 mm|20\.96 mm/);
+    const {report}=await (await page.request.get(new URL('/service.json',page.url()).href)).json();
+    const {hardware,movingJackets}=report.wheelBounds;
+    const gap=await $('#qWheelGap').textContent();
+    for (const [values,limit] of [[hardware,20],[movingJackets,0]]){
+      const min=Math.min(...Object.values(values));
+      assert.ok(Number.isFinite(min)&&min>=limit&&min>0);
+      assert.ok(gap.includes((Math.floor(min*100)/100).toFixed(2)+' mm'),gap);
+    }
     assert.ok(await $('#qNextOverlap').isDisabled());
     await $('#qFilter').selectOption('all');
     await $('#qNextOverlap').click();
@@ -94,7 +101,12 @@ const assert=require('node:assert/strict');
       }finally{r.render=render}
     });
     console.log('Chapters in each direction',result);
-    assert.equal(result,48);
+    assert.equal(result,52);
+    await choose('FL.PH · pull inboard');
+    assert.deepEqual((await state())[4],[0,-2.65,0]);
+    await choose('FR.PH · pull inboard');
+    const parked=(await state())[4];
+    assert.ok(Math.abs(parked[0]+7.8)<1e-6 && Math.abs(parked[1]-.8)<1e-6 && parked[2]===0);
     await choose('AXR · ZH group');
     const mid=await state();
     assert.equal(mid[0],93);

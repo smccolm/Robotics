@@ -114,6 +114,26 @@ def drawing():
                 '</g></svg>'])
     put(HERE/'ports.svg','\n'.join(svg)+'\n')
 
+def impact_parts(make):
+    """Finish dimensions and volume of the imported 4195 matched set."""
+    for r in make:
+        code=r["id"]
+        if code.startswith(("O01-","O02-")):
+            blind=code.startswith("O01")
+            r.update(material="Ti-6Al-4V Grade 5",solid="cad/wheel/"+r["solid"],
+                     x_mm=56.8554 if blind else 56.9793,y_mm=56.6285 if blind else 56.8079,
+                     z_mm=18.2176 if blind else 15.8747,volume_mm3=9357.5281 if blind else 8693.7405,
+                     route="LPBF, stress relieve and finish machine from oversize stock. Gauge R0.60 roots, registers and all seats. "+
+                     ("Finish blind bore to 16.08 mm station." if blind else
+                      "Cut RH M2.5 x 0.25. Finish pocket diameter 3.02. Gauge full lip."),
+                     supplier="Metal AM and precision finishing RFQ")
+        if code=="O03":
+            r.update(solid="cad/wheel/O03.step",x_mm=2.82,y_mm=2.82,z_mm=31.79,volume_mm3=100.3581,
+                     route="Matched 4195 axle. Turn, age, grind. RH M2.5 x 0.25, five turns. 1.36 AF socket. Inspect 0.22 recess. Qualify bending and torque before use.")
+        if code=="O05":
+            r.update(material="Cast polyurethane 95A candidate",route="Fill all six keys. Gauge full tread envelope. Measure compression and shear adhesion before use.")
+
+
 def procurement():
     remove="AA-J3 AK02 BD01 BD03 BD04 BD05 BD06 AU03 B35 AV03 B01 B04 B56 B66 B68 B69 BE01 BE02 AV05 AW01 AFH0 AFP0 AFT AFW1 AT01 AGB6 B36".split()
     buy=[r for r in read(original/"buy.csv") if r['id'] not in remove]
@@ -190,9 +210,11 @@ def procurement():
         new(name,k,n,"FR4",f"{layers} layers 35 um each"+(". Fill and cap thermal vias. Mark L or S" if k=="AG01" else ""),
             f"boards/{k}/{k}.kicad_pcb")
     for r in make:
+        if r["id"]=="Y01":r.update(solid="cad/Y01.step",route="Route 3 mm G10 with four 1.1 mm deep motor pockets. Check 1.9 mm webs.")
         if r["id"]=="AA01":r.update(x_mm=33.5,y_mm=69.115,z_mm=1.57)
         if r["id"]=="Q01":r.update(x_mm=33.5,y_mm=17,z_mm=1.6)
         if r["id"]=="Z02":r.update(x_mm=19.5,y_mm=58,z_mm=1.6)
+    impact_parts(make)
     write("make.csv",make)
 if __name__=="__main__":
     schedule()

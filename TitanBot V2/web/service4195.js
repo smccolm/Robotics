@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {verifyBinary} from '/installed.js';
+import {pitch,engagement} from '/wheel_sequence.js';
 import {flexible} from '/flex4195.js';
 
 const $=id=>document.getElementById(id);
@@ -46,7 +47,7 @@ export async function installation(parts,leads,viewer){
   }
   function stop(){
     pause();bench.exit(false);
-    for(const [m,p] of base)m.position.copy(p);
+    for(const [m,p,,q] of base){m.position.copy(p);if(q)m.quaternion.copy(q)}
     for(const c of clips.values())if(c.home){
       c.mesh.geometry=c.home;c.mesh.position.set(0,0,0);c.home=null;
     }
@@ -55,7 +56,8 @@ export async function installation(parts,leads,viewer){
   function open(view){
     id=view;panel.hidden=!names.includes(id);
     if(panel.hidden)return;
-    base=parts.map(m=>[m,m.position.clone(),owner.get(m.name)]);
+    base=parts.map(m=>[m,m.position.clone(),owner.get(m.name),
+      m.name.includes('/Wheel_screw_')?m.quaternion.clone():null]);
     for(const c of clips.values())c.home=c.mesh.geometry;
     const shown=new Set(base.filter(([m])=>m.visible).map(x=>x[2]));
     range=steps.map((s,i)=>i).filter(i=>id==='built'||Object.keys(steps[i].move).some(g=>shown.has(g)));
@@ -75,9 +77,13 @@ export async function installation(parts,leads,viewer){
     const current={...offsets};
     for(const [key,d] of Object.entries(step.move))
       current[key]=d.map((v,j)=>v*t+(offsets[key]||zero)[j]);
-    for(const [m,p,key] of base){
+    for(const [m,p,key,q] of base){
       const d=current[key]||zero;
       m.position.set(p.x+d[0],p.y+d[1],p.z+d[2]);
+      if(q){
+        m.quaternion.copy(q);
+        m.rotateZ(Math.min(engagement,Math.abs(d[1]))*2*Math.PI/pitch);
+      }
     }
     for(const [name,c] of clips){
       const mesh=c.mesh;
@@ -239,7 +245,7 @@ function gravityBench({scene,chassis,frame,draw,cam,orbit,getWidth},parts,gravit
     for(const m of parts){
       const member=m.name.startsWith('Dock/'+key+'/');
       const selected=member&&!/\/(header|pin\d+)$/.test(m.name);
-      if(!member&&m.name!=='AF01'&&!/^[FR][LR]\/(Hub|Roller|Rim|Wheel_|Spider|Axle|Core|Outer|Blind)/.test(m.name))continue;
+      if(!member&&m.name!=='AF01'&&!/^[FR][LR]\/(Roller|Rim|Wheel_|Face|Axle|Core|Outer|Inner|Drive|Pin|Target|Magnet)/.test(m.name))continue;
       const clone=m.clone();
       clone.matrixAutoUpdate=false;
       clone.matrix.copy(m.matrixWorld);clone.visible=true;

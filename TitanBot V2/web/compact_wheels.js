@@ -1,10 +1,9 @@
 import * as T from 'three';
 import {wheelAssets} from '/installed.js';
-import {postStudy} from '/post_stress.js';
-import {openBearing} from '/compact_bearing.js';
 import {OrbitControls} from '/OrbitControls.js';
 import {contact,softboxes} from '/studio_light.js';
-import {assemblyPose,chapters,explodedPose} from '/wheel_sequence.js';
+import {assemblyPose,chapters,explodedPose,displacement,pitch,engagement,duration as assemblyTime} from '/wheel_sequence.js';
+import {postLoads} from '/drop.js';
 
 const $=id=>document.getElementById('wheel'+id);
 const tabs=[...document.querySelectorAll('[data-wheel]')];
@@ -14,126 +13,32 @@ const rad=Math.PI/180,vec=(...p)=>new T.Vector3(...p);
 const clamp=t=>Math.max(0,Math.min(1,t));
 const slow=t=>clamp(t)**2*(3-2*clamp(t));
 const formats={
-  assembled:[['complete','Mounted'],['rim','Wheel only'],['ear','Roller support'],['dome','Blind post']],
-  cutaway:[['outer','Outer root'],['inner','Inner root'],['roller','Roller'],['gap','Tread gap'],['keys','Keyways'],['bearing','Bearing'],['rolling','Bearing motion'],['blind','Blind end'],['thread','Threaded end'],['axle','Hub & axle'],['bolt','Rim register'],['seat','Cap seat']],
-  exploded:[['full','All parts'],['wheel','Wheel'],['roller','Roller'],['stack','Axle stack']],
-  mesh:[['wheel','Wheel'],['tread','Roller'],['core','Resin core'],['pin','Pin thread'],['face','Hubcap'],['stress','Post stress']],
+  assembled:[['complete','Mounted'],['rim','Wheel only'],['ear','Roller support'],['dome','Drive side'],['face','Hubcap']],
+  cutaway:[['axle','Drive hex'],['bolt','Through screw'],['seat','Cap seat'],['roller','Roller'],['bearing','Bronze sleeve'],['rolling','Sleeve motion'],['keys','Keyways'],['gap','Tread gap'],['blind','Blind seat'],['outer','Pin stop'],['inner','Post root'],['pickup','Pickup']],
+  exploded:[['full','All parts'],['wheel','Wheel'],['roller','Roller'],['stack','Carrier']],
+  mesh:[['wheel','Wheel'],['rim','Printed rim'],['tread','Silicone'],['core','Resin core'],['pin','Smooth pin'],['face','Hubcap'],['stress','Post stress']],
+  drop:[['outer','Outer post'],['inner','Inner post']]
 };
 let init;
 export function startWheels(){return init??=build()}
+const rollerPart=k=>['core','silicone','bush','rod'].includes(k);
+const carrier=k=>['shaft','nut','magnet','drive','target'].includes(k);
+const across=['axle','bolt','seat','pickup'];
 
-// Paint the socket in its local coordinates, so reverse scrubbing, pausing
-// and orbiting cannot move the witness mark independently of the tool.
-function socketFinish(){
-  const c=document.createElement('canvas');
-  c.width=c.height=1024;
-  const g=c.getContext('2d');
-  g.scale(c.width,c.height);
-  g.fillStyle='#ec8430';g.fillRect(0,0,1,1);
-  const dark='#192832',light='#fff8db';
-  // One continuous helix remains readable even from the side. The single
-  // white index on the end collar distinguishes a full turn from a half.
-  for(const [width,color] of [[.165,dark],[.048,light]]){
-    g.fillStyle=color;
-    for(const x of [-.435,.565,1.565]){
-      g.beginPath();g.moveTo(x-width/2,.16);g.lineTo(x+width/2,.16);
-      g.lineTo(x+1+width/2,.89);g.lineTo(x+1-width/2,.89);g.fill();
-    }
-  }
-  g.fillStyle=dark;g.fillRect(0,0,1,.13);g.fillRect(0,.92,1,.025);
-  g.fillStyle=light;g.fillRect(.522,0,.086,.13);
-  const map=new T.CanvasTexture(c);
-  map.wrapS=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace;
-  return new T.MeshStandardMaterial({map,metalness:.25,roughness:.35});
-}
-
-function socketUV(geometry){
-  // Split the UV seam without changing the CAD surface or adding thickness.
-  const geo=geometry.toNonIndexed(),p=geo.attributes.position;
-  geo.computeBoundingBox();
-  const {min,max}=geo.boundingBox;
-  const uv=new T.BufferAttribute(new Float32Array(p.count*2),2);
-  for(let i=0;i<p.count;i+=3){
-    const corners=[i,i+1,i+2];
-    const u=corners.map(j=>.5+Math.atan2(p.getY(j),p.getX(j))/(2*Math.PI));
-    const seam=Math.max(...u)-Math.min(...u)>.5;
-    const bore=corners.every(j=>Math.hypot(p.getX(j),p.getY(j))<max.x-.01);
-    corners.forEach((j,k)=>{
-      if(bore)uv.setXY(j,.25,.94);
-      else uv.setXY(j,u[k]+(seam&&u[k]<.5?1:0),(p.getZ(j)-min.z)/(max.z-min.z));
-    });
-  }
-  geo.setAttribute('uv',uv);
-  return geo;
-}
-
-// Match compact_wheel.section and compact_root_sections.sample. In these
-// local frames +Z points out of the cut, independent of the orbit camera.
 function sectionFrame(option,hand){
   const frame=new T.Matrix4(),back=new T.Plane(vec(0,0,1),0);
   const bounds=[];
-  const crop=(x0,x1,y0,y1,depth)=>{
-    back.constant=depth;
-    bounds.push(new T.Plane(vec(1,0,0),-x0),new T.Plane(vec(-1,0,0),x1),
-      new T.Plane(vec(0,1,0),-y0),new T.Plane(vec(0,-1,0),y1),back);
-  };
-  if(option==='outer'||option==='inner'){
-    const side=option==='outer'?1:-1;
-    frame.makeRotationY(side*90*rad)
-      .multiply(new T.Matrix4().makeTranslation(0,-18.70,-side*11.22))
-      .multiply(new T.Matrix4().makeRotationZ(hand*side*24.38*rad));
-    crop(-7,6,-4,10,6);
-  }else if(option==='keys'){
+  if(across.includes(option))frame.makeRotationY(90*rad);
+  else if(option==='keys'){
     frame.makeRotationY(-45*hand*rad).setPosition(0,-24.8,0);
     bounds.push(back);
-  }else if(['roller','gap','blind','thread','bearing'].includes(option)){
-    frame.makeRotationY((hand>0?45:135)*rad).setPosition(0,-24.8,0);
-    crop(-19,19,-8.1,6,6);
-  }else if(option!=='rolling'){
-    frame.makeRotationY(90*rad).setPosition(12,0,0);
+  }else{
+    // The section X axis runs along the smooth pin, outboard to the right.
+    frame.makeRotationY((90-45*hand)*rad).setPosition(0,-24.8,0);
+    back.constant=6;bounds.push(back);
   }
   return {frame,bounds,back};
 }
-
-// The installed MR52ZZ is a single indexed mesh. Weld coincident face
-// boundaries, then use the same solid-volume ranking as compact_wheel.py
-// to keep the four section colors even when the slice misses a race.
-function bearingSections(geo){
-  const p=geo.attributes.position,idx=geo.index.array;
-  const parent=new Uint32Array(p.count),vertices=new Map();
-  for(let i=0;i<p.count;i++){
-    const key=p.getX(i)+','+p.getY(i)+','+p.getZ(i);
-    if(!vertices.has(key))vertices.set(key,i);
-    parent[i]=vertices.get(key);
-  }
-  function root(i){
-    while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i]}
-    return i;
-  }
-  for(let i=0;i<idx.length;i+=3){
-    const a=root(idx[i]);
-    parent[root(idx[i+1])]=a;
-    parent[root(idx[i+2])]=a;
-  }
-  const components=new Map(),a=vec(),b=vec(),c=vec();
-  for(let i=0;i<idx.length;i+=3){
-    const id=root(idx[i]);
-    if(!components.has(id))components.set(id,{indices:[],volume:0});
-    const solid=components.get(id);
-    solid.indices.push(idx[i],idx[i+1],idx[i+2]);
-    a.fromBufferAttribute(p,idx[i]);b.fromBufferAttribute(p,idx[i+1]);c.fromBufferAttribute(p,idx[i+2]);
-    solid.volume+=a.dot(b.cross(c));
-  }
-  const solids=[...components.values()].sort((a,b)=>Math.abs(a.volume)-Math.abs(b.volume));
-  if(solids.length!==11)throw Error('Expected eleven installed MR52ZZ solids.');
-  return [['balls',0,6],['shields',6,8],['cage',8,9],['rings',9,11]].map(([name,start,end])=>{
-    const g=new T.BufferGeometry();
-    g.setAttribute('position',p);g.setAttribute('normal',geo.attributes.normal);
-    g.setIndex(solids.slice(start,end).flatMap(s=>s.indices));
-    return [name,g];
-  });
-}
-
 // At grazing angles a pixel center can be outside a subpixel triangle.
 // Interpolate the clipping distance at a covered MSAA sample instead.
 function clipAtSample(shader){
@@ -155,9 +60,10 @@ function clippedSection(group,solids,option,hand){
   const masks=new Map();
   for(const {geo,finish,cut,source,trim} of solids){
     const planes=trim?[plane,...bounds]:[plane];
-    const skin=finish.clone();
-    skin.side=T.FrontSide;skin.clippingPlanes=planes;
-    materials.push(skin);
+    const surface=m=>{
+      const s=m.clone();s.side=T.FrontSide;s.clippingPlanes=planes;materials.push(s);return s;
+    };
+    const skin=Array.isArray(finish)?finish.map(surface):surface(finish);
     const obj=new T.Mesh(geo,skin);
     obj.matrixAutoUpdate=false;
     if(source){
@@ -174,7 +80,7 @@ function clippedSection(group,solids,option,hand){
         masks.set(face,mask);materials.push(mask);
       }
       const stencil=new T.Mesh(geo,masks.get(face));
-      const fill=(face===plane?cut:finish).clone();
+      const fill=(face===plane?cut:(skin[0]??skin)).clone();
       fill.side=T.FrontSide;fill.clippingPlanes=planes.filter(p=>p!==face);
       fill.stencilWrite=true;fill.stencilFunc=T.NotEqualStencilFunc;
       fill.stencilFail=fill.stencilZFail=fill.stencilZPass=T.ZeroStencilOp;
@@ -207,22 +113,9 @@ function clippedSection(group,solids,option,hand){
 }
 
 async function build(){
-  async function read(file,type='json'){
-    const r=await fetch(file);
-    if(!r.ok)throw Error(file);
-    return r[type]();
-  }
-  const [{info,load:wheelGeometry},model,sections,fitReport]=await Promise.all([wheelAssets(),read('/af-model.json'),read('/compact-sections.json'),read('/compact-rim-fit.json')]);
-  for(const s of Object.values(sections))if(fitReport.rims[s.file]!==s.sha)throw Error('Regenerate the rim sections.');
-  if(model.sha256!==info.model)throw Error('Wheel and assembly files differ. Rebuild compact_wheel.py.');
-  const [raceData,gaps,...studies]=await Promise.all(['/compact-bearing.json','/compact-clearance.json',
-    '/post-Outer.json','/post-Inner.json'].map(file=>read(file)));
-  if(studies.some(s=>s.sha256!==fitReport.rims[s.source])||
-     Object.entries(fitReport.rims).some(([file,sha])=>gaps.files[file]!==sha)||
-     gaps.files['O05.step']!==fitReport.roller['O05.step'])throw Error('Stale post or clearance study.');
-  const stress=postStudy(T,studies);
-  if(raceData.source!==fitReport.roller['MR52ZZ.step'])throw Error('Bearing data does not match this wheel.');
-  const race=openBearing(T,raceData);
+  const {info,load}=await wheelAssets();
+  const model=await fetch('/af-model.json').then(r=>r.json());
+  if(info.variant!=='P60'||info.model!==model.sha256)throw Error('Wheel and chassis revisions differ.');
   const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,1250);
   const stage=$('Viewport'),renderer=new T.WebGLRenderer({antialias:true,alpha:true,stencil:true});
   renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -249,147 +142,6 @@ async function build(){
   const shadow=contact(54,23,.74);shadow.rotation.x=-Math.PI/2;shadow.position.y=-30.1;scene.add(shadow);
   const body=new T.Group();scene.add(body);
   const m=(color,metalness=.03,roughness=.39)=>new T.MeshStandardMaterial({color,metalness,roughness,side:T.DoubleSide});
-  const rubber=m('#24262b',.015,.6),steel=m('#c0c9d5',.8,.28),rim=m('#373b41',.11,.34);
-  const ivory=m('#f2f1e6',.13,.27),resin=m('#60869a',.03,.38),grip=m('#ec8430',.28,.36);
-  const socket=socketFinish();
-  const section={tire:m('#44464d'),shaft:m('#cbd5e1',.44),hub:m('#328c94'),outer:m('#5276a4'),bearing:m('#e6a74b',.45),core:m('#94c9ed',.44)};
-  const internals={rings:m('#a5bbce',.44),balls:m('#f1f5fa',.28),cage:m('#d59842',.35),shields:m('#657f98',.4)};
-  const lines=new T.MeshBasicMaterial({color:0x77fce2,wireframe:true,transparent:true,opacity:.32,depthWrite:false});
-  const ink=m('#192f42',.22,.52);ink.polygonOffset=true;ink.polygonOffsetFactor=2;ink.polygonOffsetUnits=1;
-  // Dimension the actual centre section at the bottom of the tread.
-  const gapGauge=new T.Group();
-  const dimColor=0x72ffe3;
-  for(const sign of [-1,1]){
-    const mid=-5.20-gaps.nominal_mm/2;
-    gapGauge.add(new T.ArrowHelper(vec(0,sign,0),vec(0,mid,.015),gaps.nominal_mm/2,dimColor,.17,.08));
-  }
-  const meshes=new Map();
-  let parts=[],station='FL',mode,option,hand=-1,amount=0,duration=1,active=false,raf,then,span=86,chapter=-1;
-  function load(key){
-    if(meshes.has(key))return meshes.get(key);
-    const geo=new T.BufferGeometry();
-    if(sections[key]){
-      const {v,t,face}=sections[key];
-      geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setIndex(t);
-      geo.addGroup(0,face,0);geo.addGroup(face,t.length-face,1);
-    }else if(info.tools[key]){
-      const [v,t]=info.tools[key];
-      geo.setAttribute('position',new T.Float32BufferAttribute(v.flat(),3));
-      geo.setIndex(t.flat());
-    }else return wheelGeometry(key);
-    geo.computeVertexNormals();
-    const surface=key==='socket'?socketUV(geo):geo;
-    meshes.set(key,surface);return surface;
-  }
-  function finishes(id,kind){
-    return id==='socket'?[socket,socket]:id==='Roller'?[rubber,section.tire]:id==='Hub'?[rim,section.hub]:id==='Rim'?[rim,section.outer]:
-      id==='Spider'?[ivory,ivory]:id.includes('bearing')?[steel,internals[id.split('_').at(-1)]??section.bearing]:id==='Core'?[resin,section.core]:
-      /cushion|lock_ring|Magnet/.test(id)?[rubber,rubber]:/^(hex|cross)1/.test(id)?[rim,rim]:
-      kind==='tool'?[grip,grip]:[steel,section.shaft];
-  }
-  function add(key,id,idx=0,kind=''){
-    const geo=load(key),[finish,cut]=finishes(id,kind);
-    const obj=new T.Mesh(geo,geo.groups.length?[finish,cut]:mode==='mesh'?ink:finish);
-    if(mode==='mesh')obj.add(new T.Mesh(geo,lines));
-    obj.receiveShadow=obj.castShadow=mode!=='mesh'&&mode!=='cutaway';
-    obj.name=id+'-'+idx;body.add(obj);
-    parts.push({obj,id,idx,kind,key});
-  }
-  function assemble(){
-    body.clear();parts=[];
-    if(option==='rolling'){body.add(race.group);return}
-    if(option==='stress'){body.add(stress.group);return}
-    if(option==='gap')body.add(gapGauge);
-    const w=hand===-1?'FL':'FR';
-    let prefix=w+'/';
-    if(mode==='cutaway'&&sections[w+'/'+option]){
-      add(w+'/'+option,option==='outer'?'Rim':'Hub');return;
-    }
-    if(mode==='cutaway')prefix+=option==='keys'?'keys/':['roller','gap','blind','thread','bearing'].includes(option)?'roller/':'axle/';
-    for(const key of Object.keys(info.geometry)){
-      if(!key.startsWith(prefix))continue;
-      const k=key.slice(prefix.length);
-      if(k.includes('/')||(mode==='cutaway'&&option==='bearing'&&!k.startsWith('Outer_bearing_')))continue;
-      const id=k.replace(/_1$/,'');
-      const kind=id==='Wheel_screw'?'screw':/^(Roller|Core|Blind_bearing|Outer_bearing|Wheel_pin)$/.test(id)?'roller':
-        id.startsWith('Axle_')?'axle':'body';
-      const count=mode==='cutaway'?1:kind==='roller'?9:kind==='screw'?5:1;
-      for(let i=0;i<count;i++)add(key,id,i,kind);
-    }
-    if(mode==='animation'){
-      for(const k of ['cross0','cross1','hex0','hex1','socket','press'])add(k,k,0,'tool');
-    }
-    if(mode==='mesh'){
-      let count=0;
-      for(const {obj,id,idx,kind} of parts){
-        obj.visible=option==='wheel'||(option==='tread'&&kind==='roller'&&!idx)||(option==='core'&&id==='Core'&&!idx)||
-          (option==='pin'&&id==='Wheel_pin'&&!idx)||(option==='face'&&id==='Spider');
-        if(obj.visible)count+=obj.geometry.index.count/3;
-      }
-      readout([['Triangles',count.toLocaleString()],['Edge overlay','Indexed CAD mesh']]);
-    }
-  }
-  // Keep the original, higher-detail CAD section at the reference position.
-  // Off-center sections use the same uncut installed meshes as Assembled.
-  const live=new T.Group(),bearings=new Map(),slice=$('Slice');
-  scene.add(live);
-  const limits={outer:5.99,inner:5.99,roller:5.19,gap:3.5,keys:13.79,bearing:2.49,
-    rolling:1.25,blind:3,thread:3,axle:18.69,bolt:3,seat:14.79};
-  let sectionView,offset=0;
-  function makeSection(){
-    const solids=[];
-    if(option==='rolling'){
-      for(const source of race.group.children){
-        const role=source.name.split('-')[1];
-        const color={cage:'cage',ball:'balls',rear:'shields'}[role]??'rings';
-        solids.push({source,geo:source.geometry,finish:source.material,cut:internals[color]});
-      }
-    }else{
-      const w=hand===-1?'FL':'FR';
-      const seen=new Set();
-      for(const {id,key} of parts){
-        const name=sections[key]?id+'_1':key.split('/').at(-1).replace(/_1_(rings|balls|cage|shields)$/,'_1');
-        if(seen.has(name))continue;
-        seen.add(name);
-        const full=w+'/'+name,geo=load(full);
-        if(name.includes('bearing')){
-          if(!bearings.has(full))bearings.set(full,bearingSections(geo));
-          for(const [role,g] of bearings.get(full))solids.push({geo:g,finish:steel,cut:internals[role]});
-        }else{
-          const [finish,cut]=finishes(id);
-          solids.push({geo,finish,cut,trim:id==='Hub'||id==='Rim'||option==='keys'});
-        }
-      }
-    }
-    return clippedSection(live,solids,option,hand);
-  }
-  function moveSlice(){
-    offset=Number(slice.value);
-    const value=(offset>0?'+':'')+offset.toFixed(2)+' mm';
-    $('Offset').textContent=value;slice.setAttribute('aria-valuetext',value);
-    live.visible=offset!==(option==='rolling'?limits.rolling:0);
-    if(live.visible)sectionView??=makeSection();
-    body.visible=!live.visible;
-    renderer.localClippingEnabled=live.visible;
-  }
-  function setupSlice(){
-    sectionView?.dispose();sectionView=null;live.clear();
-    live.visible=renderer.localClippingEnabled=false;body.visible=true;
-    $('Section').hidden=mode!=='cutaway';$('Hint').hidden=mode==='cutaway';
-    if(mode!=='cutaway')return;
-    const limit=limits[option];
-    // Stop just inside the rear face to avoid a zero-thickness bearing.
-    slice.min=option==='rolling'?-1.24:-limit;slice.max=limit;slice.value=option==='rolling'?limit:0;
-    moveSlice();
-  }
-  const draw=()=>{
-    if($('Viewport').closest('section').hidden)return;
-    if(live.visible)sectionView.update(cam,offset);
-    renderer.render(scene,cam);
-  };
-  slice.oninput=()=>{moveSlice();draw()};
-  $('Center').onclick=()=>{slice.value=0;moveSlice();draw()};
-
   function resize(){
     const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
     const a=w/h,u=span*Math.max(1,a*.74)*.5;
@@ -402,19 +154,6 @@ async function build(){
     cam.position.copy(orbit.target).addScaledVector(vec(...dir).normalize(),350);
     orbit.update();resize();
   }
-  function fit(){
-    const front=[.64,.29,1],left=[.04,.06,1],center=[0,0,0];
-    if(mode==='animation'){chapter=-1;pose();return}
-    const camera={
-      assembled:{complete:[front,[0,0,-4],98],rim:[front,center,96],ear:[[hand*.32,.9,1],[hand*9,22,10],31],dome:[[-hand*.72,.18,-1],[-hand*10.8,23,-11],19]},
-      cutaway:{outer:[[.21,.19,1],[0,2.7,0],23],inner:[[.21,.19,1],[0,2.7,0],23],roller:[left,center,46],gap:[[0,0,1],[0,-5.75,0],10],keys:[[0,0,1],center,17],bearing:[[.35,.23,1],[12.65,0,0],9],rolling:[[.21,.22,1],center,8.4],blind:[[0,0,1],[-14,0,0],13],thread:[[0,0,1],[14,0,0],13],
-        axle:[left,[-3,0,0],96],bolt:[[0,0,1],[10,14,0],27],seat:[[0,0,1],[26,0,0],23]},
-      exploded:{full:[[hand,.31,.63],[0,0,-45],281],wheel:[[hand,.31,.63],[0,0,14],245],roller:[[.12,.4,1],[19,0,0],103],stack:[[1,.38,.13],[0,0,-52],342]},
-      mesh:{stress:[[-.75,.42,1],[0,23.5,11.0],23],wheel:[front,center,96],tread:[[-hand,.5,1],[0,24.8,0],40],core:[[-hand*.22,.5,1],[0,24.8,0],34],
-        pin:[[-hand,.6,1],[hand*11,24.8,11],9],face:[front,[0,0,11],47]}
-    };
-    aim(...camera[mode][option]);
-  }
   function readout(rows){
     $('Readings').replaceChildren(...rows.map(([label,v])=>{
       const row=document.createElement('div'),value=document.createElement('b');
@@ -424,126 +163,208 @@ async function build(){
   function labels(title,text,rows){
     $('Phase').textContent=title;$('Note').textContent=text;readout(rows);
   }
-  function describe(){
-    const check=info.checks[hand===-1?'FL':'FR'];
-    if(mode==='assembled'){
-      if(option==='ear')labels('Roller support','A continuous spline wraps the post. The rounded lip surrounds the screw head on all sides. The hex socket stays accessible.',[['Head below lip','0.22 mm'],['Radial clearance','0.10 mm'],['Root fillet','R0.60 mm'],['Tread gap, centered',gaps.nominal_mm.toFixed(2)+' mm min'],['With ±0.08 mm play','≥ '+gaps.lower_bound_mm.toFixed(2)+' mm']]);
-      else if(option==='dome')labels('Blind post','The crown meets the web tangentially. The web widens below the roller and blends into the rim.',[['Root fillet','R0.60 mm'],['Pin to blind bore',check.end[0].toFixed(3)+' mm']]);
-      else labels('Mecanum wheel','The nine rollers run on paired shielded bearings. The ivory insert seats on the outer rim. Drag to inspect the inboard screws.',[['Roller angle',(hand===1?'+':'−')+'45°'],['Rim screws','5 × M2'],['Bearings','18 × MR52ZZ'],['Parts shown',option==='complete'?63:55]]);
-    }else if(mode==='cutaway'){
-      const root=sections[(hand===-1?'FL':'FR')+'/'+option];
-      if(root)labels(option==='outer'?'Outer post root':'Inner post root',
-        'At zero the plane crosses the support center. The post and wall are one continuous solid. The flat land separates the foot of the fillet from the rounded lip. Values are nominal.',[
-        ['Root fillet','R0.60 mm'],['Minimum land',root.land.toFixed(3)+' mm'],['Root samples',fitReport.witnesses+' / '+fitReport.witnesses]]);
-      else if(option==='gap')labels('Tread to rim','At zero the arrows span the centered gap. The lower bound allows for all axial play in either direction. It excludes load deformation and build tolerances.',[
-        ['Minimum required','1.00 mm'],['Centered',gaps.nominal_mm.toFixed(2)+' mm'],['Axial play','±0.08 mm'],['Lower bound',gaps.lower_bound_mm.toFixed(2)+' mm']]);
-      else if(option==='keys')labels('Silicone keys','The dark silicone fills six slots in the blue printed core. Closed ends resist axial movement. The slot walls resist twist.',[['Slot length','16.00 mm'],['Width × depth','1.50 × 0.75 mm'],['Wall under key','1.15 mm'],['Bore','Ø2.40 mm']]);
-      else if(option==='rolling')labels('Outer ring drive','The pin holds the inner ring still. The front shield and half the cage are hidden. Slide fully right to see both rotation marks. The motion assumes ideal rolling on an estimated pitch circle.',[]);
-      else if(option==='bearing')labels('EZO MR52ZZ','The section shows two raceways, six balls, a gold-colored cage and two shields. Internal profiles and clearances are estimates. The ball size, count and bearing dimensions follow EZO.',[['Bore × OD','2 × 5 mm'],['Width','2.50 mm'],['Balls','6 × Ø0.80 mm']]);
-      else if(option==='thread')labels('Recessed screw','The socket head seats below the rounded lip. The 1.30 mm hex bit can slide in and out along the roller axis.',[['Head below lip','0.22 mm'],['Head Ø','3.06 mm'],['Pocket Ø','3.26 mm'],['M2.5 × 0.45','5 turns']]);
-      else if(['roller','blind'].includes(option))labels('Roller section','The blue resin core carries the outer rings. Each inner ring runs on the pin. The 0.20 mm recess clears the bearing face. Internal bearing profiles are estimates.',[
-        ['Blind end',check.blind[0].toFixed(3)+' mm'],['Threaded end',check.outer[0].toFixed(3)+' mm'],['Pin to bearing',check.inBore[0].toFixed(3)+' mm'],['Core shoulder',check.shoulderIn[0]+' mm']]);
-      else if(option==='seat')labels('Thrust seat','The blue rim extends to the ivory insert. The straight bore clears the thrust cap pilot. The ten pockets have curved walls and a continuous floor.',[['Bore','Ø3.44 mm'],['Pilot','Ø3.02 mm'],['Radial clearance','0.21 mm'],['Insert to rim',check.spider[0]+' mm']]);
-      else labels('Axial section','At zero the cut passes through the keyed 4195 stud and one cross screw. Teal is the inner hub, blue the outer rim. The ivory insert sits against the rim and the thrust cap.',[['Split faces',check.rim[0]+' mm'],['Insert to rim',check.spider[0]+' mm'],['Cap to insert',check.cap[0]+' mm']]);
-    }else if(mode==='mesh'){
-      if(option==='stress'){
-        labels('10 N · von Mises stress','The arrow marks a distributed load on the axle seat. The colors show averaged surface stress. Web values use individual elements. The rim base is fixed.',stress.update());
-        return;
+
+  const live=new T.Group(),driver=new T.Group();
+  scene.add(live,driver);
+  const sleeve=m('#cfa360',.64,.3),paint=m(info.field,.09,.22);
+  const materials={},cross={};
+  for(const [kind,color] of Object.entries(info.colors)){
+    const surface=m(color,info.metal.includes(kind)?.76:.03,kind==='silicone'?.54:.31);
+    materials[kind]=kind==='face'?[surface,paint]:kind==='bush'?sleeve:surface;
+    const cut={core:'#83bedb',rim:'#6388b2',drive:'#3aabac',silicone:'#418077',
+      face:'#e8ece5',bush:'#ebb956',rod:'#c5d4e1',target:'#5b699c',magnet:'#e6936d',nut:'#d49e68'};
+    cross[kind]=m(cut[kind]||'#ccd1d7',.08,.55);
+  }
+  const meshInk=new T.MeshBasicMaterial({color:'#72ebde',wireframe:true,transparent:true,
+    opacity:.28,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+  const steel=m('#bccbd6',.85,.26),grip=m('#e18c38',.17,.37);
+  function tool(radius,z0,z1,n,material){
+    const geo=new T.CylinderGeometry(radius,radius,z1-z0,n);
+    geo.rotateX(Math.PI/2);geo.rotateZ(Math.PI/2);
+    const obj=new T.Mesh(geo,material);
+    obj.position.z=(z1+z0)/2;driver.add(obj);return obj;
+  }
+  // 1.46 mm across flats in a nominal 1.50 socket.
+  tool(1.46/Math.sqrt(3),15.02,20,6,steel);
+  tool(1.35,20,36,48,steel);
+  tool(3.8,36,55,48,grip);
+  const mark=new T.Mesh(new T.BoxGeometry(.9,.45,17),m('#142131'));
+  mark.position.set(0,3.73,45.5);driver.add(mark);
+  const witness=new T.Mesh(new T.BoxGeometry(.9,3.55,.09),mark.material);
+  witness.position.set(0,1.78,55);driver.add(witness);
+  driver.visible=false;
+  let mode,option,hand=-1,station='FL',items=[],section,amount=0,duration=1,span=85,chapter=-1;
+  let active=false,then=0,raf,requested,analysis,analysisRequest;
+  const origin=[0,0,0],front=[.42,.23,1],square=[0,0,1],side=[1,.28,.49];
+  const slice=$('Slice'),at=$('At');
+  function draw(){
+    if($('Viewport').closest('section').hidden)return;
+    if(live.visible)section?.update(cam,+slice.value);
+    renderer.render(scene,cam);
+  }
+  function fit(){
+    if(mode==='drop'||option==='stress')return aim([.4,.46,1],[0,22.3,11],17);
+    if(mode==='animation'){
+      if(chapter>=7&&chapter<=9){
+        const a=(chapter-7)*2*Math.PI/3;
+        return aim([.36,.27,1],[-13.55*Math.sin(a),13.55*Math.cos(a),17],29);
       }
-      $('Phase').textContent='Surface mesh';
-      $('Note').textContent='The fine lines follow the actual tessellation. Zoom into the recesses and helical threads. Clearance values in Cutaways come from the underlying solids.';
-    }else if(mode==='exploded'){
-      const counts={full:63,wheel:53,roller:5,stack:10};
-      const note={full:'The nut releases preload. All nine pins back out along their axes. The rollers lift clear before the rims split.',
-        wheel:'The pins unthread before the rollers lift. Bearings leave their seats after the rollers clear both supports.',
-        roller:'The pin slides out before the bearings separate. The overmould stays bonded to its core.',
-        stack:'The spring and cushion relax as the nut turns. The stud clears the shaft and the locking insert stays in the nut.'};
-      labels('Exploded assembly',note[option],[['Parts shown',counts[option]],['Slider','← Assemble · Separate →']]);
+      return aim(...(chapter<=1?[[.95,.38,-.74],[0,0,-44],120]:
+        chapter===2?[[.3,.45,1],origin,178]:chapter<=4?[front,[0,0,8],chapter===3?185:140]:
+        chapter===5?[side,[0,0,4],168]:chapter===6?[side,[0,0,41],188]:[front,origin,91]));
     }
+    if(mode==='cutaway'){
+      const focus={axle:[[0,0,0],91],bolt:[[2,13.55,0],38],seat:[[14.3,11,0],17],
+        roller:[origin,43],keys:[origin,16],bearing:[[11.4,0,0],11],rolling:[[11.4,0,0],11],
+        blind:[[-13.7,0,0],12],outer:[[13.9,0,0],13],gap:[[0,-5.8,0],13],
+        inner:[[-13,-3,0],18],pickup:[[-11,8.4,0],12]}[option];
+      return aim(square,...focus);
+    }
+    if(mode==='exploded')return aim(...({roller:[side,[hand*10,24.8,10],91],
+      stack:[side,[0,0,-51],108],wheel:[side,[0,0,40],216],full:[side,[0,0,15],252]}[option]));
+    const focus={face:[front,[0,0,15],84],dome:[[.35,.22,-1],[0,0,-8],86],
+      ear:[[hand*.65,.64,1],[hand*10,24,11],19],tread:[front,[0,24.8,0],39],
+      core:[front,[0,24.8,0],37],pin:[front,[0,24.8,0],40],rim:[front,origin,84]};
+    aim(...(focus[option]||[front,origin,92]));
+  }
+  function show(p){
+    const {kind:k,index:i}=p;
+    if(mode==='mesh'){
+      if(option==='wheel')return true;
+      return k===({rim:'rim',face:'face',tread:'silicone',core:'core',pin:'rod'}[option])&&!i;
+    }
+    if(mode==='exploded')return option==='full'||(option==='roller'?rollerPart(k)&&!i:
+      option==='stack'?carrier(k):!carrier(k));
+    if(mode==='assembled'){
+      if(option==='rim')return k!=='shaft';
+      if(option==='face')return k==='face';
+      if(option==='ear')return k==='rim'||(rollerPart(k)&&!i);
+      return true;
+    }
+    if(mode==='cutaway'){
+      if(across.includes(option))return !rollerPart(k);
+      if(rollerPart(k))return !i;
+      return !['keys','bearing','rolling'].includes(option)&&['rim','face'].includes(k);
+    }
+    return mode==='animation';
+  }
+  function populate(){
+    section?.dispose();section=null;live.clear();body.clear();items=[];
+    const cut=mode==='cutaway',study=mode==='drop'||option==='stress';
+    body.visible=!cut&&!study;live.visible=renderer.localClippingEnabled=cut;
+    driver.visible=false;
+    if(study)return;
+    const solids=[],frame=cut?sectionFrame(option,hand).frame:null;
+    for(const p of info.parts[info.stations[station]]){
+      if(!show(p))continue;
+      const geo=load(p.key),finish=materials[p.kind];
+      const matrix=new T.Matrix4().set(...p.pose,0,0,0,1);
+      if(cut)matrix.premultiply(frame);
+      const obj=new T.Mesh(geo,finish);
+      obj.name=p.name;obj.castShadow=obj.receiveShadow=mode==='assembled';
+      matrix.decompose(obj.position,obj.quaternion,obj.scale);obj.updateMatrix();
+      items.push({p,obj,matrix});
+      if(cut)solids.push({geo,finish,cut:cross[p.kind],source:obj,trim:!across.includes(option)});
+      else{
+        body.add(obj);
+        if(mode==='mesh')obj.add(new T.Mesh(geo,meshInk));
+      }
+    }
+    if(cut)section=clippedSection(live,solids,option,hand);
+    renderer.shadowMap.needsUpdate=true;
+  }
+  const ranges={axle:18,bolt:2.26,seat:6,roller:5.18,bearing:2,rolling:1.95,
+    keys:11.9,blind:3,outer:3,gap:4,inner:4,pickup:2.5};
+  function setOffset(){
+    const text=(+slice.value).toFixed(2)+' mm';
+    $('Offset').textContent=text;slice.setAttribute('aria-valuetext',text);draw();
+  }
+  slice.oninput=setOffset;
+  $('Center').onclick=()=>{slice.value=0;setOffset()};
+  function describe(){
+    const k=option;
+    if(mode==='assembled')labels('P60 · '+positions[station],
+      ({ear:'The smooth pin sits in a blind rear seat. The front plate closes the opposite end.',
+       dome:'The 18 mm hex transfers torque. The bonded carrier holds 32 alternating magnets behind a continuous skin.',
+       face:'Nine integral stops on the back capture the pins. The flat center is optional teal paint on white resin.'})[k]||
+       'Nine keyed silicone rollers run on paired bronze sleeves. Three recessed screws clamp the one-piece rim and white turbine plate to the drive flange.',
+       [['Hand',info.stations[station]],['Wheel mass',info.inertia.assembly_g.toFixed(2)+' g'],
+        ['Pin','Ø2 × 30 mm'],['Rollers','9 × '+(hand>0?'+':'−')+'45°'],['Hardware','3 × M2 × 25']]);
+    if(mode==='cutaway'){
+      const spec={
+        axle:['Carrier and drive hex','The printed carrier bonds to the motor shaft. Its hex registers in the rim.','Hex across flats','18 / 18.28 mm'],
+        bolt:['Clamping screw','The head bears on the front plate. The steel nut seats inside a rear pocket. Threads use major diameter.','Recess','1.00 mm'],
+        seat:['Plate register','The shoulder seats on the rim. The three screws remain accessible through the face.','Head pocket','Ø4.54 mm'],
+        roller:['Roller section','Blue resin carries the green overmould and bronze sleeves. The steel pin remains fixed.','End float','0.30 mm total'],
+        bearing:['Plain bearing','The bronze sleeve projects 0.20 mm beyond the printed shoulder.','ID × OD × length','2 × 4 × 3 mm'],
+        rolling:['Sleeve motion','The sleeve, tread and core rotate together around the smooth axle.','Axle','Ø2 mm'],
+        keys:['Anti-slip keys','Slide the 2 mm section along the roller to see where the silicone locks into the core.','Rounded grooves','6'],
+        outer:['Outer stop','The tooth on the back of the hubcap blocks withdrawal of the smooth pin.','End gap','0.18 mm'],
+        blind:['Blind seat','The inner post has a closed socket. The steel pin slides in from the opposite side.','End gap','0.18 mm'],
+        inner:['Post root','The post grows directly from the printed rim wall.','Root blend','R0.50 mm'],
+        gap:['Tread clearance','The centered tread clears the rotating body. Inspect the full range with the section slider.','Minimum at end float','1.27 mm'],
+        pickup:['Hub pickup','The magnet pockets open toward the carrier. The solid skin faces the Hall sensor.','Pole pairs','16']
+      }[k];
+      labels(spec[0],spec[1],[[spec[2],spec[3]],['Section','Millimeters']]);
+    }
+    if(mode==='mesh'&&k!=='stress')labels('P60 · triangulation','The same indexed STEP surfaces drive this view, the studio renders and both driving modes.',
+      [['Pieces shown',items.length],['Triangles',items.reduce((a,e)=>a+e.obj.geometry.index.count/3,0).toLocaleString()]]);
+    if(mode==='exploded')labels('P60 · separation',
+      k==='roller'?'The pin withdraws on its own axis. The two bronze sleeves leave their seats after the roller clears the posts.':
+      'The screws clear the plate before the pins withdraw. The rollers then lift radially. Separating the target illustrates the pre-bond parts.',
+      [['Parts shown',items.length],['Roller core','Overmould stays attached']]);
   }
 
   function pose(){
-    const t=amount,explode=mode==='exploded';
-    const cut=mode==='cutaway',single=explode&&option==='roller',stack=explode&&option==='stack';
-    const sequence=mode==='animation'?assemblyPose(t,hand):null;
-    const angle=hand*45*rad,way=vec(Math.sin(angle),0,Math.cos(angle));
-    const motion=explode?explodedPose(t):null;
-    body.rotation.set(0,single?(hand===1?45:135)*rad:0,sequence?.index||0);
-    body.position.set(0,single?-24.8:0,sequence?.hub||0);
-    if(option==='rolling'){
-      const angle=t*2*Math.PI,spin=race.pose(angle);
-      $('At').value=Math.round(t*1000);$('Time').textContent=(360*t).toFixed(0)+'°';
-      readout([['Inner ring','Fixed'],['Outer ring',(360*t).toFixed(1)+'°'],['Cage',(spin.cage/rad).toFixed(1)+'°'],['Ball spin',(spin.spin/rad).toFixed(1)+'°']]);
-      draw();return;
-    }
-    for(const {obj,id,idx,kind} of parts){
-      if(mode!=='mesh')obj.visible=true;
-      obj.position.set(0,0,0);obj.quaternion.identity();obj.scale.set(1,1,1);
-      if(cut)continue;
-      if(mode==='assembled'&&option==='rim'&&kind==='axle')obj.visible=false;
-      if(explode){
-        if(stack)obj.visible=kind==='axle';
-        else if(single)obj.visible=kind==='roller'&&!idx;
-        else obj.visible=option==='full'||kind!=='axle';
-        if(!obj.visible)continue;
+    const animated=mode==='animation',study=mode==='drop'||option==='stress';
+    if(study){
+      analysis.paint(amount);
+    }else if(mode==='exploded'||animated){
+      const state=animated?assemblyPose(amount):explodedPose(amount);
+      // In the isolated roller view the cassette is already clear of the rim.
+      if(!animated&&option==='roller'){
+        state.rollers=0;
+        state.pins.fill(39*slow(amount/.65));state.bushes=8*slow((amount-.65)/.35);
       }
-      if(kind==='screw'){
-        const a=-idx*72*rad;
-        const delta=sequence?.screws[idx];
-        if(delta)obj.visible=delta.visible;
-        const phi=delta?.phi??motion?.boltAngle??0;
-        obj.rotation.z=phi;
-        obj.position.set(-13.6*Math.sin(a)+13.6*Math.sin(phi),13.6*(Math.cos(a)-Math.cos(phi)),delta?.z??motion?.bolt??0);
-      }else if(kind==='roller'){
-        const a=-hand*idx*40*rad;
-        const state=sequence?.rollers[idx];
-        const pin=id==='Wheel_pin';
-        if(state)obj.visible=pin?state.pin:state.visible;
-        const lift=state?state.r:single?0:motion?.lift??0;
-        const offset=state?(pin?state.z:id==='Blind_bearing'?-state.blind:id==='Outer_bearing'?state.outer:0):
-          motion?(pin?motion.pin:id==='Blind_bearing'?-motion.bearing:id==='Outer_bearing'?motion.bearing:0):0;
-        const axis=way.clone().applyAxisAngle(vec(0,0,1),a);
-        obj.rotation.z=a;
-        if(pin&&(state||motion))obj.rotateOnWorldAxis(axis,state?.phi??motion.pinAngle);
-        obj.position.set(0,24.8+lift,0).applyAxisAngle(vec(0,0,1),a)
-          .addScaledVector(axis,offset).sub(vec(0,24.8,0).applyQuaternion(obj.quaternion));
-      }else if(kind==='body'){
-        if(sequence){
-          obj.visible=sequence.body&&(id!=='Spider'||t>=78);
-          obj.position.z=id==='Rim'?sequence.rim:id==='Spider'?sequence.face:0;
-        }else if(motion)obj.position.z=motion.body[id];
-      }else if(kind==='axle'){
-        if(sequence||motion){
-          const state=(sequence||motion).axle[id];
-          obj.visible=!!state;
-          if(state){
-            obj.position.z=state[0]-(sequence?.hub??0);
-            obj.rotation.z=state[1]||0;obj.scale.z=state[2]||1;
+      driver.visible=!!state.driver;
+      for(const {obj,matrix,p} of items){
+        matrix.decompose(obj.position,obj.quaternion,obj.scale);
+        const [x,y,z,angle]=displacement(p,state);
+        obj.position.x+=x;obj.position.y+=y;
+        if(p.kind==='rod'||p.kind==='bush')obj.translateZ(z);
+        else obj.position.z+=z;
+        if(p.kind==='screw'){
+          obj.rotateZ(angle);
+          if(state.driver?.index===p.index){
+            driver.quaternion.copy(obj.quaternion);
+            driver.position.copy(obj.position);driver.position.z+=state.driver.lift;
           }
         }
-      }else if(kind==='tool'){
-        const tool=sequence.tools[id.replace(/[01]$/,'')];
-        obj.visible=!!tool;
-        if(tool){
-          obj.position.set(...tool.origin);
-          obj.rotation.set(0,tool.tilt,tool.angle,'ZYX');
-          obj.rotateZ(tool.phi);obj.translateZ(tool.z);
+      }
+      if(animated){
+        if(chapter!==state.chapter){
+          chapter=state.chapter;
+          const [,name,note]=chapters[chapter];
+          $('Options').querySelector('select').value=String(chapter);
+          labels(name,note,[['Operation',(chapter+1)+' / '+chapters.length]]);
+          fit();
+        }
+        if(state.driver){
+          const z=state.screws[state.driver.index];
+          readout([['Screw',state.driver.index+1],['Pitch',pitch.toFixed(2)+' mm'],['Turns',((engagement-z)/pitch).toFixed(2)+' / '+(engagement/pitch).toFixed(3)]]);
         }
       }
-    }
-    renderer.shadowMap.needsUpdate=true;
-    if(sequence){
-      const n=sequence.chapter;
-      if(n!==chapter){
-        chapter=n;
-        $('Options').querySelector('select').value=String(n);
-        aim(...sequence.camera);
+    }else if(mode==='cutaway'&&option==='rolling'){
+      for(const {obj,matrix,p} of items){
+        matrix.decompose(obj.position,obj.quaternion,obj.scale);
+        if(p.kind!=='rod')obj.rotateZ(amount*2*Math.PI);
+        obj.updateMatrix();
       }
-      labels(sequence.title,sequence.note,sequence.values);
     }
-    if(explode||sequence){
-      $('At').value=Math.round(t*1000);
-      $('Time').textContent=sequence?t.toFixed(2)+' / '+duration+' s':Math.round(100*t)+'%';
+    if(!$('Transport').hidden){
+      at.value=Math.round(amount*1000);
+      $('Time').textContent=animated?amount.toFixed(2)+' / '+duration+' s':mode==='drop'?
+        analysis.time(amount):Math.round(amount*100)+'%';
     }
     draw();
   }
@@ -557,80 +378,91 @@ async function build(){
   }
   function loop(time){
     if(!active)return;
-    const rate=option==='rolling'?.10:mode==='exploded'?.075:Number($('Speed').value);
-    if(then)amount=Math.min(duration,amount+Math.min(100,time-then)*rate/1000);
+    const rate=mode==='animation'?Number($('Speed').value):mode==='drop'?.22:.12;
+    if(then)amount=Math.min(duration,amount+Math.min(150,time-then)*rate/1000);
     then=time;pose();
     if(amount>=duration)playback(false);else raf=requestAnimationFrame(loop);
   }
   function reset(){
-    if(mode==='cutaway'){
-      playback(false);duration=1;amount=0;
-      $('Transport').hidden=option!=='rolling';$('At').max=1000;
-    }
-    assemble();setupSlice();describe();
-    shadow.visible=mode==='assembled'&&!['ear','dome'].includes(option);
-    $('Photo').textContent=option==='dome'?'FL blind post still':(option==='ear'||['outer','inner'].includes(option))?'FL root still':'FL studio still';
-    const root=sections[(hand===-1?'FL':'FR')+'/'+option];
+    playback(false);
+    const isDrop=mode==='drop',study=isDrop||option==='stress',cut=mode==='cutaway';
+    chapter=-1;
+    analysis?.hide();
+    if(study)analysis.show(isDrop,option);
+    $('Heading').textContent=study?(isDrop?'P60 · 20 cm impact':'P60 · post loads'):positions[station]+' · P60';
+    $('Station').hidden=study;
+    $('Impact').hidden=$('History').hidden=!isDrop;
+    $('Stress').hidden=option!=='stress';
+    $('Field').hidden=$('StressCsv').hidden=!study;
+    $('Section').hidden=!cut;$('Hint').hidden=cut;
+    $('Hint').textContent=study?'Printed resin · Elastic estimate · Averaged surface stresses':'Drag to orbit · Scroll to zoom · Right-drag to pan';
+    $('Transport').hidden=!['animation','exploded','drop'].includes(mode)&&option!=='rolling';
+    $('Provenance').textContent=study?'First-contact estimate only. Peak stress remains mesh-sensitive. No impact rating.':
+      'P60 · Nominal CAD. Check printed fits and runout before driving.';
+    const handed=info.stations[station];
+    const part=({bolt:'screw',seat:'face-'+handed,outer:'face-'+handed,blind:'rim-'+handed,inner:'rim-'+handed,core:'core',pin:'rod',tread:'silicone',keys:'core',bearing:'bush',rolling:'bush',pickup:'target',
+      dome:'drive',face:'face-'+handed,rim:'rim-'+handed,ear:'rim-'+handed})[option];
     const step=$('Step');
-    const cap=option==='face'||option==='seat';
-    const core=mode==='mesh'&&option==='core'||mode==='cutaway'&&['roller','blind','thread','keys'].includes(option);
-    const pinView=(mode==='assembled'&&option==='ear')||(mode==='mesh'&&option==='pin');
-    const bearing=mode==='cutaway'&&['rolling','bearing'].includes(option);
-    $('Stl').hidden=!(cap||core);
-    $('Stl').href=core?'/compact/O04.stl':'/compact/Compact-cap.stl';
-    $('Stl').textContent=core?'Core STL ↓':'Cap STL ↓';
-    $('Tread').hidden=option!=='keys';
-    $('Seats').hidden=!core;
-    $('Drawing').hidden=!core;
-    const showStress=option==='stress';
-    $('Station').hidden=showStress;
-    $('Stress').hidden=$('StressCsv').hidden=!showStress;
-    $('GapCsv').hidden=!['ear','thread','blind','roller','dome','gap'].includes(option);
-    $('Photo').hidden=cap||core||bearing||showStress||option==='gap';
-    step.hidden=showStress;
-    $('Provenance').textContent=showStress?'Linear elastic estimate · E = 1.6 GPa. No impacts, preload or fatigue.':'Nominal CAD dimensions. Verify bearing fits, preload and free rotation on hardware.';
-    step.href='/compact/'+(root?.file||(pinView?'O03.step':bearing?'MR52ZZ.step':core?'O04.step':cap?'Compact-cap.step':'DriveStud.step'));
-    step.textContent=root?(option==='inner'?'Inner':'Outer')+' STEP ↓':pinView?'Axle STEP ↓':bearing?'Bearing STEP ↓':core?'Core STEP ↓':cap?'Cap STEP ↓':'Stud STEP ↓';
-    step.title=root?root.file:pinView?'O03 · recessed screw axle':bearing?'MR52ZZ reconstruction':core?'O04 · one-piece roller core':cap?'Compact V2 turbine insert':'4195 keyed drive stud';
-    $('Heading').textContent=showStress?'FR / RL post':positions[station];
-    $('Hint').textContent=showStress?'10 N load · Undeformed FE mesh · Drag to orbit':mode==='exploded'?'Drag to orbit · Scroll to zoom · Scrub in either direction':mode==='mesh'?'Tessellation · Drag to orbit · Scroll to magnify':
-      mode==='cutaway'?'Section through installed solids · Dimensions in mm':'Drag to orbit · Scroll to zoom · Right-drag to pan';
+    step.href='/p60/'+(part?'parts/'+part:'P60-'+handed)+'.step';
+    step.textContent=(part?part.split('-')[0]:'Assembly')+' STEP ↓';step.hidden=study;
+    const stl=part&&['rim','core','face','drive','target'].includes(part.split('-')[0]);
+    $('Stl').hidden=!stl;
+    if(stl)$('Stl').href='/p60/parts/'+part+'.stl';
+    $('Photo').hidden=study;
+    $('Photo').textContent=option==='dome'?'Drive side still':option==='face'?'Hubcap still':'FL studio still';
+    $('GapCsv').hidden=study;
+    $('GapCsv').href='/p60/'+handed+'-tread.csv';
     locations.forEach(b=>b.setAttribute('aria-pressed',String(station===b.dataset.station)));
     for(const b of $('Options').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===option));
-    fit();pose();
-    $('Poster').hidden=true;
+    if(cut){
+      slice.min=-ranges[option];slice.max=ranges[option];slice.value=0;
+      if(option==='rolling')amount=0;
+    }
+    populate();describe();shadow.visible=mode==='assembled'&&!['ear','face'].includes(option);
+    if(mode!=='animation')fit();
+    if(cut)setOffset();
+    pose();$('Poster').hidden=true;
   }
-  function open(key){
-    const detail={gap:['cutaway','gap'],stress:['mesh','stress'],rolling:['cutaway','rolling'],dome:['assembled','dome'],bearing:['cutaway','bearing'],keys:['cutaway','keys'],core:['mesh','core'],roller:['cutaway','roller'],thread:['cutaway','thread'],blind:['cutaway','blind'],support:['assembled','ear'],seat:['cutaway','seat'],face:['mesh','face']}[key];
-    const finish=key==='preload';
-    mode=finish?'animation':detail?.[0]??(tabs.some(b=>b.dataset.wheel===key)?key:'assembled');
+  async function open(key){
+    requested=key;playback(false);
+    const detail=key.startsWith('mesh-')?['mesh',key.slice(5)]:{gap:['cutaway','gap'],stress:['mesh','stress'],rolling:['cutaway','rolling'],dome:['assembled','dome'],
+      bearing:['cutaway','bearing'],keys:['cutaway','keys'],core:['mesh','core'],roller:['cutaway','roller'],
+      thread:['cutaway','bolt'],blind:['cutaway','blind'],support:['assembled','ear'],seat:['cutaway','seat'],
+      face:['assembled','face'],preload:['animation','screws']}[key];
+    if(['stress','drop'].includes(key)&&!analysis){
+      analysisRequest??=postLoads(scene,info,$,labels,t=>{amount=t;playback(false);pose()});
+      try{analysis=await analysisRequest}
+      catch(e){$('Hint').hidden=false;$('Hint').textContent=e.message;analysisRequest=null;return}
+      if(requested!==key)return;
+    }
+    mode=detail?.[0]??(tabs.some(b=>b.dataset.wheel===key)?key:'assembled');
     option=detail?.[1]??formats[mode]?.[0][0];
-    duration=mode==='animation'?99:1;amount=finish?chapters.at(-3)[0]:mode==='exploded'?1:0;chapter=-1;
-    $('Transport').hidden=!['exploded','animation'].includes(mode);$('At').max=1000*duration;
-    playback(false);
+    duration=mode==='animation'?assemblyTime:1;amount=key==='preload'?41:['exploded','drop'].includes(mode)?1:0;
+    at.max=1000*duration;
     tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wheel===mode)));
     const host=$('Options');host.replaceChildren();
     if(mode==='animation'){
       const jump=document.createElement('select'),speed=document.createElement('select');
       jump.setAttribute('aria-label','Assembly step');speed.setAttribute('aria-label','Playback speed');speed.id='wheelSpeed';
-      chapters.forEach(([at,title],i)=>jump.add(new Option((i+1)+' · '+title,i)));
+      chapters.forEach(([start,title],i)=>jump.add(new Option((i+1)+' · '+title,i)));
       for(const v of [.25,.5,1,2,4])speed.add(new Option(v+'×',v));
-      speed.value='1';
+      speed.value='1';speed.onchange=()=>{then=0};
       jump.onchange=()=>{amount=chapters[+jump.value][0];pose();if(!active)playback(false)};
       host.append(jump,speed);
     }else for(const [v,label] of formats[mode]){
       const b=document.createElement('button');b.textContent=label;b.value=v;
-      b.onclick=()=>{option=v;reset()};host.append(b);
+      b.onclick=()=>{if(v==='stress')location.hash='wheel-stress';else if(option==='stress')location.hash='wheel-'+(v==='wheel'?'mesh':'mesh-'+v);else{option=v;reset()}};
+      host.append(b);
     }
     reset();
     if(mode==='animation')playback(true);
   }
-  $('Half').onchange=$('Force').onchange=()=>{describe();draw()};
   locations.forEach(b=>b.onclick=()=>{station=b.dataset.station;hand=['FL','RR'].includes(station)?-1:1;reset()});
-  tabs.forEach(b=>b.onclick=()=>{if(mode!==b.dataset.wheel)location.hash='wheel-'+b.dataset.wheel});
-  $('Fit').onclick=fit;$('Photo').onclick=()=>{location.hash=option==='dome'?'dome-still':option==='ear'||['outer','inner'].includes(option)?'root-still':'wheel-still'};
+  tabs.forEach(b=>b.onclick=()=>{location.hash='wheel-'+b.dataset.wheel});
+  $('Fit').onclick=fit;
+  $('Photo').onclick=()=>{location.hash=option==='dome'?'dome-still':option==='face'?'root-still':'wheel-still'};
   $('Play').onclick=()=>playback(!active);
-  $('At').oninput=()=>{amount=Number($('At').value)/1000;playback(false);pose()};
+  at.oninput=()=>{amount=Number(at.value)/1000;playback(false);pose()};
   orbit.addEventListener('change',draw);
   new ResizeObserver(resize).observe(stage);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)playback(false)});

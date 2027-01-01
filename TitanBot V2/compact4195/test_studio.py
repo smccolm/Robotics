@@ -12,19 +12,32 @@ class Studio(TestCase):
         paths=release.checked(COMPACT_ASSETS)
         release.validate(paths)
         self.assertEqual(len(read("compact-studio")),39)
-        self.assertEqual(paths["/compact/buy.csv"],release.HERE/"buy.csv")
+        self.assertEqual(paths["/compact/buy.csv"],release.FAB/"buy.csv")
         self.assertEqual(paths["/Deck.kicad_pcb"],release.HERE/"boards/Deck/Deck.kicad_pcb")
         self.assertNotIn("/compact/TitanBot-AF.zip",paths)
         self.assertNotIn("/studio/cardENC.png",paths)
+        for path in ("compact/O03.step","compact/DriveStud.step","compact/MR52ZZ.step","drop.json","post-spin.json"):
+            self.assertNotIn("/"+path,paths)
+        for hand in ("FL-RR","FR-RL"):
+            for item in ("face","rim"):
+                for ext in ("stl","step"):
+                    self.assertIn(f"/p60/parts/{item}-{hand}.{ext}",paths)
 
     def test_wheels_and_modules(self):
         display=release.verify()
         instances=display["instances"]
         wheels=read("compact-wheels")
-        self.assertEqual(set(wheels["tools"]),{"press","socket"})
+        self.assertEqual(wheels["variant"],"P60")
+        self.assertAlmostEqual(wheels["inertia"]["assembly_g"],62.6115,places=3)
+        self.assertEqual(read("compact-demo")["wheel"],wheels["sha256"])
+        self.assertEqual(read("p60-fea")["wheel"],wheels["sha256"])
+        for hand,parts in wheels["parts"].items():
+            self.assertEqual(Counter(p["kind"] for p in parts),dict(rim=1,face=1,drive=1,target=1,shaft=1,
+                screw=3,nut=3,magnet=32,silicone=9,core=9,rod=9,bush=18))
+            self.assertIn("face-"+hand,wheels["geometry"])
         geometry=set(wheels["geometry"])
         self.assertFalse(any("drawbar" in k or "encoder" in k or "Axle_sleeve" in k for k in geometry))
-        self.assertEqual(Counter(n[:2] for n in instances),{w:63 for w in ("FL","FR","RL","RR")})
+        self.assertEqual(Counter(n[:2] for n in instances),{w:88 for w in ("FL","FR","RL","RR")})
         names={p[0] for p in read("af-model")["parts"]}
         self.assertNotIn("AV01",names)
         self.assertIn("IMU seat",names)
@@ -34,7 +47,7 @@ class Studio(TestCase):
             self.assertIn(shape,geometry)
             self.assertEqual(len(matrix),12)
         for w in ("FL","FR","RL","RR"):
-            for tag in ("Axle_shaft","Axle_stud","Magnet","Bond"):
+            for tag in ("Axle_shaft","Drive","Magnet","Target","Face","Pin","Outer_bush","Inner_bush"):
                 key=instances[f"{w}/{tag}_1"][0]
                 self.assertIn(key.replace("/","/axle/"),geometry)
             self.assertIn(w+"/TT_4195",names)
@@ -60,6 +73,29 @@ class Studio(TestCase):
             with self.assertRaisesRegex(ValueError,"Broken path"):release.check_links()
         with patch.object(release,"inventory",return_value={"old":"version"}):
             with self.assertRaisesRegex(ValueError,"changed"):release.checked(COMPACT_ASSETS)
+
+    def test_drive_uses_installed_wheel(self):
+        from compact4195.vehicle import StudioBench
+        from compact4195.p60_studio import HANDS, mount
+        from mecanum import tangent, WHEEL_RHO
+        bench=StudioBench(compact=True)
+        rig=bench.r
+        w=read("compact-wheels")
+        nodes=list(bench.wheelset().contact_nodes())
+        last=math.atan(nodes[-1][0]/WHEEL_RHO)
+        self.assertAlmostEqual(tangent(last)[0],12.,places=6)
+        for name in HANDS:
+            hub=rig.m.body(name)
+            self.assertAlmostEqual(rig.m.body_subtreemass[hub.id]*1000,w["inertia"]["assembly_g"])
+            for j,offset in enumerate((0,0,15.15)):
+                self.assertAlmostEqual(1000*hub.pos[j]+offset,mount(name)[j,3])
+            for i in range(9):
+                roller=rig.m.body(f"{name}_{i}")
+                self.assertEqual(roller.geomnum[0],len(nodes))
+                self.assertAlmostEqual(math.hypot(*roller.pos)*1000,24.8)
+        for _ in range(150):rig.step()
+        mm=sum(30-rig.d.body(name).xpos[2]*1000 for name in HANDS)/4
+        self.assertAlmostEqual(mm,.176,delta=.01)
 
     def test_executed_course(self):
         log=read("compact-demo")

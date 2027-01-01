@@ -32,8 +32,55 @@ const fs=require('node:fs');
     await $('#qHome').click();
     await slide('#qStep',370);await slide('#qStep',1000);
     await tab('feedback');await snap('Feedback');
+    await tab('mount');
+    const row=await $('#qChapter').evaluate(el=>Array.from(el.options).find(o=>o.text.includes('FL.PH · pull inboard')).value);
+    await $('#qChapter').selectOption(row);
+    const pose=await $('#qStep').inputValue();
+    for(const face of ['socket','cover','cradle']){
+      const button=$('#motorPanel button[value="'+face+'"]');
+      await button.click();
+      assert.equal(await button.getAttribute('aria-pressed'),'true');
+      assert.equal(await $('#qStep').inputValue(),pose);
+      assert.equal(await $('#qChapter').inputValue(),row);
+      assert.ok(page.url().endsWith('#view-mount?face='+face));
+      await snap('Motor-'+face);
+    }
+    await $('#qHome').click();
+    await tab('tap');
+    assert.match(await $('#afFacts').innerText(),/RCER71E226MWK1H03B/);
+    for(const face of ['mark','signal','joints','mark']){
+      const button=$('#akPanel button[value="'+face+'"]');
+      // Verify draw calls, not just manifest entries. The original missing
+      // end was present in the chassis but filtered out of this camera.
+      const visible=await button.evaluate(async el=>{
+        const {Mesh,Scene}=await import('/three.js');
+        const begin=Scene.prototype.onBeforeRender;
+        const prev=Mesh.prototype.onBeforeRender, seen=new Set();
+        // Orbit changes can request an earlier draw before filtering completes.
+        Scene.prototype.onBeforeRender=function(...args){
+          seen.clear();return begin.apply(this,args);
+        };
+        Mesh.prototype.onBeforeRender=function(...args){
+          seen.add(this.name);return prev.apply(this,args);
+        };
+        try{el.click();return [...seen]}finally{
+          Mesh.prototype.onBeforeRender=prev;Scene.prototype.onBeforeRender=begin;
+        }
+      });
+      for(const part of ['Harness/W048','Base/MG90D_pigtail_1_PWM2','AK_JAW_R_C1','AK_JAW_R_lead_VS','AK_JAW_R_lead_GND'])
+        assert.ok(visible.includes(part),face+' missing '+part);
+      for(const part of ['AK_JAW_R_seal','AK_JAW_R_CH2_seal'])
+        assert.equal(visible.includes(part),face!=='joints',part);
+      if(face==='mark')assert.ok(visible.includes('AK_JAW_R_mark_226')&&visible.includes('AK_JAW_R_mark_M2C'));
+      if(face==='joints')assert.ok(visible.includes('AK_JAW_R_joint_VS')&&visible.includes('AK_JAW_R_joint_GND'));
+      assert.equal(await button.getAttribute('aria-pressed'),'true');
+      assert.equal(await $('#akPanel button[aria-pressed=true]').count(),1);
+      await snap('Tap-'+face);
+    }
     await tab('service');
     assert.equal(await $('#qLead option').count(),176);
+    await $('#qPort').selectOption('JAW_R');await $('#qLead').selectOption({index:1});
+    assert.match(await $('#qPath').innerText(),/AA01\.J6\.1.*JAW_R\.PWM2/);
     await $('#qPort').selectOption('FL-H');await $('#qLead').selectOption({index:1});
     await $('#qFocus').click();assert.match(await $('#qPath').innerText(),/FL.Hub/);await snap('Harness');
     await $('#qPort').selectOption('NT0');await $('#qLead').selectOption({index:1});
@@ -89,7 +136,7 @@ const fs=require('node:fs');
       await $('[data-wheel="'+name+'"]').click();await page.waitForTimeout(280);
       if(name==='cutaway')await slide('#wheelSlice',.5);
       if(name==='exploded')await slide('#wheelAt',503);
-      if(name==='animation')for(const time of [0,3,81,83,86,89,92,95,97,99])await slide('#wheelAt',time*1000);
+      if(name==='animation')for(const time of [0,3,10,15,21,29,36,41,44,50,56,61])await slide('#wheelAt',time*1000);
       await snap(name);
       assert.deepEqual(errors,[]);
     }

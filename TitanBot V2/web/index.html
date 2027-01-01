@@ -16,11 +16,12 @@
         <path d="M2 4h32v18h-7V11H9v11H2zM12 14h12v19H12z" />
       </svg>
       <h1>TitanBot <em>V2</em></h1>
-      <b class="subtitle">Compact studio · 4195</b>
+      <b class="subtitle">Compact studio · 4195 / P60</b>
       <div id="afFiles">
         <a href="/compact/buy.csv" download>Supplier BOM ↓</a>
         <a href="/compact/make.csv" download>Custom parts ↓</a>
-        <a href="/compact/DriveStud.step" download>Drive stud STEP ↓</a>
+        <a href="/p60/shopping.csv" download>Wheel supplies &darr;</a>
+        <a href="/p60/P60-FL-RR.step" download>P60 wheel STEP ↓</a>
       </div>
     </header>
     <nav aria-label="Compact V2">
@@ -105,6 +106,18 @@
             <button value="j1" title="Inspect the five-position host socket beneath AA01">J1 socket</button>
           </div>
           <div id="afFacts"></div>
+          <section id="motorPanel" hidden>
+            <div class="afActions" role="group" aria-label="Motor camera">
+              <button value="cradle">Mount</button>
+              <button value="cover">Vents</button>
+              <button value="socket">PH plug</button>
+            </div>
+            <p id="motorNote" aria-live="polite"></p>
+            <div class="afActions">
+              <a href="/studio/motorAZ.png" target="_blank" rel="noopener">Studio ↗</a>
+              <a href="/compact/FL-Cradle.step" download>Cradle STEP ↓</a>
+            </div>
+          </section>
           <nav id="pcbShortcuts" aria-label="Inspect related circuit boards" hidden></nav>
           <section id="pcbPanel" hidden>
             <select id="pcbBoard" aria-label="Circuit board"></select>
@@ -187,9 +200,17 @@
             <p id="qScale"></p>
           </section>
           <div id="akPanel" hidden>
-            <button id="akFace">Inspect underside</button>
-            <p id="akNote"></p>
-            <a href="/connections.csv" download>Servo connections ↓</a>
+            <div class="afActions" role="group" aria-label="Servo tap camera">
+              <button value="mark">Markings</button>
+              <button value="signal">Signal side</button>
+              <button id="akFace" value="joints">Inside seal</button>
+            </div>
+            <p id="akNote" aria-live="polite"></p>
+            <div class="afActions">
+              <a id="akPhoto" href="/studio/tapAK.png" target="_blank" rel="noopener">Studio ↗</a>
+              <a href="https://www.micro-semiconductor.com/datasheet/af-RCER71E226MWK1H03B.pdf" target="_blank" rel="noopener">Murata drawing ↗</a>
+              <a href="/connections.csv" download>Wire list ↓</a>
+            </div>
           </div>
           <div id="amPanel" hidden>
             <label for="amAngle">Bench angle <output id="amReading">0°</output></label>
@@ -308,8 +329,16 @@
             <button data-wheel="exploded">Exploded</button>
             <button data-wheel="mesh">High-res mesh</button>
             <button data-wheel="animation">Assembly animation</button>
+            <button data-wheel="drop">Drop FEA</button>
           </div>
-          <div id="wheelViewport"><img src="/studio/wheelCompact.png" id="wheelPoster" alt="Front left Compact wheel with its retention hardware"></div>
+          <div id="wheelViewport">
+            <img src="/studio/wheelCompact.png" id="wheelPoster" alt="P60 wheel with turbine plate and cast silicone rollers">
+            <div id="wheelField" hidden>
+              <strong>von Mises · MPa</strong>
+              <div id="wheelRamp"></div>
+              <div><span>0</span><span>25</span><span>50</span><span>75</span><span>100+</span></div>
+            </div>
+          </div>
           <div id="wheelFoot">
             <span id="wheelHint" role="status">Loading installed geometry…</span>
             <div id="wheelSection" hidden>
@@ -322,18 +351,30 @@
           </div>
         </div>
         <aside id="wheelInfo">
-          <small>COMPACT V2 &nbsp; / &nbsp; MECANUM</small>
+          <small>COMPACT V2 &nbsp; / &nbsp; P60 MECANUM</small>
           <h2 id="wheelHeading">Front left</h2>
           <div id="wheelStation" aria-label="Wheel position">
             <button data-station="FL">FL</button><button data-station="FR">FR</button>
             <button data-station="RL">RL</button><button data-station="RR">RR</button>
           </div>
           <div id="wheelOptions"></div>
+          <div id="wheelImpact" hidden>
+            <label for="wheelAngle">Wheel rotation at touchdown</label>
+            <select id="wheelAngle"></select>
+            <div id="wheelCurves"><span>Wheel</span><span>Post</span><span>Radial force</span></div>
+            <canvas id="wheelPlot" width="640" height="184" role="img" aria-label="Wheel and post force versus time after first contact"></canvas>
+            <div id="wheelChartTime"><span>0 ms</span><span id="wheelEnd"></span></div>
+            <div id="wheelInspect">
+              <button id="wheelPeak">End of model</button>
+              <button id="wheelGrid" aria-pressed="true">Mesh</button>
+
+            </div>
+          </div>
           <div id="wheelStress" hidden>
-            <select id="wheelHalf" aria-label="Post"><option value="0">Screw post</option><option value="1">Blind post</option></select>
-            <select id="wheelForce" aria-label="Applied force"><option value="tangent">Tangential</option><option value="radial">Radial</option><option value="lateral">Lateral</option></select>
+            <select id="wheelHalf" aria-label="Post"><option value="outer">Entry post</option><option value="inner">Blind post</option></select>
+            <select id="wheelForce" aria-label="Applied force"><option value="compression">Compression</option><option value="lateral+">Lateral +</option><option value="lateral-">Lateral -</option><option value="outward">Outward</option></select>
             <div id="wheelScale"></div>
-            <div class="scaleTicks"><span>0</span><span>2</span><span>4</span><span>6+ MPa</span></div>
+            <div class="scaleTicks"><span>0</span><span>4</span><span>8</span><span>12+ MPa</span></div>
           </div>
           <div id="wheelTransport" hidden>
             <div><button id="wheelPlay">Play</button><output id="wheelTime"></output></div>
@@ -344,15 +385,13 @@
           <div id="wheelReadings"></div>
           <div id="wheelTools">
             <button id="wheelPhoto">Studio still</button>
-            <a id="wheelStressCsv" href="/post-Outer.csv" download hidden>Stress CSV ↓</a>
-            <a id="wheelGapCsv" href="/compact-clearance.csv" download hidden>Gaps CSV ↓</a>
-            <a id="wheelTread" href="/compact/O05.step" download hidden>Tread STEP ↓</a>
-            <a id="wheelDrawing" href="/compact/O04.svg" target="_blank" rel="noopener" hidden>Drawing ↗</a>
-            <a id="wheelSeats" href="/compact-core.csv" download hidden>72 seats CSV ↓</a>
-            <a id="wheelStl" href="/compact/Compact-cap.stl" download hidden>Cap STL ↓</a>
-            <a id="wheelStep" href="/compact/DriveStud.step" download>Stud STEP ↓</a>
+            <a id="wheelStressCsv" download hidden>Stress CSV &darr;</a>
+            <a id="wheelHistory" href="/p60-impact.csv" download hidden>Impact CSV &darr;</a>
+            <a id="wheelGapCsv" download hidden>Clearance CSV &darr;</a>
+            <a id="wheelStl" download hidden>Print STL &darr;</a>
+            <a id="wheelStep" download>Assembly STEP &darr;</a>
           </div>
-          <p id="wheelProvenance">Nominal CAD dimensions. Verify bearing fits, preload and free rotation on hardware.</p>
+          <p id="wheelProvenance">Nominal CAD dimensions. Verify sleeve fits, runout and free rotation on hardware.</p>
         </aside>
       </section>
     </main>

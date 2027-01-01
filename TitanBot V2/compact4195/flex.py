@@ -34,16 +34,29 @@ def separate(paths,shift,active,radii,contact=None):
             F[:,a]+=np.bincount(index,values[:,a],minlength=len(F))
     if contact:
         dll,positions,goal_lengths=contact
-        clearance=r+.24
+        # The inside jaw return passes the case shoulder during AA01 lift.
+        # Add 0.19 mm to the routing target to keep the sampled gap above
+        # 0.25 mm after the length projection. The test limits stay unchanged.
+        clearance=r+.24+np.repeat([.19 if n=="W050" else 0 for n in active],sizes)
         obstacle=np.zeros_like(p)
     # Regularise curvature on the lower looms. Penalise changes in
     # tangent above 1/R, then project back to the exact cut length.
     smooth=contact and all(not n.startswith(("W04","W050")) for n in active)
+    side_pull=smooth and all(n[:2] in ("FL","FR","RL","RR") and "-H" not in n for n in active)
     if smooth:
         free=np.concatenate([np.r_[0.,np.ones(s-2),0.] for s in sizes])
         pitch=goal_lengths[ids]/(np.array(sizes)[ids]-1)
-        target=8.4*r[mid]
-    for it in range(34 if smooth else 22 if contact else 62):
+        if side_pull:
+            # Do not push the jacket out of its own crimp. Taper the
+            # forming force over the same 1.45 mm used for the seated loom.
+            # Wire-to-wire and the independent sweep checks stay unchanged.
+            reach=np.concatenate([np.minimum(np.arange(n),np.arange(n)[::-1]) for n in sizes])
+            clearance*=np.minimum(1,reach*pitch/1.45)
+        # Leave curvature reserve as the tool walks the plug sideways.
+        # Acceptance is evaluated on the resulting path in check_service.
+        target=(11.2 if side_pull else 8.4)*r[mid]
+        relaxation=.108 if side_pull else .119
+    for it in range(45 if side_pull else 34 if smooth else 22 if contact else 62):
         if not it%6:
             here=scipy.spatial.cKDTree(p)
             pairs=here.sparse_distance_matrix(tree,2.55,output_type="ndarray")
@@ -69,14 +82,14 @@ def separate(paths,shift,active,radii,contact=None):
             force*=.44
             # Correct the turn relative to the measured local chord lengths.
             # Do not rely on equal sampling during plug extraction.
-            for _ in range(7):
+            for _ in range(22 if side_pull else 7):
                 l=p[mid]-p[mid-1]
                 h=p[mid+1]-p[mid]
                 u=np.maximum(1.e-6,np.sqrt(np.sum(l*l,axis=1)))
                 v=np.maximum(1.e-6,np.sqrt(np.sum(h*h,axis=1)))
                 turn=h/v[:,None]-l/u[:,None]
                 angle=np.maximum(1.e-6,np.sqrt(np.sum(turn*turn,axis=1)))
-                bend=turn*(.119*np.minimum(u,v)*np.maximum(0,1-(u+v)/2/target/angle))[:,None]
+                bend=turn*(relaxation*np.minimum(u,v)*np.maximum(0,1-(u+v)/2/target/angle))[:,None]
                 p[mid]+=2*bend
                 p[mid-1]-=bend*free[mid-1,None]
                 p[mid+1]-=bend*free[mid+1,None]
@@ -95,6 +108,14 @@ def separate(paths,shift,active,radii,contact=None):
         direction=gaussian_filter1d(grad*free[:,None],2,axis=0)*free[:,None]
         denom=np.bincount(ids,np.sum(grad*direction,axis=1))
         p-=np.clip(err/np.maximum(denom,1e-8),-.7,.7)[ids,None]*direction
+        if side_pull and it%4==0:
+            # The inner side of the PH bend shortens as the contact moves
+            # into the aisle. Transport the knots along the jacket. Leaving
+            # them bunched up at the crimp can fold a segment back on itself.
+            for line in np.split(p,np.cumsum(sizes)[:-1]):
+                arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(line,axis=0),axis=1))]
+                samples=np.linspace(0,arc[-1],len(line))
+                line[:]=np.column_stack([np.interp(samples,arc,x) for x in line.T])
     return dict(zip(active,np.split(p-base,np.cumsum(sizes)[:-1])))
 
 def bake(steps,wires,bindings,rig=None):
@@ -182,6 +203,15 @@ def bake(steps,wires,bindings,rig=None):
                             line[:,1]-=push*(2 if "Q01" in moves else 5)/count
                             side=np.clip(1-((x-113)/16)**2,0,1)**2
                             line[:,1]-=side*2.15/count
+                            # Support the descending loop outside the MG90D
+                            # shoulder as the free end is parked. Fade to zero
+                            # before the capacitor and the fixed cable exit.
+                            shoulder=np.clip(1-((x-124)/11)**2,0,1)**2
+                            line[:,1]-=shoulder*np.clip((z-49)/7,0,1)*1.15/count
+                            # Carry the bottom of the loop forward of the
+                            # seal instead of dragging it across the marking.
+                            loop=np.clip(1-((z-51)/3.6)**2,0,1)**2
+                            line[:,0]+=loop*np.clip((x-126)/5,0,1)*.53/count
                 corr=separate(predicted,trans,changes,radii,(dll,pose-(1-u)*travel,
                               np.array([length(initial[k]) for k in changes])))
                 for name,d in changes.items():

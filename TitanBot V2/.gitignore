@@ -65,6 +65,11 @@ bench/captures/
 !vendor/adafruit/*.step
 !vendor/pololu/*.step
 !fabrication/**/*.step
+!compact4195/cad/wheel/*.step
+!compact4195/print-wheel/parts/*.step
+!compact4195/print-wheel/parts/*.stl
+!compact4195/print-wheel/P60-*.step
+compact4195/print-wheel/P60-print-kit.*
 !fabrication/**/*.stl
 !exports/M2x4.step
 !exports/M2x5.step

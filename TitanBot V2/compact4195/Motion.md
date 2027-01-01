@@ -6,14 +6,18 @@
 
 | Check | Result |
 | --- | --- |
-| Coverage | 48 reversible operations, 1,722 sampled poses, 18,484,229 triangles, 93 flexible leads |
+| Coverage | 52 reversible operations, 2,586 sampled poses, 14,281,031 triangles, 93 flexible leads |
 | Chassis and jackets | No unclassified moving solid crossings. No negative cable gaps flagged in the installed pose or sampled service sequence. |
-| Installed bend | B12 coax reaches 10.31 mm against the provisional 18 mm radius. Verify a formed route and actual ferrule straight length before release. |
-| All poses | 25 of 93 leads below their provisional radius in at least one pose, including the coax. 83 installed gap findings below 0.25 mm and 230 in the additional review band. |
-| Probe service | All five plug assemblies and 20 leads clear the overlap and bend screens. Minimum conservative gap to rotating wheel envelopes is 20.9583 mm at the connectors and 18.6671 mm at the leads. The latter is below 20 mm. |
-| Length | Maximum modeled jacket length error 0.001925 mm. This measures solver drift, not cut tolerance. |
+| Installed bend | B12 coax reaches 10.20 mm against the provisional 18 mm radius. Verify a formed route and actual ferrule straight length before release. |
+| All poses | 17 of 93 leads below their provisional radius in at least one pose, including the coax. 46 installed gap findings below 0.25 mm and 212 in the additional review band. |
+| [Motor plugs](Motor.md) | All 24 motor leads pass the bend screen throughout. The minimum radius is 3.144 mm on the 16 signal and logic leads against 2.52 mm required, and 4.079 mm on the eight motor power leads against 3.66 mm required. Confirm the extraction path and crimp support physically. |
+| [Servo taps](Harness.md) | All nine installed servo leads pass the 3.3 mm bend screen. During removal the six jaw leads still fall below that limit. Sampled W050 running gaps reach 0.281 mm at the right case, 0.526 mm at the capacitor and 0.552 mm at the seal. The checker trims 1.5 mm at terminations. Verify the physical exit separately. |
+| Probe service | All five plug assemblies and 20 leads clear the overlap and bend screens. Minimum conservative gap to rotating wheel envelopes is 20.4739 mm at the connectors and 18.1781 mm at the leads. The latter is below 20 mm. |
+| Length | Maximum modeled jacket length error 0.001958 mm. This measures solver drift only. |
 
 ## Inspection
+
+Trying to park both PH housings on the centerline produced overlaps during the second withdrawal. The motion now moves each left housing beside its sleeve before drawing the opposite one inboard. The [solver](flex.py) redistributes samples along the bend, tapers the forming force beside each crimp and retains the full jacket for the radius measurement. The [regression](test_service.py) checks all 24 exit centers, the four plug strokes and the recorded radii.
 
 Choose an operation and use **Frame operation**. Open **Clearance review** and select **Next tight bend**. Each finding identifies the part or wire, pose and gap or local radius. Check the pull tool and hand clearance separately. The gravity bench compares each of the five seated housings with the same housing released from its assumed grip.
 

@@ -1,0 +1,23 @@
+hand,mode,operation,gap_mm,overlap_mm3,minimum_mm,fault,passed
+FR-RL,tread,tread rim 1,1.36,0.0,1.15,0,1
+FR-RL,tread,tread keeper 1,3.275001,0.0,1.15,0,1
+FR-RL,tread,tread rim 2,1.36,0.0,1.15,0,1
+FR-RL,tread,tread keeper 2,3.275001,0.0,1.15,0,1
+FR-RL,tread,tread rim 3,1.36,0.0,1.15,0,1
+FR-RL,tread,tread keeper 3,3.275001,0.0,1.15,0,1
+FR-RL,tread,tread rim 4,1.36,0.0,1.15,0,1
+FR-RL,tread,tread keeper 4,3.275001,0.0,1.15,0,1
+FR-RL,tread,tread rim 5,1.36,0.0,1.15,0,1
+FR-RL,tread,tread keeper 5,3.275001,0.0,1.15,0,1
+FR-RL,tread,tread rim 6,1.36,0.0,1.15,0,1
+FR-RL,tread,tread keeper 6,3.275001,0.0,1.15,0,1
+FR-RL,tread,tread rim 7,1.36,0.0,1.15,0,1
+FR-RL,tread,tread keeper 7,3.275001,0.0,1.15,0,1
+FR-RL,tread,tread rim 8,1.36,0.0,1.15,0,1
+FR-RL,tread,tread keeper 8,3.275001,0.0,1.15,0,1
+FR-RL,tread,tread rim 9,1.36,0.0,1.15,0,1
+FR-RL,tread,tread keeper 9,3.275001,0.0,1.15,0,1
+FR-RL,tread,tread float -1,1.27126,0.0,1.0,0,1
+FR-RL,tread,tread float cap -1,3.420839,0.0,1.0,0,1
+FR-RL,tread,tread float 1,1.27126,0.0,1.0,0,1
+FR-RL,tread,tread float cap 1,3.129557,0.0,1.0,0,1

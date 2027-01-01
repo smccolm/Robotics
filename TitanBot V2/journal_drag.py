@@ -26,6 +26,8 @@ class Bearing:
 
     def __init__(self, mu, grease=0.0):
         self.grease = grease
+        self.journal_mm = .90
+        self.thrust_mm = 1.65
         self.side_peak = 0.0
         self.thrust_peak = 0.0
         self.mu = mu
@@ -86,7 +88,7 @@ class Bearing:
             )
             tau = self.grease + self.mu * (ra + rb + thrust)
         else:
-            tau = self.mu * (0.90 * radial + 1.65 * thrust)
+            tau = self.mu * (self.journal_mm * radial + self.thrust_mm * thrust)
         self.thrust_peak = max(self.thrust_peak, thrust.max())
         m.dof_frictionloss[self.dof] = tau * 0.001
         self.max_torque = max(self.max_torque, tau.max())

@@ -1,0 +1,80 @@
+id,item,quantity,material,route,x_mm,y_mm,z_mm,volume_mm3,flat_area_mm2,solid,additional,supplier
+D003,Pillar40,8,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,40.0,1043.5756,,D003_Pillar40.step,,PCBWay RFQ
+D009,Fork support,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after machining datums",10.2,27.6,8.5,2314.596,,D009_Fork_support.step,,Custom per drawing
+D016,End stop,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,2.0,24.0,2400.0,,D016_End_stop.step,D016_End_stop.stl,Custom per drawing
+D017,Quick keeper,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,5.0,21.0,4810.9551,,D017_Quick_keeper.step,D017_Quick_keeper.stl,Custom per drawing
+D019,Detent pin,2,303 stainless,Swiss turn with retaining groove,8.0,8.0,30.0,339.6847,,D019_Detent_pin.step,,Custom per drawing
+D023,Permit pillar15,2,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,15.0,342.9599,,D023_Permit_pillar15.step,,PCBWay RFQ
+D025,Sonar base,1,PA12,"SLS or MJF, dye, finish bores after cooling",4.0,38.0,12.0,1824.0,,D025_Sonar_base.step,D025_Sonar_base.stl,Custom per drawing
+D028,ACM column,2,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,23.0,562.912,,D028_ACM_column.step,,PCBWay RFQ
+D029,Outlet loft,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg,43.0,16.0,17.85,2644.0369,,D029_Outlet_loft.step,D029_Outlet_loft.stl,Custom per drawing
+D030,BLE rail 1,0,PA12,Reference only. Integral to AU01. Do not buy or print separately,33.0,3.3,4.0,328.35,,D030_BLE_rail_1.step,D030_BLE_rail_1.stl,Custom per drawing
+D031,BLE rail 2,0,PA12,Reference only. Integral to AU01. Do not buy or print separately,33.0,3.3,4.0,328.35,,D031_BLE_rail_2.step,D031_BLE_rail_2.stl,Custom per drawing
+D032,HM10 cassette,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg,32.0,25.0,3.6,1617.229,,D032_HM10_cassette.step,D032_HM10_cassette.stl,Custom per drawing
+D033,Friction washer,2 fitted + 4 spare,silicone rubber,"Die cut or cast to thickness, measure hardness. Gauge up to three matched pairs before motion",11.6,11.6,1.0,62.6748,62.6748,D033_Friction_washer.step,D033_Friction_washer.dxf,Custom per drawing
+D034,Tool bridge,1,G10,Route 3 mm laminate from STEP. Confirm stiffness.,54.0,80.0,3.0,12416.3491,,D034_Tool_bridge.step,,PCBWay RFQ
+D035,Tool column,4,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,27.0,676.0093,,D035_Tool_column.step,,PCBWay RFQ
+D036,Servo bond,2,insulating adhesive laminate,"Kiss cut, confirm cured thickness",20.0,11.0,0.1,22.0,220.0,D036_Servo_bond.step,D036_Servo_bond.dxf,Custom per drawing
+D039,Jaw grip right,1,silicone rubber,"Die cut or cast to thickness, measure hardness",14.0,3.0,6.0,252.0,84.0,D039_Jaw_grip_right.step,D039_Jaw_grip_right.dxf,Custom per drawing
+D043,Jaw grip left,1,silicone rubber,"Die cut or cast to thickness, measure hardness",14.0,3.0,6.0,252.0,84.0,D043_Jaw_grip_left.step,D043_Jaw_grip_left.dxf,Custom per drawing
+D045,Pan bond,1,insulating adhesive laminate,"Kiss cut, confirm cured thickness",20.0,11.0,0.1,22.0,220.0,D045_Pan_bond.step,D045_Pan_bond.dxf,Custom per drawing
+D049,ACM column20,2,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,20.0,478.089,,D049_ACM_column20.step,,PCBWay RFQ
+D050,BLE keeper,1,PA12,PA12 near-net or CNC. Finish bores and fits to +/-0.08 per acm.svg,6.0,22.0,4.2,302.0266,,D050_BLE_keeper.step,D050_BLE_keeper.stl,Custom per drawing
+D051,Fork spacer,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after machining datums",3.75,26.8,6.0,571.8393,,D051_Fork_spacer.step,,Custom per drawing
+DW1,Washer backing 1,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.025,1.5669,62.6748,DW1_Washer_backing_1.step,DW1_Washer_backing_1.dxf,Custom per drawing
+DW2,Washer backing 2,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.05,3.1337,62.6748,DW2_Washer_backing_2.step,DW2_Washer_backing_2.dxf,Custom per drawing
+DW3,Washer backing 3,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.075,4.7006,62.6748,DW3_Washer_backing_3.step,DW3_Washer_backing_3.dxf,Custom per drawing
+DW4,Washer backing 4,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.1,6.2675,62.6748,DW4_Washer_backing_4.step,DW4_Washer_backing_4.dxf,Custom per drawing
+DW5,Washer backing 5,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.125,7.8343,62.6748,DW5_Washer_backing_5.step,DW5_Washer_backing_5.dxf,Custom per drawing
+DW6,Washer backing 6,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.15,9.4012,62.6748,DW6_Washer_backing_6.step,DW6_Washer_backing_6.dxf,Custom per drawing
+DW7,Washer backing 7,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.175,10.9681,62.6748,DW7_Washer_backing_7.step,DW7_Washer_backing_7.dxf,Custom per drawing
+Y01,Drilled keel,1,G10,Route 3 mm G10 with four 1.1 mm deep motor pockets. Check 1.9 mm webs.,264.0,86.0,3.0,,,cad/Y01.step,,PCBWay RFQ
+Y12,Guide,2,PA12,"MJF then finish contact faces, taps and bores. Repeat leveling and hot creep checks.",14.5,56.0,26.7,,,Y12.step,,PCBWay RFQ
+Y11,Skid,1,G10,Cut 1.20 sheet. Radius and seal edges,59.0,75.0,1.2,,,Y11.step,,PCBWay
+Y13,Side pad,2,silicone,0.50 closed-cell installed thickness including backing,0.5,64.0,20.0,,,Y13.step,,Die cut
+Y14,End pad,2,silicone,2.50 closed-cell installed thickness including backing,50.0,2.5,20.0,,,Y14.step,,Die cut
+Y16,Crown,2,silicone,1.00 closed-cell installed thickness including backing,3.0,54.0,1.0,,,Y16.step,,Die cut
+AB01,Left finger with tapered support,1,PA12,MJF PA12 per AB01.step. Finish ream and gauge,64.5,18.1,20.75,,,AB01.step,AB01.stl,Protolabs
+AB02,Right finger with tapered support,1,PA12,MJF PA12 per AB02.step. Finish ream and gauge,64.5,18.1,20.75,,,AB02.step,AB02.stl,Protolabs
+AB03,Two-pin servo horn,2,POM-C,Machine only after spline and bushing coupon. Test slip at peak jaw load.,12.0,12.0,10.12,,,AB03.step,AB03.stl,PCBWay RFQ
+AB04,Flanged sleeve,2,POM-C,Machine only after spline and bushing coupon. Test slip at peak jaw load.,5.0,5.0,3.0,,,AB04.step,AB04.stl,PCBWay RFQ
+U02,AA01 spacer,2,PA12,Finish both faces. Fit U03 each side.,9.0,4.0,11.736,,,U02.step,,PCBWay
+Q02,Probe tile,2,96% alumina,Measure flatness and bond thickness.,14.0,7.0,0.76,,,Q02.step,Q02.dxf,CERcuits
+AF02,Control guard,1,Blu Lava Black,Print AF02.stl. Post-cure per supplier and gauge bores.,,,,,,AF02.step,,In house
+AF05,Rear stiffener,1,G10,Route from 1.4 mm sheet. Assemble dry.,,,,,,AF05.step,,PCBWay RFQ
+AF06,Seat,16,G10,Nest in same 1.4 mm sheet. Cut ID first.,,,,,,AF06.step,,PCBWay RFQ
+AH02-G2,Motor seat,2,G10,"Route, lap to selected thickness",30.0,16.8,0.9,453.1056,,AH02-G2.step,AH02-G2.dxf,PCBWay RFQ
+AH02-G6,Motor seat,2,G10,"Route, lap to selected thickness",30.0,16.8,1.0,503.4506,,AH02-G6.step,AH02-G6.dxf,PCBWay RFQ
+AH05-G2,Bench nut holder,1,Blu Lava Black,Print once per grade. Finish AH05-G2-blank.stl on both soles to drawing. Check 2 holes. Bench only.,10.0,24.8,34.93,3062.0481,,AH05-G2.step,AH05-G2.stl,In house
+AH05-G6,Bench nut holder,1,Blu Lava Black,Print once per grade. Finish AH05-G6-blank.stl on both soles to drawing. Check 6 holes. Bench only.,10.0,24.8,34.73,2978.4859,,AH05-G6.step,AH05-G6.stl,In house
+AH06,Optional gearbox centering fork,1,Blu Lava Black,Print once for all four stations. Check the V and dry slide in each slot. Withdraw before fitting nuts. Bench only.,16.0,4.9,32.453,1273.9143,,AH06.step,AH06.stl,In house
+BA04,Servo pair forming gauge (bench),1,Blu Lava Black,"Print and post-cure. Check 10 mm span, 1.82 channel, two finished 1.10 bores at 3.50 pitch. See PowerEntry.md.",24.0,29.0,3.8,2516.7559,,BA04.step,BA04.stl,In house
+AM01,Camera carrier,1,Blu Lava Black,Gauge the cured spline before printing. Confirm both catch releases. AM02.step shows B14 fitted.,21.959,31.8,47.545,2583.2316,,AM01.step,AM01.stl,In house
+AM03,Pan spline gauge,1,Blu Lava Black,Print adjacent to carrier trial in matching orientation. Check the three fits and record the selected profile.,31.917,12.0,4.02,1104.5172,,AM03.step,AM03.stl,In house
+AF08,Monitor mount,1,Tough resin,"Print, gauge and tap M2",,,,,,cad/MonitorSupport.step,,In house
+AF09,Monitor foot film,1,9472LE,Cut 5.8 x 12.2 mm and verify support retention,,,,,,,,In house
+AH-FL,FL mount,1,Tough resin,Print and gauge,,,,,,cad/FL-Cradle.step,,In house
+AH-FR,FR mount,1,Tough resin,Print and gauge,,,,,,cad/FR-Cradle.step,,In house
+AH-RL,RL mount,1,Tough resin,Print and gauge,,,,,,cad/RL-Cradle.step,,In house
+AH-RR,RR mount,1,Tough resin,Print and gauge,,,,,,cad/RR-Cradle.step,,In house
+CoolingTray,CoolingTray,1,Tough resin,Print and gauge,,,,,,cad/CoolingTray.step,,In house
+SocketCarrier,SocketCarrier,1,Tough resin,Print and gauge,,,,,,cad/SocketCarrier.step,,In house
+BridgeShim,BridgeShim,2,Tough resin,Print and gauge,,,,,,cad/BridgeShim.step,,In house
+ImuSpacer,ImuSpacer,1,Tough resin,Print and gauge,,,,,,cad/ImuSpacer.step,,In house
+Q01,Paired,1,FR4,2 layers 35 um each,33.5,17,1.6,,,boards/Paired/Paired.kicad_pcb,,PCBWay RFQ
+AA01,Edge,1,FR4,4 layers 35 um each,33.5,69.115,1.57,,,boards/Edge/Edge.kicad_pcb,,PCBWay RFQ
+AG01,AG01,2,FR4,4 layers 35 um each. Fill and cap thermal vias. Mark L or S,,,,,,boards/AG01/AG01.kicad_pcb,,PCBWay RFQ
+AF01,Deck,1,FR4,4 layers 35 um each,,,,,,boards/Deck/Deck.kicad_pcb,,PCBWay RFQ
+N01,Monitor,1,FR4,2 layers 35 um each,,,,,,boards/Monitor/Monitor.kicad_pcb,,PCBWay RFQ
+Z02,Return,1,FR4,2 layers 35 um each,19.5,58,1.6,,,boards/Return/Return.kicad_pcb,,PCBWay RFQ
+AX,Axle,2,FR4,2 layers 35 um each,,,,,,boards/Axle/Axle.kicad_pcb,,PCBWay RFQ
+HA,Hub,4,FR4,2 layers 35 um each,,,,,,boards/Hub/Hub.kicad_pcb,,PCBWay RFQ
+P60-rim-FL-RR,P60 rim-FL-RR,2,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,57.0459,56.2744,28.2242,18507.4556,,parts/rim-FL-RR.step,parts/rim-FL-RR.stl,Home fabrication
+P60-rim-FR-RL,P60 rim-FR-RL,2,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,57.0459,56.2744,28.2242,18507.4556,,parts/rim-FR-RL.step,parts/rim-FR-RL.stl,Home fabrication
+P60-face-FL-RR,P60 face-FL-RR,2,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,56.4633,56.2318,8.786,4428.5897,,parts/face-FL-RR.step,parts/face-FL-RR.stl,Home fabrication
+P60-face-FR-RL,P60 face-FR-RL,2,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,56.4633,56.2318,8.786,4428.5897,,parts/face-FR-RL.step,parts/face-FR-RL.stl,Home fabrication
+P60-drive,P60 drive,4,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,32.9,32.9,22.45,5325.5258,,parts/drive.step,parts/drive.stl,Home fabrication
+P60-target,P60 target,4,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,20.3,20.3,1.5,242.6542,,parts/target.step,parts/target.stl,Home fabrication
+P60-core,P60 core,36,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,6.08,6.08,25.7,486.5452,,parts/core.step,parts/core.stl,Home fabrication
+P60-silicone,P60 silicone,36,Smooth-Sil 960,Overcast on keyed core. Test cure first.,10.4,10.4,24.0,1114.789,,parts/silicone.step,,Home fabrication
+P60-coupon,P60 coupon,1,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,42.0,32.0,8.0,3772.9093,,parts/coupon.step,parts/coupon.stl,Home fabrication

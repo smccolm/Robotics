@@ -1,6 +1,7 @@
 """4195 fixture choreography. Coordinates in mm. Order is removal, playback reversible."""
 import re
 from collections import defaultdict
+from .motor import PULL
 
 CORNERS = ("FL", "FR", "RL", "RR")
 PROBES = ("DRVR", "DRVL", "L", "S", "M")
@@ -93,9 +94,9 @@ def component(p):
         corner, tag = n.split("/")
         if tag.startswith("PH ") and not tag.startswith(("PH header", "PH blade")):
             return corner+".PH"
-        if tag.startswith(("TT_", "PH header", "PH blade", "Axle_stud", "Axle_shaft")):
+        if tag.startswith(("TT_", "PH header", "PH blade", "Drive_", "Target_", "Wheel_nut_", "Magnet_", "Axle_shaft")):
             return "base"
-        if tag.startswith(("Axle_lock", "Axle_cup", "Axle_spring", "Axle_cap")):
+        if tag.startswith("Wheel_screw_"):
             return corner+".retainer"
         return corner+".wheel"
     if n.startswith("Base/M2x8_") and int(n[-1])%2 == 0:
@@ -178,8 +179,11 @@ def sequence(groups):
         lift(key+" · lift decoder", 19, key, "ENC"+axle)
         for side in "LR":
             name = axle+side+".PH"
-            lift(name+" · six contacts", 8, name,port=name)
-    for suffix, travel, title in (("retainer",54,"Axle retainers"),("wheel",37,"Wheel assemblies")):
+            step(name+" · pull inboard", {name:[0,-PULL if side=="L" else PULL,0]},name)
+            if side=="L":
+                step(name+" · clear the opposite plug", {name:[-sign*7.8,0,0]})
+                step(name+" · park beside the sleeve", {name:[0,6.1,0]})
+    for suffix, travel, title in (("retainer",68,"P60 - remove three M2 screws per wheel"),("wheel",37,"P60 - lift assemblies off drive hexes")):
         step(title, {k+"."+suffix:[0,travel*(1 if k[1]=="L" else -1),0] for k in CORNERS})
     return steps
 

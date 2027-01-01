@@ -1,0 +1,74 @@
+{
+  "core.stl": {
+    "triangles": 85188,
+    "volume_mm3": 486.4454821377596,
+    "error": 0.00020486423494325834,
+    "radius_mm": 3.0400002002716064,
+    "open_edges": 0,
+    "duplicate_edges": 0,
+    "degenerate": 0
+  },
+  "coupon.stl": {
+    "triangles": 16616,
+    "volume_mm3": 3772.462170718503,
+    "error": 0.00011849830392629546,
+    "radius_mm": 28.1724853515625,
+    "open_edges": 0,
+    "duplicate_edges": 0,
+    "degenerate": 0
+  },
+  "drive.stl": {
+    "triangles": 29916,
+    "volume_mm3": 5323.990282479102,
+    "error": 0.000288327126622967,
+    "radius_mm": 16.450000762939453,
+    "open_edges": 0,
+    "duplicate_edges": 0,
+    "degenerate": 0
+  },
+  "face-FL-RR.stl": {
+    "triangles": 1281456,
+    "volume_mm3": 4427.852781800139,
+    "error": 0.00016640359478325983,
+    "radius_mm": 28.68000030517578,
+    "open_edges": 0,
+    "duplicate_edges": 0,
+    "degenerate": 0
+  },
+  "face-FR-RL.stl": {
+    "triangles": 1281664,
+    "volume_mm3": 4427.856652374508,
+    "error": 0.0001655360312811105,
+    "radius_mm": 28.68000030517578,
+    "open_edges": 0,
+    "duplicate_edges": 0,
+    "degenerate": 0
+  },
+  "rim-FL-RR.stl": {
+    "triangles": 948014,
+    "volume_mm3": 18505.309539246417,
+    "error": 0.00011595769810734957,
+    "radius_mm": 28.753578186035156,
+    "open_edges": 0,
+    "duplicate_edges": 0,
+    "degenerate": 0
+  },
+  "rim-FR-RL.stl": {
+    "triangles": 948116,
+    "volume_mm3": 18505.320921684946,
+    "error": 0.00011534267869650616,
+    "radius_mm": 28.753578186035156,
+    "open_edges": 0,
+    "duplicate_edges": 0,
+    "degenerate": 0
+  },
+  "target.stl": {
+    "triangles": 58240,
+    "volume_mm3": 242.57190118287517,
+    "error": 0.0003390491308949972,
+    "radius_mm": 10.15000057220459,
+    "open_edges": 0,
+    "duplicate_edges": 0,
+    "degenerate": 0
+  }
+}

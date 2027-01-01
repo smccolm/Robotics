@@ -6,7 +6,7 @@ import numpy as np
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parent
 sys.path.insert(0,str(ROOT))
-from compact_display import read as seed, stamp, FAB as REF, wheel_pose
+from compact_display import read as seed, stamp, FAB as REF
 OUT=HERE/"studio"
 OUT.mkdir(exist_ok=True)
 def read(name):
@@ -79,38 +79,8 @@ def triangles(s,detail=.13):
     v,t=s.tessellate(.006,detail)
     return np.array([p.toTuple() for p in v]),np.array(t)
 def wheels():
-    import cadquery as cq
-    from compact_wheel import section
-    w=seed("compact-wheels")
-    old=(REF/"wheels.bin").read_bytes()
-    assert sha256(old).hexdigest()==w["sha256"]
-    b,pack=blobs()
-    geometry={}
-    for name,(n,size,lo,step,off,idx,surf) in w["geometry"].items():
-        if re.search('encoder|/shaft$|Axle_sleeve|Axle_long_drawbar|^hold$',name):continue
-        if name in w["normals"]:
-            a=w["normals"][name]
-            w["normals"][name]=len(b)
-            b.extend(old[a:a+n*6])
-        b.extend(bytes((-len(b))%4))
-        start=len(b)
-        b.extend(old[off:idx+size*(2 if n<65536 else 4)])
-        geometry[name]=[n,size,lo,step,start,start+idx-off,surf]
-    stud=cq.importers.importStep(str(HERE/"cad/DriveStud.step")).val().translate((0,0,36.05-62))
-    def tube(ro,ri,a,z):
-        s=cq.Solid.makeCylinder(ro,z-a,(0,0,a-62))
-        return s.cut(cq.Solid.makeCylinder(ri,z-a,(0,0,a-62))) if ri else s
-    shaft=tube(2.7,0,14.2,43.8).intersect(cq.Solid.makeBox(6,3.7,31,(-3,-1.85,-48)))
-    for corner,hand in [("FL",-1),("FR",1)]:
-        for tag,shape in [("Axle_stud",stud),("Axle_shaft",shaft),("Magnet_1",tube(10.25,6.5,49.6,51.1)),("Bond_1",tube(10.25,6.5,51.1,51.2))]:
-            geometry[corner+"/"+tag]=pack(*triangles(shape,.09))
-            geometry[corner+"/axle/"+tag]=pack(*triangles(section("axle",shape,hand),.09),True)
-    w["geometry"]=geometry
-    w["sha256"]=sha256(b).hexdigest()
-    w.pop("step",None)
-    w["tools"]={k:v for k,v in w["tools"].items() if k in ("socket","press")}
-    (OUT/"wheels.bin").write_bytes(b)
-    put("compact-wheels",w)
+    from compact4195.p60_studio import build
+    build(blobs,put)
 
 def chassis():
     import cadquery as cq
@@ -122,12 +92,12 @@ def chassis():
     wheels,cards,pcb=map(read,("compact-wheels","compact-cards","compact-pcb"))
     b,pack=blobs()
     parts,instances=[],{}
-    from compact4195 import loom
+    from compact4195 import loom,servo_tap,motor
     pads=model["pads"]
     loom.padmap(pads)
     assert {(p[1],p[2],p[4]) for p in pads.values()}=={(x,y,d) for x,y,d,k in pcb["holes"] if k=="pad"}
-    def instance(n,c):
-        key,pose=wheel_pose(n)
+    from compact4195.p60_studio import installed
+    def instance(n,c,key,pose):
         nv,size,low,step,*_=wheels["geometry"][key]
         bounds=np.array([low,np.add(low,np.multiply(step,65535))])
         from itertools import product
@@ -135,6 +105,7 @@ def chassis():
         parts.append([n,"drive",c,0,0,v.min(axis=0).tolist(),(np.ptp(v,axis=0)/65535).tolist(),0,0])
         instances[n]=[key,pose]
     for n,g,c,nv,size,low,step,off,idx in model["parts"]:
+        if n in ("AZ_W042_B","AZ_W045_B","AZ_W048_B"):continue  # now part of the PWM jacket
         if n.startswith(("AZ_AA2", "Servo/AA01_J3", "Thermal/Foot-", "Base/Monitor_Fill", "AK_")) or n=="AF09":continue
         if n.startswith("Base/Monitor"):low[2]+=1.57
         if n.startswith("Thermal/") and not n.startswith(("Thermal/Bead-", "Thermal/Bond-", "Thermal/Q02-")):
@@ -148,12 +119,11 @@ def chassis():
             r"AV01$|Base/(Encoder_|Optical_fork_|Aperture_|Foil_|Fork_spacer_)|AH01|AF07|AF08|Base/Monitor_INA[.]|AU0|"
             r"Link_(L|M|S|Z1|Z2|MON|SENSE|TEMP|QT\d+)\.|AV_link|AW[LR]_(post|fillet)|"
             r"ROE|AZ_(FL|FR|RL|RR|ENC|AA[134]|P\d|Q\d)",n):continue
+        if n.startswith("Bay/Y01_"):
+            keel_name,keel_group,keel_color=n,g,c
+            continue
         if g=="drive":
-            if re.search("/(Encoder_|TT_terminal|TT_shaft|Axle_sleeve|Axle_long_drawbar)",n):continue
-            if "/TT_" not in n:
-                instance(n,c)
-                continue
-            if "_motor_can" not in n:c="#139fd2"
+            continue
         n=n.replace("R2849","R2850")
         if n=="Servo/AA01_laminate_1":
             low=[40.2,-38,58]
@@ -178,7 +148,7 @@ def chassis():
         start=len(b)
         b.extend(source[off:idx+size*(2 if nv<65536 else 4)])
         parts.append([n,g,c,nv,size,low,step,start,start+idx-off])
-    dark,body,white,gold,silver,ice="#232931","#36495a","#eeeade","#d2a354","#bfc9ce","#159dce"
+    dark,body,white,gold,silver="#232931","#36495a","#eeeade","#d2a354","#bfc9ce"
     def add(n,g,c,shape):
         parts.append([n,g,c,*pack(*triangles(shape))[:6]])
     def step(k):
@@ -204,6 +174,8 @@ def chassis():
         parts.append([n,g,c,*shape])
     def card(n,g,p,d):
         parts.append([n,g,"#184639",0,0,np.subtract(p,np.multiply(d,.5)).tolist(),np.divide(d,65535).tolist(),0,0])
+    add(keel_name,keel_group,keel_color,step("Y01"))
+    gearbox=step("TT-gearbox")
     add("AF08","power","#b6976c",step("MonitorSupport"))
     add("AF07","power",body,step("SocketCarrier"))
     add("IMU seat","imu",body,step("ImuSpacer"))
@@ -230,8 +202,8 @@ def chassis():
         for h,t in zip("LR",(1,-1)):
             k=a+h
             if a=="F":add("Shim/"+h,"drivers",body,step("BridgeShim").translate((65,t*14,46)))
-            for tag,c in (("Axle_stud",silver),("Axle_shaft",silver),("Magnet",dark),("Bond","#88888a")):
-                instance(k+"/"+tag+"_1",c)
+            for item in installed(wheels,k):
+                instance(*item)
             x,z=s*60.4,15.1 if s==t else 15.2
             add("AH01-"+k,"frame",body,step(k+"-Cradle"))
             card("Hall/"+k,"feedback",(x,t*47.05,z+9.425),(6,.8,7))
@@ -249,17 +221,11 @@ def chassis():
                 pickup(f"joint{i}",(u,46.52,11.775),(.44,2.14,.44),silver)
                 pickup(f"relief{i}",(u,45.94,11.775),(1.12,1.35,1.23),"#38434c")
                 terminals[f"{k}.Hub.J1.{i+1}"]=(x-t*u,t*45.51,z+11.775)
-            cube(k+"/TT_4195","motor",ice,(s*119,t*25,15.1),(8,15,18),.8)
-            cube(k+"/PH header","motor",white,(119*s,t*25,25.7),(5,14,3.2),.24)
-            socket(k+"/PH plug","motor","#e4dfcc",(119*s,t*25,29.45),(4.8,13.6,4.3),
-                   [((.92,.92,3.1),(0,j,-.85)) for j in range(-5,6,2)])
-            cube(k+"/PH lock","motor",white,(s*121.5,t*25,28.5),(1,7,2))
+            add(k+"/TT_housing","motor","#498fd0",motor.gearbox(gearbox,k))
+            for tag,color,shape in motor.solids(k):
+                add(k+"/"+tag,"motor",color,shape)
             for i in range(6):
-                y=t*(20+2*i)
-                cube(k+"/PH blade"+str(i),"motor",gold,(119*s,y,28.45),(.54,.54,2.30),.04)
-                cube(k+"/PH pin_"+str(i),"motor",dark,(119*s,y,31.56),(1.5,1.48,.19))
-                cube(k+"/PH crimp"+str(i),"motor",silver,(119*s,y,31.64),(1.23,1.18,.11))
-                terminals[f"{k}.PH.{i+1}"]=(119*s,y,31.61)
+                terminals[f"{k}.PH.{i+1}"]=motor.terminal(k,i)
             for i in range(10):
                 chip(f"lead{h}{i}",(45.03,t*4.38,19.8+1.27*(i-4.5)),(.58,1.6,.48),silver)
             for j in range(2):
@@ -314,19 +280,19 @@ def chassis():
             b=terminals[end]
             s,t=np.sign(a[:2])
             x,y,z=a
-            # Rise above the cradle before crossing it. Fan in through
-            # the central channel, clear of the inside bearing supports.
+            # The hub lead crosses the cradle. The four encoder signals
+            # enter the centre aisle directly from the inboard PH socket.
             hub=g.endswith("-H")
-            height=35.1+1.06*i
-            xx=s*((55 if hub else 66)+i*1.25)
             if hub:
+                height=35.1+1.06*i
+                xx=s*(55+i*1.25)
                 path=[a,(x,t*44.16,28.4),(x,t*44.16,33.0),(xx,t*38,height)]
+                lane=t*(1.15+.87*i)
+                lead(k,[*path,(xx,lane,height),(xx,lane,b[2]),(s*52.95,lane,b[2]),(s*52.95,b[1],b[2]),b],.42)
             else:
-                path=[a,(x,y,height),(s*101,t*(19+i*1.45),height),(xx,t*(19+i*1.45),height)]
-            # Stay on this half of the chassis. Offset the turn farther
-            # from the plug for strain relief and access behind the latch.
-            lane=t*((1.15 if hub else 5.9)-.87*(i if not hub else -i))
-            lead(k,[*path,(xx,lane,height),(xx,lane,b[2]),(s*52.95,lane,b[2]),(s*52.95,b[1],b[2]),b],.42)
+                lane=t*(3.2+.58*i)
+                lead(k,[a,(x,t*3.1,z),(s*110,t*2.55,z),(s*99,lane,z),
+                        (s*72,lane,b[2]),(s*62,t*5.2,b[2]),(s*58,b[1],b[2]),b],.42)
         elif g.startswith("ENC"):
             a=terminals[start]
             b=leads[k]["points"][0]
@@ -340,14 +306,19 @@ def chassis():
             b=terminals[end]
             s=np.sign(a[0])
             color=leads[k]["color"]
-            lead(k,[a,(a[0],a[1],31-i*1.3),(b[0]+s*(4+1.6*i),a[1],31-i*1.3),(b[0]+s*(4+1.6*i),a[1],36+i*1.6),(b[0],b[1],36+i*1.6),b],.61)
+            t=np.sign(a[1])
+            lead(k,[a,(a[0],a[1],27+i*2),(s*98,t*(9+1.8*i),27+i*2),
+                    (s*(91-2*i),t*(6.2+1.3*i),27+i*2),
+                    (s*(91-2*i),t*(5.7+1.3*i),b[2]+4),
+                    (s*94,t*5.75,b[2]),(s*104,t*5.85,b[2]),
+                    (s*110,t*2.3,b[2]),(b[0],t*2.3,b[2]),b],.61)
         elif g=="PING":
             # One U bend below the XH outlet. Avoid doubling back through the down-leg.
             w=endpoints[end].copy()
             a,b=w["insulation"][0],w["insulation"][-1]
             from scipy.interpolate import CubicSpline
-            l=np.array([a,[118.5,a[1],30],[108.5,a[1],27],[106.5,a[1],21],
-                        [111,a[1],17.5],[117,a[1],18.7],[121.8,a[1],28],b])
+            l=np.array([a,[116,a[1],32],[103,a[1],32],[100,a[1],28],
+                        [105,a[1],24],[117,a[1],25],[123,a[1],31],b])
             s=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(l,axis=0),axis=1))]
             path=CubicSpline(s,l,bc_type=((1,[0,0,-1]),(1,[1,0,0])))(np.linspace(0,s[-1],85))
             w["points"]=[*path.round(5).tolist(),w["points"][-1]]
@@ -365,6 +336,7 @@ def chassis():
         else:
             wires.append(endpoints[end].copy())
         wires[-1].update(circuit=circuit,group=g,start=start,end=end,net=net,awg=awg)
+        servo_tap.attach(wires[-1])
     assert len(set(t["name"] for t in wires))==len(wires)
     assert len(set(p[0] for p in parts))==len(parts)
     assert cards["mounts"].keys()<={p[0] for p in parts}

@@ -80,10 +80,11 @@ def mat(color, metall=0.0, rough=0.46, grain=""):
             "anodized": 80,
             "mould": 150,
             "silicone": 105,
+            "dipped": 92,
         }.get(grain, 38)
         noise.inputs["Detail"].default_value = 2.4
         bump = nt.nodes.new("ShaderNodeBump")
-        bump.inputs["Strength"].default_value = {"mould": 0.045, "silicone": 0.16}.get(grain, 0.32)
+        bump.inputs["Strength"].default_value = {"mould": 0.045, "silicone": 0.16, "dipped": .10}.get(grain, 0.32)
         bump.inputs["Distance"].default_value = 0.006 if grain in ("polymer", "floor") else 0.0027
         nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
         nt.links.new(bump.outputs["Normal"], p.inputs["Normal"])
@@ -172,7 +173,6 @@ installed=Installed(S)
 revision=studio_revision()
 base=1e3
 servo_ids={f"W{i:03}" for i in range(42,51)}
-signal_ends={"AZ_"+w+"_B" for w in servo_ids}
 def board_piece(name):
     return name.startswith(("Base/B10_","Base/ESP32_S3_1U_","Base/DevKit_","B10 mark")) or (
         name.startswith("AQ_") and name not in {"AQ_plug","AQ_crimp","AQ_ferrule"})
@@ -210,8 +210,8 @@ for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
     if n.startswith("AH_"):m=steel
     if n.startswith("AH01"):m=mat("#343d46",.035,.43,"polymer")
     if "/TT_housing" in n or "/TT_4195" in n:m=mat(c,.03,.39,"mould")
-    if "/TT_motor_can" in n:m=steel
-    if "/TT_terminal" in n:m=brass
+    if "/TT_motor_can" in n:m=mat(c,.82,.43)
+    if "/PH " in n:m=steel if "crimp" in n or "blade" in n else mat(c,.02,.43,"mould")
     if n.startswith(("Servo/BA_","Servo/AA01_J3_")) and n!="Servo/AA01_J3_1":m=steel
     if n.startswith("Servo/BA_bar_"):m=brass
     if n.startswith("AZ_"):m=black if c=="#30383e" else brass if c=="#cf9f51" else steel
@@ -229,9 +229,11 @@ for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
         if n in ("AQ_shield","AQ_crimp","AQ_ferrule","AQ_toes","AQ_headers"):m=steel
         if n in ("AQ_pin","AQ_socket","AQ_lands","AQ_plug"):m=gold
     if n.startswith("AK_"):
-        if "_J1_" in n or "_C1_" in n:m=gold
-        if any(q in n for q in ("_joint_","_tab_","_fillet_","_barrel")):m=steel
-        if n.endswith("_seal"):m=mat("#537d80",.04,.37,"rubber")
+        if n.endswith("_C1"):m=mat(c,.015,.27,"dipped")
+        elif "_mark_" in n or "_CH" in n:m=mat(c,.02,.51)
+        elif "_joint_" in n:m=mat(c,.89,.34,"metal")
+        elif "_lead_" in n:m=steel
+        elif n.endswith("_seal"):m=mat(c,.035,.54,"silicone")
     if n.startswith("Base/DevKit_pins_"):m=mat("#c8bda6",.85,.27,"metal")
     if n.startswith("Base/B10_"):
         role=n.split("_")[-1]
@@ -240,13 +242,22 @@ for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
         elif role=="lens":m=mat(c,.02,.19)
         else:m=mat(c,.035,.48,"mould")
     if n=="AQ_shield":m=mat("#b9b4ab",.76,.44,"metal")
-    if n in signal_ends or n.startswith("Base/MG90D_pigtail_") or (n.startswith("AK_") and ("_exit_" in n or "_tail_" in n)):
+    if n.startswith("Base/MG90D_pigtail_") or (n.startswith("AK_") and ("_exit_" in n or "_tail_" in n)):
         m=mat(c,.04,.43,"jacket")
     if n.startswith("AG_"):
         if n.endswith("Board"):m=pcb
         if n.endswith("Lands"):m=gold
         if n.endswith("Metallization"):m=steel
+    if transform is not None:
+        key=installed.info["instances"][n][0]
+        if key in installed.wheel["metal"]:m=mat(c,.79,.28,"metal")
+        elif key=="silicone":m=mat(c,0,.52,"silicone")
+        else:m=mat(c,.04,.28 if key.startswith("face-") else .38,"polymer")
     obj=setup(n,mesh,m,(0,0,0),omit=g=="roof")
+    if transform is not None and key.startswith("face-") and len(mesh.materials)==1:
+        mesh.materials.append(mat(installed.wheel["field"],.09,.22))
+        split=installed.wheel["geometry"][key][-1]//3
+        mesh.polygons.foreach_set("material_index",(np.arange(len(mesh.polygons))>=split).astype(np.int32))
     if transform is not None:obj.matrix_world=transform
 for w in json.loads(harness):
     cable(w["name"],w.get("insulation",w.get("jacket",w["points"])),w["r"],mat(w["color"],.04,.43,"jacket" if w["name"] in servo_ids else "rubber"),w['group'] in ('BLE','FAN','CAM','PAN','RF'))
@@ -273,10 +284,10 @@ bpy.context.object.data.materials.append(mat("#424d59",.2,.54,"floor"))
 socket_light=softbox((45,-72,50),(59.6,-36,52),32,12,32,(.94,.97,1))
 fill=softbox((160,-23,22),(128,-22,48),34,19,95,(.85,.92,1))
 views = (("pcbAF",(-12,-36,98),(6,0,45.2),61),
-                             ("wheelRoot",(80,122,52),(62.1,73.25,37.6),76),
-                             ("wheelDome",(42,8,64),(58.50,50.4,40.05),94),
+                             ("wheelRoot",(82,148,48),(60.4,77,15.1),60),
+                             ("wheelDome",(11,-18,67),(60.4,58,15.1),56),
                              ("wheelCompact",(149,201,68),(60.4,62,15.1),56),
-                             ("motorAZ",(150,78,62),(110,25,24),60),
+                             ("motorAZ",(156,-57,48),(107,19,16),58),
                              ("feedback",(109,106,80),(68,22,22),42),
                              ("service",(-50,-105,114),(-87,-4,51),59),
                              ("powerBA",(2,-41,67),(42.25,0,52),68),
@@ -291,9 +302,9 @@ views = (("pcbAF",(-12,-36,98),(6,0,45.2),61),
                              ("coaxAQ",(-68,-84,288),(-74,1,59),59),
                              ("controllerB10",(78,85,139),(4,0,58.4),64),
                              ("socketAQ",(-44,-23,99),(-22,3,60.9),70),
-                             ("cradleAH",(163,166,90),(79,26,16),68),
-                             ("tapAK",(151,-38,70),(128.95,-21,50.6),72),
-                             ("jointAK",(145,-33,30),(128.95,-21,48),62))
+                             ("cradleAH",(163,166,90),(85,25,16),59),
+                             ("tapAK",(163,6,61),(128.65,-21,53.2),56),
+                             ("jointAK",(136,-41,24),(128.65,-21,48.5),66))
 # The individual board portraits reuse the installed meshes, with the
 # other parts hidden. Keep them last so the robot pose stays intact.
 portraits = [("card"+k,(-25,-115,225),(0,0,0),65) for k in installed.samples]
@@ -329,21 +340,21 @@ for key,pos,target,lens in [*views,*portraits]:
     if key in ("wheelCompact","wheelRoot","wheelDome"):
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
-            o.hide_render=not o.name.startswith("FL/") or o.name.startswith(("FL/TT_","FL/Encoder_"))
+            o.hide_render=not o.name.startswith("FL/") or o.name.startswith(("FL/TT_","FL/PH","FL/Encoder_"))
     if key=="feedback":
         for o in scene.objects:
             if o.type in ("MESH","FONT","CURVE") and o!=ground:
-                o.hide_render=not o.name.startswith(("FL/TT_","FL/PH","FL-M","FL-H","ENCF","Header_ENCF","Plug_ENCF","Axle/F","Decoder/F","Hall/FL","Pickup/FL","FL/Magnet","FL/Axle_","AH01-FL"))
+                o.hide_render=not o.name.startswith(("FL/TT_","FL/PH","FL-M","FL-H","ENCF","Header_ENCF","Plug_ENCF","Axle/F","Decoder/F","Hall/FL","Pickup/FL","FL/Magnet","FL/Target_","FL/Drive_","FL/Axle_","AH01-FL"))
     if key=="motorAZ":
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
             o.hide_render=not o.name.startswith(("FL/TT_","FL/PH","FL-M","FL1","FL2","AZ_FL","AH01-FL","AH02-FL","AH_FL_","Plug_FL","Sleeve_FL","Terminal_FL","Core_FL","Pin_FL"))
-        ground.location.z=2.99*S
+        ground.location.z=1.89*S
     if key=="cradleAH":
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
-            o.hide_render=not o.name.startswith(("FL/TT_","FL/PH","Hall/FL","Pickup/FL","AH01-FL","AH02-FL","AH_FL_"))
-        ground.location.z=2.99*S
+            o.hide_render=not o.name.startswith(("FL/TT_","FL/PH header","FL/PH blade","FL/Axle_shaft","Hall/FL","Pickup/FL","AH01-FL","AH02-FL","AH_FL_"))
+        ground.location.z=1.89*S
     if key=="controllerB10":
         for o in scene.objects:
             if o.type in ("MESH","FONT","CURVE") and o!=ground:
@@ -354,7 +365,7 @@ for key,pos,target,lens in [*views,*portraits]:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
             # Show the entire right servo cable end. Remove the seal only
             # in the inverted inspection to expose the two solder joints.
-            o.hide_render=not o.name.startswith(("AK_JAW_R_","Base/MG90D_shell_1","Base/MG90D_pigtail_1","W048","W049","W050","AZ_W048_B"))
+            o.hide_render=not o.name.startswith(("AK_JAW_R_","Base/MG90D_shell_1","Base/MG90D_pigtail_1","W048","W049","W050"))
             if key=="jointAK" and o.name.endswith("_seal"):o.hide_render=True
         ground.location.z=(45 if key=="tapAK" else 0)*S
     if key.startswith("card"):

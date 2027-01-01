@@ -1,0 +1,51 @@
+hand,mode,operation,gap_mm,overlap_mm3,minimum_mm,fault,passed
+FR-RL,feed,radial bridge,0.15,0.0,0.0,0,1
+FR-RL,feed,radial start,28.92685,0.0,0.0,0,1
+FR-RL,feed,radial end,0.15,0.0,0.0,0,1
+FR-RL,feed,neighbour start 1,28.801476,0.0,0.0,0,1
+FR-RL,feed,neighbour bridge 1,2.853132,0.0,0.0,0,1
+FR-RL,feed,neighbour end 1,2.597105,0.0,0.0,0,1
+FR-RL,feed,pin neighbour 1,6.331499,0.0,0.0,0,1
+FR-RL,feed,neighbour start 2,44.117393,0.0,0.0,0,1
+FR-RL,feed,neighbour bridge 2,17.598277,0.0,0.0,0,1
+FR-RL,feed,neighbour end 2,16.694396,0.0,0.0,0,1
+FR-RL,feed,pin neighbour 2,19.776488,0.0,0.0,0,1
+FR-RL,feed,neighbour start 3,60.990515,0.0,0.0,0,1
+FR-RL,feed,neighbour bridge 3,31.990655,0.0,0.0,0,1
+FR-RL,feed,neighbour end 3,29.838389,0.0,0.0,0,1
+FR-RL,feed,pin neighbour 3,33.029077,0.0,0.0,0,1
+FR-RL,feed,neighbour start 4,72.587282,0.0,0.0,0,1
+FR-RL,feed,neighbour bridge 4,42.314467,0.0,0.0,0,1
+FR-RL,feed,neighbour end 4,38.077569,0.0,0.0,0,1
+FR-RL,feed,pin neighbour 4,42.099385,0.0,0.0,0,1
+FR-RL,feed,neighbour start 5,72.587282,0.0,0.0,0,1
+FR-RL,feed,neighbour bridge 5,42.314467,0.0,0.0,0,1
+FR-RL,feed,neighbour end 5,38.077569,0.0,0.0,0,1
+FR-RL,feed,pin neighbour 5,42.099385,0.0,0.0,0,1
+FR-RL,feed,neighbour start 6,60.990515,0.0,0.0,0,1
+FR-RL,feed,neighbour bridge 6,31.990655,0.0,0.0,0,1
+FR-RL,feed,neighbour end 6,29.838389,0.0,0.0,0,1
+FR-RL,feed,pin neighbour 6,33.029077,0.0,0.0,0,1
+FR-RL,feed,neighbour start 7,44.117393,0.0,0.0,0,1
+FR-RL,feed,neighbour bridge 7,17.598277,0.0,0.0,0,1
+FR-RL,feed,neighbour end 7,16.694396,0.0,0.0,0,1
+FR-RL,feed,pin neighbour 7,19.776488,0.0,0.0,0,1
+FR-RL,feed,neighbour start 8,28.801476,0.0,0.0,0,1
+FR-RL,feed,neighbour bridge 8,2.853132,0.0,0.0,0,1
+FR-RL,feed,neighbour end 8,2.597105,0.0,0.0,0,1
+FR-RL,feed,pin neighbour 8,6.331499,0.0,0.0,0,1
+FR-RL,feed,pin core,0.25,0.0,0.0,0,1
+FR-RL,feed,pin silicone,1.35,0.0,0.0,0,1
+FR-RL,feed,pin inner,0.0,0.0,0.0,0,1
+FR-RL,feed,pin outer,0.0,0.0,0.0,0,1
+FR-RL,feed,pin insertion,0.065,0.0,0.05,0,1
+FR-RL,feed,cover blocks exit,0.0,6.8161667,0.0,1,1
+FR-RL,feed,free 1,0.02,0.0,0.0,0,1
+FR-RL,feed,capture 1,0.0,0.5340708,0.0,1,1
+FR-RL,feed,free -1,0.02,0.0,0.0,0,1
+FR-RL,feed,capture -1,0.0,0.5340398,0.0,1,1
+FR-RL,feed,silicone on core,0.0,0.0,0.0,0,1
+FR-RL,feed,bearing feed -1,0.0,0.0,0.0,0,1
+FR-RL,feed,misaligned bush -1,0.0,1.1198833,0.0,1,1
+FR-RL,feed,bearing feed 1,0.0,0.0,0.0,0,1
+FR-RL,feed,misaligned bush 1,0.0,1.1198833,0.0,1,1

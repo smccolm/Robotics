@@ -2,6 +2,40 @@
 import math
 from types import SimpleNamespace
 from lab import Bench
+from wheel_drive import Drive
+
+
+from functools import lru_cache
+from dataclasses import replace
+from .viewer_release import read
+
+
+@lru_cache(maxsize=1)
+def p60_inertia():
+    wheel=read("compact-wheels")
+    if wheel["variant"]!="P60":raise ValueError("Rebuild P60 wheel library")
+    return wheel["inertia"]
+
+
+class P60Drive(Drive):
+    def contact_nodes(self):
+        # Clip the support angles to the actual ends of the 24 mm tread.
+        # A full 40 degree sector would put the last tangency at s=13.64.
+        import mecanum as g
+        half_length=-read("compact-wheels")["geometry"]["silicone"][2][2]
+        lo,hi=0.,g.ALPHA
+        for _ in range(48):
+            mid=.5*(lo+hi)
+            if g.tangent(mid)[0]>half_length:hi=mid
+            else:lo=mid
+        for i in range(self.count):
+            t=lo*(2*i/(self.count-1)-1)
+            yield g.WHEEL_RHO*math.tan(t), g.R-g.WHEEL_RHO/math.cos(t)
+
+    @property
+    def inertia(self):
+        return dict(p60_inertia())
+
 
 class Feedback:
     def __init__(self,r):
@@ -47,12 +81,37 @@ class Feedback:
                     hub64=[w.hub for w in self.channels],VM=self.supply.vm)
 
 class StudioBench(Bench):
+    def wheelset(self):
+        drive=super().wheelset()
+        # Nut-clamped register. The two encoder estimates follow this same
+        # output shaft. Backlash upstream of the gearbox remains unmeasured.
+        from .p60_studio import mount,HANDS
+        # Match the installed shaft heights relative to the 15.15 mm datum.
+        offsets=tuple(mount(corner)[2,3]-15.15 for corner in HANDS)
+        level=replace(drive.level,realized=offsets) if drive.level else None
+        drive=replace(drive,level=level,wheels=tuple(
+            replace(w,free=0.,seat=0.,phase=0.,offset=0.,dr=0.,travel=0.) for w in drive.wheels))
+        return P60Drive(**vars(drive))
+
     def fit_supply(self,seed):
         super().fit_supply(seed)
         r=self.r
+        # Plain 2 mm journal and narrow printed thrust land. Trial friction
+        # coefficient pending spin-down measurements on the actual bush lot.
+        if r.wrench_probe is not None:
+            r.wrench_probe.grease=0.
+            r.wrench_probe.mu=.06
+            r.wrench_probe.journal_mm=1.
+            r.wrench_probe.thrust_mm=1.30
+        # Contact compliance on the tread alone. At rest the 4-corner mean
+        # is 0.171 mm vs 0.176 mm in the phase-zero 6 MPa column study.
+        for n in r.roll_ids.ravel():
+            start=r.m.body_geomadr[n]
+            end=start+r.m.body_geomnum[n]
+            r.m.geom_solref[start:end,0]=.028
+            r.m.geom_solimp[start:end,:3]=[.87,.96,.0005]
         supply=r.drive_supply
         supply.vm=supply.setpoint=supply.low=supply.high=5.
-        from dataclasses import replace
         supply.servo_setting=5.324
         r.gate.p=replace(r.gate.p,output=supply.servo_setting)
         supply.extra_logic_A+=.05
@@ -71,13 +130,15 @@ def replay():
         axes=course.command(t,reference,xy,heading)
         # Arrest residual rotation during the stationary entry and exit.
         if reference[-1]=="360° pivot" and reference[2]>math.tau-.10:
-            axes[2]=max(-.8,min(.8,(reference[3]+17*(reference[2]-heading.yaw)+.31*(reference[3]-heading.rate))/1.52))
+            axes[2]=max(-.8,min(.8,(reference[3]+20*(reference[2]-heading.yaw)+.31*(reference[3]-heading.rate))/1.52))
         if reference[-1]=="Settle":
             axes[2]=max(-.18,min(.18,(11*(reference[2]-heading.yaw)-.25*heading.rate)/1.52))
+        elif reference[-1]!="360° pivot":
+            axes[2]=max(-.65,min(.65,(7*(reference[2]-heading.yaw)-.18*heading.rate)/1.52))
         return axes
     with course.Fixture() as device:
         rows=course.simulate(device,StudioBench,steer)
-    put("compact-demo",dict(sources=vehicle_sources(),model=read("af-model")["sha256"],dt=course.DT,
+    put("compact-demo",dict(sources=vehicle_sources(),model=read("af-model")["sha256"],wheel=read("compact-wheels")["sha256"],dt=course.DT,
                             **course.analyze(rows),frames=rows))
 
 if __name__=="__main__":replay()

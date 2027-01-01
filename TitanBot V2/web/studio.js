@@ -2,20 +2,20 @@
 const $=id=>document.getElementById('az'+id);
 const frames=[
   ['compactAF','Full build','Compact V2 · 4195','The complete chassis with the camera, jaws, controls and all four wheel assemblies fitted.','built'],
-  ['wheelCompact','Wheel','Front left wheel','The inclined roller axles have recessed hex drives. Inspect the mating surfaces or play the assembly sequence.','wheel'],
-  ['wheelDome','Blind post','Blind axle support','The post ends in a smooth dome. The web follows the silicone profile beneath the roller.','dome'],
-  ['wheelRoot','Post root','Roller post and rim','The entire base blends into the rim wall. Open the longitudinal section to inspect the material under the post.','root'],
+  ['wheelCompact','Wheel','Front left wheel','Nine smooth steel pins sit behind the removable turbine plate. Three recessed M2 screws secure the P60 assembly.','wheel'],
+  ['wheelDome','Drive side','Drive flange and pickup','A printed socket drives the hex register. The closed target holds 16 pole pairs opposite the fixed pickup.','dome'],
+  ['wheelRoot','Hubcap','Turbine plate','Nine stops capture the pins. The smooth teal recess is optional paint on the printed white plate.','root'],
   ['wiringAF','Deck','Deck wiring','The roof and its leads are lifted away. Follow the motor pairs below the deck and the three servo runs at the front.','entry'],
   ['pcbAF','PCB','AF01 control deck','The etched copper, plated bores and mask openings come from the installed four-layer deck. Separate the layers to follow an internal connection.','pcb'],
   ['controllerB10','Controller','ESP32-S3-DevKitC-1U','B10 · N16R8. The external antenna lead is unplugged here to expose the socket. Component placement follows Espressif’s v1.1 drawing.','controller'],
-  ['motorAZ','4195','4195 motor and PH lead','Six positions carry motor power, 3.3 V, return and the two quadrature signals. Tail and plug dimensions are estimates.','mount'],
+  ['motorAZ','4195','4195 motor and encoder','The inboard PH plug carries motor power and quadrature feedback. The vented casing follows a related TT drawing. Verify the purchased lot.','mount'],
   ['feedback','Feedback','Dual quadrature','The axle card compares motor edges against the hub pickup. The ring turns with the wheel.','feedback'],
   ['service','Service','Local probe plugs','Each power module lifts with one four-way JST ZH plug. AF01 carries both probe signals back to the ADC.','plugs'],
   ['cradleAH','Cradle','Pickup mount','A printed extension locates the Hall pickup on the stationary motor cradle.','mount'],
   ['servoAZ','Servo board','Servo distribution','Two power posts enter J3 from the deck. The output switch feeds the three servo plugs on J4, J5 and J6.','W043'],
   ['hostBD','J1 socket','Servo controller socket','Five header pins connect J1 directly to the deck. J2 and J7 carry bias power and permit return. Disconnect the servo plugs before lifting the board vertically.','j1'],
   ['probeBE','Heat probes','Driver temperature probes','Two separate probes on the right motor driver. Follow each wire back to the deck.','Q0A'],
-  ['tapAK','Jaw lead','Right jaw bypass','The blue signal wire passes beside the local capacitor. The power pair continues through the sealed joints.','W049'],
+  ['tapAK','Jaw lead','Right jaw bypass','Murata 226 M2C · 22 µF, 25 V. The black CH2 seal protects the two power joints. The light blue signal wire bypasses the seal.','W049'],
   ['jointAK','Inside seal','Bypass joints','The red supply and black return run through two 2.6 mm insulation windows. The capacitor leads bridge these conductors. Seal removed for inspection.','W050'],
   ['terminalsAM','Camera leads','Camera feed','Power and return at the back of the moving camera head. Inspect the loop in the Camera tab.','CAM1'],
   ['cameraAM','Camera','Pan assembly','The front view shows the camera guides, tilted lens and pan servo.','CAM2'],
@@ -61,7 +61,7 @@ export function studio(inspect,boards){
       String(index+1).padStart(2,'0')+' / '+frames.length;
     if(series||location.hash.startsWith('#compact-studio?board='))
       history.replaceState(null,'',series?'#compact-studio?board='+card:'#compact-studio');
-    $('Inspect').textContent=lead==='pcb'?'Inspect PCB layers →':lead==='controller'?'Inspect controller in 3D →':lead==='dome'?'Inspect blind post →':lead==='root'?'Inspect post section →':lead==='wheel'?'Inspect wheel assembly →':['mount','feedback','built','plugs','j1','entry'].includes(lead)?'Inspect in 3D →':'Trace '+lead+' in 3D →';
+    $('Inspect').textContent=lead==='pcb'?'Inspect PCB layers →':lead==='controller'?'Inspect controller in 3D →':lead==='dome'?'Inspect drive side →':lead==='root'?'Inspect hubcap →':lead==='wheel'?'Inspect wheel assembly →':['mount','feedback','built','plugs','j1','entry'].includes(lead)?'Inspect in 3D →':'Trace '+lead+' in 3D →';
     document.getElementById('afTitle').textContent=title;
     document.getElementById('afDesc').textContent=desc;
     photo.alt=title+'. '+desc;
@@ -78,7 +78,7 @@ export function studio(inspect,boards){
   };
   photo.onload=()=>{$('Loading').textContent='';draw()};
   photo.onerror=()=>{$('Loading').textContent='Render unavailable'};
-  $('Inspect').onclick=()=>{const key=frames[index][4];if(key==='pcb')location.hash=selector.value==='AF01'?'view-deck':'view-deck?board='+selector.value;else if(key==='dome')location.hash='wheel-dome';else if(key==='root')location.hash='wheel-cutaway';else if(key==='wheel')location.hash='wheel-assembled';else inspect(key)};
+  $('Inspect').onclick=()=>{const key=frames[index][4];if(key==='pcb')location.hash=selector.value==='AF01'?'view-deck':'view-deck?board='+selector.value;else if(key==='dome')location.hash='wheel-dome';else if(key==='root')location.hash='wheel-face';else if(key==='wheel')location.hash='wheel-assembled';else inspect(key)};
   function advance(delta){
     if(index===pcbIndex&&location.hash.startsWith('#compact-studio?board=')){
       const count=selector.length-1;

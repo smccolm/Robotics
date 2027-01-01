@@ -4,6 +4,7 @@ import json, re, math
 import cadquery as cq
 from spring_cad import h, RECESS, EXTEND
 from compact_wheel import HANDS
+from compact4195 import motor
 
 out=HERE/"cad"
 cache=ROOT/".cache"
@@ -111,6 +112,12 @@ def carrier_part():
     made("SocketCarrier",carrier,True)
 
 def stations(part,rows):
+    stock=read("FL_TT_housing_4")
+    housing=motor.neck(stock)
+    cq.exporters.export(housing,str(out/"TT-gearbox.step"))
+    finish_step(out/"TT-gearbox.step")
+    keel=motor.keel(cq.importers.importStep(str(ROOT/"fabrication/series/Y01.step")).val())
+    made("Y01",keel)
     for name in corners:
         sx=1 if name[0]=="F" else -1
         sy=1 if name[1]=="L" else -1
@@ -124,6 +131,7 @@ def stations(part,rows):
         # Round, open channel for the protected inboard pickup pigtail.
         frame=frame.cut(block(x,44.95*sy,z+15.5,5.86,5.9,9.45,.56)).clean()
         assert land>5
+        frame=frame.cut(motor.relief(name)).clean()
         made(name+"-Cradle",frame,True)
         def tube(ri,ro,a,b):
             def cy(r):return cq.Solid.makeCylinder(r,b-a,(x,sy*a,z),(0,sy,0))
@@ -139,15 +147,21 @@ def stations(part,rows):
         # The stud and sleeve are bodies of revolution here only for clearance.
         swept=tube(.01,5.11,36.05,49.4)
         assert frame.distance(swept)>.1 and head.distance(swept)>1
-        tail=block(sx*119,sy*25,15.1,8,15,18,.8)
-        ph=block(sx*119,sy*25,27.85,5,14,7.5,.25)
+        parts=list(motor.solids(name))
+        tail=cq.Compound.makeCompound([obj for _,_,obj in parts])
+        post=cq.Solid.makeCylinder(3,40,(126*sx,36*sy,3),(0,0,1))
+        gaps={key:round(tail.distance(o),4) for key,o in
+              dict(cover_to_keel_mm=keel,cover_to_post_mm=post,cover_to_cradle_mm=frame).items()}
+        assert min(gaps.values())>.45,gaps
         a=cq.Assembly()
         for key,obj in dict(mount=frame,rotor=ring,board=card,adhesive=adhesive,IC=head,stud=drive,
-                            motor_tail_limit=tail,plug_limit=ph).items():
+                            gearbox=motor.gearbox(housing,name)).items():
             a.add(obj,name=key)
+        for tag,color,obj in parts:
+            a.add(obj,name=tag,color=cq.Color(*[int(color[i:i+2],16)/255 for i in (1,3,5)]))
         a.save(str(out/(name+"-Station.step")))
         finish_step(out/(name+"-Station.step"))
-        rows[name]=dict(bridge_joint_mm3=round(land,3),head_gap_mm=round(head.distance(ring),4),
+        rows[name]=dict(**gaps,bridge_joint_mm3=round(land,3),head_gap_mm=round(head.distance(ring),4),
                         mount_to_sleeve_mm=round(frame.distance(swept),4),board_to_mount_mm=round(frame.distance(card),4))
     put(HERE/"checks/mechanical.json",json.dumps(rows,indent=2)+"\n")
     print(rows)

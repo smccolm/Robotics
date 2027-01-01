@@ -6,7 +6,6 @@ DARK="#252d37"
 GOLD="#cc9b4e"
 TIN="#b4c4cd"
 WHITE="#e7e6dc"
-RED="#aa473d"
 OUTLETS=(-14,14,-21,23,0)
 GROUPS=("MON","SENSE","TEMP","ADC0","ADC1")
 
@@ -19,7 +18,6 @@ def padmap(pads):
         for pin in (1,2):pads[f"NT{i}.{pin}"][3:5]=[1.17,.7]
 
 def hardware(pads,cube,socket,add):
-    import cadquery as cq
     cube("AF09","power","#c8bca9",(-59,19,46.1),(5.8,12.2,.2),0)
     # SLW-01, TSW-05. Two keyed rows on the ADC card plus the 4-way I2C row.
     for port,ways in zip(GROUPS,[2,4,4,5,5]):
@@ -50,24 +48,8 @@ def hardware(pads,cube,socket,add):
                    [((.55,.55,3.25),(0,0,-.73)),((.65,.65,1.31),(0,0,1.66))])
         socket(key+"plug","service","#f3f1df",(x,y,49.85),(2.76,6.59,4.10),holes)
         cube(key+"rib","service","#b9c9cb",(x+1.55,y,51.32),(.30,3.45,.8))
-    # Keep the supply continuous. Form the two radial capacitor leads down to
-    # the two insulated in-line joints, with flexible encapsulation over both.
-    for site,x,y,z in (("PAN",117.7,1,77.1),("JAW_L",127.7,23,47.1),("JAW_R",127.7,-21,47.1)):
-        key="AK_"+site+"_"
-        x+=1.25
-        cube(key+"C1","electronics","#9c5937",(x,y,z+5.8),(4,5.5,5.4),.65)
-        for sign,label in ((-1,"VS"),(1,"GND")):
-            a=(x,y+sign,z)
-            b=(x,y+2.5*sign,z+2.5)
-            d=cq.Vector(*np.subtract(b,a))
-            rod=cq.Solid.makeCylinder(.25,d.Length,a,d.normalized())
-            rod=rod.fuse(cq.Solid.makeCylinder(.25,1.5,b))
-            add(key+"lead_"+label,"electronics",TIN,rod)
-            add(key+"joint_"+label,"electronics",TIN,cq.Solid.makeCylinder(.47,2.6,(x-1.3,a[1],z),(1,0,0)))
-            col=RED if sign<0 else DARK
-            for side,xx,ln in (("tail",x-4.95,3.65),("exit",x+1.30,.65)):
-                add(key+side+"_"+label,"electronics",col,cq.Solid.makeCylinder(.55,ln,(xx,a[1],z),(1,0,0)))
-        cube(key+"seal","electronics","#384351",(x,y,z+1.28),(3.96,5.86,4.0),.68)
+    from .servo_tap import hardware as taps
+    taps(add)
 
 def route(k,source,tip,cube,add):
     """Four wires in a fixed order, with a short sleeved fanout at each bead."""

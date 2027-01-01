@@ -4,7 +4,7 @@ import numpy as np
 from .viewer_release import read, FAB
 from .service_motion import sequence, classify, anchors, DOCKS, UNDER, SERVOS, CORNERS
 from .flex import jacket, length
-from .check_service import at, radius, trim
+from .check_service import at, radius, trim, solids
 
 class Service(unittest.TestCase):
     @classmethod
@@ -24,7 +24,7 @@ class Service(unittest.TestCase):
         self.assertIn("FL/PH blade0",groups["base"])
         self.assertIn("FL/PH crimp0",groups["FL.PH"])
         self.assertIn("AZ_W045_sleeve",groups["JAW_L"])
-        self.assertIn("AZ_W045_B",groups["deck"])
+        self.assertIn("Base/MG90D_pigtail_2_PWM1",groups["deck"])
         self.assertIn("Post/Z1/1/tail",groups["deck"])
         self.assertIn("Post/Z1/1/pin",groups["Z02"])
         self.assertIn("Base/DevKit_pins_2",groups["B10"])
@@ -69,6 +69,104 @@ class Service(unittest.TestCase):
                     np.testing.assert_allclose(q[[0,-1]],current[[0,-1]]+np.array([rel*0,t*rel]),atol=.00003)
                     last=q
                 current=last
+
+    def test_inboard_ph(self):
+        """The rigid pin row and the cable exits must agree on all four hands."""
+        from .motor import axis, signs, terminal, PULL
+        from .check_service import solids
+        mesh={n:v for n,v,_ in solids([p for p in read("af-model")["parts"]
+              if p[0][:3] in {k+"/" for k in CORNERS} and p[0][3:].startswith(("PH ","TT_"))])}
+        def bounds(key):
+            v=mesh[key]
+            return np.stack([v.min(axis=0),v.max(axis=0)])
+        for k in CORNERS:
+            s,t=signs(k)
+            cover=bounds(k+"/TT_4195")
+            np.testing.assert_allclose(cover[1]-cover[0], [22.2,19.5,25],atol=.015)
+            np.testing.assert_allclose(cover.mean(axis=0),[106.5*s,25.5*t,axis(k)],atol=.01)
+            cap=bounds(k+"/TT_end_cap")
+            self.assertAlmostEqual(max(s*cap[:,0]),124.4,places=3)
+            self.assertAlmostEqual(min(t*cap[:,1]),9.25,places=3)
+            plug=bounds(k+"/PH plug")
+            header=bounds(k+"/PH header")
+            np.testing.assert_allclose(plug[1]-plug[0],[4.5,6.85,13.8],atol=.001)
+            np.testing.assert_allclose(header[1]-header[0],[4.5,6,13.9],atol=.001)
+            group=k+".PH"
+            pull=next(o for o in self.plan["steps"] if o["port"]==group)
+            self.assertEqual(pull["move"][group],[0,-PULL*t,0])
+            self.assertLess(max(t*plug[:,1])-PULL,min(t*header[:,1]))
+            for i in range(6):
+                pin=f"{group}.{i+1}"
+                wire,=[w for w in self.wires if pin in (w["start"],w["end"])]
+                end=0 if wire["start"]==pin else -1
+                self.assertEqual(anchors(wire)[end],group)
+                point=jacket(wire)[end]
+                np.testing.assert_allclose(point,terminal(k,i),atol=.0001)
+                crimp=k+"/PH crimp"+str(i)
+                blade=k+"/PH blade"+str(i)
+                self.assertIn(crimp,self.plan["groups"][group])
+                self.assertIn(blade,self.plan["groups"]["base"])
+                for tag in (crimp,blade):
+                    np.testing.assert_allclose(bounds(tag).mean(axis=0)[[0,2]],point[[0,2]],atol=.001)
+                self.assertAlmostEqual(min(t*bounds(crimp)[:,1]),t*point[1],places=3)
+                self.assertGreaterEqual(radius(jacket(wire)),6*wire["r"],pin)
+                actual,goal=self.plan["report"]["bends"][wire["name"]]
+                self.assertGreaterEqual(actual,goal,pin)
+
+    def test_servo_taps(self):
+        """Check the actual deployed end rings, including the first 1.5 mm
+        intentionally excluded by the generic harness collision screen.
+        """
+        from .check_service import solids
+        parts=[p for p in read("af-model")["parts"]
+               if p[0].startswith(("Base/MG90D_pigtail_", "AK_", "AZ_W04"))]
+        mesh={n:v for n,v,_ in solids(parts)}
+        servo=[w for w in self.wires if w["group"] in SERVOS]
+        self.assertEqual(len(servo),9)
+        for w in servo:
+            name=w["name"]
+            channel=SERVOS.index(w["group"])
+            prefix="AK_"+w["group"]+"_"
+            owner=anchors(w)[1]
+            tail=f"Base/MG90D_pigtail_{3-channel}_"+w["net"]
+            self.assertIn(tail,self.plan["groups"][owner])
+            p=jacket(w)
+            self.assertGreaterEqual(radius(p),3.3)
+            if w["net"].startswith("PWM"):
+                self.assertNotIn("AZ_"+name+"_B",mesh)
+                np.testing.assert_array_equal(p[-1],w["control"][-1])
+                self.assertEqual(w["cutbacks"][1],0)
+                v=mesh[tail]
+                cap=mesh[prefix+"C1"]
+                np.testing.assert_allclose(np.ptp(cap,axis=0),[4,5.5,7.5],atol=.001)
+                for tag in ("mark_226","mark_M2C","seal",f"CH{channel}_seal"):
+                    self.assertIn(prefix+tag,self.plan["groups"][owner])
+                self.assertAlmostEqual(np.ptp(mesh[prefix+"seal"][:,0]),3.8)
+                for pole in ("VS","GND"):
+                    metal=mesh[prefix+"lead_"+pole]
+                    self.assertAlmostEqual(np.ptp(metal[:,0]),.5,delta=.001)
+            else:
+                pole="VS" if w["net"]=="VOUT" else "GND"
+                a,b=w["window_mm"]
+                self.assertAlmostEqual(b-a,2.6)
+                start=np.array(w["points"][-1])
+                self.assertAlmostEqual(mesh[tail][:,0].max(),start[0],delta=.001)
+                for piece,left,right in [("tail",0,a),("joint",a,b),("exit",b,6.6)]:
+                    v=mesh[prefix+piece+"_"+pole]
+                    np.testing.assert_allclose([v[:,0].min(),v[:,0].max()],
+                                               start[0]+[left,right],atol=.001)
+            d=v-p[-1]
+            rim=d[abs(np.linalg.norm(d,axis=1)-w["r"])<.0001]
+            self.assertGreater(len(rim),40,name)
+            direction=p[-2]-p[-1]
+            self.assertLess(np.max(abs(rim@(direction/np.linalg.norm(direction)))),.0001,name)
+            for step in self.plan["steps"]:
+                for _,off in step["curves"].get(name,[]):
+                    q=self.data[off:off+p.size].reshape(p.shape)
+                    np.testing.assert_allclose(q[-2]-q[-1],direction,atol=.00003,err_msg=name)
+        for row in self.plan["report"]["findings"]:
+            if row[4].startswith("AK_") or (row[3]=="W050" and row[4]=="Base/MG90D_shell_1"):
+                self.assertGreaterEqual(row[5],.25,row)
 
     def test_aa01_header_engagement(self):
         # Compare every blade with both independent CAM drills, the solder
@@ -140,7 +238,12 @@ class Service(unittest.TestCase):
         self.assertTrue(all(s["frames"]>=3 for s in rep["stages"][1:]))
         self.assertLess(rep["maxLengthError"],.0021)
         self.assertEqual(set(rep["bends"]),{w["name"] for w in self.wires})
-        self.assertGreater(rep["triangles"],18_000_000)
+        # Match the actual inspection mesh, including all installed P60 instances.
+        counts={name:len(f) for name,_,f in solids(read("af-model")["parts"])}
+        self.assertEqual(rep["triangles"],sum(counts.values()))
+        geometry=read("compact-wheels")["geometry"]
+        for name,(key,_) in read("compact-display")["instances"].items():
+            self.assertEqual(3*counts[name],geometry[key][1],name)
         for pos,stage in enumerate(rep["stages"]):
             for idx in stage["issues"]:
                 step,t,kind,a,b,value,status=rep["findings"][idx]

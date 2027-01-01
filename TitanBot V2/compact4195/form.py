@@ -3,7 +3,8 @@ import numpy as np
 from scipy.optimize import minimize
 from scipy.spatial import cKDTree
 from .flex import jacket,length
-from .check_service import kernel,limit
+from .check_service import kernel,limit,solids
+from .servo_tap import SITES
 
 def polish(wires,parts):
     fit_bundle(wires,parts)
@@ -22,6 +23,11 @@ def fit_bundle(wires,parts,accessory=False,pair=False):
         s=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
         d=np.linspace(0,s[-1],int(np.ceil(s[-1]/step))+1)
         return np.array([np.interp(d,s,v) for v in p.T]).T
+    # The left jaw exits on a curved fillet. A chord to the old trim point
+    # misses the mating plane by 22 um at the rim. Fit the actual end ring.
+    exits={n.split("_")[-1]:v for n,v,_ in solids([
+        part for part in parts if part[0].startswith("Base/MG90D_pigtail_") and "_PWM" in part[0]
+    ])} if accessory and not pair else {}
     lines=[]
     for w in active:
         p=jacket(w)
@@ -35,11 +41,24 @@ def fit_bundle(wires,parts,accessory=False,pair=False):
                         [-105,11.4,62],[-119,16.4,55],[-125,12,51],[-123,1,50],p[-1]])
             t=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(c,axis=0),axis=1))]
             p=CubicSpline(t,c,bc_type=((1,[-1,0,0]),(1,[0,0,1])))(np.linspace(0,t[-1],260))
-        lines.append(sample(p,.43 if w["r"]<.3 else .64 if w["r"]<.8 else 1.12))
+        line=sample(p,.43 if w["r"]<.3 else .64 if w["r"]<.8 else 1.12)
+        if w["group"] in SITES:
+            # Keep the jacket normal to the matching face at the servo exit.
+            tangent=np.array([1.,0,0])
+            if w["net"].startswith("PWM"):
+                offsets=exits[w["net"]]-p[-1]
+                ring=offsets[abs(np.linalg.norm(offsets,axis=1)-w["r"])<.0001]
+                if len(ring)<12:raise ValueError("Missing PWM exit ring "+w["net"])
+                tangent=np.linalg.svd(ring,full_matrices=False)[2][-1]
+                if tangent[0]<0:tangent=-tangent
+            line[-2]=line[-1]+tangent*length(line)/(len(line)-1)
+        lines.append(line)
     sizes=np.array(list(map(len,lines)))
     ids=np.repeat(np.arange(len(lines)),sizes)
     base=np.ascontiguousarray(np.vstack(lines))
-    free=np.flatnonzero((ids[:-2]==ids[2:]))+1
+    mid=np.flatnonzero((ids[:-2]==ids[2:]))+1
+    # A fixed exit tangent still constrains the curvature of its neighbour.
+    free=np.setdiff1d(mid,[end-2 for w,end in zip(active,np.cumsum(sizes)) if w["group"] in SITES])
     seg=np.flatnonzero(ids[:-1]==ids[1:])
     radii=np.array([w["r"] for w in active])[ids]
     ends=np.minimum(np.arange(len(base))-np.repeat(np.cumsum(sizes)-sizes,sizes),
@@ -81,14 +100,14 @@ def fit_bundle(wires,parts,accessory=False,pair=False):
         f=(12*diff+50*total*(ids[seg]==coax))[:,None]*v/dist[:,None]
         g[seg+1]+=f
         g[seg]-=f
-        v=p[free+1]-2*p[free]+p[free-1]
+        v=p[mid+1]-2*p[mid]+p[mid-1]
         d=norm(v)
-        bend=np.maximum(0,d-turn[free])
+        bend=np.maximum(0,d-turn[mid])
         cost+=1.6*d@d+kb*bend@bend
         f=(1.6+kb*bend/d)[:,None]*v
-        g[free-1]+=f
-        g[free+1]+=f
-        g[free]-=2*f
+        g[mid-1]+=f
+        g[mid+1]+=f
+        g[mid]-=2*f
         dll.correct(static,p,len(p),guard,delta)
         cost+=15*np.sum(delta*delta)
         g-=15*delta
@@ -123,7 +142,7 @@ def fit_bundle(wires,parts,accessory=False,pair=False):
             w['mm']=round(length(path)+sum(w['cutbacks']),3)
         elif accessory:
             w['insulation']=path.round(6).tolist()
-            w['points']=([w['points'][0]] if w['cutbacks'][0] else [])+w['insulation']+[w['points'][-1]]
+            w['points']=([w['points'][0]] if w['cutbacks'][0] else [])+w['insulation']+([w['points'][-1]] if w['cutbacks'][1] else [])
             if 'outer' in w:w['outer']=w['points'][:-1]
             w['mm']=round(length(path)+sum(w['cutbacks']),3)
         elif w["group"]=="PING":

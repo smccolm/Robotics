@@ -38,6 +38,9 @@ class Drive:
     three_series: bool = False
     level: object = None
 
+    def contact_nodes(self):
+        return g.nodes(self.count)
+
     @property
     def inertia(self):
         if self.seated:
@@ -157,7 +160,7 @@ def configure(hub, wi, drive):
         diaginertia=vec(*[i - inertia for i in dims["hub_tensor"]]),
     )
     rim.find("geom").set("size", vec(0.01870, 0.01531))
-    stations = list(g.nodes(drive.count))
+    stations = list(drive.contact_nodes())
     for i, roller in enumerate(rim.findall("body")):
         if i >= ROLLERS:
             rim.remove(roller)
