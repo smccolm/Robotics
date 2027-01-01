@@ -1,6 +1,8 @@
 """Generate only the changed Compact 4195 boards. Keep the reference CAM immutable."""
 from pathlib import Path
 import sys, json, re, shutil
+if __package__:from . import local_ports
+else:import local_ports
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0,str(ROOT))
@@ -9,17 +11,6 @@ DEST = HERE/"boards"
 def put(p, data):
     p.parent.mkdir(exist_ok=True, parents=True)
     p.write_text(data, encoding="utf-8", newline="\n")
-
-def mounts(data):
-    # Board origin at (180,115), Y up in installed coordinates.
-    ref=next(l for l in data.splitlines() if l.startswith('(footprint "AF:M38"'))
-    holes=[]
-    for i,(x,y) in enumerate(BANK_HOLES,71):
-        hole=ref.replace('"H1"',f'"H{i}"').replace("3.8","3.4").replace("M38","M34")
-        holes.append(re.sub(r'\(at [^()]+\)',f'(at {180+x} {115-y})',hole,count=1))
-    return data.replace(ref,ref+"\n"+"\n".join(holes))
-
-BANK_HOLES=[(x,y) for x in (-18.5,18.5) for y in (-34.5,34.5)]
 
 def derive():
     for key, source, core, replacement in (
@@ -34,14 +25,14 @@ def derive():
                 data = data.replace("(thickness 0.07)","(thickness 0.035)").replace(
                     f"(thickness {core})",f"(thickness {replacement})")
             if key=="Deck":
-                if ext=="pcb":data=mounts(data)
+                if ext=="pcb":data=local_ports.deck(data)
                 data = data.replace("Pololu 2849","Pololu 2850").replace("Encoder F","Axle F").replace("Encoder R","Axle R")
             if key=="AG01":
                 data = data.replace("AGL  5V02","L[ ] S[ ]").replace("MCS04020D4022BE000","R1_SELECT").replace("MCS04020D1002BE100","R2_SELECT").replace("R2 10k","R2 L 10000 / S 9760")
                 data = data.replace("AG01-L","AG01").replace("Logic 5.02 V","Mark fitted L or S").replace(
                     "R1 40200 ohm","R1 L 40200 / S 42200 ohm").replace("AGL","AG01")
             if key=="Monitor":
-                data = data.replace("70 um finished","35 um finished")
+                data = data.replace("70 um finished","35 um finished").replace("(drill 0.6)(layers","(drill 1.05)(layers")
                 # Continuous masked pours between the three equipotential feet.
                 # Keep each paste/mask aperture independent and the VBUS tap separate.
                 if ext=="pcb":
@@ -84,9 +75,12 @@ def generate():
     import sensors, pcb
     derive()
     narrow_return()
+    import edge_socket
+    edge_socket.generate()
+    local_ports.adc()
     for key in ["Axle","Hub"]:
         sensors.board(key)
-    for key in ["Deck","Monitor","AG01","Axle","Hub","Return"]:
+    for key in ["Deck","Monitor","AG01","Axle","Hub","Return","Paired"]:
         for ext in ["sch","pcb"]:
             f=DEST/key/(key+".kicad_"+ext)
             put(f,f.read_text(encoding="utf8").replace('"AF:', '"TB:'))

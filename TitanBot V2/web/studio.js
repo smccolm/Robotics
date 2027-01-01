@@ -5,24 +5,24 @@ const frames=[
   ['wheelCompact','Wheel','Front left wheel','The inclined roller axles have recessed hex drives. Inspect the mating surfaces or play the assembly sequence.','wheel'],
   ['wheelDome','Blind post','Blind axle support','The post ends in a smooth dome. The web follows the silicone profile beneath the roller.','dome'],
   ['wheelRoot','Post root','Roller post and rim','The entire base blends into the rim wall. Open the longitudinal section to inspect the material under the post.','root'],
-  ['wiringAF','Deck','Deck wiring','The roof and its leads are lifted away. Follow the motor pairs below the deck and the three servo runs at the front.','AA2.1'],
+  ['wiringAF','Deck','Deck wiring','The roof and its leads are lifted away. Follow the motor pairs below the deck and the three servo runs at the front.','entry'],
   ['pcbAF','PCB','AF01 control deck','The etched copper, plated bores and mask openings come from the installed four-layer deck. Separate the layers to follow an internal connection.','pcb'],
   ['controllerB10','Controller','ESP32-S3-DevKitC-1U','B10 · N16R8. The external antenna lead is unplugged here to expose the socket. Component placement follows Espressif’s v1.1 drawing.','controller'],
   ['motorAZ','4195','4195 motor and PH lead','Six positions carry motor power, 3.3 V, return and the two quadrature signals. Tail and plug dimensions are estimates.','mount'],
   ['feedback','Feedback','Dual quadrature','The axle card compares motor edges against the hub pickup. The ring turns with the wheel.','feedback'],
-  ['service','Service','Inboard connector banks','Remove the four cover screws. Lift each pair clear of the pocket, release the latch and draw the housings apart.','plugs'],
+  ['service','Service','Local probe plugs','Each power module lifts with one four-way JST ZH plug. AF01 carries both probe signals back to the ADC.','plugs'],
   ['cradleAH','Cradle','Pickup mount','A printed extension locates the Hall pickup on the stationary motor cradle.','mount'],
-  ['servoAZ','Servo board','Servo distribution','The red and black pair enters J3. The output switch feeds the three servo plugs on J4, J5 and J6.','W043'],
-  ['hostBD','Host leads','Servo return and signals','The black return is 22 AWG. The four signal and supply leads are 26 AWG. Seven positions separate at EDGE in the right bank.','AA1.1'],
+  ['servoAZ','Servo board','Servo distribution','Two power posts enter J3 from the deck. The output switch feeds the three servo plugs on J4, J5 and J6.','W043'],
+  ['hostBD','J1 socket','Servo controller socket','Five header pins connect J1 directly to the deck. J2 and J7 carry bias power and permit return. Disconnect the servo plugs before lifting the board vertically.','j1'],
   ['probeBE','Heat probes','Driver temperature probes','Two separate probes on the right motor driver. Follow each wire back to the deck.','Q0A'],
-  ['tapAK','Jaw lead','Right jaw bypass','The blue signal wire passes beside the local capacitor. Power and return continue underneath the board.','W049'],
-  ['jointAK','Solder side','Bypass solder joints','The red supply and black return run through two 2.6 mm insulation windows. The blue signal passes beside the board. Seal removed for inspection.','W050'],
+  ['tapAK','Jaw lead','Right jaw bypass','The blue signal wire passes beside the local capacitor. The power pair continues through the sealed joints.','W049'],
+  ['jointAK','Inside seal','Bypass joints','The red supply and black return run through two 2.6 mm insulation windows. The capacitor leads bridge these conductors. Seal removed for inspection.','W050'],
   ['terminalsAM','Camera leads','Camera feed','Power and return at the back of the moving camera head. Inspect the loop in the Camera tab.','CAM1'],
   ['cameraAM','Camera','Pan assembly','The front view shows the camera guides, tilted lens and pan servo.','CAM2'],
   ['socketAQ','RF socket','Controller socket','The push-on coax connector seats on the controller module. Inspect the feed with the upper tray hidden.','RF'],
   ['coaxAQ','Antenna','Antenna feed','The coax follows the deck from the controller to the rear bulkhead. The roof and neighbouring leads are hidden.','RF'],
   ['controlsAF','Controls','Rear controls','The two recessed levers sit behind a single printed guard. The pack leads enter the deck from below.','BAT1'],
-  ['powerBA','Servo input','J3 cutaway','The VS disconnect carries power and return between AA2 and J3. The terminal internals are an engineering estimate.','AA2.1']
+  ['powerBA','Servo input','J3 socket','Two posts carry power and return directly from AA2 into J3. The terminal internals are an engineering estimate.','entry']
 ];
 const url=key=>'/studio/'+key+'.png';
 
@@ -61,7 +61,7 @@ export function studio(inspect,boards){
       String(index+1).padStart(2,'0')+' / '+frames.length;
     if(series||location.hash.startsWith('#compact-studio?board='))
       history.replaceState(null,'',series?'#compact-studio?board='+card:'#compact-studio');
-    $('Inspect').textContent=lead==='pcb'?'Inspect PCB layers →':lead==='controller'?'Inspect controller in 3D →':lead==='dome'?'Inspect blind post →':lead==='root'?'Inspect post section →':lead==='wheel'?'Inspect wheel assembly →':['mount','feedback','built','plugs'].includes(lead)?'Inspect in 3D →':'Trace '+lead+' in 3D →';
+    $('Inspect').textContent=lead==='pcb'?'Inspect PCB layers →':lead==='controller'?'Inspect controller in 3D →':lead==='dome'?'Inspect blind post →':lead==='root'?'Inspect post section →':lead==='wheel'?'Inspect wheel assembly →':['mount','feedback','built','plugs','j1','entry'].includes(lead)?'Inspect in 3D →':'Trace '+lead+' in 3D →';
     document.getElementById('afTitle').textContent=title;
     document.getElementById('afDesc').textContent=desc;
     photo.alt=title+'. '+desc;

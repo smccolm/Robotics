@@ -193,6 +193,10 @@ for n,g,c,nv,nt,lo,step,off,idx in data["parts"]:
         base=min(base,v[:,2].min())
     m=mat(c,.06,.36,"polymer")
     if any(word in n for word in ("M3x","_M2","Axle","screw","nut","bearing","Pillar","Post","UFL_","lever","washer","bushing","AF03","AF04","Pin_","Link_","M1.6")):m=steel
+    if n.startswith("Post/AA"):
+        if n.endswith(("/socket","/shoulder")):m=mat(c,.03,.38,"mould")
+        elif "solder" not in n.lower():m=gold
+    if n.startswith("Servo/R99_end"):m=steel
     if "Roller_" in n:m=tire
     if "Spider_" in n:m=mat("#fbfbf4",.12,.23,"polymer")
     if "PCB" in n:m=mat(c,.12,.33,"epoxy")
@@ -266,6 +270,7 @@ for name,u,v,z,size,finish in data["legends"]:
 bpy.ops.mesh.primitive_plane_add(size=50000,location=(0,0,(base-.02)*S))
 ground=bpy.context.object
 bpy.context.object.data.materials.append(mat("#424d59",.2,.54,"floor"))
+socket_light=softbox((45,-72,50),(59.6,-36,52),32,12,32,(.94,.97,1))
 fill=softbox((160,-23,22),(128,-22,48),34,19,95,(.85,.92,1))
 views = (("pcbAF",(-12,-36,98),(6,0,45.2),61),
                              ("wheelRoot",(80,122,52),(62.1,73.25,37.6),76),
@@ -273,10 +278,10 @@ views = (("pcbAF",(-12,-36,98),(6,0,45.2),61),
                              ("wheelCompact",(149,201,68),(60.4,62,15.1),56),
                              ("motorAZ",(150,78,62),(110,25,24),60),
                              ("feedback",(109,106,80),(68,22,22),42),
-                             ("service",(77,-145,163),(0,0,69),62),
-                             ("powerBA",(5,-38,89),(47.4,0,56.8),51),
+                             ("service",(-50,-105,114),(-87,-4,51),59),
+                             ("powerBA",(2,-41,67),(42.25,0,52),68),
                              ("probeBE",(43,-45,81),(60.1,-14.2,55.85),66),
-                             ("hostBD",(54,-118,127),(26,-29,73),66),
+                             ("hostBD",(74,-90,70),(59.6,-36,53.6),68),
                              ("servoAZ",(35,-85,118),(58,-19,60),65),
                              ("compactAF",(-457,-678,412),(5,0,69),73),
                              ("cameraAM",(265,-87,157),(104,-3,123.5),69),
@@ -287,8 +292,8 @@ views = (("pcbAF",(-12,-36,98),(6,0,45.2),61),
                              ("controllerB10",(78,85,139),(4,0,58.4),64),
                              ("socketAQ",(-44,-23,99),(-22,3,60.9),70),
                              ("cradleAH",(163,166,90),(79,26,16),68),
-                             ("tapAK",(151,-38,70),(127.7,-21,48),82),
-                             ("jointAK",(145,-33,30),(127.7,-21,47.5),68))
+                             ("tapAK",(151,-38,70),(128.95,-21,50.6),72),
+                             ("jointAK",(145,-33,30),(128.95,-21,48),62))
 # The individual board portraits reuse the installed meshes, with the
 # other parts hidden. Keep them last so the robot pose stays intact.
 portraits = [("card"+k,(-25,-115,225),(0,0,0),65) for k in installed.samples]
@@ -296,6 +301,7 @@ for key,pos,target,lens in [*views,*portraits]:
     if args and key not in args and args!=["draft"]:continue
     for o in scene.objects:o.hide_render=False
     ground.location.z=(base-.02)*S
+    socket_light.hide_render=key!="hostBD"
     fill.hide_render=key not in ("tapAK","jointAK")
     if key in ("wiringAF","coaxAQ","socketAQ","servoAZ"):
         for o in board_omit:
@@ -307,15 +313,19 @@ for key,pos,target,lens in [*views,*portraits]:
         ground.location.z=41*S
     if key=="hostBD":
         for o in board_omit:o.hide_render=True
+    if key=="service":
+        for o in scene.objects:
+            if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
+            o.hide_render=not o.name.startswith(("AF01/","Base/Monitor","Post/","AG_","Base/R2850","AF09","Dock/","Probe/","Thermal/","P2","Q2","P3","Q3","P4","Q4","AU02_","AU03_"))
     if key=="probeBE":
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
-            o.hide_render=not o.name.startswith(("AWR_","Thermal/Q02-1","Thermal/Bead-0","Thermal/Bead-5",
+            o.hide_render=not o.name.startswith(("AWR_","Dock/NT0/","Probe/P0","Probe/Q0","Thermal/Q02-1","Thermal/Bead-0","Thermal/Bead-5",
                 "Thermal/Bond-0","Thermal/Bond-5","P0A","P0B","Q0A","Q0B","AZ_P0","AZ_Q0","AF01/"))
     if key=="powerBA":
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue
-            o.hide_render=not o.name.startswith(("Servo/","Dock/VS/","AZ_AA2","AA2.","AF01/","C4_","C5_","Pin_ENCF","AWL_","AWR_"))
+            o.hide_render=not o.name.startswith(("Servo/","Post/AA","AF01/","C4_","C5_","Pin_ENCF","AWL_","AWR_"))
     if key in ("wheelCompact","wheelRoot","wheelDome"):
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue

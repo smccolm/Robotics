@@ -8,7 +8,7 @@ from compact_bus import network, SOURCE_R, LEAK
 
 def sweep():
     params=dict(outer=.5,foil=.8,pack=.15,contact=.02,servo_contact=.02,
-                monitor_ohm=.0265+MON_TAIL,return_test=(.01+EDGE_TAIL,.01+VS_TAIL))
+                monitor_ohm=.0265+MON_TAIL,return_test=(.01+HOST_DELTA,.01+VS_TAIL))
     # Replace the five-port resistance, retain the existing loop-inductance matrix.
     axes=[19,20,4,5,6]
     z=-network(**params)[0][np.ix_(axes,[14,15,7,8,9])]-SOURCE_R
@@ -29,7 +29,7 @@ def sweep():
     try:
         aj.copper=lambda:z
         for bulk,source,internal,scale,local,esr,(stub,lead) in itertools.product(
-                (896,1344),(25,50,75),(1,10,47,470/3),(1,2),(17.6,26.4),(.01,.07),((.006,.002),(.012,.008))):
+                (896,1344),(25,50,75),(1,10,47,470/3),(1,2),(6.,12.,17.6,26.4),(.002,.07),((.006,.006),(.012,.018))):
             _,v=ak.transient(bulk,source,internal,scale,local,esr,stub,lead)
             for k,delay in enumerate(aj.DELAY):
                 change=v[:,:,3+k,None]+v[:,:,:3]@aj.SPLITS.T

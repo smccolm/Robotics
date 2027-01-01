@@ -3,7 +3,7 @@ from boards import ROOT,HERE,put
 import itertools, csv, json, math
 import monitor_copper as sheet
 from ag_profile import LOGIC,LOCAL_LEAK,SERVO as ORIGINAL
-from compact_bus import solve
+from compact_bus import solve, lead
 from harness_check import pulse_test
 from meter import ERROR,quantize
 from protocol import TRIPS
@@ -42,14 +42,19 @@ def setting(sign):
 
 SERVO=tuple(setting(s) for s in (-1,0,1))
 
-# Added hot-wire losses over the original short direct links. 20 AWG
-# 40.0 mOhm/m and 22 AWG 64.0 mOhm/m rounded up at 70 C.
-MON_TAIL=.020  # two 210 mm wires plus crimps
-VS_TAIL=.006   # 155 mm instead of 25 mm, per pole
-EDGE_TAIL=.006 # 100 mm instead of 21 mm
+# Additional resistance relative to the compact_bus reference paths.
+MON_TAIL=0.  # no power pigtails, both mated contacts included below
+# 9.87 mm J3 extensions on 35 um outer copper, derated to 80%.
+# Retain the reference lead loss for spreading, via and solder uncertainty.
+VS_TAIL=(9.87/2.55)*sheet.sheet_ohm(.8*35,85)
+# Replace the reference jumper with the new J1.1 copper run at 85 C
+# and 80% finished foil. Allow 2 mOhm for the pair of solder joints.
+# rc below is the additional mated contact loss, including pin and spring.
+HOST_RETURN=.002+(6.790/.8)*sheet.sheet_ohm(.80*35,85)
+HOST_DELTA=HOST_RETURN-lead(22,20.59)
 def power(settings=SERVO):
     rows=[]
-    # AF01 sheet geometry unchanged. Charge 20 mOhm for the two N01
+    # Keep baseline AF01 port losses. Charge up to 20 mOhm for both N01
     # disconnects together, 10 mOhm per AA lead and 10 mOhm per regulator
     # contact. Two return contacts share the regulator load. Sweep both
     # nominal and pessimistic socket resistance, using bounded rail loss.
@@ -62,7 +67,7 @@ def power(settings=SERVO):
             demand=[1.5 if k==edge else .75 for k in range(3)] if edge<3 else [1.]*3
             worst.append(solve(ocv,1.64,motor,[i+LOCAL_LEAK for i in demand],
                 (s/9800+.000001,)*3,3*(s-.9)/489,drive=v,servo=s,logic_v=l,eff=.85,eta_vm=.85,
-                pack=.15,contact=.02,servo_contact=.02,outer=.5,foil=.8,monitor_ohm=.0065+MON_TAIL+rc*2,return_test=(rc+EDGE_TAIL,rc+VS_TAIL)))
+                pack=.15,contact=.02,servo_contact=.02,outer=.5,foil=.8,monitor_ohm=.0065+MON_TAIL+rc*2,return_test=(rc+HOST_DELTA,rc+VS_TAIL)))
         bus=min(x['bus'] for x in worst)
         amps=max(x['pack_A'] for x in worst)
         lo=min(min(x['logic']) for x in worst)

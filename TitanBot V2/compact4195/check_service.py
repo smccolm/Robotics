@@ -105,6 +105,11 @@ def at(track,t,data,n):
 def is_interface(a,b):
     # Keep the raw crossing in the report. These pairs require inspection
     # of engaged contacts or thread geometry rather than a free-space test.
+    # A square header blade slides against two spring tips. Keep these
+    # contacts in the report and only pair tips on the very same pole.
+    if a.startswith("Post/") and a.endswith("/pin"):
+        return b in (a[:-3]+"spring-1",a[:-3]+"spring1")
+    if a=="AF08":return b.startswith("Base/Monitor_CB")
     if a.startswith("Terminal_"):return b=="Pin_"+a[9:]
     if a.startswith("Base/M3x8_"):return b.startswith(("Base/Tool_column","Base/ACM_column","Base/Pillar40"))
     if a.startswith("Base/M1.6x5_"):return b=="AF07" or b.startswith(("AG_","Base/R2850"))

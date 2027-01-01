@@ -54,25 +54,21 @@ AB01,Left finger with tapered support,1,PA12,MJF PA12 per AB01.step. Finish ream
 AB02,Right finger with tapered support,1,PA12,MJF PA12 per AB02.step. Finish ream and gauge,64.5,18.1,20.75,,,AB02.step,AB02.stl,Protolabs
 AB03,Two-pin servo horn,2,POM-C,Machine only after spline and bushing coupon. Test slip at peak jaw load.,12.0,12.0,10.12,,,AB03.step,AB03.stl,PCBWay RFQ
 AB04,Flanged sleeve,2,POM-C,Machine only after spline and bushing coupon. Test slip at peak jaw load.,5.0,5.0,3.0,,,AB04.step,AB04.stl,PCBWay RFQ
-AA01,Edge board,1,FR4,"Check stack, netlist, hole plating and placement against KiCad.",25.4,62.23,1.57,,,Edge.kicad_pcb,Edge.kicad_sch,PCBWay
-Q01,Paired board,1,FR4,"Check stack, netlist, hole plating and placement against KiCad.",32,16,1.6,,,Paired.kicad_pcb,Paired.kicad_sch,PCBWay
 U02,AA01 spacer,2,PA12,Finish both faces. Fit U03 each side.,9.0,4.0,11.736,,,U02.step,,PCBWay
 Q02,Probe tile,2,96% alumina,Measure flatness and bond thickness.,14.0,7.0,0.76,,,Q02.step,Q02.dxf,CERcuits
-AK01,Servo tap board,3,FR4,Panelize 5.4 x 6.2 x 0.8 mm. Two 35 um layers. AK01.step shows three installed assemblies. See electronics/ak.,,,,,,AK01.step,,PCBWay RFQ
 AF02,Control guard,1,Blu Lava Black,Print AF02.stl. Post-cure per supplier and gauge bores.,,,,,,AF02.step,,In house
 AF05,Rear stiffener,1,G10,Route from 1.4 mm sheet. Assemble dry.,,,,,,AF05.step,,PCBWay RFQ
 AF06,Seat,16,G10,Nest in same 1.4 mm sheet. Cut ID first.,,,,,,AF06.step,,PCBWay RFQ
-AF09,Support bond,1,Adhesive film,Die-cut to STEP. Keep solder and screw access clear.,,,,,,AF09.step,,PCBWay RFQ
 AH02-G2,Motor seat,2,G10,"Route, lap to selected thickness",30.0,16.8,0.9,453.1056,,AH02-G2.step,AH02-G2.dxf,PCBWay RFQ
 AH02-G6,Motor seat,2,G10,"Route, lap to selected thickness",30.0,16.8,1.0,503.4506,,AH02-G6.step,AH02-G6.dxf,PCBWay RFQ
 AH05-G2,Bench nut holder,1,Blu Lava Black,Print once per grade. Finish AH05-G2-blank.stl on both soles to drawing. Check 2 holes. Bench only.,10.0,24.8,34.93,3062.0481,,AH05-G2.step,AH05-G2.stl,In house
 AH05-G6,Bench nut holder,1,Blu Lava Black,Print once per grade. Finish AH05-G6-blank.stl on both soles to drawing. Check 6 holes. Bench only.,10.0,24.8,34.73,2978.4859,,AH05-G6.step,AH05-G6.stl,In house
 AH06,Optional gearbox centering fork,1,Blu Lava Black,Print once for all four stations. Check the V and dry slide in each slot. Withdraw before fitting nuts. Bench only.,16.0,4.9,32.453,1273.9143,,AH06.step,AH06.stl,In house
-BD02,Five-wire forming gauge (bench),1,Blu Lava Black,"Print one. Verify 10 mm span, 1.68 and 1.42 mm channels after cure. See Host.md.",40.0,23.0,3.5,3037.4623,,BD02.step,BD02.stl,In house
 BA04,Servo pair forming gauge (bench),1,Blu Lava Black,"Print and post-cure. Check 10 mm span, 1.82 channel, two finished 1.10 bores at 3.50 pitch. See PowerEntry.md.",24.0,29.0,3.8,2516.7559,,BA04.step,BA04.stl,In house
 AM01,Camera carrier,1,Blu Lava Black,Gauge the cured spline before printing. Confirm both catch releases. AM02.step shows B14 fitted.,21.959,31.8,47.545,2583.2316,,AM01.step,AM01.stl,In house
 AM03,Pan spline gauge,1,Blu Lava Black,Print adjacent to carrier trial in matching orientation. Check the three fits and record the selected profile.,31.917,12.0,4.02,1104.5172,,AM03.step,AM03.stl,In house
-AF08,Monitor support with side outlets,1,PEEK,Mill and gauge wire outlets,,,,,,cad/MonitorSupport.step,,PCBWay RFQ
+AF08,Monitor mount,1,Tough resin,"Print, gauge and tap M2",,,,,,cad/MonitorSupport.step,,In house
+AF09,Monitor foot film,1,9472LE,Cut 5.8 x 12.2 mm and verify support retention,,,,,,,,In house
 H4195,Blind socket spindle,4,17-4 PH H1150,Check double flat and gauge M1.6 x 0.35,,,,,,cad/DriveStud.step,,PCBWay RFQ
 R4195,Hub multipole ring,4,Bonded magnetic composite,ID 13 OD 20.5 depth 1.6 including bond. 16 axial pole pairs,,,,,,cad/FL-Station.step,,Mainrich Magnets RFQ
 AH-FL,FL mount,1,Tough resin,Print and gauge,,,,,,cad/FL-Cradle.step,,In house
@@ -81,12 +77,10 @@ AH-RL,RL mount,1,Tough resin,Print and gauge,,,,,,cad/RL-Cradle.step,,In house
 AH-RR,RR mount,1,Tough resin,Print and gauge,,,,,,cad/RR-Cradle.step,,In house
 CoolingTray,CoolingTray,1,Tough resin,Print and gauge,,,,,,cad/CoolingTray.step,,In house
 SocketCarrier,SocketCarrier,1,Tough resin,Print and gauge,,,,,,cad/SocketCarrier.step,,In house
-BankL,BankL,1,Tough resin,Print and gauge,,,,,,cad/BankL.step,,In house
-BankR,BankR,1,Tough resin,Print and gauge,,,,,,cad/BankR.step,,In house
-CoverL,CoverL,1,Tough resin,Print and gauge,,,,,,cad/CoverL.step,,In house
-CoverR,CoverR,1,Tough resin,Print and gauge,,,,,,cad/CoverR.step,,In house
 BridgeShim,BridgeShim,2,Tough resin,Print and gauge,,,,,,cad/BridgeShim.step,,In house
 ImuSpacer,ImuSpacer,1,Tough resin,Print and gauge,,,,,,cad/ImuSpacer.step,,In house
+Q01,Paired,1,FR4,2 layers 35 um each,33.5,17,1.6,,,boards/Paired/Paired.kicad_pcb,,PCBWay RFQ
+AA01,Edge,1,FR4,4 layers 35 um each,33.5,69.115,1.57,,,boards/Edge/Edge.kicad_pcb,,PCBWay RFQ
 AG01,AG01,2,FR4,4 layers 35 um each. Fill and cap thermal vias. Mark L or S,,,,,,boards/AG01/AG01.kicad_pcb,,PCBWay RFQ
 AF01,Deck,1,FR4,4 layers 35 um each,,,,,,boards/Deck/Deck.kicad_pcb,,PCBWay RFQ
 N01,Monitor,1,FR4,2 layers 35 um each,,,,,,boards/Monitor/Monitor.kicad_pcb,,PCBWay RFQ

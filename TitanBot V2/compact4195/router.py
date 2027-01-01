@@ -97,7 +97,17 @@ def wire_bank(wires,parts,cache=None):
     def priority(job):
         w,p,c,end,j=job
         return -w["r"],-(w["group"]=="TEMP" and not j),np.linalg.norm(p-c)
+    # The AA01 power leads move with the board. Other signal runs must
+    # leave the vertical withdrawal volume free. Inflate the permit posts
+    # separately to keep the returning bundle clear of their shoulders.
+    masked=False
     for w,p,contact,end,flip in sorted(jobs,key=priority):
+        if not masked and w["group"] not in ("VS","MON"):
+            masked=True
+            lo,hi=cells(np.array([[42.6,-38.4,58.12],[74.1,31.515,82.]])).round().astype(int)
+            field[lo[0]:hi[0],lo[1]:hi[1],lo[2]:hi[2]]=-.5
+            lo2,hi2=cells(np.array([[74.,-27.,45.],[86.,27.,64.]])).round().astype(int)
+            field[lo2[0]:hi2[0],lo2[1]:hi2[1],lo2[2]:hi2[2]]-=.10
         r=w["r"]
         g=w["group"]
         # Start just beyond the crimp run reserved for this contact.
@@ -111,11 +121,31 @@ def wire_bank(wires,parts,cache=None):
             route[mask,2]=46+.70*np.minimum(1,d[mask]/1.1)
         if flip:route=route[::-1].copy()
         w["points"]=route.round(5).tolist()
-        w["mm"]=round(float(length(route)),2)
+        w["mm"]=round(float(length(route))+w.get("strip",0),2)
         mark(route,r)
     for w in wires:outlets(w)
 
 def outlets(w):
+    # At the near driver probe leave the package top before curving
+    # behind it. Keep the thermistor end fixed on the bonded bead.
+    if w["name"]=="Q0B.feed":
+        p=np.array(w["points"])
+        p[1:6,2]=np.maximum(p[1:6,2],[56.08,56.03,55.90,55.74,55.61])
+        w["points"]=p.round(5).tolist()
+        w["mm"]=round(float(length(p)),2)
+    if w["name"]=="TEMP3.feed":
+        p=np.array(w["points"])
+        d=np.linalg.norm(p-[64.9,-12.25,56.88],axis=1)
+        p[:,2]+=.29*np.exp(-(d/3.45)**2)
+        w["points"]=p.round(5).tolist()
+        w["mm"]=round(float(length(p)),2)
+    if w["name"]=="Q1A.plug":
+        p=np.array(w["points"])
+        # Follow the outside corner of the servo carrier during lift.
+        d=np.linalg.norm(p[:,:2]-[73.7,31.115],axis=1)
+        p[:,:2]+=.65*np.maximum(0,1-d[:,None]/3.5)**2
+        w["points"]=p.round(5).tolist()
+        w["mm"]=round(float(length(p)),2)
     # Keep curves inside the monitor outlet centre planes until the jackets
     # clear the support. Blend back to the routed path over the next 4 mm.
     g=w["group"]

@@ -1,77 +1,62 @@
 [
   {
-    "path": "NT2",
-    "compared": 26,
-    "overlaps": [],
-    "lid_mm": 0.22
-  },
-  {
-    "path": "NT4",
-    "compared": 26,
-    "overlaps": [],
-    "lid_mm": 0.22
-  },
-  {
-    "path": "NT0",
-    "compared": 26,
-    "overlaps": [],
-    "lid_mm": 0.22
-  },
-  {
-    "path": "TEMP",
-    "compared": 26,
-    "overlaps": [],
-    "lid_mm": 0.22
-  },
-  {
-    "path": "EDGE",
-    "compared": 26,
-    "overlaps": [],
-    "lid_mm": 0.22
-  },
-  {
-    "path": "MON",
-    "compared": 26,
-    "overlaps": [],
-    "lid_mm": 0.22
-  },
-  {
-    "path": "SENSE",
-    "compared": 26,
-    "overlaps": [],
-    "lid_mm": 0.22
-  },
-  {
-    "path": "NT3",
-    "compared": 26,
-    "overlaps": [],
-    "lid_mm": 0.22
-  },
-  {
-    "path": "NT1",
-    "compared": 26,
-    "overlaps": [],
-    "lid_mm": 0.22
-  },
-  {
-    "path": "VS",
-    "compared": 26,
-    "overlaps": [],
-    "lid_mm": 0.22
-  },
-  {
-    "path": "Bank",
-    "compared": 52,
+    "path": "NT0 header and crimp centres",
+    "compared": 8,
     "overlaps": []
   },
   {
-    "path": "Cover",
-    "compared": 52,
+    "path": "NT0 simultaneous removal",
+    "compared": 2,
     "overlaps": []
   },
   {
-    "path": "Post18",
-    "compared": 104,
+    "path": "NT1 header and crimp centres",
+    "compared": 8,
+    "overlaps": []
+  },
+  {
+    "path": "NT1 simultaneous removal",
+    "compared": 2,
+    "overlaps": []
+  },
+  {
+    "path": "NT2 header and crimp centres",
+    "compared": 8,
+    "overlaps": []
+  },
+  {
+    "path": "NT2 simultaneous removal",
+    "compared": 2,
+    "overlaps": []
+  },
+  {
+    "path": "NT3 header and crimp centres",
+    "compared": 8,
+    "overlaps": []
+  },
+  {
+    "path": "NT3 simultaneous removal",
+    "compared": 2,
+    "overlaps": []
+  },
+  {
+    "path": "NT4 header and crimp centres",
+    "compared": 8,
+    "overlaps": []
+  },
+  {
+    "path": "NT4 simultaneous removal",
+    "compared": 2,
+    "overlaps": []
+  },
+  {
+    "path": "N01 socket alignment and engagement",
+    "compared": 12,
+    "overlaps": []
+  },
+  {
+    "path": "Q01 socket alignment and engagement",
+    "compared": 28,
     "overlaps": []
   }
 ]

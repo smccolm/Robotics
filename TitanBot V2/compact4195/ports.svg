@@ -15,37 +15,20 @@
 <text x="401.0" y="214.8" font-size="15" text-anchor="middle">N01</text>
 <rect x="485.6" y="181.0" width="46.800000000000004" height="72.0" rx="4" fill="#102b39" stroke="#7297aa"/>
 <text x="509.0" y="222.0" font-size="15" text-anchor="middle">IMU</text>
-<rect x="823.3" y="177.0" width="91.44" height="224.028" rx="4" fill="#102b39" stroke="#7297aa"/>
-<text x="869.0" y="294.0" font-size="15" text-anchor="middle">AA01</text>
+<rect x="779.7" y="177.0" width="120.60000000000001" height="248.814" rx="4" fill="#102b39" stroke="#7297aa"/>
+<text x="840.02" y="306.39300000000003" font-size="15" text-anchor="middle">AA01</text>
+<rect x="932.0" y="256.6" width="120.60000000000001" height="61.2" rx="4" fill="#102b39" stroke="#7297aa"/>
+<text x="1012.3" y="292.2" font-size="15" text-anchor="middle">Q01</text>
 <rect x="905.0" y="184.6" width="70.2" height="208.8" rx="4" fill="#102b39" stroke="#7297aa"/>
 <text x="940.1" y="294.0" font-size="15" text-anchor="middle">Z02</text>
-<rect x="975.2" y="260.2" width="75.60000000000001" height="57.6" rx="4" fill="#102b39" stroke="#7297aa"/>
-<text x="1013.0" y="294.0" font-size="15" text-anchor="middle">Q01*</text>
 <rect x="525.2" y="245.8" width="219.6" height="86.4" rx="4" fill="#102b39" stroke="#7297aa"/>
 <text x="635.0" y="294.0" font-size="15" text-anchor="middle">Controller</text>
-<rect x="521.6" y="365.6" width="36" height="34" rx="6" fill="#75dfcb"/>
-<text x="539.6" y="387.6" text-anchor="middle" font-size="10" font-weight="bold" fill="#102030">NT2</text>
-<rect x="579.2" y="365.6" width="36" height="34" rx="6" fill="#75dfcb"/>
-<text x="597.2" y="387.6" text-anchor="middle" font-size="10" font-weight="bold" fill="#102030">NT4</text>
-<rect x="617.0" y="365.6" width="36" height="34" rx="6" fill="#75dfcb"/>
-<text x="635.0" y="387.6" text-anchor="middle" font-size="10" font-weight="bold" fill="#102030">NT0</text>
-<rect x="654.8" y="365.6" width="36" height="34" rx="6" fill="#75dfcb"/>
-<text x="672.8" y="387.6" text-anchor="middle" font-size="10" font-weight="bold" fill="#102030">TEMP</text>
-<rect x="712.4" y="365.6" width="36" height="34" rx="6" fill="#75dfcb"/>
-<text x="730.4" y="387.6" text-anchor="middle" font-size="10" font-weight="bold" fill="#102030">EDGE</text>
-<rect x="521.6" y="178.4" width="36" height="34" rx="6" fill="#ffbd63"/>
-<text x="539.6" y="200.4" text-anchor="middle" font-size="10" font-weight="bold" fill="#102030">MON</text>
-<rect x="579.2" y="178.4" width="36" height="34" rx="6" fill="#75dfcb"/>
-<text x="597.2" y="200.4" text-anchor="middle" font-size="10" font-weight="bold" fill="#102030">SENSE</text>
-<rect x="617.0" y="178.4" width="36" height="34" rx="6" fill="#75dfcb"/>
-<text x="635.0" y="200.4" text-anchor="middle" font-size="10" font-weight="bold" fill="#102030">NT3</text>
-<rect x="654.8" y="178.4" width="36" height="34" rx="6" fill="#75dfcb"/>
-<text x="672.8" y="200.4" text-anchor="middle" font-size="10" font-weight="bold" fill="#102030">NT1</text>
-<rect x="712.4" y="178.4" width="36" height="34" rx="6" fill="#ffbd63"/>
-<text x="730.4" y="200.4" text-anchor="middle" font-size="10" font-weight="bold" fill="#102030">VS</text>
-<text x="40" y="110" font-size="14">LEFT</text>
-<text x="40" y="478" font-size="14">RIGHT</text>
-<text x="40" y="530" font-size="15" fill="#75dfcb">JST SM   ·   signal</text>
-<text x="245" y="530" font-size="15" fill="#ffbd63">Micro-Fit   ·   power</text>
-<text x="1158" y="530" font-size="15" text-anchor="end">Lift covers before unplugging.   * Q01 extends below Z02.</text>
+<rect x="804.2" y="324.4" width="36" height="30" rx="5" fill="#75dfcb"/><text x="822.2" y="343.4" fill="#112432" font-weight="bold" font-size="13" text-anchor="middle">NT0</text>
+<rect x="804.2" y="223.6" width="36" height="30" rx="5" fill="#75dfcb"/><text x="822.2" y="242.6" fill="#112432" font-weight="bold" font-size="13" text-anchor="middle">NT1</text>
+<rect x="323.59999999999997" y="349.6" width="36" height="30" rx="5" fill="#75dfcb"/><text x="341.59999999999997" y="368.6" fill="#112432" font-weight="bold" font-size="13" text-anchor="middle">NT2</text>
+<rect x="323.59999999999997" y="191.2" width="36" height="30" rx="5" fill="#75dfcb"/><text x="341.59999999999997" y="210.2" fill="#112432" font-weight="bold" font-size="13" text-anchor="middle">NT3</text>
+<rect x="323.59999999999997" y="274.0" width="36" height="30" rx="5" fill="#75dfcb"/><text x="341.59999999999997" y="293.0" fill="#112432" font-weight="bold" font-size="13" text-anchor="middle">NT4</text>
+<text x="84" y="100" font-size="18">Five local JST ZH plugs   /   Pin 1 at +Y   /   Pull vertically by the housing</text>
+<text x="84" y="486" font-size="18">NT0 right driver     NT1 left driver     NT2 logic     NT3 servo     NT4 motor</text>
+<text x="84" y="526" font-size="17">Q01 below Z02. All sensor pairs run to Q01 in deck copper. N01 and AA01 plug straight into AF01.</text>
 </g></svg>

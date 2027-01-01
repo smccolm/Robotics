@@ -73,58 +73,14 @@ def cooling():
     put(HERE/"checks/cooling.json",json.dumps(rows,indent=2)+"\n")
 
 def monitor_support():
-    # Side outlets below the monitor. Preserve the two threaded bosses and
-    # the uncut bond side. Channels continue into the existing pad bores.
-    support=cq.importers.importStep(str(ROOT/"fabrication/compact/AF08.step")).val().translate((-65,22,46.2))
-    for y in (15,25):
-        support=support.cut(block(-73.7,y,48.8,8.6,3.1,3.5,.62))
-    for x in (-65,-62.46,-59.92,-57.38):
-        support=support.cut(block(x,30.8,48.5,1.74,5.5,3.2,.49))
-    made("MonitorSupport",support.clean(),True)
-
-def retention():
-    monitor_support()
-    from modules import stations
-    from boards import BANK_HOLES
-    # Model the complete retention stack at installed coordinates. Housings
-    # bear on a common floor. End fences stop below the crimp apertures.
-    def axial(x,y,z,r,h):
-        return cq.Solid.makeCylinder(r,h,(x,y,z))
-    def fastener(x,y,z,length,sign):
-        head=(cq.Workplane("XY").circle(2.75).extrude(3).edges(">Z").fillet(.22)
-              .faces(">Z").workplane().polygon(6,2.5,circumscribed=True).cutBlind(-1.5))
-        shank=cq.Workplane("XY").circle(1.5).extrude(-length).edges("<Z").chamfer(.18)
-        screw=head.union(shank).val()
-        if sign<0:screw=screw.rotate((0,0,0),(1,0,0),180)
-        return screw.translate((x,y,z))
-    made("Post18",cq.Workplane("XY").polygon(6,5.5,circumscribed=True).circle(1.51).extrude(18).val())
-    made("Cap35",fastener(0,0,0,35,1))
-    made("Base8",fastener(0,0,0,8,-1))
-    for side,t in [("L",1),("R",-1)]:
-        y=26*t
-        base=block(0,y,66,65,26,4,.84)
-        lid=block(0,y,90.5,60,10,3.0,.86)
-        for key,(x,s,n) in stations.items():
-            if s!=t:continue
-            h=8.5 if key in ("MON","VS") else 3+2.5*n
-            top=68+h+.22
-            lid=lid.fuse(block(x,y,(top+90.5)/2,6.5,8,90.5-top,.38))
-            for j in (-1,1):
-                base=base.fuse(block(x,y+j*12.45,68.28,8.7,1.10,1.96,.24))
-                base=base.fuse(block(x+j*5.08,y,68.55,1.40,20,2.60,.34))
-        for x,u in BANK_HOLES:
-            if u*t<0:continue
-            hole=axial(x,u,60,1.70,40)
-            # Sleeve carries screw preload past the latch to the lower plate.
-            pillar=axial(x,u,68,3.05,22).intersect(block(x,u,79,4.42,8,24))
-            ear=block(x,t*32,90.5,8.5,13,3,.80)
-            lid=lid.fuse(ear,pillar).cut(hole)
-            base=base.cut(hole)
-        made("Bank"+side,base.clean(),True)
-        made("Cover"+side,lid.clean(),True)
+    # Raised M2 bosses on one continuous foot. Keep both socket rows exposed.
+    body=block(-59,19,50.035,6.6,13,7.67,.46)
+    for y in (15.5,22.5):
+        body=body.cut(cq.Solid.makeCylinder(.8,5.5,(-59,y,48.8)))
+    made("MonitorSupport",body,True)
 
 def accessories():
-    retention()
+    monitor_support()
     # Q02 follows the bridge. Leave the probe and its leads free on one end.
     shoe=block(0,0,3.055,14,6.8,6.11,.35).cut(block(1,0,3.055,13,4.3,8)).clean()
     made("BridgeShim",shoe,True)
@@ -138,23 +94,35 @@ def fit():
     cooling()
     part=coupler()
     rows={}
+    carrier_part()
+    stations(part,rows)
+
+def carrier_part():
     carrier=read("AF07")
     # Extend each module land up to the 4.57 + 2.54 mm socket stack.
     carrier=carrier.transformGeometry(cq.Matrix([[1,0,0,0],[0,1,0,0],
                                       [0,0,7.11/7,-46*.11/7],[0,0,0,1]]))
     for x,y in [(-89.11,-19.325),(-89.11,25.675),(-90.38,3.175)]:
         carrier=carrier.cut(block(x,y,49.5,3.36,10.94,9))
+    # Open the probe escape channels towards the near end of each socket.
+    for y in (-26.6,18.5,-4.1):
+        carrier=carrier.cut(block(-91,y,52.35,15,4.25,5.7,.5))
+        carrier=carrier.cut(block(-95,y+2.2,52.35,8,8.6,5.7,.5))
     made("SocketCarrier",carrier,True)
+
+def stations(part,rows):
     for name in corners:
         sx=1 if name[0]=="F" else -1
         sy=1 if name[1]=="L" else -1
         x,z=60.4*sx,(15.1 if HANDS[name]==-1 else 15.2)
         frame=read("AH01-"+name+("-G2" if name in ("FL","RR") else "-G6"))
         # Integral extension to the existing upper bridge, filleted solid.
-        arm=block(x,40.8*sy,29,7.2,11.50,3.8,.7)
-        back=block(x,45.25*sy,z+10.8,6.8,2.60,10.2,.45)
+        arm=block(x,40.8*sy,29,10.0,11.50,3.8,.7)
+        back=block(x,45.25*sy,z+10.8,10.0,2.60,10.2,.45)
         land=arm.intersect(frame).Volume()
         frame=frame.fuse(arm).fuse(back).clean()
+        # Round, open channel for the protected inboard pickup pigtail.
+        frame=frame.cut(block(x,44.95*sy,z+15.5,5.86,5.9,9.45,.56)).clean()
         assert land>5
         made(name+"-Cradle",frame,True)
         def tube(ri,ro,a,b):
@@ -163,7 +131,7 @@ def fit():
         ring=tube(6.5,10.25,49.6,51.2)
         head=block(x,48.20*sy,z+8.375,3.2,1.5,3.2)
         card=block(x,47.05*sy,z+9.425,6,.8,7)
-        adhesive=block(x,46.60*sy,z+9.425,5.8,.1,6.8)
+        adhesive=block(x,46.60*sy,z+8.6,5.8,.1,5.15)
         assert abs(head.distance(ring)-.65)<1e-5
         assert frame.distance(card)>.09
         assert frame.distance(adhesive)<1e-5

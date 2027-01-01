@@ -16,16 +16,16 @@ const views={
   controller:['ESP32-S3-DevKitC-1U','B10 · N16R8. Orbit the board to inspect the USB ports, switches, module and 44 header pins. The coax is unplugged. Package heights and solder profiles are estimates.',
     [78,85,139],[4,0,58.4],80,[['Revision','v1.1'],['Flash','16 MB'],['PSRAM','8 MB'],['Antenna','External · 1U']]],
   studio:['Compact V2','',[0,0,100],[0,0,0],140,[]],
-  entry:['Servo input','AA2 → VS → J3 · 20 AWG. Disconnect the latched power pair before removing the servo board.',
+  entry:['Servo input','AA2 → J3 · two socket posts carry servo power and return. Unplug all three servos and lift AA01 straight up.',
     [-24,-130,118],[56,5,56],162,[]],
   timing:['Control timing','Signed motor and hub counts over the course, converted to revolutions. Select a sample to compare the two sensors.',
     [0,0,100],[0,0,0],140,[]],
-  drivers:['Motor drivers','Both socketed Pololu 2130 carriers share a fault line. Release the paired probes before lifting a carrier.',
+  drivers:['Motor drivers','Both socketed Pololu 2130 carriers share a fault line. Lift each carrier with its four-way probe plug.',
     [104,-48,117],[65,0,53],93,[]],
   imu:['Motion sensors','Pololu MinIMU-9 v6 on the revised AF01 deck. The socket stack sits on a printed spacer. Nearby components are hidden.',
     [-68,60,89],[-35.7,20.6,48],45,[]],
-  plugs:['Deck connectors','Two bolted banks hold five connectors each above AF01. Lift the covers to release the pairs.',
-    [91,-160,141],[0,0,70],132,[]],
+  plugs:['Deck connectors','Five four-way JST ZH plugs serve ten probes. Power, monitoring and sensor data pass through socket rows on the deck.',
+    [56,-160,198],[-14,0,54],230,[]],
   sonar:['Front sonar','Simulated front echo during the drive demo. Try fault conditions in Live drive.',
     [0,0,100],[0,0,0],140,[]],
   feed:['Antenna cable','B12 runs from the controller socket to the rear antenna mount. The top plate, aerial and other leads are hidden.',
@@ -36,8 +36,8 @@ const views={
     [0,0,100],[0,0,0],140,[]],
   scope:['Servo scope','Minimum servo and logic voltages by simulated DC load case. Each point is the worst of four servo splits.',
     [0,0,100],[0,0,0],140,[]],
-  tap:['Servo tap','Right jaw · CH2. A small board bridges the existing red and black wires at the servo. The blue signal wire passes alongside.',
-    [151,-38,70],[127.7,-21,48],21,[['Capacitor','T598B226M010ATE070'],['Rated','22 µF · 10 V'],['Board','5.4 × 6.2 × 0.8 mm']]],
+  tap:['Servo tap','Right jaw · CH2. A leaded capacitor connects across the continuous supply and return at the servo. The signal passes alongside.',
+    [151,-38,70],[128.95,-21,50.6],23,[['Capacitor','RCER71E226MWK1H03B'],['Rated','22 µF · 25 V'],['Termination','Sealed inline']]],
   reservoir:['Servo capacitors','C4 and C5 sit on the underside of the deck ahead of the servo cutoff. Silver marks the negative leads. Lower drive parts are hidden.',
     [65,-51,-105],[48.5,0,42],44,[['Part','6SEPC560MW'],['Nominal','2 × 560 µF'],['Rated','6.3 V']]],
   mount:['4195 gearmotor','The printed cradle carries the Hall pickup. Motor tail, connector and double-flat dimensions are estimated. Verify on the purchased lot.',
@@ -56,7 +56,7 @@ const views={
   guard:['Rear controls','Four through-bolts clamp the guard to a local stiffener. Toggle the levers to inspect the nominal power path.',
     [-233,-77,188],[-132,0,60],110,[['Guard body','10.5 g estimate'],['Travel','25°'],['Guard width','78 mm']]],
   service:['Harness access','Select a port or trace a circuit across the installed boards. Inspect inner copper in the PCB tab.',
-    [-56,-155,515],[-9,0,48],350,[['Circuits','165'],['Mating XH ports','10'],['Local sensor pairs','10']]],
+    [-56,-155,515],[-9,0,48],350,[['Connections','175'],['Flexible leads','93'],['Socket posts','82']]],
   under:['Lower connections','Deck viewed from below with the lower chassis removed. The motor pairs, axle data and sonar unplug from this side.',
     [-30,-158,-440],[-7,0,44],345,[['Motor ports','4 × 2 pins'],['Encoder ports','2 × 4 pins'],['Sonar','4 pins']]],
   deck:['AF01 control deck','Four copper layers · 1.60 mm stack. Select a layer to inspect it on its own.',
@@ -163,6 +163,8 @@ async function mount(){
       item.material=mat(color,true).clone();
       item.material.vertexColors=true;
     }
+    if(/^Post\/AA.*\/(socket|shoulder)$/.test(name))item.material=mat(color,false,.36,.04);
+    if(name.startsWith('Servo/R99_end'))item.material=mat(color,true);
     if(name.startsWith('AU02'))item.material=new T.MeshStandardMaterial({color:'#bcc2cb',roughness:.48,metalness:.43});
     if(name.includes('/TT_terminal'))item.material=mat('#d09847',true);
     if(name.includes('/TT_housing'))item.material=mat(color);
@@ -288,7 +290,8 @@ async function mount(){
     });
   }
   options();
-  const isPost=(m,r)=>m.name.startsWith('Post/'+r.disconnect+'/'+r.pin+'/');
+  const isPost=(m,r)=>m.name.startsWith('Post/'+r.disconnect+'/'+r.pin+'/')||
+    (r.disconnect==='AA1'&&/^Post\/AA1\/1\/(shoulder|socket)$/.test(m.name));
   function focus(){
     const bounds=new T.Box3();
     for(const [mesh] of leads)if(mesh.visible)bounds.expandByObject(mesh);
@@ -307,25 +310,27 @@ async function mount(){
     mount:/^(FL\/(TT_|PH|Axle_(shaft|stud))|AH0[12]-FL|AH_FL_|Pickup\/FL|Hall\/FL|Header_FL|Plug_FL|Pin_FL)/,
     feedback:/^(FL\/(TT_|PH|Axle_|Magnet|Bond)|AH0[12]-FL|AH_FL_|Pickup\/FL|Hall\/FL|Decoder\/F|Axle\/F|.*_ENCF|.*_FL$|.*_FL\.)/,
     tap:/^AK_JAW_R_|^Base\/MG90D_.*_1$|^Base\/MG90D_pigtail_1_/,
-    power:/^(AF01|AG_|AU0[23]|Base\/(Monitor|R2850)|Post\/(L|M|S)\/|AF07|AF08|AF09|Bank\/|Dock\/(MON|SENSE|NT[234]))/,
-    cooler:/^(AF01|AF07|Bank\/|Dock\/NT[234]|AG_|AU|Base\/(Blower|R2850|Impeller)|Post\/(L|M|S)\/)/,
-    drivers:/^(Bank\/|Dock\/NT[01]|AW[LR]_|Post\/DRV|Shim\/|Thermal\/(Q02|Bead|Bond)|Permit\/|AF01)/,
+    power:/^(AF01|AG_|AU0[23]|Base\/(Monitor|R2850)|Post\/(L|M|S|MON|SENSE)\/|AF08|AF09|Probe\/[PQ][234]|Dock\/NT[234])/,
+    cooler:/^(AF01|Probe\/[PQ][234]|Dock\/NT[234]|AG_|AU|Base\/(Blower|R2850|Impeller)|Post\/(L|M|S)\/)/,
+    drivers:/^(Probe\/[PQ][01]|Dock\/NT[01]|AW[LR]_|Post\/DRV|Shim\/|Thermal\/(Q02|Bead|Bond)|Permit\/|AF01)/,
     imu:/^(AV_|IMU |Post\/IMU|AF01)/,
-    entry:/^(Servo\/|Bank\/|Dock\/(VS|EDGE)|AF01|C[45]_)/,
+    entry:/^(Servo\/|Post\/AA|AF01|C[45]_)/,
     feed:/^(AQ_|Base\/(ESP32|B10_|UFL|RF_|2G4_)|AF01)/,
-    plugs:/^(ServoPlug_|Servo\/AA01_(J[456]|contact_J)|AQ_|PackLeads\/|Bank\/|Dock\/|Post\/|AF01|Header_|Plug_|Pin_|Sleeve_|Terminal_|Core_|[FR][LR]\/PH|Axle\/|Decoder\/|Hall\/|Pickup\/)/,
+    plugs:/^(AZ_AA|Servo\/AA01_laminate_|ServoPlug_|Servo\/AA01_(J[456]|contact_J)|AQ_|PackLeads\/|Probe\/|Dock\/|Post\/|AF01|Header_|Plug_|Pin_|Sleeve_|Terminal_|Core_|[FR][LR]\/PH|Axle\/|Decoder\/|Hall\/|Pickup\/)/,
     reservoir:/^(AF01|C4_|C5_|Servo\/AA01_J3)/,
   };
   const visibleLeads={
-    mount:['FL','FL-M'],feedback:['FL','FL-M','FL-H','ENCF'],tap:['JAW_R'],entry:['VS','EDGE'],
+    mount:['FL','FL-M'],feedback:['FL','FL-M','FL-H','ENCF'],tap:['JAW_R'],entry:[],
     cooler:['BLE','RF','FAN','NT2','NT3','NT4'],drivers:['NT0','NT1'],power:['MON','SENSE','NT2','NT3','NT4'],feed:['RF'],under:['FL','FR','RL','RR','BAT','PING','ENCF','ENCR']
   };
   function trace(){
     const net=select.value,service=id==='service';
-    const match=(r,i)=>(!lead.value||+lead.value===i+1)&&(!port.value||r.disconnect===port.value)&&(!net||r.net===net);
+    const selected=lead.value?schedule[Number(lead.value)-1]:null;
+    const probe=selected&&/^T[0-9]$/.test(selected.net)?selected.net:'';
+    const match=(r,i)=>probe?r.net===probe:(!lead.value||+lead.value===i+1)&&(!port.value||r.disconnect===port.value)&&(!net||r.net===net);
     const hits=service?schedule.filter(match):[];
     const picked=service&&(net||lead.value||port.value);
-    pcb.traceMounted(id==='deck'?'':net);
+    pcb.traceMounted(id==='deck'?'':probe||net);
     if(id==='deck')pcb.highlight(net);
     for(const [m,w] of leads){
       m.visible=service?match(schedule[w.circuit-1],w.circuit-1):visibleLeads[id]?.includes(w.group)??(!filters[id]&&id!=='deck');
@@ -350,6 +355,7 @@ async function mount(){
         m.visible=socket?hits.some(r=>isPost(m,r)):dock?hits.some(r=>name.startsWith('Dock/'+r.disconnect+'/')):
           hits.some(r=>{
             const g=r.disconnect,corner=g.slice(0,2);
+            if(name.startsWith('AZ_AA'))return name.startsWith('AZ_'+r.source+'_');
             if(g.endsWith('-M')||g.endsWith('-H')){
               return name==='Axle/'+g[0]||name.startsWith('Decoder/'+g[0]+'/')||
                 (g.endsWith('-H')?(name==='Hall/'+corner||name.startsWith('Pickup/'+corner+'/')):name.startsWith(corner+'/PH'));
@@ -360,16 +366,22 @@ async function mount(){
             if(['PAN','JAW_L','JAW_R'].includes(g))return name.startsWith('AK_'+g+'_')||m.userData.card==='AA01';
             if(g==='RF')return name.startsWith('AQ_')||m.userData.card==='B10';
             if(g==='CAM')return name.startsWith('AM_');
-            if(r.awg==='post')return false;
-            const ids={MON:'N01',SENSE:'N01',VS:'AA01',EDGE:'AA01',TEMP:'Q01',PING:'B15',BLE:'B13'};
-            return !!m.userData.card&&(ids[g]===m.userData.card||(g.startsWith('NT')&&m.userData.card==='Q01'));
+            if(r.awg==='post'){
+              const board={DRVL:'B09',DRVR:'B09',M:'B56',IMU:'AV02'}[g]||r.destination.split('.')[0];
+              return name==='AF01'||m.userData.card===board||(g==='AA4'&&name.startsWith('Servo/R99'));
+            }
+            if(g.startsWith('NT'))return name==='AF01'||name.startsWith('Probe/'+r.source.split(' ').at(-1)+'/')||m.userData.card==='Q01';
+            const ids={PING:'B15',BLE:'B13'};
+            return !!m.userData.card&&ids[g]===m.userData.card;
           });
       }
     }
     $('qPath').replaceChildren(...hits.slice(0,10).map(r=>{
       const p=document.createElement('p');
+      const segment=wires.find(w=>schedule[w.circuit-1]===r);
       p.textContent=r.source+' → '+r.disconnect+' ['+r.pin+'] → '+r.destination+'  ·  '+
-        (r.awg==='post'?'Socket post':r.awg==='coax'?'Coax':r.awg+' AWG');
+        (r.awg==='post'?'Socket post':r.awg==='coax'?'Coax':r.awg+' AWG')+
+        (segment?' · '+segment.mm.toFixed(1)+' mm'+(r.disconnect.startsWith('NT')?' + bead tail':''):'');
       return p;
     }));
     if(hits.length>10)$('qPath').append((hits.length-10)+' more · filter by port or circuit');
@@ -381,6 +393,9 @@ async function mount(){
   $('qFocus').onclick=focus;
   $('qAll').onclick=()=>show('service');
   const gallery=studio(key=>{
+    if(key==='j1'){
+      location.hash='view-built?detail=j1';return;
+    }
     if(views[key]){location.hash='view-'+key;return}
     const wire=wires.find(w=>w.name===key||w.name===key+'.feed');
     if(!wire)return;
@@ -410,7 +425,7 @@ async function mount(){
   const related={
     power:['AGL','AGS','B56','N01'],cooler:['AGL','AGS'],heat:['AGL','AGS','B56','Q01'],
     controller:['B10','AQ'],feed:['AQ'],drivers:['B09','Z02'],camera:['B14','B14R'],
-    sonar:['B15'],imu:['AV02'],tap:['AK01'],entry:['AA01','AGS'],scope:['AA01','AK01'],
+    sonar:['B15'],imu:['AV02'],tap:['AA01'],entry:['AA01','AGS'],scope:['AA01'],
     reservoir:['AF01','AGS'],under:['AF01','AX','HA'],feedback:['AX','HA'],mount:['HA'],built:['AF01','AX','HA','B56']
   };
   function boardLinks(key){
@@ -473,6 +488,18 @@ async function mount(){
   // Change only the camera. Keep the entire chassis, roof and wiring
   // installed so that these macro views also reveal real obstructions.
   for(const b of all('#builtViews button'))b.onclick=()=>{
+    const closeup=b.value==='j1';
+    history.replaceState(null,'',closeup?'#view-built?detail=j1':'#view-built');
+    if(closeup){
+      // Frame both halves at the current insertion depth. Leave orbit and
+      // manual zoom undisturbed when scrubbing the remaining stroke.
+      const bounds=new T.Box3();
+      for(const p of parts)if(p.name.startsWith('Post/AA1/'))bounds.expandByObject(p);
+      const center=bounds.getCenter(new T.Vector3());
+      frame(center,Math.max(23,bounds.getSize(new T.Vector3()).z*1.45),
+        center.clone().add(new T.Vector3(134,-510,147)));
+      return;
+    }
     const full=b.value==='full',top=b.value==='top';
     const [,,position,target,span]=views.built;
     lift=full?66*install.extent:0;
@@ -504,6 +531,8 @@ async function mount(){
       'motor-fit':'mount','motor-drivers':'drivers','motion-sensors':'imu','connectors':'plugs','antenna':'feed','pan':'camera'};
     const key=alias[link]||link.replace(/^view-/,'');
     show(Object.hasOwn(views,key)?key:'studio');
+    if(key==='built'&&new URLSearchParams(location.hash.split('?')[1]).get('detail')==='j1')
+      document.querySelector('#builtViews button[value=j1]').click();
   }
   return {byLink};
 }

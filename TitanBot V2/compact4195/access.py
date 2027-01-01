@@ -65,16 +65,16 @@ def verify():
         examine(k+" bridge lift",block(65,y,62,20.9,13.2,18),lambda key:
                 key.startswith(('Base/ESP32','Base/DevKit','Header_','Plug_','Base/Permit_pillar','Base/22_way','Base/MG90D_','Base/Local_')))
     for n,x,y,w,d in [('AGL',-98,-22.5,20.32,17.78),('VM',-98,0,17.78,17.78),('AGS',-98,22.5,20.32,17.78),('N01',-65,22,20,20)]:
-        # Straight lift after removing cooler, probe leads, fasteners and RF.
+        # Straight lift with its local probe plug after lifting the cooler.
         examine(n+" lift",block(x,y,63.5,w+.5,d+.5,21),lambda key:
-                (key in ('AG_L_Board','AG_S_Board','Base/R2849_PCB_1','Base/Monitor_PCB_1') and key!={'AGL':'AG_L_Board','VM':'Base/R2849_PCB_1','AGS':'AG_S_Board','N01':'Base/Monitor_PCB_1'}[n]) or key.startswith(('AF01','Base/ESP32','Base/DevKit','Header_','Plug_','Base/Permit_pillar','Base/22_way','Base/MG90D_')))
+                (key in ('AG_L_Board','AG_S_Board','Base/R2850_PCB_1','Base/Monitor_PCB_1') and key!={'AGL':'AG_L_Board','VM':'Base/R2850_PCB_1','AGS':'AG_S_Board','N01':'Base/Monitor_PCB_1'}[n]) or key.startswith(('AF01','Base/ESP32','Base/DevKit','Header_','Plug_','Base/Permit_pillar','Base/22_way','Base/MG90D_')))
     # Take off D034 as a unit with pan servo 3 and camera after releasing
     # the loom, horns and four top screws. Leave both jaw servos in situ.
     def fixed_jaws(key):
         return key.startswith(("Base/MG90D_shell_1","Base/MG90D_shell_2",
                                "Base/MG90D_boss_1","Base/MG90D_boss_2"))
     examine("Pan lift",block(100.85,0,102,32,13,52),fixed_jaws)
-    for label,x,y,w,d in [("Q01",100,0,32,16),("Z02",84.75,0,19.5,58),("IMU",-35.75,20.6,12.7,20.4)]:
+    for label,x,y,w,d in [("Q01",99.25,.5,33.5,17),("Z02",84.75,0,19.5,58),("IMU",-35.75,20.6,12.7,20.4)]:
         # Q01 comes out after Z02. The camera assembly is above both.
         examine(label+" lift",block(x,y,72,w+.4,d+.4,50),lambda key:
                 fixed_jaws(key) or key.startswith(('Base/ESP32','Base/DevKit','Header_','Plug_','Base/22_way','Base/Tool_column_')))

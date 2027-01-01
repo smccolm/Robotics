@@ -20,7 +20,7 @@ def pads(file):
 
 class Test4195(unittest.TestCase):
     def test_artwork(self):
-        for k,n in dict(Deck=4,AG01=4,Return=2,Monitor=2,Hub=2,Axle=2).items():
+        for k,n in dict(Deck=4,AG01=4,Return=2,Monitor=2,Hub=2,Axle=2,Edge=4,Paired=2).items():
             drc=(HERE/f"checks/{k}-drc.txt").read_text()
             for key in ("DRC violations","unconnected pads","Footprint errors"):
                 self.assertIn("Found 0 "+key,drc)
@@ -36,13 +36,14 @@ class Test4195(unittest.TestCase):
             self.assertEqual(values["R2"],pn)
     def test_continuity(self):
         src={k:pads(DEST/k/(k+".kicad_pcb")) for k in ("Axle","Hub","Deck","Monitor")}
-        src["AA01"]=pads(ROOT/"electronics/edge/Edge.kicad_pcb")
+        src["AA01"]=pads(DEST/"Edge/Edge.kicad_pcb")
+        self.assertEqual([src["AA01"][k] for k in ("R99.1","R99.2")],["V5","PWM_OE"])
         src["Z02"]=pads(DEST/"Return/Return.kicad_pcb")
-        src["Q01"]=pads(ROOT/"electronics/paired/Paired.kicad_pcb")
+        src["Q01"]=pads(DEST/"Paired/Paired.kicad_pcb")
         wires=read(HERE/"connections.csv")
-        self.assertEqual(len(wires),165)
-        self.assertEqual(len({w[p] for w in wires for p in ("source","destination")}),330)
-        self.assertEqual(len({(w["disconnect"],w["pin"]) for w in wires}),165)
+        self.assertEqual(len(wires),175)
+        self.assertEqual(len({w[p] for w in wires for p in ("source","destination")}),350)
+        self.assertEqual(len({(w["disconnect"],w["pin"]) for w in wires}),175)
         motor=["GND","A","B","V33","OUTA","OUTB"]
         for w in wires:
             a,b,n=w["source"],w["destination"],w["net"]
@@ -56,12 +57,12 @@ class Test4195(unittest.TestCase):
                     if n in ("A","B"):
                         letter,part=w["disconnect"].split("-")
                         self.assertEqual(t[0],letter[0])
-                        self.assertEqual(net,part+str(int(letter[1]=="R"))+n)
+                        self.assertEqual(net,part+str(int(letter in ("FL","RR")))+n)
                     else:self.assertEqual(net,n)
                 elif t.startswith(("N01.","Q01.","AA01.","Z02.")):
                     card,pin=t.split(".",1)
                     self.assertEqual(src["Monitor" if card=="N01" else card][pin],n)
-                elif t.startswith(("X","AA1.","AA2.","AA3.","AA4.","Z1.","Z2.")) and not t.startswith("XM."):
+                elif t.startswith(("X","QT","NT","AA1.","AA2.","AA3.","AA4.","Z1.","Z2.")) and not t.startswith("XM."):
                     alias={("ENCF","TX"):"ENC_FR",("ENCF","ID"):"ENC_FL",("ENCR","TX"):"ENC_RL",("ENCR","ID"):"ENC_RR"}
                     self.assertEqual(src["Deck"][t],alias.get((w["disconnect"],n),n),t)
         for k in ["FL","FR","RL","RR"]:
@@ -73,7 +74,7 @@ class Test4195(unittest.TestCase):
         trials=load("checks/access.json")["trials"]
         self.assertEqual(len(trials),39)
         docks=load("checks/docks.json")
-        self.assertEqual(len(docks),13)
+        self.assertEqual(len(docks),12)
         for row in trials+docks:
             self.assertGreater(row["compared"],0,row["path"])
             self.assertFalse(row["overlaps"],row["path"])
@@ -95,7 +96,7 @@ class Test4195(unittest.TestCase):
         self.assertTrue(all("guard" in r["failures"] for r in rows if r["failures"]))
         self.assertTrue(any(r["failures"] for r in rows))
         s=load("checks/steps.json")
-        self.assertEqual((s["cases"],s["pass_count"]),(6912,6912))
+        self.assertEqual((s["cases"],s["pass_count"]),(13824,13824))
         self.assertTrue(4.8<=s["lowest_V"]<s["highest_V"]<=5.5)
     def test_converter_comparison(self):
         rows=read(HERE/"checks/converters.csv")
@@ -124,9 +125,24 @@ class Test4195(unittest.TestCase):
         for field,value in dict(pack_peak_A=4.6,servo_min_V=4.7,fit_ok=0,service_ok=0,
                 motor_10turn=5759,hub_10turn=639,stop_ms=310,temp_ok=0,loaded_rpm=65,logic_min_V=float("nan")).items():
             self.assertTrue(evaluate(simulated[:-1]+[{**simulated[-1],field:value}]))
+    def test_system_budget(self):
+        snapshot=load("checks/consolidation.json")
+        current=snapshot["current"]
+        self.assertEqual((current["boards"],current["artworks"],current["four_layer"]),(13,8,4))
+        self.assertGreater(current["reduction_pct"],45)
+        loom=read(HERE/"checks/loom.csv")
+        self.assertEqual(len(loom),93)
+        self.assertAlmostEqual(current["lead_mm"],sum(float(r['path_mm'])+float(r['bead_tail_mm']) for r in loom))
+        for r in loom:
+            self.assertLessEqual(float(r['path_mm'])+float(r['bead_tail_mm']),float(r['allowance_mm'])+.01)
+        for corner,port in dict(FL=4,FR=2,RL=2,RR=4).items():
+            for suffix,j in (("-M",port),("-H",port+1)):
+                legs=[r for r in loom if r['branch']==corner+suffix]
+                self.assertEqual(len(legs),4)
+                self.assertTrue(all(r["destination"].startswith(corner[0]+".J"+str(j)+".") for r in legs))
     def test_lots(self):
         lots=read(HERE/"lots.csv")
-        self.assertAlmostEqual(sum(float(r["USD"]) for r in lots),373.89)
+        self.assertAlmostEqual(sum(float(r["USD"]) for r in lots),360.90)
         self.assertEqual(sum(int(r["qty"]) for r in lots if r["order"]=="AG01"),10)
         self.assertEqual([r["Cu_layers_35um"] for r in lots if r["order"]=="AA01"],["4"])
 if __name__=="__main__":unittest.main()

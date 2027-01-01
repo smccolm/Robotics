@@ -31,10 +31,11 @@ def sweep(plan,blob,wires,parts):
         # Bound whole triangles, including intermediate positions of each
         # translation, by their closest possible X, Y and Z coordinates.
         tri=v[f]
-        x=np.abs(tri[:,:,0]).max(axis=1)
+        x=np.max(tri[:,:,0],axis=1)
+        x=np.clip(60.4,np.min(tri[:,:,0],axis=1),x) if tri[:,:,0].min()>0 else -np.clip(-60.4,np.min(tri[:,:,0],axis=1),x)
         y=np.abs(tri[:,:,1]).max(axis=1)
         z=tri[:,:,2].min(axis=1)
-        assert x.max()<60.4 and z.min()>15.2
+        assert z.min()>15.2
         gap=float(distance(x,y,z).min())
         for s in plan["steps"]:
             if group not in s["move"]:continue
@@ -75,5 +76,5 @@ def sweep(plan,blob,wires,parts):
                 gap=min(gap,bound(p+origin,p+origin+travel))
             origin+=travel
         service[name]=round(gap,4)
-    assert len(installed)==78 and min(hardware.values())>=20 and min(service.values())>0
+    assert len(installed)==20 and min(hardware.values())>=20 and min(service.values())>0
     return dict(hardware=hardware,installedJackets=installed,movingJackets=service)

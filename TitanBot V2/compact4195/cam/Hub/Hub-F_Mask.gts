@@ -1,12 +1,12 @@
 G04 #@! TF.GenerationSoftware,KiCad,Pcbnew,9.0.2+dfsg-1*
-G04 #@! TF.CreationDate,2026-12-31T20:14:57+00:00*
+G04 #@! TF.CreationDate,2027-01-01T01:47:20+00:00*
 G04 #@! TF.ProjectId,Hub,4875622e-6b69-4636-9164-5f7063625858,rev?*
 G04 #@! TF.SameCoordinates,Original*
 G04 #@! TF.FileFunction,Soldermask,Top*
 G04 #@! TF.FilePolarity,Negative*
 %FSLAX46Y46*%
 G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
-G04 Created by KiCad (PCBNEW 9.0.2+dfsg-1) date 2026-12-31 20:14:57*
+G04 Created by KiCad (PCBNEW 9.0.2+dfsg-1) date 2027-01-01 01:47:20*
 %MOMM*%
 %LPD*%
 G01*
@@ -30,7 +30,7 @@ G04 Aperture macros list*
 20,1,$1+$1,$8,$9,$2,$3,0*%
 G04 Aperture macros list end*
 %ADD10RoundRect,0.025000X-0.515000X-0.300000X0.515000X-0.300000X0.515000X0.300000X-0.515000X0.300000X0*%
-%ADD11RoundRect,0.025000X-0.465000X-0.670000X0.465000X-0.670000X0.465000X0.670000X-0.465000X0.670000X0*%
+%ADD11C,1.090000*%
 %ADD12RoundRect,0.025000X-0.325000X-0.310000X0.325000X-0.310000X0.325000X0.310000X-0.325000X0.310000X0*%
 G04 APERTURE END LIST*
 D10*

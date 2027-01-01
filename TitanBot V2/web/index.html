@@ -102,6 +102,7 @@
             <button value="full">Full build</button>
             <button value="top">PCB top</button>
             <button value="bottom">PCB bottom</button>
+            <button value="j1" title="Inspect the five-position host socket beneath AA01">J1 socket</button>
           </div>
           <div id="afFacts"></div>
           <nav id="pcbShortcuts" aria-label="Inspect related circuit boards" hidden></nav>
@@ -153,20 +154,20 @@
             <details id="qChecks"><summary>Clearance review</summary>
               <select id="qFilter" aria-label="Clearance scope">
                 <option value="all">Whole chassis</option>
-                <option value="bank">Connector banks and leads</option>
+                <option value="probes">Probe connectors and leads</option>
               </select>
               <small id="qReport"></small>
               <select id="qIssues" aria-label="Inspect clearance findings"></select>
               <div class="afActions"><button id="qLocate">Show contact</button>
                 <button id="qNextOverlap">Next overlap</button></div>
               <small>Includes mating surfaces. Cable gaps use jacket radii and exclude 1.5 mm at terminations. Bends are design screens.</small>
-              <a download href="/service.json">Full motion and checks ↓</a>
+              <a download href="/bend-review.csv">Bend review ↓</a> · <a download href="/service.json">Full sweep ↓</a>
             </details>
             <small id="qWheelGap"></small>
-            <details id="qGravity"><summary>Gravity bench · connector banks</summary>
-              <small>A 6 g housing gets the same upward and outward jolt in both runs. The platform stays fixed. Cables are detached.</small>
+            <details id="qGravity"><summary>Gravity bench · probe plugs</summary>
+              <small>A 1 g plug receives an upward and outward jolt. The seated case assumes a 2 N/mm grip. Leads omitted.</small>
               <div class="qRow"><select id="qDock" aria-label="Service dock"></select>
-              <select id="qCase" aria-label="Cover state"><option value="secured">Cover bolted</option><option value="free">Cover removed</option></select></div>
+              <select id="qCase" aria-label="Probe grip"><option value="secured">Grip engaged</option><option value="free">Grip released</option></select></div>
               <div class="afActions"><button id="qDrop">Run gravity test</button><button id="qReturn">Exit bench</button></div>
               <input type="range" id="qTime" min="0" max="120" value="0" aria-label="Gravity time">
               <small id="qResult"></small>
@@ -177,8 +178,9 @@
             <label for="qLead">Circuit</label><select id="qLead"></select>
             <div id="qPath"></div>
             <div class="afActions"><button id="qFocus">Frame circuit</button><button id="qAll">Show all</button></div>
-            <p>Routing preview. Confirm bend radii, harness lengths and access on the bench.</p>
-            <a href="/connections.csv" download>Connections ↓</a> · <a href="/ports.svg" target="_blank" rel="noopener">Port map ↗</a>
+            <p>Trace a socket or lead. Select a probe net to follow it through AF01 to the ADC. Verify bends and access before cutting wire.</p>
+            <a href="/connections.csv" download>Connections ↓</a> · <a href="/ports.svg" target="_blank" rel="noopener">Port map ↗</a><br>
+            <a href="/loom.csv" download>Wire lengths ↓</a> · <a href="/socket-order.csv" download>Socket order ↓</a>
           </section>
           <section id="qStudy" hidden>
             <div class="afActions"><button id="qRun">Play</button><a id="qCsv" download>Source data ↓</a></div>
@@ -187,8 +189,7 @@
           <div id="akPanel" hidden>
             <button id="akFace">Inspect underside</button>
             <p id="akNote"></p>
-            <a href="/AK.pdf" target="_blank">Schematic ↗</a>
-            <a href="/compact/AK01.step" download>STEP ↓</a>
+            <a href="/connections.csv" download>Servo connections ↓</a>
           </div>
           <div id="amPanel" hidden>
             <label for="amAngle">Bench angle <output id="amReading">0°</output></label>

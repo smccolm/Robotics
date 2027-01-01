@@ -13,11 +13,20 @@ void send(Link &l, uint8_t seq, uint32_t ms, int count=0, bool active=false, int
     c[3].value=uint16_t(-count/9);
     c[0].fault=fault==4;
     uint8_t p[bytes];
+    std::swap(c[0],c[2]); std::swap(c[1],c[3]);
     encode(p,c,fault==2?'R':'F',seq,fault==3);
     if(fault==1)p[6]^=1;
     for(auto b:p)l.feed(b,'F',ms,active);
 }
 int main(){
+    Counter physical[4];
+    for(int i=0;i<4;++i)physical[i].value=10+i;
+    physical[3].fault=true;
+    uint8_t frame[bytes];
+    encode(frame,physical,'F',9,false);
+    assert(frame[4]==12 && frame[6]==13 && frame[8]==10 && frame[10]==11 && frame[3]==2);
+    encode(frame,physical,'R',9,false);
+    assert(frame[4]==10 && frame[6]==11 && frame[8]==12 && frame[10]==13 && frame[3]==8);
     Counter c;
     for(int i=0;i<144;++i)for(uint8_t s:{1,3,2,0})c.sample(s);
     assert(c.value==576 && !c.fault);

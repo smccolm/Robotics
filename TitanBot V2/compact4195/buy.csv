@@ -1,6 +1,6 @@
 id,item,quantity,part_no,supplier,url,evidence,verification,model_groups
 B05,Metal gear servo,3,1143,Adafruit,https://www.adafruit.com/product/1143,STEP,"MG90D. Confirm spline count, shaft load, supplied retainer and shaft thread before accepting B54 or B55",MG90D shell|MG90D spline|MG90D pigtail|MG90D boss
-B06,Socket head cap screw,58,CB3-8,MISUMI,https://us.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB3-8,nominal,Includes four bank standoff screws from below AF01,M3x8
+B06,Socket head cap screw,54,CB3-8,MISUMI,https://us.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB3-8,nominal,Keep the sixteen keel screws. Delete the sixteen top tie screws and four controller screws.,M3x8
 B07,Socket head cap screw,2,CB3-6,MISUMI,https://us.misumi-ec.com/vona2/detail/110300239070/?HissuCode=CB3-6,nominal,Retain only the Z02 pair.,M3x6
 B09,Dual H-bridge,2,2130,Pololu,https://www.pololu.com/product/2130/resources,Pololu 0J1615 / 0J1616,Socket module with VMM and both sense contacts omitted on the male side. Verify SLEEP bias and current sense links.,AWL and AWR carriers
 B10,Controller,1,ESP32-S3-DevKitC-1U-N16R8,Mouser,https://www.mouser.com/en/ProductDetail/Espressif-Systems/ESP32-S3-DevKitC-1U-N16R8?qs=LnCj936TGbWl7g3zW1NUIA%3D%3D,"DevKitC-1 v1.1 DXF and schematic, WROOM-1U Fig 10-2","44 holes, 22.86 row spacing. Inspect installed header, USB reach, socket center and shield relief on the 1U revision.",ESP32 S3 1U|B10 populated board and Micro-B ports|DevKit strip|DevKit pins|AQ module and socket
@@ -17,7 +17,7 @@ B27,Input electrolytic,1,ECE-A1CKA470,DigiKey,https://www.digikey.com/en/product
 B28,Low impedance reservoir,2,EEU-FR1C471B,DigiKey,https://www.digikey.com/en/products/detail/panasonic-electronic-components/EEU-FR1C471B/2504111,outline,Panasonic 470 uF 16 V. 8 OD x 13 max. Insulate and check clearance to trimmed Permit solder tails,Local reservoir
 B29,Yageo axial 1K,1,MFR-12FRF52-1K,DigiKey,https://www.digikey.com/en/products/detail/yageo/MFR-12FRF52-1K/9133248,outline,1% 1.9 x 3.4 body. Verify formed lead pitch,Axial R1|Lead R1
 B30,Yageo axial 4K7,1,MFR-12FTF52-4K7,DigiKey,https://www.digikey.ee/en/products/detail/yageo/MFR-12FTF52-4K7/9134204,outline,1% 1.9 x 3.4 body. Verify formed lead pitch,Axial R2|Lead R2
-B31,Yageo axial 10K,8,MFR-12FRF52-10K,DigiKey,https://www.digikey.com/en/products/detail/yageo/MFR-12FRF52-10K/9133128,outline,"4 carrier, 3 permit, 1 PCA OE",Axial R3|Lead R3|Axial R4|Lead R4|Axial R8|Lead R8|Axial R9|Lead R9|Permit R1|Permit R2|Permit R3
+B31,Yageo axial 10K,7,MFR-12FRF52-10K,DigiKey,https://www.digikey.com/en/products/detail/yageo/MFR-12FRF52-10K/9133128,outline,Four carrier and three permit. AA01 now uses R99.,Axial R3|Lead R3|Axial R4|Lead R4|Axial R8|Lead R8|Axial R9|Lead R9|Permit R1|Permit R2|Permit R3
 B32,Yageo axial 15K,1,MFR-12FRF52-15K,DigiKey,https://www.digikey.com/en/products/detail/yageo/MFR-12FRF52-15K/9133198,outline,1% 1.9 x 3.4 body. Verify formed lead pitch,Axial R5|Lead R5
 B33,Yageo axial 3K3,2,MFR-12FTF52-3K3,Mouser,https://www.mouser.com/en/ProductDetail/YAGEO/MFR-12FTF52-3K3?qs=oAGoVhmvjhxIyQUgWQeNfQ%3D%3D,outline,1% 1.9 x 3.4 body. Verify formed lead pitch,Axial R6|Lead R6|Axial R7|Lead R7
 B34,Yageo axial 1K8,2,MFR-12FRF52-1K8,DigiKey,https://www.digikey.com/en/products/detail/yageo/MFR-12FRF52-1K8/9133275,Yageo MFR-12 / AW,One per 2130 on carrier side SLP to SG. No leg crosses a service boundary. Leave X36 and X41 empty.,AWL_bias AWR_bias and SLP SG legs
@@ -52,7 +52,6 @@ B25,Schmitt permit NAND,1,SN74AHCT132N,Texas Instruments,https://www.ti.com/prod
 Y22,Protected 3S pack RFQ,1,TB-Y22 protected 3S1P assembly,SIMPOWER,https://www.simpower.co.nz/custom-designed-built-battery-packs/,series,Factory only. 58 x 70 x 22.5 mm envelope including protection. 100 mOhm factory limit at BAT. No supplier acceptance,
 Y50,Off-board matching charger RFQ,1,TB-Y50 matched isolated charger,SIMPOWER,https://www.simpower.co.nz/,series,Off board. Custom companion requirement pending supplier approval. Do not substitute B50,
 U03,Adhesive film cuts,5,9472LE,3M,https://www.3m.com/3M/en_US/p/dc/v000233777/,window,Four 9 x 4 cuts plus one 10 x 7.2 under OV2640 on SD shell. Nominal 0.132 mm. Check adhesion.,
-AA-J3,Servo control J3,1,5442248,DigiKey,https://www.digikey.com/en/products/detail/phoenix-contact/5442248/4390268,Phoenix Contact 5442248,"5 mm strip, no ferrule modeled. Support the block. 0.22 to 0.25 Nm. See Compact power entry.",BA and AA01 J3
 AA-J4,Servo control J4,1,TSW-103-07-G-S,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/TSW-103-07-G-S/1101324,AA01,2.54 mm single row,
 AA-J5,Servo control J5,1,TSW-103-07-G-S,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/TSW-103-07-G-S/1101324,AA01,2.54 mm single row,
 AA-J6,Servo control J6,1,TSW-103-07-G-S,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/TSW-103-07-G-S/1101324,AA01,2.54 mm single row,
@@ -115,11 +114,6 @@ AF03,Canopy fastener,4,CB3-20,MISUMI,https://us.misumi-ec.com/vona2/detail/11030
 AF10,Switch,2,7201SYCQE,DigiKey,https://www.digikey.com/en/products/detail/c-k/SWITCH-7201SYCQE/13634,AF candidate,"Include mounting hardware. Check pin order, DC inrush and low-current wetting before selection.",AF
 AV02,MinIMU-9 v6,1,2862,Pololu,https://www.pololu.com/product/2862,Pololu 0J1976 / 0J1977 / 0J1978,Use X53 on AF01 AV. SCL SDA GND VIN. VDD and SA0 open. X55 test pads only. Check identities before use.,AV_board and packages
 AV04,Sensor nut,1,HPN-M2-N,Accu,https://www.accu.co.uk/hexagon-nuts/422468-HPN-M2-N,AF candidate,"M2 nylon, 4 mm AF. Fit beneath the deck before fitting the chassis.",AF
-BD01,Servo board redundant ground,1 cut,39122 010100,DigiKey,https://www.digikey.com/en/products/detail/belden-inc/39122-010100/8122390,AF candidate,Belden 22 AWG stranded black. AA1.1 only. See host-leads.csv. Check OD <=1.44 and formed radius.,AF
-BD03,AA1.2 white wire,1 cut,39126 009100,DigiKey,https://www.digikey.com/en/products/detail/belden-inc/39126-009100/8122408,AF candidate,26 AWG Belden. Colour option for AA01 J1.2. Alternative AFW2 with both ends identified. See host-leads.csv.,AF
-BD04,AA1.3 green wire,1 cut,39126 005100,Newark,https://www.newark.com/belden/39126-005100/hook-up-wire-100ft-26awg-copper/dp/52T2841,AF candidate,26 AWG Belden. Colour option for AA01 J1.3. Alternative AFW2 with both ends identified. See host-leads.csv.,AF
-BD05,AA1.4 blue wire,1 cut,39126 013100,DigiKey,https://www.digikey.com/en/products/detail/belden-inc/39126-013100/8122410,AF candidate,26 AWG Belden. Colour option for AA01 J1.4. Alternative AFW2 with both ends identified. See host-leads.csv.,AF
-BD06,AA1.5 yellow wire,1 cut,39126 004100,Newark,https://canada.newark.com/belden/39126-004100/hook-up-wire-26awg-ylw-30-5m/dp/52T2839,AF candidate,26 AWG Belden. Colour option for AA01 J1.5. Alternative AFW2 with both ends identified. See host-leads.csv.,AF
 AFW2,Accessory wire,by schedule,39126 0101000,DigiKey,https://www.digikey.com/en/products/detail/belden-inc/39126-0101000/8122693,AF candidate,"26 AWG. Confirm OD <=1.10 mm, sample flexibility and crimp.",AF
 BA01,Torque driver (bench),1,RTD60CN,Tohnichi via Pemro,https://www.pemro.com/product/tohnichi/rtd60cn/TON-2495/,AF candidate,10 to 60 cNm. Verify calibration including the adapter at the point of use.,AF
 BA02,1/4 inch to 4 mm adapter (bench),1,75803,Wiha,https://www.wihatools.com/products/long-micro-bit-to-1-4-drive-insert-bit-adapter,AF candidate,38 mm long. Verify seating in the torque driver and retention of BA03.,AF
@@ -129,7 +123,6 @@ AFR,Resin,by volume,Blu Lava Black,Siraya Tech,https://siraya.tech/products/blu-
 AH03,Motor cross screw,8,SSCF-M2.5-30-A2,Accu,https://www.accu.co.uk/metric-cap-head-screws/642004-SSCF-M2-5-30-A2,AF candidate,2 mm key. Fit before wheels.,AF
 AH04,Motor cross nut,8,HPN-M2.5-A2,Accu,https://www.accu.co.uk/hexagon-nuts/7886-HPN-M2-5-A2,AF candidate,5 mm AF x 2 mm thick. Test hex coupons.,AF
 AJ01,C4 and C5 servo input reservoir,2,6SEPC560MW,DigiKey,https://www.digikey.com/en/products/detail/panasonic-industry/6SEPC560MW/4204202,AF candidate,"Panasonic OS-CON 560 uF 6.3 V. Underside of deck. Positive to VS. Check startup surge, leakage and stability.",AF
-AK02,Local servo bypass C1,3,T598B226M010ATE070,DigiKey,https://www.digikey.com/en/products/detail/kemet/T598B226M010ATE070/16672628,AF candidate,"22 uF 10 V. Bar is positive. One on each AK01. Verify leakage, pulse current and capacitance.",AF
 AK03,Cable joint insulation and relief,1 tube,3145 90ML CLR MIL-A-46146,DigiKey,https://www.digikey.com/en/products/detail/dow/3145-90ML-CLR-MIL-A-46146/11494999,AF candidate,"DOWSIL 3145 clear. Test adhesion, cure through section, pull and bend before use on servo and camera leads.",AF
 AGB1,"AG01 L.U1, S.U1",2,TPSM63606RDLR,Texas Instruments,https://www.ti.com/product/TPSM63606/part-details/TPSM63606RDLR,AF candidate,"Assembly lot. Confirm value, orientation, bias derating and effective capacitance.",AF
 AGB2,"AG01 L.C1, L.C2, S.C1, S.C2",4,GRM32ER71H106KA12L,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRM32ER71H106KA12L/2548481,AF candidate,"Assembly lot. Confirm value, orientation, bias derating and effective capacitance.",AF
@@ -138,8 +131,7 @@ AGB4,AG01 L.R1,1,MCS04020D4022BE000,DigiKey,https://www.digikey.com/en/products/
 AGB5,"AG01 L.C5, S.C5",2,GRT1555C1H220JA02D,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/GRT1555C1H220JA02D/10701179,AF candidate,"Assembly lot. Confirm value, orientation, bias derating and effective capacitance.",AF
 AGB7,"AG01 L.R3, S.R3",2,RC0402FR-0713KP,DigiKey,https://www.digikey.com/en/products/detail/yageo/RC0402FR-0713KP/17005840,AF candidate,"Assembly lot. Confirm value, orientation, bias derating and effective capacitance.",AF
 AGB8,AG01 S.R1,1,MCS04020D4222BE100,DigiKey,https://www.digikey.com/en/products/detail/vishay/MCS04020D4222BE100/2801821,AF candidate,"Assembly lot. Confirm value, orientation, bias derating and effective capacitance.",AF
-POST18,Through threaded M3 bank spacer,4,HFF-M3-18-S5.5-BZP,Vital Parts,https://www.vital-parts.co.uk/threaded-hex-standoffs-female-female/7816-hff-m3-18-s55-bzp,4195 prototype,Confirm drawing and fit on first article,POST18
-CAP35,Bank cover screw M3 x 35,4,SSC-M3-35-A2,Accu,https://www.accu.co.uk/metric-cap-head-screws/2806-SSC-M3-35-A2,4195 prototype,Confirm drawing and fit on first article,CAP35
+AK-R,22 uF 25 V radial local servo bypass,3,RCER71E226MWK1H03B,DigiKey,https://www.digikey.com/en/products/detail/murata-electronics/RCER71E226MWK1H03B/4277777,4195 prototype,Confirm drawing and fit on first article,AK-R
 B01,Metal shaft TT with quadrature,4,4195,Lee's Electronic,https://leeselectronic.com/en/product/4195-tt-motor-3-6vdc-metal-gearbox-w-quadrature-encoder.html,4195 prototype,Confirm drawing and fit on first article,B01
 B56,5 V motor supply,1,D24V25F5 / 2850,Pololu,https://www.pololu.com/product/2850,4195 prototype,Confirm drawing and fit on first article,B56
 AGL-R2,Logic only 10k,1,MCS04020D1002BE100,DigiKey,https://www.digikey.ca/en/products/result?keywords=MCS04020D1002BE100,4195 prototype,Confirm drawing and fit on first article,AGL-R2
@@ -160,35 +152,30 @@ XHP4,Deck JST XH housing,4,XHP-4,DigiKey,https://www.digikey.ca/en/products/resu
 XHT,Deck XH crimp,29,SXH-001T-P0.6,DigiKey,https://www.digikey.ca/en/products/result?keywords=SXH-001T-P0.6,4195 prototype,Confirm drawing and fit on first article,XHT
 PH,4195 six-way,4,PHR-6,DigiKey,https://www.digikey.ca/en/products/result?keywords=PHR-6,4195 prototype,Confirm drawing and fit on first article,PH
 PHT,4195 2 mm crimp,24,SPH-002T-P0.5L,DigiKey,https://www.digikey.ca/en/products/result?keywords=SPH-002T-P0.5L,4195 prototype,Confirm drawing and fit on first article,PHT
-ZH,Axle straight JST ZH,8,B4B-ZR(LF)(SN),DigiKey,https://www.digikey.ca/en/products/result?keywords=B4B-ZR%28LF%29%28SN%29,4195 prototype,Confirm drawing and fit on first article,ZH
-ZHP,Axle JST ZH housing,8,ZHR-4,DigiKey,https://www.digikey.ca/en/products/result?keywords=ZHR-4,4195 prototype,Confirm drawing and fit on first article,ZHP
-ZHT,ZH crimp,32,SZH-002T-P0.5,DigiKey,https://www.digikey.ca/en/products/result?keywords=SZH-002T-P0.5,4195 prototype,Confirm drawing and fit on first article,ZHT
-SMR4,JST SM,5,SMR-04V-B,DigiKey,https://www.digikey.ca/en/products/result?keywords=SMR-04V-B,4195 prototype,Confirm drawing and fit on first article,SMR4
-SMP4,JST SM,5,SMP-04V-BC,DigiKey,https://www.digikey.ca/en/products/result?keywords=SMP-04V-BC,4195 prototype,Confirm drawing and fit on first article,SMP4
-SMR5,JST SM,1,SMR-05V-B,DigiKey,https://www.digikey.ca/en/products/result?keywords=SMR-05V-B,4195 prototype,Confirm drawing and fit on first article,SMR5
-SMP5,JST SM,1,SMP-05V-BC,DigiKey,https://www.digikey.ca/en/products/result?keywords=SMP-05V-BC,4195 prototype,Confirm drawing and fit on first article,SMP5
-SMR6,JST SM,1,SMR-06V-B,DigiKey,https://www.digikey.ca/en/products/result?keywords=SMR-06V-B,4195 prototype,Confirm drawing and fit on first article,SMR6
-SMP6,JST SM,1,SMP-06V-BC,DigiKey,https://www.digikey.ca/en/products/result?keywords=SMP-06V-BC,4195 prototype,Confirm drawing and fit on first article,SMP6
-SMR7,JST SM,1,SMR-07V-B,DigiKey,https://www.digikey.ca/en/products/result?keywords=SMR-07V-B,4195 prototype,Confirm drawing and fit on first article,SMR7
-SMP7,JST SM,1,SMP-07V-BC,DigiKey,https://www.digikey.ca/en/products/result?keywords=SMP-07V-BC,4195 prototype,Confirm drawing and fit on first article,SMP7
-SMT1,JST SM pin,35,SYM-001T-P0.6,DigiKey,https://www.digikey.ca/en/products/result?keywords=SYM-001T-P0.6,4195 prototype,Confirm drawing and fit on first article,SMT1
-SMT2,JST SM socket,35,SHF-001T-0.8BS,DigiKey,https://www.digikey.ca/en/products/result?keywords=SHF-001T-0.8BS,4195 prototype,Confirm drawing and fit on first article,SMT2
-430202,Molex Micro-Fit VS 2 or MON 4,1,43020-0200,DigiKey,https://www.digikey.ca/en/products/result?keywords=43020-0200,4195 prototype,Confirm drawing and fit on first article,430202
-430252,Molex Micro-Fit VS 2 or MON 4,1,43025-0200,DigiKey,https://www.digikey.ca/en/products/result?keywords=43025-0200,4195 prototype,Confirm drawing and fit on first article,430252
-430204,Molex Micro-Fit VS 2 or MON 4,1,43020-0400,DigiKey,https://www.digikey.ca/en/products/result?keywords=43020-0400,4195 prototype,Confirm drawing and fit on first article,430204
-430254,Molex Micro-Fit VS 2 or MON 4,1,43025-0400,DigiKey,https://www.digikey.ca/en/products/result?keywords=43025-0400,4195 prototype,Confirm drawing and fit on first article,430254
-43030,Molex 20 AWG,4,43030-0001,DigiKey,https://www.digikey.ca/en/products/result?keywords=43030-0001,4195 prototype,Confirm drawing and fit on first article,43030
-43031,Molex 20 AWG,4,43031-0001,DigiKey,https://www.digikey.ca/en/products/result?keywords=43031-0001,4195 prototype,Confirm drawing and fit on first article,43031
+ZH,Probe and axle straight JST ZH,13,B4B-ZR(LF)(SN),DigiKey,https://www.digikey.ca/en/products/result?keywords=B4B-ZR%28LF%29%28SN%29,4195 prototype,Confirm drawing and fit on first article,ZH
+ZHP,8 axle and 5 local JST ZH housings,13,ZHR-4,DigiKey,https://www.digikey.ca/en/products/result?keywords=ZHR-4,4195 prototype,Confirm drawing and fit on first article,ZHP
+ZHT,ZH crimp,52,SZH-002T-P0.5,DigiKey,https://www.digikey.ca/en/products/result?keywords=SZH-002T-P0.5,4195 prototype,Confirm drawing and fit on first article,ZHT
+LOCAL-SLW1,N01 and Q01 socket stack,2,SLW-101-01-G-S,Samtec,https://www.samtec.com/products/slw-101-01-g-s,4195 prototype,Confirm drawing and fit on first article,LOCAL-SLW1
+LOCAL-TSW1,N01 and Q01 socket stack,2,TSW-101-05-G-S,Samtec,https://www.samtec.com/products/tsw-101-05-g-s,4195 prototype,Confirm drawing and fit on first article,LOCAL-TSW1
+LOCAL-SLW4,N01 and Q01 socket stack,2,SLW-104-01-G-S,Samtec,https://www.samtec.com/products/slw-104-01-g-s,4195 prototype,Confirm drawing and fit on first article,LOCAL-SLW4
+LOCAL-TSW4,N01 and Q01 socket stack,2,TSW-104-05-G-S,Samtec,https://www.samtec.com/products/tsw-104-05-g-s,4195 prototype,Confirm drawing and fit on first article,LOCAL-TSW4
+LOCAL-SLW5,N01 and Q01 socket stack,2,SLW-105-01-G-S,Samtec,https://www.samtec.com/products/slw-105-01-g-s,4195 prototype,Confirm drawing and fit on first article,LOCAL-SLW5
+LOCAL-TSW5,N01 and Q01 socket stack,2,TSW-105-05-G-S,Samtec,https://www.samtec.com/products/tsw-105-05-g-s,4195 prototype,Confirm drawing and fit on first article,LOCAL-TSW5
 SLW4,Deck sockets,4,SLW-104-01-G-S,DigiKey,https://www.digikey.ca/en/products/result?keywords=SLW-104-01-G-S,4195 prototype,Confirm drawing and fit on first article,SLW4
 TSW4,Mating module header,4,TSW-104-05-G-S,DigiKey,https://www.digikey.ca/en/products/result?keywords=TSW-104-05-G-S,4195 prototype,Confirm drawing and fit on first article,TSW4
 SLW8,Deck sockets,4,SLW-108-01-G-S,DigiKey,https://www.digikey.ca/en/products/result?keywords=SLW-108-01-G-S,4195 prototype,Confirm drawing and fit on first article,SLW8
 TSW8,Mating module header,4,TSW-108-05-G-S,DigiKey,https://www.digikey.ca/en/products/result?keywords=TSW-108-05-G-S,4195 prototype,Confirm drawing and fit on first article,TSW8
 SLW6,Deck sockets,1,SLW-106-01-G-S,DigiKey,https://www.digikey.ca/en/products/result?keywords=SLW-106-01-G-S,4195 prototype,Confirm drawing and fit on first article,SLW6
 SLW5,Deck sockets,1,SLW-105-01-G-S,DigiKey,https://www.digikey.ca/en/products/result?keywords=SLW-105-01-G-S,4195 prototype,Confirm drawing and fit on first article,SLW5
+SSQ5,AF01 socket,1,SSQ-105-01-G-S,Samtec,https://www.samtec.com/products/ssq-105-01-g-s,4195 prototype,Confirm drawing and fit on first article,SSQ5
+TSW5,AA01 underside header,1,TSW-105-07-G-S,Samtec,https://www.samtec.com/products/tsw-105-07-g-s,4195 prototype,Confirm drawing and fit on first article,TSW5
+SSQ1,AF01 socket,4,SSQ-101-01-G-S,Samtec,https://www.samtec.com/products/ssq-101-01-g-s,4195 prototype,Confirm drawing and fit on first article,SSQ1
+TSW1,AA01 underside header,4,TSW-101-07-G-S,Samtec,https://www.samtec.com/products/tsw-101-07-g-s,4195 prototype,Confirm drawing and fit on first article,TSW1
+AA-R99,AA01 OE bias 10k 0603,1,RC0603FR-0710KL,DigiKey,https://www.digikey.com/en/products/detail/yageo/RC0603FR-0710KL/729827,4195 prototype,Confirm drawing and fit on first article,AA-R99
 LONG,Z02 cut rows 6 and 5. Fixture mating projection before soldering,2,TSW-106-19-G-S,DigiKey,https://www.digikey.ca/en/products/result?keywords=TSW-106-19-G-S,4195 prototype,Confirm drawing and fit on first article,LONG
 SV,J4-J6 three-circuit housing,3,M20-1060300,DigiKey,https://www.digikey.ca/en/products/result?keywords=M20-1060300,4195 prototype,Confirm drawing and fit on first article,SV
 SVT,Servo female crimp,9,M20-1180046,DigiKey,https://www.digikey.ca/en/products/result?keywords=M20-1180046,4195 prototype,Confirm drawing and fit on first article,SVT
 W24,24 AWG stranded motor pair. Fit insulation to PH,by cut,3050 BK005,DigiKey,https://www.digikey.ca/en/products/result?keywords=3050%20BK005,4195 prototype,Confirm drawing and fit on first article,W24
 W28,28 AWG encoder,by cut,5852 BL005,DigiKey,https://www.digikey.ca/en/products/result?keywords=5852%20BL005,4195 prototype,Confirm drawing and fit on first article,W28
-W26,26 AWG SM tails,by cut,3049 BK005,DigiKey,https://www.digikey.ca/en/products/result?keywords=3049%20BK005,4195 prototype,Confirm drawing and fit on first article,W26
-W30,30 AWG Q01 tails,by cut,5851 RD005,DigiKey,https://www.digikey.ca/en/products/result?keywords=5851%20RD005,4195 prototype,Confirm drawing and fit on first article,W30
+W26,26 AWG accessory leads,by cut,3049 BK005,DigiKey,https://www.digikey.ca/en/products/result?keywords=3049%20BK005,4195 prototype,Confirm drawing and fit on first article,W26
+W30,30 AWG ZH probe tails,by cut,5851 RD005,DigiKey,https://www.digikey.ca/en/products/result?keywords=5851%20RD005,4195 prototype,Confirm drawing and fit on first article,W30

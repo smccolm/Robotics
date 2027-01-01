@@ -17,7 +17,7 @@ def board(name):
     if hub:
         add("U1","TMAG5110B2AQDBVR",[sm(n,x,y,1.03,.60) for n,x,y in [
             ("V33",1.7,3.60),("GND",1.7,4.55),("GND",1.7,5.5),("B",4.3,5.5),("A",4.3,3.60)]])
-        add("J1","Cable",[sm(n,1.05+i*1.30,1.15,.93,1.34) for i,n in enumerate(["GND","V33","B","A"])])
+        add("J1","Anchored pigtail",[hole(n,1.05+i*1.30,1.15,1.04,.6) for i,n in enumerate(["GND","V33","B","A"])])
         add("C1","100n",[sm("V33",2.4,2.48,.65,.62),sm("GND",1.4,2.48,.65,.62)])
     else:
         # Existing fork support holes, 21 mm pitch. Vertical card, top edge up.

@@ -14,8 +14,8 @@ export async function installation(parts,leads,viewer){
   const table=new Float32Array(binary),{report,steps}=plan;
   const {hardware,movingJackets}=report.wheelBounds;
   const minGap=g=>(Math.floor(Math.min(...Object.values(g))*100)/100).toFixed(2);
-  $('qWheelGap').textContent='Wheel clearance through service · banks and fasteners ≥ '+
-    minGap(hardware)+' mm · bank wires ≥ '+minGap(movingJackets)+' mm';
+  $('qWheelGap').textContent='Wheel clearance through service · probe connectors ≥ '+
+    minGap(hardware)+' mm · probe wires ≥ '+minGap(movingJackets)+' mm';
   const slider=$('qStep'),chapter=$('qChapter'),issues=$('qIssues'),panel=$('qService');
   const owner=new Map(),objects=new Map(),clips=new Map();
   for(const [key,members] of Object.entries(plan.groups))for(const n of members)owner.set(n,key);
@@ -151,13 +151,16 @@ export async function installation(parts,leads,viewer){
   const scope=$('qFilter');
   const inScope=([,,,a,b])=>scope.value==='all'||[a,b].some(n=>n in movingJackets||n in hardware);
   scope.onchange=()=>{const current=stage;stage=-1;review(Math.max(0,current))};
-  $('qNextOverlap').onclick=()=>{
+  const collision=row=>['crossing','overlap'].includes(row[6]);
+  const nextFinding=$('qNextOverlap');
+  let findCollision=true;
+  nextFinding.onclick=()=>{
     const count=report.stages.length;
     for(let d=1;d<=count;d++){
       const i=(stage+d)%count;
       if(!report.stages[i].issues.some(k=>{
         const row=report.findings[k];
-        return inScope(row)&&['crossing','overlap'].includes(row[6]);
+        return inScope(row)&&(findCollision?collision(row):row[6]==='tight');
       }))continue;
       jump(i?i-.5:0);
       issues.selectedIndex=0;
@@ -173,6 +176,9 @@ export async function installation(parts,leads,viewer){
     const counts={},order=['crossing','overlap','tight','close','interface','review'];
     const pending=r.issues.map(i=>report.findings[i]).filter(inScope).sort((a,b)=>order.indexOf(a[6])-order.indexOf(b[6]));
     for(const row of pending)counts[row[6]]=(counts[row[6]]||0)+1;
+    findCollision=report.findings.some(row=>inScope(row)&&collision(row));
+    nextFinding.textContent=findCollision?'Next overlap':'Next tight bend';
+    nextFinding.disabled=!findCollision&&!report.findings.some(row=>inScope(row)&&row[6]==='tight');
     const prefix=index?'New or worse than seated':'Installed';
     $('qReport').textContent=prefix+' · '+r.frames+' poses · '+((counts.overlap||0)+(counts.crossing||0))+
       ' overlap flags · '+(counts.tight||0)+' tight bends. Full run '+report.frames+' poses.';
@@ -202,7 +208,7 @@ function gravityBench({scene,chassis,frame,draw,cam,orbit,getWidth},parts,gravit
   let saved=null,raf=0,groups,caseData;
   scene.add(root);
   for(const key of Object.keys(gravity.tests))dock.add(new Option(key,key));
-  dock.value='EDGE';
+  dock.value='NT0';
   function halt(){
     cancelAnimationFrame(raf);raf=0;$('qDrop').textContent='Run gravity test';
   }
@@ -224,42 +230,41 @@ function gravityBench({scene,chassis,frame,draw,cam,orbit,getWidth},parts,gravit
     root.clear();
     const key=dock.value,trial=gravity.tests[key];
     caseData=trial[which.value];
-    const {x,side}=trial;
+    const {x,y,side}=trial;
     groups=Array.from({length:1},()=>{
       const g=new T.Group();
       g.matrixAutoUpdate=false;root.add(g);
       return g;
     });
     for(const m of parts){
-      const selected=m.name.startsWith('Dock/'+key+'/');
-      const bank=m.name.startsWith('Bank/'+(side>0?'L':'R')+'/') &&
-        (which.value!=='free'||!/(cover|Cap35)/.test(m.name));
-      if(!selected&&!bank&&m.name!=='AF01'&&!/^[FR][LR]\/(Hub|Roller|Rim|Wheel_|Spider|Axle|Core|Outer|Blind)/.test(m.name))continue;
+      const member=m.name.startsWith('Dock/'+key+'/');
+      const selected=member&&!/\/(header|pin\d+)$/.test(m.name);
+      if(!member&&m.name!=='AF01'&&!/^[FR][LR]\/(Hub|Roller|Rim|Wheel_|Spider|Axle|Core|Outer|Blind)/.test(m.name))continue;
       const clone=m.clone();
       clone.matrixAutoUpdate=false;
       clone.matrix.copy(m.matrixWorld);clone.visible=true;
       const parent=selected?groups[0]:root;
       parent.add(clone);
     }
-    const free=which.value==='free',target=new T.Vector3(x,side*(free?57:26),free?38:76);
-    frame(target,free?178:78,target.clone().add(new T.Vector3(83,side*39,16)));
+    const free=which.value==='free',target=new T.Vector3(x,free?side*38:y,free?34:49);
+    frame(target,free?140:30,target.clone().add(new T.Vector3(83,side*39,16)));
     show(0);
   }
   function show(i){
     slider.value=i;
-    const {x,side,heavy,height}=gravity.tests[dock.value];
+    const {x,y,heavy}=gravity.tests[dock.value];
     for(const [j,[dx,dy,dz,w,a,b,c]] of [caseData.frames[i]].entries()){
       const g=groups[j];
-      g.matrix.makeRotationFromQuaternion(new T.Quaternion(a*side,b,c*side,w));
-      g.matrix.multiply(new T.Matrix4().makeTranslation(-x,-side*26,-68-height/2));
-      g.matrix.premultiply(new T.Matrix4().makeTranslation(x+dx,side*(26+dy),68+height/2+dz));
+      g.matrix.makeRotationFromQuaternion(new T.Quaternion(a,b,c,w));
+      g.matrix.multiply(new T.Matrix4().makeTranslation(-x,-y,-49.85));
+      g.matrix.premultiply(new T.Matrix4().makeTranslation(x+dx,y+dy,49.85+dz));
       g.matrixWorldNeedsUpdate=true;
     }
     const t=i/gravity.rate;
     const contacts=Object.entries(caseData.contacts).filter(([,time])=>time<=t)
       .map(([s])=>s.replace(/wheel-?1/,'wheel')).join(' · ');
     $('qResult').textContent=t.toFixed(2)+' s · peak travel '+caseData.peak.toFixed(2)+' mm. '+
-      (which.value==='secured'?'12 g check '+heavy.peak.toFixed(2)+' mm. ':'')+
+      (which.value==='secured'?'2 g check '+heavy.peak.toFixed(2)+' mm. ':'')+
       'Contacts so far · '+(contacts||'none')+'. MuJoCo · simplified contact shapes.';
     draw();
   }

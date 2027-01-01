@@ -38,16 +38,12 @@ def cards():
         changed(k,("Logic" if side=="L" else "Servo")+" buck","AG01",
                 f"Shared AG01 artwork · {volts} V. Filled and capped thermal vias are open for inspection.",.055)
         lib.mount(k,"AG_"+side+"_Board",(-98,y,53.8974),replace=["AG_"+side+"_Lands"])
-    lib.cam("AA01","Servo controller","edge","J3 receives the servo supply. J4 to J6 feed the servos.")
-    lib.mount("AA01","Servo/AA01_laminate_1",(61,0,58.785),replace=[r"Servo/AA01_land_.*"])
-    lib.cam("AK01","Servo bypass","AK","One local tap on each removable servo lead.")
-    for site,x,y,z in (("PAN",117.7,1,78.18),("JAW_L",127.7,23,48.18),("JAW_R",127.7,-21,48.18)):
-        prefix="AK_"+site+"_"
-        lib.mount("AK01",prefix+"PCB",(x,y,z),replace=[prefix+r"(barrel\d|[CJ]1_(VS|GND))"])
+    changed("AA01","Servo controller","Edge","J1, J2, J3 and J7 plug into AF01. J3 carries VS and the high-current return. J4 to J6 feed the servos.")
+    lib.mount("AA01","Servo/AA01_laminate_1",(56.95,-3.4425,58.785),replace=[r"Servo/AA01_land_.*"])
     changed("N01","Current monitor","Monitor","35 µm finished foil. Widened SW and RAW fields. Measure hot resistance at J1.",.07)
-    lib.mount("N01","Base/Monitor_PCB_1",(-65,22,53.1),replace=[r"Base/Monitor_(Copper|Barrel)_.*"])
-    lib.cam("Q01","Temperature probes","paired","TEMP and five paired probe disconnects.",.035)
-    lib.mount("Q01","Thermal/Q01",(100,0,48.2),replace=[r"Thermal/J\d+-\d+"])
+    lib.mount("N01","Base/Monitor_PCB_1",(-65,22,54.67),replace=[r"Base/Monitor_(Copper|Barrel)_.*"])
+    changed("Q01","Temperature ADC","Paired","Two five-way inputs and a four-way bus socket. All ten probes return through AF01 copper.",.035)
+    lib.mount("Q01","Thermal/Q01",(99.25,.5,54.67),replace=[r"Thermal/J\d+-\d+"])
     changed("Z02","Permit return","Return","19.5 mm wide for vertical removal between the jaws.")
     lib.mount("Z02","Permit/Permit_PCB_1",(84.75,0,61.8))
     changed("AX","Axle decoder","Axle","Identical front and rear cards read two motor and two hub quadrature pairs each.")
@@ -126,7 +122,9 @@ def chassis():
     wheels,cards,pcb=map(read,("compact-wheels","compact-cards","compact-pcb"))
     b,pack=blobs()
     parts,instances=[],{}
+    from compact4195 import loom
     pads=model["pads"]
+    loom.padmap(pads)
     assert {(p[1],p[2],p[4]) for p in pads.values()}=={(x,y,d) for x,y,d,k in pcb["holes"] if k=="pad"}
     def instance(n,c):
         key,pose=wheel_pose(n)
@@ -137,10 +135,19 @@ def chassis():
         parts.append([n,"drive",c,0,0,v.min(axis=0).tolist(),(np.ptp(v,axis=0)/65535).tolist(),0,0])
         instances[n]=[key,pose]
     for n,g,c,nv,size,low,step,off,idx in model["parts"]:
+        if n.startswith(("AZ_AA2", "Servo/AA01_J3", "Thermal/Foot-", "Base/Monitor_Fill", "AK_")) or n=="AF09":continue
+        if n.startswith("Base/Monitor"):low[2]+=1.57
+        if n.startswith("Thermal/") and not n.startswith(("Thermal/Bead-", "Thermal/Bond-", "Thermal/Q02-")):
+            low[2]+=6.47
+            if n=="Thermal/Q01":
+                low[:2]=[82.5,-8]
+                step=np.divide([33.5,17,1.6],65535).tolist()
+        if n.startswith(("Thermal/Bead-","Thermal/Bond-")):
+            low[1]+={0:1.35,5:-1.35,2:1.55,7:-1.55}.get(int(n.split('-')[1]),0)
         if n in cards["replaced"] or re.match(
             r"AV01$|Base/(Encoder_|Optical_fork_|Aperture_|Foil_|Fork_spacer_)|AH01|AF07|AF08|Base/Monitor_INA[.]|AU0|"
             r"Link_(L|M|S|Z1|Z2|MON|SENSE|TEMP|QT\d+)\.|AV_link|AW[LR]_(post|fillet)|"
-            r"AZ_(FL|FR|RL|RR|ENC|AA|P\d|Q\d)",n):continue
+            r"ROE|AZ_(FL|FR|RL|RR|ENC|AA[134]|P\d|Q\d)",n):continue
         if g=="drive":
             if re.search("/(Encoder_|TT_terminal|TT_shaft|Axle_sleeve|Axle_long_drawbar)",n):continue
             if "/TT_" not in n:
@@ -148,6 +155,9 @@ def chassis():
                 continue
             if "_motor_can" not in n:c="#139fd2"
         n=n.replace("R2849","R2850")
+        if n=="Servo/AA01_laminate_1":
+            low=[40.2,-38,58]
+            step=np.divide([33.5,69.115,1.57],65535).tolist()
         if n=="Permit/Permit_PCB_1":step[0]=19.5/65535
         if n.startswith(("Base/R2850","AG_")):low[2]+=.11
         if n=="AV_screw":
@@ -202,6 +212,8 @@ def chassis():
     for side,shift in zip("LS",(0,45)):
         add("AU02_"+side,"cooling",silver,sink.translate((0,shift,.06)))
         cube("AU03_"+side,"cooling",white,(-99.3,-22.15+shift,58.8773),(4,4,.075),0)
+    from compact4195.header import populate
+    populate(cards,pads,add,cube)
     terminals={}
     for a,s in zip("FR",(1,-1)):
         card("Axle/"+a,"feedback",(43.9*s,0,18.8),(1.6,28,30))
@@ -226,7 +238,7 @@ def chassis():
             def pickup(n,p,d,c=dark):
                 u,v,w=p
                 cube("Pickup/"+k+"/"+n,"feedback",c,(x-t*u,t*v,z+w),d)
-            pickup("film",(0,46.60,9.425),(5.8,.10,6.8),white)
+            pickup("film",(0,46.60,8.6),(5.8,.10,5.15),white)
             pickup("U1",(0,48.2,8.375),(3.2,1.5,3.2))
             for j in (-1,1):
                 for i in (-1,0,1):
@@ -234,8 +246,9 @@ def chassis():
             pickup("C1",(-1.1,47.72,10.445),(1.54,.54,.58),"#bda67f")
             for i in range(4):
                 u=(i-1.5)*1.3
-                pickup(f"joint{i}",(u,47.68,11.775),(.9,.48,1.25),silver)
-                terminals[f"{k}.Hub.J1.{i+1}"]=(x-t*u,t*47.85,z+11.775)
+                pickup(f"joint{i}",(u,46.52,11.775),(.44,2.14,.44),silver)
+                pickup(f"relief{i}",(u,45.94,11.775),(1.12,1.35,1.23),"#38434c")
+                terminals[f"{k}.Hub.J1.{i+1}"]=(x-t*u,t*45.51,z+11.775)
             cube(k+"/TT_4195","motor",ice,(s*119,t*25,15.1),(8,15,18),.8)
             cube(k+"/PH header","motor",white,(119*s,t*25,25.7),(5,14,3.2),.24)
             socket(k+"/PH plug","motor","#e4dfcc",(119*s,t*25,29.45),(4.8,13.6,4.3),
@@ -263,42 +276,7 @@ def chassis():
                 for i in range(4):
                     chip(f"J{no}.{i}",(51.95,y,top-i*1.5),(.18,1.12,1.1))
                     terminals[f"{a}.J{no}.{i+1}"]=(52*s,y*s,top-i*1.5)
-    from compact4195.boards import BANK_HOLES
-    for name,t in (("L",1),("R",-1)):
-        root="Bank/"+name+"/"
-        add(root+"platform","service","#da772a",step("Bank"+name))
-        add(root+"cover","service","#ea8b2c",step("Cover"+name))
-        for x,y in BANK_HOLES:
-            if t*y<0:continue
-            for tag,z in [("Base8",44.4),("Cap35",92),("Post18",46)]:
-                add(root+tag+("F" if x>0 else "R"),"service",silver,step(tag).translate((x,y,z)))
-    docks={}
-    for d in rows("docks.csv"):
-        port=d["port"]
-        x,y,q=float(d["x"]),int(d["y"]),int(d["ways"])
-        t=int(np.sign(y))
-        prefix="Dock/"+port+"/"
-        mf=d["family"]=="MicroFit"
-        height=8.5 if mf else 2.5*q+3
-        h=float(d["z"])+height/2
-        for j in (-1,1):
-            center=(x,y+t*j*5.85,h)
-            if j<0:
-                socket(prefix+str(j),"service",dark,center,(8.3,11.55,height),
-                       [((5.4,4.6,height-2.6),(0,t*3.7,0))])
-            else:
-                cube(prefix+str(j),"service","#343941",center,(8.3,11.55,height),.38)
-                cube(prefix+"pilot","service","#414d58",(x,y-t*1.8,h),(5,3.8,height-3),.22)
-        cube(prefix+"latch","service",ice if mf else "#677481",(x+4.95,y+t,h),(1.2,12,4),.35)
-        cube(prefix+"hinge","service",dark,(x+4.31,y+t*5,h),(1,3,3))
-        cube(prefix+"stop","service",dark,(x+4.82,y-t*6.5,h),(1.65,2,4))
-        for i in range(q):
-            u=x+(1.5*(2*(i//2)-1) if mf and q>2 else 0)
-            z=float(d["z"])+(2.75+3*(i%2) if mf else 2.75+i*2.5)
-            for j in (-1,1):
-                cube(prefix+f"entry{i}.{j}","service","#11161d",(u,y+t*11.72*j,z),(2.3,.38,2.3))
-            docks[port,str(i+1)]=(u,y,z)
-
+    loom.hardware(pads,cube,socket,add)
     packed=b
     old=seed("af-wires")
     leads={i["name"]:i for i in old}
@@ -318,6 +296,7 @@ def chassis():
         start,end,net,awg,g,pin,allowance=row.values()
         i=int(pin)-1
         if awg=="post":
+            if g.startswith("AA") or g in loom.GROUPS:continue
             _,x,y,*_=pads[g+"."+pin]
             z=61 if g in ("Z1","Z2") else 53.11
             socket(f"Post/{g}/{pin}/socket","service",dark,(x,y,48.285),(2.48,2.48,4.57),
@@ -338,13 +317,15 @@ def chassis():
             # Rise above the cradle before crossing it. Fan in through
             # the central channel, clear of the inside bearing supports.
             hub=g.endswith("-H")
-            height=34.0+1.04*(i+4*(s*t>0))
+            height=35.1+1.06*i
             xx=s*((55 if hub else 66)+i*1.25)
             if hub:
-                path=[a,(x,t*45,28.6),(x,t*43,33.5),(xx,t*38,height)]
+                path=[a,(x,t*44.16,28.4),(x,t*44.16,33.0),(xx,t*38,height)]
             else:
                 path=[a,(x,y,height),(s*101,t*(19+i*1.45),height),(xx,t*(19+i*1.45),height)]
-            lane=math.copysign((1.15 if hub else 5.9)-.87*(i if not hub else -i),b[1])
+            # Stay on this half of the chassis. Offset the turn farther
+            # from the plug for strain relief and access behind the latch.
+            lane=t*((1.15 if hub else 5.9)-.87*(i if not hub else -i))
             lead(k,[*path,(xx,lane,height),(xx,lane,b[2]),(s*52.95,lane,b[2]),(s*52.95,b[1],b[2]),b],.42)
         elif g.startswith("ENC"):
             a=terminals[start]
@@ -360,36 +341,30 @@ def chassis():
             s=np.sign(a[0])
             color=leads[k]["color"]
             lead(k,[a,(a[0],a[1],31-i*1.3),(b[0]+s*(4+1.6*i),a[1],31-i*1.3),(b[0]+s*(4+1.6*i),a[1],36+i*1.6),(b[0],b[1],36+i*1.6),b],.61)
-        elif (g,pin) in docks:
-            x,y,z=docks[g,pin]
-            s=int(np.sign(y))
-            if g.startswith("NT"):
-                k=start.split()[-1]
-                a=leads[k]["points"][0][:]
-                num=int(net[1:]) if net!="GND" else int(re.search("J([0-9]+)",end)[1])-2
-                a[2]+=6.11 if num%5<2 else .11
-                b=(*pads[f"QT{num}.{end[-1]}"][1:3],49.05)
-                color=leads[k]["color"]
-            elif g in ("VS","EDGE"):
-                k=start
-                a,b=(leads[k]["points"][n] for n in (0,-1))
-                color=leads[k]["color"]
-            else:
-                xy=pads[g+"."+pin][1:3]
-                a=(*xy,46)
-                b=(*xy,49.05 if g=="TEMP" else 53.95)
-            r=.91 if awg=="20" else .68 if awg=="22" else .48
-            for j,p in enumerate([a,b]):
-                from compact4195.service_motion import FEED_RIGHT
-                sign=(1 if g in FEED_RIGHT else -1)*(1-2*j)
-                terminal=(x,y+s*sign*11.84,z)
-                lead(k+(".plug" if j else ".feed"),[terminal,p] if j else [p,terminal],r)
+        elif g=="PING":
+            # One U bend below the XH outlet. Avoid doubling back through the down-leg.
+            w=endpoints[end].copy()
+            a,b=w["insulation"][0],w["insulation"][-1]
+            from scipy.interpolate import CubicSpline
+            l=np.array([a,[118.5,a[1],30],[108.5,a[1],27],[106.5,a[1],21],
+                        [111,a[1],17.5],[117,a[1],18.7],[121.8,a[1],28],b])
+            s=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(l,axis=0),axis=1))]
+            path=CubicSpline(s,l,bc_type=((1,[0,0,-1]),(1,[1,0,0])))(np.linspace(0,s[-1],85))
+            w["points"]=[*path.round(5).tolist(),w["points"][-1]]
+            w["insulation"]=w["points"][:-1]
+            w["mm"]=round(np.linalg.norm(np.diff(path,axis=0),axis=1).sum()+1.25,3)
+            w["control"]=l.tolist()
+            wires.append(w)
+        elif g.startswith("NT"):
+            k=start.split()[-1]
+            b=packed
+            points=loom.route(k,leads[k]["points"][0],(*pads[end][1:3],51.76),cube,add)
+            color=("#429c92","#414650","#d4934c","#525665")[i]
+            wires.append(dict(name=k,group=g,points=points,r=.27,color=color,
+                              mm=round(float(np.linalg.norm(np.diff(points,axis=0),axis=1).sum()),2)))
         else:
             wires.append(endpoints[end].copy())
-        for j,wire in enumerate(wires[-(2 if (g,pin) in docks else 1):]):
-            wire.update(circuit=circuit,group=g,start=start,end=end,net=net,awg=awg)
-            if (g,pin) in docks:
-                wire["start" if j else "end"]=g+"."+pin+(".B" if j else ".A")
+        wires[-1].update(circuit=circuit,group=g,start=start,end=end,net=net,awg=awg)
     assert len(set(t["name"] for t in wires))==len(wires)
     assert len(set(p[0] for p in parts))==len(parts)
     assert cards["mounts"].keys()<={p[0] for p in parts}
@@ -408,8 +383,8 @@ def chassis():
     put("compact-display",dict(model=model["sha256"],pcb=pcb["sha256"],wheels=wheels["sha256"],
         cards=cards["sha256"],cardManifest=stamp(OUT/"compact-cards.json"),pcbManifest=stamp(OUT/"compact-pcb.json"),
         wheelManifest=stamp(OUT/"compact-wheels.json"),deckZ=45.2,instances=instances))
-    from compact4195.router import wire_bank
-    wire_bank(wires,parts)
+    from compact4195.form import polish
+    polish(wires,parts)
     put("af-wires",wires)
     from compact4195.viewer_release import keyset,sources,check_links
     check_links()

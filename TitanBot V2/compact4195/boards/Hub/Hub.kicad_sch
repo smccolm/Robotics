@@ -13,7 +13,7 @@
 ))
 (symbol "TB:J1"(pin_names(offset .65))(in_bom yes)(on_board yes)
 (property "Reference" "J1"(at 12 5 0)(effects(font(size 1.15 1.15))))
-(property "Value" "Cable"(at 12 3 0)(effects(font(size 1.15 1.15))))
+(property "Value" "Anchored pigtail"(at 12 3 0)(effects(font(size 1.15 1.15))))
 (property "Footprint" "TB:J1"(at 0 0 0)(effects(font(size 1 1))(hide yes)))
 (symbol "J1_0_1"(rectangle(start 2.54 1.27)(end 22.86 -3.81)(stroke(width .25)(type default))(fill(type background))))
 (symbol "J1_1_1"
@@ -49,7 +49,7 @@
 (label "A"(at 45.720 20.320 0)(effects(font(size 1 1))(justify left bottom)))
 (symbol(lib_id "TB:J1")(at 20.32 40.64 0)(unit 1)(in_bom yes)(on_board yes)(uuid "d306e3b8-452e-5c4f-ac23-a5f0f6477b84")
 (property "Reference" "J1"(at 33.019999999999996 35.56 0)(effects(font(size 1.15 1.15))))
-(property "Value" "Cable"(at 33.019999999999996 37.465 0)(effects(font(size 1.15 1.15))))
+(property "Value" "Anchored pigtail"(at 33.019999999999996 37.465 0)(effects(font(size 1.15 1.15))))
 (property "Footprint" "TB:J1"(at 20.32 40.64 0)(effects(font(size 1 1))(hide yes)))
 (pin "1"(uuid "4e9d38fc-3c2e-5be9-8d9c-0bba2935da87"))
 (pin "2"(uuid "4c19e6d3-9d66-5ef6-8859-91cd1f8e0757"))

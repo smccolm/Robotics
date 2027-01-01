@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory() as d:
     pcbnew.SaveBoard(str(temp), pcb)
     updated = dict(zones(temp.read_text()))
     doc = file.read_text()
-    assert len(updated) == (5 if file.name in ("AGS.kicad_pcb","AGL.kicad_pcb") else 3 if file.name=="Deck.kicad_pcb" else 2)
+    assert len(updated) == (5 if file.name in ("AGS.kicad_pcb","AGL.kicad_pcb") else 3 if file.name=="Deck.kicad_pcb" else 1 if file.name=="Paired.kicad_pcb" else 2)
     for layer, raw in zones(doc):
         item = updated[layer]
         original = (

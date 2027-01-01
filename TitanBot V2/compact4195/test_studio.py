@@ -11,7 +11,7 @@ class Studio(TestCase):
     def test_all_stills_and_downloads(self):
         paths=release.checked(COMPACT_ASSETS)
         release.validate(paths)
-        self.assertEqual(len(read("compact-studio")),40)
+        self.assertEqual(len(read("compact-studio")),39)
         self.assertEqual(paths["/compact/buy.csv"],release.HERE/"buy.csv")
         self.assertEqual(paths["/Deck.kicad_pcb"],release.HERE/"boards/Deck/Deck.kicad_pcb")
         self.assertNotIn("/compact/TitanBot-AF.zip",paths)
@@ -40,19 +40,19 @@ class Studio(TestCase):
             self.assertIn(w+"/TT_4195",names)
             self.assertIn("AH01-"+w,names)
         cards=read("compact-cards")
-        self.assertEqual(len(cards["boards"]),18)
+        self.assertEqual(len(cards["boards"]),17)
         self.assertTrue(cards["mounts"].keys()<=names)
         counts=Counter(k for k,_ in cards["mounts"].values())
-        self.assertEqual((sum(counts.values()),counts["AX"],counts["HA"]),(25,2,4))
+        self.assertEqual((sum(counts.values()),counts["AX"],counts["HA"]),(22,2,4))
         self.assertNotIn("ENC",counts)
-        for board in ["AX","HA","N01","AGL","AGS","Z02","AA01","AK01","Q01"]:
+        for board in ["AX","HA","N01","AGL","AGS","Z02","AA01","Q01"]:
             foil=[layer["thickness"] for layer in cards["boards"][board]["layers"] if layer["type"]=="Copper"]
             self.assertEqual(foil,[.035]*(4 if board in ("AGL","AGS","AA01") else 2),board)
         self.assertEqual([layer["thickness"] for layer in read("compact-pcb")["layers"] if layer["type"]=="Copper"],[.035]*4)
 
     def test_contacts_and_stale_detection(self):
-        self.assertEqual(len(read("connections")),165)
-        self.assertEqual(len(read("af-wires")),151)
+        self.assertEqual(len(read("connections")),175)
+        self.assertEqual(len(read("af-wires")),93)
         release.check_links()
         wrong=read("af-wires")
         wrong[0]["end"]="wrong"

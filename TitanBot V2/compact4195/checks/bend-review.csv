@@ -1,0 +1,94 @@
+branch,name,screen_mm,min_mm,installed,motion,stage,travel_fraction
+BAT,BAT1,7.0,3.9008,clear,check,BAT · pack coupling,1.0
+BAT,BAT2,7.0,5.8405,clear,check,BAT · pack coupling,1.0
+BLE,BLE1,3.3,4.1173,clear,clear,,
+BLE,BLE2,3.3,4.1196,clear,clear,,
+BLE,BLE3,3.3,4.1546,clear,clear,,
+BLE,BLE4,3.3,4.1164,clear,clear,,
+CAM,CAM1,3.3,8.2339,clear,clear,,
+CAM,CAM2,3.3,8.016,clear,clear,,
+ENCF,ENCF1,2.82,2.2945,clear,check,Deck · support at 12 mm,1.0
+ENCF,ENCF2,2.82,2.2942,clear,check,Deck · support at 12 mm,1.0
+ENCF,ENCF3,2.82,2.2942,clear,check,Deck · support at 12 mm,1.0
+ENCF,ENCF4,2.82,2.2942,clear,check,Deck · support at 12 mm,1.0
+ENCR,ENCR1,2.82,2.2944,clear,check,Deck · support at 12 mm,1.0
+ENCR,ENCR2,2.82,2.2851,clear,check,Deck · support at 12 mm,1.0
+ENCR,ENCR3,2.82,2.2805,clear,check,Deck · support at 12 mm,1.0
+ENCR,ENCR4,2.82,2.2894,clear,check,Deck · support at 12 mm,1.0
+FAN,FAN1,3.3,3.9958,clear,clear,,
+FAN,FAN2,3.3,3.9958,clear,clear,,
+FAN,FAN3,3.3,3.9958,clear,clear,,
+FL,FL1,3.66,2.2326,clear,check,Deck · support at 12 mm,1.0
+FL,FL2,3.66,2.1881,clear,check,Deck · support at 12 mm,1.0
+FL-H,FL-H2,2.52,2.9345,clear,clear,,
+FL-H,FL-H1,2.52,2.9716,clear,clear,,
+FL-H,FL-H4,2.52,2.6664,clear,clear,,
+FL-H,FL-H3,2.52,2.7572,clear,clear,,
+FL-M,FL-M2,2.52,2.6989,clear,clear,,
+FL-M,FL-M3,2.52,2.5751,clear,clear,,
+FL-M,FL-M4,2.52,2.7723,clear,clear,,
+FL-M,FL-M1,2.52,2.7289,clear,clear,,
+FR,FR1,3.66,2.2325,clear,check,Deck · support at 12 mm,1.0
+FR,FR2,3.66,2.1881,clear,check,Deck · support at 12 mm,1.0
+FR-H,FR-H2,2.52,2.9241,clear,clear,,
+FR-H,FR-H1,2.52,2.9618,clear,clear,,
+FR-H,FR-H4,2.52,2.6658,clear,clear,,
+FR-H,FR-H3,2.52,2.7593,clear,clear,,
+FR-M,FR-M2,2.52,2.6991,clear,clear,,
+FR-M,FR-M3,2.52,2.5744,clear,clear,,
+FR-M,FR-M4,2.52,2.7761,clear,clear,,
+FR-M,FR-M1,2.52,2.7291,clear,clear,,
+JAW_L,W045,3.3,0.8255,clear,check,Z02 · Z1 and Z2 sockets,1.0
+JAW_L,W046,3.3,0.8611,clear,check,Q01 · lift both ADC rows and I2C,1.0
+JAW_L,W047,3.3,0.8834,clear,check,"AA01 · lift J1, J2, J3 and J7",1.0
+JAW_R,W048,3.3,0.6779,clear,check,Q01 · lift both ADC rows and I2C,0.166667
+JAW_R,W049,3.3,0.4485,clear,check,Q01 · lift both ADC rows and I2C,0.111111
+JAW_R,W050,3.3,0.4589,clear,check,Q01 · lift both ADC rows and I2C,0.222222
+NT0,P0A,1.62,2.871,clear,clear,,
+NT0,P0B,1.62,2.8637,clear,clear,,
+NT0,Q0A,1.62,2.8637,clear,clear,,
+NT0,Q0B,1.62,2.8726,clear,clear,,
+NT1,P1A,1.62,2.85,clear,clear,,
+NT1,P1B,1.62,2.8446,clear,clear,,
+NT1,Q1A,1.62,2.8452,clear,clear,,
+NT1,Q1B,1.62,2.8497,clear,clear,,
+NT2,P2A,1.62,2.0023,clear,clear,,
+NT2,P2B,1.62,2.018,clear,clear,,
+NT2,Q2A,1.62,2.0159,clear,clear,,
+NT2,Q2B,1.62,2.0174,clear,clear,,
+NT3,P3A,1.62,2.0102,clear,clear,,
+NT3,P3B,1.62,2.0185,clear,clear,,
+NT3,Q3A,1.62,2.0225,clear,clear,,
+NT3,Q3B,1.62,2.0235,clear,clear,,
+NT4,P4A,1.62,2.0116,clear,clear,,
+NT4,P4B,1.62,2.0152,clear,clear,,
+NT4,Q4A,1.62,2.0229,clear,clear,,
+NT4,Q4B,1.62,2.0293,clear,clear,,
+PAN,W042,3.3,3.7959,clear,clear,,
+PAN,W043,3.3,4.0933,clear,clear,,
+PAN,W044,3.3,4.0122,clear,clear,,
+PING,PING1,3.3,3.9742,clear,clear,,
+PING,PING2,3.3,4.1249,clear,clear,,
+PING,PING3,3.3,4.1246,clear,clear,,
+PING,PING4,3.3,4.1174,clear,clear,,
+RF,RF,18.0,10.3058,check,check,Installed,0.0
+RL,RL1,3.66,2.3239,clear,check,Deck · support at 12 mm,1.0
+RL,RL2,3.66,2.36,clear,check,Deck · support at 12 mm,1.0
+RL-H,RL-H2,2.52,2.9241,clear,clear,,
+RL-H,RL-H1,2.52,2.9618,clear,clear,,
+RL-H,RL-H4,2.52,2.6658,clear,clear,,
+RL-H,RL-H3,2.52,2.7651,clear,clear,,
+RL-M,RL-M2,2.52,2.6989,clear,clear,,
+RL-M,RL-M3,2.52,2.5744,clear,clear,,
+RL-M,RL-M4,2.52,2.7762,clear,clear,,
+RL-M,RL-M1,2.52,2.7291,clear,clear,,
+RR,RR1,3.66,2.3236,clear,check,Deck · support at 12 mm,1.0
+RR,RR2,3.66,2.3601,clear,check,Deck · support at 12 mm,1.0
+RR-H,RR-H2,2.52,2.9345,clear,clear,,
+RR-H,RR-H1,2.52,2.9716,clear,clear,,
+RR-H,RR-H4,2.52,2.6663,clear,clear,,
+RR-H,RR-H3,2.52,2.7506,clear,clear,,
+RR-M,RR-M2,2.52,2.699,clear,clear,,
+RR-M,RR-M3,2.52,2.575,clear,clear,,
+RR-M,RR-M4,2.52,2.7722,clear,clear,,
+RR-M,RR-M1,2.52,2.7289,clear,clear,,

@@ -37,9 +37,9 @@ def assets(reference):
        /compact-sections.json /compact-rim-fit.json /compact-bearing.json
        /compact-clearance.json /compact-clearance.csv /compact-core.csv
        /post-Outer.json /post-Inner.json /post-Outer.csv /post-Inner.csv
-       /am-motion.json /am-fit.json /am-sweep.csv /AK.pdf
+       /am-motion.json /am-fit.json /am-sweep.csv
        /compact/Camera.md /compact/AM01.stl /compact/AM02.step /compact/AM03.stl
-       /compact/AK01.step /compact/O04.svg /compact/O03.step /compact/O04.step /compact/O04.stl
+       /compact/O04.svg /compact/O03.step /compact/O04.step /compact/O04.stl
        /compact/O05.step /compact/MR52ZZ.step /compact/Compact-cap.step /compact/Compact-cap.stl"""
     paths={url:reference[url] for url in common.split()}
     paths.update({k:v for k,v in reference.items() if k.startswith('/compact/Rim-')})
@@ -47,6 +47,8 @@ def assets(reference):
     paths["/flex4195.js"]=ROOT/"web/flex4195.js"
     paths["/compact/service.bin"]=FAB/"service.bin"
     paths["/service.json"]=FAB/"service.json"
+    for name in ("loom.csv","socket-order.csv","bend-review.csv"):
+        paths["/"+name]=HERE/"checks"/name
     paths["/gravity.json"]=FAB/"gravity.json"
     for name in ("compact","pcb","wheels","cards"):
         paths["/compact/"+name+".bin"]=FAB/(name+".bin")
@@ -57,7 +59,7 @@ def assets(reference):
     paths["/compact/DriveStud.step"]=HERE/"cad/DriveStud.step"
     for name in ("connections.csv","ports.svg"):
         paths["/"+name]=HERE/name
-    for name in ("Monitor","Deck"):
+    for name in ("Monitor","Deck","Edge","Paired","Hub","Axle","AG01","Return"):
         paths["/"+name+".kicad_pcb"]=HERE/"boards"/name/(name+".kicad_pcb")
     paths["/Monitor-job.gbrjob"]=HERE/"cam/Monitor/Monitor-job.gbrjob"
     for url,src in (("converters.csv","converters.csv"),("monitor-load.json","power.json"),
@@ -73,7 +75,7 @@ def digest(p):
 def sources():
     # Check the authored design and the immutable reference components used
     # to build it. Hardware measurements remain a separate qualification.
-    tracked={HERE/p for p in ("docks.csv","connections.csv","viewer_build.py","service_motion.py","dress.py","router.py","routing.cpp",
+    tracked={HERE/p for p in ("docks.csv","connections.csv","viewer_build.py","service_motion.py","dress.py","header.py","loom.py","local_ports.py","form.py",
         "buy.csv","make.csv","checks/converters.csv","checks/power.csv")}
     for name in ("compact-pcb","compact-cards"):
         for key,value in read(name)["sources"].items():
@@ -109,8 +111,8 @@ def check_links():
         tails=[w for w in leads if w["circuit"]==index]
         expected=[(a,b)]
         if g in docks:
-            expected=[(a,f"{g}.{i}.A"),(f"{g}.{i}.B",b)]
-            if f"Dock/{g}/pilot" not in names:raise ValueError("Missing "+g)
+            if f"Dock/{g}/crimp{int(i)-1}" not in names or "Probe/"+a.split()[-1]+"/fine" not in names:
+                raise ValueError("Missing terminal for "+a)
         if r["awg"]=="post":
             expected=[]
             if f"Post/{g}/{i}/pin" not in names:raise ValueError("Missing "+a)
@@ -123,7 +125,7 @@ def inventory(paths):
     tracked=set(paths.values())|{FAB/"compact-studio.json",FAB/"inputs.json",HERE/"viewer_release.py"}|sources()
     for folder,pattern in (("boards","*/*.kicad_pcb"),("cam","*/*"),("cad","*.step")):
         tracked.update(p for p in (HERE/folder).glob(pattern) if p.is_file())
-    tracked.update(HERE/p for p in ("firmware/dual.h","vehicle.py","viewer_build.py","check_service.py","flex.py","service_check.cpp","wheel_clearance.py","dock_gravity.py","service_cad.py","docks.py"))
+    tracked.update(HERE/p for p in ("firmware/dual.h","firmware/axle.cpp","firmware/frame.h","vehicle.py","viewer_build.py","check_service.py","flex.py","service_check.cpp","wheel_clearance.py","dock_gravity.py","service_cad.py","docks.py","consolidation.py"))
     tracked.update(ROOT/p for p in ("studio/installed.py","studio/compact.py","compact_demo.py",
         "rig.py","compact_cards.py","compact_pcb.py","lab.py"))
     return keyset(tracked)
@@ -142,7 +144,7 @@ def validate(paths):
     if motion["inputs"]!=inputs() or motion["digest"]!=digest(FAB/"service.bin"):
         raise ValueError("Rebuild cable motion and rerun the assembly sweep")
     if read("gravity")["inputs"]!=support_inputs():
-        raise ValueError("Rebuild bolted bank gravity tests")
+        raise ValueError("Rebuild local header gravity tests")
     stills=read("compact-studio")
     keys={"card"+n for n in read("compact-cards")["boards"]}
     keys.update("""pcbAF wheelRoot wheelDome wheelCompact motorAZ feedback service powerBA probeBE hostBD

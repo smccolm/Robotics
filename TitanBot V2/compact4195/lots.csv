@@ -1,9 +1,9 @@
 order,qty,artworks,mm,Cu_layers_35um,USD,remarks
 Deck,5,1,285x86,4,112.22,6/6
 AG01,10,1,20.32x17.78,4,151.90,5/5 filled capped thermal vias. Split after fab
-AA01,5,1,25.4x62.23,4,32.20,5/5 existing edge
+AA01,5,1,33.5x69.115,4,32.20,Socket revision. Requote before ordering
 Monitor,5,1,20x20,2,5.00,6/6 revised copper fields
-Q01,5,1,32x16,2,5.00,6/6 existing paired
+Q01,5,1,33.5x17,2,5.00,6/6 paired ADC socket revision. Requote
 Z02,5,1,19.5x58,2,5.00,6/6 narrowed Return (23 mm calculator proxy)
 Axle,10,1,27.8x30,2,18.69,5/5 0.30 minimum drill
-Hub + AK01,5,2,50x50,2,43.88,0.8 mm shared panel 4 Hub and 3 AK per robot. No X outs. DFM pending
+Hub,5,1,50x50,2,30.89,0.8 mm single artwork panel 4 Hub per robot. No X outs. Proxy only. DFM and requote pending

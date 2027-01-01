@@ -8,50 +8,6 @@ def jacket(w):
 def length(p):
     return np.linalg.norm(np.diff(p,axis=0),axis=1).sum()
 
-def fit(p, delta, correction=None):
-    """Endpoints and the first 0.8 mm of both exits are carried by the fitting.
-    Redistribute curvature along the span while solving the arc length constraint.
-    Scaling about the changing chord avoids feeding wire through a crimp.
-    """
-    if not np.any(delta) and correction is None:
-        return p
-    s = np.r_[0.,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
-    a = min(np.searchsorted(s,.8,side="right")-1, len(p)//3)
-    b = max(np.searchsorted(s,s[-1]-.8), len(p)*2//3)
-    active = p[a:b+1]
-    u = ((s[a:b+1]-s[a]) / (s[b]-s[a]))[:,None]
-    chord = active[0] + u*(active[-1]-active[0])
-    bow = active-chord
-    span = chord + u*delta
-    # Preserve the exit direction near the ends as slack permits.
-    drift = delta*(u*u*(3-2*u)-u)
-    # Approximate incremental sag when a formed run is lifted off its supports.
-    # Small-deflection fixed-end beam under its own weight, capped by available
-    # slack. Use the same displacement in either direction, including scrubs.
-    # Assumed composite EI 18 N mm^2 and 2.5 g/m. Not a flex-life model.
-    span_mm = min(s[b]-s[a],80.)
-    load = .0025*9.80665/1000
-    sag = load*span_mm**4/(384*18)
-    drift[:,2] -= (16*u*(1-u)*u*(1-u)).ravel()*sag*min(1,np.linalg.norm(delta)/8)
-
-    if correction is not None:
-        drift += correction[a:b+1]
-    target = length(active)
-    def error(scale):
-        return length(span + scale*(bow+drift))-target
-    if error(0) >= 0:
-        raise ValueError("Insufficient free length for withdrawal")
-    upper = 1.
-    while error(upper)<0:
-        upper *= 2
-        if upper>64:
-            raise ValueError("Straight span needs a formed bend")
-    scale = brentq(error,0,upper,xtol=1e-10)
-    result = p.copy()
-    result[a:b+1] = span + scale*(bow+drift)
-    result[b:] = p[b:]+delta
-    return result
-
 def separate(paths,shift,active,radii,contact=None):
     """Resolve sampled jacket contacts at rest stops. Only free spans can move.
     The sweep separately checks intermediate frames and uncaught contacts.
@@ -80,7 +36,14 @@ def separate(paths,shift,active,radii,contact=None):
         dll,positions,goal_lengths=contact
         clearance=r+.24
         obstacle=np.zeros_like(p)
-    for it in range(22 if contact else 62):
+    # Regularise curvature on the lower looms. Penalise changes in
+    # tangent above 1/R, then project back to the exact cut length.
+    smooth=contact and all(not n.startswith(("W04","W050")) for n in active)
+    if smooth:
+        free=np.concatenate([np.r_[0.,np.ones(s-2),0.] for s in sizes])
+        pitch=goal_lengths[ids]/(np.array(sizes)[ids]-1)
+        target=8.4*r[mid]
+    for it in range(34 if smooth else 22 if contact else 62):
         if not it%6:
             here=scipy.spatial.cKDTree(p)
             pairs=here.sparse_distance_matrix(tree,2.55,output_type="ndarray")
@@ -100,7 +63,24 @@ def separate(paths,shift,active,radii,contact=None):
         impulse=pressure(p[i]-p[j],r[i]+r[j])
         add(force,i,impulse)
         add(force,j,-impulse)
-        force[mid]+=.21*(p[mid+1]+p[mid-1]-2*p[mid])
+        curvature=p[mid+1]+p[mid-1]-2*p[mid]
+        if smooth:
+            force[mid]+=.035*curvature
+            force*=.44
+            # Correct the turn relative to the measured local chord lengths.
+            # Do not rely on equal sampling during plug extraction.
+            for _ in range(7):
+                l=p[mid]-p[mid-1]
+                h=p[mid+1]-p[mid]
+                u=np.maximum(1.e-6,np.sqrt(np.sum(l*l,axis=1)))
+                v=np.maximum(1.e-6,np.sqrt(np.sum(h*h,axis=1)))
+                turn=h/v[:,None]-l/u[:,None]
+                angle=np.maximum(1.e-6,np.sqrt(np.sum(turn*turn,axis=1)))
+                bend=turn*(.119*np.minimum(u,v)*np.maximum(0,1-(u+v)/2/target/angle))[:,None]
+                p[mid]+=2*bend
+                p[mid-1]-=bend*free[mid-1,None]
+                p[mid+1]-=bend*free[mid+1,None]
+        else:force[mid]+=.21*curvature
         p+=free[:,None]*np.clip(force,-.14,.14)
         # One linearised, global arc-length constraint per cable. Smooth
         # the gradient to distribute correction around each bend.
@@ -126,8 +106,6 @@ def bake(steps,wires,bindings,rig=None):
     radii={w["name"]:w["r"] for w in wires}
     paths=initial.copy()
     shifts={n:np.zeros(3) for n in initial}
-    offsets={n:np.zeros(3) for n in initial}
-    adjustments={n:np.zeros_like(p) for n,p in initial.items()}
     if rig:
         dll,groups,parts=rig
         lookup={n:g for g,names in groups.items() for n in names}
@@ -148,22 +126,13 @@ def bake(steps,wires,bindings,rig=None):
         if rig:
             travel=np.array([moves.get(n,(0.,0.,0.)) for n in owners],float)
             pose+=travel
-        if rig and (any(k.endswith((".feed",".plug")) for k in changes) or "B10" in moves and len(moves)==1):
-            # A board or plug can displace a neighbouring lead even when
-            # neither end of that lead moves. Include all jackets around the
-            # swept solids. Batch the envelope query in centreline samples.
-            moving=np.any(travel,axis=1)
-            l=lo[moving]+pose[moving]-np.maximum(0,travel[moving])
-            h=hi[moving]+pose[moving]-np.minimum(0,travel[moving])
-            for n,line in paths.items():
-                if n in changes or not n.endswith((".feed",".plug")):continue
-                points=line+shifts[n]
-                pad=radii[n]+1.25
-                mask=np.all((points.max(axis=0)>l-pad)&(points.min(axis=0)<h+pad),axis=1)
-                if mask.any() and np.any(np.all((points[:,None,:]>l[mask]-pad)&
-                                                (points[:,None,:]<h[mask]+pad),axis=-1)):
-                    changes[n]=np.zeros(3)
-            if not changes:continue
+        if set(moves)&{"Z02","permit bolts","Q01"} and "deck" not in moves:
+            for n in paths:
+                if n in ("W045","W046","W047","W048","W049","W050"):
+                    changes.setdefault(n,np.zeros(3))
+        if rig and changes:
+            # Continue from the last accepted curve, relaxing against nearby
+            # moving and fixed solids. Other wires are handled as obstacles.
             # Small increments keep the solver on the same side of walls
             # as it was in the previous accepted pose.
             size=np.linalg.norm(travel,axis=1).max()
@@ -189,18 +158,52 @@ def bake(steps,wires,bindings,rig=None):
                     stop=start+delta
                     predicted[name]=line+((influence(s)-1)[:,None]*start+
                                            influence(s[-1]-s)[:,None]*stop)/count
+                # A supported jaw loom is dressed clear before the permit
+                # board is pulled. Lift the free span above the IC and
+                # guide the right bundle outside the fastener corridor.
+                if moves.keys()=={"ENCR"}:
+                    # Guide all four wires back toward their as-formed loop
+                    # while withdrawing the rear XH, before raising the deck.
+                    for name in changes:
+                        ref=initial[name]
+                        d=predicted[name][-1]-ref[-1]
+                        along=np.linspace(0,1,len(ref))[:,None]
+                        guide=ref+along**2*(3-2*along)*d
+                        predicted[name]=.4*predicted[name]+.6*guide
+                if set(moves)&{"Z02","permit bolts","Q01"} and "deck" not in moves:
+                    for name in changes:
+                        line=predicted[name]
+                        x,y,z=(line+trans[name]).T
+                        if name in ("W045","W046","W047"):
+                            lift=np.clip(1-((x-87)/16)**2,0,1)**2
+                            line[:,2]+=lift*(1 if "Q01" in moves else 4)/count
+                        elif name in ("W048","W049","W050"):
+                            push=np.clip(1-((x-90)/17)**2,0,1)**2
+                            line[:,1]-=push*(2 if "Q01" in moves else 5)/count
+                            side=np.clip(1-((x-113)/16)**2,0,1)**2
+                            line[:,1]-=side*2.15/count
                 corr=separate(predicted,trans,changes,radii,(dll,pose-(1-u)*travel,
                               np.array([length(initial[k]) for k in changes])))
                 for name,d in changes.items():
                     p=paths[name]
                     ref=initial[name]
                     q=predicted[name]+corr[name]
+                    # The jaw plugs and sealed exits have fixed strain relief.
+                    # Preserve the first two chords in their original local frames.
+                    jaw=name in ("W045","W046","W047","W048","W049","W050")
+                    if jaw:
+                        q[:3]=p[:3]
+                        q[-3:]=p[-3:]+d/count
                     def frame(f):
                         # Scale the current bow about its current chord.
                         # Never feed the pressure correction through a
                         # second fit of the original resting shape.
                         line=(1-f)*p+f*q
                         chord=np.linspace(line[0],line[-1],len(line))
+                        if jaw:
+                            chord[:3]=line[:3]
+                            chord[-3:]=line[-3:]
+                            chord[2:-2]=np.linspace(line[2],line[-3],len(line)-4)
                         bow=line-chord
                         def error(a):return length(chord+a*bow)-length(ref)
                         if error(0)>=0:raise ValueError((name,"insufficient slack"))
@@ -218,41 +221,7 @@ def bake(steps,wires,bindings,rig=None):
                     end=frame(1)
                     append(0,p,1,end)
                     paths[name]=end
-            for name,d in changes.items():offsets[name]+=d
             continue
-        predicted=paths.copy()
-        for n,d in changes.items():
-            predicted[n]=fit(initial[n],offsets[n]+d)
-        corr=separate(predicted,shifts,changes,radii)
-        for name,delta in changes.items():
-            p=initial[name]
-            base=offsets[name]
-            target=length(p)
-            def frame(t):
-                try:
-                    bend=adjustments[name]*(1-t)+corr[name]*t
-                    return fit(p,base+t*delta,bend).astype("<f4")
-                except ValueError as e:
-                    raise ValueError((name,step["label"],str(e))) from e
-            def save(t,q):
-                curves[name].append([t,len(blob)//4])
-                blob.extend(q.astype("<f4").tobytes())
-            def refine(t0,lo,t1,hi):
-                if (np.linalg.norm(hi-lo,axis=1).max()>1.5 or
-                        target-length((lo+hi)/2)>.002):
-                    mid=(t0+t1)/2
-                    if t1-t0<.00001:
-                        raise ValueError("Unresolved motion "+name)
-                    f=frame(mid)
-                    refine(t0,lo,mid,f)
-                    refine(mid,f,t1,hi)
-                else:
-                    save(t1,hi)
-            curves[name]=[]
-            save(0,paths[name])
-            end=frame(1)
-            refine(0,paths[name],1,end)
-            paths[name]=end
-            adjustments[name]=corr[name]
-            offsets[name]+=delta
+        if changes:
+            raise ValueError("A collision rig is required for service motion")
     return blob

@@ -4,6 +4,8 @@
 
 Use [buy.csv](buy.csv), [make.csv](make.csv) and [connections.csv](connections.csv) as a set. [Service order](Service.md) identifies the disconnects and parts to remove first. The original Compact harness, motor, N01, cooler and direct solder links are superseded for this build. The original wheel and roller geometry is retained. The [4195 studio](Studio.md) uses this assembly and harness for stills, interactive views and simulated driving.
 
+The [consolidated build](Harness.md) has eight PCB layouts and 13 custom boards. AF01 routes the ten temperature channels, the monitor and the [servo controller](Socket.md). The five local probe plugs and the four hub leads use the same contact family. Both axle decoders require the revised firmware. Front J2/J3 now serve FR and front J4/J5 serve FL. Rear J2/J3 serve RL and rear J4/J5 serve RR.
+
 ## Drive and backlash
 
 [Lee’s 4195 listing](https://leeselectronic.com/en/product/4195-tt-motor-3-6vdc-metal-gearbox-w-quadrature-encoder.html) and [alternate storefront](https://leeselectronic.com/qc/product/4195-tt-motor-3-6vdc-metal-gearbox-w-quadrature-encoder.html) give incompatible voltage ranges in the title and description. The design uses 5 V at the motor, within both, and separate 3.3 V logic. Confirm the metal-shaft lot, cable orientation, phase voltage, gear ratio, speed and stall current before energizing the robot. The listing's pulse calculation is an example. Three cycles per motor turn × 48 × four edges gives 576 counts per output revolution. The prior [encoder study](../fabrication/compact/Encoder-options.md) explains the uncertainty.
@@ -20,12 +22,12 @@ Use [buy.csv](buy.csv), [make.csv](make.csv) and [connections.csv](connections.c
 | --- | --- |
 | [Native firmware](checks/native.txt) | 90 phase, lash and direction combinations, 720 starts and reversals, plus CRC, lost frames, stall, chatter, boot and counter wrap injections. |
 | [60 drive comparisons](checks/drive.csv) | Four virtual wheels with ±5% speed spread. 60 seconds each of repeated reversals, including straight, strafe, pivot and crawl. No tracking faults. Longest modeled 4195 stop to 5 rpm was 220 ms. |
-| [Extraction checks](checks/access.json) and [docks](checks/docks.json) | 39 access checks and 13 bank and hardware interference checks clear the selected obstacles. The separate full motion trial retains harness findings. See [service assumptions](Service.md). |
-| [DC](checks/power.csv) | 360 grouped cases, four servo splits each. All 108 cases at 11.6 or 12.6 V open circuit with VM demand up to 2 A passed. Worst modeled servo 4.827 V, logic 4.828 V, pack 4.152 A in that set. |
-| [Stress cases](checks/power.json) | Across all 360 cases, 154 allowed operation and 206 triggered supply or current protection. Even at 11.6 V, 13 of 18 simultaneous 2.4 A VM cases tripped. The full combined demand is unavailable at low state of charge. |
-| [Servo transient](checks/steps.json) | 6,912 modeled load steps and releases stayed within 4.8–5.5 V, spanning 4.933–5.405 V. The resistance network includes extra connector and tail losses. Loop inductances still come from the reference routing. Verify the final loom and loop stability on a scope. |
+| [Extraction checks](checks/access.json) and [docks](checks/docks.json) | 39 access checks and 12 probe and socket checks clear the selected obstacles. The separate full motion trial retains harness findings. See [service assumptions](Service.md). |
+| [DC](checks/power.csv) | 360 grouped cases, four servo splits each. All 108 cases at 11.6 or 12.6 V open circuit with VM demand up to 2 A passed. Worst modeled servo 4.840 V, logic 4.828 V, pack 4.111 A in that set. |
+| [Stress cases](checks/power.json) | Across all 360 cases, 178 allowed operation and 182 triggered supply or current protection. The full combined demand is unavailable at low state of charge. |
+| [Servo transient](checks/steps.json) | 13,824 modeled load steps and releases stayed within 4.8–5.5 V, spanning 4.857–5.410 V. The loop inductance estimate needs scope verification on the new routing. |
 | [Heat](checks/converters.csv) | 162 matched conditions per construction. Twin bonded sinks retain all 151 cyclic and 15 sustained passes of the heavier reference, with 26 sustained passes in total. Sustained simultaneous peak operation is outside the demonstrated envelope. |
-| [PCB results](checks) | KiCad 9 ERC, DRC, unconnected pads and schematic parity clean on the six changed boards. Machine-readable copper and pin checks in [test_variant.py](test_variant.py). No fabricator review. |
+| [PCB results](checks) | KiCad 9 ERC, DRC, unconnected pads and schematic parity clean on the eight custom layouts. Machine-readable copper and pin checks in [test_variant.py](test_variant.py). No fabricator review. |
 
 ### Point 4 acceptance
 
@@ -39,16 +41,16 @@ On an isolated, restrained test fixture, witness-mark the motor shaft and hub se
 
 [PCBWay calculator](https://www.pcbway.com/orderonline.aspx) · [lot assumptions](lots.csv) · [earlier comparison](../fabrication/compact/PCBWay.md)
 
-The working estimate for five robots is **US$373.89 in bare boards**, about $74.78 per set. The prior $1,418.88 comparison used separate, heavy converter lots. Its costly converter price used a spacing proxy. The new total assumes a combined 0.8 mm panel with four 6 × 7 mm Hub boards and three 5.4 × 6.2 mm AK boards, repeated five times, with no unusable units. The fabricator must confirm panel tabs, rails, tolerances, drill classes and finish. Separate $30.89 panel lots would bring the estimate to $391.79. Neither figure includes assembly, stencils, connectors, cooling hardware, components, freight or taxes. No files were submitted for quotation.
+The five-robot bare board proxy is **US$360.90**, or $72.18 per robot. This assumes the enlarged 33.5 × 69.115 mm AA01 and 33.5 × 17 mm Q01 remain in the earlier price tiers and the 0.8 mm Hub uses a single-artwork panel. Require a new DFM check, panel drawing and quote. [System cost comparison and break-even inputs](Harness.md).
 
 | Board | Release for this build |
 | --- | --- |
-| [Deck](boards/Deck) | Retain routing and four layers. Use 35 µm finished copper per layer. Preserve the ground and power paths. X26, X51 and X52 have new functions. |
+| [Deck](boards/Deck) | Revised probe and socket routing on four layers. Use 35 µm finished copper per layer. Preserve the ground and power paths. X26, X51 and X52 have new functions. |
 | [AG01](boards/AG01) | Ten identical four-layer PCBs, 35 µm per layer, 1.5748 mm total. Fill, planarize and cap the eight thermal vias in each exposed pad field. Fit one [L](boards/AG01/L.csv) and one [S](boards/AG01/S.csv) per robot. Mark the appropriate box and meter each rail before insertion. L uses 40.2k and 10k for 5.02 V. S uses 42.2k and 9.76k for 5.324 V. Mixing these builds can damage logic. |
 | [N01](boards/Monitor) | Two 35 µm layers **only on this widened SW and RAW layout**. At 80% effective foil, [sheet solve](checks/monitor.csv) gives 6.410 mΩ at 70 °C and 6.455 at 85 °C against a 6.5 mΩ target including modeled package and terminations. [Pulse model](checks/heat.csv) gives up to 10.78 K rise in 200 ms at 4.5 A and full package coupling. Verify hot four-terminal loss on samples. The reference artwork still needs 70 µm. |
 | [Z02](boards/Return) | Shorten the X extent by 3.5 mm and move the GND run inward. Retain both pillar centres and the original permit logic. |
 | [Axle](boards/Axle) and [Hub](boards/Hub) | Two-layer 35 µm, 1.6 and 0.8 mm respectively. Use two identical axle cards and four pickups. |
-| AA01, Q01 and AK01 | Retain [four-layer servo board](../exports/cam/edge), [paired ADC](../exports/cam/paired) and [servo tap](../exports/cam/AK). Do not substitute the old Return, optical encoder, Deck, AG or Monitor CAM. |
+| AA01 and Q01 | Use the [socketed four-layer servo board](cam/Edge) with [underside headers](Socket.md) and [paired ADC](cam/Paired). The three local capacitors are cable components. |
 
 [Changed fabrication outputs](cam) contain Gerbers, drill files and stack metadata. Review coupon dimensions, plated holes and component rotations before ordering. The converter [thermal model](converter_heat.py) varies transfer coefficient, socket conductance, efficiency, package resistance and ambient. Cyclic means 1 second at peak in every 5 for 120 seconds. Continuous is a separate equilibrium screen. Criteria are below 125 °C modeled junction and 62 °C probes. The cheap stack on its own passed 147 cyclic cases versus 151 on heavier planes. The [twin tray](cad/CoolingPositions.step) needs a measured interface ≤4 K/W on each sink. The assumed 75 µm bond across 18 mm² with [8329TCS](https://mgchemicals.com/downloads/tds/tds-8329tcs-2parts.pdf) gives 2.98 K/W by bulk conduction. Contact resistance, coverage, aging, vibration and the narrow **0.09 °C** worst retained probe margin need measurement. If qualification misses, retain heavy internal planes and requote. Do not relax the thermal trip.
 
@@ -61,7 +63,6 @@ python compact4195/boards.py
 sh compact4195/check.sh
 python compact4195/modules.py
 python compact4195/service_cad.py --refresh
-python compact4195/docks.py
 python compact4195/access.py
 python compact4195/power_review.py
 python compact4195/steps.py
