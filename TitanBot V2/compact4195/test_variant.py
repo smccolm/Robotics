@@ -54,7 +54,8 @@ class Test4195(unittest.TestCase):
                 elif ".Hub." in t:self.assertEqual(src["Hub"][t.split(".Hub.")[1]],n)
                 elif t.startswith(("F.J","R.J")):
                     net=src["Axle"][t[2:]]
-                    if n in ("A","B"):
+                    if n in ("A","B","SDA","SCL"):
+                        n={"SDA":"A","SCL":"B"}.get(n,n)
                         letter,part=w["disconnect"].split("-")
                         self.assertEqual(t[0],letter[0])
                         self.assertEqual(net,part+str(int(letter in ("FL","RR")))+n)

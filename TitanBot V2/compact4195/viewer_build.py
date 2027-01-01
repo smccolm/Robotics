@@ -46,8 +46,8 @@ def cards():
     lib.mount("Q01","Thermal/Q01",(99.25,.5,54.67),replace=[r"Thermal/J\d+-\d+"])
     changed("Z02","Permit return","Return","19.5 mm wide for vertical removal between the jaws.")
     lib.mount("Z02","Permit/Permit_PCB_1",(84.75,0,61.8))
-    changed("AX","Axle decoder","Axle","Identical front and rear cards read two motor and two hub quadrature pairs each.")
-    changed("HA","Hub pickup","Hub","TMAG5110B2 · 16 pole pairs · 64 signed edges per wheel turn.")
+    changed("AX","Axle decoder","Axle","Two motor A/B channels and two independent 3.3 V hub buses per axle. HnA carries SDA, HnB carries SCL.")
+    changed("HA","Hub pickup","Hub","TMAG5273A1 · single diametric 9042 · X/Y angle on a dedicated four-wire bus.")
     for side,s in zip("FR",(1,-1)):
         lib.mounts["Axle/"+side]=["AX",[0,0,s,43.9*s,s,0,0,0,0,1,0,18.8]]
         for hand,sign in zip("LR",(1,-1)):
@@ -211,11 +211,16 @@ def chassis():
                 u,v,w=p
                 cube("Pickup/"+k+"/"+n,"feedback",c,(x-t*u,t*v,z+w),d)
             pickup("film",(0,46.60,8.6),(5.8,.10,5.15),white)
-            pickup("U1",(0,48.2,8.375),(3.2,1.5,3.2))
+            # DBV-6. Front copper at 47.45. Pin 1 is by the marked corner.
+            pickup("U1",(0,48.10,8.455),(1.60,1.10,2.92))
+            pickup("pin1",(-.48,48.653,9.46),(.21,.018,.21),"#999b99")
             for j in (-1,1):
                 for i in (-1,0,1):
-                    if j<0 or i:pickup(f"lead{j}.{i}",(1.46*j,47.7,8.375+.95*i),(.76,.5,.38),silver)
-            pickup("C1",(-1.1,47.72,10.445),(1.54,.54,.58),"#bda67f")
+                    zpad=8.455+.95*i
+                    for suffix,u,v,width,height in (("heel",.9,48.04,.34,.16),
+                        ("bend",1.02,47.82,.16,.55),("foot",1.28,47.57,.68,.17)):
+                        pickup(f"lead{j}.{i}.{suffix}",(u*j,v,zpad),(width,height,.38),silver)
+            pickup("C1",(.55,47.72,6.69),(1.52,.54,.55),"#bda67f")
             for i in range(4):
                 u=(i-1.5)*1.3
                 pickup(f"joint{i}",(u,46.52,11.775),(.44,2.14,.44),silver)

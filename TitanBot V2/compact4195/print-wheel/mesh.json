@@ -9,18 +9,18 @@
     "degenerate": 0
   },
   "coupon.stl": {
-    "triangles": 16616,
-    "volume_mm3": 3772.462170718503,
-    "error": 0.00011849830392629546,
+    "triangles": 16056,
+    "volume_mm3": 3790.966992753027,
+    "error": 0.00011955911242833572,
     "radius_mm": 28.1724853515625,
     "open_edges": 0,
     "duplicate_edges": 0,
     "degenerate": 0
   },
   "drive.stl": {
-    "triangles": 29916,
-    "volume_mm3": 5323.990282479102,
-    "error": 0.000288327126622967,
+    "triangles": 29912,
+    "volume_mm3": 5024.849317800951,
+    "error": 0.0002855082354559224,
     "radius_mm": 16.450000762939453,
     "open_edges": 0,
     "duplicate_edges": 0,
@@ -58,15 +58,6 @@
     "volume_mm3": 18505.320921684946,
     "error": 0.00011534267869650616,
     "radius_mm": 28.753578186035156,
-    "open_edges": 0,
-    "duplicate_edges": 0,
-    "degenerate": 0
-  },
-  "target.stl": {
-    "triangles": 58240,
-    "volume_mm3": 242.57190118287517,
-    "error": 0.0003390491308949972,
-    "radius_mm": 10.15000057220459,
     "open_edges": 0,
     "duplicate_edges": 0,
     "degenerate": 0

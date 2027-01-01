@@ -28,16 +28,16 @@ class Studio(TestCase):
         instances=display["instances"]
         wheels=read("compact-wheels")
         self.assertEqual(wheels["variant"],"P60")
-        self.assertAlmostEqual(wheels["inertia"]["assembly_g"],62.6115,places=3)
+        self.assertAlmostEqual(wheels["inertia"]["assembly_g"],62.3463,places=3)
         self.assertEqual(read("compact-demo")["wheel"],wheels["sha256"])
         self.assertEqual(read("p60-fea")["wheel"],wheels["sha256"])
         for hand,parts in wheels["parts"].items():
-            self.assertEqual(Counter(p["kind"] for p in parts),dict(rim=1,face=1,drive=1,target=1,shaft=1,
-                screw=3,nut=3,magnet=32,silicone=9,core=9,rod=9,bush=18))
+            self.assertEqual(Counter(p["kind"] for p in parts),dict(rim=1,face=1,drive=1,shaft=1,
+                screw=3,nut=3,magnet=1,silicone=9,core=9,rod=9,bush=18))
             self.assertIn("face-"+hand,wheels["geometry"])
         geometry=set(wheels["geometry"])
         self.assertFalse(any("drawbar" in k or "encoder" in k or "Axle_sleeve" in k for k in geometry))
-        self.assertEqual(Counter(n[:2] for n in instances),{w:88 for w in ("FL","FR","RL","RR")})
+        self.assertEqual(Counter(n[:2] for n in instances),{w:56 for w in ("FL","FR","RL","RR")})
         names={p[0] for p in read("af-model")["parts"]}
         self.assertNotIn("AV01",names)
         self.assertIn("IMU seat",names)
@@ -47,7 +47,7 @@ class Studio(TestCase):
             self.assertIn(shape,geometry)
             self.assertEqual(len(matrix),12)
         for w in ("FL","FR","RL","RR"):
-            for tag in ("Axle_shaft","Drive","Magnet","Target","Face","Pin","Outer_bush","Inner_bush"):
+            for tag in ("Axle_shaft","Drive","Magnet","Face","Pin","Outer_bush","Inner_bush"):
                 key=instances[f"{w}/{tag}_1"][0]
                 self.assertIn(key.replace("/","/axle/"),geometry)
             self.assertIn(w+"/TT_4195",names)
@@ -73,6 +73,63 @@ class Studio(TestCase):
             with self.assertRaisesRegex(ValueError,"Broken path"):release.check_links()
         with patch.object(release,"inventory",return_value={"old":"version"}):
             with self.assertRaisesRegex(ValueError,"changed"):release.checked(COMPACT_ASSETS)
+
+    def test_fixture_calibration(self):
+        from .calibrate_hub import fit, ORDER
+        from .hub import AX, AY, PHI, LSB
+        for station in ORDER:
+            rows=[]
+            for deg in [*range(361),*range(359,-1,-1)]:
+                a=math.radians(deg+27)*(1 if station[1]=="L" else -1)
+                u=AX*LSB*math.cos(a)
+                v=AY*LSB*math.sin(a)
+                rows.append((deg,round(347+u*math.cos(PHI)+v*math.sin(PHI)),
+                             round(-293+v*math.cos(PHI)-u*math.sin(PHI))))
+            trim,error=fit(station,rows)
+            self.assertEqual(trim,(347,-293,533))
+            self.assertLess(error,.03)
+            with self.assertRaises(ValueError):fit(station,rows[:361])
+            with self.assertRaises(ValueError):fit(station,[(a,x,-y) for a,x,y in rows])
+            with self.assertRaises(ValueError):fit(station,[(a,x,0) for a,x,y in rows])
+            rows[-50]=(49,32767,0)
+            with self.assertRaises(ValueError):fit(station,rows)
+
+    def test_stock_hub_datum(self):
+        import csv
+        from .hub import RADIAL, TANGENT, AXIAL
+        from .p60_studio import HANDS
+        from .viewer_release import HERE, FAB
+        def rows(path):
+            with path.open(encoding="utf-8-sig",newline="") as f:
+                return list(csv.DictReader(f))
+        orders={r["id"]:r for r in rows(FAB/"buy.csv")}
+        self.assertEqual(orders["HA-U"]["part_no"],"TMAG5273A1QDBVR")
+        self.assertEqual(orders["HA-U"]["quantity"],"4")
+        self.assertIn("9042",orders["P60-B8"]["part_no"])
+        self.assertEqual(orders["P60-B8"]["quantity"],"4")
+        self.assertFalse({"R4195","H4195","P60-target"} & {r["id"] for r in rows(FAB/"make.csv")})
+        placement=next(r for r in rows(HERE/"boards/Hub/placement.csv") if r["Ref"]=="U1")
+        self.assertEqual(orders["HA-U"]["part_no"],placement["Val"])
+        cards=read("compact-cards")
+        for token in ("TMAG5273A1","9042"):
+            self.assertIn(token,cards["boards"]["HA"]["notes"])
+        parts={p[0]:p for p in read("af-model")["parts"]}
+        # Check the quantized mesh bounding boxes, including the real DBV
+        # Hall datum, against both installed hands and the calculation.
+        _,_,lo,step,*_=read("compact-wheels")["geometry"]["magnet"]
+        localZ=lo[2]+32767.5*step[2]
+        self.assertAlmostEqual(localZ,-13.9,places=4)
+        self.assertAlmostEqual(65535*step[0],6,places=4)
+        self.assertAlmostEqual(65535*step[2],2.5,places=4)
+        display=read("compact-display")["instances"]
+        for station in HANDS:
+            _,matrix=display[station+"/Magnet_1"]
+            sensor=parts["Pickup/"+station+"/U1"]
+            x,y,z=(a+32767.5*b for a,b in zip(sensor[5],sensor[6]))
+            self.assertAlmostEqual(x,matrix[3],places=4)
+            self.assertAlmostEqual(z+1.46-1.85-matrix[11],RADIAL,places=4)
+            self.assertAlmostEqual(32767.5*sensor[6][0]-.68,TANGENT,places=4)
+            self.assertAlmostEqual(abs(y)+.08-abs(matrix[7]+matrix[6]*localZ),AXIAL,places=4)
 
     def test_drive_uses_installed_wheel(self):
         from compact4195.vehicle import StudioBench
@@ -106,7 +163,13 @@ class Studio(TestCase):
         self.assertLess(log["pivot"]["drift_mm"],3)
         self.assertAlmostEqual(log["pivot"]["degrees"],360,delta=.25)
         self.assertGreater(len(log["frames"]),3500)
+        moving=[False]*4
         for sample in log["frames"]:
-            for channel,key,cpr in (("shafts","motor576",576),("hubs","hub64",64)):
-                self.assertEqual(sample[key],[round(r*cpr/math.tau) for r in sample[channel]])
+            self.assertEqual(sample["motor576"],[round(r*576/math.tau) for r in sample["shafts"]])
+            for i,(rotor,wheel) in enumerate(zip(sample["shafts"],sample["hubs"])):
+                play=abs(math.degrees(rotor-wheel))
+                moving[i] |= play>2.
+                self.assertLess(play,2.7)  # solver compliance at the stops
+                self.assertLess(abs(sample["hub64"][i]-wheel*64/math.tau),.60)
             self.assertAlmostEqual(sample["VM"],5,delta=.3)
+        self.assertTrue(all(moving))

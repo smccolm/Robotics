@@ -15,10 +15,12 @@ def board(name):
         add(ref,pn,[sm(n1,x,y,.65,.65),sm(n2,x,y+1,.65,.65)])
     holes=[]
     if hub:
-        add("U1","TMAG5110B2AQDBVR",[sm(n,x,y,1.03,.60) for n,x,y in [
-            ("V33",1.7,3.60),("GND",1.7,4.55),("GND",1.7,5.5),("B",4.3,5.5),("A",4.3,3.60)]])
-        add("J1","Anchored pigtail",[hole(n,1.05+i*1.30,1.15,1.04,.6) for i,n in enumerate(["GND","V33","B","A"])])
-        add("C1","100n",[sm("V33",2.4,2.48,.65,.62),sm("GND",1.4,2.48,.65,.62)])
+        # DBV-6 top view. INT unused. Each pickup has its own bus.
+        add("U1","TMAG5273A1QDBVR",[sm(n,x,y-.08,1.03,.60) for n,x,y in [
+            ("SCL",1.7,3.60),("GND",1.7,4.55),("GND",1.7,5.5),
+            ("V33",4.3,5.5),("",4.3,4.55),("SDA",4.3,3.60)]])
+        add("J1","Anchored pigtail",[hole(n,1.05+i*1.30,1.15,1.04,.6) for i,n in enumerate(["GND","V33","SCL","SDA"])])
+        add("C1","100n",[sm("V33",4.05,6.235,.65,.62),sm("GND",3.05,6.235,.65,.62)])
     else:
         # Existing fork support holes, 21 mm pitch. Vertical card, top edge up.
         holes=[hole("",x,26.1,2.6,2.6) for x in (3.4,24.4)]

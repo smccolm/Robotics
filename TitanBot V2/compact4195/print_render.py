@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from cap_datums import FIELD_R, FIELD_Z
 P=Path(__file__).parent
 out=P/"print-wheel"
-cache=P.parent/".cache"/"P60"
+cache=P.parent/".cache"/"P60-9042"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
 sc.render.engine="CYCLES"
@@ -56,7 +56,7 @@ def part(path):
     label=path.stem.split("-")[0]
     bpy.ops.wm.stl_import(filepath=str(path))
     obj=bpy.context.active_object
-    m=dict(face=ivory,core=graphite,drive=graphite,target=graphite,inner=bronze,outer=bronze,
+    m=dict(face=ivory,core=graphite,drive=graphite,magnet=steel,inner=bronze,outer=bronze,
            rim=graphite,silicone=tread).get(label,steel)
     obj.data.materials.append(m)
     if label=="face":paint_field(obj.data)
@@ -69,7 +69,7 @@ def part(path):
 if "--pair-only" not in sys.argv:
     for path in [out/"parts"/"rim-FL-RR.stl",out/"parts"/"face-FL-RR.stl",*sorted(cache.glob("*.stl"))]:
         part(path)
-    assert len(scene_parts)==87,len(scene_parts)
+    assert len(scene_parts)==55,len(scene_parts)
 bpy.ops.mesh.primitive_plane_add(size=3000,location=(0,0,-30.0))
 bpy.context.object.data.materials.append(material("Backdrop",(.135,.163,.197),rough=.65))
 def aim(obj,pos,target=(0,0,0)):
@@ -100,7 +100,7 @@ if scene_parts:
     shot("hubcap",(38,-169,25),94,(0,0,0))
     shot("assembled",(89,-139,49),112,(0,0,0))
     for obj,label in scene_parts.items():
-        obj.location.y={"face":-27,"screw":-58,"drive":24,"target":24,"pole":24,"nut":24}.get(label,0)
+        obj.location.y={"face":-27,"screw":-58,"drive":24,"magnet":24,"nut":24}.get(label,0)
     shot("retention",(184,-90,67),183,(0,-13,0))
 
 # The two finished prints side by side. Place the lowest stop on the bench.

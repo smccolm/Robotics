@@ -913,7 +913,7 @@ article .row a {
 #motorPanel button {font-size:12px;min-height:34px;padding:0 5px}
 #motorPanel button[aria-pressed=true] {background:#193739;border-color:var(--green);color:var(--green)}
 #motorPanel a {font-size:12px;color:var(--green);white-space:nowrap}
-#afInfo #motorNote {font-size:13px;margin:12px 0}
+#afInfo #hubPanel p,#afInfo #motorNote {font-size:13px;margin:12px 0}
 #afInfo:has(#motorPanel:not([hidden])) {padding:16px;gap:9px}
 #afInfo:has(#motorPanel:not([hidden])) #afFacts div {padding:6px 0}
 #ajPanel {gap:9px}
@@ -1264,11 +1264,11 @@ article .row a {
 #compact:has(#demoPanel:not([hidden])) #afInfo {gap:10px}
 #compact:has(#demoPanel:not([hidden])) #afDesc {font-size:13px}
 #demoPanel {gap:11px}
-#demoManeuver,#demoError,#demoSensors div {display:flex;align-items:center;justify-content:space-between;gap:5px}
-#demoSensors,#demoError {font-size:12px;color:#aabfce}
+#demoManeuver,:is(#demoError,#demoLash),#demoSensors div {display:flex;align-items:center;justify-content:space-between;gap:5px}
+#demoSensors,:is(#demoError,#demoLash) {font-size:12px;color:#aabfce}
 #demoSensors {display:grid;grid-template-columns:68px auto;gap:6px 12px;padding:10px;background:#101b24;border:1px solid #263846;border-radius:10px}
 #demoSensors svg {grid-row:span 3;align-self:center;width:68px}
-#demoSensors output,#demoError output {font:13px Consolas,monospace;color:var(--green)}
+#demoSensors output,:is(#demoError,#demoLash) output {font:13px Consolas,monospace;color:var(--green)}
 #demoWheels {display:grid;gap:7px}
 #demoWheels .demoLegend {color:#91abba;font:12px system-ui}
 #demoWheels :is(span:nth-last-child(-n+2),output) {text-align:right}

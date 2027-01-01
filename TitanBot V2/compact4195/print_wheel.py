@@ -46,27 +46,21 @@ def stock():
     bolt=tube(1.,-10.8,14.25).union(tube(2.0,14.2,15.7).faces(">Z").edges().fillet(.75))
     bolt=bolt.cut(hexagon(1.5,14.90,16.6))
     nut=hexagon(4,-10.55,-8.95).cut(tube(1.,-11,-8))
-    return dict(magnet=tube(.5,-12.05,-11.05).val(),rod=tube(1.,-15,15).val(),bush=tube(2.,-1.5,1.5,1.).val(),
+    return dict(magnet=tube(3.,-15.15,-12.65).val(),rod=tube(1.,-15,15).val(),bush=tube(2.,-1.5,1.5,1.).val(),
                 screw=bolt.val(),nut=nut.val())
 
 def socket_tool(r=SOCKET,af=AF,lo=-26.1,hi=-18.1):
     return tube(r,lo,hi).intersect(cq.Workplane("XY").box(9,af,hi-lo+1).translate((0,0,(hi+lo)/2)))
 
-def target():
-    # Blind holes close against the rear drive flange, leaving a continuous
-    # resin skin on the pickup side. Sixteen N/S pairs. Inboard at -12.4.
-    body=tube(10.15,-12.4,-10.90,6.6).edges("%Circle").fillet(.12)
-    holes=ring(tube(.565,-12.05,-10.6).val().translate((8.375,0,0)),32)
-    return body.val().cut(*holes)
-
 def carrier():
     # Replace the original steel stud, spring, cap, nut and puck. Hollow
-    # centre vents through the double-flat socket during bonding and cure.
+    # Insert the 9042 from the hex end. A 2.85 mm solid web separates
+    # its pocket from the shaft adhesive. Bond on the bottom and sides.
     p=tube(16.45,REAR,JOIN).faces("<Z").edges().fillet(.48)
     p=p.union(tube(5.04,-25.95,-10.6).faces("<Z").edges().chamfer(.35))
     p=p.edges("%Circle").filter(lambda e:abs(e.Center().z-REAR)<.01 and e.BoundingBox().xmax<6).fillet(1.02)
     p=p.union(hexagon(18,JOIN-.3,-3.5).edges("|Z").fillet(.6).faces(">Z").edges().chamfer(.28))
-    p=p.cut(socket_tool()).cut(tube(1.1,-19,-2))
+    p=p.cut(socket_tool()).cut(tube(3.1,-15.25,-2))
     for part in bolts(hexagon(4.18,-11.4,-8.95).val())+bolts(tube(1.18,-11.4,-6).val()):
         p=p.cut(part)
     return p.val()
@@ -220,12 +214,12 @@ def coupon():
     for x,extra in zip((-13,0,13),(.04,.12,.20)):
         strip=strip.union(tube(5.04,1.8,8).translate((x,-5,0)))
         strip=strip.cut(socket_tool(2.7+extra/2,3.7+extra,-1,9).translate((x,-5,0)))
-    # Three pin gauges, three blind magnet wells, and the actual nut
+    # Three pin gauges, a pilot magnet pocket, and the actual nut
     # and button-head profiles. Check fittings before using a full build.
     for x,r in zip((-16,-12,-8),(BORE-.02,BORE,BORE+.02)):
         strip=strip.cut(tube(r,-1,3).translate((x,16,0)))
-    for x,r in zip((-4,-1,2),(.545,.565,.585)):
-        strip=strip.cut(tube(r,.85,3).translate((x,16,0)))
+    strip=strip.union(tube(4.1,1.8,4.).translate((0,15,0)))
+    strip=strip.cut(tube(3.1,1.,5).translate((0,15,0)))
     for x,shape in ((8.,hexagon(4.18,1.15,4.0)),(16.,tube(2.27,.5,4.0))):
         strip=strip.union(tube(3.14,1.8,3.).translate((x,16,0)))
         strip=strip.cut(shape.translate((x,16,0))).cut(tube(1.18,-1,4).translate((x,16,0)))
@@ -284,7 +278,6 @@ def build(which):
         save("core",core)
         save("silicone",tread,False)
         save("drive",carrier())
-        save("target",target())
         save("coupon",coupon())
         for tag,p in stock().items():save(tag,p,False)
 

@@ -1,7 +1,8 @@
 hand,mode,operation,gap_mm,overlap_mm3,minimum_mm,fault,passed
-FL-RR,face,bond gap,0.1,0.0,0.099,0,1
-FL-RR,face,magnet pocket,0.0,0.0,0.0,0,1
-FL-RR,face,closure,0.25,0.0,0.2,0,1
+FL-RR,face,magnet bond,0.1,0.0,0.099,0,1
+FL-RR,face,magnet swept entry,0.1,0.0,0.099,0,1
+FL-RR,face,shaft separation,3.05,0.0,3.04,0,1
+FL-RR,face,off center magnet,0.0,1.0440462,0.0,1,1
 FL-RR,face,face on rim 6,3.858618,0.0,0.0,0,1
 FL-RR,face,face on roller 6,6.381659,0.0,0.0,0,1
 FL-RR,face,face on pin 6,4.615485,0.0,0.0,0,1

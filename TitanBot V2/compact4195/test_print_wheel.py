@@ -6,7 +6,7 @@ import json
 
 from .print_wheel import OUT, CAD, TOP, TIP, THRUST, BUSH_END, END, HANDS, stock
 from .print_inspect import load
-from .print_service import edges
+from .hub import Reader, amplitudes, study
 
 def report(name):
     with (OUT/(name+".csv")).open(newline="") as f:
@@ -27,7 +27,7 @@ class PrintWheel(TestCase):
 
     def test_release_meshes(self):
         meshes=json.loads((OUT/"mesh.json").read_text())
-        self.assertEqual(len(meshes),8)
+        self.assertEqual(len(meshes),7)
         self.assertEqual(set(meshes),{p.name for p in CAD.glob("*.stl")})
         for name,m in meshes.items():
             self.assertLess(m["error"],.002)
@@ -38,7 +38,7 @@ class PrintWheel(TestCase):
 
     def test_both_hands_and_captured_pins(self):
         for hand in HANDS.values():
-            for mode,count,faults in (("face",45,1),("feed",50,5),("tread",22,0)):
+            for mode,count,faults in (("face",46,2),("feed",50,5),("tread",22,0)):
                 rows=report(hand+"-"+mode)
                 self.assertEqual(len(rows),count)
                 self.assertEqual(sum(int(r["fault"]) for r in rows),faults)
@@ -114,18 +114,32 @@ class PrintWheel(TestCase):
 
     def test_pickup_and_overgap(self):
         data=report("pickup")
-        self.assertEqual(len(data),18)
-        self.assertFalse(edges([1,1,-1,-1],[1,1,-1,-1],.5,.5))
+        self.assertEqual(len(data),24)
+        self.assertEqual(data,[{k:str(v) if v is not None else "" for k,v in r.items()} for r in study()])
         for r in data:
-            if float(r["face_to_die_mm"])<=1.9:
-                self.assertEqual(r["quadrature"],"1")
-            if float(r["face_to_die_mm"])==2.5:
-                self.assertEqual(r["quadrature"],"0")
+            weak=float(r["radius_mm"])==13
+            self.assertEqual(r["accepted"],"0" if weak else "1")
+            if not weak:
+                self.assertEqual([int(r[a]) for a in ("left","right")],[64,-64])
+                self.assertLess(float(r["max_error_deg"]),360/128)
+        for a,b in zip(amplitudes(),amplitudes(n=768)):
+            self.assertLess(abs(a-b),.001)
+        for side in (-1,1):
+            reader=Reader(side)
+            for i in range(401):
+                self.assertLessEqual(abs(reader.measure(i*pi/20)-i*64/40),.6)
+            self.assertEqual(reader.count,640)
+            with self.assertRaises(ValueError):reader.sample(0,0)
+            with self.assertRaises(ValueError):reader.measure(pi/2)
+            for i in range(400,-1,-1):reader.measure(i*pi/20)
+            self.assertEqual(reader.count,0)
 
     def test_cart(self):
         rows=report("shopping")
         budget=json.loads((OUT/"budget.json").read_text())
         self.assertEqual([int(r["per_wheel"]) for r in rows[:4]],[18,9,3,3])
+        self.assertEqual(rows[-1]["per_wheel"],"1")
+        self.assertIn("9042",rows[-1]["supplier_reference"])
         for r in rows:
             self.assertEqual(ceil(4*float(r["per_wheel"])/int(r["pack_size"])),int(r["four_wheel_packs"]))
         self.assertAlmostEqual(sum(float(r["cost_per_wheel_CAD"]) for r in rows),budget["cost_CAD"])

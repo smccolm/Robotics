@@ -28,7 +28,7 @@ def cost():
         ("ABS-like V3.0 Pro g",1.25*printed,1000,"CAD",27.99,"Elegoo Canada","https://ca.elegoo.com/products/elegoo-abs-like-resin-v-3-0-pro"),
         ("Smooth-Sil 960 g",1.25*vol["silicone"]*.00125,1000,"CAD",48.95,"Sculpture Supply Canada 800974","https://sculpturesupply.com/products/smooth-sil-960"),
         ("Epoxy mL allowance",.8,14,"CAD",12.,"LePage / Canadian Tire 067-1407-0","https://www.canadiantire.ca/en/pdp/lepage-5-minute-instant-epoxy-0671407p.html"),
-        ("Hub feedback discs N52 1 x 1",32,100,"USD",11.,"JC Magnetics JCN52-DSC1-1","https://www.jc-magnetics.com/Thin-Magnets/1mmx1mm-magnet-disc-N52")]
+        ("Diametric sensor magnet 6 x 2.5 mm",1,1,"CAD",.98,"Radial Magnets 9042 / DigiKey","https://www.digikey.ca/en/products/detail/radial-magnets-inc/9042/5640338")]
     rows=[]
     for part,qty,pack,cur,price,source,url in table:
         n=ceil(4*qty/pack)
@@ -39,63 +39,16 @@ def cost():
     csvfile("shopping",rows)
     result=dict(mass_g=mass,resin_g=printed,silicone_g=vol["silicone"]*.00125,
         cost_CAD=sum(r["cost_per_wheel_CAD"] for r in rows),
-        without_discs_CAD=sum(r["cost_per_wheel_CAD"] for r in rows[:-1]),
+        without_magnet_CAD=sum(r["cost_per_wheel_CAD"] for r in rows[:-1]),
         cart_CAD=sum(r["buy_for_four_CAD"] for r in rows),
         MR52_cost_for_four_CAD=8*14.25,bush_cost_for_four_CAD=rows[0]["buy_for_four_CAD"])
     print(result,flush=True)
     (OUT/"budget.json").write_text(json.dumps(result,indent=2)+"\n")
     return mass
 
-def edges(x,z,tx,tz):
-    # Simulate two latches for a complete magnetic period after settling.
-    # Check every state transition including the wrap between pole pairs.
-    states=[]
-    a=b=0
-    for _ in range(2):
-        states=[]
-        for u,v in zip(x,z):
-            if abs(u)>=tx:a=int(u>0)
-            if abs(v)>=tz:b=int(v>0)
-            state=2*a+b
-            if not states or states[-1]!=state:states.append(state)
-    if states[-1]==states[0]:states.pop()
-    seq=[(0,1,3,2).index(i) for i in states]
-    return len(seq)==4 and len({(a-b)%4 for a,b in zip(seq,seq[1:]+seq[:1])})==1 and len(set(seq))==4
-
 def hall():
-    # Surface-charge quadrature on magnet faces. Units mm / mT.
-    # No ferromagnetic neighbours, brackets, saturation or tolerances
-    # except the listed stand-off and radial misregistration.
-    t=np.arange(32)*np.pi/16
-    polarity=(-1.)**np.arange(32)
-    dphi=np.linspace(0,2*pi,16,endpoint=False)
-    r=np.sqrt((np.arange(6)+.5)/6)*.5
-    a=np.array([8.375*np.cos(t),8.375*np.sin(t)]).T[:,None,None,:]
-    q=a+r[None,:,None,None]*np.array([np.cos(dphi),np.sin(dphi)]).T[None,None,:,:]
-    points=q.reshape(-1,2)
-    weights=np.repeat(polarity,96)*1400*.25/(4*96)
-    loc=np.linspace(0,np.pi/8,181)
-    radial=np.stack([np.cos(loc),np.sin(loc)],axis=1)
-    tangent=np.stack([-np.sin(loc),np.cos(loc)],axis=1)
-    rows=[]
-    for face_gap in (1.,1.3,1.6,1.9,2.2,2.5):
-        for shift in (0.,.35,-.35):
-            d=(8.375+shift)*radial[:,None,:]-points
-            d2=(d*d).sum(axis=2)
-            tx=np.einsum("ijk,ik->ij",d,tangent)
-            bx=bz=0
-            for sign,z in ((1,face_gap),(-1,face_gap+1)):
-                w=weights/(z*z+d2)**1.5
-                bx+=sign*(tx*w).sum(axis=1)
-                bz+=sign*z*w.sum(axis=1)
-            amp=min(bx.max(),-bx.min(),bz.max(),-bz.min())
-            rows.append(dict(face_to_die_mm=face_gap,radial_error_mm=shift,
-                tangent_peak_mT=abs(bx).max(),axial_peak_mT=abs(bz).max(),min_peak_mT=amp,
-                both_cross_2p6mT=int(amp>2.6),
-                quadrature=int(all(edges(bx,bz,tx,tz) for tx in (.2,1.4,2.6)
-                                    for tz in (.2,1.4,2.6)))))
-    csvfile("pickup",rows)
-    print("pickup",[(r["face_to_die_mm"],round(r["min_peak_mT"],2)) for r in rows[::3]],flush=True)
+    from .hub import study
+    csvfile("pickup",list(study()))
 
 def service(mass):
     skin,land=sorted(load("silicone").Faces(),key=lambda f:-f.Area())[:2]

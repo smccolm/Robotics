@@ -139,7 +139,7 @@ AGS-R2,Servo only 9.76k,1,ERA-2AEB9761X,DigiKey,https://www.digikey.ca/en/produc
 AU03,Thermal epoxy. Module-side permanent bond,1,8329TCS-6ML,MG Chemicals,https://mgchemicals.com/products/adhesives/thermally-conductive-adhesives/high-thermal-conductivity-adhesive/,4195 prototype,Confirm drawing and fit on first article,AU03
 AV03,IMU 12 mm screw,1,SFE-M2-12-N,Accu,https://www.accu.co.uk/,4195 prototype,Confirm drawing and fit on first article,AV03
 AX-U,Axle U1,2,ATTINY1616-SSNR,DigiKey,https://www.digikey.ca/en/products/result?keywords=ATTINY1616-SSNR,4195 prototype,Confirm drawing and fit on first article,AX-U
-HA-U,Hub U1,4,TMAG5110B2AQDBVR,DigiKey,https://www.digikey.ca/en/products/result?keywords=TMAG5110B2AQDBVR,4195 prototype,Confirm drawing and fit on first article,HA-U
+HA-U,Hub U1,4,TMAG5273A1QDBVR,LCSC C3716049,https://www.lcsc.com/product-detail/C3716049.html,4195 prototype,Confirm drawing and fit on first article,HA-U
 AX-C1,C1 axle and hub 100n,6,GRM155R71C104KA88D,DigiKey,https://www.digikey.ca/en/products/result?keywords=GRM155R71C104KA88D,4195 prototype,Confirm drawing and fit on first article,AX-C1
 AX-C2,Axle C2 1u,2,GRM155R61A105KE15D,DigiKey,https://www.digikey.ca/en/products/result?keywords=GRM155R61A105KE15D,4195 prototype,Confirm drawing and fit on first article,AX-C2
 AX-R,Hub pullups R1 to R4,8,RC0402FR-074K7L,DigiKey,https://www.digikey.ca/en/products/result?keywords=RC0402FR-074K7L,4195 prototype,Confirm drawing and fit on first article,AX-R

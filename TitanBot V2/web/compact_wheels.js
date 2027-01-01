@@ -22,7 +22,7 @@ const formats={
 let init;
 export function startWheels(){return init??=build()}
 const rollerPart=k=>['core','silicone','bush','rod'].includes(k);
-const carrier=k=>['shaft','nut','magnet','drive','target'].includes(k);
+const carrier=k=>['shaft','nut','magnet','drive'].includes(k);
 const across=['axle','bolt','seat','pickup'];
 
 function sectionFrame(option,hand){
@@ -172,7 +172,7 @@ async function build(){
     const surface=m(color,info.metal.includes(kind)?.76:.03,kind==='silicone'?.54:.31);
     materials[kind]=kind==='face'?[surface,paint]:kind==='bush'?sleeve:surface;
     const cut={core:'#83bedb',rim:'#6388b2',drive:'#3aabac',silicone:'#418077',
-      face:'#e8ece5',bush:'#ebb956',rod:'#c5d4e1',target:'#5b699c',magnet:'#e6936d',nut:'#d49e68'};
+      face:'#e8ece5',bush:'#ebb956',rod:'#c5d4e1',magnet:'#e6936d',nut:'#d49e68'};
     cross[kind]=m(cut[kind]||'#ccd1d7',.08,.55);
   }
   const meshInk=new T.MeshBasicMaterial({color:'#72ebde',wireframe:true,transparent:true,
@@ -217,7 +217,7 @@ async function build(){
       const focus={axle:[[0,0,0],91],bolt:[[2,13.55,0],38],seat:[[14.3,11,0],17],
         roller:[origin,43],keys:[origin,16],bearing:[[11.4,0,0],11],rolling:[[11.4,0,0],11],
         blind:[[-13.7,0,0],12],outer:[[13.9,0,0],13],gap:[[0,-5.8,0],13],
-        inner:[[-13,-3,0],18],pickup:[[-11,8.4,0],12]}[option];
+        inner:[[-13,-3,0],18],pickup:[[-13,0,0],19]}[option];
       return aim(square,...focus);
     }
     if(mode==='exploded')return aim(...({roller:[side,[hand*10,24.8,10],91],
@@ -285,7 +285,7 @@ async function build(){
     const k=option;
     if(mode==='assembled')labels('P60 · '+positions[station],
       ({ear:'The smooth pin sits in a blind rear seat. The front plate closes the opposite end.',
-       dome:'The 18 mm hex transfers torque. The bonded carrier holds 32 alternating magnets behind a continuous skin.',
+       dome:'The 18 mm hex transfers torque. A single diametric magnet fits inside the drive, behind the hex face.',
        face:'Nine integral stops on the back capture the pins. The flat center is optional teal paint on white resin.'})[k]||
        'Nine keyed silicone rollers run on paired bronze sleeves. Three recessed screws clamp the one-piece rim and white turbine plate to the drive flange.',
        [['Hand',info.stations[station]],['Wheel mass',info.inertia.assembly_g.toFixed(2)+' g'],
@@ -303,7 +303,7 @@ async function build(){
         blind:['Blind seat','The inner post has a closed socket. The steel pin slides in from the opposite side.','End gap','0.18 mm'],
         inner:['Post root','The post grows directly from the printed rim wall.','Root blend','R0.50 mm'],
         gap:['Tread clearance','The centered tread clears the rotating body. Inspect the full range with the section slider.','Minimum at end float','1.27 mm'],
-        pickup:['Hub pickup','The magnet pockets open toward the carrier. The solid skin faces the Hall sensor.','Pole pairs','16']
+        pickup:['Hub pickup','The 9042 slides in through the hex. A 2.85 mm resin web separates it from the shaft. The fixed TMAG5273 reads the rotating field.','Magnet','6 × 2.5 mm']
       }[k];
       labels(spec[0],spec[1],[[spec[2],spec[3]],['Section','Millimeters']]);
     }
@@ -311,7 +311,7 @@ async function build(){
       [['Pieces shown',items.length],['Triangles',items.reduce((a,e)=>a+e.obj.geometry.index.count/3,0).toLocaleString()]]);
     if(mode==='exploded')labels('P60 · separation',
       k==='roller'?'The pin withdraws on its own axis. The two bronze sleeves leave their seats after the roller clears the posts.':
-      'The screws clear the plate before the pins withdraw. The rollers then lift radially. Separating the target illustrates the pre-bond parts.',
+      'The screws clear the plate before the pins withdraw. The rollers then lift radially. The 9042 slides out through the hex to show its fit before bonding.',
       [['Parts shown',items.length],['Roller core','Overmould stays attached']]);
   }
 
@@ -400,12 +400,12 @@ async function build(){
     $('Provenance').textContent=study?'First-contact estimate only. Peak stress remains mesh-sensitive. No impact rating.':
       'P60 · Nominal CAD. Check printed fits and runout before driving.';
     const handed=info.stations[station];
-    const part=({bolt:'screw',seat:'face-'+handed,outer:'face-'+handed,blind:'rim-'+handed,inner:'rim-'+handed,core:'core',pin:'rod',tread:'silicone',keys:'core',bearing:'bush',rolling:'bush',pickup:'target',
+    const part=({bolt:'screw',seat:'face-'+handed,outer:'face-'+handed,blind:'rim-'+handed,inner:'rim-'+handed,core:'core',pin:'rod',tread:'silicone',keys:'core',bearing:'bush',rolling:'bush',pickup:'magnet',
       dome:'drive',face:'face-'+handed,rim:'rim-'+handed,ear:'rim-'+handed})[option];
     const step=$('Step');
     step.href='/p60/'+(part?'parts/'+part:'P60-'+handed)+'.step';
     step.textContent=(part?part.split('-')[0]:'Assembly')+' STEP ↓';step.hidden=study;
-    const stl=part&&['rim','core','face','drive','target'].includes(part.split('-')[0]);
+    const stl=part&&['rim','core','face','drive'].includes(part.split('-')[0]);
     $('Stl').hidden=!stl;
     if(stl)$('Stl').href='/p60/parts/'+part+'.stl';
     $('Photo').hidden=study;
@@ -426,7 +426,7 @@ async function build(){
   async function open(key){
     requested=key;playback(false);
     const detail=key.startsWith('mesh-')?['mesh',key.slice(5)]:{gap:['cutaway','gap'],stress:['mesh','stress'],rolling:['cutaway','rolling'],dome:['assembled','dome'],
-      bearing:['cutaway','bearing'],keys:['cutaway','keys'],core:['mesh','core'],roller:['cutaway','roller'],
+      pickup:['cutaway','pickup'],bearing:['cutaway','bearing'],keys:['cutaway','keys'],core:['mesh','core'],roller:['cutaway','roller'],
       thread:['cutaway','bolt'],blind:['cutaway','blind'],support:['assembled','ear'],seat:['cutaway','seat'],
       face:['assembled','face'],preload:['animation','screws']}[key];
     if(['stress','drop'].includes(key)&&!analysis){

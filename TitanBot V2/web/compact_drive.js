@@ -38,12 +38,13 @@ function runningGear(group){
       const j=Number(tag.split('_').at(-1))-1;
       const {g}=rollers[i%2?(9-j)%9:j];
       part.position.sub(g.position);g.add(part);
-    }else if(/^(Axle_shaft|Target|Drive|Magnet|Wheel_nut)_/.test(tag))shaft.add(part);
+    }else if(/^(Axle_shaft|Drive|Magnet|Wheel_nut)_/.test(tag))shaft.add(part);
     else hub.add(part);
   }
   return s=>pivots.forEach(({hub,shaft,rollers,origin},i)=>{
     hub.rotation.y=s?.hubs[i]||0;
-    shaft.rotation.y=s?.shafts[i]||0;
+    // The visible 4195 output, magnet and wheel stay together downstream of gear play.
+    shaft.rotation.y=s?.hubs[i]||0;
     hub.position.y=origin.y+(i%2?-1:1)*(s?.axial_mm[i]||0);
     rollers.forEach(({g,axis},j)=>g.quaternion.setFromAxisAngle(axis,s?.rollers[i][j]||0));
   });

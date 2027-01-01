@@ -43,8 +43,8 @@ const views={
     [65,-51,-105],[48.5,0,42],44,[['Part','6SEPC560MW'],['Nominal','2 × 560 µF'],['Rated','6.3 V']]],
   mount:['4195 gearmotor','Front left · The blue cover encloses the motor and magnetic encoder. Its shape follows a related TT drawing. Measure the 4195 before cutting parts.',
     [149,151,91],[84,25,19],111,[['Motor','Lee’s 4195'],['Cover model','Ø25 × 22.2 mm'],['Connector','PHR-6 · 2 mm pitch']]],
-  feedback:['Dual quadrature','The 4195 shaft carries the printed drive flange. Its 32 alternating magnets pass the fixed Hall sensor. The other wheel and deck are hidden.',
-    [122,108,88],[75,24,24],149,[['Motor','576 counts/rev assumed'],['Hub','64 counts/rev'],['Sweep clearance','≥ 0.64 mm']]],
+  feedback:['Backlash detection','The 4195 counts motor rotation. The fixed TMAG5273A1 reads a single 9042 magnet inside the drive. During reversal, motor travel alone earns no wheel distance.',
+    [122,108,88],[75,24,24],149,[['Motor','576 counts/rev assumed'],['Hub','64 sectors/rev'],['Hall radius','8.066 mm']]],
   cooler:['Twin bonded sinks','The printed tray surrounds both AG01 heat sinks. Remove the tray before lifting a regulator.',
     [-157,-88,124],[-97,0,59],127,[['Sinks','2 × 10 × 10 × 6.5 mm'],['Film','0.075 mm']]],
   power:['Power converters','Two AG01 boards flank the Pololu 2850 motor regulator. Check voltage and temperature on hardware.',
@@ -53,7 +53,7 @@ const views={
   drive:['Live drive','Escape stops the drive. After checking the jaws, choose 50 g pickup to watch the loaded fingers. The test ends in link loss.',
     [-410,-610,475],[0,0,53],630,[]],
   built:['Compact chassis','Inspect the mounted circuits, controller pins and wheel hardware. Open PCB to separate the layers of any board.',
-    [-248,-480,355],[-10,0,65],391,[['Rear extension','21 mm'],['P60 wheels','9 rollers each'],['Upper deck','285 × 86 mm'],['Drive','4195 · dual quadrature']]],
+    [-248,-480,355],[-10,0,65],391,[['Rear extension','21 mm'],['P60 wheels','9 rollers each'],['Upper deck','285 × 86 mm'],['Drive','4195 · rotor + hub']]],
   guard:['Rear controls','Four through-bolts clamp the guard to a local stiffener. Toggle the levers to inspect the nominal power path.',
     [-233,-77,188],[-132,0,60],110,[['Guard body','10.5 g estimate'],['Travel','25°'],['Guard width','78 mm']]],
   service:['Harness access','Select a port or trace a circuit across the installed boards. Inspect inner copper in the PCB tab.',
@@ -380,8 +380,8 @@ async function mount(){
   }
   const filters={
     controller:/^Base\/(B10_|ESP32_S3_1U_|DevKit_)|^AQ_(?!plug|crimp|ferrule)/,
-    mount:/^(FL\/(TT_|PH|Axle_shaft|Drive_|Target_|Magnet_)|AH0[12]-FL|AH_FL_|Pickup\/FL|Hall\/FL|Header_FL|Plug_FL|Pin_FL)/,
-    feedback:/^(FL\/(TT_|PH|Axle_|Magnet|Drive_|Target_)|AH0[12]-FL|AH_FL_|Pickup\/FL|Hall\/FL|Decoder\/F|Axle\/F|.*_ENCF|.*_FL$|.*_FL\.)/,
+    mount:/^(FL\/(TT_|PH|Axle_shaft|Drive_|Magnet_)|AH0[12]-FL|AH_FL_|Pickup\/FL|Hall\/FL|Header_FL|Plug_FL|Pin_FL)/,
+    feedback:/^(FL\/(TT_|PH|Axle_|Magnet|Drive_)|AH0[12]-FL|AH_FL_|Pickup\/FL|Hall\/FL|Decoder\/F|Axle\/F|.*_ENCF|.*_FL$|.*_FL\.)/,
     tap:/^AK_JAW_R_|^Base\/MG90D_.*_1$|^Base\/MG90D_pigtail_1_|^AZ_W0(48|49|50)_|^ServoPlug_2$/,
     power:/^(AF01|AG_|AU0[23]|Base\/(Monitor|R2850)|Post\/(L|M|S|MON|SENSE)\/|AF08|AF09|Probe\/[PQ][234]|Dock\/NT[234])/,
     cooler:/^(AF01|Probe\/[PQ][234]|Dock\/NT[234]|AG_|AU|Base\/(Blower|R2850|Impeller)|Post\/(L|M|S)\/)/,
@@ -421,6 +421,7 @@ async function mount(){
     for(const m of parts){
       let name=m.name;
       m.visible=!filters[id]||filters[id].test(name);
+      if(id==='feedback' && $('hubReveal').getAttribute('aria-pressed')==='true' && /^FL\/Drive_/.test(name))m.visible=false;
       if(id==='tap'&&tapFace==='joints'&&name.endsWith('_seal'))m.visible=false;
       if(picked){
         const socket=name.startsWith('Post/');
@@ -536,11 +537,12 @@ async function mount(){
     $('afFacts').replaceChildren(...metrics.map(([k,v])=>{
       const d=document.createElement('div'),b=document.createElement('b');b.textContent=v;d.append(k,b);return d;
     }));
-    for(const [panel,visible] of Object.entries({afDrive:live,afSwitch:id==='guard',akPanel:id==='tap',motorPanel:id==='mount',demoPanel:id==='demo',
+    for(const [panel,visible] of Object.entries({afDrive:live,afSwitch:id==='guard',akPanel:id==='tap',motorPanel:id==='mount',hubPanel:id==='feedback',demoPanel:id==='demo',
       builtViews:id==='built',qHarness:service,afLinks:deck,afNetLabel:deck||service,afNet:deck||service}))
       $(panel).hidden=!visible;
     all('[data-af]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.af===id)));
     if(id==='mount')motorLabels();
+    if(id==='feedback')hubToggle(false);
     if(id==='tap'){
       $('akNote').textContent=tapViews[tapFace][3];
       $('akPhoto').href=tapFace==='mark'?'/studio/tapAK.png':'/studio/jointAK.png';
@@ -597,6 +599,20 @@ async function mount(){
     orbit.target.set(...(full?target:top?[3,0,51]:[-108,-18,44]));
     if(full){cam.position.z+=lift*.69;orbit.target.z+=lift*.69}
     orbit.update();resize();
+  };
+
+  function hubToggle(reveal){
+    $('hubReveal').setAttribute('aria-pressed',String(reveal));
+    $('hubReveal').textContent=reveal?'Show drive carrier':'Reveal magnet';
+  }
+  $('hubReveal').onclick=()=>{
+    const reveal=$('hubReveal').getAttribute('aria-pressed')!=='true';
+    hubToggle(reveal);
+    trace();
+    renderer.shadowMap.needsUpdate=true;
+    const [eye,target,span]=reveal?[[88,94,32],[60.4,48.1,20],26]:views.feedback.slice(2,5);
+    frame(new T.Vector3(...target),span,new T.Vector3(...eye));
+    $('afHint').textContent=reveal?'Carrier hidden · Magnet and pickup at installed positions':'Drag to orbit · Scroll to zoom · Right-drag to pan';
   };
 
   function motorLabels(){

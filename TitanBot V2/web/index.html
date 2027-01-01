@@ -106,6 +106,20 @@
             <button value="j1" title="Inspect the five-position host socket beneath AA01">J1 socket</button>
           </div>
           <div id="afFacts"></div>
+          <section id="hubPanel" hidden>
+            <div class="afActions" role="group" aria-label="Encoder inspection">
+              <button id="hubReveal" aria-pressed="false">Reveal magnet</button>
+            </div>
+            <div class="afActions">
+              <a href="#wheel-pickup">Magnet section →</a>
+              <a href="/p60/pickup.csv" download>Field sweep ↓</a>
+            </div>
+            <p>One 6 × 2.5 mm diametric magnet per wheel. Bond it inside the printed drive before installing the motor shaft.</p>
+            <div class="afActions">
+              <a href="/p60/parts/drive.step" download>Drive STEP ↓</a>
+              <a href="/Hub.kicad_pcb" download>Pickup PCB ↓</a>
+            </div>
+          </section>
           <section id="motorPanel" hidden>
             <div class="afActions" role="group" aria-label="Motor camera">
               <button value="cradle">Mount</button>
@@ -260,6 +274,7 @@
               <div>Front sonar <output id="demoRange"></output></div>
             </div>
             <div id="demoWheels"><div class="demoLegend"><span>ID</span><span>Shaft</span><span>rpm</span><span>Motor / Hub</span></div></div>
+            <div id="demoLash" title="Difference between simulated rotor angle referred to the output and wheel angle. Assumed 5 degree total play.">Gear play <output id="demoGearAngle"></output></div>
             <div id="demoError">Tracking error <output id="demoOffset"></output></div>
             <button id="demoLive">Take live control →</button>
             <a href="/compact-demo.json" download>Simulation frames ↓</a>

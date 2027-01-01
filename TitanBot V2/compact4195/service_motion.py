@@ -94,7 +94,7 @@ def component(p):
         corner, tag = n.split("/")
         if tag.startswith("PH ") and not tag.startswith(("PH header", "PH blade")):
             return corner+".PH"
-        if tag.startswith(("TT_", "PH header", "PH blade", "Drive_", "Target_", "Wheel_nut_", "Magnet_", "Axle_shaft")):
+        if tag.startswith(("TT_", "PH header", "PH blade", "Drive_", "Wheel_nut_", "Magnet_", "Axle_shaft")):
             return "base"
         if tag.startswith("Wheel_screw_"):
             return corner+".retainer"

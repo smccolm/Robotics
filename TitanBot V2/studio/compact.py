@@ -344,7 +344,7 @@ for key,pos,target,lens in [*views,*portraits]:
     if key=="feedback":
         for o in scene.objects:
             if o.type in ("MESH","FONT","CURVE") and o!=ground:
-                o.hide_render=not o.name.startswith(("FL/TT_","FL/PH","FL-M","FL-H","ENCF","Header_ENCF","Plug_ENCF","Axle/F","Decoder/F","Hall/FL","Pickup/FL","FL/Magnet","FL/Target_","FL/Drive_","FL/Axle_","AH01-FL"))
+                o.hide_render=not o.name.startswith(("FL/TT_","FL/PH","FL-M","FL-H","ENCF","Header_ENCF","Plug_ENCF","Axle/F","Decoder/F","Hall/FL","Pickup/FL","FL/Magnet","FL/Drive_","FL/Axle_","AH01-FL"))
     if key=="motorAZ":
         for o in scene.objects:
             if o.type not in ("MESH","FONT","CURVE") or o==ground:continue

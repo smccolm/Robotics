@@ -71,7 +71,7 @@ fs.mkdirSync('.cache',{recursive:true});
       const status=await inspect();
       assert(status.same);
       assert.deepEqual(status.leads,harness);
-      assert.equal(status.wheels,4*88);
+      assert.equal(status.wheels,4*56);
       return status;
     };
     const assembly=await check();

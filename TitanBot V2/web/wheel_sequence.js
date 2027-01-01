@@ -5,7 +5,7 @@ const ease=x=>clamp(x)**2*(3-2*clamp(x));
 const phase=(t,a,b)=>ease((t-a)/(b-a));
 export const pitch=.4, engagement=1.85;
 export const chapters=[
-  [0,'Build the pickup','Seat the 32 alternating discs in the blind pockets. Close the target against the drive plate.'],
+  [0,'Bond the 9042','Insert one 6 mm diametric magnet through the hex face. Seat it flat with a 0.10 mm bond line. Allow full cure before fitting the shaft.'],
   [5,'Locate the drive','Seat the three steel nuts and align the socket with the double-flat shaft. The carrier stays on the motor during wheel service.'],
   [10,'Seat the sleeves','Fit the two bronze sleeves in each overmoulded roller. Keep the bore clear.'],
   [15,'Load the rollers','Slide the nine roller assemblies radially into the one-piece rim. The silicone stays keyed to its core.'],
@@ -27,7 +27,7 @@ export function assemblyPose(t){
   return {
     screws, plate:52*(1-phase(t,31,36)), carrier:34*(1-phase(t,29,33)),
     socket:25*(1-phase(t,7,10)), nuts:12*(1-phase(t,5,7)),
-    target:20*(1-phase(t,2,5)), poles:8*(1-phase(t,0,2)),
+    magnet:22*(1-phase(t,0,5)),
     pins:Array.from({length:9},(_,i)=>39*(1-phase(t,21+i*.65,23.8+i*.65))),
     rollers:34*(1-phase(t,15,21)), bushes:8*(1-phase(t,10,15)),
     driver:index>=0&&index<3?{index,lift:94*(1-phase(s,0,1)+phase(s,5,6))}:null,
@@ -41,7 +41,7 @@ export function explodedPose(t){
   return {
     screws:Array(3).fill(103*phase(t,0,.22)),plate:52*phase(t,.18,.39),
     carrier:34*phase(t,.13,.45),socket:25*phase(t,.51,.88),
-    nuts:12*phase(t,.5,.84),target:20*phase(t,.51,.81),poles:8*phase(t,.81,1),
+    nuts:12*phase(t,.5,.84),magnet:22*phase(t,.63,1),
     pins:Array(9).fill(39*phase(t,.38,.63)),
     rollers:34*phase(t,.63,.86),bushes:8*phase(t,.86,1)
   };
@@ -63,7 +63,6 @@ export function displacement(part,state){
     return [-Math.sin(a)*state.rollers,Math.cos(a)*state.rollers,
       kind==='bush'?(part.name.startsWith('Inner')?-1:1)*state.bushes:0,0];
   }
-  const extra={shaft:state.socket,drive:0,nut:state.nuts,target:state.target,
-    magnet:state.target-state.poles};
+  const extra={shaft:state.socket,drive:0,nut:state.nuts,magnet:-state.magnet};
   return [0,0,-state.carrier-extra[kind],0];
 }

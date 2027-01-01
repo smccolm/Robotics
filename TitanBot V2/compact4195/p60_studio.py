@@ -9,7 +9,7 @@ from .viewer_release import HERE, FAB
 SHOP=HERE/"print-wheel"
 PARTS=SHOP/"parts"
 HANDS={"FL":"FL-RR","FR":"FR-RL","RL":"FR-RL","RR":"FL-RR"}
-COLORS=dict(rim="#303940",face="#e8eceb",drive="#343d45",target="#444c50",
+COLORS=dict(rim="#303940",face="#e8eceb",drive="#343d45",
     magnet="#a3abb1",rod="#b5bec4",screw="#aab6c0",nut="#bbc5cd",shaft="#bfc9ce",
     core="#424e55",silicone="#318e77",bush="#cd9449")
 METAL={"magnet","rod","screw","nut","shaft","bush"}
@@ -36,12 +36,8 @@ def local(hand):
         key=kind+"-"+hand if kind in ("rim","face") else kind
         return dict(name=f"{name}_{i+1}",kind=kind,key=key,index=i,
                     pose=(np.eye(4) if m is None else m)[:3].round(12).ravel().tolist())
-    for name,kind in (("Rim","rim"),("Face","face"),("Drive","drive"),("Target","target"),("Axle_shaft","shaft")):
+    for name,kind in (("Rim","rim"),("Face","face"),("Drive","drive"),("Magnet","magnet"),("Axle_shaft","shaft")):
         yield item(name,kind)
-    for i in range(32):
-        m=rz(i*pi/16)
-        m[:2,3]=m[:2,0]*8.375
-        yield item("Magnet","magnet",i,m)
     for i in range(3):
         m=rz(2*pi*i/3)
         m[:2,3]=m[:2,1]*13.55

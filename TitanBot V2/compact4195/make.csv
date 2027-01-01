@@ -69,8 +69,6 @@ AM01,Camera carrier,1,Blu Lava Black,Gauge the cured spline before printing. Con
 AM03,Pan spline gauge,1,Blu Lava Black,Print adjacent to carrier trial in matching orientation. Check the three fits and record the selected profile.,31.917,12.0,4.02,1104.5172,,AM03.step,AM03.stl,In house
 AF08,Monitor mount,1,Tough resin,"Print, gauge and tap M2",,,,,,cad/MonitorSupport.step,,In house
 AF09,Monitor foot film,1,9472LE,Cut 5.8 x 12.2 mm and verify support retention,,,,,,,,In house
-H4195,Blind socket spindle,4,17-4 PH H1150,Check double flat and gauge M1.6 x 0.35,,,,,,cad/DriveStud.step,,PCBWay RFQ
-R4195,Hub multipole ring,4,Bonded magnetic composite,ID 13 OD 20.5 depth 1.6 including bond. 16 axial pole pairs,,,,,,cad/FL-Station.step,,Mainrich Magnets RFQ
 AH-FL,FL mount,1,Tough resin,Print and gauge,,,,,,cad/FL-Cradle.step,,In house
 AH-FR,FR mount,1,Tough resin,Print and gauge,,,,,,cad/FR-Cradle.step,,In house
 AH-RL,RL mount,1,Tough resin,Print and gauge,,,,,,cad/RL-Cradle.step,,In house

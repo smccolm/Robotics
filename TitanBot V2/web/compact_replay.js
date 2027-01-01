@@ -83,6 +83,9 @@ export function replayView(run,log,draw,aim){
     const delta=yaw-startYaw*deg;
     ring.visible=turning;
     sweep.geometry.setDrawRange(0,6*Math.max(0,Math.min(360,Math.round(delta))));
+    const offsets=a.shafts.map((r,j)=>(r-a.hubs[j])*deg);
+    const most=offsets.reduce((best,v,j)=>Math.abs(v)>Math.abs(offsets[best])?j:best,0);
+    $('demoGearAngle').textContent=['FL','FR','RL','RR'][most]+'  '+offsets[most].toFixed(2)+'°  /  ±2.5°';
     $('demoPhase').textContent=turning?'Pivot · '+delta.toFixed(1)+'°':labels[a.phase][+(i>=lastTurn)];
     const goal=mix(a.goal,b.goal,f);
     $('demoOffset').textContent=(1000*Math.hypot(goal[0]-s.pose[0],goal[1]-s.pose[1])).toFixed(1)+' mm';

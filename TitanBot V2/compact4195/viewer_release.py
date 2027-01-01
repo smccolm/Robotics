@@ -44,7 +44,7 @@ def assets(reference):
     for hand in ("FL-RR","FR-RL"):
         for file in (f"P60-{hand}.step",hand+"-tread.csv"):
             paths["/p60/"+file]=SHOP/file
-    for file in ("shopping.csv","p60-outer.csv","p60-inner.csv","spin.json"):
+    for file in ("shopping.csv","pickup.csv","p60-outer.csv","p60-inner.csv","spin.json"):
         paths["/p60/"+file]=SHOP/file
     paths["/service4195.js"]=ROOT/"web/service4195.js"
     paths["/flex4195.js"]=ROOT/"web/flex4195.js"
@@ -104,7 +104,8 @@ def vehicle_sources():
 def vehicle_files():
     return {(ROOT/p).resolve() for p in ("../Simulation/dynamics.py","compact4195/print-wheel/working-load.csv","compact_demo.py","rig.py","lab.py","wheel_drive.py","mecanum.py","design.py","regulated.py",
         "local_plant.py","verified_pwm.py","series_pack.py","imu_trials.py","meter.py","sonar.py",
-        "compact4195/vehicle.py","compact4195/firmware/dual.h","journal_drag.py",
+        "compact4195/vehicle.py","compact4195/hub.py","compact4195/print-wheel/pickup.csv",
+        "compact4195/firmware/dual.h","compact4195/firmware/hub.h","compact4195/firmware/axle.cpp","compact4195/firmware/frame.h","journal_drag.py",
         "compact4195/p60_studio.py","compact4195/studio/compact-wheels.json")}
 
 def drop_files():

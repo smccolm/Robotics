@@ -26,7 +26,7 @@ def mesh(path):
 def verify():
     results={p.name:mesh(p) for p in sorted(CAD.glob("*.stl"))}
     (OUT/"mesh.json").write_text(json.dumps(results,indent=2)+"\n")
-    assert len(results)==8
+    assert len(results)==7
     assert all(r["error"]<.002 and not (r["open_edges"] or r["duplicate_edges"] or r["degenerate"])
                for r in results.values())
 
@@ -34,9 +34,7 @@ def layout(hand):
     key=HANDS[hand]
     for tag in ("drive","rim-"+key,"face-"+key):
         yield tag,tag,load(tag)
-    yield "target","target",load("target")
-    for n,disc in enumerate(ring(load("magnet").translate((8.375,0,0)),32)):
-        yield ("pole-N-" if n%2==0 else "pole-S-")+str(n+1),"magnet",disc
+    yield "magnet","magnet",load("magnet")
     for k,tag in (("screw","screw"),("nut","nut")):
         for n,part in enumerate(bolts(load(k))):
             yield tag+"-"+str(n+1),tag,part
@@ -48,11 +46,11 @@ def layout(hand):
 def export(hand):
     name="P60-"+HANDS[hand]
     build=cq.Assembly(name=name)
-    cache=OUT.parents[1]/".cache"/"P60"
+    cache=OUT.parents[1]/".cache"/"P60-9042"
     cache.mkdir(exist_ok=True)
     volumes={}
     for key,tag,p in layout(hand):
-        color=dict(target="gray23",magnet="gray70",core="lightsteelblue",bush="goldenrod",rod="gray50",screw="gray65",
+        color=dict(magnet="gray70",core="lightsteelblue",bush="goldenrod",rod="gray50",screw="gray65",
                    nut="gray60",silicone="gray12",drive="gray34").get(tag,"ivory" if tag.startswith("face") else "gray26")
         build.add(p,name=key,color=cq.Color(color))
         volumes[tag]=volumes.get(tag,0.)+load(tag).Volume(1.e-7)
@@ -65,7 +63,7 @@ def export(hand):
     loaded=cq.importers.importStep(str(filename))
     n=len(loaded.solids().vals())
     print(name,n,volumes,flush=True)
-    assert n==87
+    assert n==55
 
 if __name__=="__main__":
     if "mesh" in sys.argv:verify()

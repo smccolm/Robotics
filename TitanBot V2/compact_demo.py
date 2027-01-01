@@ -96,11 +96,11 @@ class Heading:
         self.device.tick(ms)
 
 
-def command(t, reference, xy, heading):
+def command(t, reference, xy, heading, preview=12):
     pos, _, angle, rate, label = reference
-    # Preview velocity by 120 ms to compensate motor lag. The position
+    # Preview velocity (default 120 ms) to compensate motor lag. The position
     # error and AV heading feedback still use the current sample.
-    lead = target(min(END,t+12))[1]
+    lead = target(min(END,t+preview))[1]
     gain = 12 if label in ("Settle","Square corner","360° pivot") else 11
     vx, vy = lead + gain*(pos-xy)
     yaw = heading.yaw

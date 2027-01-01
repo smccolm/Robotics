@@ -1,1 +1,1 @@
-PASS 90 phase/lash cases, 720 starts/reversals, signed sonar, stall, CRC, address, boot, phase, wrap, sequence and timeout checks
+PASS 90 phase/lash cases, 720 starts/reversals, 9042 X/Y, dropout, saturation, jump, status, jitter, signed sonar, stall, CRC, address, boot, phase, wrap, sequence and timeout checks

@@ -87,10 +87,11 @@ def inspect(hand,mode):
             test("bearing feed "+str(i),insertion,placed["core"])
             test("misaligned bush "+str(i),insertion.translate((0,.1,0)),placed["core"],fault=True)
     if mode=="face":
-        target=load("target")
-        test("bond gap",drive,target,.099)
-        test("magnet pocket",target,load("magnet").translate((8.375,0,0)))
-        test("closure",drive,load("magnet").translate((8.375,0,0)),.2)
+        magnet=load("magnet")
+        test("magnet bond",drive,magnet,.099)
+        test("magnet swept entry",drive,tube(3.,-15.15,12.).val(),.099)
+        test("shaft separation",magnet,socket_tool(2.7,3.7,-30,-18.2).val(),3.04)
+        test("off center magnet",drive,magnet.translate((.2,0,0)),fault=True)
         # Sample the axial approach, including final engagement.
         for dz in (6,3.,1.5,.5,.15,0.):
             item=face.translate((0,0,dz))

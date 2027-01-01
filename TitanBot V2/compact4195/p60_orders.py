@@ -27,7 +27,7 @@ def orders():
     retired={"D057","D063","D062","D059","K01-cap","L08-screw","H4195","R4195"}
     make=[r for r in rows(HERE/"make.csv") if r[0] not in retired and not r[0].startswith("O0")]
     for name,qty in (("rim-FL-RR",2),("rim-FR-RL",2),("face-FL-RR",2),("face-FR-RL",2),
-                     ("drive",4),("target",4),("core",36),("silicone",36),("coupon",1)):
+                     ("drive",4),("core",36),("silicone",36),("coupon",1)):
         p=cq.importers.importStep(str(PARTS/(name+".step"))).val()
         box=p.BoundingBox()
         cast=name=="silicone"

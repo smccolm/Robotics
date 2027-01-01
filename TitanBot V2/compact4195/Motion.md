@@ -6,7 +6,7 @@
 
 | Check | Result |
 | --- | --- |
-| Coverage | 52 reversible operations, 2,586 sampled poses, 14,281,031 triangles, 93 flexible leads |
+| Coverage | 52 reversible operations, 2,586 sampled poses, 14,128,255 triangles, 93 flexible leads |
 | Chassis and jackets | No unclassified moving solid crossings. No negative cable gaps flagged in the installed pose or sampled service sequence. |
 | Installed bend | B12 coax reaches 10.20 mm against the provisional 18 mm radius. Verify a formed route and actual ferrule straight length before release. |
 | All poses | 17 of 93 leads below their provisional radius in at least one pose, including the coax. 46 installed gap findings below 0.25 mm and 212 in the additional review band. |

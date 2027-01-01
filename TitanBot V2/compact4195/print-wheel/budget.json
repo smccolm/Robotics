@@ -1,10 +1,10 @@
 {
-  "mass_g": 62.61153828863078,
-  "resin_g": 36.82910751037654,
+  "mass_g": 62.346263433934425,
+  "resin_g": 36.2221844546023,
   "silicone_g": 12.541376631876556,
-  "cost_CAD": 23.2691,
-  "without_discs_CAD": 18.3411,
-  "cart_CAD": 217.656,
+  "cost_CAD": 19.2998,
+  "without_magnet_CAD": 18.3198,
+  "cart_CAD": 190.776,
   "MR52_cost_for_four_CAD": 114.0,
   "bush_cost_for_four_CAD": 52.136
 }

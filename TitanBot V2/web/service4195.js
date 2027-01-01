@@ -245,7 +245,7 @@ function gravityBench({scene,chassis,frame,draw,cam,orbit,getWidth},parts,gravit
     for(const m of parts){
       const member=m.name.startsWith('Dock/'+key+'/');
       const selected=member&&!/\/(header|pin\d+)$/.test(m.name);
-      if(!member&&m.name!=='AF01'&&!/^[FR][LR]\/(Roller|Rim|Wheel_|Face|Axle|Core|Outer|Inner|Drive|Pin|Target|Magnet)/.test(m.name))continue;
+      if(!member&&m.name!=='AF01'&&!/^[FR][LR]\/(Roller|Rim|Wheel_|Face|Axle|Core|Outer|Inner|Drive|Pin|Magnet)/.test(m.name))continue;
       const clone=m.clone();
       clone.matrixAutoUpdate=false;
       clone.matrix.copy(m.matrixWorld);clone.visible=true;
@@ -300,7 +300,7 @@ export async function studies(demo,read){
   const at=i=>(i*demo.dt).toFixed(2)+' s';
   const charts={
     timing:['Front left · motor / hub (rev)',demo.frames.map((s,i)=>[s.motor576[0]/576,s.hub64[0]/64,
-      at(i)+' · '+s.motor576[0]+' motor / '+s.hub64[0]+' hub edges']),'compact-demo.json','Motor (576 per turn) · Hub (64 per turn)'],
+      at(i)+' · '+s.motor576[0]+' motor / '+s.hub64[0]+' hub sectors']),'compact-demo.json','Motor (576 per turn) · Hub (64 per turn)'],
     sonar:['Front echo · cm',demo.frames.map((s,i)=>[s.cm,null,at(i)+' · '+s.echo+' µs · age '+(s.age/1000).toFixed(1)+' ms']),'compact-demo.json','Front distance · zero indicates no echo'],
     heat:['Junction temperature · °C',thermal.map(s=>[+s.logic_C,+s.servo_C,'Ambient '+s.ambient+' °C · Efficiency '+s.eff+' · h '+s.h+' W/m²K · cyclic '+(+s.cyclic_ok?'pass':'fail')]),'converters.csv','Logic · Servo'],
     scope:['Lowest supply voltage · V',dc.map(s=>[+s.min_servo_V,+s.min_logic_V,s.ocv_V+' V pack · VM '+s.VM_A+' A · '+(s.failures||'pass')]),'monitor-corners.csv','Servo · Logic']

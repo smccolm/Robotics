@@ -3,7 +3,7 @@
 
 namespace q4195 {
 // Positive sequence 00, 01, 11, 10, 00. Swap the corresponding A/B pair
-// at the service connector if positive hub rotation counts down.
+// only at the motor if forward counts down. Hub leads are I2C.
 inline int8_t edge(uint8_t old, uint8_t now) {
     static const int8_t gray[16]={0,1,-1,2,-1,0,2,1,1,2,0,-1,2,-1,1,0};
     return gray[4*old+now];

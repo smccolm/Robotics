@@ -73,8 +73,7 @@ P60-rim-FL-RR,P60 rim-FL-RR,2,ABS-like V3.0 Pro,SLA. Verify coupon fits after cu
 P60-rim-FR-RL,P60 rim-FR-RL,2,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,57.0459,56.2744,28.2242,18507.4556,,parts/rim-FR-RL.step,parts/rim-FR-RL.stl,Home fabrication
 P60-face-FL-RR,P60 face-FL-RR,2,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,56.4633,56.2318,8.786,4428.5897,,parts/face-FL-RR.step,parts/face-FL-RR.stl,Home fabrication
 P60-face-FR-RL,P60 face-FR-RL,2,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,56.4633,56.2318,8.786,4428.5897,,parts/face-FR-RL.step,parts/face-FR-RL.stl,Home fabrication
-P60-drive,P60 drive,4,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,32.9,32.9,22.45,5325.5258,,parts/drive.step,parts/drive.stl,Home fabrication
-P60-target,P60 target,4,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,20.3,20.3,1.5,242.6542,,parts/target.step,parts/target.stl,Home fabrication
+P60-drive,P60 drive,4,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,32.9,32.9,22.45,5026.2844,,parts/drive.step,parts/drive.stl,Home fabrication
 P60-core,P60 core,36,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,6.08,6.08,25.7,486.5452,,parts/core.step,parts/core.stl,Home fabrication
 P60-silicone,P60 silicone,36,Smooth-Sil 960,Overcast on keyed core. Test cure first.,10.4,10.4,24.0,1114.789,,parts/silicone.step,,Home fabrication
-P60-coupon,P60 coupon,1,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,42.0,32.0,8.0,3772.9093,,parts/coupon.step,parts/coupon.stl,Home fabrication
+P60-coupon,P60 coupon,1,ABS-like V3.0 Pro,SLA. Verify coupon fits after curing.,42.0,32.0,8.0,3791.4203,,parts/coupon.step,parts/coupon.stl,Home fabrication

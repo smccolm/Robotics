@@ -8,6 +8,7 @@ from wheel_drive import Drive
 from functools import lru_cache
 from dataclasses import replace
 from .viewer_release import read
+from .hub import Reader
 
 
 @lru_cache(maxsize=1)
@@ -42,6 +43,7 @@ class Feedback:
         self.channels=[SimpleNamespace(count=0,travel=0,motor=0,hub=0,dir=0,
             seeking=False,ramp=0,origin=0,loaded=0,rpm=0,previous=0) for i in r.q]
         r.encoders=self.channels
+        self.readers=[Reader(1 if i%2==0 else -1) for i in range(len(r.q))]
         self.play=dict((i,q) for i,q,_ in r.play_indices)
         self.supply=r.drive_supply
 
@@ -51,7 +53,7 @@ class Feedback:
             shaft=r.d.qpos[r.q[i]]
             load=shaft+r.d.qpos[self.play[i]] if i in self.play else shaft
             ch.motor=round(shaft*576/math.tau)
-            hub=round(load*64/math.tau)
+            hub=self.readers[i].measure(load)
             ch.travel+=abs(hub-ch.hub)
             ch.count=ch.travel*20//64
             ch.hub=hub
@@ -83,14 +85,15 @@ class Feedback:
 class StudioBench(Bench):
     def wheelset(self):
         drive=super().wheelset()
-        # Nut-clamped register. The two encoder estimates follow this same
-        # output shaft. Backlash upstream of the gearbox remains unmeasured.
+        # The first angle is rotor motion referred through the nominal gear
+        # ratio. The second is the actual output, magnet and clamped wheel.
+        # Use the existing play joint for 5 deg full gearbox lash (assumed).
         from .p60_studio import mount,HANDS
         # Match the installed shaft heights relative to the 15.15 mm datum.
         offsets=tuple(mount(corner)[2,3]-15.15 for corner in HANDS)
         level=replace(drive.level,realized=offsets) if drive.level else None
         drive=replace(drive,level=level,wheels=tuple(
-            replace(w,free=0.,seat=0.,phase=0.,offset=0.,dr=0.,travel=0.) for w in drive.wheels))
+            replace(w,free=math.radians(2.5),seat=0.,phase=0.,offset=0.,dr=0.,travel=0.) for w in drive.wheels))
         return P60Drive(**vars(drive))
 
     def fit_supply(self,seed):
@@ -104,11 +107,11 @@ class StudioBench(Bench):
             r.wrench_probe.journal_mm=1.
             r.wrench_probe.thrust_mm=1.30
         # Contact compliance on the tread alone. At rest the 4-corner mean
-        # is 0.171 mm vs 0.176 mm in the phase-zero 6 MPa column study.
+        # is 0.1756 mm vs 0.176 mm in the phase-zero 6 MPa column study.
         for n in r.roll_ids.ravel():
             start=r.m.body_geomadr[n]
             end=start+r.m.body_geomnum[n]
-            r.m.geom_solref[start:end,0]=.028
+            r.m.geom_solref[start:end,0]=.01825
             r.m.geom_solimp[start:end,:3]=[.87,.96,.0005]
         supply=r.drive_supply
         supply.vm=supply.setpoint=supply.low=supply.high=5.
@@ -127,7 +130,10 @@ def replay():
     from compact4195.viewer_build import read,put
     from compact4195.viewer_release import vehicle_sources
     def steer(t,reference,xy,heading):
-        axes=course.command(t,reference,xy,heading)
+        # Begin taking up play before the lateral launch. Keep the ordinary
+        # 120 ms preview in curves and during the stationary pivot.
+        preview=16 if reference[-1] in ("Square corner","Strafe") else 12
+        axes=course.command(t,reference,xy,heading,preview=preview)
         # Arrest residual rotation during the stationary entry and exit.
         if reference[-1]=="360° pivot" and reference[2]>math.tau-.10:
             axes[2]=max(-.8,min(.8,(reference[3]+20*(reference[2]-heading.yaw)+.31*(reference[3]-heading.rate))/1.52))

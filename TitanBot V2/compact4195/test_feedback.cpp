@@ -1,4 +1,5 @@
 #include "firmware/dual.h"
+#include "firmware/hub.h"
 #include "../src/sonar.h"
 #include <cassert>
 #include <cstdio>
@@ -18,7 +19,40 @@ void send(Link &l, uint8_t seq, uint32_t ms, int count=0, bool active=false, int
     if(fault==1)p[6]^=1;
     for(auto b:p)l.feed(b,'F',ms,active);
 }
+// Feed actual integer X/Y readings through the same decoder the AVR uses.
+static bool measure(Hub &h,Counter &c,double turns,bool right){
+    double a=turns*6.283185307179586;
+    const double phi=atan2(.12,8.065), x=10972*cos(a),y=22842*sin(a);
+    return h.sample(c,lround(x*cos(phi)+y*sin(phi)),lround(y*cos(phi)-x*sin(phi)),right);
+}
 int main(){
+    for(bool right:{false,true}){
+        for(int direction:{1,-1}){
+            Hub h;
+            Counter out;
+            for(int i=0;i<=400;++i){
+                assert(measure(h,out,direction*i/40.,right));
+                assert(abs(delta(out.value,0)-lround((right?-1:1)*direction*64*i/40.))<=1);
+            }
+            assert(delta(out.value,0)==direction*(right?-640:640));
+            assert(!h.sample(out,0,0,right));
+            assert(!h.sample(out,32767,0,right));
+            assert(!measure(h,out,.25,right));
+        }
+    }
+    Hub check;
+    Counter count;
+    uint8_t data[]={0x25,0x14,0,0,0,0,0};
+    for(uint8_t status:{0,3,17}){
+        data[6]=status;
+        assert(!check.decode(count,data,false));
+    }
+    data[6]=1;
+    assert(check.decode(count,data,false) && !count.value);
+    for(int i=0;i<500;++i){
+        assert(measure(check,count,(.50+(i%2?.04:-.04))/64.,false));
+        assert(count.value==0);
+    }
     Counter physical[4];
     for(int i=0;i<4;++i)physical[i].value=10+i;
     physical[3].fault=true;
@@ -89,6 +123,9 @@ int main(){
     for(int lash:{0,4,8,12,16})for(int phase=0;phase<9;phase++)for(int orientation:{-1,1}){
         Wheel w;
         int shaft=0,load=0,bin=0,now=0;
+        Hub sensor;
+        Counter sensed;
+        assert(measure(sensor,sensed,phase/576.,false));
         for(int turn=0;turn<8;++turn){
             int dir=(turn%2?-1:1)*orientation;
             w.drive(dir*.75f,now);
@@ -96,7 +133,9 @@ int main(){
                 int dm=dir*(w.seeking?3:10);
                 shaft+=dm;
                 load=std::max(shaft-lash,std::min(load,shaft));
-                int next=int(floor((load+phase)/9.));
+                assert(measure(sensor,sensed,(load+phase)/576.,false));
+                int next=delta(sensed.value,0);
+                assert(abs(next*9-load)<=10);
                 assert(w.update(dm,next-bin,now+=10));
                 if(next==bin && w.seeking)assert(fabsf(w.duty())<=.30f);
                 bin=next;
@@ -107,5 +146,5 @@ int main(){
         }
         runs++;
     }
-    printf("PASS %d phase/lash cases, %d starts/reversals, signed sonar, stall, CRC, address, boot, phase, wrap, sequence and timeout checks\n",runs,runs*8);
+    printf("PASS %d phase/lash cases, %d starts/reversals, 9042 X/Y, dropout, saturation, jump, status, jitter, signed sonar, stall, CRC, address, boot, phase, wrap, sequence and timeout checks\n",runs,runs*8);
 }

@@ -32,7 +32,7 @@ def schedule():
             ph=name+".PH"
             for i,(net,pin) in enumerate(zip(["GND","A","B","V33"],[2,3,4,1]),1):
                 add(f"{ph}.{i}",f"{end}.J{j}.{pin}",net,28,name+"-M",pin,130)
-            for i,(net,pin) in enumerate(zip(["GND","V33","B","A"],[2,1,4,3]),1):
+            for i,(net,pin) in enumerate(zip(["GND","V33","SCL","SDA"],[2,1,4,3]),1):
                 add(f"{name}.Hub.J1.{i}",f"{end}.J{j+1}.{pin}",net,28,name+"-H",pin,105)
             for i in (1,2):
                 p=deck[name,i]
@@ -159,7 +159,7 @@ def procurement():
         "https://mgchemicals.com/products/adhesives/thermally-conductive-adhesives/high-thermal-conductivity-adhesive/")
     add("AV03","SFE-M2-12-N",1,"IMU 12 mm screw","Accu","https://www.accu.co.uk/")
     add("AX-U","ATTINY1616-SSNR",2,"Axle U1")
-    add("HA-U","TMAG5110B2AQDBVR",4,"Hub U1")
+    add("HA-U","TMAG5273A1QDBVR",4,"Hub U1","LCSC C3716049",url="https://www.lcsc.com/product-detail/C3716049.html")
     add("AX-C1","GRM155R71C104KA88D",6,"C1 axle and hub 100n")
     add("AX-C2","GRM155R61A105KE15D",2,"Axle C2 1u")
     add("AX-R","RC0402FR-074K7L",8,"Hub pullups R1 to R4")
@@ -200,8 +200,6 @@ def procurement():
         make.append(dict(id=name,item=part,quantity=q,material=material,route=route,solid=file,supplier=source))
     new("AF08","Monitor mount",1,"Tough resin","Print, gauge and tap M2","cad/MonitorSupport.step","In house")
     new("AF09","Monitor foot film",1,"9472LE","Cut 5.8 x 12.2 mm and verify support retention","","In house")
-    new("H4195","Blind socket spindle",4,"17-4 PH H1150","Check double flat and gauge M1.6 x 0.35","cad/DriveStud.step")
-    new("R4195","Hub multipole ring",4,"Bonded magnetic composite","ID 13 OD 20.5 depth 1.6 including bond. 16 axial pole pairs","cad/FL-Station.step","Mainrich Magnets RFQ")
     for k in ["FL","FR","RL","RR"]:
         new("AH-"+k,k+" mount",1,"Tough resin","Print and gauge",f"cad/{k}-Cradle.step","In house")
     for k,n in [("CoolingTray",1),("SocketCarrier",1),("BridgeShim",2),("ImuSpacer",1)]:

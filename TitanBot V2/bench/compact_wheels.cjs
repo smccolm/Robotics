@@ -22,7 +22,7 @@ const fs=require('node:fs');
  const view=async mode=>{await p.locator('[data-wheel="'+mode+'"]').click();await p.locator('[data-wheel="'+mode+'"][aria-pressed="true"]').waitFor()};
  const option=key=>p.locator('#wheelOptions button[value="'+key+'"]').click();
  await option('ear');await shot('ear');
- assert.match(await el('wheelReadings').innerText(),/62.61 g/);
+ assert.match(await el('wheelReadings').innerText(),/62.35 g/);
  assert.equal(await el('wheelStep').getAttribute('href'),'/p60/parts/rim-FL-RR.step');
  await option('dome');await shot('dome');
  await el('wheelPhoto').click();await el('azPhoto').waitFor();
@@ -51,6 +51,11 @@ const fs=require('node:fs');
  for(const key of ['outer','inner','roller','gap','keys','bearing','blind','pickup','axle','bolt','seat']){
    await option(key);
    assert.equal(await el('wheelSlice').inputValue(),'0',key);
+   if(key==='pickup'){
+     assert.equal(await el('wheelStep').getAttribute('href'),'/p60/parts/magnet.step');
+     assert.equal(await el('wheelStl').isVisible(),false);
+     await shot('pickup');
+   }
    const reference=await sectionImage();
    await set('wheelSlice',-.75);
    const rear=await sectionImage();
@@ -106,12 +111,17 @@ const fs=require('node:fs');
  });
  await set('wheelAt',0);
  const seated=await matrices();
- assert.equal(Object.keys(seated).length,88);
+ assert.equal(Object.keys(seated).length,56);
+ assert.deepEqual(Object.keys(seated).filter(n=>/^Magnet|Target/.test(n)),['Magnet_1']);
+ const lift=p=>p.Magnet_1[14]-p.Drive_1[14]-seated.Magnet_1[14]+seated.Drive_1[14];
  for(const t of [150,330,500,700,930,1000]){
    await set('wheelAt',t);
    const parts=await matrices();
    assert.ok(parts.Wheel_screw_1[14]>seated.Wheel_screw_1[14]);
    assert.deepEqual(parts.Rim_1,seated.Rim_1);
+   if(t<=500)assert.ok(Math.abs(lift(parts))<.001);
+   if(t>630)assert.ok(lift(parts)>0 && lift(parts)<=22.001);
+   if(t===1000)assert.ok(Math.abs(lift(parts)-22)<.001);
    assert.deepEqual(parts.Roller_1,parts.Core_1);
  }
  await set('wheelAt',0);assert.deepEqual(await matrices(),seated);
