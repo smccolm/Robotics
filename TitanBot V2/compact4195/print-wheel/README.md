@@ -4,9 +4,9 @@
 
 ![Turbine hubcap on the left wheel](hubcap.png)
 
-**White turbine hubcap.** The retaining plate now carries nine swept vanes, nine rounded through-vents, a raised perimeter bead and a smooth recessed center. The [paired prints](pair.png) show the mirrored vanes on the front-left plate at left and the front-right plate at right. The hubcap and the stops print together. No extra hardware is needed. The crown stands 1.43 mm above the previous face. The design adds 0.60 g and about C$0.02 of resin per wheel. At uniform density the CAD centroid is within 0.001 mm of the rotation axis. Cure distortion and paint can change the actual balance.
+**Black turbine hubcap.** The retaining plate now carries nine swept vanes, nine rounded through-vents, a raised perimeter bead and a smooth recessed center. The [paired prints](pair.png) show the mirrored vanes on the front-left plate at left and the front-right plate at right. The hubcap and the stops print together. No extra hardware is needed. The crown stands 1.43 mm above the previous face. The design adds 0.60 g and about C$0.02 of resin per wheel. At uniform density the CAD centroid is within 0.001 mm of the rotation axis. Cure distortion and paint can change the actual balance.
 
-The deep teal center in the [three-quarter render](assembled.png) is an optional paint finish. For a single white print, leave it bare. If painting, fill only the flat well inside the circular lip after post-cure. Keep the vents, three screw seats and back of the plate clear. Support the back where possible and keep supports off the pin stops and register.
+The [three-quarter render](assembled.png) shows a satin black hubcap with a polished black center. Print both hands in black resin. Keep the three screw seats, vents and back of the plate clear. Support the back where possible and keep supports off the pin stops and register.
 
 [Left front or right rear STEP](P60-FL-RR.step) · [Right front or left rear STEP](P60-FR-RL.step) · [Supplier list with pack quantities](shopping.csv) · [Calculated totals](budget.json)
 

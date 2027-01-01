@@ -6,7 +6,7 @@ import math
 import sys
 import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
-from cap_datums import FIELD_R, FIELD_Z
+from cap_datums import FIELD_R, FIELD_Z, CAP_LINEAR
 P=Path(__file__).parent
 out=P/"print-wheel"
 cache=P.parent/".cache"/"P60-9042"
@@ -35,10 +35,10 @@ def material(name,c,metal=0.,rough=.38):
     b.inputs["Roughness"].default_value=rough
     return m
 steel=material("Steel",(.35,.38,.42),.85,.29)
-ivory=material("Porcelain white",(.81,.84,.83),rough=.275)
-enamel=material("Optional deep teal paint",(.003,.057,.055),rough=.23)
+cap=material("Satin black",CAP_LINEAR,rough=.28)
+polish=material("Polished black centre",CAP_LINEAR,rough=.22)
 def paint_field(mesh):
-    # Paint only the flat disc inside the white lip.
+    # Polish only the flat disc inside the lip.
     v=np.empty((len(mesh.vertices),3),np.float32)
     mesh.vertices.foreach_get("co",v.ravel())
     f=np.empty((len(mesh.polygons),3),np.int32)
@@ -46,7 +46,7 @@ def paint_field(mesh):
     inside=(np.abs(v[:,2]-FIELD_Z)<.0001)&(np.hypot(v[:,0],v[:,1])<=FIELD_R+.0001)
     indices=inside[f].all(axis=1).astype(np.int32)
     assert indices.sum()>10
-    mesh.materials.append(enamel)
+    mesh.materials.append(polish)
     mesh.polygons.foreach_set("material_index",indices)
 graphite=material("Graphite",(.048,.060,.071))
 bronze=material("Bronze",(.55,.30,.10),.74,.32)
@@ -56,7 +56,7 @@ def part(path):
     label=path.stem.split("-")[0]
     bpy.ops.wm.stl_import(filepath=str(path))
     obj=bpy.context.active_object
-    m=dict(face=ivory,core=graphite,drive=graphite,magnet=steel,inner=bronze,outer=bronze,
+    m=dict(face=cap,core=graphite,drive=graphite,magnet=steel,inner=bronze,outer=bronze,
            rim=graphite,silicone=tread).get(label,steel)
     obj.data.materials.append(m)
     if label=="face":paint_field(obj.data)
@@ -111,7 +111,6 @@ for hand,x in (("FL-RR",-31),("FR-RL",31)):
     obj=bpy.context.active_object
     obj.rotation_euler[0]=0
     obj.location=(x,0,-30.-min(v[2] for v in obj.bound_box))
-    if x>0:obj.data.materials[1]=ivory
 sc.render.resolution_x=2000
 sc.render.resolution_y=996
 shot("pair",(0,-92,153),133,(0,0,-25))

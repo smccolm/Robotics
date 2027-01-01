@@ -1,5 +1,6 @@
 """Verify and package the P60 printable and bought geometry."""
 from .print_inspect import *
+from .cap_datums import CAP_COLOR
 from pathlib import Path
 
 def mesh(path):
@@ -51,8 +52,9 @@ def export(hand):
     volumes={}
     for key,tag,p in layout(hand):
         color=dict(magnet="gray70",core="lightsteelblue",bush="goldenrod",rod="gray50",screw="gray65",
-                   nut="gray60",silicone="gray12",drive="gray34").get(tag,"ivory" if tag.startswith("face") else "gray26")
-        build.add(p,name=key,color=cq.Color(color))
+                   nut="gray60",silicone="gray12",drive="gray34").get(tag,"gray26")
+        finish=cq.Color(CAP_COLOR) if tag.startswith("face-") else cq.Color(color)
+        build.add(p,name=key,color=finish)
         volumes[tag]=volumes.get(tag,0.)+load(tag).Volume(1.e-7)
         if hand==-1 and not tag.startswith(("face","rim")):
             p.exportStl(str(cache/(key+".stl")),tolerance=.012,angularTolerance=.14,relative=False)

@@ -172,7 +172,7 @@ async function build(){
     const surface=m(color,info.metal.includes(kind)?.76:.03,kind==='silicone'?.54:.31);
     materials[kind]=kind==='face'?[surface,paint]:kind==='bush'?sleeve:surface;
     const cut={core:'#83bedb',rim:'#6388b2',drive:'#3aabac',silicone:'#418077',
-      face:'#e8ece5',bush:'#ebb956',rod:'#c5d4e1',magnet:'#e6936d',nut:'#d49e68'};
+      face:info.colors.face,bush:'#ebb956',rod:'#c5d4e1',magnet:'#e6936d',nut:'#d49e68'};
     cross[kind]=m(cut[kind]||'#ccd1d7',.08,.55);
   }
   const meshInk=new T.MeshBasicMaterial({color:'#72ebde',wireframe:true,transparent:true,
@@ -286,8 +286,8 @@ async function build(){
     if(mode==='assembled')labels('P60 · '+positions[station],
       ({ear:'The smooth pin sits in a blind rear seat. The front plate closes the opposite end.',
        dome:'The 18 mm hex transfers torque. A single diametric magnet fits inside the drive, behind the hex face.',
-       face:'Nine integral stops on the back capture the pins. The flat center is optional teal paint on white resin.'})[k]||
-       'Nine keyed silicone rollers run on paired bronze sleeves. Three recessed screws clamp the one-piece rim and white turbine plate to the drive flange.',
+       face:'Nine integral stops on the back capture the pins. The satin black vanes surround a polished black center.'})[k]||
+       'Nine keyed silicone rollers run on paired bronze sleeves. Three recessed screws clamp the one-piece rim and black turbine plate to the drive flange.',
        [['Hand',info.stations[station]],['Wheel mass',info.inertia.assembly_g.toFixed(2)+' g'],
         ['Pin','Ø2 × 30 mm'],['Rollers','9 × '+(hand>0?'+':'−')+'45°'],['Hardware','3 × M2 × 25']]);
     if(mode==='cutaway'){

@@ -4,7 +4,7 @@ const frames=[
   ['compactAF','Full build','Compact V2 · 4195','The complete chassis with the camera, jaws, controls and all four wheel assemblies fitted.','built'],
   ['wheelCompact','Wheel','Front left wheel','Nine smooth steel pins sit behind the removable turbine plate. Three recessed M2 screws secure the P60 assembly.','wheel'],
   ['wheelDome','Drive side','Drive flange and pickup','A printed socket drives the hex register. The printed drive houses one Radial Magnets 9042. See the pickup cutaway for its seat.','dome'],
-  ['wheelRoot','Hubcap','Turbine plate','Nine stops capture the pins. The smooth teal recess is optional paint on the printed white plate.','root'],
+  ['wheelRoot','Hubcap','Turbine plate','Nine stops capture the pins. The black plate has satin vanes and a polished center.','root'],
   ['wiringAF','Deck','Deck wiring','The roof and its leads are lifted away. Follow the motor pairs below the deck and the three servo runs at the front.','entry'],
   ['pcbAF','PCB','AF01 control deck','The etched copper, plated bores and mask openings come from the installed four-layer deck. Separate the layers to follow an internal connection.','pcb'],
   ['controllerB10','Controller','ESP32-S3-DevKitC-1U','B10 · N16R8. The external antenna lead is unplugged here to expose the socket. Component placement follows Espressif’s v1.1 drawing.','controller'],

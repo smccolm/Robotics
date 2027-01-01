@@ -3,13 +3,13 @@ from hashlib import sha256
 from math import pi, sin, cos, sqrt
 import json
 import numpy as np
-from .cap_datums import FIELD_Z, FIELD_R
+from .cap_datums import FIELD_Z, FIELD_R, CAP_COLOR
 from .viewer_release import HERE, FAB
 
 SHOP=HERE/"print-wheel"
 PARTS=SHOP/"parts"
 HANDS={"FL":"FL-RR","FR":"FR-RL","RL":"FR-RL","RR":"FL-RR"}
-COLORS=dict(rim="#303940",face="#e8eceb",drive="#343d45",
+COLORS=dict(rim="#303940",face=CAP_COLOR,drive="#343d45",
     magnet="#a3abb1",rod="#b5bec4",screw="#aab6c0",nut="#bbc5cd",shaft="#bfc9ce",
     core="#424e55",silicone="#318e77",bush="#cd9449")
 METAL={"magnet","rod","screw","nut","shaft","bush"}
@@ -130,7 +130,7 @@ def build(blobs,put):
         geometry[key][-1]=split
         print(key,len(faces),flush=True)
     w=dict(variant="P60",geometry=geometry,parts=parts,stations=HANDS,colors=COLORS,
-           metal=sorted(METAL),field="#0c4544",normals=normals,cad=revision(),sha256=sha256(b).hexdigest(),
+           metal=sorted(METAL),field=CAP_COLOR,normals=normals,cad=revision(),sha256=sha256(b).hexdigest(),
            inertia=inertia(parts["FL-RR"],shapes))
     (FAB/"wheels.bin").write_bytes(b)
     put("compact-wheels",w)
