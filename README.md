@@ -1,5 +1,7 @@
 # Robotics
 
+**TitanBot Compact V2** · [4195 / P60 baseline and full design specification](TitanBot%20V2/compact4195/baseline/README.md) · [Cost, mass and performance report (PDF)](TitanBot%20V2/compact4195/baseline/output/pdf/Compact-4195-baseline.pdf)
+
 A working reference for 11 robotics projects, from the early tethered Sumobots to the SparkBot V2 and TitanBot chassis. Choose a project below or open a particular design, program or tutorial directly.
 
 **[Mechanical library](docs/parts.md)** · **[Video field notes](docs/videos.md)** · **[Source and software index](docs/sources.md)** · **[Reproduce the checks](docs/review.md)**

@@ -1,5 +1,9 @@
 # Compact V2 · 4195 engineering build
 
+**[4195 / P60 design baseline](baseline/README.md)** · [Cost and mass report (PDF)](baseline/output/pdf/Compact-4195-baseline.pdf) · [Interactive breakdown](http://127.0.0.1:8790/baseline/report.html)
+
+The report fixes the budget and specification at design commit `9816000`. It records the physical tests still required.
+
 [Protected MJ1 battery and removable bay](Battery.md) · [Y22 CAD](Y22.step) | [Printable gate](cad/Y12.stl) | [85 × 77 mm hatch](cad/Y11.step) | [Plate study](studio/hatch.json) | [Keel](cad/Y01.step) · [Installation and removal](Y22.mp4). Use the current studio order lists. Charging is off-board only and pending hardware qualification.
 
 

@@ -37,6 +37,9 @@ def assets(reference):
        /am-motion.json /am-fit.json /am-sweep.csv
        /compact/Camera.md /compact/AM01.stl /compact/AM02.step /compact/AM03.stl"""
     paths={url:reference[url] for url in common.split()}
+    for name in ("report.html","report.css","report.js","data.js","compactAF.png",
+                 "output/pdf/Compact-4195-baseline.pdf"):
+        paths["/baseline/"+name]=HERE/"baseline"/name
     from .p60_studio import SHOP, PARTS
     for f in PARTS.iterdir():
         if f.suffix in (".stl",".step"):
@@ -84,7 +87,7 @@ def assets(reference):
     return paths
 
 def digest(p):
-    return sha256(p.read_bytes()).hexdigest() if p.suffix in (".bin",".png",".stl",".mp4") else stamp(p)
+    return sha256(p.read_bytes()).hexdigest() if p.suffix in (".bin",".png",".stl",".mp4",".pdf") else stamp(p)
 
 def sources():
     # Check the authored design and the immutable reference components used

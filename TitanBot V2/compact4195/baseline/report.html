@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TitanBot Compact V2 · 4195 / P60 design baseline</title>
+<link rel="stylesheet" href="report.css">
+<script defer src="data.js"></script>
+<script defer src="report.js"></script>
+</head>
+<body>
+<nav aria-label="Report sections">
+  <a href="#overview">Overview</a><a href="#design">Specification</a>
+  <a href="#systems">Subassemblies</a><a href="#prices">Price sheet</a>
+  <a href="output/pdf/Compact-4195-baseline.pdf">Baseline PDF ↓</a>
+  <a href="http://127.0.0.1:8790/">Local studio ↗</a>
+</nav>
+<main>
+<noscript>Enable JavaScript for line items and design links, or open the baseline PDF.</noscript>
+<section id="overview">
+  <div class="folio"><span>TitanBot &nbsp; / &nbsp; Compact V2 &nbsp; / &nbsp; 4195 + P60</span><span>01 &nbsp; Budget</span></div>
+  <div class="intro">
+    <div><h1>Design baseline</h1>
+      <p>1 January 2027 &nbsp; · &nbsp; Design <a data-file="./">9816000</a></p>
+      <p>One complete robot with the protected MJ1 pack, four P60 wheels and 13 custom boards. Prices are estimates in Canadian dollars. The prototype awaits physical testing.</p>
+      <div class="links"><a data-file="README.md">Engineering specification</a><a data-file="studio/buy.csv">Buy list</a><a data-file="studio/make.csv">Make list</a></div>
+    </div>
+    <img id="hero" alt="Compact 4195 with the P60 wheels and upper control deck">
+  </div>
+  <div class="metrics" aria-live="polite">
+    <div>Robot with pack<b id="robot"></b></div>
+    <div>Installed estimate<b id="est"></b></div>
+    <div>Simulation mass<b id="sim"></b></div>
+    <div>First purchase<b id="first"></b></div>
+  </div>
+  <div class="tools screen">
+    <label>Probe, C$ each <input id="probe" type="number" min="0" step="any"></label>
+    <label>Motor, g each <input id="motor" type="number" min="0" step="any"></label>
+    <select id="order" aria-label="Order rows">
+      <option value="cost">Highest cost</option><option value="weight">Heaviest</option>
+      <option value="extra">Largest lot premium</option>
+    </select>
+    <button id="reset">Reset baseline</button>
+  </div>
+  <p class="screen" id="mode"></p>
+  <table class="summary">
+    <thead><tr><th>Subassembly</th><th>Cost, C$</th><th>Mass, g</th><th>Extra for full lots, C$</th></tr></thead>
+    <tbody id="summary"></tbody><tfoot id="total"></tfoot>
+  </table>
+  <p class="screen">Select a row to inspect its costs, mass assumptions and design files. Bars compare rows within each column.</p>
+  <h2>What the first purchase includes</h2>
+  <p id="buy"></p>
+  <p id="basis"></p>
+  <p class="notice">The ten Semitec probes still need a quote. The baseline uses an out-of-stock listing at US$18 each. The 46 g motor estimate uses a different geared motor as a proxy. No finished hardware has been weighed.</p>
+  <p class="fine">US$1 = C$1.40. Totals use unrounded values. Assumes access to a printer, cut wire and shared consumables. Excludes labour, tools, moulds, rejects, further minimum orders, taxes and freight.</p>
+</section>
+<section id="design">
+  <div class="folio"><span>TitanBot &nbsp; / &nbsp; 4195 + P60 &nbsp; / &nbsp; 9816000</span><span>02 &nbsp; Specification</span></div>
+  <h2 class="heading">System specification</h2>
+  <p>The <a data-file="./">design archive</a> fixes the hardware, firmware and simulation inputs at the same revision. Use the <a data-file="studio/buy.csv">189 purchase rows</a> and <a data-file="studio/make.csv">76 fabrication rows</a> together. These include bench items and shared consumables. The <a data-file="connections.csv">connection schedule</a> identifies each installed interface.</p>
+  <h2>Electronics &amp; fabrication</h2>
+  <p>Eight layouts produce 13 boards per robot with 35 µm copper per layer. Dimensions below are the <a data-file="lots.csv">procurement dimensions</a> in mm. HA uses a four-up panel. Fill and cap the AG01 thermal vias. Confirm the panel, revised layouts and supplier quotes before ordering.</p>
+  <div class="scroll"><table class="boards">
+    <thead><tr><th>Board</th><th>Qty</th><th>Layers</th><th>Size, mm</th><th>Design and manufacturing files</th></tr></thead>
+    <tbody id="boards"></tbody>
+  </table></div>
+  <h2>Power &amp; four-motor endurance</h2>
+  <p>The sealed 3S1P pack is rated at 10.8 V, 3.50 Ah typical and 10 A continuous. The <a data-file="studio/battery.json">300 ms design pulse</a> reached 41.56 W and 3.77 A at the pack. The overload case reached 48.00 W and 4.39 A. The simulated controller trip setting is 4.5 A. Charger Y50 is a GlobTek GTM91128LI3C1000T00, 12.6 V at 1 A, for off-board use pending qualification.</p>
+  <table class="runtime">
+    <thead><tr><th>Simulated duty</th><th>Load basis</th><th>Minutes</th></tr></thead>
+    <tbody>
+      <tr><td>Continuous forward</td><td>8.23 W average, all four wheels above 75 rpm</td><td>≈ 247</td></tr>
+      <tr><td>Heavier drive load</td><td>1 A on 5 V motor rail plus electronics, fan and servo hold</td><td>≈ 160</td></tr>
+      <tr><td>Drive demo</td><td>37.16 s loop, 8.02 W mean and 10.42 W peak</td><td>250.5</td></tr>
+      <tr><td>Drive with gripper</td><td>Same course with repeated 6 s gripper cycles</td><td>184.0</td></tr>
+    </tbody>
+  </table>
+  <p class="fine">The <a data-file="battery.py">runtime model</a> uses 3.35 Ah and repeats each load to cutoff. Forward travel extrapolates just 304 samples at 10 ms after 1 s of acceleration, averaging 0.248 m/s. Load, surface, cell condition and cutoff change these projections.</p>
+  <h2>Qualification status</h2>
+  <p>The <a data-file="Motion.md">60-operation service study</a> found no unclassified moving solid crossings or negative cable gaps in 3,402 sampled poses. Fifteen leads fall below provisional bend radii. The 862-pose battery sweep gives nominal minimum wheel gaps of 10.52 mm for the pack, 7.67 mm for the hatch and 4.72 mm for the frame. Verify fit under load.</p>
+  <p class="notice"><strong>Prototype on hold.</strong> The <a data-file="print-wheel/README.md">200 mm drop analysis</a> ends during initial compression. Survival remains unproven. The <a data-file="first-article.csv">first-article record</a> is blank. Powered drive stays inhibited. Motor, heat, harness, pack and charger qualification remain open.</p>
+  <div class="links"><a data-file="Studio.md">Studio guide</a><a data-file="studio/release.json">Original manifest</a><a data-file="checks/">Test evidence</a><a data-file="Service.md">Assembly order</a><a data-file="firmware/">Axle firmware</a><a data-file="../src/">Host firmware</a></div>
+</section>
+<section id="systems">
+  <div class="folio"><span>TitanBot &nbsp; / &nbsp; 4195 + P60 &nbsp; / &nbsp; 9816000</span><span>03 &nbsp; Hardware</span></div>
+  <h2 class="heading">Mechanical assemblies &amp; harness</h2>
+  <div id="mechanical" class="groups"></div>
+  <h2>Mass reconciliation</h2>
+  <p id="difference"></p>
+  <div class="links"><a data-file="vehicle.py">Vehicle model</a><a data-file="studio/compact-demo.json">Drive record</a><a data-file="studio/compact-wheels.json">Wheel manifest</a></div>
+</section>
+<section id="electronics">
+  <div class="folio"><span>TitanBot &nbsp; / &nbsp; 4195 + P60 &nbsp; / &nbsp; 9816000</span><span>04 &nbsp; Electronics</span></div>
+  <h2 class="heading">Power, controls &amp; sensing</h2>
+  <div id="electrical" class="groups"></div>
+  <h2>How mass was allocated</h2>
+  <p>Mass combines mesh volumes, board layer areas, routed lengths, specifications and allowances. Densities in g/cm³ are G10 1.80, FR4 1.85, copper 8.96, steel 7.85, resin 1.12, nylon 1.02, acetal 1.41 and foam 0.35. Servo leads count with servos, RF cable with control, pack leads with Y22, XT30 contacts with wiring and the four magnets with the wheels.</p>
+  <p class="fine">Frozen design &nbsp; <a data-file="./" id="sha"></a></p>
+</section>
+<section id="prices" class="screen">
+  <div class="folio"><span>TitanBot &nbsp; / &nbsp; 4195 + P60</span><span>Worksheet</span></div>
+  <h2 class="heading">Price sheet</h2>
+  <p>Change a unit price to compare a quote with this baseline. Grouped allowances and PCB costs keep their original proportions. The full wheel pack stays at C$190.78. Changes last until reset or reload. The PDF always shows the saved baseline.</p>
+  <div class="tools"><a href="#overview">Return to totals ↑</a><button id="restore">Reset baseline</button><strong id="scenario"></strong></div>
+  <div class="scroll"><table class="prices">
+    <thead><tr><th>Part or group</th><th>Basis</th><th>Qty</th><th>Unit price</th><th>Total, C$</th></tr></thead>
+    <tbody id="inputs"></tbody>
+  </table></div>
+</section>
+</main>
+</body>
+</html>
