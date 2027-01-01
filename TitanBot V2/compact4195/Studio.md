@@ -4,6 +4,8 @@ The [studio](http://127.0.0.1:8790/) runs on loopback. Start `python lab.py` fro
 
 ## Inspect this build
 
+Select **[Baseline](http://127.0.0.1:8790/baseline/report.html)** for the [frozen specification](baseline/README.md), [printable report](baseline/output/pdf/Compact-4195-baseline.pdf) and adjustable cost and mass estimates. The report opens separately so the studio retains its current view.
+
 - **[Battery](http://127.0.0.1:8790/#view-battery)** shows the sealed MJ1, printed end gates and 85 × 77 mm side-fastened hatch. Select **Gate build** to see both 49 mm crown pads, eight captive nuts and the fixed end screws, then **Installation** for the battery swap. Enable **Wheels** to compare the withdrawal path with all four installed wheels. The power graph has its own clock. [Assumptions and results](Battery.md).
 
 - **[Wheel assemblies](http://127.0.0.1:8790/#wheel-assembled)** uses 56 solids per station including the motor shaft. FL and RR share a hand. FR and RL share its mirror. The hubcap captures nine smooth pins. Select **Hubcap** to download its matching print. [P60 shop instructions](print-wheel/README.md) cover the fit coupon, stock hardware, cast tread and outstanding print trials.
