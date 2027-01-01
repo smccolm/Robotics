@@ -1,6 +1,6 @@
-# Compact 4195 · Y22 protected battery and slide bay
+# Compact 4195 · Y22 protected battery and underside service hatch
 
-[Open Battery](http://127.0.0.1:8790/#view-battery) · [Install and remove, 1080p](Y22.mp4) · [26-solid bay STEP](Y22.step) · [Purchase list](studio/buy.csv) · [Make list](studio/make.csv)
+[Open Battery](http://127.0.0.1:8790/#view-battery) · [Install and remove, 1080p](Y22.mp4) · [32-solid bay STEP](Y22.step) · [Purchase list](studio/buy.csv) · [Make list](studio/make.csv)
 
 Reviewed 2027-01-01. Prototype design, pending physical fit, electrical and charger qualification. The module is purchased sealed. There is no cell assembly, welding, separate protection board or internal cutaway for the user to reproduce.
 
@@ -20,23 +20,46 @@ The [$24 PowerStream PST-P2012-L3](https://www.powerstream.com/li-chargers-3-cel
 
 **Charging hold.** Nominal electrical match only. Confirm the charger's complete CV tolerance, termination and restart behavior with the pack supplier and verify the Canadian approval marks, tip polarity and finished harness before use. The charger uses a single-use locking tip. Specify 5.5 × 2.1 mm, a short insulated Y51 adapter terminated in Y52 XT30U-M and a recessed B39 XT30U-F on the battery. Have a qualified battery shop terminate and test the leads. The two-wire pack exposes no temperature sense or balance port. Cell balancing is unverified. Never rely on the protection trip for normal termination. Remove the pack to charge away from the robot. Follow the manufacturer's instructions and [Health Canada guidance](https://www.canada.ca/en/health-canada/services/household-products/battery-safety/lithium-ion.html).
 
-## Installation
+## Fabrication and first assembly
 
-Use a service stand. Restrain the chassis and index the wheels as shown. Support the module, connector bodies and loose hardware throughout. The camera isolates the bay, omitting the operator, fixtures and surrounding chassis. The collision study includes those chassis parts.
+The service opening goes through the [Y01 keel](cad/Y01.step). Route the [Y11 hatch](cad/Y11.step) from the same 3 mm G10 sheet. Round and seal the cut edges. The hatch sits below the keel. The underside screw heads reach 6 mm below the keel, leaving about 8.8 mm to level ground at the nominal wheel radius. Verify loaded ride height and obstacle clearance on the actual chassis.
 
-1. With MAIN off, inspect insulation and verify polarity. Pre-fit the side and crown pads to the guides and the end pads to the fixed stop and keeper. Place the sealed battery on Y11 with its corner outlet toward the bay opening. The service label in the preview is a project identifier.
-2. Slide the supported skid 115 mm into the guides. Guide the loose XT30-F above the pack and keep the harness half clear. Fit the padded keeper. Insert each pin from below and seat its E-ring fully in the groove. Check both rings and retention before mating.
-3. Hold the two connector bodies with insulated service grips. Move the harness half through its 10 mm stroke. Verify seating, strain relief, free wheel rotation and absence of trapped leads. For removal isolate first, separate the housings, release rings and pins, withdraw the keeper and support the skid as it comes out. Never pull on the leads. Prove grip access and the service tool on a dummy pack before live use.
+Print one [Y12 gate frame](cad/Y12.stl) in tough resin using millimetres. [STEP source](cad/Y12.step). Two end gates, return webs, side guides and mounting lugs share one print. The checked STL has 45,480 triangles with two oppositely oriented incident faces at every edge. Support the outer faces, keep the nut seats clear, wash through the relief holes and gauge the part after curing. Check the full print for flatness. The padded frame measures 80 by 92.5 by 26.7 mm before installation.
 
-The [CAD model](battery_cad.py) uses the supplier's **maximum 72 × 58 × 21 mm** envelope. Y13 is 0.50 × 54 × 20 mm, Y14 is 48 × 1.50 × 19 mm and Y16 is 3 × 54 × 2.50 mm including backing. Nominal free gaps at maximum size are 0.50 mm per side, 0.30 mm at the crown and 0.25 / 0.50 mm at the ends. Gauge each delivered lot and select padding to prevent rattle and chafe without loading cells or the protection circuit. Inspect retention under vibration and shock. End-stop fastening, pins, clip retention and pack support under impact require physical proof.
+1. Trial-fit a nut in a pocket before committing to the frame. The [DIN 985 reference envelope](https://www.hardwarespecialty.com/Product/910683) is 5.5 mm across flats and 4 mm high. Confirm the purchased lot. Each hex seat is 5.8 mm across flats by 4.2 mm deep, with a 3.9 mm through relief. The locknut bears against the G10. The print restrains rotation.
+2. Finish the four side lug pilots to 2.50 mm and tap M3 before assembly. Fit Y13 side pads (0.5 by 54 by 20), Y14 end pads (46 by 1.5 by 12) and Y16 crown pads (3 by 54 by 2.5). All dimensions include backing in mm. Bond the 53 by 70 by 4.2 mm Y15 cushion centrally to Y11.
+3. Select **Gate build** in the studio. Support the frame upside down. Seat four Y17 nuts nylon collar first. Lay the bare keel onto the frame and fasten the four existing Y06 M3 by 8 screws into the tapped side lugs. The keel traps the nuts. Leave the frame in place during battery service.
+
+The 2027-01-01 Canadian hardware check found [M3NUTNYLOC10](https://ca.robotshop.com/products/3d-printing-canada-usa-3d-printing-canada-stainless-steel-metric-thread-nyloc-hex-nuts-m3-10-pack) and [M3X12SHCS10](https://ca.robotshop.com/products/3d-printing-canada-usa-stainless-steel-metric-thread-socket-head-cap-screw-m3-12-mm-10-pack) at C$0.95 per ten. Buy one pack of each for C$1.90 before tax and shipping. Four pairs consume C$0.76. This excludes resin, pads, G10 and machining. Test the nylon locking torque on a cured pocket coupon. Inspect for cracking or rounding and replace worn locknuts. Verify retention under vibration and shock before use.
+
+## Battery service
+
+Restrain the chassis upright on a stand with at least 115 mm clear below the keel for the modeled path. Leave the central opening and withdrawal side clear. Allow additional workspace for hands and tools. Prove the path with a dummy pack first. The animation assumes an operator supports the hatch, pack and loose parts. Its staged screws are held off to the sides.
+
+1. With MAIN off, inspect the insulation and verify polarity. Center the sealed MJ1 on the padded hatch with its lead exit toward negative X and negative Y as shown. Hold the loose XT30-F above the pack and park the harness half clear.
+2. Bring the supported hatch 112 mm horizontally below the wheels. Lift it 90 mm straight up through the 59.6 by 74.2 mm keel opening. Keep the wires within the opening. Start all four Y18 M3 by 12 socket screws by hand from below, then tighten evenly in a diagonal sequence. Each passes through 6 mm of G10 with nominally 2 mm beyond the locknut. Verify no trapped leads and free wheel rotation.
+3. Grip both XT30 bodies and mate the harness half through its 10 mm stroke. For removal isolate first, separate the housings, support the hatch, undo the screws, lower fully, then slide out beneath the wheels. Never pull on the leads.
+
+The [CAD model](battery_cad.py) uses the supplier's **maximum 72 by 58 by 21 mm** envelope with assumed corner radii. The centered opening gives 0.80 and 1.10 mm clearance per edge along X and Y. Inside the bay, the pads leave 0.50 mm per side, 0.25 mm per end and 0.30 mm at the crown. Gauge each lot and adjust padding to prevent rattle and chafe without squeezing the cells or protection circuit.
 
 The lead corner follows the product photographs. Exit datums, 1.8 mm jacket diameter, R8 bends, edge radii and connector envelopes are fit assumptions. The two modeled free spans are 44.03 and 49.03 mm. Include terminations and strain relief in a physical routing trial before the shop trims either stock lead. Electrical losses conservatively include all 80 mm of each supplied lead at elevated copper temperature, the separate 20 AWG harness, contacts, fuse, switch, monitor, board and conversion losses.
 
 ## What the sweeps establish
 
-The [battery sequence](studio/battery-service.json) uses the same 10 mm coupling stroke and flexible centerlines as the [chassis service sweep](Motion.md). The nine operations are reversible. The 788 poses include jacket checks at up to 0.5 mm travel between samples, plus swept rigid triangles. At the indexed wheel position the projected skid-to-wheel gap is **0.900 mm**. Both flexible leads clear the 7 mm bend screen at 7.265 and 7.817 mm minimum. Maximum centerline length drift is under 0.002 mm. The general chassis study still flags 15 unrelated leads for bend review.
+The old lateral path offered just 1.4 mm per side between nominal 30 mm radius wheels at X = +/-60.4 mm with a 58 mm pack. The new path keeps the pack between the wheel faces until it clears the treads underneath. No wheel indexing or removal is required.
 
-The rigid baseline identifies two intentional interferences at the retaining rings. A separate [mesh calculation](battery_service.py) opens each 1.70 mm throat over its 2 mm groove with 0.215 mm maximum movement per arm. It samples pin clearance every 0.01 mm through the snap and finds 0.018 mm minimum nominal radial clearance. The animation uses that motion. It does not predict spring forces, plastic deformation, fatigue, tolerance, hand access or tool interference. No other moving solid crossing or jacket overlap was flagged.
+| Conservative wheel gap in mm | FL | FR | RL | RR |
+| --- | ---: | ---: | ---: | ---: |
+| Pack, leads and plug | 10.521 | 10.527 | 10.521 | 10.527 |
+| Hatch and cushion | 6.644 | 6.686 | 6.686 | 6.644 |
+| Captive gates | 4.727 | 4.727 | 4.727 | 4.727 |
+| Hatch screws | 10.197 | 10.212 | 10.212 | 10.197 |
+
+The [calculation](battery_service.py) checks 50 removable solids per corner against a 30.01 mm swept cylinder extending outward from 46.17 mm off center. For each movement it bounds every triangle over the complete translation and uses the full outside diameter for rotating screws. The bounds cover every wheel angle, both directions and the entire travel. The fixed motor and drive hardware remain in the chassis collision scan. The 3 mm criterion applies to wheel clearance. Guide and cushion fits are listed separately above.
+
+The [battery sequence](studio/battery-service.json) shares nine reversible operations with the [chassis service sweep](Motion.md). The checker found no moving solid crossing or cable overlap across 862 poses. Rigid triangles sweep continuously. Flexible jackets are sampled at up to 0.5 mm travel. BAT1 and BAT2 bend radii reach 7.265 and 7.817 mm against a 7 mm target. The 0.141 mm BAT1 gap at its own XT30 collar needs inspection. Maximum centerline length drift stays under 0.002 mm. Fifteen other leads miss provisional bend targets somewhere in full chassis service.
+
+The separate three-stage gate fixture sweep found only the four intended Y06 pilot engagements. [Regression tests](test_battery.py) verify the nuts fit, cannot escape either face and cannot turn past 30 degrees. The screw animations use 0.5 mm lead per turn, with cylindrical thread envelopes in the rigid analysis. Fixture support, grip access, off-axis moves, manufacturing error, screw preload, resin creep, local keel flex and impact strength require physical checks. The course and wheel drop study retain their existing mass assumptions.
 
 ## Power and operating limits
 

@@ -1,9 +1,6 @@
 id,item,quantity,material,route,x_mm,y_mm,z_mm,volume_mm3,flat_area_mm2,solid,additional,supplier
 D003,Pillar40,8,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,40.0,1043.5756,,D003_Pillar40.step,,PCBWay RFQ
 D009,Fork support,2,Unfilled PEEK,"CNC per axle drawing, thread mill D009 after machining datums",10.2,27.6,8.5,2314.596,,D009_Fork_support.step,,Custom per drawing
-D016,End stop,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,2.0,24.0,2400.0,,D016_End_stop.step,D016_End_stop.stl,Custom per drawing
-D017,Quick keeper,1,PA12,"SLS or MJF, dye, finish bores after cooling",50.0,5.0,21.0,4810.9551,,D017_Quick_keeper.step,D017_Quick_keeper.stl,Custom per drawing
-D019,Detent pin,2,303 stainless,Swiss turn with retaining groove,8.0,8.0,30.0,339.6847,,D019_Detent_pin.step,,Custom per drawing
 D023,Permit pillar15,2,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,15.0,342.9599,,D023_Permit_pillar15.step,,PCBWay RFQ
 D025,Sonar base,1,PA12,"SLS or MJF, dye, finish bores after cooling",4.0,38.0,12.0,1824.0,,D025_Sonar_base.step,D025_Sonar_base.stl,Custom per drawing
 D028,ACM column,2,POM-C,"Cut rod to length. Face, drill and tap M3. Test thread strip and creep under preload.",6.0,6.0,23.0,562.912,,D028_ACM_column.step,,PCBWay RFQ
@@ -28,11 +25,12 @@ DW4,Washer backing 4,2,stainless shim stock,"Alternative gauge, photochemical et
 DW5,Washer backing 5,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.125,7.8343,62.6748,DW5_Washer_backing_5.step,DW5_Washer_backing_5.dxf,Custom per drawing
 DW6,Washer backing 6,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.15,9.4012,62.6748,DW6_Washer_backing_6.step,DW6_Washer_backing_6.dxf,Custom per drawing
 DW7,Washer backing 7,2,stainless shim stock,"Alternative gauge, photochemical etch. Fit at most one per joint",11.6,11.6,0.175,10.9681,62.6748,DW7_Washer_backing_7.step,DW7_Washer_backing_7.dxf,Custom per drawing
-Y01,Drilled keel,1,G10,Route 3 mm G10 with four 1.1 mm deep motor pockets. Check 1.9 mm webs.,264.0,86.0,3.0,,,cad/Y01.step,,PCBWay RFQ
-Y12,Guide,2,PA12,"MJF then finish contact faces, taps and bores. Repeat leveling and hot creep checks.",14.5,56.0,26.7,,,Y12.step,,PCBWay RFQ
-Y11,Skid,1,G10,Cut 1.20 sheet. Radius and seal edges,59.0,75.0,1.2,,,Y11.step,,PCBWay
+Y01,Service keel,1,G10,Route 3 mm G10 with four 1.1 mm motor pockets and R2 bottom service opening. Seal edges.,264,93,3,49857.71,,cad/Y01.step,,PCBWay RFQ
+Y11,Lower hatch,1,G10,Route with Y01 from 3 mm sheet. Seal edges. Four 3.5 clearance holes.,54,93,3,14927.37,,cad/Y11.step,,PCBWay RFQ
+Y12,Integral padded end gates and side guides,1,Tough resin,Wash and post-cure. Gauge 5.8 AF pockets. Drill 2.5 pilots and tap M3 for four Y06. Verify retention and creep.,80,92.5,26.7,20803.22,,cad/Y12.step,cad/Y12.stl,Home fabrication
+Y14,End pad,2,silicone,1.5 closed-cell including backing at each end,46,1.5,12,,,Y22.step,,Die cut
+Y15,Hatch cushion,1,silicone,4.0 closed-cell with 0.2 adhesive. Bond centered on Y11.,53,70,4.2,,,Y22.step,,Die cut
 Y13,Side pad,2,silicone,0.50 closed-cell installed thickness including backing,0.5,54.0,20.0,,,Y22.step,,Die cut
-Y14,End pad,2,silicone,1.50 closed-cell on stop and keeper including backing,48.0,1.5,19.0,,,Y22.step,,Die cut
 Y16,Crown,2,silicone,2.50 closed-cell under guide lip including backing,3.0,54.0,2.5,,,Y22.step,,Die cut
 AB01,Left finger with tapered support,1,PA12,MJF PA12 per AB01.step. Finish ream and gauge,64.5,18.1,20.75,,,AB01.step,AB01.stl,Protolabs
 AB02,Right finger with tapered support,1,PA12,MJF PA12 per AB02.step. Finish ream and gauge,64.5,18.1,20.75,,,AB02.step,AB02.stl,Protolabs

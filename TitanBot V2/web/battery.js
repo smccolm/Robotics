@@ -93,56 +93,73 @@ function graph(canvas,profile,at){
 
 // Cameras are local to the chassis. The same timeline drives the MP4 and scrubber.
 export const shots={
-  load:[[0,-110,26],165,[85,-182,128]],
-  slide:[[0,-54,18],243,[169,-191,171]],
-  keeper:[[0,-49,4],143,[126,-225,95]],
-  pins:[[0,-40,-1],121,[72,-230,-109]],
-  clips:[[0,-49,22],95,[22,-115,188]],
+  load:[[0,-112,-54],166,[105,-294,41]],
+  slide:[[0,-53,-24],299,[204,-182,-60]],
+  lower:[[0,0,-19],282,[23,-245,-56]],
+  park:[[0,0,-13],186,[49,-137,-228]],
   plug:[[5,-13,34],66,[58,-165,172]],
-  bay:[[0,-9,13],171,[100,-242,182]],
-  pack:[[0,0,17],144,[87,-170,156]]
+  bay:[[0,-9,13],183,[100,-242,182]],
+  bottom:[[0,0,0],166,[32,-132,-258]],
+  pack:[[0,0,17],144,[87,-170,156]],
+  nuts:[[0,-39,1],102,[52,-165,-81]],
+  trap:[[0,-24,-3],156,[93,-166,-48]],
+  anchor:[[0,0,-11],178,[36,-163,-195]]
 };
-export function batteryMotion(parts,pair,job,table){
-  const moving=new Map(),clips=[],lookup=new Map(parts.map(m=>[m.name,m]));
-  for(const [g,names] of Object.entries(job.groups))for(const name of names){
+
+// Spend most of the stroke on the actual thread. The bolt is free once the
+// tip leaves the first thread. Both players use the same datum and lead.
+export function stroke(t,travel,thread){
+  return t<.8?thread*t/.8:thread+(travel-thread)*T.MathUtils.smoothstep(t,.8,1);
+}
+export function rotateScrew(m,[x,y],dz,pitch,thread){
+  const a=-2*Math.PI*Math.min(thread,Math.max(0,-dz))/pitch;
+  m.rotation.z=a;
+  m.position.x+=x*(1-Math.cos(a))+y*Math.sin(a);
+  m.position.y+=y*(1-Math.cos(a))-x*Math.sin(a);
+}
+function markHead(m,[x,y],z){
+  if(m.userData.witness)return;
+  const mark=mesh(m,new T.PlaneGeometry(.83,.54),material('#19304a'),x+2.06,y,z-.008);
+  mark.rotation.x=Math.PI;m.userData.witness=true;
+}
+export function batteryMotion(parts,pair,job,table,fixture=false){
+  const spec=fixture?job.bench:job;
+  const moving=new Map(),lookup=new Map(parts.map(m=>[m.name,m]));
+  for(const [g,names] of Object.entries(spec.groups))for(const name of names){
     const m=lookup.get(name);
     if(!m)throw Error('Missing bay part '+name);
-    moving.set(m,[g,m.position.clone()]);
-    if(g.startsWith('clip')){
-      const p=m.geometry.attributes.position;
-      clips.push([m,p,p.array.slice(),g==='clip1'?-19:19]);
+    const center=fixture?spec.centers[name]:job.fasteners[g];
+    if(center){
+      markHead(m,center,fixture?-3:-6);
+      if(!fixture){
+        const [x,y]=center;
+        shots['bolt'+g.at(-1)]=[[x,y,-11],65,[x+75,y+Math.sign(y)*120,-134]];
+      }
     }
+    if(g!=='frame')moving.set(m,[g,m.position.clone(),center]);
   }
-  const curves=pair.map(([mesh,w])=>[mesh,mesh.geometry,flexible(w),job.steps[0].curves[w.name]]);
-  const total=job.steps.reduce((s,x)=>s+x.seconds,0);
-  const steps=job.steps.slice().reverse();
-  const snap=job.report.snap;
+  const curves=fixture?[]:pair.map(([mesh,w])=>[mesh,mesh.geometry,flexible(w),job.steps[0].curves[w.name]]);
+  const total=spec.steps.reduce((s,x)=>s+x.seconds,0);
+  const steps=fixture?spec.steps:spec.steps.slice().reverse(),thread=fixture?5:job.engagement;
   function pose(time,back=false){
     let dt=0,active;
     const shift={};
     for(const s of steps){
-      const t=T.MathUtils.smoothstep(time,dt,dt+s.seconds);
+      const u=T.MathUtils.clamp(1-(time-dt)/s.seconds,0,1);
       if(!active&&time<dt+s.seconds)active=s;
       for(const [key,v] of Object.entries(s.move)){
         const d=shift[key]??=new T.Vector3();
-        d.addScaledVector(new T.Vector3(...v),1-t);
+        if((key==='mount'||job.fasteners[key])&&v[2])d.z-=stroke(u,-v[2],thread);
+        else d.addScaledVector(new T.Vector3(...v),T.MathUtils.smoothstep(u,0,1));
       }
       dt+=s.seconds;
     }
-    for(const [m,[g,home]] of moving)m.position.copy(home).add(shift[g]);
-    for(const [m,p,base,x] of clips){
-      const d=-m.position.y;
-      let a=0;
-      for(let i=1;i<snap.travel.length;i++)if(d>=snap.travel[i-1]&&d<snap.travel[i])
-        a=T.MathUtils.mapLinear(d,snap.travel[i-1],snap.travel[i],snap.spread[i-1],snap.spread[i]);
-      for(let i=0;i<p.count;i++){
-        const arm=T.MathUtils.clamp((base[3*i]-x)/.85,-1,1)*T.MathUtils.clamp((base[3*i+1]+41.75)/1.7,0,1);
-        p.setX(i,base[3*i]+arm*a);
-      }
-      p.needsUpdate=true;
+    for(const [m,[g,home,center]] of moving){
+      m.position.copy(home).add(shift[g]);
+      if(center)rotateScrew(m,center,shift[g].z,job.pitch,thread);
     }
-    const pull=shift.BAT.y/10;
     for(const [m,home,flex,track] of curves){
+      const pull=shift.BAT.y/10;
       let j=1;
       while(j<track.length-1&&track[j][0]<pull)j++;
       const [x,start]=track[j-1],[y,end]=track[j];
@@ -151,12 +168,13 @@ export function batteryMotion(parts,pair,job,table){
     const s=active||steps.at(-1);
     return {stage:steps.indexOf(s),shot:s.camera,title:back?s.label:s.fit};
   }
-  return {total,steps,pose};
+  return {total,steps,pose,members:new Set(Object.values(spec.groups).flat())};
 }
 
 export function batteryView({parts,leads,renderer,frame,orbit,draw,read}){
+  const wheels=parts.filter(m=>m.userData.wheel);
   const pack=parts.find(m=>m.name==='Bay/Y22_Factory_pack_1');
-  const viewItems=parts.filter(m=>/^(Bay\/|PackLeads\/|Base\/(Quick_keeper_|Detent_pin_|Retaining_clip_|End_stop_)|AZ_BAT)/.test(m.name));
+  const viewItems=parts.filter(m=>/^(Bay\/|PackLeads\/|AZ_BAT)/.test(m.name));
   const sticker=label(40,19,c=>{
     c.fillStyle='#142a41';c.fillRect(0,0,40,19);
     ink(c,2,4,3.2,'Y22    /    MJ1','#88f6d3');
@@ -170,18 +188,22 @@ export function batteryView({parts,leads,renderer,frame,orbit,draw,read}){
   nose.material=nose.material.clone();nose.material.visible=false;
   parts.find(m=>m.name==='PackLeads/XF_collar_1').add(details());
   const pair=leads.filter(([,w])=>w.group==='BAT');
-  let data,open=false,profile,index=0,animation,playing,start,motion,at=0,direction=0,prev,shot,loading;
+  let swap,bench,data,open=false,profile,index=0,animation,playing,start,motion,at=0,direction=0,prev,shot,loading;
   const readouts={};
   function camera(key){
     const [target,width,eye]=shots[key];
-    shot=key;
+    shot=key;showWheels();
     frame(new T.Vector3(...target),width,new T.Vector3(...eye));
-    for(const b of $('Tools').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===key));
+    for(const b of $('Tools').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===(motion===bench?'gate':key)));
+  }
+  function showWheels(){
+    for(const m of wheels)m.visible=$('Wheels').checked&&motion!==bench&&shot!=='pack';
+    renderer.shadowMap.needsUpdate=true;
   }
   function isolate(only){
     for(const m of viewItems)m.visible=(m.name!=='PackLeads/XF_pilot_1')&&
-      (!only||/^(Bay\/Y22_|PackLeads\/(XF_|W00[12]))/.test(m.name));
-    for(const [m] of pair)m.visible=!only;
+      (motion===bench?bench.members.has(m.name):!only||/^(Bay\/Y22_|PackLeads\/(XF_|W00[12]))/.test(m.name));
+    for(const [m] of pair)m.visible=!only&&motion!==bench;
   }
   function render(t,follow=false){
     at=T.MathUtils.clamp(t,0,motion.total);
@@ -189,8 +211,10 @@ export function batteryView({parts,leads,renderer,frame,orbit,draw,read}){
     $('Slide').value=1000*at/motion.total;
     $('Step').value=stage;
     $('Stamp').textContent=at.toFixed(1)+' / '+motion.total.toFixed(1)+' s';
-    $('Task').textContent=(at===motion.total?'Secured · XT30 connected. ':at===0?'Pack clear · XT30 isolated. ':title+'. ')+
-      'Support the raised chassis and loose parts. Keep MAIN off.';
+    $('Task').textContent=motion===bench?
+      (at===motion.total?'Gate secured. ':title+'. ')+'Bench build with the frame inverted and supported.':
+      (at===motion.total?'Secured · XT30 connected. ':at===0?'Pack clear · XT30 isolated. ':title+'. ')+
+      'MAIN off. Support hatch and chassis with 115 mm underneath.';
     $('Slide').setAttribute('aria-valuetext',title);
     if(follow&&next!==shot)camera(next);
     renderer.shadowMap.needsUpdate=true;draw();
@@ -198,11 +222,13 @@ export function batteryView({parts,leads,renderer,frame,orbit,draw,read}){
   function stop(){
     direction=0;
     for(const [i,s] of motion.steps.entries())$('Step').options[i].text=(i+1)+' · '+s.fit;
-    $('Install').textContent='Install';$('Remove').textContent='Remove';
+    $('Install').textContent=motion===bench?'Assemble':'Install';
+    $('Remove').textContent=motion===bench?'Separate':'Remove';
   }
   function run(dir){
     if(dir===direction){stop();return}
     stop();isolate(false);
+    if(shot==='pack')camera('bay');
     if(dir>0&&at>=motion.total)at=0;
     if(dir<0&&at<=0)at=motion.total;
     prev=performance.now();direction=dir;
@@ -214,20 +240,40 @@ export function batteryView({parts,leads,renderer,frame,orbit,draw,read}){
   async function setup([json,job,buf]){
     await verifyBinary(buf,job.digest,'Battery motion');
     data=json;
-    motion=batteryMotion(parts,pair,job,new Float32Array(buf));
-    let passed=0;
-    for(const [i,s] of motion.steps.entries()){
-      const o=new Option((i+1)+' · '+s.fit,i);
-      o.dataset.time=passed+s.seconds*.5;
-      $('Step').add(o);passed+=s.seconds;
+    const table=new Float32Array(buf);
+    swap=batteryMotion(parts,pair,job,table);
+    bench=batteryMotion(parts,pair,job,table,true);
+    const bounds=Object.values(job.report.wheel.bounds);
+    const mm=k=>(Math.floor(Math.min(...bounds.map(r=>r[k].mm))*100)/100).toFixed(2);
+    $('Clear').textContent='Wheel clearance over full rotation · pack ≥ '+mm('pack')+
+      ' mm · hatch ≥ '+mm('hatch')+' mm · gates ≥ '+mm('gates')+' mm';
+    function use(next){
+      motion?.pose(motion.total);
+      motion=next;
+      $('Step').replaceChildren();
+      let passed=0;
+      for(const [i,s] of motion.steps.entries()){
+        const o=new Option((i+1)+' \u00b7 '+s.fit,i);
+        o.dataset.time=passed+s.seconds*.5;
+        $('Step').add(o);passed+=s.seconds;
+      }
+      at=motion.total;
+      stop();
     }
+    use(swap);
+    $('Wheels').onchange=()=>{showWheels();draw()};
     $('Step').onchange=()=>{stop();isolate(false);render(+$('Step').selectedOptions[0].dataset.time,true)};
     $('Slide').oninput=()=>{stop();isolate(false);render(+$('Slide').value*motion.total/1000)};
     $('Install').onclick=()=>run(1);$('Remove').onclick=()=>run(-1);
-    $('Home').onclick=()=>{stop();isolate(false);camera('bay');render(motion.total)};
+    $('Home').onclick=()=>{use(swap);isolate(false);camera('bay');render(motion.total)};
     orbit.addEventListener('start',()=>{if(open&&direction)$('Follow').checked=false});
     for(const b of $('Tools').querySelectorAll('button'))b.onclick=()=>{
-      stop();isolate(b.value==='pack');camera(b.value);
+      stop();
+      if(b.value==='gate'){
+        use(bench);isolate(false);camera('nuts');render(0);return;
+      }
+      if(motion===bench)use(swap);
+      isolate(b.value==='pack');camera(b.value);
       if(b.value==='pack'||b.value==='bay')render(motion.total);
       else render(at);
     };

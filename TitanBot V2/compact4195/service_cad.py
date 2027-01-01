@@ -117,7 +117,8 @@ def stations(part,rows):
     cq.exporters.export(housing,str(out/"TT-gearbox.step"))
     finish_step(out/"TT-gearbox.step")
     keel=motor.keel(cq.importers.importStep(str(ROOT/"fabrication/series/Y01.step")).val())
-    made("Y01",keel)
+    from compact4195.battery_cad import portal
+    made("Y01",portal(keel))
     for name in corners:
         sx=1 if name[0]=="F" else -1
         sy=1 if name[1]=="L" else -1

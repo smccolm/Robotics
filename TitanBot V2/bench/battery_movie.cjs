@@ -41,24 +41,38 @@ const fs=require('node:fs');
     key.target.position.set(0,-47,0);scene.add(key.target);
     Object.assign(key.shadow.camera,{left:-162,right:162,top:165,bottom:-165,near:40,far:690});
     key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.075;key.shadow.mapSize.set(2048,2048);
-    const parts=[];
+    const parts=[],wheels=[];
+    source.updateMatrixWorld(true);
+    source.traverse(o=>{
+      if(o.userData.wheel){
+        const m=o.clone();o.matrixWorld.decompose(m.position,m.quaternion,m.scale);
+        wheels.push(m);scene.add(m);
+      }
+    });
+    if(!wheels.length)throw Error('Missing wheel instances');
     source.traverseVisible(o=>{
-      if(/^(Bay\/|Base\/(Quick_keeper|End_stop|Detent_pin|Retaining_clip)|PackLeads\/|AZ_BAT|Harness\/BAT)/.test(o.name)){
+      if(/^(Bay\/|PackLeads\/|AZ_BAT|Harness\/BAT)/.test(o.name)){
         const m=o.clone();parts.push(m);scene.add(m);
       }
     });
     parts.push(source.getObjectByName("PackLeads/XF_pilot_1").clone());
     const pair=wires.filter(w=>w.group==='BAT').map(w=>[scene.getObjectByName('Harness/'+w.name),w]);
-    const motion=batteryMotion(parts,pair,job,table);
-    const duration=2*motion.total+4;
+    const service=batteryMotion(parts,pair,job,table);
+    const bench=batteryMotion(parts,pair,job,table,true);
+    const introduction=bench.total+1.5,duration=introduction+2*service.total+4;
+    const original=parts.filter(m=>m.visible);
     const draw=(s,x,y,size,ink,weight=500)=>{
       c.fillStyle=ink;c.font=weight+' '+size+'px Segoe UI';c.fillText(s,x,y)
     };
     window.duration=duration;
     window.film=t=>{
-      const back=t>duration/2;
-      const at=T.MathUtils.clamp((back?duration-t:t)-1,0,motion.total);
+      const build=t<introduction,motion=build?bench:service;
+      const back=t>(duration+introduction)/2;
+      for(const m of original)m.visible=!build||bench.members.has(m.name);
+      if(!build)bench.pose(bench.total);
+      const at=T.MathUtils.clamp(build?t-.6:(back?duration-t:t-introduction)-1,0,motion.total);
       const {title,shot,stage}=motion.pose(at,back);
+      for(const m of wheels)m.visible=['slide','lower'].includes(shot);
       const [target,width,eye]=shots[shot],h=width*.36;
       camera.position.set(...eye);camera.lookAt(...target);
       Object.assign(camera,{left:-h*1920/900,right:h*1920/900,top:h,bottom:-h});
@@ -72,9 +86,9 @@ const fs=require('node:fs');
       c.fillStyle='#0e1a24de';c.fillRect(0,0,1920,80);
       draw('TITANBOT    /    COMPACT V2     +     Y22',54,58,24,mint,600);
       draw('3S1P    ·    MJ1    /    10.8 V',1576,58,24,'#e2eaf1');
-      draw(back?'REMOVAL':'INSTALLATION',58,954,25,mint,700);
-      draw(at===motion.total?'Secured and connected':at===0&&back?'Isolated and removed':title,58,1026,46,'#f3f6f9',600);
-      draw('0'+(back?9-stage:stage+1)+'  /  09',1658,976,36,'#f3f6f9',600);
+      draw(build?'INVERTED GATE BUILD':back?'REMOVAL':'INSTALLATION',58,954,25,mint,700);
+      draw(build?title:at===motion.total?'Secured and connected':at===0&&back?'Isolated and removed':title,58,1026,46,'#f3f6f9',600);
+      draw('0'+(back?motion.steps.length-stage:stage+1)+'  /  0'+motion.steps.length,1658,976,36,'#f3f6f9',600);
       draw('Chassis raised    ·    MAIN off',1515,1030,26,'#b8cbdb');
       c.fillStyle=mint;c.fillRect(0,897,1920*at/motion.total,6);
       return canvas.toDataURL('image/jpeg',.96).split(',')[1];
@@ -82,7 +96,7 @@ const fs=require('node:fs');
   });
   const duration=await page.evaluate(()=>window.duration);
   if(process.env.PROOF){
-    for(const t of [0,5,8,11,13,18,20,24])fs.writeFileSync('.cache/pack-'+t+'.jpg',Buffer.from(await page.evaluate(t=>film(t),t),'base64'));
+    for(const t of [0,2,4,7,12,16,19,22,25,28,31,34,37,39])fs.writeFileSync('.cache/pack-'+t+'.jpg',Buffer.from(await page.evaluate(t=>film(t),t),'base64'));
     return;
   }
   const fps=24;

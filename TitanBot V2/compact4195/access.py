@@ -10,6 +10,9 @@ def verify():
     parts={k:v for k,v in parts.items() if not re.search('/TT_|^AH01-|^Bay/Y01_',k)}
     def current(name):
         return cq.importers.importStep(str(out/(name+".step"))).val()
+    from compact4195 import battery_cad
+    parts={k:v for k,v in parts.items() if not k.startswith(battery_cad.REPLACE)}
+    parts.update({k:v for k,c,v in battery_cad.parts()})
     parts["Bay/Y01"]=current("Y01")
     housing=current("TT-gearbox")
     for key in corners:

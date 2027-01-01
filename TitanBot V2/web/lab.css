@@ -1342,6 +1342,9 @@ article .row a {
 #afStage:has(#batOverlay:not([hidden])) #afView {top:calc(var(--tab-end,88px) + 37px);bottom:163px}
 #afStage:has(#batOverlay:not([hidden])) #afHint {display:none}
 #batTools {position:absolute;top:var(--tab-end,88px);left:16px;display:flex;gap:3px;padding:3px;border-radius:9px;background:#101a23da}
+#batTools label {display:flex;align-items:center;gap:4px;padding:0 7px;font-size:12px}
+#batClear {color:#8fe8d5;font-size:12px;line-height:1.4}
+#batTools {flex-wrap:wrap;max-width:calc(100% - 26px)}
 #batTools button {padding:5px 11px;font-size:12px;color:#dfedf4;background:transparent;border:0;min-height:29px}
 #batTools button[aria-pressed=true] {color:var(--green);background:#254049}
 #batTransport {position:absolute;bottom:12px;left:14px;right:14px;background:#0d1923ec;padding:12px 16px;border:1px solid #3c5361;border-radius:12px}

@@ -3,11 +3,35 @@ import re
 from collections import defaultdict
 from .motor import PULL
 
+STATIONS=((-18,-42.05),(18,42.05),(18,-42.05),(-18,42.05))
 CORNERS = ("FL", "FR", "RL", "RR")
 PROBES = ("DRVR", "DRVL", "L", "S", "M")
 SERVOS = ("PAN", "JAW_L", "JAW_R")
 UNDER = (*CORNERS, "ENCF", "ENCR", "PING")
 DOCKS = tuple(f"NT{i}" for i in range(5))
+
+
+def bay_group(n):
+    if n.startswith(("Bay/Y22_", "PackLeads/XF_", "PackLeads/W00")):return "pack"
+    if n.startswith(("Bay/Y11_","Bay/Y15_")):return "hatch"
+    if n.startswith("Bay/Y18_"):return "screw"+n[-1]
+    if n.startswith("PackLeads/XM"):return "BAT"
+
+
+def battery_steps():
+    # Mounted upright on a service stand. Keep the hatch supported throughout.
+    yield ("Separate XT30 with MAIN off","Mate XT30 by the housings with MAIN off",
+           {"BAT":[0,10,0]},"plug",2.8)
+    for i in range(1,5):
+        yield (f"Support hatch and undo M3 screw {i}",f"Seat M3 screw {i} in captive nut",
+               {f"screw{i}":[0,0,-32]},f"bolt{i}",2.8)
+    yield ("Park four screws below wheels","Align screws under the hatch",
+           {f"screw{i}":[25 if x>0 else -25,0,0] for i,(x,y) in enumerate(STATIONS,1)},"park",1.6)
+    yield ("Lower hatch and pack straight down","Raise pack vertically through keel",
+           {"pack":[0,0,-90],"hatch":[0,0,-90]},"lower",3.6)
+    yield ("Withdraw below the wheels","Center hatch beneath the opening",
+           {"pack":[0,-112,0],"hatch":[0,-112,0]},"slide",3.1)
+    yield ("Lift pack off cushion","Center sealed pack on cushion",{"pack":[0,0,25]},"load",2.1)
 
 
 def component(p):
@@ -27,8 +51,8 @@ def component(p):
         if port in ("MON","SENSE"):return "N01"
         if port in ("TEMP","ADC0","ADC1"):return "Q01"
         return "Z02" if port in ("Z1", "Z2") else port
-    if n.startswith("PackLeads/XM"):
-        return "BAT"
+    unit=bay_group(n)
+    if unit:return unit
     if n.startswith(("AQ_plug","AQ_crimp")):
         return "RF"
     if n.startswith("AQ_ferrule"):
@@ -131,14 +155,16 @@ def anchors(w):
 def sequence(groups):
     """Fixture supports removed parts above their mates. Relative poses never reset."""
     steps = []
-    above = set(groups) - {"base", "AXF", "AXR", "boltsF", "boltsR", *UNDER}
+    parked = {k for *_,move,cam,sec in battery_steps() for k in move if k!="BAT"}
+    above = set(groups) - parked - {"base", "AXF", "AXR", "boltsF", "boltsR", *UNDER}
     above = {g for g in above if not g.endswith(("-M","-H",".PH",".retainer",".wheel"))}
     def step(label, changes, port=""):
         assert set(changes) <= set(groups), set(changes)-set(groups)
         steps.append(dict(label=label, move=changes, port=port))
     def lift(label, h, *names, port=""):
         step(label, dict.fromkeys(names, [0,0,h]), port)
-    step("BAT · pack coupling", {"BAT":[0,10,0]}, "BAT")
+    for title,fit,move,cam,seconds in battery_steps():
+        step("BAT "+chr(183)+" "+title,move,"BAT" if cam=="plug" else "")
     lift("Bridge · release screws", 12, "bridge bolts")
     lift("Bridge · unplug CAM and PAN together", 9, "bridge","bridge bolts","CAM","PAN", port="CAM + PAN")
     lift("Bridge · clear the servo exits", 7, "bridge", "bridge bolts", "CAM","PAN")

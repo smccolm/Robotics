@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {verifyBinary} from '/installed.js';
 import {pitch,engagement} from '/wheel_sequence.js';
+import {rotateScrew,stroke} from '/battery.js';
 import {flexible} from '/flex4195.js';
 
 const $=id=>document.getElementById(id);
@@ -10,8 +11,9 @@ const ease=x=>x*x*(3-2*x);
 
 export async function installation(parts,leads,viewer){
   const {read,chassis,frame,draw}=viewer;
-  const [plan,binary,gravity]=await Promise.all([read('service.json'),read('compact/service.bin','arrayBuffer'),read('gravity.json')]);
+  const [bay,plan,binary,gravity]=await Promise.all([read('battery-service.json'),read('service.json'),read('compact/service.bin','arrayBuffer'),read('gravity.json')]);
   await verifyBinary(binary,plan.digest,'Service motion');
+  if(bay.digest!==plan.digest)throw Error('Stale battery assembly');
   const table=new Float32Array(binary),{report,steps}=plan;
   const {hardware,movingJackets}=report.wheelBounds;
   const minGap=g=>(Math.floor(Math.min(...Object.values(g))*100)/100).toFixed(2);
@@ -57,7 +59,7 @@ export async function installation(parts,leads,viewer){
     id=view;panel.hidden=!names.includes(id);
     if(panel.hidden)return;
     base=parts.map(m=>[m,m.position.clone(),owner.get(m.name),
-      m.name.includes('/Wheel_screw_')?m.quaternion.clone():null]);
+      m.name.includes('/Wheel_screw_')||bay.fasteners[owner.get(m.name)]?m.quaternion.clone():null]);
     for(const c of clips.values())c.home=c.mesh.geometry;
     const shown=new Set(base.filter(([m])=>m.visible).map(x=>x[2]));
     range=steps.map((s,i)=>i).filter(i=>id==='built'||Object.keys(steps[i].move).some(g=>shown.has(g)));
@@ -72,7 +74,9 @@ export async function installation(parts,leads,viewer){
     if(bench.on)bench.exit(true);
     progress=u;
     slider.value=(1-u/range.length)*1000;
-    const i=Math.min(range.length-1,Math.floor(u)),k=range[i],t=ease(u-i);
+    const i=Math.min(range.length-1,Math.floor(u)),k=range[i];
+    const fastener=bay.fasteners[Object.keys(steps[k].move)[0]],travel=-Object.values(steps[k].move)[0][2];
+    const t=fastener&&travel?stroke(u-i,travel,bay.engagement)/travel:ease(u-i);
     const {offsets,curves}=poses[k],step=steps[k];
     const current={...offsets};
     for(const [key,d] of Object.entries(step.move))
@@ -82,7 +86,8 @@ export async function installation(parts,leads,viewer){
       m.position.set(p.x+d[0],p.y+d[1],p.z+d[2]);
       if(q){
         m.quaternion.copy(q);
-        m.rotateZ(Math.min(engagement,Math.abs(d[1]))*2*Math.PI/pitch);
+        if(bay.fasteners[key])rotateScrew(m,bay.fasteners[key],d[2],bay.pitch,bay.engagement);
+        else m.rotateZ(Math.min(engagement,Math.abs(d[1]))*2*Math.PI/pitch);
       }
     }
     for(const [name,c] of clips){
@@ -107,7 +112,7 @@ export async function installation(parts,leads,viewer){
     chapter.value=String(active);
     $('qPercent').textContent=(100-100*u/range.length).toFixed(1)+'%';
     $('qStage').textContent=active===-1?'Installed · 4195':
-      u===range.length?'Separated · supported parts':(dir<0?'Fit · ':dir>0?'Release · ':'')+step.label;
+      u===range.length?'Separated · supported parts':k<bay.steps.length?(dir<0?bay.steps[k].fit:bay.steps[k].label):(dir<0?'Fit · ':dir>0?'Release · ':'')+step.label;
     slider.setAttribute('aria-valuetext',$('qStage').textContent);
     $('qBefore').disabled=u===range.length;
     $('qAfter').disabled=!u;
@@ -123,7 +128,8 @@ export async function installation(parts,leads,viewer){
     let last=performance.now();
     function tick(time){
       // Cap frame advances on slow GPUs. Never skip a short insertion.
-      const span=Math.min(125,Math.max(0,time-last))*Number($('qRate').value)/1300;
+      const op=range[Math.min(range.length-1,Math.max(0,dir<0?Math.ceil(progress)-1:Math.floor(progress)))];
+      const span=Math.min(125,Math.max(0,time-last))*Number($('qRate').value)/(1000*(bay.steps[op]?.seconds||1.3));
       last=time;
       pose(T.MathUtils.clamp(progress+span*dir,0,range.length));
       if(progress>0&&progress<range.length||!span)raf=requestAnimationFrame(tick);

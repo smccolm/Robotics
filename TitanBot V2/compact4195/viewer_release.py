@@ -48,6 +48,8 @@ def assets(reference):
         paths["/p60/"+file]=SHOP/file
     paths["/Y22.mp4"]=HERE/"Y22.mp4"
     paths["/Y22.step"]=HERE/"Y22.step"
+    for name in ("Y01.step","Y11.step","Y12.step","Y12.stl"):
+        paths["/"+name]=HERE/"cad"/name
     paths["/battery.js"]=ROOT/"web/battery.js"
     paths["/battery-study.md"]=HERE/"Battery.md"
     for name in ("battery.json","battery-service.json","battery-duty.csv","battery-screen.csv","battery-traces.csv","battery-sag.csv"):
@@ -162,8 +164,7 @@ def inventory(paths):
         "rig.py","compact_cards.py","compact_pcb.py","lab.py"))
     from .battery import inputs as battery_inputs
     tracked.update(ROOT.parent/name for name in battery_inputs())
-    tracked.update(ROOT/"fabrication/parts"/(name+".step") for name in ("D016_End_stop","D017_Quick_keeper","D019_Detent_pin"))
-    tracked.update((HERE/"battery_service.py",ROOT/"mechanics.py",HERE/"battery_cad.py",ROOT/"fabrication/series/Series.step",ROOT/"fabrication/series/Leads.step",
+    tracked.update((HERE/"battery_service.py",ROOT/"fabrication/series/Y01.step",HERE/"battery_cad.py",ROOT/"fabrication/series/Series.step",ROOT/"fabrication/series/Leads.step",
                     ROOT/"bench/battery_movie.cjs"))
     return keyset(tracked)
 

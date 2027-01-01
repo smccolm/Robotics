@@ -97,7 +97,8 @@
           <div id="batOverlay" hidden>
             <div id="batTools" role="group" aria-label="Battery model">
               <button value="bay">Installation</button><button value="pack">Pack</button>
-              <button value="plug">XT30</button><button value="pins">Pins</button><button value="clips">Rings</button>
+              <button value="plug">XT30</button><button value="bottom">Hatch</button><button value="gate">Gate build</button>
+              <label><input id="batWheels" type="checkbox"> Wheels</label>
             </div>
             <div id="batTransport">
               <div><select id="batStep" aria-label="Battery operation"></select><output id="batStamp"></output></div>
@@ -121,6 +122,7 @@
           <div id="afFacts"></div>
           <div id="batPanel" hidden>
             <p id="batTask"></p>
+            <p id="batClear"></p>
             <p id="batMargin"></p>
             <select id="batMode" aria-label="Operating profile"></select>
             <div id="batNow"><strong id="batWatts"></strong><span>AT PACK</span></div>
@@ -148,6 +150,8 @@
             </details>
             <div id="batFiles">
               <a download href="/Y22.mp4">Animation ↓</a><a download href="/Y22.step">Bay STEP ↓</a>
+              <a download href="/Y12.stl">Print gate ↓</a><a download href="/Y12.step">Gate STEP ↓</a>
+              <a download href="/Y11.step">Hatch ↓</a><a download href="/Y01.step">Keel ↓</a>
               <a download href="/battery-traces.csv">Traces ↓</a><a download href="/battery-duty.csv">Design ↓</a><a download href="/battery-screen.csv">Stress ↓</a>
               <a download href="/battery-sag.csv">Sag ↓</a><a download href="/battery-service.json">Sweep ↓</a>
               <a download href="/battery-study.md">Study ↓</a>

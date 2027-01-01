@@ -17,14 +17,21 @@ const assert=require('node:assert/strict');
     const play=async()=>{await $('#batPlay').click();const i=await $('#batSeek').inputValue();
       await p.waitForFunction(i=>document.querySelector('#batSeek').value!==i,i);await $('#batPlay').click()};
     await play();
-    for(const key of ['pack','bay','plug','pins','clips']){
+    for(const key of ['pack','bay','plug','bottom','gate']){
       await $('#batTools [value="'+key+'"]').click();await shot(key);
     }
+    assert.equal(await $('#batStep option').count(),3);
+    for(const i of [0,1,2]){
+      await $('#batStep').selectOption(String(i));await shot('gate'+i);
+    }
     await $('#batHome').click();
+    assert.equal(await $('#batStep option').count(),9);
+    assert.match(await $('#batClear').innerText(),/pack .* mm .* hatch .* mm .* gates/);
     await $('#batRemove').click();
     await p.waitForFunction(()=>Number(document.querySelector('#batSlide').value)<990);
     await $('#batRemove').click();
     for(const i of [0,1,2,3,4,5,6,7,8]){
+      await $('#batWheels').setChecked(i===1||i===2);
       await $('#batStep').selectOption(String(i));await shot('stage'+i);
     }
     await $('#batInstall').click();

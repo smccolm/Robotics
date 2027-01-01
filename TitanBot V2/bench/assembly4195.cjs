@@ -48,6 +48,9 @@ const assert=require('node:assert/strict');
       const i=await $('#qChapter').evaluate((e,re)=>Array.from(e.options).find(o=>o.text.includes(re)).value,pattern);
       await $('#qChapter').selectOption(i);
     };
+    await choose('undo M3 screw 1');
+    await choose('Lower hatch');
+    await snap('lower');
     await choose('AA01 · lift');
     await $('#builtViews button[value=j1]').click();
     await snap('j1-lift');
@@ -101,7 +104,7 @@ const assert=require('node:assert/strict');
       }finally{r.render=render}
     });
     console.log('Chapters in each direction',result);
-    assert.equal(result,52);
+    assert.equal(result,60);
     await choose('FL.PH · pull inboard');
     assert.deepEqual((await state())[4],[0,-2.65,0]);
     await choose('FR.PH · pull inboard');

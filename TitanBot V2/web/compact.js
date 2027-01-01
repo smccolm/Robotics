@@ -243,7 +243,7 @@ async function mount(){
     if(name.startsWith('AH_'))item.material=mat('#bfc4ca',true);
     if(name.includes('/Spider_'))item.material=mat('#fbfbf4',false,.23,.12);
     if(name.startsWith('Bay/Y22_'))item.material=new T.MeshPhysicalMaterial({color,roughness:.39,clearcoat:.34,clearcoatRoughness:.3});
-    if(/^Base\/(Detent_pin|Retaining_clip)/.test(name))item.material=mat(color,true,.28,.78);
+    if(/^Bay\/(Y17_Locknut|Y18_|Y06_)/.test(name))item.material=mat(color,true,.28,.78);
     if(name==='AF02')item.material=mat('#2e404c',false,.32,.06);
     if(name.startsWith('AH01'))item.material=mat('#343d46',false,.43);
     if(name.includes('PCB'))item.material=mat(color,false,.33,.12);
@@ -384,7 +384,7 @@ async function mount(){
     cam.zoom=1;orbit.update();resize();
   }
   const filters={
-    battery:/^(Bay\/|PackLeads\/|Base\/(Quick_keeper_|Detent_pin_|Retaining_clip_|End_stop_)|AZ_BAT)/,
+    battery:/^(Bay\/|PackLeads\/|AZ_BAT)/,
     controller:/^Base\/(B10_|ESP32_S3_1U_|DevKit_)|^AQ_(?!plug|crimp|ferrule)/,
     mount:/^(FL\/(TT_|PH|Axle_shaft|Drive_|Magnet_)|AH0[12]-FL|AH_FL_|Pickup\/FL|Hall\/FL|Header_FL|Plug_FL|Pin_FL)/,
     feedback:/^(FL\/(TT_|PH|Axle_|Magnet|Drive_)|AH0[12]-FL|AH_FL_|Pickup\/FL|Hall\/FL|Decoder\/F|Axle\/F|.*_ENCF|.*_FL$|.*_FL\.)/,
